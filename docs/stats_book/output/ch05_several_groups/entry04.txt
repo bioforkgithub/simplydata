@@ -1,4 +1,8 @@
-Kept 24 of 48 rows where chemical is "A". The table was changed (table.undo() takes it back).
-The median "root_length" is 43.5 in 0.0, 40.5 in 0.5, 38.0 in 1.0, 31.5 in 2.0, 24.4 in 4.0, 11.6 in 8.0, 7.60 in 16.0 and 7.50 in 32.0 (in this order).
-If there were truly no trend across the groups, a trend this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Test: Jonckheere-Terpstra test for a trend across ordered groups (JT = 9, normal approximation), two-sided: it looks for values that rise or fall along the order you gave; statsmodels jonckheere_terpstra, as R clinfun::jonckheere.test().
+The 20 % trimmed average "clover" is 12.8 in North field, 17.0 in River field and 11.8 in South field.
+If the groups were truly alike, differences this big or bigger between them would turn up in about 52 of 100 studies like this one (p = 0.523). This does not show that the groups are alike.
+Test: one-way ANOVA on 20 % trimmed averages (F = 0.696, df = 2 and 9.26), which sets aside the lowest and highest 20 % of each group, so a few extreme values matter less, and does not assume the groups have the same spread; R WRS2::t1way(tr = 0.2). Effect size 0.249 (95 % bootstrap CI, 100 resamples, R seed 1, 0.0574 to 0.804): Wilcox and Tian's explanatory measure of effect size (0 means no difference; about 0.10, 0.30 and 0.50 are small, medium and large).
+To see which groups differ: table.compare_each_pair_of("clover", for_each_group_in="field", based_on="trimmed averages").
+Each pair of "field" groups compared on the 20 % trimmed average of "clover" with Yuen's test, run in R as WRS2::lincon(tr = 0.2): 3 pairs. The p-values are adjusted with Hochberg's method, WRS2's own default (the default pair tests of compare_each_pair_of use Holm's method, which is a little more cautious); either keeps the chance of any false alarm at most 5 %, Hochberg's when the tests are independent or go up and down together. The 95 % intervals hold for all the pairs at once; they come from another method (the studentized maximum modulus), so an interval can leave out 0 while the adjusted p-value is 0.05 or above.
+  North field vs River field: the trimmed average of North field is 4.17 lower (95 % CI -20.5 to 12.2); Hochberg-adjusted p = 0.847.
+  North field vs South field: the trimmed average of North field is 1.00 higher (95 % CI -14.1 to 16.1); Hochberg-adjusted p = 0.847.
+  River field vs South field: the trimmed average of River field is 5.17 higher (95 % CI -7.23 to 17.6); Hochberg-adjusted p = 0.769.

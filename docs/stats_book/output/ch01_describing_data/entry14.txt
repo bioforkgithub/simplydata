@@ -5,3 +5,12 @@
 2  Asha     A  English    7.6     77     144  1.093120
 3   Ben     A    Maths    6.4     73     152  0.628497
 4   Ben     A  Science    9.2     98     152  1.901609
+The numbers in "temperature" are now in degrees Fahrenheit (they were in degrees Celsius). For example 8.3 degrees Celsius is 46.94 degrees Fahrenheit.
+Note: these are readings, so the zero point moves too (degrees Celsius into degrees Fahrenheit). A column of temperature differences or changes, such as a rise of 2 degrees Celsius, must not move its zero point: multiply it by 1.8 instead (table.change_column("rise", by_multiplying=1.8), or numbers.times(1.8)).
+Method: SciPy scipy.constants.convert_temperature(values, "Celsius", "Fahrenheit").
+The numbers in "wind_speed" are now in m/s (they were in km/h). For example 21 km/h is 5.833333333 m/s.
+Method: SymPy sympy.physics.units.convert_to(kilometer/hour, meter/second) gives the exact factor 5/18 (about 0.2777777778).
+  month  month_number       city  temperature  rain  wind_direction  wind_speed
+0   Jan             1  Sunnyvale        46.94    18             221    5.833333
+1   Feb             2  Sunnyvale        50.54    25             191    2.416667
+2   Mar             3  Sunnyvale        51.80     9             224    1.861111

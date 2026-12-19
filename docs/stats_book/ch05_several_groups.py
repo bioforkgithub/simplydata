@@ -132,9 +132,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.compare_averages_of based_on= (3 groups)", 'table.compare_averages_of test_method="median"',
-              'table.compare_averages_of based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
-        checklist=("C03", "C06", "L12"),
+        keys=("table.compare_averages_of based_on= (3 groups)", 'table.compare_averages_of test_method="median"'),
+        checklist=("C03", "C06"),
         title="Several groups by ranks: the Kruskal-Wallis test and Mood's median test",
         question="Do the values of some groups tend to lie higher than others, when the values are not "
                  "bell-shaped?",
@@ -191,6 +190,68 @@ ENTRIES = [
             "p-value says how often luck would make them this uneven.",
             "The median test is simpler still. It only asks whether each plot is in the front half or the back "
             "half. That loses detail, so it needs a bigger difference to notice it.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F3 (WRS2 t1way and lincon)
+    Entry(
+        keys=('table.compare_averages_of based_on="trimmed averages"',
+              'table.compare_each_pair_of based_on="trimmed averages"'),
+        checklist=("L12", "G14"),
+        title="Several groups on trimmed averages: Wilcox's robust ANOVA and Yuen's pair tests",
+        question="Do the middles of three groups or more differ, when a few far-out values could mislead an "
+                 "ANOVA?",
+        idea=(
+            "Clover counts in the made-up table \"meadow\" are lopsided. North field has 10 plots. Two of them "
+            "hold 42 and 51 plants, and the rest hold 22 or fewer. Those two plots pull a plain average up a lot. A "
+            "trimmed average sets them aside. With 20 % trimming and 10 plots, the 2 lowest and the 2 highest "
+            "counts of each field go. The average of the middle 6 is the trimmed average. "
+            "based_on=\"trimmed averages\" compares these across the groups. With three groups or more, it runs "
+            "Wilcox's one-way ANOVA on trimmed averages. Like Welch's ANOVA, it lets each group keep its own "
+            "spread. The effect size is Wilcox and Tian's explanatory measure, where 0 means no difference. "
+            "compare_each_pair_of then compares each pair with Yuen's test. WRS2 adjusts those p-values with "
+            "Hochberg's method, which finds a little more than Holm's (chapter 14). \"trimmed averages 10\" sets "
+            "aside 10 % at each end instead. Both words need R and its package WRS2."
+        ),
+        use_when=(
+            "You compare three groups or more, and a few values lie far out at one or both ends.",
+            "You want to compare the middles of the groups, not their ranks.",
+            "The groups may differ in spread.",
+        ),
+        not_when=(
+            "The values are close to bell-shaped. Welch's ANOVA, the default of compare_averages_of(), uses all "
+            "of them (this chapter).",
+            "There are only two groups. based_on=\"trimmed averages\" then gives Yuen's test (chapter 4).",
+            "The same rows are measured in each group. Use matched_by= with based_on=\"trimmed averages\" "
+            "(chapter 12).",
+            "The rows come in clusters, such as pupils of one school. Use grouped_by= in table.explain "
+            "(chapter 12).",
+        ),
+        code=('underneath:table.compare_averages_of based_on="trimmed averages"',
+              'underneath:table.compare_each_pair_of based_on="trimmed averages"'),
+        reading=(
+            "The first code compares the clover counts of the three fields. The 20 % trimmed averages are 12.8 in "
+            "North field, 17.0 in River field and 11.8 in South field. Line 2 gives p = 0.523. If the fields were "
+            "truly alike, differences this big or bigger would turn up in about 52 studies of 100. So the data "
+            "cannot tell whether the middles differ. Line 3 gives F = 0.696, with 2 and 9.26 degrees of freedom. "
+            "The second number is small: trimming leaves 6 plots in each field, and the test allows for unequal "
+            "spreads. The effect size is 0.249, between small and medium by the marks of Mair and Wilcox. Its bootstrap "
+            "interval runs from 0.0574 to 0.804, so 30 plots say little about it. The second code compares each "
+            "pair. North field's trimmed average is 4.17 lower than River field's (95 % CI -20.5 to 12.2). Every "
+            "Hochberg-adjusted p-value is 0.769 or more. In a report, write: \"Clover counts did not clearly differ "
+            "between fields. A one-way ANOVA on 20 % trimmed averages gave F = 0.70 (df = 2 and 9.3), p = 0.52.\""
+        ),
+        references=("wilcox2003", "mair2020", "wilcox2011", "hochberg1988"),
+        terms=("ANOVA on trimmed averages",),
+        further=(
+            "Picture ten plots in a field. Most hold a handful of clover plants. Two hold more than 40. Those two "
+            "pull the plain average up, so it describes no plot well.",
+            "A trimmed average first sets aside a few values at each end. With ten plots and 20 % trimming, the "
+            "two smallest and the two largest go. The average of the middle six is left. One wild plot can no "
+            "longer drag it far.",
+            "Now compare the fields by their trimmed averages. The test asks if the middles differ by more than "
+            "luck would give. It does not need the plots to follow a bell curve.",
+            "Trimming does throw some information away. When the values are well behaved, the plain average "
+            "does a little better.",
         ),
     ),
     Entry(
@@ -277,6 +338,10 @@ ENTRIES = [
             "The columns are the same measure at different times. Use matched_by= (chapter 12).",
             "You want to know which mix of columns separates the groups. Use table.add_axes_that_separate_groups "
             "(chapter 17).",
+            "The columns have far-out values, and you want a robust MANOVA. simplydata has none yet. PERMANOVA, "
+            "table.compare_profiles_of (chapter 17), needs no bell shape. It compares distances, Bray-Curtis by "
+            "default, so choose a measure= that suits the columns. It is not robust to far-out values as such, "
+            "and groups that differ only in spread can also make it flag.",
         ),
         code=("underneath:table.compare_averages_of for_each_group_in= with a list of columns",),
         reading=(
@@ -366,9 +431,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.compare_each_pair_of test_method="tukey"', 'table.compare_each_pair_of test_method="games-howell"',
-              'table.compare_each_pair_of based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
-        checklist=("G04", "G06", "G14"),
+        keys=('table.compare_each_pair_of test_method="tukey"', 'table.compare_each_pair_of test_method="games-howell"'),
+        checklist=("G04", "G06"),
         title="Every pair with intervals: Tukey's test and the Games-Howell test",
         question="Which pairs of groups differ, and by how much, with intervals that hold for all the pairs at once?",
         idea=(
@@ -703,9 +767,9 @@ ENTRIES = [
     # ---------------------------------------------------------------- spreads
     Entry(
         keys=("table.compare_spreads_of", "table.compare_spreads_of test_method=\"o'brien\"",
-              'table.compare_spreads_of test_method="biggest over smallest spread"'),  # book gaps, batch C: entry text follows with the chapter extensions
+              'table.compare_spreads_of test_method="biggest over smallest spread"'),
         checklist=("C10", "C21"),
-        title="Do the spreads differ: Levene's test and O'Brien's test",
+        title="Do the spreads differ: Levene's test, O'Brien's test and Hartley's Fmax",
         question="Do some groups vary more than others?",
         idea=(
             "Sometimes the spread itself is the question. A new machine may cut parts more evenly than an old "
@@ -717,8 +781,10 @@ ENTRIES = [
             "simplydata uses the median, so its test is the Brown-Forsythe test. Many programs still call it "
             "Levene's test. O'Brien's test works in a "
             "similar way. It turns each value into a score. In each group, the average score is the group's "
-            "variance. Then it runs a one-way ANOVA on the scores. Do not use a spread test as a gate before "
-            "Welch's ANOVA. Welch's test does not need equal spreads, so simply use it."
+            "variance. Then it runs a one-way ANOVA on the scores. Hartley's Fmax is the biggest variance divided "
+            "by the smallest. It needs groups of the same size and bell-shaped values. Slightly lopsided values "
+            "easily fool it. Do not use a spread test as a gate before Welch's ANOVA. Welch's test does not need "
+            "equal spreads, so simply use it."
         ),
         use_when=(
             "The spread itself is your question, such as which machine works more evenly.",
@@ -732,21 +798,26 @@ ENTRIES = [
             "(this chapter).",
             "You want to show that the spreads are the same. A large p-value cannot show that. Use same_within= "
             "(chapter 14).",
+            "The groups differ in size, or the values may not be bell-shaped. Do not use Hartley's Fmax; use "
+            "Levene's test, the default of table.compare_spreads_of (this chapter).",
         ),
-        code=("underneath:table.compare_spreads_of", "underneath:table.compare_spreads_of test_method=\"o'brien\""),
+        code=("underneath:table.compare_spreads_of", "underneath:table.compare_spreads_of test_method=\"o'brien\"",
+              'underneath:table.compare_spreads_of test_method="biggest over smallest spread"'),
         reading=(
             "The code keeps the Maths marks: 18 children in three classes. The first part is Levene's test. Line 2 "
             "gives each class's standard deviation: 12.3 in A, 20.4 in B and 14.1 in C. Line 3 gives p = 0.609. If the "
             "classes truly had the same spread, differences this big or bigger would turn up in about 61 studies of "
             "100. That does not show that the spreads are equal. Line 4 gives F = 0.513, with 2 and 15 degrees of "
-            "freedom. The second part is O'Brien's test, on the same marks. It gives F = 0.781 and p = 0.476. The last "
+            "freedom. The second part is O'Brien's test, on the same marks. It gives F = 0.781 and p = 0.476. The next "
             "line, 0.4758710637074666, is the same p-value with all its digits. The code read it from the result with "
-            "get_cell_at(). The test found no clear sign, but with 18 children it could easily miss one. In a report, "
+            "get_cell_at(). The third part is Hartley's Fmax, on the same three classes of 6. Fmax is 2.76: the "
+            "variance of class B over that of class A. Its p-value is 0.532. The test found no clear sign, but "
+            "with 18 children it could easily miss one. In a report, "
             "write: \"The spread of marks showed no clear difference between classes (Levene's test, median-centred, p "
             "= 0.61). F was 0.51, with 2 and 15 degrees of freedom.\""
         ),
-        references=("brown1974", "conover1981", "obrien1981"),
-        terms=("Levene's test", "Brown-Forsythe test", "O'Brien's test"),
+        references=("brown1974", "conover1981", "obrien1981", "hartley1950"),
+        terms=("Levene's test", "Brown-Forsythe test", "O'Brien's test", "Hartley's Fmax"),
         further=(
             "Two groups can have the same average and still differ. Picture two archers. Both aim at the centre, "
             "on the whole. One puts every arrow close together. The other scatters them across the target.",

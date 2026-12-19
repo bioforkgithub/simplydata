@@ -1,5 +1,10 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
-Kept 12 of 18 rows where class is one of "A", "B". The table was changed (table.undo() takes it back).
-The correlation between "hours" and "marks" is r = 0.88 in A (6 rows) and r = 0.83 in B (6 rows): a difference of 0.0505 (values from -0.612 to 0.835 fit the data, Zou's 95 % CI).
-If the two correlations were truly the same, a difference this big or bigger would turn up in about 82 of 100 studies like this one (p = 0.818). This does not show that the correlations are the same.
-Test: Fisher's z test for two correlations in separate groups (z = 0.230), as R cocor::cocor.indep.groups(test = "fisher1925").
+The correlation between "hours" and "marks", allowing for "height", is r = 0.88 (Pearson, 18 rows): very strong, going up; without allowing for it, r = 0.88.
+If there were truly no link once "height" is allowed for, a link this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Method: partial correlation, as R ppcor::pcor.test(method = "pearson"): the link that is left after taking out what both columns share with "height". A correlation does not show that one thing causes the other.
+Gives back the result as a one-row table (show="result table").
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The correlation between "hours" and "marks" once "height" is taken out of "marks" only is r = 0.88 (Pearson, 18 rows): very strong, going up; without taking it out, r = 0.88.
+If there were truly no link once "height" is taken out of "marks", a link this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Method: semi-partial (part) correlation, as R ppcor::spcor.test(method = "pearson"): what "hours" shares with the part of "marks" that "height" does not explain. Squared, it is the share of "hours" that "marks" explains on top of "height". A correlation does not show that one thing causes the other.
+Gives back the result as a one-row table (show="result table").

@@ -293,13 +293,13 @@ def test_a_printed_source_has_no_double_full_stop(chapter):
 # (chapter number -> entry number -> the quoted numbers). Every other decimal in a reading must be a printed number.
 QUOTED_ELSEWHERE = {
     7: {2: {"0.88"},                        # Pearson's r of entry 1
-        8: {"0.38", "0.44", "0.88"},        # xi with the rows in other orders (review 2026-12-15); r of entry 1
-        9: {"0.5"},                         # the fewest hours in the data
-        10: {"6.16"}, 11: {"6.16"},         # the least-squares slope of entry 9
-        13: {"0.78", "0.76"},               # R squared and adjusted R squared of the straight line (entry 9)
-        14: {"3.5"},                        # a response typed in the code
-        15: {"3.0"},                        # exp(b) - 1, the yearly growth in %
-        17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
+        9: {"0.38", "0.44", "0.88"},        # xi with the rows in other orders (review 2026-12-15); r of entry 1
+        10: {"0.5"},                        # the fewest hours in the data
+        11: {"6.16"}, 12: {"6.16"},         # the least-squares slope of entry 10
+        14: {"0.78", "0.76"},               # R squared and adjusted R squared of the straight line (entry 10)
+        15: {"3.5"},                        # a response typed in the code
+        16: {"3.0"},                        # exp(b) - 1, the yearly growth in %
+        18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect

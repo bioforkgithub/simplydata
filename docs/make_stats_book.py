@@ -318,7 +318,7 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
         return r"\begin{itemize}" + "".join(r"\item " + rich(line) for line in lines) + r"\end{itemize}"
 
     # \needspace keeps the title, "Your question" and the start of the box (or of "The idea") on one page; the headings
-    # of the two lists keep their first lines with them, as "What it prints" does
+    # of the two lists and "In simplydata" keep their first lines with them, as "What it prints" does
     out = [r"\needspace{" + ("16" if entry.further else "8") + r"\baselineskip}\section{" + esc(entry.title)
            + r"}\label{entry:" + f"{chapter.folder}:{n}" + "}",
            r"\noindent\textbf{Your question.} " + rich(entry.question)]
@@ -328,7 +328,7 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
             r"\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak" + items(entry.use_when),
             r"\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak"
             + items(entry.not_when),
-            r"\par\noindent\textbf{In simplydata}", listing(entry_code(entry))]
+            r"\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak", listing(entry_code(entry))]
     if (BOOK / _output_name(chapter, n)).exists():
         out.append(r"\printedoutput{" + _output_name(chapter, n) + "}")
     code = entry_code(entry)

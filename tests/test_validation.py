@@ -272,7 +272,7 @@ def test_readme_counts_of_the_study_are_true():
     assert sum(kinds.values()) == len(study.CASES), "every case is of one of the kinds the README names"
     assert f"The other {kinds['closed form']} are closed-form checks" in text
     found = re.search(r"The study now has (\d+) cases on (\d+) datasets \((\d+) with a published or certified answer, "
-                      r"(\d+) compared with the parent package and R, (\d+) made-up edge cases\)", text)
+                      r"(\d+) compared with the parent package and R, (\d+) made-up cases\)", text)
     assert found, "the sentence with the study's counts is missing from validation/README.md"
     assert tuple(map(int, found.groups())) == (len(study.CASES), len(datasets), kinds["published"],
                                                kinds["real data"], kinds["made-up"])

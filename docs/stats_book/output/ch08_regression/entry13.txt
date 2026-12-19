@@ -1,4 +1,19 @@
-A percentile line is the line under which a share of the values of "marks" fall, at each value of "hours": the 90th percentile line has 90 % of the values below it.
-At the 90th percentile of "marks":
-  hours: for each 1 more the line goes up by 3.03 (95 % CI 2.08 to 3.98); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: R quantreg::rq(marks ~ hours, tau = 0.9) (Koenker & Bassett 1978), standard errors by summary(se = "nid") (Hendricks-Koenker sandwich, which allows the spread to change with the other columns). simplydata chooses "nid" for every number of rows so that each line has an interval and a p-value; R's own default below 1001 rows is "rank" (intervals only).
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Explaining "marks" from "hours" (18 rows). Each effect below holds the other columns fixed:
+  intercept: 30.2, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 6.01 more "marks" (95 % CI 4.72 to 7.31); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median absolute deviation), as R MASS::rlm(marks ~ hours) (statsmodels RLM): rows far from the model are given less weight, so a few outliers in the column explained pull the effects less. Standard errors by Huber's H1 formula; R's summary(rlm) uses a slightly different small-sample correction, so its standard errors differ in the third digit. Wald 95 % intervals and z-tests. It does not resist unusual values in the using= columns (leverage): table.show_rows_that_pull_model() finds those.
+Scale (the typical distance of a row from the model, by the median absolute deviation): 6.47.
+How well it fits: Huber's robust regression has no likelihood or R squared to compare (as R MASS::rlm()).
+Rows given less weight (2 of 18; 1 is full weight): row 7 (weight 0.36), row 5 (weight 0.86).
+A link does not show that one thing causes the other.
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
+Explaining "marks" from "hours" and "sleep" (161 rows). Each effect below holds the other columns fixed:
+  intercept: 13.6, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.70 more "marks" (95 % CI 2.16 to 3.24); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  sleep: each 1 more "sleep" goes with 2.66 more "marks" (95 % CI 1.25 to 4.07); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0002).
+Method: robust regression by the MM-estimator (statsmodels RLMDetSMM: that S fit first, then an M-step with Tukey's biweight at 95 % efficiency, the scale kept from the S fit), as R robustbase::lmrob(marks ~ hours + sleep): rows far from the model are given less weight, and up to half of the rows may be outliers, in the column explained or in the using= columns. R lmrob finds its S start from random subsets, statsmodels from fixed ones, so the two agree to about 3 digits; R's standard errors come from another formula (a sandwich), statsmodels' from Huber's H1. Wald 95 % intervals and z-tests.
+Scale (the typical distance of a row from the model, the S-estimator's scale as statsmodels gives it): 7.63.
+How well it fits: robust regression has no likelihood to compare, and simplydata gives no R squared for it (R robustbase::lmrob() gives a robust R squared, which simplydata does not report).
+Rows given less weight (161 of 161; 1 is full weight): row 47 (weight 0.10), row 62 (weight 0.32), row 40 (weight 0.47), row 158 (weight 0.47), row 39 (weight 0.51), row 51 (weight 0.51), row 30 (weight 0.54), row 163 (weight 0.54), and 153 more.
+A link does not show that one thing causes the other.

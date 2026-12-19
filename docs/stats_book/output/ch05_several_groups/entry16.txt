@@ -1,0 +1,12 @@
+The standard deviation of "age" is 12.6 in intensive care and 15.4 in surgery.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 3 of 100 studies like this one (p = 0.025).
+Test: F test of two variances (F = 0.674, df = 106 and 192; 95 % CI of the ratio of the variances 0.485 to 0.952), as R var.test(), run in R; it assumes bell-shaped values and is easily fooled when they are not.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.
+The standard deviation of "age" is 12.6 in intensive care and 15.4 in surgery.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p = 0.0002).
+Test: Ansari-Bradley test (AB = 9438.5), run in R (ansari.test()), because with tied values R takes the average of AB from the tied ranks, SciPy the one for untied values; it uses ranks, so it does not need bell-shaped values, but it assumes the groups have the same middle.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.
+The standard deviation of "age" is 12.6 in intensive care and 15.4 in surgery.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p = 0.0010).
+Test: Mood's test of scale (z = -3.30), as R mood.test(); it uses ranks, so it does not need bell-shaped values, but it assumes the groups have the same middle.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.

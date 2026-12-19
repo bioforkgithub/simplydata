@@ -71,8 +71,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.check_model_of show="numbers"', 'table.check_model_of outcome="yes or no" (Box-Tidwell)'),  # book gaps, batch A: entry text follows with the chapter extensions
-        checklist=("O02", "O05", "O31"),
+        keys=('table.check_model_of show="numbers"',),
+        checklist=("O02", "O05"),
         title="The check as numbers: tests of equal spread and variance inflation factors",
         question="Is the spread of the residuals the same everywhere, and are my columns too much alike?",
         idea=(
@@ -112,8 +112,8 @@ ENTRIES = [
             "A large p-value does not show that the spread is even, as the printout says. Hours and sleep each "
             "have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag "
             "is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps "
-            "only the row of the Breusch-Pagan test. In a report, write it like this. \"There was no sign of uneven spread "
-            "(Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\""
+            "only the row of the Breusch-Pagan test. In a report, write it like this. \"There was no clear sign of uneven "
+            "spread (Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\""
         ),
         references=("breusch1979", "koenker1981", "white1980", "obrien2007"),
         terms=("Breusch-Pagan test", "White's test", "linked columns", "variance inflation factor"),
@@ -185,6 +185,60 @@ ENTRIES = [
             "may notice the schools instead. So always ask how the table is sorted before you read them.",
         ),
     ),
+    # ---------------------------------------------------------------- book gaps: F9 (Box-Tidwell)
+    Entry(
+        keys=('table.check_model_of outcome="yes or no" (Box-Tidwell)',),
+        checklist=("O31",),
+        title="A straight line on the log-odds scale: the Box-Tidwell test",
+        question="In a model for yes or no, does each number column act in a straight line, or does it bend?",
+        idea=(
+            "A model for yes or no, such as passing a test, works on the log of the odds (chapter 10). It "
+            "assumes that each number column moves the log-odds in a straight line. One more hour of study adds "
+            "the same amount, whether it is the first hour or the tenth. If the true effect bends, the model gets "
+            "the chances wrong at some hours. check_model_of with outcome=\"yes or no\" adds the Box-Tidwell "
+            "test. For each number column it adds one more term: the column times its own log. Then it fits the "
+            "model again and asks if that term matters. A small p-value means the column bends. A large one means "
+            "the data give no clear sign of a bend. That does not show that the line is straight. The test takes "
+            "a log, so it needs values above 0. Columns with 0 or below are left out with a note. The same check "
+            "also gives the calibration picture, the Brier score and the Hosmer-Lemeshow test of the model."
+        ),
+        use_when=(
+            "You fit a model for yes or no with one or more number columns.",
+            "You want to know if a number column acts in a straight line on the log-odds scale.",
+            "Every value of the column is above 0.",
+        ),
+        not_when=(
+            "The column has values of 0 or below. The test is left out; fit a curve with with_knots= in "
+            "table.explain (chapter 8) and compare the models.",
+            "The outcome is a number. Use the tests for a missed bend, show=\"numbers\" in "
+            "table.check_model_of (this chapter).",
+            "You already know the effect bends. Fit the curve directly with with_knots= in table.explain "
+            "(chapter 8).",
+        ),
+        code=('underneath:table.check_model_of outcome="yes or no" (Box-Tidwell)',),
+        reading=(
+            "The code models \"passed\", a yes-or-no column of the made-up table \"school\", from hours and "
+            "sleep. 19 rows have an empty cell, so 161 rows are used. The printout first names the five pictures "
+            "of the check. The Brier score is 0.177. Always guessing the share of passes would give 0.247, so the "
+            "model does better. The Hosmer-Lemeshow test gives p = 0.830, so it finds no clear misfit. Then comes "
+            "the Box-Tidwell line. It finds no clear sign that either column bends: each of the 2 p-values is "
+            "0.05 or above. As the printout says, the data cannot tell. Hours and sleep each have a variance "
+            "inflation factor of 1.05, so they are hardly linked. The last lines keep the Box-Tidwell row of "
+            "hours from the table of numbers. The pupils come from 12 schools, so with real data like these, "
+            "use grouped_by= (chapter 12). In a report, write: \"The Box-Tidwell test gave no clear sign of a "
+            "bend (each p-value 0.05 or above).\""
+        ),
+        references=("box1962", "hosmer2013"),
+        terms=("Box-Tidwell test",),
+        further=(
+            "A model for yes or no turns a straight line into chances. The line lives on the log-odds scale, "
+            "where each hour of study adds the same amount.",
+            "Real effects can bend. The first hours of study may help a lot, and later hours less. Then a straight "
+            "line gets some chances wrong.",
+            "The Box-Tidwell test adds a small bend to each column and checks if the bend helps. If it clearly "
+            "helps, fit a curve instead. If it does not, the straight line may do, but the test cannot prove it.",
+        ),
+    ),
     Entry(
         keys=("table.check_model_of sorted_by=",),
         checklist=("O06",),
@@ -243,7 +297,7 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.show_rows_that_pull_model", 'table.show_rows_that_pull_model show="all measures"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        keys=("table.show_rows_that_pull_model", 'table.show_rows_that_pull_model show="all measures"'),
         checklist=("O04", "O29"),
         title="Rows that pull the model: leverage, studentised residuals and Cook's distance",
         question="Which rows change my model the most, and should I worry about them?",
@@ -257,12 +311,15 @@ ENTRIES = [
             "Cook's distance above 4 divided by the number of rows, the biggest first. That cut-off is a rule of "
             "thumb, not a test. Above 1, a row pulls very strongly. A row that pulls is a row to look at, not a row "
             "to drop. Check it for a typing mistake first. If it is real, fit the model with and without it, and "
-            "report both."
+            "report both. show=\"all measures\" adds three more measures for every row. DFBETAS says how far each "
+            "effect would move without the row. DFFITS says the same of the row's own predicted value. The "
+            "covariance ratio says whether the row makes the wobbles of the effects smaller or bigger."
         ),
         use_when=(
             "You want to know if a few rows decide the answer of a model.",
             "You want to find typing mistakes that matter.",
             "The model comes from table.explain, with or without grouped_by=.",
+            "You want to know which effect a row moves, not only the model as a whole: use show=\"all measures\".",
         ),
         not_when=(
             "You want to drop rows to get a nicer answer. Do not; report the model with all rows, and use "
@@ -271,7 +328,7 @@ ENTRIES = [
             "(chapter 1).",
             "You want the whole set of checks. Use table.check_model_of (this chapter).",
         ),
-        code=("help:table.show_rows_that_pull_model",),
+        code=("help:table.show_rows_that_pull_model", 'underneath:table.show_rows_that_pull_model show="all measures"'),
         reading=(
             "The model is marks from hours and breakfast, on 180 rows. The cut-off is 4 divided by 180, or 0.0222. "
             "12 rows lie above it, and the ten biggest are shown. Row 47 pulls most. That pupil studied 2.40 hours "
@@ -281,10 +338,13 @@ ENTRIES = [
             "is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count "
             "from 0, as in Python. The method line names the statsmodels call and the R functions that agree. "
             "In a report, write it like this. \"No row had a large influence on the model (largest Cook's distance 0.046, row "
-            "47).\""
+            "47).\" The second code models marks from hours and sleep, on 161 rows with 3 effects, counting the intercept. 17 rows move "
+            "at least one effect by more than 2 divided by the square root of 161, or 0.158. 9 rows move their "
+            "own prediction by more than 0.273. 16 rows have a covariance ratio further from 1 than 0.0559. These "
+            "cut-offs come from Belsley, Kuh and Welsch, and they flag rows to look at."
         ),
-        references=("cook1977", "hoaglin1978", "bollen1990"),
-        terms=("leverage", "studentised residual", "Cook's distance"),
+        references=("cook1977", "hoaglin1978", "bollen1990", "belsley1980"),
+        terms=("leverage", "studentised residual", "Cook's distance", "DFBETAS", "DFFITS", "covariance ratio"),
         further=(
             "Imagine a seesaw with a line of children on it. A child far from the middle moves the seesaw more "
             "than a child near the middle. That is leverage: being far out in the columns the model uses.",
@@ -294,6 +354,8 @@ ENTRIES = [
             "change? A big change means the answer leans on that one row.",
             "Such a row may be a typing mistake. Or it may be the most interesting row you have. Either way, look "
             "at it. Never remove it just because it is in the way.",
+            "You can also ask a narrower question. Which effect would this row move? A row may shift the effect of "
+            "hours a lot and leave sleep alone.",
         ),
     ),
     # ---------------------------------------------------------------- comparing models
@@ -481,6 +543,8 @@ ENTRIES = [
             "You want to know if one column helps. Use table.compare_models (this chapter).",
             "You want to know how well the model predicts new rows. Use check_on_left_out_rows=True on "
             "table.compare_models (this chapter).",
+            "You want Stein's shrunken R squared, a guess of the R squared in new rows. simplydata does not give "
+            "it; check_on_left_out_rows=True on table.compare_models measures how well the model predicts new rows directly (this chapter).",
             "You want to know if the model keeps its promises. A good fit does not show that; use "
             "table.check_model_of (this chapter).",
         ),

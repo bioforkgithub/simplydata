@@ -5,6 +5,18 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, book gaps A, B and C: new or extended entries for every item of the three batches. These are
+  trimmed averages (chapters 4, 5, 8, 12 and 14), the mosaic plot and log-linear analysis (chapter 6), hidden bell
+  curves and the semi-partial correlation (chapter 7), Box-Tidwell and the influence measures (chapter 9),
+  within-subject error bars, centring and AR(1) inside a mixed model (chapter 12), Hartley's Fmax (chapter 5), r
+  from a reported test (chapter 4) and units (chapter 1). Chapter 2 gains a first entry on chances from a list of
+  every outcome, with Venn diagrams. Chapters 5 and 9 point to PERMANOVA and cross-validation for robust MANOVA
+  and Stein's shrunken R squared, left out. New checklist rows AE01, M17, O32 and Y21; seven new validation cases
+  (two dice, centring within groups, and the book's examples on warpbreaks, birthwt, sleepstudy, sleep and two
+  fields of meadow, each a table that suits its method). Box-Tidwell has its own entry in chapter 9.
+- check_model_of(outcome="yes or no"): when no column bends clearly, the Box-Tidwell line now says "no clear sign
+  that any column bends", and that the data cannot tell, instead of "no column bends".
+- The statistics book keeps the heading "In simplydata" with the first lines of its code on one page.
 - Book gaps, batch C (the statistics book's topic checklist): the rest of the trimmed-average family on
   `compare_averages_of(based_on="trimmed averages")`, all from R WRS2: two or three group columns
   (`for_each_group_in=[...]`, `t2way` and `t3way`, whose p-values come in WRS2's steps of 0.001, said in the

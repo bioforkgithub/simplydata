@@ -1,5 +1,7 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
-The correlation between "hours" and "marks", allowing for "height", is r = 0.88 (Pearson, 18 rows): very strong, going up; without allowing for it, r = 0.88.
-If there were truly no link once "height" is allowed for, a link this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Method: partial correlation, as R ppcor::pcor.test(method = "pearson"): the link that is left after taking out what both columns share with "height". A correlation does not show that one thing causes the other.
-Gives back the result as a one-row table (show="result table").
+Covariances between 3 columns (each pair uses the rows where both columns have a number; the diagonal is each column's variance): "hours" and "marks": 33.31; "hours" and "height": -1.12; "marks" and "height": -2.2.
+A covariance is in the units of the two columns multiplied, so its size depends on the units; the correlation (show="r") is the same link without units, from -1 to 1.
+Method: pandas DataFrame.cov() (divide by n - 1), as R cov(use = "pairwise.complete.obs"); R's default use = "everything" gives NA where a column has an empty cell.
+Robust covariances between 3 columns (the minimum covariance determinant, 301 rows; the diagonal is each column's robust variance): "x1" and "x2": 0.53; "x1" and "x3": 0.43; "x2" and "x3": 0.33. The robust averages: "x1" 4.9, "x2" 6.11, "x3" 2.14.
+Rows far from the others count less (or not at all), so a few outliers pull these numbers less than the plain covariance (leave out giving_outliers_less_weight=).
+Method: statsmodels robust.covariance.CovDetMCD() with its own defaults (h = (n + columns + 1) // 2 rows, then reweighted), as R robustbase::covMcd(x, nsamp = "deterministic"), which scales the reweighted covariance by a consistency factor from the share of rows kept (statsmodels uses the chi-square share) and by default also by a small-sample correction factor, so while the same rows are kept its covariances differ by one factor (the same shape).

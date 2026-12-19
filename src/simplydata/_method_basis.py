@@ -541,7 +541,7 @@ REFERENCES: dict[str, Reference] = {
     "hoaglin1987": _ref("Hoaglin & Iglewicz 1987", "Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149.", doi="10.1080/01621459.1987.10478551"),
     "yap2011": _ref("Yap & Sim 2011", "Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155.", doi="10.1080/00949655.2010.520163"),
     "stute1993": _ref("Stute et al. 1993", "Stute W, González Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256.", doi="10.1007/BF02613687"),
-    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274.", doi="10.1037/1082-989X.8.3.254"),
+    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8(3):254-274.", doi="10.1037/1082-989X.8.3.254"),
     "przyborowski1940": _ref("Przyborowski & Wilenski 1940", "Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323.", doi="10.1093/biomet/31.3-4.313"),
     "fay2010b": _ref("Fay 2010", "Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2(1):53-58.", doi="10.32614/RJ-2010-008"),
     "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68.", doi="10.2307/2530643"),
@@ -2027,9 +2027,11 @@ BASIS["table.explain grouped_by="] = _b(
     "They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the "
     "error rate near 5 % (Luke 2017), which p_value_by=\"satterthwaite\" gives (lmerTest's own default). The "
     "random-intercept model is that of Laird & Ware 1982; the marginal and conditional R squared are Nakagawa & "
-    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them.",
+    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them. A column that varies within and between groups "
+    "mixes two effects; centring it within groups with add_column(for_each_group_in=) and adding the group "
+    "averages separates them (Kreft et al. 1995; Enders & Tofighi 2007).",
     ("harville1977", "bates2015", "luke2017", "satterthwaite1946", "kenward1997", "harrison2018", "bolker2009",
-     "laird1982", "nakagawa2013"), "P5",
+     "laird1982", "nakagawa2013", "kreft1995", "enders2007"), "P5",
     "Fewer than 5 groups get a note (poorly estimated; Harrison et al. 2018); groups at least as many as rows, "
     "fewer than 2 groups and other outcomes are refused; a singular fit and a fit that did not settle get notes.",
     "starting value")
@@ -9114,10 +9116,10 @@ BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
 # book gaps, batch A (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
 REFERENCES.update({
     "belsley1980": _ref("Belsley et al. 1980", "Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: "
-                        "Identifying Influential Data and Sources of Collinearity. Wiley, New York.",
+                        "Identifying Influential Data and Sources of Collinearity (1st ed.). Wiley, New York.",
                         doi="10.1002/0471725153"),
     "mair2020": _ref("Mair & Wilcox 2020", "Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 "
-                     "package. Behavior Research Methods 52:464-488.", doi="10.3758/s13428-019-01246-w"),
+                     "package. Behavior Research Methods 52(2):464-488.", doi="10.3758/s13428-019-01246-w"),
     "wilcox2011": _ref("Wilcox & Tian 2011", "Wilcox RR, Tian TS (2011). Measuring effect size: a robust "
                        "heteroscedastic approach for two or more groups. Journal of Applied Statistics "
                        "38(7):1359-1368.", doi="10.1080/02664763.2010.498507"),
@@ -9217,6 +9219,13 @@ REFERENCES.update({
     "chinn2000": _ref("Chinn 2000", "Chinn S (2000). A simple method for converting an odds ratio to effect size for use "
                       "in meta-analysis. Statistics in Medicine 19(22):3127-3131.",
                       doi="10.1002/1097-0258(20001130)19:22<3127::AID-SIM784>3.0.CO;2-M"),
+    # centring within groups (the statistics book, chapter 12; cited by table.explain grouped_by=)
+    "enders2007": _ref("Enders & Tofighi 2007", "Enders CK, Tofighi D (2007). Centering predictor variables in "
+                       "cross-sectional multilevel models: a new look at an old issue. Psychological Methods "
+                       "12(2):121-138.", doi="10.1037/1082-989X.12.2.121"),
+    "kreft1995": _ref("Kreft et al. 1995", "Kreft IGG, de Leeuw J, Aiken LS (1995). The effect of different forms of "
+                      "centering in hierarchical linear models. Multivariate Behavioral Research 30(1):1-21.",
+                      doi="10.1207/s15327906mbr3001_1"),
 })
 BASIS["table.compare_counts_of for_each_group_in= with a list of columns"] = _b(
     "A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model "

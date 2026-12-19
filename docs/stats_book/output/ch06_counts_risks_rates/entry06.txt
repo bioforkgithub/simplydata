@@ -1,12 +1,6 @@
 Comparing how often each "infected" turns up in each "age_group" (2 x 3 table, 200 rows): Cramer's V = 0.149 (unadjusted; 95 % CI 0 to 0.276; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
-If "infected" and "age_group" were truly unrelated, differences this big or bigger would turn up in about 11 of 100 studies like this one (p = 0.107). This does not show that they are unrelated.
-Test: chi-square test of independence (chi-square = 4.47, df = 2), the usual test for counts.
-Cells that stand out (standardised residual beyond 2 or -2): "no" in "under 50" (46, expected 40.5, residual 2.02) and "yes" in "under 50" (8, expected 13.5, residual -2.02).
-Method: standardised residuals (statsmodels Table(shift_zeros=False).standardized_resids), as R chisq.test()$stdres; an empty cell stays 0 (nothing is added to the counts).
-  infected   age_group  count  expected count  standardised residual
-0       no    50 to 69     60            61.5              -0.498033
-1       no  70 or over     44            48.0              -1.400280
-2       no    under 50     46            40.5               2.023037
-3      yes    50 to 69     22            20.5               0.498033
-4      yes  70 or over     20            16.0               1.400280
-5      yes    under 50      8            13.5              -2.023037
+If "infected" and "age_group" were truly unrelated, differences this big or bigger would turn up in about 9 of 100 studies like this one (p = 0.093). This does not show that they are unrelated.
+Test: G-test, the likelihood-ratio test of independence (G = 4.76, df = 2), chosen with test_method=; as R DescTools::GTest().
+Comparing how often each "infected" turns up in each "age_group" (2 x 3 table, 200 rows): Cramer's V = 0.149 (unadjusted; 95 % CI 0 to 0.276; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
+If "infected" and "age_group" were truly unrelated, differences this big or bigger would turn up in about 11 of 100 studies like this one (p = 0.111). This does not show that they are unrelated.
+Test: chi-square test of independence (chi-square = 4.47, without Yates' correction), its p-value from 9999 random tables with the same totals (SciPy, with_seed=1), as R chisq.test(simulate.p.value = TRUE).

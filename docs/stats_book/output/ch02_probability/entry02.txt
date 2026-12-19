@@ -1,6 +1,5 @@
-95 % of the distribution is below 66.4 (normal, average 50, standard deviation 10; R: qnorm(0.95, mean = 50, sd = 10)).
-The 5th, 50th and 95th percentiles are 33.6, 50 and 66.4 (normal, average 50, standard deviation 10; R: qnorm(c(0.05, 0.5, 0.95), mean = 50, sd = 10)).
-The cut-off with a 2.5 % chance above it is 69.6 (normal, average 50, standard deviation 10; R: qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE)).
-The cut-off with a 5 % chance below it is 33.6 (normal, average 50, standard deviation 10; R: qnorm(0.05, mean = 50, sd = 10)).
-The middle 95 % of the distribution lies between 30.4 and 69.6 (normal, average 50, standard deviation 10; R: c(qnorm(0.025, mean = 50, sd = 10), qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE))).
-95 % of the distribution is below 3.58 (studentized range, groups 3, degrees of freedom 20).
+The chance of a value above 80 is 0.135 % (normal, average 50, standard deviation 10; R: pnorm(80, mean = 50, sd = 10, lower.tail = FALSE)).
+The chance of a value between 40 and 60 is 68.3 % (normal, average 50, standard deviation 10; R: pnorm(60, mean = 50, sd = 10) - pnorm(40, mean = 50, sd = 10)).
+The chance of exactly 6 is 16.7 % (whole number uniform, 1 to 6; R: extraDistr::ddunif(6, min = 1, max = 6)).
+The chance of 3 or fewer is 17.2 % (binomial, 10 tries, chance 0.5; R: pbinom(3, size = 10, prob = 0.5)).
+The height of the density curve at 60 is 0.0242 (normal, average 50, standard deviation 10; R: dnorm(60, mean = 50, sd = 10)); it is not a chance, a chance is an area under the curve.

@@ -1,5 +1,9 @@
-"auc": 18 subjects in a 2 x 2 crossover (9 reference then test and 9 test then reference).
-Ratio of the geometric means, test / reference: 94.74 % (90 % CI 88.18 % to 101.80 %). Within-subject CV 12.39 %.
-The 90 % interval lies inside 80.00 % to 125.00 %, so test and reference are bioequivalent for "auc" (two one-sided tests at 5 % each).
-Method: the EMA (2010) model with all effects fixed: statsmodels OLS of log(auc) on sequence, subject (within sequence), period and formulation, as R lm(log(auc) ~ sequence + subject + period + formulation); the 90 % interval taken back from logs; within-subject CV sqrt(exp(MSE) - 1), as R PowerTOST::se2CV().
-simplydata does not test for carry-over first: that two-stage procedure biases the result (Freeman 1989), and a washout long enough to rule it out is part of the design.
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0627, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.64 (95 % CI 1.41 to 1.90); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and rows in the same group alike ("exchangeable"), as R geepack::geeglm(passed ~ hours, id = school, family = binomial, corstr = "exchangeable") (statsmodels GEE); counted as yes: "passed" = "yes". Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+12 groups in "school". Working correlation between rows of a group: 0.199. The effects are averages over the whole population of groups, not for one group.
+Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.
+Added "predicted marks": the fitted value of "marks" from "hours" (GEE, effects for the whole population (statsmodels GEE, as R geepack::geeglm()), 180 rows).
