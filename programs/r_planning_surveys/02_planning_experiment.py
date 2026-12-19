@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 18: simplydata and R: Planning studies, experiments and surveys
+"""Understanding 101 Packages, chapter 18: simplydata and R: Planning studies, experiments and surveys
 Program 2 of 3: Planning an experiment
 
 What these R packages are for: These R packages help before and around the data: how many people a study

@@ -80,8 +80,8 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing matched columns
     Entry(
-        keys=("table.compare_averages_of matched_by=",),
-        checklist=("N05", "N06"),
+        keys=("table.compare_averages_of matched_by=", "draw_error_bars matched_by="),  # book gaps, batch B: entry text follows with the chapter extensions
+        checklist=("N05", "N06", "M16"),  # M16 (within-subject error bars): entry text follows with the chapter extensions (marked covered as batch A left its rows)
         title="The same people at several times: repeated-measures ANOVA and mixed ANOVA",
         question="I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it "
                  "change in the same way in two wards?",
@@ -635,7 +635,8 @@ ENTRIES = [
     Entry(
         keys=('table.explain grouped_by= a list with effects="for the whole population"',
               'table.explain within_groups="in time order"', 'table.explain within_groups="each pair its own"',
-              'table.explain within_groups="by gap in time"'),
+              'table.explain within_groups="by gap in time"',
+              'table.explain neighbours_alike_in_order_of= with grouped_by='),  # book gaps, batch B: entry text follows with the chapter extensions
         checklist=("M13",),
         title="How alike rows of a group are: working correlations in GEE, including AR(1)",
         question="My rows are classes inside schools, or visits in time order. Which working correlation should "

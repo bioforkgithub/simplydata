@@ -1465,6 +1465,19 @@ def _add_book_gaps():
 _add_book_gaps()
 
 
+# ---------------------------------------------------------------- 2026-12-18: book gaps, batch B (validation/cases_book_gaps_b.py)
+def _add_book_gaps_b():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_book_gaps_b", HERE / "cases_book_gaps_b.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_book_gaps_b()
+
+
 # ---------------------------------------------------------------- tables read from R packages (DATA_LICENSES.md)
 def _read_from_r():
     """Every dataset whose table comes from a GPL or LGPL R package is read from that package (validation/r_data.py)

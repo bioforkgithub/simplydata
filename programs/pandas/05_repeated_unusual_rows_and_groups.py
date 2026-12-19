@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 1: simplydata and pandas
+"""Understanding 101 Packages, chapter 1: simplydata and pandas
 Program 5 of 16: Repeated rows, unusual rows and whole groups
 
 What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas

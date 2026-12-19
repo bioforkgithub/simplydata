@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 769 commands in 67 cards, version 0.3.0.\par}
+work. 773 commands in 67 cards, version 0.3.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -158,7 +158,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}bars(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} error=\textquotedbl{}standard deviation\textquotedbl{})}}{Error bars on top of averages: how spread out, or how sure, the values are.}{seaborn \code{barplot()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars(\textquotedbl{}standard error\textquotedbl{})}\opts{\code{of\_\allowbreak{}kind=}, \code{column=}, \code{dodge=}, \code{column\_\allowbreak{}x=}, \code{every=}, \code{with\_\allowbreak{}arrow=}, \code{drawn\_\allowbreak{}as=}, \code{column\_\allowbreak{}z=}}}{Error bars on dots or lines.}{matplotlib \code{scatterplot()}, \code{groupby().\allowbreak{}agg()}, \code{errorbar()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars(\textquotedbl{}standard error\textquotedbl{})}\opts{\code{of\_\allowbreak{}kind=}, \code{column=}, \code{dodge=}, \code{column\_\allowbreak{}x=}, \code{every=}, \code{with\_\allowbreak{}arrow=}, \code{drawn\_\allowbreak{}as=}, \code{column\_\allowbreak{}z=}, \code{matched\_\allowbreak{}by=}}}{Error bars on dots or lines.}{matplotlib \code{scatterplot()}, \code{groupby().\allowbreak{}agg()}, \code{errorbar()}}
 
 \cmd{\code{chart.\allowbreak{}fit\_\allowbreak{}line()}\opts{\code{with\_\allowbreak{}confidence\_\allowbreak{}band=}, \code{show\_\allowbreak{}equation=}, \code{colour=}, \code{thickness=}, \code{one\_\allowbreak{}line\_\allowbreak{}for\_\allowbreak{}all=}, \code{transparency=}}}{A straight line that fits the dots best (linear regression).}{SciPy \code{scatterplot()}, \code{linregress()}, \code{linspace()}, \code{min()}, \code{max()}, \code{plot()}}
 
@@ -201,6 +201,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{sdata.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}pairs(sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{}),\allowbreak{} colour=\textquotedbl{}class\textquotedbl{})}\opts{\code{data}, \code{colour=}, \code{columns=}, \code{with\_\allowbreak{}fit\_\allowbreak{}lines=}}}{Every number column against every other.}{seaborn \code{enumerate()}, \code{twinx()}, \code{kdeplot()}, \code{set\_\allowbreak{}ylabel()}, \code{scatterplot()}, \code{set()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}share\_\allowbreak{}tiles(x=\textquotedbl{}ward\textquotedbl{},\allowbreak{} colour=\textquotedbl{}infected\textquotedbl{})}\opts{\code{x=}, \code{colour=}, \code{transparency=}}}{Tiles that show how the groups of one column split into the groups of another (a mosaic plot).}{statsmodels \code{mosaic()}}
+
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}shared\_\allowbreak{}circles(\textquotedbl{}fruit\textquotedbl{},\allowbreak{} colour=\textquotedbl{}shop\textquotedbl{})}\opts{\code{column=}, \code{colour=}, \code{transparency=}}}{Circles that show which values two or three groups share (a Venn diagram).}{matplotlib-venn \code{unique()}, \code{set()}, \code{loc[]}, \code{venn2()}}
 
 \end{cardtable}
 
@@ -692,6 +694,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}change\_\allowbreak{}column(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}marks / 10\textquotedbl{})}\opts{\code{column=}, \code{formula=}, \code{by\_\allowbreak{}adding=}, \code{by\_\allowbreak{}subtracting=}, \code{by\_\allowbreak{}multiplying=}, \code{by\_\allowbreak{}dividing=}, \code{by\_\allowbreak{}joining\_\allowbreak{}text=}, \code{separator=}, \code{by\_\allowbreak{}running=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} and 8 more}}{Change the values of a column in place, with the same ways as \code{add\_\allowbreak{}column()}.}{pandas \code{assign()} \textperiodcentered{} Polars \code{with\_\allowbreak{}columns()}, \code{col()}}
 
+\cmd{\code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}in(\textquotedbl{}temperature\textquotedbl{},\allowbreak{} to=\textquotedbl{}fahrenheit\textquotedbl{},\allowbreak{} recorded\_\allowbreak{}in=\textquotedbl{}celsius\textquotedbl{})}\opts{\code{column=}, \code{to=}, \code{recorded\_\allowbreak{}in=}}}{Change the numbers of a column into another unit, such as celsius into fahrenheit or km/h into m/s.}{SciPy \code{convert\_\allowbreak{}temperature()}}
+
 \cmd{\code{table.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}categories(\textquotedbl{}nurse\_\allowbreak{}rating\textquotedbl{},\allowbreak{} in\_\allowbreak{}order=[\textquotedbl{}mild\textquotedbl{},\allowbreak{} \textquotedbl{}moderate\textquotedbl{},\allowbreak{} \textquotedbl{}severe\textquotedbl{}])}\opts{\code{column=}, \code{in\_\allowbreak{}order=}}}{Turn a text column into categories: a fixed list of values, in an order you give.}{pandas \code{Categorical()}, \code{sort\_\allowbreak{}values()} \textperiodcentered{} Polars \code{Enum()}, \code{with\_\allowbreak{}columns()}, \code{col().\allowbreak{}cast()}, \code{with\_\allowbreak{}row\_\allowbreak{}index().\allowbreak{}sort().\allowbreak{}drop()}}
 
 \cmd{\code{table.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}title\_\allowbreak{}case(\textquotedbl{}name\textquotedbl{})}\opts{\code{column=}}}{Start each word with a capital letter (\code{\textquotedbl{}asha ali\textquotedbl{}} becomes \code{\textquotedbl{}Asha Ali\textquotedbl{}}).}{pandas \code{str.\allowbreak{}lower()}, \code{assign()}, \code{str.\allowbreak{}title()} \textperiodcentered{} Polars \code{col().\allowbreak{}str.\allowbreak{}to\_\allowbreak{}lowercase()}, \code{with\_\allowbreak{}columns()}, \code{col().\allowbreak{}str.\allowbreak{}to\_\allowbreak{}titlecase()}}
@@ -848,6 +852,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{sdata.\allowbreak{}compare\_\allowbreak{}averages(averages=[63.\allowbreak{}2,\allowbreak{} 68.\allowbreak{}9],\allowbreak{} standard\_\allowbreak{}deviations=[8.\allowbreak{}1,\allowbreak{} 9.\allowbreak{}0],\allowbreak{} counts=[20,\allowbreak{} 22])}\opts{\code{averages=}, \code{standard\_\allowbreak{}deviations=}, \code{counts=}, \code{names=}, \code{test\_\allowbreak{}method=}}}{Are the averages of the groups different? From the summary numbers of each group.}{R \code{BSDA::tsum.\allowbreak{}test()} \textperiodcentered{} SciPy \code{ttest\_\allowbreak{}ind\_\allowbreak{}from\_\allowbreak{}stats()}}
 
 \cmd{\code{sdata.\allowbreak{}compare\_\allowbreak{}counts([[20,\allowbreak{} 40],\allowbreak{} [30,\allowbreak{} 30]])}\opts{\code{counts=}, \code{test\_\allowbreak{}method=}}}{Are the rows and columns of a table of counts linked? From the counts alone.}{SciPy \code{chi2\_\allowbreak{}contingency()}, \code{contingency.\allowbreak{}association()}, \code{expected\_\allowbreak{}freq.\allowbreak{}min()}}
+
+\cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}from(t=2.\allowbreak{}31,\allowbreak{} degrees\_\allowbreak{}of\_\allowbreak{}freedom=28)}\opts{\code{t=}, \code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=}, \code{z=}, \code{rows=}, \code{d=}, \code{odds\_\allowbreak{}ratio=}}}{The correlation r from a statistic a paper reports: t, z, Cohen's d or an odds ratio.}{R \code{effectsize::t\_\allowbreak{}to\_\allowbreak{}r()}}
 
 \end{cardtable}
 
@@ -1791,6 +1797,8 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}tan(full\_\allowbreak{}turn=360)}\opts{\code{full\_\allowbreak{}turn=}}}{The tangent of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}{NumPy \code{tan()}, \code{deg2rad()}}
 
 \cmd{\code{numbers.\allowbreak{}change\_\allowbreak{}angles\_\allowbreak{}to(\textquotedbl{}degrees\textquotedbl{})}\opts{\code{unit=}, \code{remove\_\allowbreak{}jumps=}}}{Change angles between radians and degrees (NumPy rad2deg, deg2rad).}{NumPy \code{rad2deg()}}
+
+\cmd{\code{numbers.\allowbreak{}change\_\allowbreak{}unit(to=\textquotedbl{}km\textquotedbl{},\allowbreak{} recorded\_\allowbreak{}in=\textquotedbl{}miles\textquotedbl{})}\opts{\code{to=}, \code{recorded\_\allowbreak{}in=}}}{Change the numbers into another unit, such as miles into km.}{SymPy \code{convert\_\allowbreak{}to()}}
 
 \cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest()}\opts{\code{over=}}}{Where the biggest number is, counting from 0 as in Python (NumPy argmax).}{NumPy \code{nanargmax()}}
 

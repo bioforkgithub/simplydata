@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 8: simplydata and SciPy
+"""Understanding 101 Packages, chapter 8: simplydata and SciPy
 Program 18 of 21: Breaking a matrix down, and matrix functions (matrices, part 2)
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

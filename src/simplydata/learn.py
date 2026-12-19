@@ -56,7 +56,9 @@ GROUPS = [
                     "draw_density", "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_qq_dots",
                     "draw_cumulative_share", "sdata.draw_all_pairs",
                     # book gaps, batch A (2026-12-17): the mosaic plot
-                    "draw_share_tiles"]),
+                    "draw_share_tiles",
+                    # book gaps, batch B (2026-12-18): the Venn diagram
+                    "draw_shared_circles"]),
     ("Lines and shading", ["draw_line_at_x", "draw_line_at_y", "draw_line_with_slope", "shade_between_x",
                            "shade_between_y",
                            # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
@@ -152,6 +154,7 @@ GROUPS = [
                      "table.turn_into_yes_or_no", "table.turn_into_lengths_of_time",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
+                     "table.change_unit_in",  # book gaps, batch B (2026-12-18)
                      "table.turn_into_categories", "table.turn_into_title_case",
                      # families for 100 %, batch 31 (approved by Manish 2026-11-28)
                      "table.turn_into_sentence_case", "table.turn_into_standard_characters",
@@ -178,7 +181,9 @@ GROUPS = [
                            "table.add_adjusted_p_value_column", "table.compare_spreads_of", "table.compare_counts_to",
                            "table.compare_percent_to", "table.compare_matched_columns", "table.compare_shapes_of",
                            "table.check_random_order", "table.compare_correlations", "sdata.compare_averages",
-                           "sdata.compare_counts"]),
+                           "sdata.compare_counts",
+                           # book gaps, batch B (2026-12-18): r from a reported t, z, d or odds ratio
+                           "sdata.find_correlation_from"]),
     ("Risks and rates", ["table.compare_risks", "table.compare_rates", "table.find_rate_of", "sdata.compare_risks",
                          "sdata.compare_rates",
                          # S3d-2 (epidemiology and cause and effect): "more"
@@ -396,7 +401,8 @@ GROUPS = [
                                                  "nums.turn_into_decimal_numbers", "nums.find_memory_used",
                                                  "table.find_memory_used",
                                                  "nums.take_sin", "nums.take_cos", "nums.take_tan",
-                                                 "nums.change_angles_to", "nums.find_where_biggest",
+                                                 "nums.change_angles_to", "nums.change_unit",
+                                                 "nums.find_where_biggest",
                                                  "nums.find_where_smallest", "nums.make_pair_table_with"]),
     ("Blocks of numbers", ["sdata.number_block", "block.find_shape", "block.count_directions",
                            "block.find_direction_names", "block.get_number_at", "block.find_average",
@@ -714,6 +720,13 @@ HELP_EXAMPLES = {
     "draw_cumulative_share": _ex("marks", 'chart.draw_cumulative_share(x="marks", colour="class")', "draw_cumulative_share"),
     "draw_count_bars": _ex("fruit", 'chart.draw_count_bars(x="fruit", colour="shop")', "draw_count_bars"),
     "draw_share_tiles": _ex("clinic", 'chart.draw_share_tiles(x="ward", colour="infected")', "draw_share_tiles"),
+    "draw_shared_circles": textwrap.dedent("""\
+        import simplydata as sdata
+        fruit = sdata.get_example("fruit")
+        fruit.keep_rows_where("day", is_one_of=["Mon", "Tue", "Fri"])
+        chart = sdata.chart(fruit)
+        chart.draw_shared_circles("fruit", colour="day")
+        chart.save("draw_shared_circles.png")"""),
     "draw_all_dots": _ex("marks", 'chart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")', "draw_all_dots"),
     "draw_side_histograms": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_side_histograms()', "draw_side_histograms"),
     "sdata.draw_all_pairs": textwrap.dedent("""\
@@ -938,6 +951,9 @@ HELP_EXAMPLES = {
                                          'table.replace_values_in("marks", is_above=90, with_value=90)\n'
                                          'table.find_biggest_of("marks")'),
     "table.round_numbers_in": _tx("marks", 'table.round_numbers_in("hours", 0)\ntable.show_first_rows()'),
+    "table.change_unit_in": _tx("weather", 'table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")\n'
+                                           'table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")\n'
+                                           'table.show_first_rows(3)'),
     "table.change_column": _tx("marks", 'table.change_column("marks", "marks / 10")\ntable.show_first_rows()\n'
                                          'table.change_column("class", value="A or B", in_rows_where="class != \'C\'")\n'
                                          'table.count_each("class")'),
@@ -1188,6 +1204,9 @@ HELP_EXAMPLES = {
     "sdata.compare_counts": textwrap.dedent("""\
         import simplydata as sdata
         sdata.compare_counts([[20, 40], [30, 30]])"""),
+    "sdata.find_correlation_from": textwrap.dedent("""\
+        import simplydata as sdata
+        sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)"""),
     "table.compare_correlations": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                                'table.keep_rows_where("class", is_one_of=["A", "B"])\n'
                                                'table.compare_correlations("hours", "marks", for_each_group_in="class")'),
@@ -1693,6 +1712,7 @@ HELP_EXAMPLES = {
     "nums.take_cos": _nx("numbers.take_cos(full_turn=360)\nnumbers.show()", "[0, 60, 90]"),
     "nums.take_tan": _nx("numbers.take_tan(full_turn=360)\nnumbers.show()", "[0, 45, 60]"),
     "nums.change_angles_to": _nx('numbers.change_angles_to("degrees")\nnumbers.show()', "[0, 1.5708, 3.14159]"),
+    "nums.change_unit": _nx('numbers.change_unit(to="km", recorded_in="miles")\nnumbers.show()', "[1, 2.5, 26.2]"),
     "nums.find_where_biggest": _nx("print(numbers.find_where_biggest())"),
     "nums.find_where_smallest": _nx("print(numbers.find_where_smallest())"),
     "nums.make_pair_table_with": _nx("depths = sdata.number_list([0, 10, 50])\n"

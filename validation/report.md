@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-18. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51248 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51321 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1024-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528325005333 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735617844134 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773969932057 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192875670255 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877539355211 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215686634116 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208351212346 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549677414908 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246710519938 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528345094389 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735159417245 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774126168668 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193006066892 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877313130912 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215758450049 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208543882509 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549514039366 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246658342074 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61524,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
-| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
-| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -61879,6 +61879,153 @@ Note: Box & Tidwell (1962): the x log(x) term of each column, added in one refit
 | manual in 5 | R | 1 | 1 | relative 1e-12 | pass |
 
 Note: The gaps between the tiles take the same room from each column and each tile, so the shares of the drawn widths and heights equal the shares of the rows.
+
+### `table.compare_counts_of for_each_group_in= with a list of columns`
+
+**HairEyeColor: hair colour, eye colour and sex of 592 students (Snee 1974), the three-way and each two-way interaction** (real data; data: HairEyeColor)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| hair:eye:sex | statsmodels GLM (Poisson): differences of the deviances of nested models | 6.76125041877211 | 6.76125041877213 | relative 1e-06 | pass |
+| hair:eye | statsmodels GLM (Poisson): differences of the deviances of nested models | 149.916639490108 | 149.916639490108 | relative 1e-06 | pass |
+| hair:sex | statsmodels GLM (Poisson): differences of the deviances of nested models | 11.5658991926365 | 11.5658991926365 | relative 1e-06 | pass |
+| eye:sex | statsmodels GLM (Poisson): differences of the deviances of nested models | 5.00247245015452 | 5.00247245015449 | relative 1e-06 | pass |
+| p of hair:eye:sex | statsmodels GLM (Poisson): differences of the deviances of nested models | 0.661960808100301 | 0.661960808100298 | relative 1e-06 | pass |
+| p of eye:sex | statsmodels GLM (Poisson): differences of the deviances of nested models | 0.171616188848844 | 0.171616188848845 | relative 1e-06 | pass |
+| hair:eye:sex | R | 6.76125041877211 | 6.76125041877211 | relative 1e-06 | pass |
+| hair:eye | R | 149.916639490108 | 149.916639490108 | relative 1e-06 | pass |
+| hair:sex | R | 11.5658991926365 | 11.5658991926365 | relative 1e-06 | pass |
+| eye:sex | R | 5.00247245015452 | 5.00247245015452 | relative 1e-06 | pass |
+| p of hair:eye:sex | R | 0.661960808100301 | 0.661960808100301 | relative 1e-06 | pass |
+| p of eye:sex | R | 0.171616188848844 | 0.171616188848844 | relative 1e-06 | pass |
+
+Note: The three-way interaction does not matter here, so it is taken out first and step 2 tests each two-way interaction against the model with all of them (backward elimination, Bishop, Fienberg & Holland). The parent check fits the same models as Poisson GLMs, whose deviances equal loglm's at the maximum-likelihood fit.
+
+**HairEyeColor: step 3 and the final model of the backward elimination (hair:eye + hair:sex) and its fit against the saturated model** (real data; data: HairEyeColor)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| step 3, hair:sex | statsmodels GLM (Poisson): deviance and Pearson chi-square of the final model | 8.09283816704424 | 8.09283816704422 | relative 1e-06 | pass |
+| final model, likelihood-ratio chi-square | statsmodels GLM (Poisson): deviance and Pearson chi-square of the final model | 11.7637228689266 | 11.7637228689266 | relative 1e-06 | pass |
+| final model, Pearson chi-square | statsmodels GLM (Poisson): deviance and Pearson chi-square of the final model | 11.7705942828201 | 11.7705942828201 | relative 1e-06 | pass |
+| final model, degrees of freedom | statsmodels GLM (Poisson): deviance and Pearson chi-square of the final model | 12 | 12 | relative 1e-06 | pass |
+| step 3, hair:sex | R | 8.09283816704424 | 8.09283816704424 | relative 1e-06 | pass |
+| final model, likelihood-ratio chi-square | R | 11.7637228689266 | 11.7637228689266 | relative 1e-06 | pass |
+| final model, Pearson chi-square | R | 11.7705942828201 | 11.7705942828201 | relative 1e-06 | pass |
+| final model, degrees of freedom | R | 12 | 12 | relative 1e-06 | pass |
+
+Note: Backward elimination takes out the three-way term (p = 0.66), then eye:sex (p = 0.17), and stops at step 3 with hair:eye and hair:sex kept; the final model fits the counts about as well as the saturated one. Field's own example (cats and dogs dancing) is not in a public R dataset, so the check is against loglm and a Poisson GLM.
+
+**UCBAdmissions: admission, gender and department of 4526 applicants to Berkeley (Bickel et al. 1975), the three-way interaction** (real data; data: UCBAdmissions)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | statsmodels GLM (Poisson): differences of the deviances of nested models | 20.2042753272419 | 20.2042753272415 | relative 1e-06 | pass |
+| degrees of freedom | statsmodels GLM (Poisson): differences of the deviances of nested models | 5 | 5 | relative 1e-06 | pass |
+| p-value | statsmodels GLM (Poisson): differences of the deviances of nested models | 0.00114407845139397 | 0.00114407845139412 | relative 1e-06 | pass |
+| statistic | R | 20.2042753272419 | 20.2042753272419 | relative 1e-06 | pass |
+| degrees of freedom | R | 5 | 5 | relative 1e-06 | pass |
+| p-value | R | 0.00114407845139397 | 0.00114407845139397 | relative 1e-06 | pass |
+
+Note: The link of admission to gender differs between the departments (Simpson's paradox in these data), so the three-way interaction matters and the elimination stops at its first step.
+
+### `draw_error_bars matched_by=`
+
+**Student's sleep data: the same 10 patients with each drug, within-subject 95 % intervals (Cousineau 2005, Morey 2008)** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| half width, drug 1 | Cousineau's normalising and Morey's correction, worked out in NumPy, with the SciPy t quantile | 0.622173189882655 | 0.622173189882656 | relative 1e-10 | pass |
+| half width, drug 2 | Cousineau's normalising and Morey's correction, worked out in NumPy, with the SciPy t quantile | 0.622173189882655 | 0.622173189882656 | relative 1e-10 | pass |
+| average, drug 2 | Cousineau's normalising and Morey's correction, worked out in NumPy, with the SciPy t quantile | 2.33 | 2.33 | relative 1e-10 | pass |
+| half width, drug 1 | R | 0.622173189882655 | 0.622173189882656 | relative 1e-09 | pass |
+| half width, drug 2 | R | 0.622173189882655 | 0.622173189882656 | relative 1e-09 | pass |
+| average, drug 2 | R | 2.33 | 2.33 | relative 1e-09 | pass |
+
+Note: The bars are read back from the drawn chart. With two conditions Morey's correction is sqrt(2).
+
+### `table.explain neighbours_alike_in_order_of= with grouped_by=`
+
+**BodyWeight: the weights of 16 rats over 64 days, weighed on uneven days (Hand & Crowder 1996), a random intercept for each rat and continuous-time AR(1) inside each rat** (real data; data: BodyWeight (nlme))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| time | R | 0.605158575474907 | 0.605158575471276 | relative 1e-05 | pass |
+| time standard error | R | 0.078255259516296 | 0.0782552871451642 | relative 1e-05 | pass |
+| correlation of neighbours | R | 0.999824111436071 | 0.999824109363925 | relative 1e-05 | pass |
+
+Note: The rats were weighed on days 1, 8, 15 ... 43, 44 ... 64, so the gaps are uneven and simplydata uses corCAR1, as Pinheiro & Bates (2000, section 6.3.2) do for these data. Python has no mixed model with correlated neighbours, so the check is R alone.
+
+### `draw_shared_circles`
+
+**mtcars: the numbers of carburettors found among the cars with a manual and with an automatic gearbox** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| only in the first group | matplotlib-venn venn2 | 2 | 2 | exact | pass |
+| in both | matplotlib-venn venn2 | 3 | 3 | exact | pass |
+| only in the second group | matplotlib-venn venn2 | 1 | 1 | exact | pass |
+| only in the first group | R | 2 | 2 | exact | pass |
+| in both | R | 3 | 3 | exact | pass |
+| only in the second group | R | 1 | 1 | exact | pass |
+
+Note: The counts are read back from the drawn chart, from left to right; the first group is the one that comes first in the table (manual, the Mazda RX4).
+
+### `table.change_unit_in`
+
+**Lake Huron: the yearly levels 1875-1972, from feet into metres** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first level | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors): 1 ft = 0.3048 m | 176.899824 | 176.899824 | within 1e-09 (printed rounding) | pass |
+| first level | SciPy scipy.constants.foot | 176.899824 | 176.899824 | relative 1e-15 | pass |
+| last level | SciPy scipy.constants.foot | 176.771808 | 176.771808 | relative 1e-15 | pass |
+| first level | R | 176.899824 | 176.899824 | relative 1e-15 | pass |
+| last level | R | 176.771808 | 176.771808 | relative 1e-15 | pass |
+
+Note: Lake Huron's levels are in feet (R's LakeHuron, 580.38 ft in 1875). The factor is exact, so the result agrees with SciPy to rounding.
+
+### `nums.change_unit`
+
+**Nottingham: 20 years of monthly air temperatures (1920-1939), from Fahrenheit into Celsius** (real data; data: nottem)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first month | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors), 4.2.1.1: t/degC = (t/degF - 32) / 1.8 | 4.77777777777777 | 4.77777777777778 | within 1e-09 (printed rounding) | pass |
+| first month | SciPy convert_temperature | 4.77777777777777 | 4.77777777777777 | relative 1e-12 | pass |
+| average | SciPy convert_temperature | 9.46643518518518 | 9.46643518518518 | relative 1e-12 | pass |
+| warmest | SciPy convert_temperature | 19.1666666666667 | 19.1666666666667 | relative 1e-12 | pass |
+| first month | R | 4.77777777777777 | 4.77777777777778 | relative 1e-12 | pass |
+| average | R | 9.46643518518518 | 9.46643518518519 | relative 1e-12 | pass |
+| warmest | R | 19.1666666666667 | 19.1666666666667 | relative 1e-12 | pass |
+
+Note: R's nottem is in degrees Fahrenheit (40.6 in January 1920).
+
+**the exact factors of NIST SP 811: one mile, inch, foot, pound and mile an hour** (published; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| mile in km | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 1.609344 | 1.609344 | within 1e-15 (printed rounding) | pass |
+| inch in cm | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 2.54 | 2.54 | within 1e-15 (printed rounding) | pass |
+| foot in m | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 0.3048 | 0.3048 | within 1e-15 (printed rounding) | pass |
+| pound in kg | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 0.45359237 | 0.45359237 | within 1e-15 (printed rounding) | pass |
+| mph in km/h | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 1.609344 | 1.609344 | within 1e-15 (printed rounding) | pass |
+| hectare in m^2 | Thompson, A. & Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, appendix B.8 (exact factors) | 10000 | 10000 | within 1e-09 (printed rounding) | pass |
+
+Note: Each factor is exact by definition (the international inch of 1959 is 2.54 cm, the pound 0.45359237 kg), so simplydata's SymPy factor must give it to the last digit.
+
+### `sdata.find_correlation_from`
+
+**Student's sleep data: r from Student's t of the two drugs (18 degrees of freedom), against the point-biserial correlation of the rows** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| r | SciPy pointbiserialr (drug 1 as 1, so r has the sign of drug 1 minus drug 2) | -0.401662608156428 | -0.401662608156429 | relative 1e-10 | pass |
+| r | R | -0.401662608156428 | -0.401662608156429 | relative 1e-09 | pass |
+| 95 % CI low | R | -0.675632601381205 | -0.675632601381205 | relative 1e-09 | pass |
+| 95 % CI high | R | 0.0502432345686955 | 0.0502432345686955 | relative 1e-09 | pass |
+
+Note: For Student's t of two groups, r = t / sqrt(t^2 + df) equals the correlation of the values with the group (point-biserial), so the rows themselves check the conversion.
 
 ## 2. The same underneath (the manual's boxes)
 
@@ -64372,6 +64519,16 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.check_model_of outcome="yes or no" (Box-Tidwell)` | statsmodels | pandas | result | relative 1e-08 | pass |
 | `table.check_model_of outcome="yes or no" (Box-Tidwell)` | statsmodels | polars | result | relative 1e-08 | pass |
 | `draw_share_tiles` | statsmodels | pandas | chart | relative 1e-09 | pass |
+| `table.compare_counts_of for_each_group_in= with a list of columns` | R + Python | pandas | result | relative 1e-08 | pass |
+| `table.compare_counts_of for_each_group_in= with a list of columns` | R + Python | polars | result | relative 1e-08 | pass |
+| `draw_error_bars matched_by=` | R + matplotlib | pandas | chart | relative 1e-09 | pass |
+| `table.explain neighbours_alike_in_order_of= with grouped_by=` | R + Python | pandas | result | relative 1e-05 | pass |
+| `table.explain neighbours_alike_in_order_of= with grouped_by=` | R + Python | polars | result | relative 1e-05 | pass |
+| `draw_shared_circles` | matplotlib-venn | pandas | chart | relative 1e-09 | pass |
+| `table.change_unit_in` | SciPy | pandas | table | relative 1e-12 | pass |
+| `table.change_unit_in` | SciPy | polars | table | relative 1e-12 | pass |
+| `nums.change_unit` | SymPy | pandas | value | relative 1e-12 | pass |
+| `sdata.find_correlation_from` | R + Python | pandas | result | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -65828,6 +65985,13 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_correlation_between allowing_for=, taken_out_of=` (1): the column named in taken_out_of= goes second: ppcor::spcor.test(x, y, z) takes z out of y only.
 - `table.check_model_of outcome="yes or no" (Box-Tidwell)` (1): each number column with every value above 0 gets the column times its log, all in one refit, and its Wald z is the test (as R glm(... + hours:log(hours) + sleep:log(sleep), family = binomial)).
 - `draw_share_tiles` (1): a gap of 0.01 between the tiles, no words written on them; the groups in the order they first appear in the table.
+- `table.compare_counts_of for_each_group_in= with a list of columns` (1): each fit runs until the margins agree to 1e-10 (MASS's own default stops at 0.1), so the deviances are those of the maximum-likelihood fit, as a Poisson GLM gives them.
+- `draw_error_bars matched_by=` (1): each name's own average taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction sqrt(k / (k - 1)); the bars around the averages of the marks themselves.
+- `table.explain neighbours_alike_in_order_of= with grouped_by=` (1): evenly spaced hours give corAR1, uneven gaps corCAR1; fitted by REML, as nlme's default.
+- `draw_shared_circles` (1): one circle for each colour group, in the order the groups first appear, holding the different values of the column there; the parts sized by their counts (venn3 for three groups).
+- `table.change_unit_in` (1): temperatures by SciPy convert_temperature, as readings (the zero point moves too); other units (km/h, miles, pounds ...) by the exact factor of SymPy convert_to (simplydata[exact]).
+- `nums.change_unit` (1): the exact SymPy factor (1 mile = 1.609344 km, as NIST SP 811 gives it); temperatures by SciPy convert_temperature.
+- `sdata.find_correlation_from` (1): r = t / sqrt(t^2 + df), with the 95 % interval from the noncentral t distribution, as effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r (for z, effectsize's z / sqrt(z^2 + rows), which keeps r between -1 and 1; Rosenthal's (1991) z / sqrt(rows), used in many textbooks, Field's among them, gives a slightly larger r: z = 2.1 on 40 rows gives 0.332 against 0.315).
 
 ## Datasets
 
@@ -65948,3 +66112,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [eurosoccer (WRS2)](https://cran.r-project.org/package=WRS2) | goals scored a game by the 96 teams of five European football leagues in the 2008/09 season | League tables of the 2008/09 season (facts), as shipped with the R package WRS2 (Mair, P. & Wilcox, R. (2020). Robust statistical methods in R using the WRS2 package. Behavior Research Methods 52, 464-488). | League results (facts). GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |
 | [spider (WRS2)](https://cran.r-project.org/package=WRS2) | the anxiety of 12 people shown a real spider and 12 shown a picture of one | Field, A., Miles, J. & Field, Z. (2012). Discovering Statistics Using R. Sage; shipped with the R package WRS2. | GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |
 | [hangover (WRS2)](https://cran.r-project.org/package=WRS2) | hangover symptoms of 20 sons of alcoholics and 20 controls, each measured three times | Wilcox, R. (2012). Introduction to Robust Estimation and Hypothesis Testing (3rd ed.). Elsevier; shipped with the R package WRS2. | GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |
+| [HairEyeColor](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/HairEyeColor.html) | hair colour, eye colour and sex of 592 statistics students, one row for each student | Snee, R. D. (1974). Graphical display of two-way contingency tables. The American Statistician 28(1), 9-12. Copy from R's datasets package (HairEyeColor). | R's datasets package (GPL-2 \| GPL-3). Published counts and measurements (facts). Not stored here: read from the installed R package, so it needs R. |
+| [UCBAdmissions](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html) | admission, gender and department of the 4526 applicants to graduate school at Berkeley in 1973 (the six largest departments), one row for each applicant | Bickel, P. J., Hammel, E. A. & O'Connell, J. W. (1975). Sex bias in graduate admissions: data from Berkeley. Science 187, 398-403. Copy from R's datasets package (UCBAdmissions). | R's datasets package (GPL-2 \| GPL-3). Published counts and measurements (facts). Not stored here: read from the installed R package, so it needs R. |
+| [BodyWeight (nlme)](https://cran.r-project.org/package=nlme) | the body weights of 16 rats on three diets, weighed 11 times over 64 days | Hand, D. & Crowder, M. (1996). Practical Longitudinal Data Analysis. Chapman & Hall, table A.2; shipped with the R package nlme (Pinheiro, J. C. & Bates, D. M. (2000). Mixed-Effects Models in S and S-PLUS. Springer). | Published measurements (facts). GPL >= 2 (nlme's copy). Not stored here: read from the installed R package, so it needs R. |
+| [nottem](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/nottem.html) | average monthly air temperatures at Nottingham Castle, 1920-1939, in degrees Fahrenheit | Anderson, O. D. (1976). Time Series Analysis and Forecasting: The Box-Jenkins Approach. Butterworths, series R. Copy from R's datasets package (nottem). | R's datasets package (GPL-2 \| GPL-3). Published counts and measurements (facts). Not stored here: read from the installed R package, so it needs R. |

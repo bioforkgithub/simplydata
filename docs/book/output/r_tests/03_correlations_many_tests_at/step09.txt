@@ -1,0 +1,2 @@
+r = 0.400 (95 % CI 0.0455 to 0.634), from t = 2.31 with 28 degrees of freedom: medium, going up.
+Conversion: r = t / sqrt(t^2 + df), as R effectsize::t_to_r(t, df_error); the 95 % interval from the noncentral t distribution.

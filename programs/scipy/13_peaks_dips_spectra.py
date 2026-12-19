@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 8: simplydata and SciPy
+"""Understanding 101 Packages, chapter 8: simplydata and SciPy
 Program 13 of 21: Peaks, dips and spectra
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

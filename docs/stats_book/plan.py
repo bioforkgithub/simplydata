@@ -170,7 +170,9 @@ CHAPTERS = [
         "dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
         "dist.show_summary", "dist.make_random_numbers", "dist.draw_chart", "dist.turn_into_table",
         "dist.show_parameters", "dist.take_function", "sdata.find_parameter_that_gives", "fit_distribution",
-        "draw_qq_dots"),
+        "draw_qq_dots",
+        # book gaps, batch B: the Venn diagram ("A and B", "A or B")
+        "draw_shared_circles"),
         opening=(
             "Chapter 1 described the rows you have. This chapter is about the shapes that values can follow. A "
             "shape, such as the bell shape, is called a distribution. It says how likely each value is. Once you "
@@ -200,7 +202,9 @@ CHAPTERS = [
         built=True),
     Chapter(4, "ch04_two_groups", "One and two groups", (
         "table.compare_averages_of", "table.compare_before_and_after", "sdata.compare_averages",
-        "table.compare_shapes_of"),
+        "table.compare_shapes_of",
+        # book gaps, batch B: r from a reported t, z, d or odds ratio (effect size conversions)
+        "sdata.find_correlation_from"),
         opening=(
             "Chapter 3 tested one column against a value chosen beforehand. This chapter compares two sets of "
             "values. There are two kinds of comparison. In the first, the groups hold different people, such as "
@@ -521,6 +525,9 @@ OPTION_CHAPTERS = {
     'table.explain effects=': 12,
     'table.compare_averages_of grouped_by=': 12,
     'table.compare_averages_of matched_by=': 12,
+    # book gaps, batch B: within-subject error bars (repeated measures) and AR(1) inside a mixed model
+    'draw_error_bars matched_by=': 12,
+    'table.explain neighbours_alike_in_order_of= with grouped_by=': 12,
     'table.compare_models grouped_by=': 12,
     'table.explain crossed_with=': 12,
     'table.explain grouped_by=': 12,

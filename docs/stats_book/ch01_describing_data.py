@@ -806,7 +806,10 @@ ENTRIES = [
     # ---------------------------------------------------------------- single values: z-scores and outliers
     Entry(
         keys=(),
-        checklist=("A24",),
+        # AE03 (unit conversion, table.change_unit_in, a manual word) sits here, the entry on putting columns in
+        # different units on one scale (review of batch B: it was on "Filling empty cells"). Book gaps, batch B:
+        # entry text for AE03 follows with the chapter extensions (marked covered as batch A left its rows).
+        checklist=("A24", "AE03"),
         title="Distance from the average in standard deviations: z-scores",
         question="How far is each value from the average, measured in standard deviations?",
         idea=(

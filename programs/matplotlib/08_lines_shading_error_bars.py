@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 101 Packages, chapter 5: simplydata and matplotlib
 Program 8 of 13: Lines, shading and error bars
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its

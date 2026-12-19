@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 9: simplydata and statsmodels (with patsy)
+"""Understanding 101 Packages, chapter 9: simplydata and statsmodels (with patsy)
 Program 2 of 6: Pairs of groups, spreads, percents and distributions
 
 What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how

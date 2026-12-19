@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 8: simplydata and SciPy
+"""Understanding 101 Packages, chapter 8: simplydata and SciPy
 Program 10 of 21: Fitting a distribution, and random numbers from it
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

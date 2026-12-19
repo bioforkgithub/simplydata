@@ -9170,3 +9170,111 @@ BASIS["draw_share_tiles"] = _b(
     "the two columns shows as tiles at different heights (Friendly 1994).",
     ("friendly1994",), "P3", "Two group columns; a third stops with advice (one chart for each of its groups).",
     "published")
+
+# book gaps, batch B (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "bishop2007": _ref("Bishop et al. 2007", "Bishop YMM, Fienberg SE, Holland PW (2007). Discrete Multivariate "
+                       "Analysis: Theory and Practice. Springer, New York (first published 1975).",
+                       doi="10.1007/978-0-387-72806-3"),
+    "cousineau2005": _ref("Cousineau 2005", "Cousineau D (2005). Confidence intervals in within-subject designs: A "
+                          "simpler solution to Loftus and Masson's method. Tutorials in Quantitative Methods for "
+                          "Psychology 1(1):42-45.", doi="10.20982/tqmp.01.1.p042"),
+    "morey2008": _ref("Morey 2008", "Morey RD (2008). Confidence intervals from normalized data: A correction to "
+                      "Cousineau (2005). Tutorials in Quantitative Methods for Psychology 4(2):61-64.",
+                      doi="10.20982/tqmp.04.2.p061"),
+    "venn1880": _ref("Venn 1880", "Venn J (1880). On the diagrammatic and mechanical representation of propositions and "
+                     "reasonings. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science "
+                     "10(59):1-18.", doi="10.1080/14786448008626877"),
+    "thompson2008si": _ref("Thompson & Taylor 2008", "Thompson A, Taylor BN (2008). Guide for the Use of the "
+                           "International System of Units (SI). NIST Special Publication 811. National Institute of "
+                           "Standards and Technology, Gaithersburg.", doi="10.6028/NIST.SP.811e2008"),
+    "benshachar2020": _ref("Ben-Shachar et al. 2020", "Ben-Shachar MS, Ludecke D, Makowski D (2020). effectsize: "
+                           "Estimation of effect size indices and standardized parameters. Journal of Open Source "
+                           "Software 5(56):2815.", doi="10.21105/joss.02815"),
+    "rosenthal1991": _ref("Rosenthal 1991", "Rosenthal R (1991). Meta-Analytic Procedures for Social Research, "
+                          "revised edition. Sage, Newbury Park.", doi="10.4135/9781412984997"),
+    "chinn2000": _ref("Chinn 2000", "Chinn S (2000). A simple method for converting an odds ratio to effect size for use "
+                      "in meta-analysis. Statistics in Medicine 19(22):3127-3131.",
+                      doi="10.1002/1097-0258(20001130)19:22<3127::AID-SIM784>3.0.CO;2-M"),
+})
+BASIS["table.compare_counts_of for_each_group_in= with a list of columns"] = _b(
+    "A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model "
+    "with every interaction (the saturated model), each interaction that is not part of a larger one still in the "
+    "model is tested by the likelihood-ratio chi-square of R anova() of two nested R MASS::loglm() fits (fitted "
+    "until the margins agree to 1e-10); the one with the largest p-value is taken out when that p-value is 0.05 or "
+    "more, the model is fitted again, and the steps repeat until every interaction that could go has a p-value "
+    "below 0.05. Before the steps, the joint tests of all interactions of K columns and more (K-way and higher); "
+    "after them, the final model, every column named, with its likelihood-ratio and Pearson chi-square against the "
+    "saturated model. The single columns stay in every model.",
+    "Two columns at a time (the chi-square test, show=\"cells\"); explain(outcome=\"counts\") on a table of counts "
+    "for one chosen model.",
+    "Backward elimination one interaction at a time keeps the models hierarchical, so a term stays with every part "
+    "it is made of, and an interaction is tested again once its neighbour is gone (Bishop, Fienberg & Holland 2007; "
+    "loglm in Venables & Ripley 2002). Each step compares nested models by the likelihood-ratio chi-square, because "
+    "differences of it between nested models follow the chi-square distribution and differences of Pearson's do "
+    "not; Pearson's is given only for the fit of the final model. The single columns are kept because their counts "
+    "are set by how the rows were collected, not by a link between columns. MASS's own loglm() stops its fitting at "
+    "a margin difference of 0.1; a tighter 1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson "
+    "GLM.",
+    ("bishop2007", "venables2002"), "P3",
+    "Not with test_method=, show=, in_order=, p_value_by=, sides= or interval=; each column needs 2 values; cells "
+    "below 5 rows get a note, and so does an empty combination of two columns (loglm does not lower the degrees of "
+    "freedom for it).", "published")
+BASIS["draw_error_bars matched_by="] = _b(
+    "Within-subject bars from R Rmisc::summarySEwithin(): each subject's own average is taken out and the grand "
+    "average put back (Cousineau 2005), and Morey's (2008) correction sqrt(k / (k - 1)) is applied, for the standard "
+    "error or the 95 % confidence interval.",
+    "Leave out matched_by= for the bars of independent rows.",
+    "With the same subjects at every x, ordinary bars include the differences between subjects, which the comparison "
+    "of the x groups does not depend on; the normalised bars leave them out, and Morey's correction makes their "
+    "width right (Cousineau 2005; Morey 2008).",
+    ("cousineau2005", "morey2008"), "P3",
+    "\"standard deviation\" stops with advice; every subject needs one value at each x; not with column=.",
+    "published")
+BASIS["table.explain neighbours_alike_in_order_of= with grouped_by="] = _b(
+    "A linear mixed model with neighbouring rows alike inside each group: R nlme::lme(random = ~ 1 | group, "
+    "correlation = corAR1(form = ~ order | group)) by REML, corCAR1 when the gaps are uneven; own_slope_for= "
+    "gives random = ~ slope | group. It is compared with the same mixed model without the correlation by anova().",
+    "Leave out grouped_by= for generalised least squares (nlme::gls); leave out neighbours_alike_in_order_of= for "
+    "the usual mixed model.",
+    "Repeated readings of one unit are often more alike when close in time, beyond what the unit's own level "
+    "explains; an AR(1) structure inside each group models that (Pinheiro & Bates 2000, chapter 5).",
+    ("pinheiro2000",), "P3",
+    "One column of groups; order values repeated inside a group are refused; a spread between groups of about 0 "
+    "gets a note.", "published")
+BASIS["draw_shared_circles"] = _b(
+    "A Venn diagram from matplotlib-venn (venn2, venn3): one circle for each colour group holding the different "
+    "values of the column there, the parts sized by their counts and the counts written in.",
+    "table.count_different_values_in(..., for_each_group_in=) for the counts alone.",
+    "Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the "
+    "parts by their counts keeps the picture honest about how many.",
+    ("venn1880",), "P3", "2 or 3 groups; more stop with advice; needs the extra simplydata[venn].", "published")
+BASIS["table.change_unit_in"] = _b(
+    "Temperatures by SciPy scipy.constants.convert_temperature; other units by the exact factor of SymPy "
+    "sympy.physics.units.convert_to (1 mile = 1.609344 km, 1 inch = 2.54 cm, as NIST gives them).",
+    "numbers.change_unit for numbers outside a table; change_column(\"x * 1.8 + 32\") for a formula of your own.",
+    "Exact factors avoid rounding a factor by hand, and SymPy's definitions follow the SI and NIST SP 811 values "
+    "(Thompson & Taylor 2008; Meurer et al. 2017). SymPy's nautical mile is not the international one, so nautical "
+    "miles and knots are left out.",
+    ("thompson2008si", "meurer2017", "virtanen2020"), "P3",
+    "Units of different kinds stop and list the units of the same kind; lengths, masses and the rest need SymPy "
+    "(simplydata[exact]).", "published")
+BASIS["nums.change_unit"] = _b(
+    "The same as table.change_unit_in: SciPy convert_temperature for temperatures, the exact SymPy convert_to factor "
+    "for the other units.",
+    "table.change_unit_in for a column of a table.",
+    "The same parents and the same NIST factors as table.change_unit_in (Thompson & Taylor 2008).",
+    ("thompson2008si", "meurer2017"), "P3", "Units of different kinds stop and list the units of the same kind.",
+    "published")
+BASIS["sdata.find_correlation_from"] = _b(
+    "r from a reported statistic by R effectsize: t_to_r (r = t / sqrt(t^2 + df), 95 % interval from the noncentral "
+    "t), z_to_r (r = z / sqrt(z^2 + rows), 95 % interval from the normal z), d_to_r (r = d / sqrt(d^2 + 4)) and "
+    "oddsratio_to_r (the log odds ratio times sqrt(3) / pi as d, then r).",
+    "table.find_correlation_between when the rows are at hand.",
+    "These are the usual conversions of meta-analysis (Ben-Shachar et al. 2020); d and the odds ratio take two "
+    "groups of the same size, and the odds ratio also a logistic distribution in each group (Chinn 2000), which the "
+    "printout says. effectsize's z / sqrt(z^2 + rows) keeps r between -1 and 1; Rosenthal's (1991) z / sqrt(rows), "
+    "used in many textbooks, gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315), which the "
+    "printout also says.",
+    ("benshachar2020", "chinn2000", "rosenthal1991"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
+    "z= needs rows=.", "published")

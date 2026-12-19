@@ -254,16 +254,16 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 351 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 60 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 355 methods (119 taught in standard courses and used in most papers, 175 common in some fields, 61 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
 \textbf{Chapter} & & \textbf{Methods} & \textbf{In this edition} \\
 \midrule
-1 & Describing data & 25 & written \\
-2 & Probability and distributions & 7 & written \\
+1 & Describing data & 26 & written \\
+2 & Probability and distributions & 8 & written \\
 3 & Samples, confidence intervals and the idea of a test & 15 & written \\
-4 & One and two groups & 18 & written \\
+4 & One and two groups & 19 & written \\
 5 & Several groups & 22 & written \\
 6 & Counts and tables, risks and rates & 19 & written \\
 7 & Correlation, lines and curves & 25 & written \\
@@ -271,7 +271,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 9 & Checking, comparing and choosing models & 18 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
-12 & Repeated measures and mixed models & 21 & written \\
+12 & Repeated measures and mixed models & 22 & written \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & written \\
 14 & Resampling, many tests at once, and equivalence & 14 & written \\
 15 & Power, sample size, study designs and surveys & 23 & written \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 88 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 86 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -314,7 +314,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Which cells of my table are empty, and are they empty together? \textbf{Finding empty cells: counts, patterns and a map}: \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}, \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:21})
 \item Can I just leave out the rows with empty cells? \textbf{Leaving out rows with empty cells: complete cases}: \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:22})
 \item How do I fill an empty cell with a sensible value? \textbf{Filling empty cells: one value for each gap}: \code{table.\allowbreak{}add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:23})
-\item If values follow a known shape, how likely is a value in a given stretch? \textbf{Chances from a distribution: probability distributions}: dist.draw\_chart, dist.find\_chance\_that\_value, dist.find\_density\_at, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:1})
+\item If values follow a known shape, how likely is a value in a given stretch? \textbf{Chances from a distribution: probability distributions}: dist.draw\_chart, dist.find\_chance\_that\_value, dist.find\_density\_at, \code{draw\_\allowbreak{}shared\_\allowbreak{}circles}, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:1})
 \item Which value has a given chance below it, or above it? \textbf{Values with a given chance: percentiles, cut-offs and middle ranges}: dist.find\_cut\_off, dist.find\_middle\_range, dist.find\_percentile, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:2})
 \item Which value of a parameter makes a given chance come true? \textbf{The parameter that gives a chance: solving for a parameter}: \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives} (chapter 2, page \pageref{entry:ch02_probability:3})
 \item What are the average, the median and the spread of a distribution? \textbf{The middle and spread of a distribution: mean, variance and other properties}: dist.find\_average, dist.find\_median, dist.find\_standard\_deviation, dist.find\_variance, dist.show\_parameters, dist.show\_summary (chapter 2, page \pageref{entry:ch02_probability:4})
@@ -343,7 +343,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Can I get a p-value for the gap between two averages without the t distribution? \textbf{A p-value from shuffling the groups: the shuffling test of two averages}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:3})
 \item Do the values of one group tend to lie higher than those of the other, without assuming a bell shape? \textbf{Two groups by ranks: the Mann-Whitney U test and the Hodges-Lehmann shift}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:4})
 \item Which test of two groups still works when the groups differ in spread, or have extreme values? \textbf{When spreads or tails differ: the Brunner-Munzel, Yuen and Baumgartner-Weiss-Schindler tests}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:5})
-\item I only have the averages, standard deviations and counts of two groups. Can I still compare them? \textbf{Two averages from a paper's numbers: Welch's t-test from summary numbers}: \code{sdata.\allowbreak{}compare\_\allowbreak{}averages} (chapter 4, page \pageref{entry:ch04_two_groups:6})
+\item I only have the averages, standard deviations and counts of two groups. Can I still compare them? \textbf{Two averages from a paper's numbers: Welch's t-test from summary numbers}: \code{sdata.\allowbreak{}compare\_\allowbreak{}averages}, \code{sdata.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}from} (chapter 4, page \pageref{entry:ch04_two_groups:6})
 \item Did the values change from one column to the other, row by row? \textbf{The same rows measured twice: the paired t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:7})
 \item Did the values change, row by row, when the changes are not close to bell-shaped? \textbf{Changes without a bell shape: the Wilcoxon signed-rank test and the sign test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:8})
 \item Did the share of yes answers change, when the same people answered twice? \textbf{Yes or no, asked twice: McNemar's test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:9})
@@ -462,7 +462,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item What is the chance of acquiring ESBL in hospital, when going home first stops it from happening? \textbf{When another event can come first: cumulative incidence and Gray's test}: \code{draw\_\allowbreak{}risk\_\allowbreak{}curves}, \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:13})
 \item Does age change the risk of acquiring ESBL in hospital, when going home can come first? \textbf{Models with competing events: cause-specific hazards and the Fine-Gray model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:14})
 \item My 180 pupils come from 12 schools. How do I explain their marks by hours of study, when pupils of one school are alike? \textbf{Rows that come in groups: a mixed model with a random intercept, and the ICC}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:1})
-\item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
+\item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars}, \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
 \item Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks? \textbf{Matched columns by ranks: the Friedman, Quade and Page tests}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:3})
 \item The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change? \textbf{Yes or no, asked three times or more: Cochran's Q test}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:4})
 \item Which schools do better or worse than the average, after allowing for hours of study? \textbf{Each group's own level: group-level predictions (BLUPs)}: \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:5})
@@ -1602,6 +1602,10 @@ chart.save("distribution.png")
 
 \par\noindent\textbf{Why simplydata chose this.} The density curve from the 0.1 \% to the 99.9 \% point at 200 evenly spaced places; bars of each chance for count distributions. Showing results: the middle 99.8 \% holds the whole visible curve without long flat tails.
 
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}shared\_\allowbreak{}circles}: matplotlib-venn \code{unique()}, \code{set()}, loc[], \code{venn2()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Venn diagram from matplotlib-venn (venn2, venn3): one circle for each colour group holding the different values of the column there, the parts sized by their counts and the counts written in. Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the parts by their counts keeps the picture honest about how many.
+
 \par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}
 
 \needspace{16\baselineskip}\section{Values with a given chance: percentiles, cut-offs and middle ranges}\label{entry:ch02_probability:2}
@@ -2684,6 +2688,10 @@ sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], co
 
 \par\noindent\textbf{Why simplydata chose this.} Welch's t-test (two groups) or Welch's ANOVA (three or more), from averages, standard deviations and counts. As \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}: Welch's tests stay valid when the spreads differ (Delacre et al. 2017, 2019).
 
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}from}: R effectsize::\code{t\_\allowbreak{}to\_\allowbreak{}r()}
+
+\par\noindent\textbf{Why simplydata chose this.} R from a reported statistic by R effectsize: \code{t\_\allowbreak{}to\_\allowbreak{}r} (r = t / \code{sqrt(t\textasciicircum{}2 + df)}, 95 \% interval from the noncentral t), \code{z\_\allowbreak{}to\_\allowbreak{}r} (r = z / \code{sqrt(z\textasciicircum{}2 + rows)}, 95 \% interval from the normal z), \code{d\_\allowbreak{}to\_\allowbreak{}r} (r = d / \code{sqrt(d\textasciicircum{}2 + 4)}) and \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r} (the log odds ratio times \code{sqrt(3)} / pi as d, then r). These are the usual conversions of meta-analysis (Ben-Shachar et al. 2020); d and the odds ratio take two groups of the same size, and the odds ratio also a logistic distribution in each group (Chinn 2000), which the printout says. effectsize's z / \code{sqrt(z\textasciicircum{}2 + rows)} keeps r between -1 and 1; Rosenthal's (1991) z / \code{sqrt(rows)}, used in many textbooks, gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315), which the printout also says.
+
 \par\noindent\textbf{Sources.} Welch BL (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2):28-35. \url{https://doi.org/10.1093/biomet/34.1-2.28}; Delacre M, Lakens D, Leys C (2017). Why Psychologists Should by Default Use Welch's t-test Instead of Student's t-test. International Review of Social Psychology 30(1):92-101. \url{https://doi.org/10.5334/irsp.82}
 
 \needspace{16\baselineskip}\section{The same rows measured twice: the paired t-test}\label{entry:ch04_two_groups:7}
@@ -3416,6 +3424,10 @@ table.compare_counts_of("infected", for_each_group_in="age_group")
 \par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}share\_\allowbreak{}tiles}: statsmodels \code{mosaic()}
 
 \par\noindent\textbf{Why simplydata chose this.} A mosaic plot from statsmodels graphics.mosaicplot.mosaic: one column of tiles for each x group, as wide as its share of the rows, the tiles as tall as each colour group's share in it, a gap of 0.01, no words on the tiles. Areas proportional to the counts show both the group sizes and the split inside each group, so a link between the two columns shows as tiles at different heights (Friendly 1994).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}: R MASS::\code{loglm()}
+
+\par\noindent\textbf{Why simplydata chose this.} A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model with every interaction (the saturated model), each interaction that is not part of a larger one still in the model is tested by the likelihood-ratio chi-square of R \code{anova()} of two nested R MASS::\code{loglm()} fits (fitted until the margins agree to 1e-10); the one with the largest p-value is taken out when that p-value is 0.05 or more, the model is fitted again, and the steps repeat until every interaction that could go has a p-value below 0.05. Before the steps, the joint tests of all interactions of K columns and more (K-way and higher); after them, the final model, every column named, with its likelihood-ratio and Pearson chi-square against the saturated model. The single columns stay in every model. Backward elimination one interaction at a time keeps the models hierarchical, so a term stays with every part it is made of, and an interaction is tested again once its neighbour is gone (Bishop, Fienberg \& Holland 2007; loglm in Venables \& Ripley 2002). Each step compares nested models by the likelihood-ratio chi-square, because differences of it between nested models follow the chi-square distribution and differences of Pearson's do not; Pearson's is given only for the fit of the final model. The single columns are kept because their counts are set by how the rows were collected, not by a link between columns. MASS's own \code{loglm()} stops its fitting at a margin difference of 0.1; a tighter 1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson GLM.
 
 \par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Fisher RA (1922). On the Interpretation of $\chi$2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94. \url{https://doi.org/10.2307/2340521}; Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \url{https://doi.org/10.1515/9781400883868}; Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences. 2nd ed. Hillsdale, NJ: Lawrence Erlbaum Associates; reprinted New York: Routledge. \url{https://doi.org/10.4324/9780203771587}
 
@@ -6786,6 +6798,10 @@ table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by
 
 \par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
 
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars matched\_\allowbreak{}by=}: R Rmisc::\code{summarySEwithin()} \textperiodcentered{} matplotlib \code{scatterplot()}, \code{errorbar()}, \code{unique()}
+
+\par\noindent\textbf{Why simplydata chose this.} Within-subject bars from R Rmisc::\code{summarySEwithin()}: each subject's own average is taken out and the grand average put back (Cousineau 2005), and Morey's (2008) correction \code{sqrt(k / (k - 1))} is applied, for the standard error or the 95 \% confidence interval. With the same subjects at every x, ordinary bars include the differences between subjects, which the comparison of the x groups does not depend on; the normalised bars leave them out, and Morey's correction makes their width right (Cousineau 2005; Morey 2008).
+
 \par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
 
 \needspace{16\baselineskip}\section{Matched columns by ranks: the Friedman, Quade and Page tests}\label{entry:ch12_repeated_measures:3}
@@ -7117,6 +7133,10 @@ table.explain("pain", using=["week"], grouped_by="patient", effects="for the who
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain within\_\allowbreak{}groups=\textquotedbl{}by gap in time\textquotedbl{}}: statsmodels \code{sort\_\allowbreak{}values()}.dropna(), \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{GEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}Stationary()}
 
 \par\noindent\textbf{Why simplydata chose this.} One correlation for each gap between rows of a group, up to \code{rows\_\allowbreak{}back=} rows apart and 0 further (statsmodels \code{cov\_\allowbreak{}struct=Stationary}(\code{max\_\allowbreak{}lag=}, \code{grid=True})); \code{rows\_\allowbreak{}back=} is 1 unless given. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of= with grouped\_\allowbreak{}by=}: R nlme::\code{lme()}, nlme::\code{corAR1()}, nlme::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A linear mixed model with neighbouring rows alike inside each group: R nlme::\code{lme(random = \textasciitilde{} 1 \textbar{} group,\allowbreak{} correlation = corAR1(form = \textasciitilde{} order \textbar{} group))} by REML, corCAR1 when the gaps are uneven; \code{own\_\allowbreak{}slope\_\allowbreak{}for=} gives random = \textasciitilde{} slope \textbar{} group. It is compared with the same mixed model without the correlation by \code{anova()}. Repeated readings of one unit are often more alike when close in time, beyond what the unit's own level explains; an \code{AR(1)} structure inside each group models that (Pinheiro \& Bates 2000, chapter 5).
 
 \par\noindent\textbf{Sources.} Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \url{https://doi.org/10.2307/2531734}; Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951. \url{https://doi.org/10.1080/03610919408813210}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
@@ -10213,7 +10233,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item F09. Glass's delta. Importance 3. \textit{Who does it today:} R effectsize \code{glass\_\allowbreak{}delta()}.
 
-\item F10. Effect size conversions (d, r, log OR). Importance 3. \textit{Who does it today:} R effectsize \code{d\_\allowbreak{}to\_\allowbreak{}r()} and others; R esc.
+\item F10. Effect size conversions (d, r, log OR): conversions from r into d or the log odds ratio (conversions into r are in simplydata) (the rest is in chapter 4). Importance 3. \textit{Who does it today:} R effectsize \code{r\_\allowbreak{}to\_\allowbreak{}d()}, \code{r\_\allowbreak{}to\_\allowbreak{}oddsratio()}.
 
 \end{itemize}
 
@@ -10283,8 +10303,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item D15. Log-linear models for multi-way tables: log-linear models as a method of their own (the rest is in chapter 10). Importance 3. \textit{Who does it today:} R MASS \code{loglm()}; R stats \code{loglin()}.
-
 \item K17. Firth penalised logistic (separation). Importance 3. \textit{Who does it today:} R logistf.
 
 \end{itemize}
@@ -10312,8 +10330,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB.
 
 \item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}.
-
-\item M13. Residual correlation structures in mixed models (AR-1): AR(1) residuals inside a mixed model (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R nlme \code{lme(correlation =)}.
 
 \item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}.
 
