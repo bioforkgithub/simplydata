@@ -3,7 +3,7 @@
 % code and the page numbers of the compiled manual. Do not edit it by hand: run
 %     python docs/make_manual.py --no-run
 % ---------------------------------------------------------------------------------------------
-% Page numbers from simplydata_manual.tex 4426e9dc97f4351d
+% Page numbers from simplydata_manual.tex e6abe03b3ea93d8a
 
 \documentclass[10pt,a4paper]{article}
 % no dates or random IDs in the PDF, so it only changes when the dictionary changes
@@ -697,8 +697,8 @@ entry, and \code{sdata.help("word")} shows its example ready to run.
 \glancegroup{Combining studies}
 \glanceword{\hyperref[dict:combine-studies]{\code{combine\_\allowbreak{}studies}}}{\code{table.\allowbreak{}combine\_\allowbreak{}studies(names=\textquotedbl{}trial\textquotedbl{},\allowbreak{} events=[\textquotedbl{}tb\_\allowbreak{}vaccinated\textquotedbl{},\allowbreak{} \textquotedbl{}tb\_\allowbreak{}unvaccinated\textquotedbl{}],\allowbreak{}
 out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \textquotedbl{}unvaccinated\textquotedbl{}])} \practice{bcg}}{Combine the results of several studies into one (a meta-analysis), with how much they differ.}
-\glanceword{\hyperref[dict:draw-forest-plot]{\code{draw\_\allowbreak{}forest\_\allowbreak{}plot}}}{\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}difference\textquotedbl{},\allowbreak{} y=\textquotedbl{}group 1\textquotedbl{})} \practice{marks}}{Many results with their intervals, one line each (a forest plot).}
-\glanceword{\hyperref[dict:draw-funnel-plot]{\code{draw\_\allowbreak{}funnel\_\allowbreak{}plot}}}{\code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}standard error\textquotedbl{})} \practice{bcg}}{A funnel plot: each study's effect against its standard error, to look for small-study effects.}
+\glanceword{\hyperref[dict:draw-forest-plot]{\code{draw\_\allowbreak{}forest\_\allowbreak{}plot}}}{\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}study\textquotedbl{},\allowbreak{} size=\textquotedbl{}weight \%\textquotedbl{})} \practice{bcg}}{Many results with their intervals, one line each (a forest plot).}
+\glanceword{\hyperref[dict:draw-funnel-plot]{\code{draw\_\allowbreak{}funnel\_\allowbreak{}plot}}}{\code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}standard error\textquotedbl{})} \practice{passive\_smoking}}{A funnel plot: each study's effect against its standard error, to look for small-study effects.}
 \glancegroup{Dates and time windows}
 \glanceword{\hyperref[dict:make-run-of-dates]{\code{sdata.\allowbreak{}make\_\allowbreak{}run\_\allowbreak{}of\_\allowbreak{}dates}}}{\code{sdata.\allowbreak{}make\_\allowbreak{}run\_\allowbreak{}of\_\allowbreak{}dates(\textquotedbl{}2026-01-01\textquotedbl{},\allowbreak{} to=\textquotedbl{}2026-12-31\textquotedbl{},\allowbreak{} every=\textquotedbl{}day\textquotedbl{})}}{A table with one column, \code{\textquotedbl{}date\textquotedbl{}}: regular dates from start, every day (or week, month ...).}
 \glanceword{\hyperref[dict:add-missing-dates]{\code{add\_\allowbreak{}missing\_\allowbreak{}dates}}}{\code{table.\allowbreak{}add\_\allowbreak{}missing\_\allowbreak{}dates(\textquotedbl{}date\textquotedbl{},\allowbreak{} every=\textquotedbl{}day\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}station\textquotedbl{})} \practice{river}}{Add a row for every date that is missing from a regular run of dates (other cells empty).}
@@ -2654,7 +2654,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \headword{draw\_forest\_plot}{dict:draw-forest-plot}
 \sense{chart}{\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot()}}
 \means{Many results with their intervals, one line each (a forest plot).}
-\eg{\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}difference\textquotedbl{},\allowbreak{} y=\textquotedbl{}group 1\textquotedbl{})} \practice{marks}}
+\eg{\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}study\textquotedbl{},\allowbreak{} size=\textquotedbl{}weight \%\textquotedbl{})} \practice{bcg}}
 \field{Options}{\code{x=}, \code{y=}, \code{line\_\allowbreak{}at=}, \code{log\_\allowbreak{}scale=}, \code{colour=}, \code{thickness=}, \code{size=}, \code{transparency=}}
 \field{Other tools}{\code{coefplot}, \code{forest}, \code{forestplot}, \code{interval\_\allowbreak{}dots}}
 \field{Underneath}{matplotlib \code{arange()}, \code{errorbar()}, \code{axvline()}, \code{set\_\allowbreak{}yticks()}, \code{set\_\allowbreak{}xscale()}, \code{set\_\allowbreak{}xlabel()}}
@@ -2663,7 +2663,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \headword{draw\_funnel\_plot}{dict:draw-funnel-plot}
 \sense{chart}{\code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot()}}
 \means{A funnel plot: each study's effect against its standard error, to look for small-study effects.}
-\eg{\code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}standard error\textquotedbl{})} \practice{bcg}}
+\eg{\code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}standard error\textquotedbl{})} \practice{passive\_smoking}}
 \field{Options}{\code{x=}, \code{y=}, \code{log\_\allowbreak{}scale=}, \code{colour=}, \code{transparency=}}
 \field{Other tools}{\code{draw\_\allowbreak{}funnel}, \code{funnel}, \code{funnel\_\allowbreak{}plot}}
 \field{Underneath}{R \code{metafor::escalc()}, \code{metafor::rma()} \textperiodcentered{} matplotlib \code{scatter()}, \code{max()}, \code{lognorm.\allowbreak{}interval()}, \code{plot()}, \code{axvline()}, \code{set\_\allowbreak{}ylim()}, \code{set\_\allowbreak{}xscale()}}

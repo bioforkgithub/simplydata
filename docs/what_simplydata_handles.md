@@ -14,7 +14,7 @@ simplydata's names and the code per task are counted again from the code with ev
 |---|---|---|
 | Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1462 names: 771 commands and 691 options, about 92 % fewer |
 | Packages and languages | 114 packages run by simplydata (25 Python, 89 R), plus 24 R ones that only check its answers, in Python and R | 1 package, in basic Python |
-| Code per task | 8778 lines and 8052 function calls in the 1540 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3984 lines and 4354 calls (median 2 lines a task), about 55 % fewer lines; recount with `python validation/count_reduction.py` |
+| Code per task | 8784 lines and 8056 function calls in the 1541 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3989 lines and 4359 calls (median 2 lines a task), about 55 % fewer lines; recount with `python validation/count_reduction.py` |
 | Choosing the method | you choose, from the package's documentation | the recommended default, with its published basis: see [How simplydata chooses methods](how_simplydata_chooses.md) (you can also choose the method you want) |
 
 ## Packages underneath
