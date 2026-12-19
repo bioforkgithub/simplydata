@@ -275,7 +275,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **771 words (commands) in 67 groups, with 691 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
-90 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 51416 reliability checks.** Every word hands the work to
+90 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 51430 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]`, `[venn]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -296,7 +296,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 714 of the
-771 words with the package underneath, and with R where R has the method (51416 checks). 27 more words are run there
+771 words with the package underneath, and with R where R has the method (51430 checks). 27 more words are run there
 but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
 counts are made again from the code and the report with every change.
 
