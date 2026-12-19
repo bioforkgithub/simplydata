@@ -5,6 +5,9 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, "Not in simplydata yet": each of the 88 topics now gives "Learn it", the official page of the
+  function that does it, and "How to do it today", one line on carrying the table over with table.as_pandas() or
+  table.save() and going on in that package. A test checks every link is there and the line uses only simplydata words.
 - Statistics book, book gaps A, B and C: new or extended entries for every item of the three batches. These are
   trimmed averages (chapters 4, 5, 8, 12 and 14), the mosaic plot and log-linear analysis (chapter 6), hidden bell
   curves and the semi-partial correlation (chapter 7), Box-Tidwell and the influence measures (chapter 9),
