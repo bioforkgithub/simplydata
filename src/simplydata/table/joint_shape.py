@@ -106,8 +106,8 @@ def joint_shape(table, columns, for_each_group_in, test_method, simulated):
     out = r_call(code, source=f"MVN::{function}", what=f"The {title} (R MVN::{function}())", x=x)
     version = str(np.atleast_1d(out["version"])[0])
     if tuple(int(part) for part in version.replace("-", ".").split(".")[:2]) < OLDEST_MVN:
-        raise SimplydataError(f"R MVN {version} is too old: simplydata needs MVN 6.0 or newer for this test. Update it "
-                              'in R with install.packages("MVN").')
+        raise SimplydataError(f"R MVN {version} is too old: simplydata needs MVN 6.0 or newer for this test. Update the R "
+                              "package MVN, then run this again.")
     statistics = [float(v) for v in np.atleast_1d(out["statistic"])]
     p_values = [float(v) for v in np.atleast_1d(out["p"])]
     names = _quoted(columns)

@@ -4499,12 +4499,12 @@ STEPS = {
         "Every size at once",
         "Every team that can be made from 3 people, from nobody to all three: 8 ways, the smallest first.",
         "the power set (subsets for each size).",
-        'teams = sdata.list_ways_to_choose("all sizes", out_of=["Ana", "Ben", "Chen"])\nteams.show()'),
+        'teams = sdata.list_ways_to_choose(how_many="all sizes", out_of=["Ana", "Ben", "Chen"])\nteams.show()'),
     'sdata.count_ways_to_choose how_many="all sizes"': Step(
         "Count every size at once",
         "With 10 toppings, how many different pizzas can be made, from none to all ten? 2 to the power 10.",
         "counting the power set (2**n).",
-        'sdata.count_ways_to_choose("all sizes", out_of=10)'),
+        'sdata.count_ways_to_choose(how_many="all sizes", out_of=10)'),
     "sdata.list_ways_to_order": Step(
         "List the ways in order",
         "Every way to give a first and a second prize to 2 of 3 people.",
