@@ -1,6 +1,12 @@
-Comparing how often each "infected" turns up in each "age_group" (2 x 3 table, 200 rows): Cramer's V = 0.149 (unadjusted; 95 % CI 0 to 0.276; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
-If "infected" and "age_group" were truly unrelated, differences this big or bigger would turn up in about 9 of 100 studies like this one (p = 0.093). This does not show that they are unrelated.
-Test: G-test, the likelihood-ratio test of independence (G = 4.76, df = 2), chosen with test_method=; as R DescTools::GTest().
-Comparing how often each "infected" turns up in each "age_group" (2 x 3 table, 200 rows): Cramer's V = 0.149 (unadjusted; 95 % CI 0 to 0.276; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
-If "infected" and "age_group" were truly unrelated, differences this big or bigger would turn up in about 11 of 100 studies like this one (p = 0.111). This does not show that they are unrelated.
-Test: chi-square test of independence (chi-square = 4.47, without Yates' correction), its p-value from 9999 random tables with the same totals (SciPy, with_seed=1), as R chisq.test(simulate.p.value = TRUE).
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Groups in "result": "below 60": 7 rows, "60 or more": 11 rows.
+Kept 12 of 18 rows where class is one of "A", "C". The table was changed (table.undo() takes it back).
+Comparing how often each "result" turns up in each "class" (2 x 2 table, 12 rows): Cramer's V = 0.507 (unadjusted; 95 % CI 0 to 1.00; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
+If "result" and "class" were truly unrelated, differences this big or bigger would turn up in about 15 of 100 studies like this one (p = 0.146). This does not show that they are unrelated.
+Test: Barnard's exact test (chosen with test_method=), an unconditional exact test, run in R: Exact::exact.test(method = "z-pooled"), with the "class" groups as the two samples (their totals fixed).
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Groups in "result": "below 60": 7 rows, "60 or more": 11 rows.
+Kept 12 of 18 rows where class is one of "A", "C". The table was changed (table.undo() takes it back).
+Comparing how often each "result" turns up in each "class" (2 x 2 table, 12 rows): Cramer's V = 0.507 (unadjusted; 95 % CI 0 to 1.00; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
+If "result" and "class" were truly unrelated, differences this big or bigger would turn up in about 15 of 100 studies like this one (p = 0.146). This does not show that they are unrelated.
+Test: Boschloo's exact test (chosen with test_method=), an unconditional exact test, run in R: Exact::exact.test(method = "boschloo"), with the "class" groups as the two samples (their totals fixed).

@@ -3,3 +3,6 @@ Spread "subject" into 3 new columns, filled from "marks": the table now has 18 r
 On average "Science" is 6.89 higher than "Maths" (95 % CI of the average change -3.09 to 16.9; Cohen's d_z = 0.343 (95 % CI -0.138 to 0.814)).
 If there were truly no change, a change this big or bigger would turn up in about 16 of 100 studies like this one (p = 0.164). This does not show that there is no change.
 Test: paired t-test (t = 1.46, df = 17), the usual test when each row is measured twice; it looks at the change in each row.
+The 20 % trimmed average of "pain_week_4" is 1.10 lower than that of "pain_week_0" (4.93 against 6.03; 95 % CI of the difference -1.31 to -0.892).
+If there were truly no difference, a difference this big or bigger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Test: Yuen's test for paired values (t = -10.5, df = 119, 200 rows), which sets aside the lowest and highest 20 % of each column and allows for the pairing, so a few extreme values matter less; R WRS2::yuend(tr = 0.2). Effect size 0.425: Wilcox and Tian's explanatory measure of effect size (0 means no difference; about 0.10, 0.30 and 0.50 are small, medium and large).

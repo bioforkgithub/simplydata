@@ -13,3 +13,12 @@ Found 12 of 180 rows with a Cook's distance above 4 / 180 = 0.0222:
 Leverage: how unusual a row's values in using= are (the average is 0.0167). Studentised residual: how far the row lies from the model, in standard errors (beyond 2 or 3 is unusual).
 Method: statsmodels OLSInfluence, as R cooks.distance(), hatvalues() and rstudent(). The row numbers count from 0 in the whole table, as in Python; remove a row only for a reason (a mistake in the data), and say so.
 Gives back a table of the 12 rows found, the biggest first.
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
+Every row of the model of "marks" (161 rows, 3 effects) with three more measures of how much it pulls the model:
+  pull on <effect> (DFBETAS): how far each effect would move without the row, in its standard errors; 17 rows are above the usual cut-off 2 / sqrt(161) = 0.158 for at least one effect;
+  pull on own prediction (DFFITS): how far the row's own predicted value would move without it; 9 rows are above 2 * sqrt(3 / 161) = 0.273;
+  pull on errors (covariance ratio): above 1 the row makes the standard errors smaller, below 1 bigger; 16 rows are further from 1 than 3 * 3 / 161 = 0.0559.
+Cut-offs are rules of thumb (Belsley, Kuh and Welsch 1980) that flag rows to look at, not rows to remove: remove a row only for a reason (a mistake in the data), and say so.
+Method: statsmodels OLSInfluence (dfbetas, dffits, cov_ratio), as R dfbetas(), dffits() and covratio(); Cook's distance, leverage and the studentised residual as without show=. The row numbers count from 0 in the whole table.
+Gives back a table of all 161 rows, in table order.
+Kept 4 columns: row, pull on hours, pull on own prediction, pull on errors.

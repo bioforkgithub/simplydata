@@ -1,9 +1,4 @@
-Each pair of "field" groups compared on "buttercup" with Tukey's honest significant difference, as R TukeyHSD(aov(buttercup ~ field)): the p-values and 95 % confidence intervals hold for all 3 pairs at once, so the chance of any false alarm is at most 5 %. It assumes the groups have the same spread.
-  North field vs River field: the average of North field is 2.60 higher (95 % CI -5.62 to 10.8); Tukey-adjusted p = 0.716.
-  North field vs South field: the average of North field is 8.60 higher (95 % CI 0.376 to 16.8); Tukey-adjusted p = 0.039.
-  River field vs South field: the average of River field is 6.00 higher (95 % CI -2.22 to 14.2); Tukey-adjusted p = 0.186.
-Note: the biggest standard deviation is 2.66 times the smallest, so the groups may not have the same spread. Check with table.compare_spreads_of("buttercup", for_each_group_in="field"), or leave out test_method= for Welch's t-tests with Holm's correction, which do not assume it.
-Each pair of "field" groups compared on "buttercup" with Games-Howell test, run in R as rstatix::games_howell_test(): 3 pairs; the p-values and 95 % intervals hold for all pairs at once (Tukey's studentized range with Welch's degrees of freedom), so the chance of any false alarm is at most 5 %.
-  North field vs River field: the average of North field is 2.60 higher (95 % CI -7.39 to 12.6); adjusted p = 0.786.
-  North field vs South field: the average of North field is 8.60 higher (95 % CI 0.175 to 17.0); adjusted p = 0.045.
-  River field vs South field: the average of River field is 6.00 higher (95 % CI -1.47 to 13.5); adjusted p = 0.123.
+Each pair of "field" groups compared on "buttercup" with Welch's t-test; the p-values are adjusted for 3 pairs with Holm's method, so the chance of any false alarm is at most 5 %.
+  North field vs River field: the average of North field is 2.60 higher; Holm-adjusted p = 0.515.
+  North field vs South field: the average of North field is 8.60 higher; Holm-adjusted p = 0.056.
+  River field vs South field: the average of River field is 6.00 higher; Holm-adjusted p = 0.107.

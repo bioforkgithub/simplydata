@@ -523,9 +523,9 @@ ENTRIES = [
         not_when=(
             "The column does not change within a group, such as the size of a school. It has only a between "
             "effect; use it as it is in table.explain with grouped_by= (this chapter).",
-            "There are few groups, say fewer than 10. The between slope then rests on very few values; report it "
-            "with care (this chapter).",
-            "You only want to put columns on one scale. Use z-scores with add_column (chapter 1).",
+            "There are only a few groups. The between slope then rests on a few group averages; report it with "
+            "care, and prefer p_value_by=\"satterthwaite\" (this chapter).",
+            "You only want to put columns on one scale. Use z-scores with table.add_column (chapter 1).",
         ),
         code=("case:table.add_column|school: each pupil's hours less the school's average (group-mean centring), "
               "and the school's average itself",),
@@ -535,9 +535,9 @@ ENTRIES = [
             "study in 10,000 would show this. Between schools, each extra hour of the school's average goes with "
             "2.85 more marks. But its interval runs from -2.50 to 8.19, and p = 0.297. So the data cannot tell "
             "whether schools that study more do better. Only 12 school averages carry this slope, and they lie "
-            "close together. The ICC is 0.411. The last line shows the three new cells of pupil 1. That pupil "
-            "studied 0.698 hours less than the average of all pupils. The pupil studied 1.47 hours less than "
-            "the school's average of 5.77. In a report, write: \"Within schools, each extra hour went with 2.82 "
+            "close together. The ICC is 0.411. The last line shows the three new cells of pupil 1. Centred on "
+            "all pupils, the pupil's hours are -0.698. Centred in the school, they are -1.47, below the school's "
+            "average of 5.77. In a report, write: \"Within schools, each extra hour went with 2.82 "
             "more marks (95 % CI 2.39 to 3.26). The slope between schools was unclear (2.85; 95 % CI -2.50 to "
             "8.19).\""
         ),

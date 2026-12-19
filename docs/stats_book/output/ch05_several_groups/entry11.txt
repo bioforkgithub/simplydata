@@ -1,6 +1,9 @@
-Each pair of "field" groups compared on "buttercup" with Tukey's honest significant difference, as R TukeyHSD(aov(buttercup ~ field)): the p-values and 95 % confidence intervals hold for all 3 pairs at once, so the chance of any false alarm is at most 5 %. It assumes the groups have the same spread.
-  North field vs River field: the average of North field is 2.60 higher (95 % CI -5.62 to 10.8); Tukey-adjusted p = 0.716.
-  North field vs South field: the average of North field is 8.60 higher (95 % CI 0.376 to 16.8); Tukey-adjusted p = 0.039.
-  River field vs South field: the average of River field is 6.00 higher (95 % CI -2.22 to 14.2); Tukey-adjusted p = 0.186.
-Note: the biggest standard deviation is 2.66 times the smallest, so the groups may not have the same spread. Check with table.compare_spreads_of("buttercup", for_each_group_in="field"), or leave out test_method= for Welch's t-tests with Holm's correction, which do not assume it.
-Letters: North field a, River field ab and South field b. Groups that share a letter could not be told apart: the p-value (Tukey) between them is 0.05 or more. Letters from R multcompView::multcompLetters().
+Kept 24 of 48 rows where chemical is "A". The table was changed (table.undo() takes it back).
+Each "concentration" group compared on "root_length" with the control group "0.0" (7 groups) with Dunnett's test, as R multcomp::glht(mcp(group = "Dunnett")): the p-values and 95 % intervals hold for all the comparisons at once, so the chance of any false alarm is at most 5 %. SciPy stats.dunnett works this out with random numbers (seed 1); the last digit can differ from R's.
+  0.5 vs 0.0: the average of 0.5 is 2.23 lower (95 % CI -8.28 to 3.82); adjusted p = 0.806.
+  1.0 vs 0.0: the average of 1.0 is 4.23 lower (95 % CI -10.3 to 1.82); adjusted p = 0.242.
+  2.0 vs 0.0: the average of 2.0 is 10.6 lower (95 % CI -16.6 to -4.55); adjusted p = 0.0006.
+  4.0 vs 0.0: the average of 4.0 is 18.7 lower (95 % CI -24.7 to -12.7); adjusted p < 0.0001.
+  8.0 vs 0.0: the average of 8.0 is 29.7 lower (95 % CI -35.7 to -23.7); adjusted p < 0.0001.
+  16.0 vs 0.0: the average of 16.0 is 35.2 lower (95 % CI -41.3 to -29.2); adjusted p < 0.0001.
+  32.0 vs 0.0: the average of 32.0 is 36.4 lower (95 % CI -42.5 to -30.4); adjusted p < 0.0001.

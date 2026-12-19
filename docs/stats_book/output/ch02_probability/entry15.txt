@@ -1,0 +1,14 @@
+The wasserstein distance between the values of "marks" of each pair of class:
+  A and B: 7.556
+  A and C: 13.22
+  B and C: 6.111
+Method: SciPy wasserstein_distance, the area between the groups' cumulative shares, as R transport::wasserstein1d(). 0 means the same values; bigger means further apart, in the units of the values.
+Note: "name" repeats (each value appears 3 times), so these rows may not be independent. If the same person was measured more than once, use compare_matched_columns or one row per person (see lesson 14).
+7.555555555555555
+The energy distance between the values of "marks" of each pair of class:
+  A and B: 1.606
+  A and C: 2.764
+  B and C: 1.47
+Method: SciPy energy_distance (Szekely's energy distance: the square root of 2E|X - Y| - E|X - X'| - E|Y - Y'|). 0 means the same values; bigger means further apart, in the square root of the values' units.
+Note: "name" repeats (each value appears 3 times), so these rows may not be independent. If the same person was measured more than once, use compare_matched_columns or one row per person (see lesson 14).
+1.4698618394803282

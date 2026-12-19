@@ -1,6 +1,7 @@
-Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
-Correlations between 3 columns (Pearson, 3 pairs; each pair uses the rows where both columns have a number). The strongest:
-  "hours" and "marks": r = 0.88 (18 rows), very strong, going up; fewer than 1 in 10,000 studies would show this much if there were truly no link (p < 0.0001).
-  "hours" and "height": r = -0.08 (18 rows), very weak, going down; about 75 of 100 studies would show this much if there were truly no link (p = 0.746).
-  "marks" and "height": r = -0.02 (18 rows), very weak, going down; about 93 of 100 studies would show this much if there were truly no link (p = 0.927).
-Note: these p-values are not adjusted for testing 3 pairs. To adjust them: results = table.find_correlation_between("hours", "marks", "height", show="each pair"), then results.add_adjusted_p_value_column(from_column="p-value").
+"teaching" is now categories, in this order: strongly disagree < disagree < neutral < agree < strongly agree. Sorting, summaries for each group and charts follow it.
+"materials" is now categories, in this order: strongly disagree < disagree < neutral < agree < strongly agree. Sorting, summaries for each group and charts follow it.
+Note: 3 rows with an empty cell in "teaching" or "materials" were skipped.
+The polychoric correlation between "teaching" and "materials" is r = 0.04 (standard error 0.104; 117 rows): very weak, going up.
+It is the correlation between the hidden bell-shaped scales behind the groups of "teaching" and of "materials". The groups are taken from low to high: "teaching" "strongly disagree", "disagree", "neutral", "agree", "strongly agree"; "materials" "strongly disagree", "disagree", "neutral", "agree", "strongly agree".
+Check of the bell curves (polycor's test that the hidden scales are bell-shaped together, chi-square = 8.52, df = 15): If the hidden scales were truly bell-shaped together, a misfit this big or bigger would turn up in about 90 of 100 studies like this one (p = 0.901). This does not show that the hidden scales are bell-shaped together.
+Method: R polycor::polychor(ML = TRUE, std.err = TRUE), by maximum likelihood; polycor gives a standard error, not a p-value, for r. A correlation does not show that one thing causes the other.
