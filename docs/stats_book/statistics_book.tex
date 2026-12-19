@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 355 methods (119 taught in standard courses and used in most papers, 175 common in some fields, 61 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 363 methods (119 taught in standard courses and used in most papers, 175 common in some fields, 69 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -264,16 +264,16 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 2 & Probability and distributions & 8 & written \\
 3 & Samples, confidence intervals and the idea of a test & 15 & written \\
 4 & One and two groups & 19 & written \\
-5 & Several groups & 22 & written \\
+5 & Several groups & 23 & written \\
 6 & Counts and tables, risks and rates & 19 & written \\
-7 & Correlation, lines and curves & 25 & written \\
-8 & Multiple regression, ANOVA tables and multiple imputation & 26 & written \\
+7 & Correlation, lines and curves & 27 & written \\
+8 & Multiple regression, ANOVA tables and multiple imputation & 28 & written \\
 9 & Checking, comparing and choosing models & 18 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
-12 & Repeated measures and mixed models & 22 & written \\
+12 & Repeated measures and mixed models & 24 & written \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & written \\
-14 & Resampling, many tests at once, and equivalence & 14 & written \\
+14 & Resampling, many tests at once, and equivalence & 15 & written \\
 15 & Power, sample size, study designs and surveys & 23 & written \\
 16 & Combining studies & 8 & coming \\
 17 & Patterns across many columns & 21 & coming \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 86 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 85 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -402,8 +402,8 @@ Do you know your question, but not the name of the method? Find the question her
 \item How does a column of numbers change with several other columns, each with the others held fixed? \textbf{Several columns at once: multiple regression}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:1})
 \item How can effects of columns with different units be put on one scale? \textbf{Effects on one scale: standardised effects}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:2})
 \item Does the effect of one column change with the value of another column? \textbf{When one effect depends on another: interactions}: \code{draw\_\allowbreak{}interaction\_\allowbreak{}lines}, \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:3})
-\item Does each column of a model matter, tested as a whole? \textbf{One test for each column: ANOVA tables of type 2 and type 3}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:4})
-\item What is the average of each group once another column is held at the same value? \textbf{Group averages with other columns held fixed: model averages and ANCOVA}: \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:5})
+\item Does each column of a model matter, tested as a whole? \textbf{One test for each column: ANOVA tables of type 2 and type 3}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:4})
+\item What is the average of each group once another column is held at the same value? \textbf{Group averages with other columns held fixed: model averages and ANCOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:5})
 \item Does each group differ from one chosen group, once other columns are held fixed? \textbf{Each group against one: model averages compared with a control}: \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:6})
 \item What value does the model expect for given values of the other columns, and how sure is it? \textbf{What the model expects: predictions with confidence and prediction intervals}: \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}, \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:7})
 \item How can rows that are more precise count more in a model? \textbf{Rows that count more: weighted least squares}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:8})
@@ -462,7 +462,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item What is the chance of acquiring ESBL in hospital, when going home first stops it from happening? \textbf{When another event can come first: cumulative incidence and Gray's test}: \code{draw\_\allowbreak{}risk\_\allowbreak{}curves}, \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:13})
 \item Does age change the risk of acquiring ESBL in hospital, when going home can come first? \textbf{Models with competing events: cause-specific hazards and the Fine-Gray model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:14})
 \item My 180 pupils come from 12 schools. How do I explain their marks by hours of study, when pupils of one school are alike? \textbf{Rows that come in groups: a mixed model with a random intercept, and the ICC}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:1})
-\item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars}, \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
+\item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars}, \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
 \item Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks? \textbf{Matched columns by ranks: the Friedman, Quade and Page tests}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:3})
 \item The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change? \textbf{Yes or no, asked three times or more: Cochran's Q test}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:4})
 \item Which schools do better or worse than the average, after allowing for hours of study? \textbf{Each group's own level: group-level predictions (BLUPs)}: \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:5})
@@ -489,7 +489,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Among thousands of tests, how many findings can I expect to be real, and how sure am I of each one? \textbf{How many of the tests are real: Storey's q-values and the local false discovery rate}: \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:2})
 \item I have only the p-values of several studies. Taken together, do they show that something is real? \textbf{One answer from several p-values: Fisher's and Stouffer's methods}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:3})
 \item How sure can I be of a summary with no simple formula, or of a model's effect when the values are lopsided? \textbf{Resampling for any summary and for a model: the percentile and BCa bootstrap intervals}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:4})
-\item Can I get a p-value for a change in the same people, or for a correlation, without the t distribution? \textbf{Shuffling for matched rows and for a correlation: shuffling tests}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:5})
+\item Can I get a p-value for a change in the same people, or for a correlation, without the t distribution? \textbf{Shuffling for matched rows and for a correlation: shuffling tests}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:5})
 \item The formula behind my test does not fit my data. Can the computer find the p-value by simulation? \textbf{P-values from simulated data: Monte Carlo tests of a shape and of a cross table}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:6})
 \item Do two groups, or two devices used on the same people, give the same average, within a margin I set beforehand? \textbf{The same within a margin: two one-sided tests (TOST) of averages}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:7})
 \item Are the averages of three age groups, or their spreads, the same within a margin? \textbf{Three groups or more the same: Wellek's equivalence test of averages and of spreads}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:8})
@@ -3308,6 +3308,10 @@ result.get_cell_at(row=0, column="p-value")
 
 \par\noindent\textbf{Why simplydata chose this.} The one-way ANOVA of O'Brien's scores, whose group averages are the group variances (SciPy obrientransform, then \code{f\_\allowbreak{}oneway}). O'Brien 1981 turns each value into a score whose group average is the group's variance, so the ordinary ANOVA tests the spreads.
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}biggest over smallest spread\textquotedbl{}}: R PMCMRplus::\code{hartleyTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution, R PMCMRplus::hartleyTest. Hartley's ratio is the classic quick check of equal spreads in groups of the same size (Hartley 1950); like Bartlett's it assumes bell-shaped values, so Levene's test stays the default.
+
 \par\noindent\textbf{Sources.} Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69(346):364-367. \url{https://doi.org/10.1080/01621459.1974.10482955}; Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23(4):351-361. \url{https://doi.org/10.1080/00401706.1981.10487680}; O'Brien RG (1981). A simple test for variance effects in experimental designs. Psychological Bulletin 89(3):570-574. \url{https://doi.org/10.1037/0033-2909.89.3.570}
 
 \needspace{16\baselineskip}\section{Spreads, two more ways: Bartlett's test and the Fligner-Killeen test}\label{entry:ch05_several_groups:14}
@@ -3995,6 +3999,10 @@ table.find_correlation_between("hours", "marks", test_method="kendall")
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}}: SciPy boolean indexing, \code{dropna()}, \code{kendalltau()}
 
 \par\noindent\textbf{Why simplydata chose this.} Kendall's tau-b (SciPy kendalltau, as R \code{cor.\allowbreak{}test(method = \textquotedbl{}kendall\textquotedbl{})}), its p-value from SciPy; its 95 \% interval from R DescTools::\code{KendallTauB()}. Kendall 1938 defined tau from the pairs of rows that agree and disagree in order; tau-b is the form that allows for tied values, the default of SciPy and R.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}hidden bell curves\textquotedbl{}}: R polycor::\code{polychor()}
+
+\par\noindent\textbf{Why simplydata chose this.} The correlation of the bell-shaped scales taken to lie behind ordered groups, by maximum likelihood with its standard error: two groups columns R polycor::polychor (tetrachoric for two values each), a number column and a groups column polycor::polyserial (biserial for two values). When ordered answers are cut from a hidden bell-shaped scale, the polychoric and polyserial correlations estimate the correlation of the scales themselves (Olsson 1979; Olsson, Drasgow \& Dorans 1982); polycor's chi-square checks that the scales are bell-shaped together.
 
 \par\noindent\textbf{Sources.} Spearman C (1904). The Proof and Measurement of Association between Two Things. The American Journal of Psychology 15(1):72-101. \url{https://doi.org/10.2307/1412159}; Kendall MG (1938). A New Measure of Rank Correlation. Biometrika 30(1-2):81-93. \url{https://doi.org/10.1093/biomet/30.1-2.81}; Best DJ, Roberts DE (1975). Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho. Applied Statistics 24:377-379. \url{https://doi.org/10.2307/2347111}
 
@@ -4793,6 +4801,10 @@ table.explain("marks", using=["class * breakfast"], table_of_tests="type 3")
 
 \par\noindent\textbf{Why simplydata chose this.} No table unless asked; with \code{table\_\allowbreak{}of\_\allowbreak{}tests=\textquotedbl{}type 2\textquotedbl{}} (R car's default), each column tested after the others but before its interactions (as R car::\code{Anova(type = 2)}). Type II tests respect the principle of marginality and are more powerful than type III for unbalanced data (Langsrud 2003); type III needs sum-to-zero coding to mean anything, which simplydata sets. For main effects type III gives the tests of Yates 1934's weighted squares of means for unequal numbers in the groups.
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= a list}: R WRS2::\code{t2way()}
+
+\par\noindent\textbf{Why simplydata chose this.} 2 group columns: Wilcox's two-way ANOVA on 20 \% trimmed averages, R WRS2::\code{t2way(tr = 0.\allowbreak{}2)}; 3: the three-way form, WRS2::t3way; each effect and each interaction gets its Q statistic and WRS2's p-value. The factorial tests on trimmed averages keep their power when a few values are extreme or the spreads differ, and are the ones WRS2 gives for these designs (Mair \& Wilcox 2020). WRS2 works their p-values out in steps of 0.001, so 0.001 stands for 0.001 or less, and the printout says so.
+
 \par\noindent\textbf{Sources.} Langsrud \O{} (2003). ANOVA for unbalanced data: Use Type II instead of Type III sums of squares. Statistics and Computing 13:163-167. \url{https://doi.org/10.1023/A:1023260610025}; Yates F (1934). The Analysis of Multiple Classifications with Unequal Numbers in the Different Classes. Journal of the American Statistical Association 29(185):51-66. \url{https://doi.org/10.1080/01621459.1934.10502686}
 
 \needspace{16\baselineskip}\section{Group averages with other columns held fixed: model averages and ANCOVA}\label{entry:ch08_regression:5}
@@ -4821,6 +4833,10 @@ table.find_model_averages_of("marks", for_each_group_in="class", using=["hours",
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of}: R emmeans::\code{emmeans()}
 
 \par\noindent\textbf{Why simplydata chose this.} Model averages from R emmeans on the response scale, other number columns at their average and groups counted equally; all pairs compared with Tukey's adjustment; for mixed models the degrees of freedom emmeans chooses (Kenward-Roger), printed. Estimated marginal means (Searle, Speed \& Milliken 1980) compare groups at the same values of the other columns; emmeans is the R reference (Lenth). Comparisons do not need a significant overall test first.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of allowing\_\allowbreak{}for=}: R WRS2::\code{ancova()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two groups compared on 20 \% trimmed averages at 5 points of the other column, R WRS2::\code{ancova(tr = 0.\allowbreak{}2)}: the points where both groups have at least 12 rows close by, intervals that hold for the 5 points at once, and p-values not adjusted. The robust ANCOVA makes no assumption that the line of the other column is straight or the same in both groups: it compares the groups only where both have rows close by (Mair \& Wilcox 2020).
 
 \par\noindent\textbf{Sources.} Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34:216-221. \url{https://doi.org/10.1080/00031305.1980.10483031}; Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package. \url{https://CRAN.R-project.org/package=emmeans}; Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310. \url{https://doi.org/10.2307/3001469}
 
@@ -6802,6 +6818,18 @@ table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by
 
 \par\noindent\textbf{Why simplydata chose this.} Within-subject bars from R Rmisc::\code{summarySEwithin()}: each subject's own average is taken out and the grand average put back (Cousineau 2005), and Morey's (2008) correction \code{sqrt(k / (k - 1))} is applied, for the standard error or the 95 \% confidence interval. With the same subjects at every x, ordinary bars include the differences between subjects, which the comparison of the x groups does not depend on; the normalised bars leave them out, and Morey's correction makes their width right (Cousineau 2005; Morey 2008).
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{},\allowbreak{} matched\_\allowbreak{}by=}: R WRS2::\code{rmanova()}
+
+\par\noindent\textbf{Why simplydata chose this.} Wilcox's repeated-measures ANOVA on 20 \% trimmed averages, R WRS2::\code{rmanova(tr = 0.\allowbreak{}2)}, its degrees of freedom corrected by WRS2's own estimate from the Winsorised values; names that are not in every group are left out first, with a note. The test compares the trimmed averages of the same people in every group, and corrects its degrees of freedom for unequal links between the groups, so it needs no separate check of sphericity (Mair \& Wilcox 2020).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{},\allowbreak{} matched\_\allowbreak{}by=}: R WRS2::\code{rmmcp()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each pair by the 20 \% trimmed average of each person's differences, R WRS2::\code{rmmcp(tr = 0.\allowbreak{}2)}: intervals with Bonferroni's adjustment, as rmmcp, and p-values adjusted by Hochberg's method (R p.adjust). rmmcp is the follow-up WRS2 gives to the repeated-measures test on trimmed averages (Mair \& Wilcox 2020). Its own significance column uses Hochberg's step-up method (Hochberg 1988); simplydata adjusts the p-values with R p.adjust so the column is the adjusted p-value itself, and the printout says it differs from the Holm adjustment of the other pair tests.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{},\allowbreak{} matched\_\allowbreak{}by=,\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= a list}: R WRS2::\code{bwtrim()}
+
+\par\noindent\textbf{Why simplydata chose this.} A mixed design on 20 \% trimmed averages, R WRS2::\code{bwtrim(tr = 0.\allowbreak{}2)}: the between column, the matched column and their interaction, each with its Q statistic; rows are sorted first so each person sits at the same place in every group. bwtrim is WRS2's test for one column between people and one within them (Mair \& Wilcox 2020).
+
 \par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
 
 \needspace{16\baselineskip}\section{Matched columns by ranks: the Friedman, Quade and Page tests}\label{entry:ch12_repeated_measures:3}
@@ -7741,6 +7769,10 @@ table.find_correlation_between("crp", "procalcitonin", p_value_by="shuffling", s
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}: SciPy \code{to\_\allowbreak{}numpy()}, \code{pearsonr()}, \code{broadcast\_\allowbreak{}to()}, \code{shape()}, \code{permutation\_\allowbreak{}test()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
 
 \par\noindent\textbf{Why simplydata chose this.} The p-value from 9999 random shuffles of one column against the other (seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy \code{permutation\_\allowbreak{}test(permutation\_\allowbreak{}type=\textquotedbl{}pairings\textquotedbl{})}). Shuffling the pairing tests that the two columns are unlinked without needing bell-shaped values (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson \& Smyth 2010). 9999 shuffles and seed 1 are simplydata's starting values.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}: R WRS2::\code{yuenbt()}
+
+\par\noindent\textbf{Why simplydata chose this.} A bootstrap test of 20 \% trimmed averages, 599 resamples (\code{resamples=}) with R seed 1 (\code{with\_\allowbreak{}seed=}): 2 groups R WRS2::yuenbt, 3 or more WRS2::t1waybt, with \code{allowing\_\allowbreak{}for=} WRS2::ancboot. The bootstrap-t keeps the error rate closer to the one asked for than the formula when groups are small and skewed (Mair \& Wilcox 2020); 599 is WRS2's own number. The result is random, so the seed is fixed and printed.
 
 \par\noindent\textbf{Sources.} Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685. \url{https://doi.org/10.1214/088342304000000396}; Phipson B, Smyth GK (2010). Permutation P-values should never be zero: calculating exact P-values when permutations are randomly drawn. Statistical Applications in Genetics and Molecular Biology 9(1):Article 39. \url{https://doi.org/10.2202/1544-6115.1585}
 
@@ -10250,8 +10282,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \begin{itemize}
 
 \item E06. Point-biserial / phi: point-biserial and phi as named results (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R psych \code{phi()}; SciPy \code{pointbiserialr()}.
-
-\item E10. Polychoric / tetrachoric correlation. Importance 3. \textit{Who does it today:} R psych \code{polychoric()}.
 
 \item E11. Chatterjee's xi / distance correlation: distance correlation (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R energy \code{dcor()}.
 
