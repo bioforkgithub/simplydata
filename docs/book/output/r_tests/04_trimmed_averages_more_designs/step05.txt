@@ -1,0 +1,4 @@
+The 20 % trimmed average "marks" is 63.5 in English, 63.8 in Maths and 70.2 in Science (18 "name" measured in every group).
+If the groups were truly alike, differences this big or bigger between them would turn up in about 35 of 100 studies like this one (p = 0.352). This does not show that the groups are alike.
+Test: repeated-measures ANOVA on 20 % trimmed averages (F = 1.09, df = 1.99 and 21.9), which sets aside the lowest and highest 20 % of each group, so a few extreme values matter less. Its degrees of freedom are adjusted by an estimate of Huynh and Feldt's epsilon from the Winsorised values, so it does not assume the differences between the groups are equally spread (sphericity); R WRS2::rmanova(tr = 0.2).
+To see which groups differ: table.compare_each_pair_of("marks", for_each_group_in="subject", matched_by="name", based_on="trimmed averages").

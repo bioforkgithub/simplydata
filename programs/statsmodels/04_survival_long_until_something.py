@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 9: simplydata and statsmodels (with patsy)
+"""Understanding 102 Packages, chapter 9: simplydata and statsmodels (with patsy)
 Program 4 of 6: Survival: how long until something happens
 
 What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how

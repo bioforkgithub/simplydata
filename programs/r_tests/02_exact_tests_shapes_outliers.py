@@ -1,5 +1,5 @@
-"""Understanding 101 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
-Program 2 of 3: Exact tests, shapes and outliers
+"""Understanding 102 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+Program 2 of 4: Exact tests, shapes and outliers
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
 small tables, pair tests after an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes

@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 8: simplydata and SciPy
+"""Understanding 102 Packages, chapter 8: simplydata and SciPy
 Program 16 of 21: Systems: how they answer a push
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 12: simplydata and R: Mixed models and model averages
+"""Understanding 102 Packages, chapter 12: simplydata and R: Mixed models and model averages
 Program 1 of 2: Groups: pupils in schools, patients over time
 
 What these R packages are for: These R packages fit models for data in groups, such as pupils in classes in

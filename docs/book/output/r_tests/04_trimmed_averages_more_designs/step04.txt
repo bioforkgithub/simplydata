@@ -1,0 +1,3 @@
+The 20 % trimmed average "marks" is 46.5 in no and 49.1 in yes: no is 2.65 lower (95 % bootstrap CI of the difference -6.32 to 1.01).
+If there were truly no difference, a difference this big or bigger would turn up in about 18 of 100 studies like this one (p = 0.179). This does not show that there is no difference.
+Test: Yuen's test with a bootstrap-t p-value and interval (t = -1.39), which sets aside the lowest and highest 20 % of each group, so a few extreme values matter less, and does not assume the groups have the same spread; R WRS2::yuenbt(tr = 0.2, nboot = 599). The p-value and the interval come from 599 bootstrap resamples (R set.seed(1), with_seed=), so they are random: another seed gives slightly different numbers.

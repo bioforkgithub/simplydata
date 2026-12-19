@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 10: simplydata and SymPy
+"""Understanding 102 Packages, chapter 10: simplydata and SymPy
 Program 7 of 7: Exact grids
 
 What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not

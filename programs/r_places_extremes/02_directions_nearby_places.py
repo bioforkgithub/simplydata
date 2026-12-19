@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 20: simplydata and R: Places, directions and extremes
+"""Understanding 102 Packages, chapter 20: simplydata and R: Places, directions and extremes
 Program 2 of 2: Directions and nearby places
 
 What these R packages are for: These R packages answer questions about where and how extreme: is there a

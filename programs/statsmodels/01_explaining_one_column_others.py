@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 9: simplydata and statsmodels (with patsy)
+"""Understanding 102 Packages, chapter 9: simplydata and statsmodels (with patsy)
 Program 1 of 6: Explaining one column by others
 
 What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how

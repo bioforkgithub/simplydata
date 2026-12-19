@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 6: simplydata and NumPy
+"""Understanding 102 Packages, chapter 6: simplydata and NumPy
 Program 6 of 16: Sorting, bins and two lists together
 
 What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers

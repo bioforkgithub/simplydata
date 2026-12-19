@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 8: simplydata and SciPy
+"""Understanding 102 Packages, chapter 8: simplydata and SciPy
 Program 5 of 21: Finding the lowest point, and solving
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

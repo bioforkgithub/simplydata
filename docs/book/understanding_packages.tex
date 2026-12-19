@@ -199,7 +199,7 @@
 \renewcommand{\sectionmark}[1]{}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 
-\hypersetup{pdftitle={Understanding 101 Packages},pdfsubject={One program for every library underneath simplydata}}
+\hypersetup{pdftitle={Understanding 102 Packages},pdfsubject={One program for every library underneath simplydata}}
 
 \newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}
 
@@ -216,7 +216,7 @@
 \end{tikzpicture}
 \vspace*{1.2cm}
 {\color{white}\sffamily
-{\fontsize{40}{46}\selectfont\bfseries Understanding 101 Packages\par}
+{\fontsize{40}{46}\selectfont\bfseries Understanding 102 Packages\par}
 \vspace{0.6cm}
 {\LARGE One program for every library underneath simplydata\par}}
 \vspace{3.6cm}
@@ -255,13 +255,13 @@ table.keep_rows_where("marks", is_above=50)
 
 Most simplydata words print their own answer in a sentence, such as \code{\textquotedbl{}Kept 43 of 54 rows where marks is above 50.\allowbreak{}\textquotedbl{}} A word that only gives back a value, such as a list of column names, has \code{print(.\allowbreak{}.\allowbreak{}.\allowbreak{})} around it, so you see the value. Under each step, the book shows what the step printed when the book was made.
 
-\unsection{Why 101 packages}{start:n}
+\unsection{Why 102 packages}{start:n}
 
-This book teaches 101 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 90 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
+This book teaches 102 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 91 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)), Chapter 10 (simplydata and SymPy), Chapter 11 (simplydata and R: Tests, pairs and effect sizes), Chapter 12 (simplydata and R: Mixed models and model averages), Chapter 13 (simplydata and R: More kinds of models, lines and dose-response), Chapter 14 (simplydata and R: Bayesian answers), Chapter 15 (simplydata and R: Agreement, diagnostic tests and questionnaires), Chapter 16 (simplydata and R: Risks, rates, cause and effect, and combining studies), Chapter 17 (simplydata and R: Survival and competing risks), Chapter 18 (simplydata and R: Planning studies, experiments and surveys), Chapter 19 (simplydata and R: Ecology, communities and resistomes), Chapter 20 (simplydata and R: Places, directions and extremes) and Chapter 21 (simplydata and R: Time series and signals). The other chapters come next, in this order: .
+The plan of the book has 22 chapters with 117 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)), Chapter 10 (simplydata and SymPy), Chapter 11 (simplydata and R: Tests, pairs and effect sizes), Chapter 12 (simplydata and R: Mixed models and model averages), Chapter 13 (simplydata and R: More kinds of models, lines and dose-response), Chapter 14 (simplydata and R: Bayesian answers), Chapter 15 (simplydata and R: Agreement, diagnostic tests and questionnaires), Chapter 16 (simplydata and R: Risks, rates, cause and effect, and combining studies), Chapter 17 (simplydata and R: Survival and competing risks), Chapter 18 (simplydata and R: Planning studies, experiments and surveys), Chapter 19 (simplydata and R: Ecology, communities and resistomes), Chapter 20 (simplydata and R: Places, directions and extremes) and Chapter 21 (simplydata and R: Time series and signals). The other chapters come next, in this order: .
 
 \tableofcontents
 
@@ -8631,7 +8631,7 @@ From here on the book uses R. The words stay the same simplydata words: for some
 
 \section{Comparing groups in pairs, and effect sizes}
 
-\noindent{\sffamily\small\color{inkgrey}Program 1 of 3: \code{programs/r\_\allowbreak{}tests/01\_\allowbreak{}comparing\_\allowbreak{}groups\_\allowbreak{}pairs\_\allowbreak{}effect.\allowbreak{}py}}\par\medskip
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 4: \code{programs/r\_\allowbreak{}tests/01\_\allowbreak{}comparing\_\allowbreak{}groups\_\allowbreak{}pairs\_\allowbreak{}effect.\allowbreak{}py}}\par\medskip
 
 It adds effect sizes with intervals to a test, compares every pair of groups, gives groups letters, and compares three columns of the same patients, week by week.
 
@@ -8761,7 +8761,7 @@ table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient
 
 \section{Exact tests, shapes and outliers}
 
-\noindent{\sffamily\small\color{inkgrey}Program 2 of 3: \code{programs/r\_\allowbreak{}tests/02\_\allowbreak{}exact\_\allowbreak{}tests\_\allowbreak{}shapes\_\allowbreak{}outliers.\allowbreak{}py}}\par\medskip
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 4: \code{programs/r\_\allowbreak{}tests/02\_\allowbreak{}exact\_\allowbreak{}tests\_\allowbreak{}shapes\_\allowbreak{}outliers.\allowbreak{}py}}\par\medskip
 
 It compares averages from a paper's summary, runs exact tests of yes-or-no answers, checks the shape of a column, tests an outlier, and compares the shapes of two groups.
 
@@ -8859,7 +8859,7 @@ table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
 
 \section{Correlations and many tests at once}
 
-\noindent{\sffamily\small\color{inkgrey}Program 3 of 3: \code{programs/r\_\allowbreak{}tests/03\_\allowbreak{}correlations\_\allowbreak{}many\_\allowbreak{}tests\_\allowbreak{}at.\allowbreak{}py}}\par\medskip
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 4: \code{programs/r\_\allowbreak{}tests/03\_\allowbreak{}correlations\_\allowbreak{}many\_\allowbreak{}tests\_\allowbreak{}at.\allowbreak{}py}}\par\medskip
 
 It compares correlations, sets a third column aside, measures ordered scores, and adjusts thousands of p-values at once.
 
@@ -8941,6 +8941,91 @@ sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 \printedoutput{output/r_tests/03_correlations_many_tests_at/step09.txt}
 
 \begin{learnedbox}You can compare two correlations, find a partial correlation, measure how ordered scores go together, find the interval of a median, and turn many p-values into q-values and local false discovery rates.\end{learnedbox}
+
+\section{Trimmed averages in more designs, hidden scales and the spread ratio}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 4: \code{programs/r\_\allowbreak{}tests/04\_\allowbreak{}trimmed\_\allowbreak{}averages\_\allowbreak{}more\_\allowbreak{}designs.\allowbreak{}py}}\par\medskip
+
+It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the biggest spread by the smallest.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Two group columns on trimmed averages}\par\nopagebreak
+Do breakfast and class both matter for the marks, and does the effect of breakfast differ by class? The two-way ANOVA on trimmed averages answers all three, with a few extreme marks counting less.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the two-way ANOVA on trimmed averages (t2way).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare two groups at several hours of homework}\par\nopagebreak
+Pupils who eat breakfast may also do more homework. This compares the two groups at up to 5 values of the hours, each time only among pupils with about that many hours, so the groups need not follow straight lines.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the ANCOVA on trimmed averages (ancova).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A p-value from resampling}\par\nopagebreak
+With small or skewed groups the formula can mislead. The bootstrap draws the pupils again many times and takes the p-value from those draws; the seed makes the answer repeat.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: Yuen's bootstrap test of trimmed averages (yuenbt).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="trimmed averages", p_value_by="bootstrap")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The same pupils in every subject}\par\nopagebreak
+A second practice table has each pupil's marks in three subjects. \code{matched\_\allowbreak{}by=} compares the subjects pupil by pupil, on trimmed averages.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the repeated-measures ANOVA on trimmed averages (rmanova).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+marks.compare_averages_of("marks", for_each_group_in="subject", matched_by="name", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which subjects differ}\par\nopagebreak
+Each pair of subjects is compared on the trimmed average of each pupil's differences.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the pairs of matched trimmed averages (rmmcp).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks.compare_each_pair_of("marks", for_each_group_in="subject", matched_by="name", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Subjects within pupils, classes between them}\par\nopagebreak
+Each pupil sits every subject but is in one class. The mixed design tests the class, the subject, and whether the subjects differ by class. Each class has the same number of pupils, as this test needs.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the mixed ANOVA on trimmed averages (bwtrim).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks.compare_averages_of("marks", for_each_group_in=["subject", "class"], matched_by="name", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A correlation of answers in order}\par\nopagebreak
+Answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. The correlation is that of the two hidden scales.
+\par\noindent{\sffamily\small\color{inkgrey}R (polycor) job: the polychoric correlation (polychor).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+feedback = sdata.get_example("course_feedback")
+feedback.turn_into_categories(["teaching", "materials"], in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
+feedback.find_correlation_between("teaching", "materials", test_method="hidden bell curves")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The biggest spread over the smallest}\par\nopagebreak
+Hartley's test divides the biggest variance by the smallest. It needs groups of the same size, so it looks at the Maths marks of each class.
+\par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Hartley's Fmax test (hartleyTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks.keep_rows_where("subject", is_equal_to="Maths")
+marks.compare_spreads_of("marks", for_each_group_in="class", test_method="biggest over smallest spread")
+\end{lstlisting}
+\printedoutput{output/r_tests/04_trimmed_averages_more_designs/step09.txt}
+
+\begin{learnedbox}You can compare trimmed averages in two-way, ANCOVA, bootstrap, repeated and mixed designs, find the correlation of two hidden scales behind ordered answers, and run Hartley's test of spreads.\end{learnedbox}
 
 \setcounter{chapter}{11}
 
