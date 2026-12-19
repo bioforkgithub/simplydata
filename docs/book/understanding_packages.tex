@@ -8519,7 +8519,7 @@ prizes.show()
 Every team that can be made from 3 people, from nobody to all three: 8 ways, the smallest first.
 \par\noindent{\sffamily\small\color{inkgrey}SymPy job: the power set (subsets for each size).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-teams = sdata.list_ways_to_choose("all sizes", out_of=["Ana", "Ben", "Chen"])
+teams = sdata.list_ways_to_choose(how_many="all sizes", out_of=["Ana", "Ben", "Chen"])
 teams.show()
 \end{lstlisting}
 \printedoutput{output/sympy/05_exact_sums_paths_counting/step06.txt}
@@ -8528,7 +8528,7 @@ teams.show()
 With 10 toppings, how many different pizzas can be made, from none to all ten? 2 to the power 10.
 \par\noindent{\sffamily\small\color{inkgrey}SymPy job: counting the power set (2**n).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.count_ways_to_choose("all sizes", out_of=10)
+sdata.count_ways_to_choose(how_many="all sizes", out_of=10)
 \end{lstlisting}
 \printedoutput{output/sympy/05_exact_sums_paths_counting/step07.txt}
 

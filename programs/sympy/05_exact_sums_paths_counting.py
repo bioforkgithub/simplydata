@@ -48,13 +48,13 @@ prizes.show()
 # ---- Step 6: Every size at once
 # Every team that can be made from 3 people, from nobody to all three: 8 ways, the smallest first.
 # SymPy job: the power set (subsets for each size).
-teams = sdata.list_ways_to_choose("all sizes", out_of=["Ana", "Ben", "Chen"])
+teams = sdata.list_ways_to_choose(how_many="all sizes", out_of=["Ana", "Ben", "Chen"])
 teams.show()
 
 # ---- Step 7: Count every size at once
 # With 10 toppings, how many different pizzas can be made, from none to all ten? 2 to the power 10.
 # SymPy job: counting the power set (2**n).
-sdata.count_ways_to_choose("all sizes", out_of=10)
+sdata.count_ways_to_choose(how_many="all sizes", out_of=10)
 
 
 # ---- What you learned
