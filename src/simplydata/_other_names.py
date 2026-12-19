@@ -434,6 +434,23 @@ _TABLE = [
     ('table.compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed averages")', "yuend paired_yuen"),
     ('table.check_model_of("passed", using=["hours", "sleep"], outcome="yes or no"), which runs the Box-Tidwell check',
      "boxTidwell box_tidwell linearity_of_the_logit"),
+    # book gaps, batch C (2026-12-19)
+    ('table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")',
+     "t2way t3way robust_two_way_anova trimmed_factorial_anova"),
+    ('table.compare_averages_of("marks", for_each_group_in="subject", matched_by="name", based_on="trimmed '
+     'averages")', "rmanova robust_repeated_measures_anova"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="subject", matched_by="name", based_on="trimmed '
+     'averages")', "rmmcp"),
+    ('table.compare_averages_of("marks", for_each_group_in=["subject", "class"], matched_by="name", based_on="trimmed '
+     'averages")', "bwtrim robust_mixed_anova"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed '
+     'averages")', "ancova_wrs2 robust_ancova ancboot"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="trimmed averages", '
+     'p_value_by="bootstrap")', "yuenbt t1waybt bootstrap_trimmed_test"),
+    ('table.find_correlation_between("crp", "infected", test_method="hidden bell curves")',
+     "polychor polychoric tetrachoric polyserial biserial"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class", test_method="biggest over smallest spread"), on '
+     'one subject', "hartleyTest hartley fmax f_max"),
     ('table.find_correlation_between("hours", "marks", test_method="somers") or test_method="gamma", on one subject (one row per child)',
      "somersd SomersDelta GoodmanKruskalGamma goodman_kruskal_gamma"),
     ('table.compare_average_to("marks", 60, test_method="z", standard_deviation=10), on one subject (one row per child)', "z_test"),

@@ -76,8 +76,9 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.find_correlation_between test_method="spearman"',
-              'table.find_correlation_between test_method="kendall"'),
-        checklist=("E02", "E03"),
+              'table.find_correlation_between test_method="kendall"',
+              'table.find_correlation_between test_method="hidden bell curves"'),  # book gaps, batch C: entry text follows with the chapter extensions
+        checklist=("E02", "E03", "E10", "E14"),
         title="Ranks instead of values: Spearman's and Kendall's correlations",
         question="How closely do two columns go up together, when the link is not straight or has outliers?",
         idea=(

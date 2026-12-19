@@ -73,6 +73,14 @@ TABLES = {
     "body_weight": (("nlme",), "d <- as.data.frame(nlme::BodyWeight); list(weight = d$weight, time = as.integer(d$Time), "
                                "rat = as.integer(as.character(d$Rat)), diet = as.integer(as.character(d$Diet)))"),
     "nottem": ((), "x <- datasets::nottem; list(month = seq_along(x), temperature = as.numeric(x))"),
+    # book gaps, batch C: Yates's npk field trial and PlantGrowth (R datasets) and MASS's survey of students (GPL-2 |
+    # GPL-3; the rows with Exer, Smoke and Height all given)
+    "npk": ((), "d <- datasets::npk; list(block = as.integer(as.character(d$block)), N = as.character(d$N), "
+                "P = as.character(d$P), K = as.character(d$K), yield = d$yield)"),
+    "mass_survey": (("MASS",), "d <- MASS::survey; d <- d[stats::complete.cases(d[, c('Exer', 'Smoke', 'Height')]), ]; "
+                               "list(Exer = as.character(d$Exer), Smoke = as.character(d$Smoke), "
+                               "Height = as.numeric(d$Height))"),
+    "plant_growth": ((), "d <- datasets::PlantGrowth; list(weight = d$weight, group = as.character(d$group))"),
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),

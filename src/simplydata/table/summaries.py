@@ -173,8 +173,13 @@ CORRELATION_METHODS = ("pearson", "spearman", "kendall", "somers", "gamma",
                        "chatterjee xi", "weighted kendall", "multiscale graph",
                        # statsmodels batch 1 (approved by Manish 2026-12-03, 1.8): statsmodels corr_normal_scores and
                        # corr_quadrant
-                       "normal scores", "signs around median")
-CORRELATION_ALIASES = {"van der waerden": "normal scores", "corr_normal_scores": "normal scores",
+                       "normal scores", "signs around median",
+                       # book gaps, batch C (F14, F15): polychoric / polyserial by the kinds of the columns, R polycor
+                       "hidden bell curves")
+CORRELATION_ALIASES = {"polychoric": "hidden bell curves", "tetrachoric": "hidden bell curves",
+                       "polyserial": "hidden bell curves", "biserial": "hidden bell curves",
+                       "polychor": "hidden bell curves",
+                       "van der waerden": "normal scores", "corr_normal_scores": "normal scores",
                        "gaussian rank": "normal scores", "quadrant": "signs around median",
                        "corr_quadrant": "signs around median", "quadrant correlation": "signs around median",
                        "corr_rank": "spearman",
@@ -3529,7 +3534,15 @@ class SummaryWords:
         (any kind of link, p-value from 1000 shuffles, SciPy multiscale_graphcorr), "normal scores" (Pearson's r of
         the van der Waerden scores of the ranks, statsmodels corr_normal_scores) or "signs around median" (the
         quadrant correlation: the average product of the signs of each value's distance from its column's median,
-        statsmodels corr_quadrant); these two give the measure without a p-value. Prints the strength in words and the
+        statsmodels corr_quadrant); these two give the measure without a p-value.
+        test_method="hidden bell curves" (two columns, R polycor) reads each column of ordered groups as a hidden
+        bell-shaped scale cut into groups; the kinds of the columns decide the measure: two columns of groups give the
+        polychoric correlation (tetrachoric for two columns of two values, such as yes or no), a column of numbers and
+        one of groups the polyserial correlation (biserial for two values). Groups take their order from
+        turn_into_categories(in_order=); a column of exactly two values is taken in sorted order (no before yes);
+        text groups with no order stop and say how to give it. It prints r, its standard error and polycor's
+        chi-square check of the bell curves (polycor gives no p-value for r), and gives back r, or with
+        show="result table" a one-row table. Other names: polychoric, tetrachoric, polyserial, biserial. Prints the strength in words and the
         p-value from SciPy; Spearman's p-value for fewer than 1290 rows without tied values comes
         from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
         without R, with a note). With two columns it gives back the number r; rows with an
@@ -3678,6 +3691,26 @@ class SummaryWords:
         if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_ALIASES:
             test_method = CORRELATION_ALIASES[test_method.strip().lower()]
         self._check_choice(step, "test_method", test_method, CORRELATION_METHODS + ("bayesian",))
+        if test_method == "hidden bell curves":  # book gaps, batch C (F14, F15): R polycor
+            given = [name for name, value, default in (
+                ("sides=", sides, 2), ("higher=", higher, None), ("lower=", lower, None),
+                ("alternative=", alternative, None), ("p_value_by=", p_value_by, "formula"),
+                ("interval_by=", interval_by, None), ("shuffles=", shuffles, 9999), ("resamples=", resamples, 9999),
+                ("with_seed=", with_seed, 1), ("allowing_for=", allowing_for, None),
+                ("empty_cells=", empty_cells, "leave out")) if value != default]
+            if given:
+                raise SimplydataError('test_method="hidden bell curves" gives the polychoric or polyserial correlation '
+                                      "of two columns with its standard error (R polycor); leave out "
+                                      f"{', '.join(given)}.")
+            if len(names) != 2 or len(set(names)) != 2:
+                raise SimplydataError('test_method="hidden bell curves" works with two different columns.\nFor example, '
+                                      'table.find_correlation_between("teaching", "materials", test_method="hidden bell '
+                                      'curves")   (with sdata.get_example("course_feedback"), after turn_into_categories)')
+            if _plain_name(show) not in ("r", "result table"):
+                raise choice_error(step, "show", show, ["r", "result table"])
+            from .hidden_bell import hidden_bell_curves
+
+            return hidden_bell_curves(self, step, names[0], names[1], _plain_name(show), level)
         from .imputation_more import MULTIPLE, read_empty_cells
 
         if read_empty_cells(step, empty_cells, f'table.{step}("{names[0]}", "{names[1]}")') == MULTIPLE:

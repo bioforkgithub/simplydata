@@ -267,8 +267,9 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.compare_before_and_after p_value_by="shuffling"',
-              'table.find_correlation_between p_value_by="shuffling"'),
-        checklist=("H02",),
+              'table.find_correlation_between p_value_by="shuffling"',
+              'table.compare_averages_of p_value_by="bootstrap"'),  # book gaps, batch C: entry text follows with the chapter extensions
+        checklist=("H02", "H08"),
         title="Shuffling for matched rows and for a correlation: shuffling tests",
         question="Can I get a p-value for a change in the same people, or for a correlation, without the t "
                  "distribution?",

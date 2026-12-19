@@ -5,6 +5,24 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch C (the statistics book's topic checklist): the rest of the trimmed-average family on
+  `compare_averages_of(based_on="trimmed averages")`, all from R WRS2: two or three group columns
+  (`for_each_group_in=[...]`, `t2way` and `t3way`, whose p-values come in WRS2's steps of 0.001, said in the
+  printout), the same people in every group (`matched_by=`, `rmanova`; names not in every group are left out with a
+  note), a mixed design of one matched and one between column (`bwtrim`, rows sorted first), another column allowed
+  for (`allowing_for=`, `ancova` at WRS2's own 5 points, with the rows close by in each group) and bootstrap tests
+  (`p_value_by="bootstrap"`, `resamples=599`, `with_seed=1`: `yuenbt`, `t1waybt`, `ancboot`; the printout says the
+  result is random and gives the seed). `compare_each_pair_of(matched_by=, based_on="trimmed averages")` gives
+  `rmmcp`'s pairs on the trimmed average of each person's differences, Hochberg-adjusted with R `p.adjust`. Two
+  matched columns, the pairs of two group columns and the pairs of a mixed design stop with advice, and so do
+  `allowing_for=` and `p_value_by="bootstrap"` without trimmed averages. `find_correlation_between(test_method="hidden
+  bell curves")` gives the polychoric, tetrachoric, polyserial or biserial correlation, by the kinds of the two
+  columns, with its standard error and polycor's check that the hidden scales are bell-shaped together (R polycor,
+  GPL >= 2, a separate R program, joins the R packages CI installs and environment-full.yml);
+  `compare_spreads_of(test_method="biggest over smallest spread")` gives Hartley's Fmax (R PMCMRplus `hartleyTest`;
+  groups of different sizes stop with advice to use Levene's test). Ten new reliability-study cases
+  (validation/cases_book_gaps_c.py) on warpbreaks, npk, PlantGrowth, WRS2's hangover, birthwt and MASS's survey;
+  checklist row E10 is now covered, with new rows C21, E14, H08, M15, M18, N16 and N17.
 - Book gaps, batch B (the statistics book's topic checklist): `compare_counts_of(column, for_each_group_in=[two or
   more columns])` does the hierarchical loglinear analysis by backward elimination, one interaction at a time
   with the likelihood-ratio test of nested R MASS `loglm()` fits (fitted to 1e-10, the same deviances as a Poisson

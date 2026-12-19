@@ -127,11 +127,16 @@ FRIEDMAN_PAIR_ALIASES = {"nemenyi-wilcoxon-wilcox": "nemenyi", "nemenyi's": "nem
                          "conover-iman": "conover"}
 PERCENT_PAIR_TESTS = ("chi-square", "fisher")  # compare_each_pair_of(based_on="percents", test=)
 SPREAD_TESTS = ("levene", "bartlett", "fligner", "ansari", "mood", "f",
-                "o'brien")  # families for 100 %, batches 3-4: SciPy obrientransform, then f_oneway
+                "o'brien",  # families for 100 %, batches 3-4: SciPy obrientransform, then f_oneway
+                "biggest over smallest spread")  # book gaps, batch C (F13): Hartley's Fmax, R PMCMRplus::hartleyTest
 TWO_GROUP_SPREAD_TESTS = ("ansari", "mood", "f")
 SPREAD_ALIASES = {"brown-forsythe": "levene", "brown forsythe": "levene", "fligner-killeen": "fligner",
                   "fligner killeen": "fligner", "obrien": "o'brien", "obrientransform": "o'brien",
-                  "o'brien's": "o'brien"}
+                  "o'brien's": "o'brien",
+                  "hartley": "biggest over smallest spread", "hartley's": "biggest over smallest spread",
+                  "fmax": "biggest over smallest spread", "f max": "biggest over smallest spread",
+                  "hartley's fmax": "biggest over smallest spread", "hartleytest": "biggest over smallest spread",
+                  "maximum f-ratio": "biggest over smallest spread"}
 SPREAD_RATIO = 2  # Tukey note: the biggest standard deviation more than twice the smallest
 EXACT_LIMIT = 50  # exact p-values below 50 values, as R wilcox.test()
 CLT_SIZE = 30  # from this many values, a "not bell-shaped" note does not suggest switching
@@ -421,7 +426,22 @@ SPREAD_PARENTS = {"levene": "Levene's test (SciPy levene)", "bartlett": "Bartlet
                   "fligner": "the Fligner-Killeen test (SciPy fligner)", "o'brien": "O'Brien's test (SciPy f_oneway)",
                   "ansari": "the Ansari-Bradley test (SciPy ansari; R ansari.test() with tied values or 50 to 54 "
                             "values per group)", "mood": "Mood's test (SciPy mood)",
-                  "f": "the F test (R var.test())"}
+                  "f": "the F test (R var.test())",
+                  "biggest over smallest spread": "Hartley's Fmax (R PMCMRplus::hartleyTest())"}
+
+
+def _hartley(names, arrays):
+    """Hartley's Fmax of groups of the same size: R PMCMRplus::hartleyTest() (book gaps, batch C, F13)."""
+    from .._r import r_call
+
+    g = np.repeat(np.array(names, dtype=object), [len(v) for v in arrays]).astype(str)
+    found = r_call("t <- PMCMRplus::hartleyTest(x, factor(g, levels = lv)); list(f = t$statistic, "
+                   "df = t$parameter[1], p = t$p.value)",
+                   packages=("PMCMRplus",), source="PMCMRplus::hartleyTest",
+                   what="Hartley's Fmax (R PMCMRplus::hartleyTest())",
+                   python_note="SciPy and statsmodels have no Hartley's Fmax; Levene's test (the default) needs no R",
+                   x=np.concatenate(arrays), g=g, lv=np.array(names, dtype=str))
+    return tuple(float(np.atleast_1d(found[k])[0]) for k in ("f", "df", "p"))
 
 
 def _no_sides(side_given, why):
@@ -886,7 +906,7 @@ class StatTestWords:
                             lower=None, alternative=None, p_value_by="formula", shuffles=9999, with_seed=1,
                             same_within=None, not_lower=None, not_higher=None, in_order=None, matched_by=None,
                             grouped_by=None, period=None, against=None, prior_width="medium", with_picture=False,
-                            interval=95):
+                            interval=95, allowing_for=None, resamples=599):
         """Are the averages of the groups really different?
 
         table = sdata.get_example("marks")
@@ -917,6 +937,18 @@ class StatTestWords:
         10 %), so a few extreme values matter less: 2 groups get Yuen's test (as test_method="yuen"), 3 or more
         Wilcox's one-way ANOVA on trimmed averages, R WRS2::t1way (needs R), with its explanatory measure of effect
         size and a bootstrap interval of it (100 resamples, with_seed=1).
+        With trimmed averages also (each needs R, WRS2): for_each_group_in=["breakfast", "class"] (two or three group
+        columns) gives the two-way (three-way) ANOVA on trimmed averages, R WRS2::t2way (t3way), one row per term with
+        Johansen's Q and its p-value (WRS2 finds it in steps of 0.001); matched_by="name" with one column that changes
+        within each name gives the repeated-measures ANOVA on trimmed averages, R WRS2::rmanova, and with one column that
+        changes and one that does not the mixed design, R WRS2::bwtrim (two columns that both change stop: WRS2 has no
+        test for them); allowing_for="hours" (two groups) gives the ANCOVA on trimmed averages, R WRS2::ancova: the
+        groups compared at 5 values of hours chosen by WRS2, each from the rows close by, so the groups need not follow
+        straight or parallel lines (with the default based_on="averages" allowing_for= stops and points to
+        explain(table_of_tests="type 2"), the classic ANCOVA). p_value_by="bootstrap" (with trimmed averages) takes the
+        p-value from resamples=599 bootstrap resamples (with_seed=1, R set.seed): R WRS2::yuenbt for 2 groups,
+        WRS2::t1waybt for 3 or more and WRS2::ancboot with allowing_for=; the printout says that it is random.
+          table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
         sides=1, higher="B" (or lower="A") tests in one direction only (2 groups): that B is
         higher, as decided before seeing the data (R t.test(alternative = ...), wilcox.test(
         alternative = ...)); the 95 % interval is then one-sided too. R's and SciPy's
@@ -1031,6 +1063,23 @@ class StatTestWords:
         if against is not None:
             raise SimplydataError("against= names the reference formulation of a 2 x 2 crossover, so it works with "
                                   "period= (and matched_by=). Leave it out here.")
+        from .trimmed import trimmed_share
+
+        trim = trimmed_share(based_on)
+        if (allowing_for is not None or p_value_by == "bootstrap" or resamples != 599
+                or (trim is not None and (matched_by is not None or isinstance(for_each_group_in, (list, tuple))))):
+            # book gaps, batch C (F4, F5, F7, F18, F19): the rest of the trimmed-average family (table/trimmed_more.py)
+            from .trimmed_more import check_options
+
+            if isinstance(column, (list, tuple)):
+                raise SimplydataError(f'based_on="{based_on}", allowing_for= and p_value_by="bootstrap" compare one '
+                                      "column; a list of columns is the MANOVA, on averages.")
+            return check_options(
+                self, column, for_each_group_in, trim, based_on, test_method=test_method,
+                sided=_side_given(sides, higher, lower, alternative), p_value_by=p_value_by, resamples=resamples,
+                with_seed=with_seed, same_within=same_within, not_lower=not_lower, not_higher=not_higher,
+                in_order=in_order, matched_by=matched_by, grouped_by=grouped_by, allowing_for=allowing_for,
+                level=level)
         # S3a-3 (checking and comparing): nested ANOVA and MANOVA (table/checking_more.py)
         if grouped_by is not None or isinstance(column, (list, tuple)):
             from .checking_more import manova, nested_averages
@@ -1073,9 +1122,10 @@ class StatTestWords:
                 raise SimplydataError(f'based_on="{based_on}" chooses the test itself: Yuen\'s test for 2 groups, '
                                       "Wilcox's ANOVA on trimmed averages (R WRS2::t1way) for 3 or more; leave out "
                                       "test_method=.")
-            if p_value_by != "formula":
+            if p_value_by == "shuffling":
                 raise SimplydataError('p_value_by="shuffling" shuffles the averages, not the trimmed averages; leave '
-                                      f'out p_value_by= with based_on="{based_on}".')
+                                      f'out p_value_by= with based_on="{based_on}", or use p_value_by="bootstrap".')
+            self._check_choice(step, "p_value_by", p_value_by, ("formula", "shuffling", "bootstrap"))
             given = [name for name, value in (("same_within=", same_within), ("not_lower=", not_lower),
                                               ("not_higher=", not_higher), ("in_order=", in_order)) if value is not None]
             if given:
@@ -1084,7 +1134,7 @@ class StatTestWords:
                                       f"{_list_words(given)}.")
             based_on = "averages"
         self._check_based_on(step, based_on, BASED_ON + ("trimmed averages",))
-        self._check_choice(step, "p_value_by", p_value_by, ("formula", "shuffling"))
+        self._check_choice(step, "p_value_by", p_value_by, ("formula", "shuffling", "bootstrap"))
         if isinstance(test_method, str) and test_method.strip().lower() in AVERAGE_TEST_ALIASES:
             test_method = AVERAGE_TEST_ALIASES[test_method.strip().lower()]
         if test_method is not None:
@@ -1555,6 +1605,9 @@ class StatTestWords:
         Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
         adjusted by Hochberg's method, WRS2's own default (the printout says so: the default pair tests here use
         Holm's). WRS2's lincon gives no test statistic or degrees of freedom for each pair, so its table has none.
+        With matched_by="name" (book gaps, batch C) each pair is compared on the trimmed average of the differences,
+        name by name, R WRS2::rmmcp, with Hochberg's adjustment (R p.adjust) and WRS2's intervals at 1 - 0.05 / the
+        number of pairs. Two group columns stop and say how to compare the pairs inside each group of the other.
         sides=1 with higher= or lower= (as on compare_averages_of) asks a one-sided question where the parent has
         one: with against= (Dunnett, SciPy dunnett(alternative=)) name the control group, lower="A" (every other
         group higher than A) or higher="A"; with exactly 2 groups, Welch's t-test or Mann-Whitney U (SciPy
@@ -1569,13 +1622,34 @@ class StatTestWords:
 
         trim = trimmed_share(based_on)  # book gaps, batch A (F3): R WRS2::lincon
         if trim is not None:
+            parent = "R WRS2::rmmcp" if matched_by is not None else "R WRS2::lincon"
             given = [name for name, value, default in (
-                ("test_method=", test_method, None), ("against=", against, None), ("matched_by=", matched_by, None),
+                ("test_method=", test_method, None), ("against=", against, None),
                 ("value=", value, None), ("show=", show, "pairs")) if value != default]
             if given:
-                raise SimplydataError(f'based_on="{based_on}" compares every pair of trimmed averages with Yuen\'s '
-                                      f"test (R WRS2::lincon); leave out {_list_words(given)}.")
-            _no_sides(sided, "R WRS2::lincon compares every pair either way")
+                raise SimplydataError(f'based_on="{based_on}" compares every pair of trimmed averages ({parent}); '
+                                      f"leave out {_list_words(given)}.")
+            _no_sides(sided, f"{parent} compares every pair either way")
+            if isinstance(for_each_group_in, (list, tuple)) and matched_by is None:
+                # book gaps, batch C (F4): the pairs of a two-way design stop with advice (design section 2, F4)
+                cols = [c for c in for_each_group_in if isinstance(c, str)]
+                a, b = (cols + ["breakfast", "class"])[:2]
+                raise SimplydataError(
+                    f"{step}() compares the groups of one for_each_group_in= column. For two group columns on trimmed "
+                    f'averages, compare the pairs of "{a}" inside each group of "{b}": '
+                    f'table.keep_rows_where("{b}", is_equal_to=...), then table.{step}("{column}", '
+                    f'for_each_group_in="{a}", based_on="{based_on}"). On averages, the follow-up of an interaction '
+                    f'compares the groups of one column within each group of the other (chapter 8): '
+                    f'table.find_model_averages_of("{column}", for_each_group_in="{a}", using=["{a}", "{b}"], '
+                    f'within_each_group_in="{b}").')
+            if matched_by is not None:
+                # book gaps, batch C (F5): pairs of matched trimmed averages, R WRS2::rmmcp
+                if level != 95:
+                    raise SimplydataError(f"interval={level:g} cannot be used here: R WRS2::rmmcp gives 95 % intervals "
+                                          "(each at 1 - 0.05 / the number of pairs). Leave out interval=.")
+                from .trimmed_more import matched_pairs
+
+                return matched_pairs(self, column, for_each_group_in, matched_by, trim)
             if level != 95:
                 raise SimplydataError(f"interval={level:g} cannot be used here: R WRS2::lincon gives 95 % intervals "
                                       "that hold for all the pairs at once (its other levels need a table it has only "
@@ -2171,6 +2245,9 @@ class StatTestWords:
         bell-shaped values).
         test_method="o'brien": O'Brien's test, the one-way ANOVA of each value's O'Brien score, whose group
         averages are the group variances (SciPy obrientransform, then f_oneway).
+        test_method="biggest over smallest spread": Hartley's Fmax, the biggest group variance over the smallest (R
+        PMCMRplus::hartleyTest(), run in R). It needs groups of the same size (others stop and point to Levene's
+        test) and assumes bell-shaped values. Other names: "hartley", "fmax".
         Empty cells are skipped. Prints the standard deviation of each group and the answer
         in words; gives back a one-row table of results.
         A list of columns, compare_spreads_of(["marks", "hours"], for_each_group_in="breakfast"), runs
@@ -2335,6 +2412,30 @@ class StatTestWords:
                       f"{'' if up is None else 'one-sided '}{level:g} % CI of the ratio of the variances "
                       f"{_interval_words(low, high)}), as R var.test(), run in R; it assumes bell-shaped values and is "
                       "easily fooled when they are not.")
+        elif chosen == "biggest over smallest spread":  # book gaps, batch C (F13)
+            sizes = sorted({len(v) for v in arrays})
+            if len(sizes) > 1:
+                raise SimplydataError(
+                    f"Hartley's Fmax (test_method=\"biggest over smallest spread\") needs groups of the same size; the "
+                    f'groups of "{for_each_group_in}" have ' + _list_words(f"{len(v)} values in {n}" for n, v in groups)
+                    + '. Use Levene\'s test, the default, which works with groups of any size: '
+                    f'table.compare_spreads_of("{column}", for_each_group_in="{for_each_group_in}").')
+            flat = [n for n, sd in zip(names, spreads) if sd == 0]
+            if flat:
+                raise SimplydataError(f"Every value is the same within {_list_words(repr(n) for n in flat)}, so the "
+                                      "biggest variance over the smallest cannot be worked out. Use test_method="
+                                      '"levene" (the default) or test_method="fligner".')
+            stat, df, p = _hartley(names, arrays)
+            if not math.isfinite(p):
+                raise SimplydataError("The p-value of Hartley's Fmax cannot be worked out here (R PMCMRplus gave none for "
+                                      f"{len(arrays)} groups of {sizes[0]}). Use Levene's test, the default.")
+            name = "Hartley's Fmax (biggest variance over smallest)"
+            row.update({"test": name, "statistic name": "Fmax", "statistic": stat, "degrees of freedom": df,
+                        "p-value": p})
+            second = (f"Test: Hartley's Fmax, the biggest variance over the smallest (Fmax = {_num(stat)}, df = "
+                      f"{_whole(df)}, {len(arrays)} groups of {sizes[0]}), as R PMCMRplus::hartleyTest(); it needs "
+                      "groups of the same size and assumes bell-shaped values, and is easily fooled when they are "
+                      "not.")
         elif chosen == "o'brien":
             if any(len(v) < 3 for v in arrays):
                 raise SimplydataError("O'Brien's test needs at least 3 values in each group.")
@@ -2371,13 +2472,14 @@ class StatTestWords:
         print(_p_sentence(p, if_none, "differences in spread this big or bigger",
                           "that the groups have the same spread"))
         print(second)
-        if chosen == "bartlett":
+        if chosen in ("bartlett", "biggest over smallest spread"):
+            fooled = "Bartlett's test is" if chosen == "bartlett" else "Hartley's Fmax is"
             for n, v in groups:
                 if 3 <= len(v) <= SHAPIRO_LIMIT and np.ptp(v) > 0:
                     sw = float(stats.shapiro(v).pvalue)
                     if sw < 0.05:
                         print(f'Note: the values in group "{n}" don\'t look bell-shaped (Shapiro-Wilk {_p_shown(sw)}); '
-                              "Bartlett's test is easily fooled by that, whatever the group size. A safer choice: "
+                              f"{fooled} easily fooled by that, whatever the group size. A safer choice: "
                               'test_method="levene" (the default).')
         if p < 0.05:
             print("Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; "

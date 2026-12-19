@@ -702,8 +702,9 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- spreads
     Entry(
-        keys=("table.compare_spreads_of", "table.compare_spreads_of test_method=\"o'brien\""),
-        checklist=("C10",),
+        keys=("table.compare_spreads_of", "table.compare_spreads_of test_method=\"o'brien\"",
+              'table.compare_spreads_of test_method="biggest over smallest spread"'),  # book gaps, batch C: entry text follows with the chapter extensions
+        checklist=("C10", "C21"),
         title="Do the spreads differ: Levene's test and O'Brien's test",
         question="Do some groups vary more than others?",
         idea=(
