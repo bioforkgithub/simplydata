@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from .._typing import _Same
 
+import math
 import numbers as _nb
 from typing import TYPE_CHECKING
 
@@ -857,9 +858,19 @@ def count_ways_to_choose(how_many=None, *more, out_of=None) -> int:
     from scipy import special
 
     ways = int(special.comb(n, k, exact=True))
-    print(f"{ways:,} way{'' if ways == 1 else 's'} to choose {k} out of {n} (order does not matter). "
+    print(f"{_say_count(ways)} way{'' if ways == 1 else 's'} to choose {k} out of {n} (order does not matter). "
           f"SciPy special.comb({n}, {k}, exact=True)")
     return ways
+
+
+def _say_count(ways: int) -> str:
+    """A count for the printout: with commas, or, past the 4300 digits Python will turn into text, how many digits it
+    has (the whole number still comes back; review fix round, PR #165)."""
+    if ways < 10 ** 4000:
+        return f"{ways:,}"
+    digits = int(ways.bit_length() * math.log10(2))  # at most one too few
+    digits += ways >= 10 ** digits
+    return f"So many (a number with {digits:,} digits, too long to print; the whole number comes back)"
 
 
 def _count_all_sizes(how_many, out_of, more) -> int:
@@ -877,7 +888,7 @@ def _count_all_sizes(how_many, out_of, more) -> int:
         raise SimplydataError(f"sdata.{step}() needs out_of= as a whole number, 0 or more.\nFor example:  {example}")
     sp = need_sympy(f"sdata.{step}()")
     ways = int(_guarded(sp.Pow, 2, int(out_of), what="SymPy Pow"))
-    print(f"{ways:,} way{'' if ways == 1 else 's'} to choose some of {int(out_of)}, every size from none to all "
+    print(f"{_say_count(ways)} way{'' if ways == 1 else 's'} to choose some of {int(out_of)}, every size from none to all "
           f"(order does not matter: the power set, 2**{int(out_of)}). SymPy Pow(2, {int(out_of)})")
     return ways
 
@@ -894,6 +905,6 @@ def count_ways_to_order(how_many=None, *more, out_of=None) -> int:
     from scipy import special
 
     ways = int(special.perm(n, k, exact=True))
-    print(f"{ways:,} way{'' if ways == 1 else 's'} to order {k} out of {n} (order matters). "
+    print(f"{_say_count(ways)} way{'' if ways == 1 else 's'} to order {k} out of {n} (order matters). "
           f"SciPy special.perm({n}, {k}, exact=True)")
     return ways

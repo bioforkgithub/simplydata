@@ -1687,8 +1687,9 @@ class CheckingMoreWords:
         test_method="step by step" is stepwise selection by AIC instead: starting from the model with every column of
         using=, each step takes out the column (or puts back one taken out before) that lowers the AIC most, until no
         step lowers it (R stats::step(direction = "both"), the same as MASS::stepAIC()). A text column goes in or out
-        as one term. Each step is printed, and the table gives each step's AIC and the final model's effects with
-        their p-values. Those p-values are too small, because the same data chose the columns; the lasso (the
+        as one term, and so does an interaction (using=["hours*breakfast", "sleep"]). Each step is printed, and the
+        table gives the start ("all columns") and each step with its AIC, then the effects of the model left at the
+        end with their p-values (rows "model left"). Those p-values are too small, because the same data chose the columns; the lasso (the
         default) is the steadier choice. It has no random part, so it takes no with_seed=. Other names: stepwise,
         step, stepAIC.
         """
@@ -1807,7 +1808,11 @@ class CheckingMoreWords:
             raise SimplydataError("R and simplydata made different columns for this model, so the steps cannot be "
                                   "named; fit it with table.explain() first to see its terms.")
         label_of = dict(zip(full_names, labels))
-        term_names = [" and ".join(f'"{v}"' for v in term) if len(term) > 1 else term[0] for term in model["terms"]]
+        # an interaction is named as in the model's own rows ("hours : breakfast"), and said in words in the printout
+        term_names = [" : ".join(term) for term in model["terms"]]
+        said_as = {" : ".join(term): (f"the interaction of {_list_words(_quoted(v) for v in term)}" if len(term) > 1
+                                     else f'"{term[0]}"') for term in model["terms"]}
+        interactions = sum(len(term) > 1 for term in model["terms"])
         safe_terms = [str(v) for v in np.atleast_1d(out["start_terms"])]
         name_of = dict(zip(safe_terms, term_names))
         kept_terms = {str(v) for v in np.atleast_1d(out["kept"])} if out.get("kept") is not None else set()
@@ -1816,18 +1821,22 @@ class CheckingMoreWords:
         aics = [float(v) for v in np.atleast_1d(out["aic"])]
         ratio = {"yes or no": "odds ratio", "counts": "rate ratio"}.get(outcome)
         call = model_call(model, pieces)
-        print(f'Choosing the columns that predict "{column}" step by step ({model["n"]} rows, {len(variables)} columns '
-              "to choose from), R stats::step():")
+        choose_from = (f"{len(variables)} columns to choose from" if not interactions else
+                       f"{len(model['terms'])} terms to choose from ({len(variables)} columns and {interactions} "
+                       f"interaction{'' if interactions == 1 else 's'})")
+        print(f'Choosing the columns that predict "{column}" step by step, R stats::step(); {model["n"]} rows, '
+              f"{choose_from}:")
         rows = []
         for i, (change, aic) in enumerate(zip(steps, aics)):
             if i == 0:
-                print(f"  start: every column, AIC = {aic:.2f}")
-                rows.append({"step": "start", "term": "every column", "what happened": "start", "AIC": aic})
+                print(f"  start: all columns, AIC = {aic:.2f}")
+                rows.append({"step": "start", "term": "all columns", "what happened": None, "AIC": aic})
                 continue
             sign, safe = change.strip()[0], change.strip()[1:].strip()
             name = name_of.get(safe, safe)
             happened = "taken out" if sign == "-" else "put back"
-            print(f"  step {i}: {'took out' if sign == '-' else 'put back'} \"{name}\", AIC = {aic:.2f}")
+            said = said_as.get(name, '"' + name + '"')
+            print(f"  step {i}: {'took out' if sign == '-' else 'put back'} {said}, AIC = {aic:.2f}")
             rows.append({"step": f"step {i}", "term": name, "what happened": happened, "AIC": aic})
         print("  no other step lowers the AIC, so the search stops here."
               if len(steps) > 1 else "  no step lowers the AIC, so the search stops at the start.")
@@ -1843,11 +1852,11 @@ class CheckingMoreWords:
             (kept_labels if safe_terms[owner[j]] in kept_terms else dropped_labels).append(label)
         kept_columns = [t for t, name in zip(safe_terms, term_names) if t in kept_terms]
         if dropped_labels:
-            kept_words = _list_words(_quoted(name_of[t]) for t in kept_columns) if kept_columns else "none"
-            print(f"  kept {len(kept_columns)} of {len(safe_terms)}: {kept_words}; left out: "
-                  + _list_words(_quoted(name_of[t]) for t in safe_terms if t not in kept_terms))
+            kept_words = _list_words(said_as[name_of[t]] for t in kept_columns) if kept_columns else "none"
+            print(f"  kept {len(kept_columns)} of {len(safe_terms)}{' terms' if interactions else ''}: {kept_words}; "
+                  "left out: " + _list_words(said_as[name_of[t]] for t in safe_terms if t not in kept_terms))
         else:
-            print(f"  kept every column ({len(safe_terms)}).")
+            print(f"  kept every {'term' if interactions else 'column'} ({len(safe_terms)}).")
         grouped = [v for v in variables if model["kinds"][v] == "group"]
         if grouped:
             print(f"  a text column goes in or out as one term, with all its groups: "
@@ -1864,7 +1873,7 @@ class CheckingMoreWords:
         for j, label in enumerate(labels):
             name = full_names[j]
             kept = None if j == 0 else label in kept_labels
-            row = {"step": "final model", "term": label, "estimate": estimate.get(name, math.nan),
+            row = {"step": "model left", "term": label, "estimate": estimate.get(name, math.nan),
                    "standard error": error.get(name, math.nan), "p-value": p_value.get(name, math.nan)}
             if ratio:
                 row[ratio] = _exp(row["estimate"]) if name in estimate else math.nan

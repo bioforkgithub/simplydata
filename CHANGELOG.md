@@ -21,7 +21,18 @@ names the new word; a renamed option keeps working for one release and prints a 
   birthwt and closed forms, checked against NumPy/SciPy formulas, statsmodels, SymPy, MVN, MASS and pracma; checklist
   rows L11 and Y18 are now covered, with new rows AE04 (power sets) and AE07 (length of a curve). With a list of
   columns and "normal", `compare_shape_to` used to stop with one call per column; it now tests them together
-  (with another shape it still stops with one call per column).
+  (with another shape it still stops with one call per column). Review fix round: `find_length_of_curve` checks with
+  SymPy `continuous_domain` that the curve is real, unbroken and smooth on the range, and stops with the pieces to
+  measure (it used to add up across the break of 1/x at 0, give a complex "length" for sqrt(x) on [-1, 0], and stop
+  with a raw TypeError for abs(x)); its decimal advice is the length element sqrt(1 + slope**2); a column with the
+  same value in every row now stops with that reason in all three joint tests, the joint tests' rank guard works on
+  the columns put on one scale, and an R "singular" stop gives advice on units; `"gaussian"`, `"bell"` and the other
+  names of `"normal"` now do exactly what `"normal"` does in `compare_shape_to` (one column: Shapiro-Wilk, not the
+  simulated Anderson-Darling test of another shape; a list: the joint test); the step-by-step rows say "start" /
+  "all columns" and "model left" (was "final model"), and an interaction in `using=` is named once ("hours :
+  breakfast"; the interaction of "hours" and "breakfast" in the printout) and counted as a term; counts of more than
+  4,000 digits print how many digits they have instead of stopping with Python's ValueError (the exact whole number
+  still comes back).
 - Book gaps, batch C (the statistics book's topic checklist): the rest of the trimmed-average family on
   `compare_averages_of(based_on="trimmed averages")`, all from R WRS2: two or three group columns
   (`for_each_group_in=[...]`, `t2way` and `t3way`, whose p-values come in WRS2's steps of 0.001, said in the

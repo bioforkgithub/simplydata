@@ -4077,9 +4077,12 @@ class StatTestWords:
         (samples=9999 and with_seed=1 when left out). The other tests take their p-value from a formula or a table,
         so with them these two options stop with a plain message instead of being ignored.
         """
-        from ..distributions import SHAPE_TEST_SAMPLES, Distribution
+        from ..distributions import _LOOKUP, SHAPE_TEST_SAMPLES, Distribution
+        from ..distributions import _key as _shape_key
 
         step = "compare_shape_to"
+        if isinstance(shape, str) and _LOOKUP.get(_shape_key(shape)) == "normal":
+            shape = "normal"  # its other names ("gaussian", "bell", "norm") do exactly what "normal" does
         simulated = {k: v for k, v in (("samples", samples), ("with_seed", with_seed)) if v is not _NOT_GIVEN}
         if (isinstance(column, (list, tuple)) and all(isinstance(c, str) for c in column) and isinstance(shape, str)
                 and shape.strip().lower() == "normal" and full_turn is None):

@@ -125,9 +125,9 @@ def _cases(Case):
              ours=f"""
                  r = sdata.table(data).find_columns_that_predict("Fertility", using={SWISS}, test_method="step by step")
                  steps = r.make_copy()
-                 steps.keep_rows_where("step", is_not_equal_to="final model")
+                 steps.keep_rows_where("step", is_not_equal_to="model left")
                  final = r.make_copy()
-                 final.keep_rows_where("step", is_equal_to="final model")
+                 final.keep_rows_where("step", is_equal_to="model left")
                  assert steps.count_rows() == 2 and final.count_rows() == 6
                  {{"AIC at the start": steps.get_cell_at(row=0, column="AIC"),
                   "AIC at the end": steps.get_cell_at(row=1, column="AIC"),
@@ -166,9 +166,9 @@ def _cases(Case):
                  r = sdata.table(births).find_columns_that_predict("low", using={BIRTHS}, outcome="yes or no",
                                                                    test_method="step by step")
                  steps = r.make_copy()
-                 steps.keep_rows_where("step", is_not_equal_to="final model")
+                 steps.keep_rows_where("step", is_not_equal_to="model left")
                  final = r.make_copy()
-                 final.keep_rows_where("step", is_equal_to="final model")
+                 final.keep_rows_where("step", is_equal_to="model left")
                  # the rows of the final model in the order of the columns: (intercept), age, lwt, race (other),
                  # race (white), smoke, ptl, ht, ui, ftv
                  assert final.count_rows() == 10 and final.get_cell_at(row=7, column="term") == "ht"

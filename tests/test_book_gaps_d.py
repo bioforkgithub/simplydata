@@ -236,11 +236,11 @@ STEP_R = ("m <- {fit}; s <- stats::step(m, direction = 'both', trace = 0); "
 
 
 def step_rows(found):
-    return [row for row in found if row["step"] != "final model"]
+    return [row for row in found if row["step"] != "model left"]
 
 
 def final_rows(found):
-    return [row for row in found if row["step"] == "final model"]
+    return [row for row in found if row["step"] == "model left"]
 
 
 def test_step_by_step_matches_r_step_and_mass_stepaic_on_swiss(needs_r, capsys):
@@ -442,3 +442,176 @@ def test_length_of_curve_without_an_exact_answer_stops_with_a_call_that_works(ne
 def test_length_of_curve_stops_with_advice(needs_sympy, text, between, words):
     with pytest.raises(SimplydataError, match=words):
         quiet(sdata.formula(text).find_length_of_curve, between=between)
+
+
+# ================================================================================ review fix round (PR #165, 2026-12-19)
+# Each test below failed on the code before the fix round (batchD/prefix_src).
+
+# ---------------------------------------------------------------- S7: breaks, real values and corners (findings 1, 2, 7)
+@pytest.mark.parametrize("text, between, where", [("1/x", [-1, 1], "x = 0"), ("tan(x)", [0, 3], "pi/2")])
+def test_length_of_curve_stops_at_a_break_inside_the_range(needs_sympy, text, between, where):
+    """SymPy's line_integrate adds up across the break of 1/x at 0 (1.694, though each half is endlessly long), and the
+    no-exact-answer advice for tan(x) on [0, 3] would add up across pi/2 (SciPy: probably divergent). The break is
+    found by SymPy continuous_domain, and no number is suggested."""
+    with pytest.raises(SimplydataError) as stop:
+        quiet(sdata.formula(text).find_length_of_curve, between=between)
+    said = str(stop.value)
+    assert where in said and "break" in said and "find_area_under" not in said
+
+
+@pytest.mark.parametrize("text, between", [("sqrt(x)", [-1, 0]), ("log(x)", [-2, -1])])
+def test_length_of_curve_never_gives_a_complex_length(needs_sympy, text, between):
+    with pytest.raises(SimplydataError, match="no real value"):
+        quiet(sdata.formula(text).find_length_of_curve, between=between)
+
+
+def test_length_of_curve_with_a_complex_answer_from_sympy_stops(needs_sympy):
+    """SymPy reads x**(2/3) of a negative x as a complex number, so its "length" on [-1, -0.5] is complex: stop."""
+    with pytest.raises(SimplydataError, match="complex"):
+        quiet(sdata.formula("x**(2/3)").find_length_of_curve, between=[-1, "-1/2"])
+
+
+def test_length_of_curve_with_a_corner_inside_gives_the_pieces_that_work(needs_sympy):
+    """(x**2)**(1/3) has a sharp point at 0 (its slope runs off there, SymPy continuous_domain of the slope): stop
+    and give the two pieces; each piece then has a real length, the same as SciPy quad of the length element."""
+    from scipy import integrate
+
+    with pytest.raises(SimplydataError) as stop:
+        quiet(sdata.formula("(x**2)**(1/3)").find_length_of_curve, between=[-1, 1])
+    said = str(stop.value)
+    assert "x = 0" in said and "between=[-1, 0]" in said and "between=[0, 1]" in said
+    want = integrate.quad(lambda t: math.sqrt(1 + (2 / 3 * t ** (-1 / 3)) ** 2), 0, 1)[0]
+    assert quiet(sdata.formula("(x**2)**(1/3)").find_length_of_curve, between=[0, 1]) == pytest.approx(want, rel=1e-8)
+    with pytest.raises(SimplydataError) as left:  # SymPy finds no exact length of the left piece: follow the advice
+        quiet(sdata.formula("(x**2)**(1/3)").find_length_of_curve, between=[-1, 0])
+    advised = str(left.value).split('sdata.find_area_under("', 1)[1].split('"', 1)[0]
+    assert quiet(sdata.find_area_under, advised, between=[-1, 0]) == pytest.approx(want, rel=1e-8)
+
+
+@pytest.mark.parametrize("text", ["abs(x)", "Piecewise((x, x < 0), (x**2, True))"])
+def test_length_of_curve_that_sympy_cannot_check_stops_with_advice(needs_sympy, text):
+    """abs(x) gave a raw TypeError (line_integrate left Subs(Derivative(...)))."""
+    with pytest.raises(SimplydataError, match="each smooth piece"):
+        quiet(sdata.formula(text).find_length_of_curve, between=[-1, 1])
+
+
+@pytest.mark.parametrize("text, between", [("log(x)", [0, 1]), ("1/(x - 5)", [0, 1]), ("sqrt(x)", [0, 1])])
+def test_length_of_curve_still_measures_up_to_an_end_and_away_from_a_break(needs_sympy, text, between):
+    """Guards that held before: a curve that only starts at a bad point (log x at 0: endless; sqrt x at 0) and one
+    whose break lies outside the range are measured as before."""
+    import sympy as sp
+
+    found = quiet(sdata.formula(text).find_length_of_curve, between=between)
+    x = sp.Symbol("x")
+    want = sp.line_integrate(1, sp.Curve([x, sp.sympify(text)], (x, *between)), sp.symbols("u v"))
+    assert found == pytest.approx(float(want)) if want != sp.oo else found == math.inf
+
+
+# ---------------------------------------------------------------- S4: huge counts (finding 11)
+@pytest.mark.parametrize("call, want", [
+    (lambda: sdata.count_ways_to_choose("all sizes", out_of=20000), lambda: 2 ** 20000),
+    (lambda: sdata.count_ways_to_choose(10000, out_of=20000), lambda: math.comb(20000, 10000)),
+    (lambda: sdata.count_ways_to_order(10000, out_of=20000), lambda: math.perm(20000, 10000)),
+])
+def test_a_count_too_long_to_print_still_comes_back_exactly(needs_sympy, call, want, capsys):
+    assert call() == want()
+    out = capsys.readouterr().out
+    assert "digits" in out and "too long to print" in out
+
+
+# ---------------------------------------------------------------- F21: a constant column, units, words (findings 3, 8, 9)
+@pytest.mark.parametrize("test", ["henze-zirkler", "mardia", "royston"])
+def test_joint_shape_of_a_column_with_one_value_says_so(test):
+    rng = np.random.default_rng(5)
+    data = pd.DataFrame(rng.normal(size=(60, 2)), columns=["a", "b"])
+    data["k"] = 3.0
+    with pytest.raises(SimplydataError, match=r'"k" has the same value \(3\) in every row') as stop:
+        quiet(sdata.table(data).compare_shape_to, ["a", "b", "k"], "normal", test_method=test)
+    assert "straight-line mix" not in str(stop.value) and "R stopped" not in str(stop.value)
+
+
+@pytest.mark.parametrize("test", ["henze-zirkler", "mardia", "royston"])
+def test_joint_shape_rank_guard_does_not_depend_on_units(needs_r, test):
+    """a in tens of millions and b in ten-millionths are not a straight-line mix: the rank guard (on the columns put on
+    one scale) lets them through. MVN then either gives the answer of the same columns in plain units, or its own
+    solve() calls the spread singular; that stops with advice on the units, never "straight-line mix" or a raw R error."""
+    rng = np.random.default_rng(7)
+    z = rng.normal(size=(60, 2))
+    scaled = pd.DataFrame({"a": z[:, 0] * 1e7, "b": z[:, 1] / 1e7})
+    plain = pd.DataFrame({"a": z[:, 0], "b": z[:, 1]})
+    want = rows_of(quiet(sdata.table(plain).compare_shape_to, ["a", "b"], "normal", test_method=test))
+    try:
+        found = rows_of(quiet(sdata.table(scaled).compare_shape_to, ["a", "b"], "normal", test_method=test))
+    except SimplydataError as stop:
+        said = str(stop)
+        assert "units" in said and "one of them is a straight-line mix" not in said and "R stopped" not in said
+    else:
+        assert [row["p-value"] for row in found] == pytest.approx([row["p-value"] for row in want], rel=1e-6)
+
+
+def test_joint_shape_stop_words_read_well():
+    rng = np.random.default_rng(3)
+    data = pd.DataFrame(rng.normal(size=(50, 2)), columns=["sl", "sw"])
+    data["twice"] = data["sl"] * 2 + data["sw"]
+    with pytest.raises(SimplydataError) as stop:
+        quiet(sdata.table(data).compare_shape_to, ["sl", "sw", "twice"], "normal", test_method="mardia")
+    assert str(stop.value).startswith("Mardia's test cannot") and "The Mardia's" not in str(stop.value)
+
+
+def test_joint_shape_result_lines_name_the_whole_test(needs_r, capsys):
+    abilities().compare_shape_to(["x4", "x5", "x6"], "normal", test_method="royston")
+    out = capsys.readouterr().out
+    assert "  Royston's test: H = " in out and "  Royston's: " not in out
+
+
+def test_joint_shape_small_sample_note_cites_a_source_with_a_reference(needs_r, capsys):
+    sdata.table(setosa().head(15)).compare_shape_to(["sl", "sw", "pl"], "normal", test_method="mardia")
+    assert "Korkmaz et al. 2014" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- the other names of "normal" (findings 6, 14)
+@pytest.mark.parametrize("alias", ["gaussian", "bell", "Gaussian"])
+def test_other_names_of_normal_test_a_list_together_like_normal(needs_r, alias):
+    table = abilities()
+    by_alias = rows_of(quiet(table.compare_shape_to, ["x1", "x2", "x3"], alias))
+    by_normal = rows_of(quiet(table.compare_shape_to, ["x1", "x2", "x3"], "normal"))
+    assert by_alias == by_normal
+
+
+@pytest.mark.parametrize("alias", ["gaussian", "bell", "norm"])
+def test_other_names_of_normal_run_the_same_one_column_test(alias):
+    table = sdata.get_example("school")
+    by_alias = rows_of(quiet(table.compare_shape_to, "marks", alias))
+    by_normal = rows_of(quiet(table.compare_shape_to, "marks", "normal"))
+    assert by_alias == by_normal and by_alias[0]["test"] == "Shapiro-Wilk test"
+
+
+# ---------------------------------------------------------------- F22: names and interactions (findings 4, 5)
+def test_step_by_step_rows_use_the_loglinear_names(needs_r):
+    found = rows_of(quiet(sdata.table(swiss()).find_columns_that_predict, "Fertility", using=SWISS,
+                          test_method="step by step"))
+    start = found[0]
+    assert (start["step"], start["term"]) == ("start", "all columns")
+    assert start["what happened"] is None or (isinstance(start["what happened"], float)
+                                              and math.isnan(start["what happened"]))
+    assert {row["step"] for row in found[2:]} == {"model left"} and len(found[2:]) == 6
+    assert "final model" not in {row["step"] for row in found}
+
+
+def test_step_by_step_with_an_interaction_matches_r_step_and_reads_well(needs_r, capsys):
+    table = sdata.get_example("school")
+    found = rows_of(table.find_columns_that_predict("marks", using=["hours*breakfast", "sleep"],
+                                                    test_method="step by step"))
+    d = table.as_pandas().dropna(subset=["marks", "hours", "sleep", "breakfast"])
+    want = r(STEP_R.format(fit="stats::lm(marks ~ hours * breakfast + sleep, data = data.frame(marks, hours, sleep, "
+                               "breakfast = factor(breakfast)))"), packages=("MASS",),
+             marks=d["marks"].to_numpy(float), hours=d["hours"].to_numpy(float), sleep=d["sleep"].to_numpy(float),
+             breakfast=d["breakfast"].to_numpy(str))
+    steps = [row for row in found if row["step"] != "model left"]
+    assert np.allclose([row["AIC"] for row in steps], np.atleast_1d(want["aic"]), rtol=1e-12)
+    assert steps[1]["term"] == "hours : breakfast" and steps[1]["what happened"] == "taken out"
+    out = capsys.readouterr().out
+    assert '""' not in out
+    assert "4 terms to choose from (3 columns and 1 interaction)" in out
+    assert 'took out the interaction of "hours" and "breakfast"' in out
+    assert "kept 3 of 4 terms" in out

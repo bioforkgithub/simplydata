@@ -77,7 +77,8 @@ def joint_shape(table, columns, for_each_group_in, test_method, simulated):
                               f"run it again without for_each_group_in= (one call for each group).")
     name = _test_name(test_method)
     function, title, stat_names, about = JOINT_TESTS[name]
-    table._no_simulated_p(simulated, f"the {title}")
+    the = title if "'s " in title else f"the {title}"  # "Mardia's test", but "the Henze-Zirkler test"
+    table._no_simulated_p(simulated, the)
     frame = table._number_frame(step, columns)
     values = np.column_stack([frame.select(nw.col(c).cast(nw.Float64))[c].to_numpy() for c in columns])
     keep = ~np.isnan(values).any(axis=1)
@@ -91,19 +92,33 @@ def joint_shape(table, columns, for_each_group_in, test_method, simulated):
     if name == "royston" and not low <= n <= high:
         raise SimplydataError(f"Royston's test works for {low} to {high} rows (as R MVN::royston()); here there are "
                               f'{n}. Use test_method="henze-zirkler" (the default), which has no such limit.')
-    if name != "royston" and np.linalg.matrix_rank(x - x.mean(axis=0)) < p:
+    same = [c for c, v in zip(columns, x.T) if np.ptp(v) == 0]
+    if same:
+        raise SimplydataError(f'"{same[0]}" has the same value ({x[0, columns.index(same[0])]:g}) in every row, so it has '
+                              f"no shape to test. Leave it out.")
+    if name != "royston" and np.linalg.matrix_rank((x - x.mean(axis=0)) / x.std(axis=0)) < p:
         # MVN inverts the spread of the columns with solve(tol = 1e-25), which lets a matrix with no inverse through
-        # and gives numbers with no meaning (a negative Mardia skewness); NumPy's rank finds it first
-        raise SimplydataError(f"The {title} cannot test these columns together: one of them is a straight-line mix of "
+        # and gives numbers with no meaning (a negative Mardia skewness); NumPy's rank finds it first, on the columns
+        # put on one scale so that a column in millions next to one in millionths is not mistaken for a mix (a guard)
+        raise SimplydataError(f"{the[0].upper()}{the[1:]} cannot test these columns together: one of them is a straight-line mix of "
                               "the others (for example the same values twice, or one column the sum of two others), "
                               "so the spread of the columns has no inverse. Leave that column out.")
-    need_r(("MVN",), f"The {title} of several columns together (R MVN)",
+    need_r(("MVN",), f"{the[0].upper()}{the[1:]} of several columns together (R MVN)",
            "Python has no maintained multivariate normality test in SciPy or statsmodels, so it comes from R MVN")
     code = ("v <- as.character(utils::packageVersion('MVN')); "
             "if (utils::packageVersion('MVN') < '6.0') list(version = v) else { "
             f"a <- MVN::{function}(as.data.frame(x)); "
             "list(version = v, statistic = a$Statistic, p = a$p.value) }")
-    out = r_call(code, source=f"MVN::{function}", what=f"The {title} (R MVN::{function}())", x=x)
+    try:
+        out = r_call(code, source=f"MVN::{function}", what=f"The {title} (R MVN::{function}())", x=x)
+    except SimplydataError as stop:
+        if "singular" not in str(stop):
+            raise
+        raise SimplydataError(f"R MVN could not invert the spread of these columns (R said it is singular), though "
+                              "none is a straight-line mix of the others: their sizes are too far apart (for example "
+                              "one in millions and one in millionths). Change the units of a column so that the "
+                              "columns have sizes closer together (the test's answer does not depend on units), then "
+                              "run this again.") from None
     version = str(np.atleast_1d(out["version"])[0])
     if tuple(int(part) for part in version.replace("-", ".").split(".")[:2]) < OLDEST_MVN:
         raise SimplydataError(f"R MVN {version} is too old: simplydata needs MVN 6.0 or newer for this test. Update the R "
@@ -118,15 +133,14 @@ def joint_shape(table, columns, for_each_group_in, test_method, simulated):
     null = "the rows truly came from a multivariate bell shape"
     far = "a shape this far from it or further"
     for test, stat_name, stat, pv in zip(tests, stat_names, statistics, p_values):
-        label = test.replace(" test", "")
-        print(f"  {label}: {stat_name} = {stat:.4g}, {_p_shown(pv)}.")
+        print(f"  {test}: {stat_name} = {stat:.4g}, {_p_shown(pv)}.")
         print("  " + _p_sentence(pv, null, far, "that they are bell-shaped together"))
     looks = "do not look" if min(p_values) < 0.05 else "could well be"
     either = " (one of the two tests is enough)" if name == "mardia" and looks == "do not look" else ""
     print(f"So the columns {looks} bell-shaped together{either}.")
     if name == "mardia" and n < MARDIA_SMALL:
-        print(f"With fewer than {MARDIA_SMALL} rows MVN uses the small-sample form of Mardia's skewness (Mardia "
-              "1974), as here.")
+        print(f"With fewer than {MARDIA_SMALL} rows MVN uses the small-sample form of Mardia's skewness (Korkmaz et "
+              "al. 2014, after Mardia 1974), as here.")
     if name == "royston":
         print("MVN tests each column with Shapiro-Wilk, or with Shapiro-Francia when the column's kurtosis is above 3 "
               "(heavier tails than a bell shape), before joining them (Royston 1992).")

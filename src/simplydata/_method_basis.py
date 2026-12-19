@@ -9420,9 +9420,9 @@ BASIS["table.compare_shape_to a list of columns"] = _b(
     "approximation of Royston 1992). The MVN functions are called directly because MVN::mvn() with tidy = TRUE "
     "rounds its results to 3 digits.",
     ("henze1990", "korkmaz2014", "mardia1970", "royston1983", "royston1992"), "P2",
-    "Two or more number columns, each once; more rows than columns; a column that is a straight-line mix of the "
-    "others stops (MVN's solve(tol = 1e-25) would let it through with meaningless numbers); Royston outside 4 to 2000 "
-    "rows stops; for_each_group_in=, samples= and with_seed= stop with advice; needs MVN 6.0 or newer.",
+    "Two or more number columns, each once; more rows than columns; a column with the same value in every row stops; a "
+    "column that is a straight-line mix of the others (checked on the columns put on one scale) stops (MVN's "
+    "solve(tol = 1e-25) would let it through with meaningless numbers); Royston outside 4 to 2000 rows stops; for_each_group_in=, samples= and with_seed= stop with advice; needs MVN 6.0 or newer.",
     "published")
 BASIS['table.find_columns_that_predict test_method="step by step"'] = _b(
     "Stepwise selection by AIC: R stats::step(direction = \"both\", k = 2) from the model with every using= column "
