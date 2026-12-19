@@ -135,9 +135,11 @@ def joint_shape(table, columns, for_each_group_in, test_method, simulated):
     for test, stat_name, stat, pv in zip(tests, stat_names, statistics, p_values):
         print(f"  {test}: {stat_name} = {stat:.4g}, {_p_shown(pv)}.")
         print("  " + _p_sentence(pv, null, far, "that they are bell-shaped together"))
-    looks = "do not look" if min(p_values) < 0.05 else "could well be"
-    either = " (one of the two tests is enough)" if name == "mardia" and looks == "do not look" else ""
-    print(f"So the columns {looks} bell-shaped together{either}.")
+    if min(p_values) < 0.05:
+        either = " (one of the two tests is enough)" if name == "mardia" else ""
+        print(f"So the columns do not look bell-shaped together{either}.")
+    else:  # a large p-value is "the data cannot tell", never "is bell-shaped" (review of PR #167)
+        print("So there is no clear sign that the columns are not bell-shaped together.")
     if name == "mardia" and n < MARDIA_SMALL:
         print(f"With fewer than {MARDIA_SMALL} rows MVN uses the small-sample form of Mardia's skewness (Korkmaz et "
               "al. 2014, after Mardia 1974), as here.")

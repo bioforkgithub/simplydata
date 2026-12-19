@@ -32,6 +32,27 @@ SETOSA_R = """
     d <- data.frame(Sepal.Length, Sepal.Width, Petal.Length, Petal.Width)[Species == "setosa", ]
 """
 SWISS = '["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"]'
+SWISS_SEARCH = """
+    import numpy as np
+    import statsmodels.api as sm
+    def fit(columns):
+        return sm.OLS(data["Fertility"], sm.add_constant(data[columns].astype(float))).fit()
+    def extract_aic(f):  # R extractAIC() of a straight-line model: n log(RSS / n) + 2 k
+        return f.nobs * np.log(f.ssr / f.nobs) + 2 * len(f.params)
+    every = ["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"]
+    kept, start = list(every), extract_aic(fit(every))
+    now = start
+    while True:  # the search itself, both ways: take out each kept column, put back each one taken out
+        tries = {("out", c): extract_aic(fit([k for k in kept if k != c])) for c in kept}
+        tries.update({("back", c): extract_aic(fit([k for k in every if k in kept or k == c]))
+                      for c in every if c not in kept})
+        best = min(tries, key=tries.get)
+        if tries[best] >= now:
+            break
+        now = tries[best]
+        kept = [k for k in kept if k != best[1]] if best[0] == "out" else [k for k in every if k in kept or k == best[1]]
+    final = fit(kept)
+"""
 BIRTHS = ["age", "lwt", "race", "smoke", "ptl", "ht", "ui", "ftv"]
 
 
@@ -76,8 +97,8 @@ def _cases(Case):
              """), r_packages=("MVN",), r_tolerance=1e-10,
              note="R runs MVN::mvn(mvn_test = \"hz\") itself, the dispatcher simplydata does not use (it calls "
                   "MVN::hz() directly because mvn()'s default tidy = TRUE rounds to 3 digits); the parent check works "
-                  "the statistic out from Henze & Zirkler's formula. HZ = 0.949, p = 0.050: the four measures together "
-                  "are just at the edge of a bell shape."),
+                  "the statistic out from Henze & Zirkler's formula. HZ = 0.949, p = 0.04995, just under 0.05: the four "
+                  "measures together are just at the edge of a bell shape."),
         Case("table.compare_shape_to", "Anderson's irises: Mardia's skewness and kurtosis of the 50 setosa flowers",
              "iris", "real data", option="a list of columns",
              ours=_join(SETOSA_OURS, """
@@ -100,9 +121,9 @@ def _cases(Case):
                  list(skewness = a$Statistic[1], `p of skewness` = a$p.value[1], kurtosis = a$Statistic[2],
                       `p of kurtosis` = a$p.value[2])
              """), r_packages=("MVN",), r_tolerance=1e-10,
-             note="Skewness 25.66 (p = 0.18) and kurtosis 1.29 (p = 0.20): by Mardia's tests the setosa measures could "
-                  "well be bell-shaped together, while Henze-Zirkler's p is 0.050, so the tests look at different "
-                  "things."),
+             note="Skewness 25.66 (p = 0.18) and kurtosis 1.29 (p = 0.20): by Mardia's tests there is no clear sign that "
+                  "the setosa measures are not bell-shaped together, while Henze-Zirkler's p is just under 0.05, so "
+                  "the tests look at different things."),
         Case("table.compare_shape_to", "Holzinger & Swineford's ability tests: the three visual tests (x1-x3) of 301 "
              "pupils together, Henze-Zirkler and Royston", HS, "real data", option="a list of columns",
              ours="""
@@ -131,36 +152,38 @@ def _cases(Case):
                  final = r.make_copy()
                  final.keep_rows_where("step", is_equal_to="model left")
                  assert steps.count_rows() == 2 and final.count_rows() == 6
+                 terms = [final.get_cell_at(row=i, column="term") for i in range(1, 6)]
+                 assert terms == {SWISS}
                  {{"AIC at the start": steps.get_cell_at(row=0, column="AIC"),
                   "AIC at the end": steps.get_cell_at(row=1, column="AIC"),
                   "Education": final.get_cell_at(row=3, column="estimate"),
                   "Infant.Mortality": final.get_cell_at(row=5, column="estimate"),
-                  "columns kept": sum(bool(final.get_cell_at(row=i, column="kept")) for i in range(1, 6))}}
+                  "columns kept": sum(bool(final.get_cell_at(row=i, column="kept")) for i in range(1, 6)),
+                  **{{f"{{c}} kept": float(bool(final.get_cell_at(row=i, column="kept")))
+                     for i, c in enumerate(terms, 1)}}}}
              """,
-             parent="""
-                 import numpy as np
-                 import statsmodels.api as sm
-                 def fit(columns):
-                     return sm.OLS(data["Fertility"], sm.add_constant(data[columns].astype(float))).fit()
-                 def extract_aic(f):  # R extractAIC() of a straight-line model: n log(RSS / n) + 2 k
-                     return f.nobs * np.log(f.ssr / f.nobs) + 2 * len(f.params)
-                 full = fit(["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"])
-                 final = fit(["Agriculture", "Education", "Catholic", "Infant.Mortality"])
-                 {"AIC at the start": extract_aic(full), "AIC at the end": extract_aic(final),
+             parent=_join(SWISS_SEARCH, """
+                 {"AIC at the start": start, "AIC at the end": now,
                   "Education": final.params["Education"], "Infant.Mortality": final.params["Infant.Mortality"],
-                  "columns kept": 4}
-             """, parent_label="statsmodels OLS of the full and the final model, with R's extractAIC formula",
-             parent_tolerance=1e-10,
+                  "columns kept": len(kept), **{f"{c} kept": float(c in kept) for c in every}}
+             """), parent_label="the search worked out with statsmodels OLS fits and R's extractAIC formula, both "
+                                "ways at each step", parent_tolerance=1e-10,
              r="""
                  m <- lm(Fertility ~ Agriculture + Examination + Education + Catholic + Infant.Mortality)
                  s <- MASS::stepAIC(m, direction = "both", trace = FALSE)
+                 kept <- attr(terms(s), "term.labels")
                  list(`AIC at the start` = s$anova$AIC[1], `AIC at the end` = s$anova$AIC[nrow(s$anova)],
                       Education = coef(s)[["Education"]], Infant.Mortality = coef(s)[["Infant.Mortality"]],
-                      `columns kept` = length(attr(terms(s), "term.labels")))
+                      `columns kept` = length(kept), `Agriculture kept` = as.numeric("Agriculture" %in% kept),
+                      `Examination kept` = as.numeric("Examination" %in% kept),
+                      `Education kept` = as.numeric("Education" %in% kept),
+                      `Catholic kept` = as.numeric("Catholic" %in% kept),
+                      `Infant.Mortality kept` = as.numeric("Infant.Mortality" %in% kept))
              """, r_packages=("MASS",), r_tolerance=1e-10,
              note="The search takes out Examination (AIC 190.69 to 189.86) and then stops. R's reference is MASS's "
-                  "stepAIC(), not the stats::step() simplydata runs; the parent check refits the start and the end "
-                  "with statsmodels."),
+                  "stepAIC(), not the stats::step() simplydata runs; the parent check runs the search itself with "
+                  "statsmodels fits (each column out, each one taken out back in, the lowest AIC each step) and "
+                  "compares the kept cell of every column."),
         Case("table.find_columns_that_predict", "step by step: low birth weight from eight columns, logistic (Venables "
              "& Ripley's stepAIC example)", "birthwt", "real data", option='test_method="step by step"',
              ours=f"""
@@ -318,19 +341,11 @@ def _cases(Case):
                   "Education": chosen.get_cell_at(row=5, column="estimate"),
                   "Infant.Mortality": chosen.get_cell_at(row=7, column="estimate")}}
              """, ours_r=(),
-             parent="""
-                 import numpy as np
-                 import statsmodels.api as sm
-                 def fit(columns):
-                     return sm.OLS(data["Fertility"], sm.add_constant(data[columns].astype(float))).fit()
-                 def extract_aic(f):  # R extractAIC() of a straight-line model: n log(RSS / n) + 2 k
-                     return f.nobs * np.log(f.ssr / f.nobs) + 2 * len(f.params)
-                 full = fit(["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"])
-                 final = fit(["Agriculture", "Education", "Catholic", "Infant.Mortality"])
-                 {"AIC at the start": extract_aic(full), "AIC at the end": extract_aic(final),
+             parent=_join(SWISS_SEARCH, """
+                 {"AIC at the start": start, "AIC at the end": now,
                   "Education": final.params["Education"], "Infant.Mortality": final.params["Infant.Mortality"]}
-             """, parent_label="statsmodels OLS of the full and the final model, with R's extractAIC formula",
-             parent_tolerance=1e-10,
+             """), parent_label="the search worked out with statsmodels OLS fits and R's extractAIC formula, both "
+                                "ways at each step", parent_tolerance=1e-10,
              r="""
                  m <- lm(Fertility ~ Agriculture + Examination + Education + Catholic + Infant.Mortality)
                  s <- MASS::stepAIC(m, direction = "both", trace = FALSE)

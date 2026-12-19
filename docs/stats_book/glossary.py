@@ -207,9 +207,9 @@ TERMS: dict[str, Term] = {
                             "across the groups. 0 means the same values.", 2),
     "list of every outcome": Term("Every way a chance event can turn out, such as the 36 ways two dice can land.", 2, textbook="sample space"),
     "Venn diagram": Term("Circles that overlap, one for each set. The overlap holds what the sets share.", 2),
-    "subset": Term("Some of the things of a set: none of them, some of them or all of them.", 2),
+    "subset": Term("Any group taken from a set of things. It may hold none of them, some of them or all of them.", 2),
     "list of every subset": Term("Every group that can be taken from a set of things, from the empty group to the "
-                                 "whole set. A set of n things has 2 to the power n of them.", 2,
+                                 "whole set. A set of n things has 2 to the power n subsets.", 2,
                                  textbook="power set"),
     "length of a curve": Term("How long a curve is between two points, as a string laid along it would measure.", 2,
                               textbook="arc length"),
@@ -1322,15 +1322,15 @@ TERMS: dict[str, Term] = {
                                           "claim that every correlation between them is 0. It is neither "
                                           "Bartlett's test of equal spreads nor the sphericity of repeated measures.",
                                           17),
-    "bell-shaped together": Term("Several columns are bell-shaped together when they follow the bell shape for "
-                                 "several values at once: each column, and every straight-line mix of them, is "
-                                 "bell-shaped.", 17, textbook="multivariate normality"),
-    "Henze-Zirkler test": Term("A test of whether several columns are bell-shaped together, from the distances "
-                               "between the rows.", 17),
+    "bell-shaped together": Term("Several columns are bell-shaped together when each column, and every weighted "
+                                 "sum of them, is bell-shaped. Each pair then makes an oval cloud of dots.", 17,
+                                 textbook="multivariate normality"),
+    "Henze-Zirkler test": Term("A test of whether several columns are bell-shaped together. It compares the "
+                               "distances between the rows with those a joint bell shape gives.", 17),
     "Mardia's test": Term("Two tests of whether several columns are bell-shaped together: one of how lopsided they "
                           "are together, one of their tails.", 17),
     "Royston's test": Term("A test of whether several columns are bell-shaped together that joins the Shapiro-Wilk "
-                           "test of each column into one.", 17),
+                           "test of each column, or a close cousin of it, into one.", 17),
     "hidden factor": Term("In factor analysis, an ability or cause that nobody measured directly, seen only "
                           "through the columns it drives. It is not a grouping column.", 17),
     "factor analysis": Term("A method that looks for a few hidden factors behind many linked columns, and splits "

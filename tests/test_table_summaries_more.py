@@ -485,7 +485,7 @@ def test_compare_shape_to_matches_r(engine, capsys):
     assert got["p-value"].tolist() == pytest.approx([0.981003667441439, 7.32220250835809e-05], rel=1e-4)
     assert got["rows"].tolist() == [20, 10] and got["test"][0] == "Shapiro-Wilk test"
     out = capsys.readouterr().out
-    assert "  x: could well be bell-shaped (W = 0.985, p = 0.981, 20 values)" in out
+    assert "  x: no clear sign that the column is not bell-shaped (W = 0.985, p = 0.981, 20 values)" in out
     assert "  y: do not look bell-shaped (W = 0.610, p < 0.0001, 10 values)" in out
     one = frame(make(pd.DataFrame({"v": y}), engine).compare_shape_to("v"))
     assert one["p-value"][0] == pytest.approx(stats.shapiro(y).pvalue)

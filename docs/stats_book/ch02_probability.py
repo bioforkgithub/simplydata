@@ -82,15 +82,16 @@ ENTRIES = [
         idea=(
             "A pizza place offers three toppings: cheese, ham and olives. You may take any of them, or none. How "
             "many different pizzas can you order? Each topping is either on or off. That makes 2 choices for "
-            "cheese, times 2 for ham, times 2 for olives. So there are 8 pizzas. With 10 toppings there are 2 "
-            "multiplied by itself 10 times: 1,024. A group taken from a set of things is a subset. It can hold "
+            "cheese, times 2 for ham, times 2 for olives. So there are 8 pizzas. With 10 toppings there are ten 2s "
+            "multiplied together: 1,024. A group taken from a set of things is a subset. It can hold "
             "none of them, some of them or all of them. The list of every subset is what textbooks call the power "
             "set. sdata.list_ways_to_choose(\"all sizes\", out_of=[...]) makes this list, with SymPy underneath. "
             "The rows come in order of size. The empty group comes first, then each single thing, then the pairs, "
             "and so on. sdata.count_ways_to_choose(\"all sizes\", out_of=n) only counts them. The count doubles "
-            "with each new thing, so it grows fast. simplydata lists at most 100,000 ways: all the groups of 16 "
-            "things, but not of 17. A count with more than 4,000 digits is given as its number of digits. Chances "
-            "come in too. In the list of every outcome (entry 1), each result is a subset of the outcomes."
+            "with each new thing, so it grows fast. simplydata lists all the groups of up to 15 things. With 16 "
+            "things the table would hold over a million cells, so it stops. A count with more than 4,000 digits is "
+            "given as its number of digits. This links to chances. A result such as \"a total of 7\" is a subset "
+            "of the list of every outcome (entry 1)."
         ),
         use_when=(
             "You want every group that can be made from a few things, from none of them to all of them.",
@@ -102,9 +103,9 @@ ENTRIES = [
             "sdata.list_ways_to_choose (this chapter).",
             "You want one thing from each of several lists, such as a size and a colour. Use one_from_each= in "
             "sdata.list_ways_to_choose (this chapter).",
-            "The order matters, as with first, second and third place. Use sdata.count_ways_to_order (this "
-            "chapter).",
-            "There are more than 16 things. The list would be too long; count the groups with "
+            "The order matters, as with first, second and third place. A subset has no order, so this chapter's "
+            "list does not fit; sdata.count_ways_to_order counts them.",
+            "There are more than 15 things. The table would be too big; count the groups with "
             "sdata.count_ways_to_choose instead (this chapter).",
         ),
         code=("case:sdata.list_ways_to_choose|toppings: every choice of none, some or all of 3 toppings (8 ways), "
@@ -140,18 +141,18 @@ ENTRIES = [
         title="How long a curved line is: the length of a curve",
         question="How long is the curve that a formula draws between two points?",
         idea=(
-            "Draw the curve y = x**2 from x = 0 to x = 1. How long is it, if you laid a string along it? A "
-            "straight line between the two ends is about 1.414 long. The curve bends, so it is longer. To measure "
-            "it, cut the curve into many tiny pieces. Each piece is almost straight. Its length comes from its "
+            "Draw the curve y = x**2 (x times x; Python writes powers with **) from x = 0 to x = 1. How long is "
+            "it, if you laid a string along it? A straight line between the two ends is about 1.414 long. "
+            "The curve bends, so it is longer. To measure it, cut the curve into many tiny pieces. Each piece is almost straight. Its length comes from its "
             "step across and its step up, as for the long side of a right-angled triangle. Add up all the "
             "pieces, and let them get ever smaller. This sum gives the length of a curve, which textbooks call the "
-            "arc length. formula.find_length_of_curve(between=[a, b]) works it out for a formula of one letter. "
-            "SymPy "
-            "does the adding up. It gives the exact answer, and the same answer as a decimal. When SymPy finds no "
-            "exact answer, simplydata stops. It then gives the sdata.find_area_under call that adds up the same "
-            "pieces as a decimal. The curve must be one smooth piece between the two ends. A break, a sharp "
-            "corner, or a stretch where the formula gives no real number stops it, with advice. A length is not "
-            "a chance. It sits here with the other maths basics of this chapter."
+            "arc length. Make the formula with sdata.formula(\"x**2\"). Its find_length_of_curve(between=[a, b]) "
+            "works out the length. The formula may use one letter only. SymPy does the adding up. It gives the "
+            "exact answer, and the same answer as a decimal. For many curves, such as y = sin(x), no exact formula "
+            "with roots and logs gives the length. simplydata then stops. It gives the sdata.find_area_under call "
+            "(the manual) that adds up the same pieces as a decimal. The curve must be one smooth piece between "
+            "the two ends. A break, a sharp corner, or a stretch with no value, such as the square root of a "
+            "negative number, stops it, with advice. A length is not a chance. It sits here with the other maths basics of this chapter."
         ),
         use_when=(
             "You have a formula y = f(x), and want the length of its curve between two values of x.",
@@ -159,8 +160,8 @@ ENTRIES = [
             "The curve is one smooth piece between the two ends, with no breaks or sharp corners.",
         ),
         not_when=(
-            "You want the area under a curve, such as a chance from a density curve. Use "
-            "dist.find_chance_that_value (this chapter).",
+            "You want the area under a curve. Use sdata.find_area_under (the manual); for a chance from a density "
+            "curve, use dist.find_chance_that_value (this chapter).",
             "The curve has a sharp corner between the ends. simplydata stops and names the smooth pieces; measure "
             "each with its own between= and add the lengths (this chapter).",
             "You want how far apart the values of two groups are. Use table.compare_distributions_for with "
@@ -174,8 +175,8 @@ ENTRIES = [
             "about 1.479 long. The straight line between the same ends is about 1.414 long. So the bend adds "
             "about 0.065. The line also names the SymPy call underneath: line_integrate of 1 along the curve. The "
             "length is in the units of x and y, so both must be in the same unit. If x is in metres and y in "
-            "seconds, a length has no meaning. In a report, write: \"The curve y = x**2 from 0 "
-            "to 1 is 1.479 long.\""
+            "seconds, a length has no meaning. In a report, write: \"The curve y = x squared, from x "
+            "= 0 to 1, is 1.479 long.\""
         ),
         references=("strang2016", "meurer2017"),
         terms=("length of a curve",),
@@ -411,7 +412,7 @@ ENTRIES = [
             "The excess kurtosis is 3. So the tails are heavier than those of a bell shape, which would give 0. "
             "The values run from 0 to infinity, so a gamma value is never below 0. A table follows with the same "
             "numbers. It has 11 columns, so only the first and the last ones are shown; the table keeps all of "
-            "them. The last line comes from the normal distribution of entry 2. Its parameters come back "
+            "them. The last line comes from the normal distribution of entry 4. Its parameters come back "
             "with plain names: average 50 and standard deviation 10. In a report, name the family and its "
             "parameters, such as \"gamma, shape 2, rate 0.5\"."
         ),

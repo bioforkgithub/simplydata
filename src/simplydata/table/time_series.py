@@ -161,7 +161,9 @@ def _statsmodels_steady(one, column, test, around, sorted_by, frame):
     name = STATSMODELS_TEST_NAMES[test].replace(" (one break)", "")
     if test == "leybourne":
         reading = "wanders" if not steady else "could well be steady"
-        print(f"{what} {reading} ({name}, {_p_bounded(p, flag)}).")
+        # a large p-value is "the data cannot tell", never "is steady" (review of PR #167)
+        said = f"{what} wanders" if not steady else f"There is no clear sign that {what} is not steady"
+        print(f"{said} ({name}, {_p_bounded(p, flag)}).")
     else:
         reading = "steady" if steady else "could easily wander"
         said = "looks steady" if steady else f"may wander: the {name} test cannot show it is steady"
@@ -349,7 +351,8 @@ class TimeSeriesWords:
                       f" ({adf_text}).")
             else:
                 reading = "wanders" if kpss_wanders else "could well be steady"
-                print(f"{what} {'wanders' if kpss_wanders else 'could well be steady'} ({kpss_text}).")
+                print(f"{what} wanders ({kpss_text})." if kpss_wanders else
+                      f"There is no clear sign that {what} is not steady ({kpss_text}).")
             if got.get("adf_small"):
                 rows_used = len(one.values) - int(got["adf_lag"]) - 1
                 print(f"Note: the ADF test of {what} has only {rows_used} rows in its test regression, and "

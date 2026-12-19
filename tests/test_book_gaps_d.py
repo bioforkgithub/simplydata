@@ -651,3 +651,62 @@ def test_length_of_curve_case_of_the_reliability_study_is_quick(needs_sympy):
     quiet(sdata.formula("x**(3/2)").find_length_of_curve, between=[0, 1])
     quiet(sdata.formula("exp(x)").find_length_of_curve, between=[0, 1])
     assert time.monotonic() - started < _time_limit.TIME_LIMIT / 3
+
+
+# ------------------------------------------------------- review of PR #167: the limit of the power set, and the words
+# of a large p-value ("the data cannot tell", never "could well be bell-shaped" or "could well be steady")
+def test_all_sizes_lists_15_things_and_stops_at_16_with_advice(needs_sympy):
+    """The book says 15 things are listed and 16 stop: 2**16 ways of 16 things each pass MAX_WAY_CELLS, though
+    2**16 ways alone are under MAX_WAYS (review of PR #167)."""
+    from simplydata._solve_more import MAX_WAY_CELLS, MAX_WAYS
+
+    assert 2 ** 15 * 15 <= MAX_WAY_CELLS < 2 ** 16 * 16 and 2 ** 16 <= MAX_WAYS
+    found = quiet(sdata.list_ways_to_choose, "all sizes", out_of=list(range(15))).as_pandas()
+    assert found.shape == (2 ** 15, 15)
+    with pytest.raises(SimplydataError, match="1,048,576 cells") as stop:
+        sdata.list_ways_to_choose("all sizes", out_of=list(range(16)))
+    assert "65,536 ways of 16 things" in str(stop.value) and "Choose fewer things" in str(stop.value)
+
+
+def test_joint_shape_with_a_large_p_value_says_there_is_no_clear_sign(needs_r, capsys):
+    found = rows_of(abilities().compare_shape_to(["x1", "x2", "x3"], "normal"))
+    assert found[0]["p-value"] >= 0.05  # 0.5495 (MVN::hz, as test_joint_shape_henze_zirkler_... checks)
+    out = capsys.readouterr().out
+    assert "\nSo there is no clear sign that the columns are not bell-shaped together.\n" in out
+    assert "could well" not in out
+
+
+SHAPIRO_LARGE_P = [61, 66, 77, 73, 98, 55, 42, 88, 70, 64, 59, 81, 93, 47, 52, 68, 74, 79, 85, 90]  # R: p = 0.981
+
+
+def test_one_column_shape_with_a_large_p_value_says_there_is_no_clear_sign(capsys):
+    from scipy import stats
+
+    assert stats.shapiro(SHAPIRO_LARGE_P).pvalue >= 0.05
+    table = sdata.table(pd.DataFrame({"v": SHAPIRO_LARGE_P}))
+    table.compare_shape_to("v")
+    out = capsys.readouterr().out
+    assert 'There is no clear sign that the column "v" is not bell-shaped (normal) (Shapiro-Wilk W = 0.985, 20 ' \
+           "values)." in out
+    table.compare_shape_to("v", sdata.distribution("normal", average=70, standard_deviation=15))
+    out += capsys.readouterr().out
+    assert 'There is no clear sign that the column "v" does not come from the given distribution (normal, average ' \
+           "70, standard deviation 15)" in out
+    groups = sdata.table(pd.DataFrame({"v": SHAPIRO_LARGE_P * 2, "g": ["a"] * 20 + ["b"] * 20}))
+    groups.compare_shape_to("v", for_each_group_in="g")
+    out += capsys.readouterr().out
+    assert "  a: no clear sign that the column is not bell-shaped (W = 0.985, p = 0.981, 20 values)" in out
+    assert "could well" not in out
+
+
+def test_leybourne_with_a_large_p_value_says_there_is_no_clear_sign(capsys):
+    from statsmodels.tsa.stattools import leybourne
+
+    steady = np.random.default_rng(1).normal(size=200)
+    assert leybourne(steady, regression="c")[1] >= 0.05
+    table = sdata.table(pd.DataFrame({"day": np.arange(200), "steady": steady}))
+    row = table.check_steady_over_time("steady", sorted_by="day", test_method="leybourne").as_pandas().iloc[0]
+    out = capsys.readouterr().out
+    assert row["p-value"] >= 0.05
+    assert 'There is no clear sign that "steady" is not steady (Leybourne-McCabe, ' in out
+    assert "could well" not in out

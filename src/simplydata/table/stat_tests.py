@@ -4184,19 +4184,23 @@ class StatTestWords:
             if problem:
                 lines.append(f"  {label}: not tested ({problem}).")
                 continue
+            # a large p-value is "the data cannot tell", never "is bell-shaped" (review of PR #167)
             if dist is None:
-                looks = "do not look bell-shaped" if p < 0.05 else "could well be bell-shaped"
+                looks = "do not look bell-shaped" if p < 0.05 else "is not bell-shaped"
             else:
                 looks = (f"do not look like the given distribution ({dist.label})" if p < 0.05 else
-                         f"could well come from the given distribution ({dist.label})")
+                         f"does not come from the given distribution ({dist.label})")
             if not groups:
                 short = title.replace(" test", "")
-                lines.append(f'The values of "{column}" {looks}{" (normal)" if dist is None else ""} ({short} '
+                said = (f'The values of "{column}" {looks}' if p < 0.05 else
+                        f'There is no clear sign that the column "{column}" {looks}')
+                lines.append(f'{said}{" (normal)" if dist is None else ""} ({short} '
                              f"{stat_name} = {w:.3f}, {n} values).")
                 lines.append(_p_sentence(p, null, far, "that they are bell-shaped" if dist is None else
                                          "that they come from it"))
             else:
-                lines.append(f"  {label}: {looks} ({stat_name} = {w:.3f}, {_p_shown(p)}, {n} values)")
+                said = looks if p < 0.05 else f"no clear sign that the column {looks}"
+                lines.append(f"  {label}: {said} ({stat_name} = {w:.3f}, {_p_shown(p)}, {n} values)")
             any_large_flag = any_large_flag or (p < 0.05 and n >= CLT_SIZE)
         chosen = "" if test_method in ("shapiro-wilk", "kolmogorov-smirnov") else "; chosen with test_method="
         if groups:

@@ -101,7 +101,7 @@ def test_one_test_and_groups(engine, capsys, needs_r):
     assert data["site"].tolist() == ["A", "B"] and set(data["test"]) == {"KPSS"}
     assert data["statistic"].tolist() == pytest.approx([0.087157636332688, 0.40588796556497], rel=1e-10)
     out = capsys.readouterr().out
-    assert '"level" for A could well be steady' in out and "augmented" not in out.split("Method:")[1]
+    assert 'There is no clear sign that "level" for A is not steady' in out and "augmented" not in out.split("Method:")[1]
 
 
 def test_steady_errors(engine):
