@@ -345,6 +345,47 @@ def _count_check(count, step: str, how_many: int = 1):
                               f"{how_many} things); it makes up to {MAX_WAY_CELLS:,}. Choose fewer things.")
 
 
+ALL_SIZES = "all sizes"  # list_ways_to_choose / count_ways_to_choose: every size, the power set (book gaps, batch D)
+
+
+def all_sizes_value(how_many, step: str) -> None:
+    """how_many= given as text: only "all sizes" (any letter case); anything else stops with the allowed values."""
+    if how_many.strip().lower() != ALL_SIZES:
+        raise SimplydataError(f'{step}() does not know how_many="{how_many}". how_many is a whole number, or "{ALL_SIZES}" '
+                              "for every size from none to all (the power set).")
+
+
+def _all_sizes(sp, how_many, things, with_repeats, fast):
+    """Every way to choose some of the things, of every size from 0 to n: SymPy subsets for each size, in SymPy's
+    order, after SymPy counts them (2**n) under the same guards as the other sizes."""
+    from ._formula import _guarded
+
+    step = "list_ways_to_choose"
+    all_sizes_value(how_many, step)
+    if with_repeats:
+        raise SimplydataError(f'how_many="{ALL_SIZES}" lists each way once: with with_repeats=True there would be '
+                              "endless ways (a thing could come again and again). Leave out with_repeats=, or give a "
+                              "whole number for how_many.")
+    n = len(things)
+    _size_check(n, step)
+    count = _guarded(sp.Pow, 2, n, what="SymPy Pow")
+    _count_check(count, step, n)
+    ways = [way for k in range(n + 1) for way in sp.subsets(things, k)]  # SymPy's generator for each size
+    print(f"{int(count):,} way{'s' if count != 1 else ''} to choose some of {n}, every size from none to all {n} "
+          "(order does not matter: the power set)   (SymPy subsets for each size; 2**n ways, SymPy Pow)")
+    import pandas as pd
+
+    from .table import table
+
+    if not isinstance(fast, bool):
+        raise SimplydataError("fast= should be True or False.")
+    frame = pd.DataFrame([[way[i] if i < len(way) else None for i in range(n)] for way in ways],
+                         columns=[_column(i) for i in range(n)])
+    if all(isinstance(t, int) and not isinstance(t, bool) for t in things):
+        frame = frame.astype("Int64")  # whole numbers stay whole beside the empty cells of the smaller ways
+    return table(frame, fast=fast)
+
+
 @friendly
 def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from_each=None, fast=False):
     """Every way to choose some things out of more, when the order does not matter.
@@ -355,6 +396,9 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
     ["S", "M", "L"]] gives one from each list instead, every combination (SymPy cartes, the Cartesian product).
     out_of= may be a whole number n for 1 to n. Up to 100,000 ways; sdata.count_ways_to_choose counts them. Gives a
     table: 1st, 2nd ... As SymPy subsets; R combn; Python itertools.combinations.
+    sdata.list_ways_to_choose("all sizes", out_of=["A", "B", "C"]) gives every size at once, from none to all: the
+    8 ways (none), A, B, C, AB, AC, BC, ABC, smallest first, in SymPy's order (SymPy subsets for each size; the
+    power set). A way of fewer things has empty cells after its last thing. Other names: power set, powerset.
     """
     from ._formula import _guarded, need_sympy
 
@@ -378,10 +422,13 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
         return _ways_table(ways, fast, len(one_from_each))
     things = _things(out_of, "list_ways_to_choose", example)
     n = len(things)
+    if isinstance(how_many, str):  # book gaps, batch D (S4): "all sizes", the power set
+        return _all_sizes(sp, how_many, things, with_repeats, fast)
     if isinstance(how_many, bool) or not isinstance(how_many, int) or how_many < 0 or (
             how_many > n and not with_repeats):
         raise SimplydataError(f"how_many is how many to choose, a whole number from 0 to {n} (more with "
-                              f"with_repeats=True).\nFor example:  {example}")
+                              f'with_repeats=True), or "{ALL_SIZES}" for every size from none to all.\n'
+                              f"For example:  {example}")
     _size_check(how_many, "list_ways_to_choose")
     count = _guarded(sp.binomial, n + how_many - 1 if with_repeats else n, how_many, what="SymPy binomial")
     _count_check(count, "list_ways_to_choose", how_many)

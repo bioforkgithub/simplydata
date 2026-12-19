@@ -74,8 +74,9 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.compare_spreads_of against="no links"', 'table.compare_spreads_of against="same spread and no '
-              'links"', "table.compare_spreads_of against= a list of lists"),
-        checklist=(),
+              'links"', "table.compare_spreads_of against= a list of lists",
+              "table.compare_shape_to a list of columns"),  # book gaps, batch D: entry text follows with the chapter extensions
+        checklist=("Y18",),  # Y18 (multivariate normality tests): entry text follows with the chapter extensions
         title="Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix",
         question="Before I look for hidden factors, are my test scores linked at all?",
         idea=(

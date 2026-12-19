@@ -9,7 +9,8 @@ named in what is printed:
 * take_transform: SymPy's laplace_transform and its kin for the Fourier, Mellin, sine, cosine and Hankel
   transforms, and their inverses (Laplace with where it holds, Mellin with its strip, the others with
   noconds=True);
-* find_area_along_path: line_integrate along SymPy's Curve; check_if_always: is_increasing, is_decreasing,
+* find_area_along_path: line_integrate along SymPy's Curve; find_length_of_curve (book gaps, batch D, S7): line_integrate
+  of 1 along the Curve (x, f(x)); check_if_always: is_increasing, is_decreasing,
   is_strictly_increasing, is_strictly_decreasing, is_monotonic, is_convex; find_turning_points: stationary_points;
   find_where_undefined: singularities; find_period: periodicity;
 * find_fourier_series: fourier_series, then truncate; find_residue_at: residue; list_terms: sequence;
@@ -336,6 +337,57 @@ class _CalculusWords:
         print(f"The area under {_show(self._expr)} along the path {said}, {t} from {_show(ends[0])} to "
               f"{_show(ends[1])}: {_show(found)}   (SymPy line_integrate)")
         return _back(sp, found)
+
+    @friendly
+    @one_deadline
+    def find_length_of_curve(self, between=None):
+        """The length of the curve y = formula between two values of its letter (the arc length).
+        length = formula.find_length_of_curve(between=[0, 1])
+
+        formula = sdata.formula("x**2"), then formula.find_length_of_curve(between=[0, 1]) gives 1.4789, exactly
+        asinh(2)/4 + sqrt(5)/2: the length of the curve y = x**2 from x = 0 to x = 1, as a piece of string laid
+        along it would measure (SymPy line_integrate of 1 along the Curve (x, x**2), which builds the length element
+        sqrt(1 + slope**2) and adds it up). The formula has one letter; between= is where that letter starts and
+        ends (numbers, or formulas of numbers such as "pi"). When SymPy finds no exact length, it stops and gives the
+        sdata.find_area_under(...) call that adds up the same length element as a decimal (SciPy quad). Gives a
+        number. Sibling: find_area_along_path. Other names: arc length, arclength, curve length.
+        """
+        from ._errors import SimplydataError
+        from ._formula import _guarded, _show, need_sympy
+        from ._formula_algebra import _back
+
+        sp = need_sympy("formula.find_length_of_curve()")
+        example = 'formula.find_length_of_curve(between=[0, 1])   (with formula = sdata.formula("x**2"))'
+        letters = self._letters()
+        if len(letters) > 1:
+            raise SimplydataError(f"find_length_of_curve() measures the curve y = formula of one letter; "
+                                  f"{_show(self._expr)} has {len(letters)} letters ({', '.join(letters)}). Give the "
+                                  "others numbers first with formula.put_in(...).")
+        ends = _range(sp, between, "between=", example)
+        if ends is None:
+            raise SimplydataError(f"find_length_of_curve() needs between=, where the letter starts and ends.\n"
+                                  f"For example:  {example}")
+        x = self._symbol(letters[0]) if letters else sp.Symbol("x")
+        across, up = sp.Dummy("across"), sp.Dummy("up")  # the plane's two letters; the length element needs no field
+        curve = sp.Curve([x, self._expr], (x, *ends))
+        found = _guarded(sp.line_integrate, sp.Integer(1), curve, [across, up], what="SymPy line_integrate")
+        where = f"from {x} = {_show(ends[0])} to {x} = {_show(ends[1])}"
+        if found.has(sp.Integral):
+            element = next(iter(found.atoms(sp.Integral))).function
+            low, high = (f'"{_show(e)}"' if not e.is_Number else _show(e) for e in ends)
+            raise SimplydataError(f"SymPy found no exact length of the curve y = {_show(self._expr)} {where} (SymPy "
+                                  f"line_integrate left the integral of {_show(element)}). As a decimal, add up that "
+                                  f'length element: sdata.find_area_under("{_show(element)}", between=[{low}, '
+                                  f"{high}])\n(SciPy quad).")
+        if found == sp.oo:
+            print(f"The curve y = {_show(self._expr)} {where} is endlessly long   (SymPy line_integrate)")
+            return math.inf
+        shown = _show(found)
+        decimal = _back(sp, found)
+        about = "" if found.is_Integer or not isinstance(decimal, float) else f" (about {decimal:.6g})"
+        print(f"The length of the curve y = {_show(self._expr)} {where}: {shown}{about}   (SymPy line_integrate of 1 "
+              f"along Curve([{x}, {_show(self._expr)}]))")
+        return decimal
 
     def _path_pieces(self, path, example: str) -> dict:
         from ._errors import SimplydataError

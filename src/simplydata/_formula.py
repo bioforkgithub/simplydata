@@ -76,7 +76,9 @@ WORDS = ("make_simpler", "turn_into_sum", "turn_into_product", "find_slope_formu
          # families for 100 %, batches 24-26 (plan section 2.10, approved by Manish 2026-11-28, G15)
          "take_transform", "find_area_along_path", "check_if_always", "find_turning_points", "find_where_undefined",
          "find_period", "find_fourier_series", "find_residue_at", "list_terms", "find_hessian", "find_wronskian",
-         "show_as_code", "show_as_tree")
+         "show_as_code", "show_as_tree",
+         # book gaps, batch D (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17, S7)
+         "find_length_of_curve")
 # names from SymPy, MATLAB and R -> the formula word (they never run)
 HINTS = {"turn_into_slope_formula": "find_slope_formula()", "turn_into_area_formula": "find_area_formula()",
          # reflex names #22 (Manish 2026-12-02): on a formula turn_into_ is the same formula written another way, so
@@ -131,7 +133,8 @@ HINTS = {"turn_into_slope_formula": "find_slope_formula()", "turn_into_area_form
          "print_tree": "show_as_tree()", "dotprint": "show_as_tree(as_graphviz=True)",
          "sequence": "list_terms(between=[1, 10])", "line_integrate": 'find_area_along_path(path="x = cos(t), '
          'y = sin(t)", between=[0, "2*pi"])', "limit_seq": 'find_limit_as("n", goes_to="infinity", '
-         'whole_numbers_only=True)', "differentiate_finite": "find_slope_formula(step=1)"}
+         'whole_numbers_only=True)', "differentiate_finite": "find_slope_formula(step=1)",
+         "arclength": "find_length_of_curve(between=[0, 1])", "arc_length": "find_length_of_curve(between=[0, 1])"}
 
 # letters_are= (batch 4): what a letter is -> SymPy's assumptions on its Symbol
 LETTER_KINDS = {"positive": {"positive": True}, "zero or more": {"nonnegative": True},

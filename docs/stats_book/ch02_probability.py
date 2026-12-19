@@ -13,7 +13,10 @@ ENTRIES = [
     Entry(
         keys=("sdata.distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.draw_chart",
               "draw_shared_circles"),  # book gaps, batch B: entry text follows with the chapter extensions
-        checklist=("AB01", "AE02"),
+        # book gaps, batch D: AE04 (the power set, sdata.list_ways_to_choose("all sizes")) and AE07 (the length of a
+        # curve, formula.find_length_of_curve) are manual words that sit here with the other Saha basics; their entry
+        # text follows with the chapter extensions
+        checklist=("AB01", "AE02", "AE04", "AE07"),
         title="Chances from a distribution: probability distributions",
         question="If values follow a known shape, how likely is a value in a given stretch?",
         idea=(

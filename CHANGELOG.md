@@ -5,6 +5,23 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch D (the statistics book's topic checklist): `compare_shape_to([list of columns], "normal")` tests
+  whether several columns are bell-shaped together, by Henze-Zirkler (the default), `test_method="mardia"` (skewness
+  and kurtosis) or `"royston"` (R MVN `hz()`, `mardia()`, `royston()`, called directly because `mvn()`'s default
+  rounds to 3 digits; rows with an empty cell are left out with a note; a column that is a straight-line mix of the
+  others stops); `find_columns_that_predict(test_method="step by step")` does stepwise selection by AIC (R stats
+  `step(direction = "both")` from the model with every `using=` column, the same steps as MASS `stepAIC()`, lm or glm
+  for `outcome="yes or no"` and `"counts"`), prints every step and warns that the final p-values are too small;
+  `list_ways_to_choose("all sizes", out_of=[...])` lists the power set (SymPy `subsets` for each size, the 100,000-way
+  limit applies) and `count_ways_to_choose("all sizes", out_of=n)` counts it (2**n, exact); and the new word
+  `formula.find_length_of_curve(between=[a, b])` gives the exact length of a curve (SymPy `line_integrate` of 1 along
+  the curve), or stops with the `sdata.find_area_under(...)` call that gives the number. MVN (MIT, a separate R
+  program) joins the R packages CI installs and environment-full.yml. Nine new reliability-study cases
+  (validation/cases_book_gaps_d.py), on Anderson's irises, Holzinger & Swineford's ability tests, swiss, MASS
+  birthwt and closed forms, checked against NumPy/SciPy formulas, statsmodels, SymPy, MVN, MASS and pracma; checklist
+  rows L11 and Y18 are now covered, with new rows AE04 (power sets) and AE07 (length of a curve). With a list of
+  columns and "normal", `compare_shape_to` used to stop with one call per column; it now tests them together
+  (with another shape it still stops with one call per column).
 - Book gaps, batch B (the statistics book's topic checklist): `compare_counts_of(column, for_each_group_in=[two or
   more columns])` does the hierarchical loglinear analysis by backward elimination, one interaction at a time
   with the likelihood-ratio test of nested R MASS `loglm()` fits (fitted to 1e-10, the same deviances as a Poisson

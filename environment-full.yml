@@ -115,6 +115,7 @@ dependencies:
   - r-goftest
   - r-wrs2  # trimmed averages (compare_averages_of(based_on="trimmed averages") and its siblings)
   - r-rmisc  # within-subject error bars (chart.draw_error_bars(matched_by=))
+  - r-mvn  # several columns bell-shaped together (table.compare_shape_to([...], "normal"))
   - r-rstanarm  # Bayesian models (explain(bayesian=True)); with Stan, the largest R package here
   - r-rstan
   - r-posterior

@@ -4415,6 +4415,11 @@ STEPS = {
         "The formula is added up along a circle, each bit of the path times its length.",
         "a line integral (integrate along a path).",
         'bowl = sdata.formula("x**2 + y**2")\nbowl.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])'),
+    "f.find_length_of_curve": Step(
+        "The length of a curve",
+        "How long is the curve y = x**2 from x = 0 to x = 1, as a piece of string laid along it would measure?",
+        "an arc length (line_integrate of 1 along a Curve).",
+        'bowl = sdata.formula("x**2")\nbowl.find_length_of_curve(between=[0, 1])'),
     "f.find_hessian": Step(
         "The grid of second slopes",
         "With two letters there are four second slopes. The Hessian puts them in a grid.",
@@ -4490,6 +4495,16 @@ STEPS = {
         "Every way to choose 2 of 4 people for a team, when the order does not matter.",
         "listing subsets (subsets).",
         'teams = sdata.list_ways_to_choose(2, out_of=["Ana", "Ben", "Chen", "Dina"])\nteams.show()'),
+    'sdata.list_ways_to_choose how_many="all sizes"': Step(
+        "Every size at once",
+        "Every team that can be made from 3 people, from nobody to all three: 8 ways, the smallest first.",
+        "the power set (subsets for each size).",
+        'teams = sdata.list_ways_to_choose("all sizes", out_of=["Ana", "Ben", "Chen"])\nteams.show()'),
+    'sdata.count_ways_to_choose how_many="all sizes"': Step(
+        "Count every size at once",
+        "With 10 toppings, how many different pizzas can be made, from none to all ten? 2 to the power 10.",
+        "counting the power set (2**n).",
+        'sdata.count_ways_to_choose("all sizes", out_of=10)'),
     "sdata.list_ways_to_order": Step(
         "List the ways in order",
         "Every way to give a first and a second prize to 2 of 3 people.",
@@ -4717,6 +4732,13 @@ STEPS = {
         "the one-sample z-test (z.test).",
         'table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)',
         who="R (BSDA)"),
+    "table.compare_shape_to a list of columns": Step(
+        "Several columns bell-shaped together",
+        "Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test "
+        "looks at them together.",
+        "a multivariate normality test (hz).",
+        'abilities = sdata.get_example("ability_tests")\nabilities.compare_shape_to(["x1", "x2", "x3"], "normal")',
+        who="R (MVN)"),
     "table.compare_counts_of for_each_group_in= with a list of columns": Step(
         "Three columns of kinds at once",
         "Is infection linked to the ward, to the age group, or to both together? The loglinear analysis takes out "
@@ -5008,6 +5030,13 @@ STEPS = {
         "the lasso with cross-validation (cv.glmnet).",
         'table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"])',
         who="R (glmnet)"),
+    'table.find_columns_that_predict test_method="step by step"': Step(
+        "Choose columns step by step",
+        "Starting from every column, each step takes out the column that lowers the AIC most, until no step "
+        "lowers it. The printout warns that the p-values after such a search are too small.",
+        "stepwise selection by AIC (step).",
+        'table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"], test_method="step by step")',
+        who="R (stats)"),
     "table.compare_models check_on_left_out_rows=True": Step(
         "Check a model on rows it did not see",
         "The rows are split into 10 parts. Each part is predicted by a model fitted to the other nine.",

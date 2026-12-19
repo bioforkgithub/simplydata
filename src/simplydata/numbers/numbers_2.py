@@ -848,13 +848,37 @@ def count_ways_to_choose(how_many=None, *more, out_of=None) -> int:
     special.comb(10, 3, exact=True); R choose(10, 3). Two numbers by position in SciPy's order,
     count_ways_to_choose(10, 3), are read as 3 out of 10, with a note saying so; with out_of= by name a number
     bigger than out_of gives 0 ways, with a note.
+    sdata.count_ways_to_choose("all sizes", out_of=10) counts the ways of every size from none to all: 2**10 =
+    1024 (the power set; SymPy Pow, simplydata[exact]; R 2^10).
     """
+    if isinstance(how_many, str):  # book gaps, batch D (S4): "all sizes", the power set, counted by SymPy
+        return _count_all_sizes(how_many, out_of, more)
     k, n = _two_counts("count_ways_to_choose", how_many, out_of, more)
     from scipy import special
 
     ways = int(special.comb(n, k, exact=True))
     print(f"{ways:,} way{'' if ways == 1 else 's'} to choose {k} out of {n} (order does not matter). "
           f"SciPy special.comb({n}, {k}, exact=True)")
+    return ways
+
+
+def _count_all_sizes(how_many, out_of, more) -> int:
+    """count_ways_to_choose("all sizes", out_of=n): 2**n, worked out by SymPy (book gaps, batch D, S4)."""
+    from .._formula import _guarded, need_sympy
+    from .._solve_more import ALL_SIZES, all_sizes_value
+
+    step = "count_ways_to_choose"
+    all_sizes_value(how_many, step)
+    example = f'sdata.{step}("{ALL_SIZES}", out_of=10)'
+    if more:
+        raise SimplydataError(f'how_many="{ALL_SIZES}" takes the number of things as out_of= only.\nFor example:  '
+                              f"{example}")
+    if not isinstance(out_of, _nb.Integral) or isinstance(out_of, bool) or out_of < 0:
+        raise SimplydataError(f"sdata.{step}() needs out_of= as a whole number, 0 or more.\nFor example:  {example}")
+    sp = need_sympy(f"sdata.{step}()")
+    ways = int(_guarded(sp.Pow, 2, int(out_of), what="SymPy Pow"))
+    print(f"{ways:,} way{'' if ways == 1 else 's'} to choose some of {int(out_of)}, every size from none to all "
+          f"(order does not matter: the power set, 2**{int(out_of)}). SymPy Pow(2, {int(out_of)})")
     return ways
 
 
