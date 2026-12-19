@@ -11888,17 +11888,17 @@ prior.save("prior_check.png")
 
 \unchapter{Not in simplydata yet}{start:appendix}
 
-These are the topics of statistics that simplydata does not do yet. Each line names a package that does it today. A topic leaves this list when simplydata gains it, and its chapter then explains it. The importance is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics.
+These topics of statistics are not in simplydata yet. Each line names a package that does it today. `{}`Learn it'{}' gives the official page of that function. `{}`How to do it today'{}' shows how to carry your table over and carry on in that package. Coming soon: a topic leaves this list when simplydata gains it, and its chapter then explains it. The importance is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics.
 
 \unsection{Chapter 1: Describing data}{appendix:ch01_describing_data}
 
 \begin{itemize}
 
-\item A10. Winsorized mean / variance: winsorized variance (the rest is in chapter 1). Importance 3. \textit{Who does it today:} R WRS2 \code{winvar()}.
+\item A10. Winsorized mean / variance: winsorized variance (the rest is in chapter 1). Importance 3. \textit{Who does it today:} R WRS2 \code{winvar()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/WRS2/refman/WRS2.html#topic+winvar}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then WRS2 \code{winvar()}.
 
-\item X07. Little's MCAR test. Importance 3. \textit{Who does it today:} R naniar \code{mcar\_\allowbreak{}test()}.
+\item X07. Little's MCAR test. Importance 3. \textit{Who does it today:} R naniar \code{mcar\_\allowbreak{}test()}. \textit{Learn it:} \url{https://naniar.njtierney.com/reference/mcar_test.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then naniar \code{mcar\_\allowbreak{}test()}.
 
-\item X08. Sensitivity analysis for not-at-random missingness. Importance 3. \textit{Who does it today:} R rbmi; mice delta adjustment.
+\item X08. Sensitivity analysis for not-at-random missingness. Importance 3. \textit{Who does it today:} R rbmi; mice delta adjustment. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/rbmi/refman/rbmi.html#topic+delta_template}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then rbmi \code{delta\_\allowbreak{}template()}.
 
 \end{itemize}
 
@@ -11906,11 +11906,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item F08. Cohen's f-squared for regression. Importance 3. \textit{Who does it today:} R effectsize \code{cohens\_\allowbreak{}f\_\allowbreak{}squared()}.
+\item F08. Cohen's f-squared for regression. Importance 3. \textit{Who does it today:} R effectsize \code{cohens\_\allowbreak{}f\_\allowbreak{}squared()}. \textit{Learn it:} \url{https://easystats.github.io/effectsize/reference/eta_squared.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then effectsize \code{cohens\_\allowbreak{}f\_\allowbreak{}squared()}.
 
-\item F09. Glass's delta. Importance 3. \textit{Who does it today:} R effectsize \code{glass\_\allowbreak{}delta()}.
+\item F09. Glass's delta. Importance 3. \textit{Who does it today:} R effectsize \code{glass\_\allowbreak{}delta()}. \textit{Learn it:} \url{https://easystats.github.io/effectsize/reference/cohens_d.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then effectsize \code{glass\_\allowbreak{}delta()}.
 
-\item F10. Effect size conversions (d, r, log OR): conversions from r into d or the log odds ratio (conversions into r are in simplydata) (the rest is in chapter 4). Importance 3. \textit{Who does it today:} R effectsize \code{r\_\allowbreak{}to\_\allowbreak{}d()}, \code{r\_\allowbreak{}to\_\allowbreak{}oddsratio()}.
+\item F10. Effect size conversions (d, r, log OR): conversions from r into d or the log odds ratio (conversions into r are in simplydata) (the rest is in chapter 4). Importance 3. \textit{Who does it today:} R effectsize \code{r\_\allowbreak{}to\_\allowbreak{}d()}, \code{r\_\allowbreak{}to\_\allowbreak{}oddsratio()}. \textit{Learn it:} \url{https://easystats.github.io/effectsize/reference/d_to_r.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then effectsize \code{r\_\allowbreak{}to\_\allowbreak{}d()}.
 
 \end{itemize}
 
@@ -11918,7 +11918,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item Y21. Robust MANOVA (not in simplydata yet; PERMANOVA is a distance-based alternative). Importance 3. \textit{Who does it today:} R rrcov \code{Wilks.\allowbreak{}test(method = \textquotedbl{}mcd\textquotedbl{})}; R WRS \code{cmanova()}, \code{mulrank()} (not on CRAN).
+\item Y21. Robust MANOVA (not in simplydata yet; PERMANOVA is a distance-based alternative). Importance 3. \textit{Who does it today:} R rrcov \code{Wilks.\allowbreak{}test(method = \textquotedbl{}mcd\textquotedbl{})}; R WRS \code{cmanova()}, \code{mulrank()} (not on CRAN). \textit{Learn it:} \url{https://cran.r-project.org/web/packages/rrcov/refman/rrcov.html#topic+Wilks.test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then rrcov \code{Wilks.\allowbreak{}test(method = \textquotedbl{}mcd\textquotedbl{})}.
 
 \end{itemize}
 
@@ -11926,7 +11926,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item S10. Epidemic curves and reproduction number. Importance 3. \textit{Who does it today:} R incidence2, EpiEstim.
+\item S10. Epidemic curves and reproduction number. Importance 3. \textit{Who does it today:} R incidence2, EpiEstim. \textit{Learn it:} \url{https://mrc-ide.github.io/EpiEstim/reference/estimate_R.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then EpiEstim \code{estimate\_\allowbreak{}R()}.
 
 \end{itemize}
 
@@ -11934,9 +11934,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item E06. Point-biserial / phi: point-biserial and phi as named results (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R psych \code{phi()}; SciPy \code{pointbiserialr()}.
+\item E06. Point-biserial / phi: point-biserial and phi as named results (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R psych \code{phi()}; SciPy \code{pointbiserialr()}. \textit{Learn it:} \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pointbiserialr.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then SciPy \code{pointbiserialr()} on that data frame.
 
-\item E11. Chatterjee's xi / distance correlation: distance correlation (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R energy \code{dcor()}.
+\item E11. Chatterjee's xi / distance correlation: distance correlation (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R energy \code{dcor()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/energy/refman/energy.html#topic+dcor}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then energy \code{dcor()}.
 
 \end{itemize}
 
@@ -11944,9 +11944,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item N15. Aligned rank transform / Scheirer-Ray-Hare. Importance 3. \textit{Who does it today:} R ARTool \code{art()}, rcompanion \code{scheirerRayHare()}.
+\item N15. Aligned rank transform / Scheirer-Ray-Hare. Importance 3. \textit{Who does it today:} R ARTool \code{art()}, rcompanion \code{scheirerRayHare()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/ARTool/refman/ARTool.html#topic+art}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then ARTool \code{art()}.
 
-\item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 8). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects.
+\item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 8). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects. \textit{Learn it:} \url{https://strengejacke.github.io/ggeffects/reference/predict_response.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then ggeffects \code{predict\_\allowbreak{}response()} and \code{plot()}.
 
 \end{itemize}
 
@@ -11954,31 +11954,31 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item L09. Ridge regression: pure ridge regression (the rest is in chapter 9). Importance 3. \textit{Who does it today:} R glmnet \code{glmnet(alpha = 0)}.
+\item L09. Ridge regression: pure ridge regression (the rest is in chapter 9). Importance 3. \textit{Who does it today:} R glmnet \code{glmnet(alpha = 0)}. \textit{Learn it:} \url{https://glmnet.stanford.edu/reference/glmnet.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then glmnet \code{glmnet(alpha = 0)}.
 
-\item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa.
+\item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa. \textit{Learn it:} \url{https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then DHARMa \code{simulateResiduals()}.
 
-\item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}.
+\item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.outlier_test.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, fit the model in statsmodels, then statsmodels \code{outlier\_\allowbreak{}test()}.
 
-\item O20. Added-variable and component-plus-residual plots. Importance 2. \textit{Who does it today:} R car \code{avPlots()}, \code{crPlots()}; statsmodels \code{plot\_\allowbreak{}partregress\_\allowbreak{}grid()}, \code{plot\_\allowbreak{}ccpr\_\allowbreak{}grid()}.
+\item O20. Added-variable and component-plus-residual plots. Importance 2. \textit{Who does it today:} R car \code{avPlots()}, \code{crPlots()}; statsmodels \code{plot\_\allowbreak{}partregress\_\allowbreak{}grid()}, \code{plot\_\allowbreak{}ccpr\_\allowbreak{}grid()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.graphics.regressionplots.plot_partregress_grid.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, fit the model in statsmodels, then statsmodels \code{plot\_\allowbreak{}partregress\_\allowbreak{}grid()}.
 
-\item O21. Tests of linear hypotheses (such as two effects being equal). Importance 2. \textit{Who does it today:} R car \code{linearHypothesis()}; statsmodels \code{f\_\allowbreak{}test()}, \code{wald\_\allowbreak{}test()}.
+\item O21. Tests of linear hypotheses (such as two effects being equal). Importance 2. \textit{Who does it today:} R car \code{linearHypothesis()}; statsmodels \code{f\_\allowbreak{}test()}, \code{wald\_\allowbreak{}test()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.f_test.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, fit the model in statsmodels, then statsmodels \code{f\_\allowbreak{}test()}.
 
-\item O22. Best-subset selection and Mallows' Cp. Importance 3. \textit{Who does it today:} R leaps \code{regsubsets()}.
+\item O22. Best-subset selection and Mallows' Cp. Importance 3. \textit{Who does it today:} R leaps \code{regsubsets()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/leaps/refman/leaps.html#topic+regsubsets}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then leaps \code{regsubsets()}.
 
-\item O23. Model averaging over a set of models. Importance 3. \textit{Who does it today:} R MuMIn \code{model.\allowbreak{}avg()}; R AICcmodavg \code{modavg()}.
+\item O23. Model averaging over a set of models. Importance 3. \textit{Who does it today:} R MuMIn \code{model.\allowbreak{}avg()}; R AICcmodavg \code{modavg()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/MuMIn/refman/MuMIn.html#topic+model.avg}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then MuMIn \code{model.\allowbreak{}avg()}.
 
-\item O24. BIC table with BIC weights. Importance 3. \textit{Who does it today:} R AICcmodavg \code{bictab()}.
+\item O24. BIC table with BIC weights. Importance 3. \textit{Who does it today:} R AICcmodavg \code{bictab()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/AICcmodavg/refman/AICcmodavg.html#topic+bictab}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then AICcmodavg \code{bictab()}.
 
-\item O25. Leave-one-out and repeated k-fold cross-validation. Importance 3. \textit{Who does it today:} R boot \code{cv.\allowbreak{}glm()}; scikit-learn LeaveOneOut, RepeatedKFold.
+\item O25. Leave-one-out and repeated k-fold cross-validation. Importance 3. \textit{Who does it today:} R boot \code{cv.\allowbreak{}glm()}; scikit-learn LeaveOneOut, RepeatedKFold. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.LeaveOneOut.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn LeaveOneOut on that data frame.
 
-\item O26. Bootstrap validation of a model (optimism-corrected). Importance 3. \textit{Who does it today:} R rms \code{validate()}.
+\item O26. Bootstrap validation of a model (optimism-corrected). Importance 3. \textit{Who does it today:} R rms \code{validate()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/rms/refman/rms.html#topic+validate}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then rms \code{validate()}.
 
-\item O27. Vuong test of non-nested models. Importance 3. \textit{Who does it today:} R nonnest2 \code{vuongtest()}.
+\item O27. Vuong test of non-nested models. Importance 3. \textit{Who does it today:} R nonnest2 \code{vuongtest()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/nonnest2/refman/nonnest2.html#topic+vuongtest}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then nonnest2 \code{vuongtest()}.
 
-\item O28. Cross-validated search over tuning settings and learning curves. Importance 3. \textit{Who does it today:} scikit-learn GridSearchCV, \code{learning\_\allowbreak{}curve}.
+\item O28. Cross-validated search over tuning settings and learning curves. Importance 3. \textit{Who does it today:} scikit-learn GridSearchCV, \code{learning\_\allowbreak{}curve}. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn GridSearchCV on that data frame.
 
-\item O32. Stein's shrunken R-squared (left out: no parent; cross-validation instead). Importance 3. \textit{Who does it today:} no maintained R or Python function; simplydata: \code{table.\allowbreak{}compare\_\allowbreak{}models(check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True)}.
+\item O32. Stein's shrunken R-squared (left out: no parent; cross-validation instead). Importance 3. \textit{Who does it today:} no maintained R or Python function; simplydata: \code{table.\allowbreak{}compare\_\allowbreak{}models(check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True)}. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/cross_validation.html}. \textit{How to do it today:} \code{table.\allowbreak{}compare\_\allowbreak{}models(check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True)} checks each model on rows it did not see.
 
 \end{itemize}
 
@@ -11986,7 +11986,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item K17. Firth penalised logistic (separation). Importance 3. \textit{Who does it today:} R logistf.
+\item K17. Firth penalised logistic (separation). Importance 3. \textit{Who does it today:} R logistf. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/logistf/refman/logistf.html#topic+logistf}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then logistf \code{logistf()}.
 
 \end{itemize}
 
@@ -11994,13 +11994,13 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item P08. Stratified and weighted log-rank (Peto, Fleming-Harrington): Peto and Fleming-Harrington weighted log-rank tests (the rest is in chapter 11). Importance 3. \textit{Who does it today:} R survival \code{survdiff(rho =)}.
+\item P08. Stratified and weighted log-rank (Peto, Fleming-Harrington): Peto and Fleming-Harrington weighted log-rank tests (the rest is in chapter 11). Importance 3. \textit{Who does it today:} R survival \code{survdiff(rho =)}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/survival/refman/survival.html#topic+survdiff}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then survival \code{survdiff(rho = 1)}.
 
-\item P17. Nelson-Aalen cumulative hazard. Importance 3. \textit{Who does it today:} R survival \code{survfit()}; lifelines NelsonAalenFitter.
+\item P17. Nelson-Aalen cumulative hazard. Importance 3. \textit{Who does it today:} R survival \code{survfit()}; lifelines NelsonAalenFitter. \textit{Learn it:} \url{https://lifelines.readthedocs.io/en/latest/fitters/univariate/NelsonAalenFitter.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then lifelines NelsonAalenFitter on that data frame.
 
-\item P18. Frailty / clustered survival. Importance 3. \textit{Who does it today:} R survival \code{coxph(cluster=)}, coxme.
+\item P18. Frailty / clustered survival. Importance 3. \textit{Who does it today:} R survival \code{coxph(cluster=)}, coxme. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/survival/refman/survival.html#topic+coxph}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then survival \code{coxph()} with \code{cluster()}.
 
-\item P19. Interval-censored survival. Importance 3. \textit{Who does it today:} R icenReg.
+\item P19. Interval-censored survival. Importance 3. \textit{Who does it today:} R icenReg. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/icenReg/refman/icenReg.html#topic+ic_sp}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then icenReg \code{ic\_\allowbreak{}sp()}.
 
 \end{itemize}
 
@@ -12008,17 +12008,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item M06. Satterthwaite / Kenward-Roger degrees of freedom: Kenward-Roger degrees of freedom for the effects of explain() (Satterthwaite is in simplydata) (the rest is in chapter 12). Importance 2. \textit{Who does it today:} R lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}, pbkrtest.
+\item M06. Satterthwaite / Kenward-Roger degrees of freedom: Kenward-Roger degrees of freedom for the effects of explain() (Satterthwaite is in simplydata) (the rest is in chapter 12). Importance 2. \textit{Who does it today:} R lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}, pbkrtest. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/lmerTest/refman/lmerTest.html#topic+summary.lmerModLmerTest}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}.
 
-\item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB.
+\item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB. \textit{Learn it:} \url{https://glmmtmb.github.io/glmmTMB/reference/glmmTMB.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then glmmTMB \code{glmmTMB()}.
 
-\item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}.
+\item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/multgee/refman/multgee.html#topic+nomLORgee}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then multgee \code{nomLORgee()}.
 
-\item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}.
+\item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/nlme/refman/nlme.html#topic+nlme}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then nlme \code{nlme()}.
 
-\item N05. Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt: the Huynh-Feldt correction (Mauchly's test and the Greenhouse-Geisser correction are in simplydata) (the rest is in chapter 12). Importance 1. \textit{Who does it today:} R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}.
+\item N05. Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt: the Huynh-Feldt correction (Mauchly's test and the Greenhouse-Geisser correction are in simplydata) (the rest is in chapter 12). Importance 1. \textit{Who does it today:} R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/afex/refman/afex.html#topic+anova.afex_aov}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then afex \code{aov\_\allowbreak{}car()} with \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}.
 
-\item SM03. Quadratic inference functions (QIF). Importance 3. \textit{Who does it today:} statsmodels QIF.
+\item SM03. Quadratic inference functions (QIF). Importance 3. \textit{Who does it today:} statsmodels QIF. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.qif.QIF.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels QIF on that data frame.
 
 \end{itemize}
 
@@ -12026,17 +12026,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item Q09. McDonald's omega: McDonald's omega (the rest is in chapter 13). Importance 3. \textit{Who does it today:} R psych \code{omega()}.
+\item Q09. McDonald's omega: McDonald's omega (the rest is in chapter 13). Importance 3. \textit{Who does it today:} R psych \code{omega()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/psych/refman/psych.html#topic+omega}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then psych \code{omega()}.
 
-\item Q10. Standard error of measurement, smallest detectable change. Importance 3. \textit{Who does it today:} simple formulas from the ICC; R packages vary.
+\item Q10. Standard error of measurement, smallest detectable change. Importance 3. \textit{Who does it today:} simple formulas from the ICC; R packages vary. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/SimplyAgree/refman/SimplyAgree.html#topic+reli_err_test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then SimplyAgree \code{reli\_\allowbreak{}err\_\allowbreak{}test()} and \code{mdc\_\allowbreak{}test()}.
 
-\item Q13. Item response theory (Rasch, 2PL). Importance 3. \textit{Who does it today:} R mirt, eRm.
+\item Q13. Item response theory (Rasch, 2PL). Importance 3. \textit{Who does it today:} R mirt, eRm. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/mirt/refman/mirt.html#topic+mirt}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then mirt \code{mirt()}.
 
-\item R06. Precision-recall curve. Importance 3. \textit{Who does it today:} R PRROC; scikit-learn \code{precision\_\allowbreak{}recall\_\allowbreak{}curve}.
+\item R06. Precision-recall curve. Importance 3. \textit{Who does it today:} R PRROC; scikit-learn \code{precision\_\allowbreak{}recall\_\allowbreak{}curve}. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn \code{precision\_\allowbreak{}recall\_\allowbreak{}curve()} on that data frame.
 
-\item R07. Brier score and calibration plot: for a column of predicted chances made outside simplydata's models (the rest is in chapter 13). Importance 2. \textit{Who does it today:} R rms \code{val.\allowbreak{}prob()}; scikit-learn \code{brier\_\allowbreak{}score\_\allowbreak{}loss()} and \code{calibration\_\allowbreak{}curve()}.
+\item R07. Brier score and calibration plot: for a column of predicted chances made outside simplydata's models (the rest is in chapter 13). Importance 2. \textit{Who does it today:} R rms \code{val.\allowbreak{}prob()}; scikit-learn \code{brier\_\allowbreak{}score\_\allowbreak{}loss()} and \code{calibration\_\allowbreak{}curve()}. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn \code{calibration\_\allowbreak{}curve()} on that data frame.
 
-\item R08. Decision curve analysis (net benefit). Importance 3. \textit{Who does it today:} R dcurves \code{dca()}.
+\item R08. Decision curve analysis (net benefit). Importance 3. \textit{Who does it today:} R dcurves \code{dca()}. \textit{Learn it:} \url{https://www.danieldsjoberg.com/dcurves/reference/dca.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then dcurves \code{dca()}.
 
 \end{itemize}
 
@@ -12044,7 +12044,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item H06. Jackknife estimates. Importance 3. \textit{Who does it today:} R bootstrap \code{jackknife()}.
+\item H06. Jackknife estimates. Importance 3. \textit{Who does it today:} R bootstrap \code{jackknife()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/bootstrap/refman/bootstrap.html#topic+jackknife}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then bootstrap \code{jackknife()}.
 
 \end{itemize}
 
@@ -12052,19 +12052,19 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item U10. Factorial ANOVA. Importance 3. \textit{Who does it today:} R Superpower.
+\item U10. Factorial ANOVA. Importance 3. \textit{Who does it today:} R Superpower. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/Superpower/refman/Superpower.html#topic+ANOVA_power}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then Superpower \code{ANOVA\_\allowbreak{}design()} and \code{ANOVA\_\allowbreak{}power()}.
 
-\item U14. Paired proportions (McNemar). Importance 3. \textit{Who does it today:} R MESS \code{power\_\allowbreak{}mcnemar\_\allowbreak{}test()}.
+\item U14. Paired proportions (McNemar). Importance 3. \textit{Who does it today:} R MESS \code{power\_\allowbreak{}mcnemar\_\allowbreak{}test()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/MESS/refman/MESS.html#topic+power_mcnemar_test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then MESS \code{power\_\allowbreak{}mcnemar\_\allowbreak{}test()}.
 
-\item U17. Group sequential designs (alpha spending). Importance 3. \textit{Who does it today:} R gsDesign, rpact.
+\item U17. Group sequential designs (alpha spending). Importance 3. \textit{Who does it today:} R gsDesign, rpact. \textit{Learn it:} \url{https://keaven.github.io/gsDesign/reference/gsDesign.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then gsDesign \code{gsDesign()}.
 
-\item V05. Fractional factorial / Plackett-Burman. Importance 3. \textit{Who does it today:} R FrF2.
+\item V05. Fractional factorial / Plackett-Burman. Importance 3. \textit{Who does it today:} R FrF2. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/FrF2/refman/FrF2.html#topic+pb}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then FrF2 \code{FrF2()} or \code{pb()}.
 
-\item V07. Response surface designs and analysis. Importance 3. \textit{Who does it today:} R rsm.
+\item V07. Response surface designs and analysis. Importance 3. \textit{Who does it today:} R rsm. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/rsm/refman/rsm.html#topic+rsm}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then rsm \code{rsm()}.
 
-\item W04. Raking / post-stratification of weights. Importance 3. \textit{Who does it today:} R survey \code{rake()}, \code{calibrate()}.
+\item W04. Raking / post-stratification of weights. Importance 3. \textit{Who does it today:} R survey \code{rake()}, \code{calibrate()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/survey/refman/survey.html#topic+rake}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then survey \code{rake()}.
 
-\item W05. Replicate weights (jackknife, BRR, bootstrap). Importance 3. \textit{Who does it today:} R survey \code{svrepdesign()}.
+\item W05. Replicate weights (jackknife, BRR, bootstrap). Importance 3. \textit{Who does it today:} R survey \code{svrepdesign()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/survey/refman/survey.html#topic+svrepdesign}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then survey \code{svrepdesign()}.
 
 \end{itemize}
 
@@ -12072,9 +12072,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item T09. Leave-one-out and influence. Importance 3. \textit{Who does it today:} R metafor \code{leave1out()}, \code{influence()}.
+\item T09. Leave-one-out and influence. Importance 3. \textit{Who does it today:} R metafor \code{leave1out()}, \code{influence()}. \textit{Learn it:} \url{https://wviechtb.github.io/metafor/reference/leave1out.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then metafor \code{leave1out()}.
 
-\item T10. Multilevel and network meta-analysis. Importance 3. \textit{Who does it today:} R metafor \code{rma.\allowbreak{}mv()}, netmeta.
+\item T10. Multilevel and network meta-analysis. Importance 3. \textit{Who does it today:} R metafor \code{rma.\allowbreak{}mv()}, netmeta. \textit{Learn it:} \url{https://wviechtb.github.io/metafor/reference/rma.mv.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then metafor \code{rma.\allowbreak{}mv()}.
 
 \end{itemize}
 
@@ -12082,15 +12082,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item Y15. Mahalanobis distance / multivariate outliers: the Mahalanobis distance of each row to the centre, for screening outliers (the rest is in chapter 17). Importance 3. \textit{Who does it today:} R stats::\code{mahalanobis()}; scikit-learn EllipticEnvelope.
+\item Y15. Mahalanobis distance / multivariate outliers: the Mahalanobis distance of each row to the centre, for screening outliers (the rest is in chapter 17). Importance 3. \textit{Who does it today:} R stats::\code{mahalanobis()}; scikit-learn EllipticEnvelope. \textit{Learn it:} \url{https://stat.ethz.ch/R-manual/R-patched/library/stats/html/mahalanobis.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then \code{mahalanobis()}.
 
-\item Y17. Partial least squares regression. Importance 3. \textit{Who does it today:} R pls \code{plsr()}; scikit-learn PLSRegression.
+\item Y17. Partial least squares regression. Importance 3. \textit{Who does it today:} R pls \code{plsr()}; scikit-learn PLSRegression. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.cross_decomposition.PLSRegression.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn PLSRegression on that data frame.
 
-\item Y19. Gaussian mixture / model-based clustering. Importance 3. \textit{Who does it today:} R mclust; scikit-learn GaussianMixture.
+\item Y19. Gaussian mixture / model-based clustering. Importance 3. \textit{Who does it today:} R mclust; scikit-learn GaussianMixture. \textit{Learn it:} \url{https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then scikit-learn GaussianMixture on that data frame.
 
-\item Y20. Indicator species analysis. Importance 3. \textit{Who does it today:} R indicspecies \code{multipatt()}.
+\item Y20. Indicator species analysis. Importance 3. \textit{Who does it today:} R indicspecies \code{multipatt()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/indicspecies/refman/indicspecies.html#topic+multipatt}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then indicspecies \code{multipatt()}.
 
-\item SM04. Nearest positive-definite correlation matrix. Importance 3. \textit{Who does it today:} statsmodels \code{corr\_\allowbreak{}nearest()}, \code{cov\_\allowbreak{}nearest()}.
+\item SM04. Nearest positive-definite correlation matrix. Importance 3. \textit{Who does it today:} statsmodels \code{corr\_\allowbreak{}nearest()}, \code{cov\_\allowbreak{}nearest()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.stats.correlation_tools.corr_nearest.html}. \textit{How to do it today:} \code{numbers.\allowbreak{}as\_\allowbreak{}numpy()}, then statsmodels \code{corr\_\allowbreak{}nearest()} on that matrix.
 
 \end{itemize}
 
@@ -12098,19 +12098,19 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item AA15. Change-point detection (Pettitt, PELT): Pettitt's test (the rest is in chapter 18). Importance 2. \textit{Who does it today:} R trend \code{pettitt.\allowbreak{}test()}.
+\item AA15. Change-point detection (Pettitt, PELT): Pettitt's test (the rest is in chapter 18). Importance 2. \textit{Who does it today:} R trend \code{pettitt.\allowbreak{}test()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/trend/refman/trend.html#topic+pettitt.test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then trend \code{pettitt.\allowbreak{}test()}.
 
-\item SM01. Simulating an ARMA process. Importance 3. \textit{Who does it today:} statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, ArmaProcess.
+\item SM01. Simulating an ARMA process. Importance 3. \textit{Who does it today:} statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, ArmaProcess. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima_process.arma_generate_sample.html}. \textit{How to do it today:} Make the series with statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, save it as a \code{.\allowbreak{}csv} file, then \code{sdata.\allowbreak{}table()} reads it.
 
-\item SM02. Pesaran-Timmermann test of predicted directions. Importance 3. \textit{Who does it today:} statsmodels \code{pesaran\_\allowbreak{}timmermann()}.
+\item SM02. Pesaran-Timmermann test of predicted directions. Importance 3. \textit{Who does it today:} statsmodels \code{pesaran\_\allowbreak{}timmermann()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.pesaran_timmermann.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels \code{pesaran\_\allowbreak{}timmermann()} on that data frame.
 
-\item SM05. Hamilton filter and X-13 seasonal adjustment. Importance 3. \textit{Who does it today:} statsmodels \code{hamilton\_\allowbreak{}filter()}, \code{x13\_\allowbreak{}arima\_\allowbreak{}analysis()}.
+\item SM05. Hamilton filter and X-13 seasonal adjustment. Importance 3. \textit{Who does it today:} statsmodels \code{hamilton\_\allowbreak{}filter()}, \code{x13\_\allowbreak{}arima\_\allowbreak{}analysis()}. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.filters.hamilton_filter.hamilton_filter.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels \code{hamilton\_\allowbreak{}filter()} on that data frame.
 
-\item SM06. Local projections. Importance 3. \textit{Who does it today:} statsmodels LocalProjection.
+\item SM06. Local projections. Importance 3. \textit{Who does it today:} statsmodels LocalProjection. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.local_proj.LocalProjections.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels LocalProjections on that data frame.
 
-\item SM07. Regime-switching models. Importance 3. \textit{Who does it today:} statsmodels MarkovRegression, MarkovAutoregression.
+\item SM07. Regime-switching models. Importance 3. \textit{Who does it today:} statsmodels MarkovRegression, MarkovAutoregression. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.regime_switching.markov_regression.MarkovRegression.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels MarkovRegression on that data frame.
 
-\item SM08. State-space models (unobserved components). Importance 3. \textit{Who does it today:} statsmodels UnobservedComponents.
+\item SM08. State-space models (unobserved components). Importance 3. \textit{Who does it today:} statsmodels UnobservedComponents. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.structural.UnobservedComponents.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels UnobservedComponents on that data frame.
 
 \end{itemize}
 
@@ -12118,17 +12118,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item AB09. Non-stationary extremes (trend in location). Importance 3. \textit{Who does it today:} R extRemes \code{fevd(location.\allowbreak{}fun=)}.
+\item AB09. Non-stationary extremes (trend in location). Importance 3. \textit{Who does it today:} R extRemes \code{fevd(location.\allowbreak{}fun=)}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/extRemes/refman/extRemes.html#topic+fevd}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then extRemes \code{fevd(location.\allowbreak{}fun = )}.
 
-\item AB10. Declustering / extremal index. Importance 3. \textit{Who does it today:} R extRemes \code{decluster()}.
+\item AB10. Declustering / extremal index. Importance 3. \textit{Who does it today:} R extRemes \code{decluster()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/extRemes/refman/extRemes.html#topic+decluster}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then extRemes \code{decluster()}.
 
-\item AC03. Comparing directions between groups (Watson-Williams, Watson U2). Importance 3. \textit{Who does it today:} R circular \code{watson.\allowbreak{}williams.\allowbreak{}test()}.
+\item AC03. Comparing directions between groups (Watson-Williams, Watson U2). Importance 3. \textit{Who does it today:} R circular \code{watson.\allowbreak{}williams.\allowbreak{}test()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/circular/refman/circular.html#topic+watson.williams.test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then circular \code{watson.\allowbreak{}williams.\allowbreak{}test()}.
 
-\item AC10. Ordinary kriging. Importance 3. \textit{Who does it today:} R gstat \code{krige()}.
+\item AC10. Ordinary kriging. Importance 3. \textit{Who does it today:} R gstat \code{krige()}. \textit{Learn it:} \url{https://r-spatial.github.io/gstat/reference/krige.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then gstat \code{krige()}.
 
-\item AC12. Point patterns (Ripley's K, nearest-neighbour index). Importance 3. \textit{Who does it today:} R spatstat \code{Kest()}.
+\item AC12. Point patterns (Ripley's K, nearest-neighbour index). Importance 3. \textit{Who does it today:} R spatstat \code{Kest()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/spatstat.explore/refman/spatstat.explore.html#topic+Kest}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then spatstat \code{Kest()}.
 
-\item AC13. Great-circle distances between coordinates: great-circle distances as a result of their own (simplydata uses them inside Moran's I) (the rest is in chapter 19). Importance 3. \textit{Who does it today:} R geosphere \code{distHaversine()}.
+\item AC13. Great-circle distances between coordinates: great-circle distances as a result of their own (simplydata uses them inside Moran's I) (the rest is in chapter 19). Importance 3. \textit{Who does it today:} R geosphere \code{distHaversine()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/geosphere/refman/geosphere.html#topic+distHaversine}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then geosphere \code{distHaversine()}.
 
 \end{itemize}
 
@@ -12136,21 +12136,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item AD02. Matching (nearest neighbour, caliper, exact) with balance table: exact matching (the rest is in chapter 20). Importance 2. \textit{Who does it today:} R MatchIt \code{matchit(exact = .\allowbreak{}.\allowbreak{}.\allowbreak{})}.
+\item AD02. Matching (nearest neighbour, caliper, exact) with balance table: exact matching (the rest is in chapter 20). Importance 2. \textit{Who does it today:} R MatchIt \code{matchit(exact = .\allowbreak{}.\allowbreak{}.\allowbreak{})}. \textit{Learn it:} \url{https://kosukeimai.github.io/MatchIt/reference/matchit.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then MatchIt \code{matchit(exact = )}.
 
-\item AD04. Standardisation / g-computation of average effects. Importance 3. \textit{Who does it today:} R marginaleffects \code{avg\_\allowbreak{}comparisons()}.
+\item AD04. Standardisation / g-computation of average effects. Importance 3. \textit{Who does it today:} R marginaleffects \code{avg\_\allowbreak{}comparisons()}. \textit{Learn it:} \url{https://marginaleffects.com/man/r/comparisons.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then marginaleffects \code{avg\_\allowbreak{}comparisons()}.
 
-\item AD05. Difference-in-differences. Importance 3. \textit{Who does it today:} R did \code{att\_\allowbreak{}gt()}; R fixest \code{feols()}.
+\item AD05. Difference-in-differences. Importance 3. \textit{Who does it today:} R did \code{att\_\allowbreak{}gt()}; R fixest \code{feols()}. \textit{Learn it:} \url{https://bcallaway11.github.io/did/reference/att_gt.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then did \code{att\_\allowbreak{}gt()}.
 
-\item AD06. Instrumental variables (2SLS). Importance 3. \textit{Who does it today:} R AER \code{ivreg()}.
+\item AD06. Instrumental variables (2SLS). Importance 3. \textit{Who does it today:} R AER \code{ivreg()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/AER/refman/AER.html#topic+ivreg}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then AER \code{ivreg()}.
 
-\item AD08. E-values (unmeasured confounding). Importance 3. \textit{Who does it today:} R EValue.
+\item AD08. E-values (unmeasured confounding). Importance 3. \textit{Who does it today:} R EValue. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/EValue/refman/EValue.html#topic+evalues.RR}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then EValue \code{evalues.\allowbreak{}RR()}.
 
-\item AD09. Regression discontinuity, DAG adjustment sets. Importance 3. \textit{Who does it today:} R rdrobust, dagitty.
+\item AD09. Regression discontinuity, DAG adjustment sets. Importance 3. \textit{Who does it today:} R rdrobust, dagitty. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/rdrobust/refman/rdrobust.html#topic+rdrobust}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then rdrobust \code{rdrobust()}.
 
-\item AD10. Trimming extreme weights. Importance 3. \textit{Who does it today:} R WeightIt \code{trim()}.
+\item AD10. Trimming extreme weights. Importance 3. \textit{Who does it today:} R WeightIt \code{trim()}. \textit{Learn it:} \url{https://ngreifer.github.io/WeightIt/reference/trim.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then WeightIt \code{trim()}.
 
-\item AD11. Sensitivity analysis for mediation (an unmeasured mediator-outcome confounder). Importance 3. \textit{Who does it today:} R mediation \code{medsens()}.
+\item AD11. Sensitivity analysis for mediation (an unmeasured mediator-outcome confounder). Importance 3. \textit{Who does it today:} R mediation \code{medsens()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/mediation/refman/mediation.html#topic+medsens}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then mediation \code{medsens()}.
 
 \end{itemize}
 
@@ -12158,21 +12158,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item Z05. Prior choice and prior predictive checks: choosing your own priors for an average and for a Bayesian regression, and prior shapes other than the default for Bayes factors (only their width can be chosen) (the rest is in chapter 21). Importance 2. \textit{Who does it today:} R rstanarm (prior =); R brms \code{set\_\allowbreak{}prior()}.
+\item Z05. Prior choice and prior predictive checks: choosing your own priors for an average and for a Bayesian regression, and prior shapes other than the default for Bayes factors (only their width can be chosen) (the rest is in chapter 21). Importance 2. \textit{Who does it today:} R rstanarm (prior =); R brms \code{set\_\allowbreak{}prior()}. \textit{Learn it:} \url{https://paulbuerkner.com/brms/reference/set_prior.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then brms \code{set\_\allowbreak{}prior()}.
 
-\item Z07. Model comparison by how well each model would predict new data (LOO / WAIC). Importance 3. \textit{Who does it today:} R loo; ArviZ.
+\item Z07. Model comparison by how well each model would predict new data (LOO / WAIC). Importance 3. \textit{Who does it today:} R loo; ArviZ. \textit{Learn it:} \url{https://mc-stan.org/loo/reference/loo.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then loo \code{loo()} on a model from rstanarm or brms.
 
-\item Z08. Posteriors from a formula, without draws, for simple models (conjugate updates: beta-binomial, normal-normal). Importance 3. \textit{Who does it today:} SciPy distributions by hand.
+\item Z08. Posteriors from a formula, without draws, for simple models (conjugate updates: beta-binomial, normal-normal). Importance 3. \textit{Who does it today:} SciPy distributions by hand. \textit{Learn it:} \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.beta.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, add the counts to the prior, then SciPy stats.beta gives the posterior.
 
-\item Z09. The narrowest interval holding 95 \% of the posterior (HDI), and a range of values too small to matter (ROPE). Importance 3. \textit{Who does it today:} R bayestestR; ArviZ.
+\item Z09. The narrowest interval holding 95 \% of the posterior (HDI), and a range of values too small to matter (ROPE). Importance 3. \textit{Who does it today:} R bayestestR; ArviZ. \textit{Learn it:} \url{https://easystats.github.io/bayestestR/reference/hdi.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then bayestestR \code{hdi()} and \code{rope()}.
 
-\item Z10. Bayesian meta-analysis. Importance 3. \textit{Who does it today:} R bayesmeta, brms.
+\item Z10. Bayesian meta-analysis. Importance 3. \textit{Who does it today:} R bayesmeta, brms. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/bayesmeta/refman/bayesmeta.html#topic+bayesmeta}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then bayesmeta \code{bayesmeta()}.
 
-\item Z11. Bayes factors for three or more groups and for regression models (Bayesian ANOVA). Importance 3. \textit{Who does it today:} R BayesFactor \code{anovaBF()}, \code{lmBF()}.
+\item Z11. Bayes factors for three or more groups and for regression models (Bayesian ANOVA). Importance 3. \textit{Who does it today:} R BayesFactor \code{anovaBF()}, \code{lmBF()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/BayesFactor/refman/BayesFactor.html#topic+anovaBF}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then BayesFactor \code{anovaBF()}.
 
-\item Z12. Bayes factor t-test for two groups with unequal spreads (a Bayesian Welch test). Importance 3. \textit{Who does it today:} R bain \code{t\_\allowbreak{}test()}.
+\item Z12. Bayes factor t-test for two groups with unequal spreads (a Bayesian Welch test). Importance 3. \textit{Who does it today:} R bain \code{t\_\allowbreak{}test()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/bain/refman/bain.html#topic+t_test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then bain \code{t\_\allowbreak{}test()}.
 
-\item Z13. Bayes factors for a table of counts under other sampling plans (grand total fixed, both sets of totals fixed, nothing fixed). Importance 3. \textit{Who does it today:} R BayesFactor \code{contingencyTableBF(sampleType = \textquotedbl{}jointMulti\textquotedbl{},\allowbreak{} \textquotedbl{}hypergeom\textquotedbl{},\allowbreak{} \textquotedbl{}poisson\textquotedbl{})}.
+\item Z13. Bayes factors for a table of counts under other sampling plans (grand total fixed, both sets of totals fixed, nothing fixed). Importance 3. \textit{Who does it today:} R BayesFactor \code{contingencyTableBF(sampleType = \textquotedbl{}jointMulti\textquotedbl{},\allowbreak{} \textquotedbl{}hypergeom\textquotedbl{},\allowbreak{} \textquotedbl{}poisson\textquotedbl{})}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/BayesFactor/refman/BayesFactor.html#topic+contingencyTableBF}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then BayesFactor \code{contingencyTableBF()}.
 
 \end{itemize}
 

@@ -5,6 +5,9 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, "Not in simplydata yet": each of the 86 topics now gives "Learn it", the official page of the
+  function that does it, and "How to do it today", one line on carrying the table over with table.as_pandas() or
+  table.save() and going on in that package. A test checks every link is there and the line uses only simplydata words.
 - Statistics book, entries for book gaps D: chapter 17 gains "Several columns bell-shaped together" (Henze-Zirkler on the
   practice table ability_tests, and Mardia's test on the real Holzinger & Swineford scores read from R lavaan),
   chapter 9 gains "Choosing columns one step at a time" (stepwise selection by AIC on R's swiss; the lasso entry
@@ -13,6 +16,10 @@ names the new word; a renamed option keeps working for one release and prints a 
   (each checked against NumPy/SciPy, statsmodels or SymPy, and R); new references Austin & Tu (2004), Kirk (2023)
   and Strang & Herman (2016), with method-basis entries for the power set and the length of a curve; issue and
   publisher details for Whittingham et al. (2006) and Harrell (2015); six glossary terms.
+- A large p-value in a shape or steadiness test now prints "there is no clear sign that ... is not bell-shaped" (or
+  "... not steady") instead of "could well be ...", so the joint and the one-column shape tests and the steadiness
+  tests say it the same way: the data cannot tell, which is not a sign of a bell shape. The "reading" cell of
+  check_steady_over_time is unchanged.
 - Book gaps, batch D (the statistics book's topic checklist): `compare_shape_to([list of columns], "normal")` tests
   whether several columns are bell-shaped together, by Henze-Zirkler (the default), `test_method="mardia"` (skewness
   and kurtosis) or `"royston"` (R MVN `hz()`, `mardia()`, `royston()`, called directly because `mvn()`'s default
