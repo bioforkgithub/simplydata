@@ -1,10 +1,6 @@
-The average "pain_week_0" is 5.98 in 50 to 69, 5.94 in 70 or over and 6.07 in under 50.
-Wellek's psi squared is 0.00270 (it must be below 0.0995 for the 5 % test to call them the same), so the averages are the same within Wellek's psi = 0.5.
-If the averages truly differed by Wellek's psi = 0.5 or more, averages this close would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Method: Wellek's equivalence test (statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek"), on Welch's ANOVA): the F statistic, 0.0901 with df = 2 and 121, against the noncentral F at the margin.
-Note: with 3 or more groups same_within= is Wellek's psi, in standard deviations: the square root of the sum of each group average's squared distance from their overall average, over the variance (Wellek 2010 calls 0.25 strict and 0.5 liberal).
-The standard deviation of "pain_week_0" is 1.68 in 50 to 69, 1.73 in 70 or over and 1.81 in under 50.
-Cohen's f squared is 0.000279 (it must be below 0.0168 for the 5 % test to call them the same), so the spreads are the same within Wellek's psi = 0.5.
-If the spreads truly differed by Wellek's psi = 0.5 or more, spreads this close would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Method: Wellek's equivalence test (statsmodels equivalence_scale_oneway() with its defaults: the distance of each value from its group's median, compared by Brown-Forsythe's ANOVA; the margin turned into Cohen's f squared by statsmodels wellek_to_f2()): the F statistic, 0.0558 with df = 1.98 and 170, against the noncentral F at the margin.
-Note: same_within= is Wellek's psi of the distances of the values from their group's median, in standard deviations of those distances (Wellek 2010 calls 0.25 strict and 0.5 liberal); statsmodels reports the effect as Cohen's f squared, and takes the margin as psi squared over the number of groups (wellek_to_f2).
+The difference is 0.440; the 90 % confidence interval, 0.0392 to 0.841, lies inside -1 to 1, so ward A and ward B are the same within 1.
+If the difference were truly outside -1 to 1, a difference this far inside the margin would turn up in about 1 of 100 studies like this one (p = 0.011).
+Method: two one-sided tests (TOST, Welch); the larger of the two p-values counts (p = 6.62e-09 against -1, p = 0.0110 against 1). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST().
+The difference is 2.18; the 90 % confidence interval, 1.61 to 2.75, lies inside -5 to 5, so "device_b" and "device_a" are the same within 5.
+If the difference were truly outside -5 to 5, a difference this far inside the margin would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Method: two one-sided tests (TOST, paired); the larger of the two p-values counts (p = 1.78e-52 against -5, p = 1.29e-14 against 5). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST(paired = TRUE).

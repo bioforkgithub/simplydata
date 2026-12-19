@@ -177,11 +177,13 @@ CHAPTERS = [
             "Chapter 1 described the rows you have. This chapter is about the shapes that values can follow. A "
             "shape, such as the bell shape, is called a distribution. It says how likely each value is. Once you "
             "know the shape, you can ask it questions. How likely is a value above 80? Below which value do 95 % "
-            "of values lie? What would values drawn from it look like? The first entries ask these questions of "
-            "shapes you choose yourself. The later entries go the other way. They start from your data and find "
+            "of values lie? What would values drawn from it look like? The first entry starts with chances you "
+            "can count, by listing every outcome, as for two dice. The next entries ask the questions "
+            "above of shapes you choose yourself. The later entries go the other way. They start from your data and find "
             "the shape that fits it, compare shapes, and check a shape by eye. Tests in later chapters rest on "
             "these ideas. A test asks how likely its answer would be if only chance were at work. The examples "
-            "use shapes typed in the code, and practice tables such as \"shop\", \"marks\" and \"trial\"."
+            "use shapes typed in the code, and practice tables such as \"shop\", \"marks\", \"trial\" and "
+            "\"fruit\"."
         ),
         built=True),
     Chapter(3, "ch03_samples_and_tests", "Samples, confidence intervals and the idea of a test", (
@@ -223,7 +225,7 @@ CHAPTERS = [
             "Chapter 4 compared two groups. This chapter compares three groups or more. A study may count "
             "buttercups in three fields, or grow seedlings at eight doses. The first question is whether the "
             "groups differ at all. One overall test answers it for all the groups at once. The first entries give "
-            "these overall tests: of averages, of ranks, of medians and of a trend. One more tests several "
+            "these overall tests: of averages, of ranks, of medians, of trimmed averages and of a trend. One more tests several "
             "columns together. Then come the follow-up tests. They ask which pairs of groups differ. Each pair is "
             "a new chance of a false alarm, so these tests allow for the number of pairs. The last entries "
             "compare spreads instead of averages. The examples use the practice tables \"meadow\", "
@@ -239,8 +241,9 @@ CHAPTERS = [
         opening=(
             "Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. "
             "Many questions ask how often something happens: who caught an infection, who died, who passed. The "
-            "first entries ask whether two columns of kinds are linked, from a cross table of counts. They cover "
-            "large tables and small ones, and show which cells and which pairs of groups stand out. Then come "
+            "first entries ask whether two columns of kinds are linked, from a cross table of counts. One asks "
+            "the same of three columns. They cover large tables and small ones, and show which cells and which "
+            "pairs of groups stand out. Then come "
             "risks: how much more often an event happens in one group than in another. Some people are followed "
             "longer than others, so the next entries count events per unit of time. These are rates. The last "
             "entries make rates fair across ages, and give the share of each kind with intervals. The examples "
@@ -256,12 +259,13 @@ CHAPTERS = [
             "Chapter 6 linked columns of kinds, such as ward and infection. This chapter links columns of numbers, "
             "such as hours of study and marks. The first entries measure how closely two columns go up or down "
             "together. That number is a correlation, and it runs from -1 to 1. There are kinds for straight links, "
-            "for ranks, for ordered groups and for links of any shape. Then come lines. A line through the dots "
+            "for ranks, for ordered groups, for hidden bell curves and for links of any shape. Then come lines. A line through the dots "
             "says how much one column changes when the other goes up by one. Some lines suit two columns that both "
             "carry error, and some are hard for outliers to pull. Then come curves: curves with a bend, curves from "
             "a formula and dose-response curves. The last entries draw smooth lines and find a power that makes "
             "values more bell-shaped. A link between two columns never shows on its own that one causes the "
             "other. The examples use the practice tables \"marks\", \"clinic\", \"ability_tests\", "
+            "\"course_feedback\", "
             "\"school\", \"culture\", \"growth\", \"toxicity\", \"weather\" and \"trial\". Chapter 8 "
             "fits models with many columns."
         ),
@@ -273,8 +277,8 @@ CHAPTERS = [
             "Chapter 7 fitted a line from one column. Real questions often have several columns at once. Do "
             "marks go with study time, once breakfast and class are held fixed? This chapter is about such "
             "models, all made with one word, table.explain. The first entries fit and read a model with several "
-            "columns. Then come interactions, where one effect depends on another, and ANOVA tables, with one "
-            "test for each column. Model averages compare groups with other columns held fixed, and predictions "
+            "columns. Then come interactions, where one effect depends on another. ANOVA tables follow, with one "
+            "test for each column, also on trimmed averages, and an ANCOVA without straight lines. Model averages compare groups with other columns held fixed, and predictions "
             "say what the model expects. The middle entries handle rows that are not all alike: weights, uneven "
             "spread, groups and neighbours in time. Then come lines that far-out rows cannot drag, lines for the "
             "top of the values, and curves. The last entries model several outcomes at once, split a gap "
@@ -332,12 +336,15 @@ CHAPTERS = [
             "patient scored at three visits gives three linked rows. So do pupils of one school, or samples from "
             "one rat. Most tests assume that each row brings new information. Linked rows break that promise, and "
             "the p-values come out too small. The first entry shows how much rows of a group are alike. Then come "
-            "tests of the same people at several times: by averages, by ranks, and for yes or no answers. Mixed "
-            "models follow. They give each group its own level, and each group its own slope if needed. Later "
+            "tests of the same people at several times: by averages, by trimmed averages, by ranks, and for yes "
+            "or no answers. Error bars to match follow. Mixed models follow. They give each group its own level, "
+            "and each group its own slope if needed. One entry splits a column into its parts within and "
+            "between groups. Later "
             "entries handle groups inside groups, safer tests with few groups, and yes or no or count outcomes. "
-            "GEE gives effects for the whole population instead of for a typical group. The last entries cover "
+            "GEE gives effects for the whole population instead of for a typical group. Rows in time order "
+            "can be more alike when they are neighbours, in GEE and in mixed models. The last entries cover "
             "crossover trials and samples taken from the same unit. Most examples use the practice tables "
-            "\"school\" and \"clinic\". Chapter 13 turns to agreement and diagnosis."),
+            "\"school\", \"clinic\" and \"marks\". Chapter 13 turns to agreement and diagnosis."),
         built=True),
     Chapter(13, "ch13_agreement_and_diagnosis", "Agreement, reliability and diagnostic accuracy", (
         "table.compare_to_truth", "table.compare_accuracy", "sdata.compare_to_truth", "draw_trade_off_curve",

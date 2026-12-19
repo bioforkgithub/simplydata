@@ -1,3 +1,21 @@
-Comparing the counts in 2 rows and 2 columns (2 x 2 table, 120 counted): Cramer's V = 0.169 (unadjusted; 95 % CI 0 to 0.348; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
-If the rows and the columns were truly unrelated, differences this big or bigger would turn up in about 10 of 100 studies like this one (p = 0.096). This does not show that they are unrelated.
-Test: chi-square test of independence with Yates' continuity correction (as R chisq.test() does for 2 x 2 tables) (chi-square = 2.78, df = 1), the usual test for counts.
+Loglinear analysis of "infected", "ward" and "age_group" (200 rows, a 2 x 2 x 3 table of counts).
+All at once (joint tests): every interaction of this many columns or more taken out at once:
+  all 3-way interactions: chi-square = 4.80, df = 2; about 9 of 100 studies would show this much if there were truly none of them (p = 0.091).
+  all 2-way and larger interactions: chi-square = 12.6, df = 7; about 8 of 100 studies would show this much if there were truly none of them (p = 0.082).
+Backward elimination from the model with every interaction: at each step each interaction that is not part of a larger one still in the model is tested by taking it out; the one with the largest p-value is taken out when that p-value is 0.05 or more, and the model is fitted again.
+  Step 1 (model infected:ward:age_group):
+    infected:ward:age_group: chi-square = 4.80, df = 2; about 9 of 100 studies would show this much if this interaction were truly absent (p = 0.091); taken out (the largest p-value, 0.05 or more).
+  Step 2 (model infected:ward + infected:age_group + ward:age_group):
+    infected:ward: chi-square = 2.93, df = 1; about 9 of 100 studies would show this much if this interaction were truly absent (p = 0.087).
+    infected:age_group: chi-square = 5.00, df = 2; about 8 of 100 studies would show this much if this interaction were truly absent (p = 0.082).
+    ward:age_group: chi-square = 0.385, df = 2; about 83 of 100 studies would show this much if this interaction were truly absent (p = 0.825); taken out (the largest p-value, 0.05 or more).
+  Step 3 (model infected:ward + infected:age_group):
+    infected:ward: chi-square = 2.68, df = 1; about 10 of 100 studies would show this much if this interaction were truly absent (p = 0.102); taken out (the largest p-value, 0.05 or more).
+    infected:age_group: chi-square = 4.76, df = 2; about 9 of 100 studies would show this much if this interaction were truly absent (p = 0.093).
+  Step 4 (model infected:age_group + ward):
+    infected:age_group: chi-square = 4.76, df = 2; about 9 of 100 studies would show this much if this interaction were truly absent (p = 0.093); taken out (the largest p-value, 0.05 or more).
+  No interaction is left to take out.
+Model left (the final model): infected + ward + age_group. No interaction was kept, so the final model takes the columns as unrelated. This does not show that they are unrelated, only that the data cannot tell.
+Its fit against the saturated model: likelihood-ratio chi-square = 12.6, df = 7; about 8 of 100 studies would show this much if the final model were true (p = 0.082). Pearson chi-square = 10.1, df = 7; about 18 of 100 studies would show this much if the final model were true (p = 0.182). A large p-value means the final model fits the counts about as well as the model with every interaction.
+Note: 1 of the 12 cells of the table holds fewer than 5 rows; with small counts the chi-square tests can be off.
+Method: hierarchical loglinear analysis by backward elimination, as R MASS::loglm() on the table of counts (fitted until the margins agree to 1e-10; MASS's own default stops at 0.1), each step a likelihood-ratio chi-square test from R anova() of the two nested fits (differences of the likelihood-ratio chi-square of nested models follow the chi-square distribution, differences of Pearson's do not); the final model as R MASS::loglm(~ infected + ward + age_group).

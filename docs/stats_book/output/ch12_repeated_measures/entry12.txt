@@ -1,18 +1,17 @@
-Explaining "teaching" (strongly disagree < disagree < neutral < agree < strongly agree) from "would_recommend" (120 rows in 3 groups of "programme"). Each odds ratio below is for the whole population and holds the other columns fixed:
-  "would_recommend" "disagree" against "agree": the odds of a higher "teaching" are 0.0869 times as high (95 % CI 0.0501 to 0.151); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
-  "would_recommend" "neutral" against "agree": the odds of a higher "teaching" are 0.227 times as high (95 % CI 0.0970 to 0.532); fewer than 1 in 1000 studies would show this much if it truly made no difference (p = 0.0006).
-  "would_recommend" "strongly agree" against "agree": the odds of a higher "teaching" are 0.918 times as high (95 % CI 0.619 to 1.36); about 67 of 100 studies would show this much if it truly made no difference (p = 0.670).
-  "would_recommend" "strongly disagree" against "agree": the odds of a higher "teaching" are 0.455 times as high (95 % CI 0.209 to 0.987); about 5 of 100 studies would show this much if it truly made no difference (p = 0.046).
-Cut-points between the groups (log-odds, when every number column is 0): strongly disagree | disagree -3.42, disagree | neutral -2.36, neutral | agree -1.41, agree | strongly agree 0.185. statsmodels gives them as the intercepts of the chance of a group above each cut-point, with the other sign.
-Global odds ratio between rows of the same "programme" group: 0.903 (how much more likely two rows of a group are to be on the same side of a cut-point; 1 is no link). statsmodels pairs the rows of each group in table order for it, so another row order gives a slightly different odds ratio.
-Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct=GlobalOddsRatio("ordinal"), one odds ratio for every pair of rows in a group): one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr(teaching ~ would_recommend). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-Note: only 3 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
-Note: statsmodels warned that the working covariance of some groups was not positive semi-definite and had to be projected during the fit: the effects rest on an adjusted working covariance and can differ a lot from those of within_groups="independent", which needs no such adjustment. Compare the two.
-Explaining "teaching" (strongly disagree < disagree < neutral < agree < strongly agree) from "would_recommend" (120 rows in 3 groups of "programme"). Each odds ratio below is for the whole population and holds the other columns fixed:
-  "would_recommend" "disagree" against "agree": the odds of a higher "teaching" are 0.765 times as high (95 % CI 0.252 to 2.32); about 64 of 100 studies would show this much if it truly made no difference (p = 0.637).
-  "would_recommend" "neutral" against "agree": the odds of a higher "teaching" are 0.726 times as high (95 % CI 0.267 to 1.97); about 53 of 100 studies would show this much if it truly made no difference (p = 0.529).
-  "would_recommend" "strongly agree" against "agree": the odds of a higher "teaching" are 0.882 times as high (95 % CI 0.571 to 1.36); about 57 of 100 studies would show this much if it truly made no difference (p = 0.570).
-  "would_recommend" "strongly disagree" against "agree": the odds of a higher "teaching" are 0.307 times as high (95 % CI 0.0595 to 1.59); about 16 of 100 studies would show this much if it truly made no difference (p = 0.159).
-Cut-points between the groups (log-odds, when every number column is 0): strongly disagree | disagree -3.35, disagree | neutral -2.07, neutral | agree -1.000, agree | strongly agree 0.635. statsmodels gives them as the intercepts of the chance of a group above each cut-point, with the other sign.
-Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct=OrdinalIndependence, rows treated as independent): one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr(teaching ~ would_recommend). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-Note: only 3 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0233, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.94 (95 % CI 1.55 to 2.42); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: logistic mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(passed ~ hours + (1 | school), family = binomial) with the Laplace approximation; counted as yes: "passed" = "yes". Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 2.14 (on the log-odds scale).
+How well it fits: R squared 0.324 from the columns alone and 0.591 with the groups too. AIC 183, BIC 193: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.
+Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds the other columns fixed:
+  intercept: 6.14, the expected count when every number column is 0.
+  hours: each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.895); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: Poisson mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(days_absent ~ hours + (1 | school), family = poisson) with the Laplace approximation. Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 0 (on the log scale).
+Note: the variance between groups is about 0 (R calls this a singular fit): the groups in "school" cannot be told apart by these data, so the model is the same as without grouped_by=.
+How well it fits: no R squared for this model. AIC 694, BIC 703: smaller is better, but only to compare models of the same rows (compare_models).
+Method: R performance::r2_nakagawa() cannot give one for it; AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.

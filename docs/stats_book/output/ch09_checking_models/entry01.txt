@@ -26,7 +26,7 @@ Hosmer-Lemeshow test with 10 groups (a note: its answer depends on the number of
 A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found no misfit it can see.
 Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().
 Box-Tidwell check of a straight log-odds link (statsmodels GLM Binomial with column x log(column) added, as R glm(... + hours:log(hours), family = binomial)):
-  no column bends on the log-odds scale (each p-value is 0.05 or above; 1 column checked).
+  no clear sign that any column bends on the log-odds scale (each p-value is 0.05 or above; 1 column checked). This does not show that the links are straight, only that the data cannot tell.
 How strongly each column is linked with the others (variance inflation factor, R car::vif() itself): "hours" 1.01 and "breakfast" 1.01. Above 5 a column's effect is hard to tell apart from the others'.
 Checking the mixed model of "marks" (180 rows, 12 groups in "school") in 4 pictures, for m <- lme4::lmer(marks ~ hours + breakfast + (1 | school)):
   1. residuals against fitted values (R plot(m)): an even band around 0, with no curve, means the form fits;

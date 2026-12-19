@@ -1,3 +1,5 @@
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "breakfast" were skipped.
-The average "marks" is 3.44 higher in yes than in no (161 rows). Of that gap, 0.206 is the explained part (the groups differ in "hours" and "sleep") and 3.24 is the part not explained (the same values bring a different average in the two groups).
-Method: two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold(): the pooled model of both groups (with "breakfast" in it) gives the yardstick; the group with the higher average comes first, as statsmodels does. The part not explained is not proof of unfair treatment: it holds everything the columns in using= leave out.
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "class" were skipped.
+Explaining "marks" and "hours" together from "sleep" and "class" (161 rows): a multivariate linear model. The effects on each column are those of a least-squares fit of that column alone; Pillai's trace tests each term on all the columns at once:
+  sleep: Pillai's trace 0.0722 (approximate F = 6.07, df = 2 and 156), p = 0.003
+  class: Pillai's trace 0.0485 (approximate F = 1.95, df = 4 and 314), p = 0.102
+Method: statsmodels MultivariateLS, with Pillai's trace of each term from its mv_test(), each term tested with all the other terms in the model (as R car::Manova(lm(cbind(...) ~ ...)) when there is no interaction); 95 % intervals (its conf_int(alpha=0.05)) and t-tests for each effect.

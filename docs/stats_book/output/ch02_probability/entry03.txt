@@ -1,3 +1,6 @@
-The degrees of freedom (the parameter) that gives a chance of 0.975 of a value below 2.1 in a t distribution is 18.1 (scipy.special stdtridf; put back into the distribution, it gives the chance again).
-The chance (the parameter) that gives a chance of 0.3 of a value at most 3 in a binomial distribution with tries 10 is 0.434 (scipy.special bdtri; put back into the distribution, it gives the chance again).
-The standard deviation (the parameter) that gives a chance of 0.9 of a value below 60 in a normal distribution with average 50 is 7.80 (scipy.special nrdtrisd; put back into the distribution, it gives the chance again).
+95 % of the distribution is below 66.4 (normal, average 50, standard deviation 10; R: qnorm(0.95, mean = 50, sd = 10)).
+The 5th, 50th and 95th percentiles are 33.6, 50 and 66.4 (normal, average 50, standard deviation 10; R: qnorm(c(0.05, 0.5, 0.95), mean = 50, sd = 10)).
+The cut-off with a 2.5 % chance above it is 69.6 (normal, average 50, standard deviation 10; R: qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE)).
+The cut-off with a 5 % chance below it is 33.6 (normal, average 50, standard deviation 10; R: qnorm(0.05, mean = 50, sd = 10)).
+The middle 95 % of the distribution lies between 30.4 and 69.6 (normal, average 50, standard deviation 10; R: c(qnorm(0.025, mean = 50, sd = 10), qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE))).
+95 % of the distribution is below 3.58 (studentized range, groups 3, degrees of freedom 20).

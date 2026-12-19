@@ -1,0 +1,11 @@
+Loaded "sleepstudy" from the R package lme4: 180 rows, 3 columns (R utils::data(sleepstudy, package = "lme4")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline.
+Explaining "Reaction" from "Days" (180 rows in 18 "Subject" groups, with neighbouring rows in "Days" order alike inside each group). Each effect below holds the other columns fixed:
+  intercept: 253, the expected "Reaction" when every number column is 0.
+  Days: each 1 more "Days" goes with 10.5 more "Reaction" (95 % CI 7.81 to 13.1); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Spread (standard deviation) between and within the "Subject" groups: the starting level of each group 31.7; what is left over (residual) 37.6.
+Neighbours: rows next to each other in "Days" order inside a group have a correlation of 0.653 (95 % CI 0.434 to 0.799); rows further apart are less alike (AR(1): the correlation to the power of the number of steps).
+Against the same mixed model without this part: AIC 1746 against 1794 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 50.3, df = 1): fewer than 1 in 10,000 studies would show this much if neighbouring rows were truly not alike (p < 0.0001).
+Method: linear mixed model, as R nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, correlation = corAR1(form = ~ Days | Subject), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects).
+"Days" is evenly spaced inside the groups, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata would use corCAR1, which allows for the size of each gap.
+A link does not show that one thing causes the other.
+{'Days': 10.46687369494206, 'Days standard error': 1.3440801553414348, 'correlation of neighbours': 0.6531332945759711}

@@ -1,19 +1,17 @@
-Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
-  intercept: 34.6, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.78 more "marks" (95 % CI 2.35 to 3.21); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: linear mixed model with its own starting level for each "school" and for each "class" inside it, fitted by REML, as R lme4::lmer(marks ~ hours + (1 | school/class)).
-12 groups in "school". Variance between them 29.3, between the "class" groups inside them 4.30, and within 45.5: about 37 % of the differences in "marks" that the columns do not explain lies between the "school" groups and 5 % between the "class" groups inside them.
-P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
-How well it fits: R squared 0.368 from the columns alone and 0.637 with the groups too. AIC 1242, BIC 1258: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
-Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
-A link does not show that one thing causes the other.
-Loaded "VerbAgg" from the R package lme4: 7,584 rows, 9 columns (R utils::data(VerbAgg, package = "lme4")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("item", "id" and "mode" not in A to Z order).
-Explaining "r2" from "Anger" and "Gender" (7584 rows). Each odds ratio below holds the other columns fixed:
-  intercept: 0.250, the odds of yes when every number column is 0 and every group column is at its baseline.
-  Anger: each 1 more "Anger" multiplies the odds of yes by 1.06 (95 % CI 1.02 to 1.09); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0006).
-  Gender "M" against "F": the odds of yes is 1.38 times as high (95 % CI 0.946 to 2.01); about 10 of 100 studies would show this much if there were truly none (p = 0.095).
-Method: logistic mixed model with a random intercept (its own starting level) for each "id", and its own starting level for each "item" (crossed with "id"), run in R: lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item), family = binomial) with the Laplace approximation; counted as yes: "r2" = "Y". Wald 95 % intervals and z-tests, as R summary().
-316 groups in "id" and 24 in "item" (crossed: each "id" group meets several "item" groups). Variance between the "id" groups 1.80, between the "item" groups 1.28 (on the log-odds scale).
-How well it fits: R squared 0.015 from the columns alone and 0.491 with the groups too. AIC 8199, BIC 8234: smaller is better, but only to compare models of the same rows (compare_models).
-Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC as R AIC(), BIC().
-A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Each "school"'s own starting level, from the mixed model of "marks" (180 rows, 12 groups):
+  (the starting level is where every number column in using= is 0; the average starting level is 34.4. Each line: the group's distance from the average, with its 95 % interval, then the group's own value.)
+  School C: starting level -10.8 (95 % interval -14.2 to -7.50), own 23.5
+  School A: starting level -5.52 (95 % interval -8.87 to -2.17), own 28.8
+  School J: starting level -2.45 (95 % interval -5.80 to 0.899), own 31.9
+  School F: starting level -2.08 (95 % interval -5.43 to 1.27), own 32.3
+  School I: starting level -2.05 (95 % interval -5.40 to 1.30), own 32.3
+  School G: starting level -1.38 (95 % interval -4.73 to 1.97), own 33.0
+  School B: starting level +0.668 (95 % interval -2.68 to 4.02), own 35.0
+  School H: starting level +1.38 (95 % interval -1.98 to 4.73), own 35.7
+  School L: starting level +3.78 (95 % interval 0.429 to 7.13), own 38.1
+  School K: starting level +4.41 (95 % interval 1.05 to 7.76), own 38.8
+  School E: starting level +5.76 (95 % interval 2.41 to 9.11), own 40.1
+  School D: starting level +8.34 (95 % interval 4.99 to 11.7), own 42.7
+Note: these levels are shrunk towards the average and carry uncertainty; do not use them as data in a later test (Houslay & Wilson 2017). The table that comes back says this too, in its "note" column.
+Method: the mixed model R lme4::lmer(marks ~ hours + (1 | school)), then lme4::ranef(m, condVar = TRUE) (each level with its conditional standard deviation; the 95 % interval is the level plus and minus 1.96 of them, as lattice::dotplot(ranef(m, condVar = TRUE)) draws it) and coef(m) (the group's own line).
+Kept 1 of 12 rows where term is "School A". The table was changed (table.undo() takes it back).

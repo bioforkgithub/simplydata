@@ -55,10 +55,10 @@ ENTRIES = [
             "10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools "
             "48.5. So the ICC is 0.386: about 39 % of the leftover differences lies between schools. Pupils of one "
             "school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine "
-            "with many groups. Twelve schools are few, so entry 8 gives a safer choice. The R squared is 0.376 from "
+            "with many groups. Twelve schools are few, so entry 11 gives a safer choice. The R squared is 0.376 from "
             "hours alone. It is 0.617 with the schools too. So the schools explain a good share that hours do not. "
             "These AIC and BIC come from REML. They only compare models with the same rows and the same columns. "
-            "Entry 8 shows how to compare columns. In a report, write it like this. \"We fitted a "
+            "Entry 11 shows how to compare columns. In a report, write it like this. \"We fitted a "
             "linear mixed model with a random intercept for school (180 pupils in 12 schools). Each extra hour of "
             "study went with 2.82 more marks (95 % CI 2.39 to 3.25; p < 0.0001). The ICC was 0.386.\""
         ),
@@ -80,11 +80,8 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing matched columns
     Entry(
-        keys=("table.compare_averages_of matched_by=", "draw_error_bars matched_by=",  # book gaps, batch B: entry text follows with the chapter extensions
-              'table.compare_averages_of based_on="trimmed averages", matched_by=',
-              'table.compare_each_pair_of based_on="trimmed averages", matched_by=',
-              'table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list'),  # book gaps, batch C: entry text follows with the chapter extensions
-        checklist=("N05", "N06", "M16", "M15", "M18"),  # M16 (within-subject error bars): entry text follows with the chapter extensions (marked covered as batch A left its rows)
+        keys=("table.compare_averages_of matched_by=",),
+        checklist=("N05", "N06"),
         title="The same people at several times: repeated-measures ANOVA and mixed ANOVA",
         question="I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it "
                  "change in the same way in two wards?",
@@ -98,7 +95,7 @@ ENTRIES = [
             "weeks are equally spread. Mauchly's test checks it, but with few patients it misses real problems. "
             "So simplydata always applies the Greenhouse-Geisser correction. It shrinks the degrees of freedom by "
             "a factor called epsilon. An epsilon of 1 means no correction. The milder Huynh-Feldt correction is not "
-            "in simplydata yet. Add a column that does not change within a patient, such as the ward, to "
+            "in simplydata for plain averages; the next entry uses it on trimmed averages. Add a column that does not change within a patient, such as the ward, to "
             "for_each_group_in=. Then you get a mixed ANOVA. It tests the wards, the weeks and their interaction. "
             "The effect size is the generalised eta-squared. A patient with an empty week is left out whole. A "
             "mixed model keeps that patient's other weeks."
@@ -145,6 +142,126 @@ ENTRIES = [
             "spread out as the change from month 1 to month 3. This promise is called sphericity.",
             "When it fails, the test finds changes too often. A correction makes the test more careful. It is safe "
             "to use it every time, so simplydata does.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F5, F18 and F19 (WRS2)
+    Entry(
+        keys=('table.compare_averages_of based_on="trimmed averages", matched_by=',
+              'table.compare_each_pair_of based_on="trimmed averages", matched_by=',
+              'table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list'),
+        checklist=("M15", "M18"),
+        title="The same people on trimmed averages: robust repeated-measures and mixed ANOVA",
+        question="Do the middles of three subjects differ for the same children, when a few marks lie far out?",
+        idea=(
+            "The repeated-measures ANOVA of the last entry compares plain averages. A few far-out values can pull "
+            "them. based_on=\"trimmed averages\" with matched_by= compares 20 % trimmed averages instead. WRS2's "
+            "rmanova runs the test. Its degrees of freedom are shrunk by Huynh and Feldt's epsilon, worked out "
+            "from winsorised values (chapter 1). So the test allows for a lack of sphericity. "
+            "compare_each_pair_of then compares each pair of subjects on the trimmed average of the differences. "
+            "simplydata adjusts those p-values with Hochberg's method, through R p.adjust. WRS2's guide also "
+            "names Hochberg, but its code uses Rom's cut-offs, which step through the sorted p-values like "
+            "Hochberg's. In WRS2 1.1.7 they are worked out from the wrong column, so they are not used. Hochberg's "
+            "method assumes the tests are independent or pull the same way. Add a group column that stays the same within a person to "
+            "for_each_group_in=. Then you get a mixed ANOVA on trimmed averages, with Johansen's test of each "
+            "term. If the groups of that column differ in size, simplydata stops with advice. WRS2 can then give "
+            "wrong answers."
+        ),
+        use_when=(
+            "The same people are measured in each of three groups or more, such as subjects or weeks.",
+            "A few values lie far out, and you want to compare the middles.",
+            "Every person has a value in every group.",
+            "For the mixed form, each group of the between column holds the same number of people.",
+        ),
+        not_when=(
+            "The values are close to bell-shaped. Use matched_by= without based_on= (this chapter).",
+            "Some people miss a group. They would be left out whole; use table.explain with grouped_by= (this "
+            "chapter).",
+            "The values are ranks or scores on a short scale. Use table.compare_matched_columns (this chapter).",
+            "There are only two groups. Use based_on=\"trimmed averages\" in table.compare_before_and_after "
+            "(chapter 4).",
+        ),
+        code=('underneath:table.compare_averages_of based_on="trimmed averages", matched_by=',
+              'underneath:table.compare_each_pair_of based_on="trimmed averages", matched_by=',
+              'underneath:table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= '
+              'a list'),
+        reading=(
+            "The first code uses the 18 children of the made-up table \"marks\", each with three subjects. The "
+            "20 % trimmed averages are 63.5 in English, 63.8 in Maths and 70.2 in Science. The test gives F = 1.09, "
+            "with 1.99 and 21.9 degrees of freedom, and p = 0.352. If the subjects were truly alike, differences "
+            "this big or bigger would turn up in about 35 studies of 100. So the data cannot tell. The second "
+            "code compares each pair. English is 8.92 lower than Science (95 % CI -22.3 to 4.45), with "
+            "Hochberg-adjusted p = 0.260. The intervals hold for all 3 pairs at once. The third code adds the "
+            "class, with 6 children in each. Class gives Q = 3.61 and p = 0.094. Subject gives p = 0.302, and "
+            "the interaction p = 0.953. No term shows a clear sign. In a report, write: \"On 20 % trimmed "
+            "averages, marks did not clearly differ between subjects. A robust repeated-measures ANOVA gave "
+            "F = 1.09 (df = 1.99 and 21.9), p = 0.352.\""
+        ),
+        references=("mair2020", "hochberg1988", "rom1990", "wilcox2003"),
+        terms=("Huynh-Feldt correction",),
+        further=(
+            "Picture 18 children who each sat three tests. One child had a terrible day in Maths. That one mark "
+            "drags the plain Maths average down.",
+            "Trimming sets the most extreme marks of each test aside. The comparison then rests on the middle "
+            "marks, which one bad day cannot move far.",
+            "Each child is still compared with themselves. So the large gaps between strong and weak pupils drop "
+            "out, as in the last entry.",
+            "The cost is a little less power when every mark is well behaved. With far-out marks, trimming often "
+            "finds more.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F10 (Rmisc summarySEwithin)
+    Entry(
+        keys=("draw_error_bars matched_by=",),
+        checklist=("M16",),
+        title="Error bars for the same people: within-subject confidence intervals",
+        question="How should error bars look when the same people are measured in every group?",
+        idea=(
+            "Error bars usually show how sure each average is. With the same people in every group, those bars "
+            "mislead. They include the large gaps between people. But the test of the last entries takes those "
+            "gaps away. So the bars can overlap a lot while the test finds a clear change. draw_error_bars with "
+            "matched_by= draws within-subject intervals instead. First it takes each person's own average out of "
+            "their values, and puts back the average of all values (the grand average). This is Cousineau's method. Then it widens the "
+            "intervals a little, by Morey's correction, because the first step makes them too narrow. The bars "
+            "then show how sure the differences between the groups are. They no longer show how far the values "
+            "spread. The same numbers come from R's Rmisc::summarySEwithin. Do not judge a difference only by "
+            "whether two of these bars overlap. Read them as a picture of the test, beside its p-value."
+        ),
+        use_when=(
+            "The same people are measured in every group, and you draw the group averages.",
+            "You want error bars that match a repeated-measures test.",
+            "Every person has a value in every group.",
+        ),
+        not_when=(
+            "Each group holds different people. Use draw_error_bars without matched_by= (chapter 1).",
+            "You want to show how spread out the values are. Draw the values themselves with chart.draw_all_dots "
+            "(chapter 1).",
+            "You want a test of the groups. Use table.compare_averages_of with matched_by= (this chapter).",
+            "Some people miss a group. The bars need every person in every group; fit table.explain with "
+            "grouped_by= instead (this chapter).",
+        ),
+        code=("case:draw_error_bars|sleep, as the book reads it from R: the same 10 patients with each of two "
+              "drugs, plain and within-subject 95 % intervals, read back from the charts",),
+        reading=(
+            "The code reads Student's \"sleep\" from R: the extra hours of sleep of the same 10 patients with "
+            "each of two drugs, 20 rows. It draws two charts, one with plain bars and one with matched_by=\"ID\". "
+            "The book does not save the charts. Instead, the code reads the bars back with get_numbers_drawn. The "
+            "bar numbers come from the chart's own table. The last line gives half the length of each bar. The "
+            "plain bars reach 1.28 and 1.43 hours each way. The within-subject bars reach 0.622 each way, less "
+            "than half as far. The gaps between patients have been taken out. The printout names Cousineau's "
+            "method, Morey's correction and R's Rmisc. It warns that the bars show how sure the differences "
+            "are, not how spread out the values are. In a figure legend, write: \"Error bars are within-subject "
+            "95 % confidence intervals (Cousineau's method with Morey's correction).\" Such bars are only right "
+            "if every patient has a value with each drug."
+        ),
+        references=("cousineau2005", "morey2008"),
+        terms=("within-subject confidence interval",),
+        further=(
+            "Say you time five runners on three tracks. Some runners are much faster than others. Plain error "
+            "bars include those gaps between runners, so they are wide.",
+            "But you want to know about the tracks. Each runner was timed on every track. So you can ask how much "
+            "faster each runner was on one track than on another.",
+            "Within-subject bars first take each runner's own speed away. What is left shows the tracks, so the "
+            "bars become narrower and more honest for that question.",
         ),
     ),
     Entry(
@@ -384,6 +501,63 @@ ENTRIES = [
             "0. That is a warning sign, not a finding.",
         ),
     ),
+    # ---------------------------------------------------------------- book gaps: F12 (centring)
+    Entry(
+        keys=(),
+        checklist=("M17",),
+        title="Within a group or between groups: centring a column",
+        question="Do pupils who study more than their school's average do better, and do schools that study more "
+                 "do better?",
+        idea=(
+            "In the made-up table \"school\", hours of study can matter in two ways. A pupil may study more than "
+            "others in the same school. Or a whole school may study more than other schools. A plain mixed model "
+            "mixes the two into one slope. Centring separates them. First, add_column with for_each_group_in= "
+            "makes a column of each pupil's hours less the school's average. This is group-mean centring. It "
+            "holds the effect within schools. Next, a second column holds each school's average hours. It holds "
+            "the effect between schools. Put both in using=, and the model gives one slope for each. Hours less "
+            "the average of all pupils is grand-mean centring. It moves the zero to the average, so the intercept "
+            "becomes the expected mark of a pupil with average hours. The slope stays the same. With only 12 "
+            "schools, the code asks for p_value_by=\"satterthwaite\" (this chapter). All of this uses simplydata's own "
+            "add_column. No new word is needed."
+        ),
+        use_when=(
+            "Rows come in groups, and a number column varies both within and between groups.",
+            "You want separate slopes for the effect within groups and between them.",
+            "You want the intercept to mean something, such as the mark of an average pupil.",
+        ),
+        not_when=(
+            "The column does not change within a group, such as the size of a school. It has only a between "
+            "effect; use it as it is in table.explain with grouped_by= (this chapter).",
+            "There are only a few groups. The between slope then rests on a few group averages; report it with "
+            "care, and prefer p_value_by=\"satterthwaite\" (this chapter).",
+            "You only want to put columns on one scale. Use table.add_z_score_column (chapter 1).",
+        ),
+        code=("case:table.add_column|school: each pupil's hours less the school's average (group-mean centring), "
+              "and the school's average itself",),
+        reading=(
+            "The code makes three columns and fits the model on all 180 pupils in 12 schools. Within a school, "
+            "each extra hour goes with 2.82 more marks (95 % CI 2.39 to 3.26). With no true link, fewer than 1 "
+            "study in 10,000 would show this. Between schools, each extra hour of the school's average goes with "
+            "2.85 more marks. But its interval runs from -3.23 to 8.92, and p = 0.321. So the data cannot tell "
+            "whether schools that study more do better. Only 12 school averages carry this slope, and they lie "
+            "close together. The ICC is 0.411. The last line shows the three new cells of pupil 1. Centred on "
+            "all pupils, the pupil's hours are -0.698. Centred in the school, they are -1.47, below the school's "
+            "average of 5.77. In a report, write: \"Within schools, each extra hour went with 2.82 "
+            "more marks (95 % CI 2.39 to 3.26). The slope between schools was unclear (2.85; 95 % CI -3.23 to "
+            "8.92; Satterthwaite t-tests).\""
+        ),
+        references=("enders2007", "kreft1995"),
+        terms=("group-mean centring", "grand-mean centring"),
+        further=(
+            "Ask two questions about study time. Does a pupil who studies more than classmates do better? And do "
+            "schools where everyone studies more do better? The answers can differ.",
+            "A rich school may study more and score higher for many reasons. That is a different story from one "
+            "pupil putting in extra hours.",
+            "Centring splits the column in two. One part says how far a pupil is from the school's average. The "
+            "other is the school's average itself. Each part gets its own slope.",
+            "Moving the zero to the average changes no slope. It only makes the starting value easier to read.",
+        ),
+    ),
     Entry(
         keys=("table.explain grouped_by= a list", "table.explain crossed_with="),
         checklist=("M04", "M05"),
@@ -607,7 +781,7 @@ ENTRIES = [
         reading=(
             "Each extra hour of study multiplies the odds of passing by 1.64 (95 % CI 1.41 to 1.90). Say there "
             "were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed "
-            "model of entry 9 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
+            "model of entry 12 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
             "expected. It averages over schools with high and low starting levels. The method line names the "
             "working correlation, \"exchangeable\". The next line gives it: 0.199 between two pupils of a "
             "school. The note warns that 12 schools are too few. The robust errors may be too small, so the "
@@ -638,9 +812,8 @@ ENTRIES = [
     Entry(
         keys=('table.explain grouped_by= a list with effects="for the whole population"',
               'table.explain within_groups="in time order"', 'table.explain within_groups="each pair its own"',
-              'table.explain within_groups="by gap in time"',
-              'table.explain neighbours_alike_in_order_of= with grouped_by='),  # book gaps, batch B: entry text follows with the chapter extensions
-        checklist=("M13",),
+              'table.explain within_groups="by gap in time"'),
+        checklist=(),
         title="How alike rows of a group are: working correlations in GEE, including AR(1)",
         question="My rows are classes inside schools, or visits in time order. Which working correlation should "
                  "GEE assume?",
@@ -655,7 +828,7 @@ ENTRIES = [
             "group. With grouped_by= a list, GEE allows for groups inside groups, such as classes in schools. A "
             "good working correlation gives sharper effects. A poor one still gives fair effects when there are "
             "many groups and the model of the average is right. With a column that changes within a group, "
-            "\"independent\" is the safest choice. Mixed models with AR(1) rows, as R nlme fits, are not in simplydata yet."
+            "\"independent\" is the safest choice. A mixed model with AR(1) rows is in the next entry."
         ),
         use_when=(
             "You fit GEE and know something about how rows of a group are linked.",
@@ -668,8 +841,8 @@ ENTRIES = [
             "(this chapter).",
             "There are few groups, or few rows in each. Use within_groups=\"alike\" or \"independent\" (this "
             "chapter).",
-            "You want a mixed model with AR(1) rows. That is not in simplydata yet; use within_groups=\"in time "
-            "order\" with effects=\"for the whole population\" (this chapter).",
+            "You want each group's own level, with AR(1) rows. Use neighbours_alike_in_order_of= with grouped_by= "
+            "(this chapter).",
         ),
         code=('underneath:table.explain grouped_by= a list with effects="for the whole population"',
               'underneath:table.explain within_groups="in time order"',
@@ -701,6 +874,63 @@ ENTRIES = [
             "still gives fair effects. A better picture makes them sharper.",
             "Some pictures need the visits in the right order. Sort the table by time within each patient before "
             "you use them.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F12 (AR(1) inside a mixed model)
+    Entry(
+        keys=('table.explain neighbours_alike_in_order_of= with grouped_by=',),
+        checklist=("M13",),
+        title="Neighbours in time inside each group: a mixed model with AR(1) rows",
+        question="Each person is measured every day. Are rows next in time more alike than the mixed model "
+                 "assumes?",
+        idea=(
+            "A mixed model with grouped_by= assumes that all rows of a group are equally alike. Rows measured "
+            "one day apart are often more alike than rows a week apart. neighbours_alike_in_order_of= with "
+            "grouped_by= adds AR(1) rows inside each group. Neighbours in that order are most alike, and the "
+            "likeness fades with each step apart. The model comes from R nlme, with corAR1 when the steps are "
+            "evenly spaced. With uneven gaps, simplydata uses corCAR1, which allows for the size of each gap. The "
+            "printout gives the correlation of neighbours. It also compares the model with the same mixed model "
+            "without AR(1), by AIC and a likelihood-ratio test. The rows of each group must have a value in the "
+            "order column. This entry is the mixed-model cousin of GEE with \"in time order\" in the last entry. "
+            "GEE answers for the whole population; this model also gives each group its own level."
+        ),
+        use_when=(
+            "Rows come in groups, and each group is measured several times in order, such as days or visits.",
+            "Rows close in time may be more alike than rows far apart.",
+            "You want each group's own level, as in a mixed model.",
+        ),
+        not_when=(
+            "There are no groups, only one series. Use neighbours_alike_in_order_of= without grouped_by= "
+            "(chapter 8).",
+            "You want effects for the whole population. Use within_groups=\"in time order\" with "
+            "effects=\"for the whole population\" (this chapter).",
+            "The outcome is yes or no, or counts. nlme fits numbers only; use GEE with within_groups=\"in time "
+            "order\" (this chapter).",
+        ),
+        code=("case:table.explain|sleepstudy, as the book reads it from R: reaction times of 18 people over 10 "
+              "days, a random intercept for each person and AR(1) inside each person",),
+        reading=(
+            "The code reads \"sleepstudy\" from R's lme4: the reaction times of 18 people kept short of sleep, "
+            "on each of 10 days. That makes 180 rows. Each extra day goes with 10.5 milliseconds more reaction "
+            "time (95 % CI 7.81 to 13.1). The starting levels of the people spread by 31.7, and what is left over "
+            "by 37.6. Neighbouring days of one person have a correlation of 0.653 (95 % CI 0.434 to 0.799). "
+            "Days two steps apart are less alike. The model with AR(1) has an AIC of 1746, against 1794 without "
+            "it. The likelihood-ratio test gives chi-square = 50.3 with 1 degree of freedom. If neighbours were "
+            "truly not alike, a gap this big would turn up in fewer than 1 study in 10,000. Take care: each "
+            "person may also have their own slope (this chapter). A missed slope can look like alike neighbours. "
+            "In a report, write: \"A mixed model with AR(1) rows gave a neighbour correlation of 0.653 (95 % CI "
+            "0.434 to 0.799).\""
+        ),
+        references=("pinheiro2000",),
+        terms=(),
+        further=(
+            "Measure a tired person's reaction time every day. Today's value is close to yesterday's. It is less "
+            "close to the value of a week ago.",
+            "A plain mixed model treats all days of a person as equally alike. That is not quite true, so its "
+            "intervals can be off.",
+            "AR(1) says that likeness fades with each step apart. The model learns how fast it fades.",
+            "A strong likeness of neighbours can also mean the model misses a curve. Draw the values over time "
+            "before you trust it.",
         ),
     ),
     Entry(

@@ -547,7 +547,7 @@ tolerance: about 1e-9 for calculations without iteration, the certified digits o
 convergence for iterative fits, and the same seed or 4 Monte Carlo standard errors for simulations. The
 report's total also counts the "same underneath" checks, which show that a word makes the call it says it
 makes; most of those run on the made-up practice tables, while the study's cases use real or published data
-(3 of them are made-up edge cases, and a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
+(5 of them are made-up: three edge cases and two examples of the statistics book; a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
 ([how it works and the datasets](https://github.com/bioforkgithub/simplydata/blob/main/validation/README.md)). For the words that have it, the manual also
 shows the same job written in the package underneath, in a grey box that a test runs and checks.
 

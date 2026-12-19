@@ -5,6 +5,11 @@ PMCMRplus, or NumPy for Hartley's ratio), never with simplydata's own code path.
 The data: warpbreaks, npk and PlantGrowth (R datasets), WRS2's own hangover and the study's birthwt (both read from
 the installed packages, as r_data.py reads every table of a GPL package) and MASS's survey of students.
 
+Two more cases are the statistics book's own examples of the book-only topics, which need no new word: chances from a
+list of every outcome (two dice, a closed form) and centring a column within groups (the made-up practice table
+school, checked against pandas). Five more are the book's own, self-contained examples of the new options, each on a
+table that suits its method: warpbreaks, birthwt, sleepstudy and sleep read from R, and two fields of meadow.
+
 cases.py loads this file and calls add_to(), which adds the cases below to its own CASES.
 """
 
@@ -233,6 +238,175 @@ def _cases(Case):
              """, r_packages=("PMCMRplus",), r_tolerance=1e-12,
              note="The ratio itself is checked by plain arithmetic; its p-value, from Hartley's distribution, by "
                   "PMCMRplus."),
+        # ---------------------------------------------------------------- book-only topics: the statistics book's
+        # own examples of S1 (chances from a list of every outcome) and F12 (centring), which need no new word
+        Case("sdata.list_ways_to_choose", "two dice: a total of 7 in 6 of the 36 outcomes, and 7 or 11 in 8",
+             "closed form (no data)", "closed form", option="one_from_each=",
+             ours="""
+                 dice = sdata.list_ways_to_choose(one_from_each=[[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]])
+                 dice.add_row_summary_column("total", columns=["1st", "2nd"], show="total")
+                 seven = dice.find_percent_of_rows_where("total", is_equal_to=7)
+                 seven_or_eleven = dice.find_percent_of_rows_where("total", is_one_of=[7, 11])
+                 {"seven": seven, "seven or eleven": seven_or_eleven}
+             """,
+             published={"seven": (100 * 6 / 36, 1e-12, "exact: worked out by hand, 6 of the 36 outcomes"),
+                        "seven or eleven": (100 * 8 / 36, 1e-12, "exact: worked out by hand, 6 + 2 of the 36 "
+                                                                 "outcomes")},
+             parent="""
+                 import sympy as sp
+                 from sympy.stats import Die, P
+                 a, b = Die("a", 6), Die("b", 6)
+                 {"seven": float(100 * P(sp.Eq(a + b, 7))),
+                  "seven or eleven": float(100 * (P(sp.Eq(a + b, 7)) + P(sp.Eq(a + b, 11))))}
+             """, parent_label="SymPy sympy.stats (two fair dice)", parent_tolerance=1e-12,
+             r="""
+                 s <- rowSums(expand.grid(1:6, 1:6))
+                 list(seven = 100 * mean(s == 7), `seven or eleven` = 100 * mean(s %in% c(7, 11)))
+             """, r_tolerance=1e-12,
+             note="The book's example of chances from a list of every outcome (chapter 2): each of the 36 rows is "
+                  "equally likely, so a chance is the percent of rows."),
+        Case("table.add_column", "school: each pupil's hours less the school's average (group-mean centring), and "
+             "the school's average itself", "made-up", "made-up", option="for_each_group_in=",
+             ours="""
+                 table = sdata.get_example("school")
+                 table.add_column("hours_overall", "hours - average(hours)")
+                 table.add_column("hours_in_school", "hours - average(hours)", for_each_group_in="school")
+                 table.add_column("school_hours", "average(hours)", for_each_group_in="school")
+                 table.explain("marks", using=["hours_in_school", "school_hours"], grouped_by="school",
+                               p_value_by="satterthwaite")
+                 {"pupil 1, centred overall": table.get_cell_at(row=0, column="hours_overall"),
+                  "pupil 1, centred in school": table.get_cell_at(row=0, column="hours_in_school"),
+                  "pupil 1, school average": table.get_cell_at(row=0, column="school_hours")}
+             """,
+             parent="""
+                 import simplydata as sdata
+                 d = sdata.get_example("school").as_pandas()
+                 school = d.groupby("school")["hours"].transform("mean")
+                 {"pupil 1, centred overall": d["hours"].iloc[0] - d["hours"].mean(),
+                  "pupil 1, centred in school": d["hours"].iloc[0] - school.iloc[0],
+                  "pupil 1, school average": school.iloc[0]}
+             """, parent_label="pandas groupby().transform(\"mean\")", parent_tolerance=1e-12,
+             ours_r=("lmerTest",),
+             note="The book's example of centring for a mixed model (chapter 12), on the made-up practice table "
+                  "school: the centred columns are checked against pandas on the same table. The model uses "
+                  "Satterthwaite degrees of freedom, as the book advises with 12 schools."),
+        # ---------------------------------------------------------------- the statistics book's own examples of
+        # batches A to C, self-contained (each reads its table itself), on tables that suit the method
+        Case("table.compare_averages_of", "warpbreaks, as the book reads it from R: breaks of warp yarn by wool and "
+             "by tension, Wilcox's two-way ANOVA on 20 % trimmed averages", "warpbreaks", "real data",
+             option='based_on="trimmed averages", for_each_group_in= a list',
+             ours=_join("""
+                 table = sdata.get_example("warpbreaks", from_r_package="datasets")
+                 r = table.compare_averages_of("breaks", for_each_group_in=["wool", "tension"],
+                                               based_on="trimmed averages")
+             """, _rows(("wool", "tension", "wool : tension"))), ours_r=("WRS2",),
+             r="""
+                 d <- data.frame(breaks, wool = factor(wool), tension = factor(tension))
+                 f <- WRS2::t2way(breaks ~ wool * tension, data = d, tr = 0.2)
+                 list(`wool statistic` = f$Qa, `wool p-value` = f$A.p.value, `tension statistic` = f$Qb,
+                      `tension p-value` = f$B.p.value, `wool : tension statistic` = f$Qab,
+                      `wool : tension p-value` = f$AB.p.value)
+             """, r_packages=("WRS2",), r_tolerance=1e-9,
+             note="The book's example (chapter 8): the same check as the case above, with the table read from R's "
+                  "datasets package by sdata.get_example(from_r_package=)."),
+        Case("table.compare_averages_of", "birthwt, as the book reads it from R: birth weights of babies of mothers "
+             "who did and did not smoke, allowing for the mother's weight, Wilcox's ANCOVA on 20 % trimmed "
+             "averages", "birthwt", "real data", option="allowing_for=",
+             ours="""
+                 table = sdata.get_example("birthwt", from_r_package="MASS")
+                 r = table.compare_averages_of("bwt", for_each_group_in="smoke", allowing_for="lwt",
+                                               based_on="trimmed averages")
+                 {f"{name} {i}": r.get_cell_at(row=i, column=name) for i in range(5)
+                  for name in ("lwt", "difference", "p-value")}
+             """, ours_r=("WRS2", "MASS"),
+             r="""
+                 d <- data.frame(bwt, smoke = factor(smoke), lwt)
+                 f <- WRS2::ancova(bwt ~ smoke + lwt, data = d, tr = 0.2)
+                 out <- list()
+                 for (i in 1:5) {
+                     out[[paste("lwt", i - 1)]] <- f$evalpts[i]
+                     out[[paste("difference", i - 1)]] <- f$trDiff[i]
+                     out[[paste("p-value", i - 1)]] <- f$p.vals[i]
+                 }
+                 out
+             """, r_packages=("WRS2",), r_tolerance=1e-9,
+             note="The book's example (chapter 8), with smoke as MASS ships it (0 no, 1 yes)."),
+        Case("table.compare_averages_of", "meadow: clover in the 10 plots of North field and the 10 of River field, "
+             "the bootstrap test of 10 % trimmed averages (599 resamples, R seed 1)", "made-up", "made-up",
+             option='p_value_by="bootstrap"',
+             ours="""
+                 table = sdata.get_example("meadow")
+                 table.keep_rows_where("field", is_one_of=["North field", "River field"])
+                 r = table.compare_averages_of("clover", for_each_group_in="field", based_on="trimmed averages 10",
+                                               p_value_by="bootstrap")
+                 {name: r.get_cell_at(row=0, column=name)
+                  for name in ("statistic", "p-value", "difference 95 % CI low", "difference 95 % CI high")}
+             """, ours_r=("WRS2",),
+             r="""
+                 # the clover counts of the made-up practice table meadow, in its row order
+                 clover <- c(20, 51, 22, 4, 42, 6, 10, 1, 15, 3, 41, 12, 43, 16, 25, 14, 11, 9, 3, 24)
+                 field <- factor(rep(c("North field", "River field"), each = 10))
+                 set.seed(1)
+                 f <- WRS2::yuenbt(clover ~ field, data = data.frame(clover, field), tr = 0.1, nboot = 599)
+                 list(statistic = f$test, `p-value` = f$p.value, `difference 95 % CI low` = f$conf.int[1],
+                      `difference 95 % CI high` = f$conf.int[2])
+             """, r_packages=("WRS2",), r_tolerance=1e-9,
+             note="The book's example (chapter 14): two small, lopsided made-up fields and little trimming, where "
+                  "WRS2 suggests the bootstrap-t; the counts are typed into R in the table's own row order."),
+        Case("table.explain", "sleepstudy, as the book reads it from R: reaction times of 18 people over 10 days, a "
+             "random intercept for each person and AR(1) inside each person", "sleepstudy (lme4)", "real data",
+             option="neighbours_alike_in_order_of= with grouped_by=",
+             ours="""
+                 table = sdata.get_example("sleepstudy", from_r_package="lme4")
+                 r = table.explain("Reaction", using=["Days"], grouped_by="Subject",
+                                   neighbours_alike_in_order_of="Days")
+                 {"Days": r.get_cell_at(row=1, column="estimate"),
+                  "Days standard error": r.get_cell_at(row=1, column="standard error"),
+                  "correlation of neighbours": r.get_cell_at(row=2, column="estimate")}
+             """, ours_r=("nlme", "lme4"),
+             r="""
+                 d <- data.frame(Reaction = Reaction, Days = Days, Subject = factor(Subject))
+                 m <- nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = d, method = "REML",
+                                correlation = nlme::corAR1(form = ~ Days | Subject))
+                 tt <- summary(m)$tTable
+                 list(Days = tt["Days", "Value"], `Days standard error` = tt["Days", "Std.Error"],
+                      `correlation of neighbours` = coef(m$modelStruct$corStruct, unconstrained = FALSE)[[1]])
+             """, r_packages=("nlme",), r_tolerance=1e-5,
+             note="The book's example (chapter 12): days are evenly spaced, so simplydata uses corAR1. Python has no "
+                  "mixed model with correlated neighbours, so the check is R alone."),
+        Case("draw_error_bars", "sleep, as the book reads it from R: the same 10 patients with each of two drugs, "
+             "plain and within-subject 95 % intervals, read back from the charts", "Student's sleep data",
+             "real data", option="matched_by=",
+             ours="""
+                 table = sdata.get_example("sleep", from_r_package="datasets")
+                 plain = sdata.chart(table)
+                 plain.draw_dots(x="group", y="extra").draw_error_bars("confidence interval")
+                 within = sdata.chart(table)
+                 within.draw_dots(x="group", y="extra").draw_error_bars("confidence interval", matched_by="ID")
+                 plain_bars = plain.get_numbers_drawn()
+                 plain_bars.keep_rows_where("kind", is_equal_to="error bar")
+                 within_bars = within.get_numbers_drawn()
+                 within_bars.keep_rows_where("kind", is_equal_to="error bar")
+                 {"plain half width, drug 1": (plain_bars.get_cell_at(row=0, column="high")
+                                               - plain_bars.get_cell_at(row=0, column="low")) / 2,
+                  "plain half width, drug 2": (plain_bars.get_cell_at(row=1, column="high")
+                                               - plain_bars.get_cell_at(row=1, column="low")) / 2,
+                  "within-subject half width, drug 1": (within_bars.get_cell_at(row=0, column="high")
+                                                        - within_bars.get_cell_at(row=0, column="low")) / 2,
+                  "within-subject half width, drug 2": (within_bars.get_cell_at(row=1, column="high")
+                                                        - within_bars.get_cell_at(row=1, column="low")) / 2}
+             """, ours_r=("Rmisc",),
+             r="""
+                 d <- data.frame(extra = extra, group = factor(group), ID = factor(ID))
+                 w <- Rmisc::summarySEwithin(d, measurevar = "extra", withinvars = "group", idvar = "ID")
+                 h <- function(x) qt(0.975, length(x) - 1) * sd(x) / sqrt(length(x))
+                 g <- levels(d$group)
+                 list(`plain half width, drug 1` = h(d$extra[d$group == g[1]]),
+                      `plain half width, drug 2` = h(d$extra[d$group == g[2]]),
+                      `within-subject half width, drug 1` = w$ci[1], `within-subject half width, drug 2` = w$ci[2])
+             """, r_packages=("Rmisc",), r_tolerance=1e-9,
+             note="The book's example (chapter 12): plain and within-subject bars read back with get_numbers_drawn(), the "
+                  "table read from R's datasets package; the plain bars are t intervals of each group."),
     ]
 
 

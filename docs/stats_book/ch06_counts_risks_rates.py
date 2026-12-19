@@ -11,9 +11,8 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- tables of counts: is there a link?
     Entry(
-        keys=("table.compare_counts_of", "draw_share_tiles",  # book gaps, batch A: entry text follows with the chapter extensions
-              "table.compare_counts_of for_each_group_in= with a list of columns"),  # book gaps, batch B: the same
-        checklist=("D01", "E12", "D16"),
+        keys=("table.compare_counts_of",),
+        checklist=("D01", "E12"),
         title="Two columns of kinds: the chi-square test of independence and Cramér's V",
         question="Is one column of kinds linked to another, such as infection to age group?",
         idea=(
@@ -70,6 +69,69 @@ ENTRIES = [
             "is what luck gives. A large one is hard to get by luck alone.",
             "A second number, from 0 to 1, says how strong the link is. A tiny link can give a small p-value when "
             "there are many patients. So look at both numbers.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F8 and F11
+    Entry(
+        keys=("table.compare_counts_of for_each_group_in= with a list of columns", "draw_share_tiles"),
+        checklist=("D16",),
+        title="Three columns of kinds, and a picture of two: log-linear analysis and the mosaic plot",
+        question="Which links do three columns of kinds need, such as infection, ward and age group?",
+        idea=(
+            "The entry before linked two columns of kinds. Often there are three, such as infection, ward and age "
+            "group. A cross table of all three has 2 times 2 times 3, or 12 cells. A log-linear analysis asks "
+            "which links between the columns the counts need. It starts from the saturated model. That model has "
+            "every link, including the three-way one: a link of two columns that changes with the third. So it "
+            "fits the counts exactly. Then it takes links out one "
+            "at a time. This is backward elimination. At each step it tests every link that is not part of a "
+            "bigger link still in the model. The weakest goes, if its p-value is 0.05 or more. Each test is a "
+            "likelihood-ratio chi-square, the G-test of chapter 3, of the model with and without the link. The "
+            "printout, like textbooks, calls a link between columns an interaction. The steps stop when every "
+            "link left is needed. Like any step-by-step choice, the steps can mislead (chapter 9), so report the "
+            "joint tests too. A mosaic plot draws a cross table of two "
+            "columns as tiles. The width of each column of tiles shows a group's share of the rows. The heights "
+            "show the share of each kind inside it."
+        ),
+        use_when=(
+            "You have three columns of kinds or more, with each row counted once.",
+            "You want to know which columns are linked, and whether a link changes with a third column.",
+            "You want a picture of a cross table in which the size of each group shows too.",
+        ),
+        not_when=(
+            "There are only two columns. Use the chi-square test of table.compare_counts_of (this chapter).",
+            "One column is the outcome, and the others explain it. Use table.explain with outcome=\"yes or no\" "
+            "(chapter 10).",
+            "Many cells hold fewer than 5 rows. The tests can then be off; for two columns use "
+            "test_method=\"fisher\" (this chapter).",
+            "The same people are counted twice, such as before and after. Use table.compare_before_and_after "
+            "(chapter 4).",
+        ),
+        code=("underneath:table.compare_counts_of for_each_group_in= with a list of columns", "help:draw_share_tiles"),
+        reading=(
+            "Line 1 names the table: 2 by 2 by 3, from the 200 made-up patients of \"clinic\". The joint tests "
+            "come first. Taking out the three-way link gives chi-square = 4.80, df = 2, p = 0.091. Taking out "
+            "every link at once gives p = 0.082. Then come the steps. Step 1 takes out the three-way link. Step 2 "
+            "takes out ward with age group, the weakest link (p = 0.825). Step 3 takes out infection with ward "
+            "(p = 0.102), and step 4 infection with age group (p = 0.093). So no link is kept. The final model "
+            "treats the three columns as unrelated. That does not show that they are unrelated: the data cannot "
+            "tell. A note says that 1 of the 12 cells holds fewer than 5 rows. The second code draws the mosaic "
+            "plot of ward and infection. The two wards hold 100 patients each, so their tiles are equally wide. "
+            "The tile of infected patients is taller in ward B. But step 3 gave p = 0.102 for that link, so the "
+            "data cannot tell if it is real. In a report, write: \"Backward elimination kept no link between "
+            "infection, ward and age group. The final model gave a likelihood-ratio chi-square of 12.6 (df = 7, "
+            "p = 0.082).\""
+        ),
+        references=("bishop2007", "friendly1994"),
+        terms=("saturated model", "backward elimination", "mosaic plot"),
+        further=(
+            "Picture 200 patients sorted three ways at once: by ward, by age group and by infection. That makes "
+            "12 small boxes, one for each mix.",
+            "Some columns may be linked. Older patients may catch more infections. Or the link between age and "
+            "infection may differ from ward to ward. That would be a link of all three columns.",
+            "The analysis starts from a model that fits every box exactly, with every link. Then it takes out the "
+            "weakest link and checks whether the counts still fit. It goes on until every link left is needed.",
+            "A mosaic plot shows two of the columns as tiles. Wide tiles are big groups. Tall tiles are common "
+            "kinds inside a group.",
         ),
     ),
     Entry(

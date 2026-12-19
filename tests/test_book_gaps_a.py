@@ -270,6 +270,15 @@ def test_box_tidwell_skips_columns_with_zero(capsys):
     assert "Box-Tidwell" in out and '"days_absent"' in out and "0 or below" in out
 
 
+def test_box_tidwell_large_p_values_are_no_proof_of_a_straight_link(capsys):
+    # A large p-value is never proof: the line once said "no column bends", as if the data showed it.
+    sdata.get_example("school").check_model_of("passed", using=["hours", "sleep"], outcome="yes or no")
+    out = capsys.readouterr().out
+    assert "no column bends" not in out
+    assert "no clear sign that any column bends on the log-odds scale" in out
+    assert "only that the data cannot tell" in out
+
+
 def test_box_tidwell_not_for_numbers():
     table = sdata.get_example("school")
     found = table.check_model_of("marks", using=["hours"], show="numbers").as_pandas()
@@ -418,7 +427,7 @@ def test_box_tidwell_under_separation_gives_no_answer(capsys):
     found = table.check_model_of("y", using=["x"], outcome="yes or no", show="numbers").as_pandas()
     out = capsys.readouterr().out
     assert "Note: the Box-Tidwell check cannot be worked out here: once each column times its log is added" in out
-    assert "no column bends" not in out
+    assert "no clear sign that any column bends" not in out
     assert "Box-Tidwell test of a straight log-odds link" not in set(found["check"])
 
 
