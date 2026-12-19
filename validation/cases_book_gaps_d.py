@@ -5,7 +5,9 @@ quad, itertools), with R, and with a published exact value where there is one, n
 
 The data: Anderson's irises (iris, the setosa flowers, MVN's own example), Holzinger & Swineford's ability tests (R
 lavaan), the Swiss fertility data of 1888 (swiss) and the births of Hosmer & Lemeshow (MASS birthwt, Venables &
-Ripley's stepAIC example); closed forms for the power set and the lengths of curves.
+Ripley's stepAIC example); closed forms for the power set and the lengths of curves. The last three cases are the
+statistics book's own examples, self-contained: the real Holzinger & Swineford scores read from R lavaan, swiss read
+from R's datasets, and the power set of three toppings.
 
 cases.py loads this file and calls add_to(), which adds the cases below to its own CASES.
 """
@@ -269,6 +271,95 @@ def _cases(Case):
                       `exp(x)` = pracma::arclength(function(t) c(t, exp(t)), 0, 1, tol = 1e-12)$length)
              """, r_packages=("pracma",), r_tolerance=1e-8,
              note="SymPy finds both lengths exactly (for exp(x) with logs and square roots)."),
+        # ---------------------------------------------------------------- the statistics book's own examples of
+        # batch D, self-contained (each reads its table itself, or needs none)
+        Case("table.compare_shape_to", "HolzingerSwineford1939, as the book reads it from R: Mardia's skewness and "
+             "kurtosis of the three visual tests (x1-x3) of 301 pupils together", HS, "real data",
+             option="a list of columns",
+             ours="""
+                 table = sdata.get_example("HolzingerSwineford1939", from_r_package="lavaan")
+                 shape = table.compare_shape_to(["x1", "x2", "x3"], "normal", test_method="mardia")
+                 {"skewness": shape.get_cell_at(row=0, column="statistic"),
+                  "p of skewness": shape.get_cell_at(row=0, column="p-value"),
+                  "kurtosis": shape.get_cell_at(row=1, column="statistic"),
+                  "p of kurtosis": shape.get_cell_at(row=1, column="p-value")}
+             """, ours_r=("MVN", "lavaan"),
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 x = data[["x1", "x2", "x3"]].to_numpy(dtype=float)
+                 n, p = x.shape
+                 c = x - x.mean(axis=0)
+                 D = c @ np.linalg.inv(c.T @ c / n) @ c.T      # Mahalanobis products, the spread with n in the divisor
+                 skew = n * (D ** 3).sum() / n ** 2 / 6       # 301 rows: no small-sample form (that is below 20)
+                 kurt = ((np.diag(D) ** 2).sum() / n - p * (p + 2)) * np.sqrt(n / (8 * p * (p + 2)))
+                 {"skewness": skew, "p of skewness": stats.chi2.sf(skew, p * (p + 1) * (p + 2) / 6),
+                  "kurtosis": kurt, "p of kurtosis": 2 * stats.norm.sf(abs(kurt))}
+             """, parent_label="Mardia's (1970) skewness and kurtosis, worked out in NumPy and SciPy",
+             parent_tolerance=1e-10,
+             r="""
+                 a <- MVN::mvn(data.frame(x1, x2, x3), mvn_test = "mardia", tidy = FALSE,
+                               descriptives = FALSE)$multivariate_normality
+                 list(skewness = a$Statistic[1], `p of skewness` = a$p.value[1], kurtosis = a$Statistic[2],
+                      `p of kurtosis` = a$p.value[2])
+             """, r_packages=("MVN",), r_tolerance=1e-10,
+             note="The book's example (chapter 17), with the table read from R lavaan by "
+                  "sdata.get_example(from_r_package=). The real scores are lopsided together (skewness p < 0.0001), "
+                  "though their joint kurtosis gives no clear sign of a departure."),
+        Case("table.find_columns_that_predict", "swiss, as the book reads it from R: which social measures predict "
+             "fertility (1888), step by step from all five by AIC", "swiss", "real data",
+             option='test_method="step by step"',
+             ours=f"""
+                 table = sdata.get_example("swiss", from_r_package="datasets")
+                 chosen = table.find_columns_that_predict("Fertility", using={SWISS}, test_method="step by step")
+                 chosen.show()
+                 {{"AIC at the start": chosen.get_cell_at(row=0, column="AIC"),
+                  "AIC at the end": chosen.get_cell_at(row=1, column="AIC"),
+                  "Education": chosen.get_cell_at(row=5, column="estimate"),
+                  "Infant.Mortality": chosen.get_cell_at(row=7, column="estimate")}}
+             """, ours_r=(),
+             parent="""
+                 import numpy as np
+                 import statsmodels.api as sm
+                 def fit(columns):
+                     return sm.OLS(data["Fertility"], sm.add_constant(data[columns].astype(float))).fit()
+                 def extract_aic(f):  # R extractAIC() of a straight-line model: n log(RSS / n) + 2 k
+                     return f.nobs * np.log(f.ssr / f.nobs) + 2 * len(f.params)
+                 full = fit(["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"])
+                 final = fit(["Agriculture", "Education", "Catholic", "Infant.Mortality"])
+                 {"AIC at the start": extract_aic(full), "AIC at the end": extract_aic(final),
+                  "Education": final.params["Education"], "Infant.Mortality": final.params["Infant.Mortality"]}
+             """, parent_label="statsmodels OLS of the full and the final model, with R's extractAIC formula",
+             parent_tolerance=1e-10,
+             r="""
+                 m <- lm(Fertility ~ Agriculture + Examination + Education + Catholic + Infant.Mortality)
+                 s <- MASS::stepAIC(m, direction = "both", trace = FALSE)
+                 list(`AIC at the start` = s$anova$AIC[1], `AIC at the end` = s$anova$AIC[nrow(s$anova)],
+                      Education = coef(s)[["Education"]], Infant.Mortality = coef(s)[["Infant.Mortality"]])
+             """, r_packages=("MASS",), r_tolerance=1e-10,
+             note="The book's example (chapter 9), with the table read from R's datasets package by "
+                  "sdata.get_example(from_r_package=); the rows of the result are read by position (0 the start, 1 "
+                  "the step, 2 to 7 the final model)."),
+        Case("sdata.list_ways_to_choose", "toppings: every choice of none, some or all of 3 toppings (8 ways), and "
+             "the count for 10 toppings (1024)", "closed form (no data)", "closed form", option='how_many="all sizes"',
+             ours="""
+                 toppings = sdata.list_ways_to_choose("all sizes", out_of=["cheese", "ham", "olives"])
+                 toppings.show()
+                 ten = sdata.count_ways_to_choose("all sizes", out_of=10)
+                 {"ways for 3": toppings.count_rows(), "ways for 10": ten}
+             """,
+             published={"ways for 3": (8, 0, "2**3, worked out by hand"),
+                        "ways for 10": (1024, 0, "2**10, worked out by hand")},
+             parent="""
+                 import sympy as sp
+                 {"ways for 3": len(sp.FiniteSet("cheese", "ham", "olives").powerset()),
+                  "ways for 10": len(sp.FiniteSet(*range(10)).powerset())}
+             """, parent_label="SymPy FiniteSet.powerset()", parent_tolerance=0,
+             r="""
+                 list(`ways for 3` = sum(choose(3, 0:3)), `ways for 10` = sum(choose(10, 0:10)))
+             """, r_tolerance=0,
+             note="The book's example (chapter 2). The parent counts the sets SymPy's powerset() builds, and R adds up "
+                  "the ways of each size, so neither uses 2**n."),
     ]
 
 

@@ -5,6 +5,14 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps D: chapter 17 gains "Several columns bell-shaped together" (Henze-Zirkler on the
+  practice table ability_tests, and Mardia's test on the real Holzinger & Swineford scores read from R lavaan),
+  chapter 9 gains "Choosing columns one step at a time" (stepwise selection by AIC on R's swiss; the lasso entry
+  no longer says simplydata lacks it), and chapter 2 gains "Every group you could pick" (the power set) and "How
+  long a curved line is" (the length of a curve). Three new reliability-study cases are the book's own examples
+  (each checked against NumPy/SciPy, statsmodels or SymPy, and R); new references Austin & Tu (2004), Kirk (2023)
+  and Strang & Herman (2016), with method-basis entries for the power set and the length of a curve; issue and
+  publisher details for Whittingham et al. (2006) and Harrell (2015); six glossary terms.
 - Book gaps, batch D (the statistics book's topic checklist): `compare_shape_to([list of columns], "normal")` tests
   whether several columns are bell-shaped together, by Henze-Zirkler (the default), `test_method="mardia"` (skewness
   and kurtosis) or `"royston"` (R MVN `hz()`, `mardia()`, `royston()`, called directly because `mvn()`'s default

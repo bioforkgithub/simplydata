@@ -12,10 +12,7 @@ ENTRIES = [
     # ---------------------------------------------------------------- book gaps: S1, S4 (one from each) and S2
     Entry(
         keys=("draw_shared_circles",),
-        # book gaps, batch D: AE04 (the power set, sdata.list_ways_to_choose("all sizes")) and AE07 (the length of a
-        # curve, formula.find_length_of_curve) are manual words that sit here with the other Saha basics; their entry
-        # text follows with the chapter extensions
-        checklist=("AE01", "AE02", "AE04", "AE07"),
+        checklist=("AE01", "AE02"),
         title="Chances from a list of every outcome: sample spaces and Venn diagrams",
         question="How likely is a result, when you can list every outcome and each is equally likely?",
         idea=(
@@ -74,6 +71,123 @@ ENTRIES = [
             "Sets of outcomes can overlap. Picture two circles on paper. One holds the throws whose total is even. "
             "The other holds the throws with a 6 on the first die. Throws in both circles are even and have a 6. "
             "Throws in either circle are even, or have a 6, or both.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch D: S4 (the power set) and S7
+    Entry(
+        keys=(),
+        checklist=("AE04",),
+        title="Every group you could pick: the power set",
+        question="How many different groups can I make from a few things, counting none of them and all of them?",
+        idea=(
+            "A pizza place offers three toppings: cheese, ham and olives. You may take any of them, or none. How "
+            "many different pizzas can you order? Each topping is either on or off. That makes 2 choices for "
+            "cheese, times 2 for ham, times 2 for olives. So there are 8 pizzas. With 10 toppings there are 2 "
+            "multiplied by itself 10 times: 1,024. A group taken from a set of things is a subset. It can hold "
+            "none of them, some of them or all of them. The list of every subset is what textbooks call the power "
+            "set. sdata.list_ways_to_choose(\"all sizes\", out_of=[...]) makes this list, with SymPy underneath. "
+            "The rows come in order of size. The empty group comes first, then each single thing, then the pairs, "
+            "and so on. sdata.count_ways_to_choose(\"all sizes\", out_of=n) only counts them. The count doubles "
+            "with each new thing, so it grows fast. simplydata lists at most 100,000 ways: all the groups of 16 "
+            "things, but not of 17. A count with more than 4,000 digits is given as its number of digits. Chances "
+            "come in too. In the list of every outcome (entry 1), each result is a subset of the outcomes."
+        ),
+        use_when=(
+            "You want every group that can be made from a few things, from none of them to all of them.",
+            "You want to count such groups, for any number of things.",
+            "You want every result you could ask about in a small chance experiment, as sets of its outcomes.",
+        ),
+        not_when=(
+            "You want groups of one size only, such as every pair. Give how_many= a number in "
+            "sdata.list_ways_to_choose (this chapter).",
+            "You want one thing from each of several lists, such as a size and a colour. Use one_from_each= in "
+            "sdata.list_ways_to_choose (this chapter).",
+            "The order matters, as with first, second and third place. Use sdata.count_ways_to_order (this "
+            "chapter).",
+            "There are more than 16 things. The list would be too long; count the groups with "
+            "sdata.count_ways_to_choose instead (this chapter).",
+        ),
+        code=("case:sdata.list_ways_to_choose|toppings: every choice of none, some or all of 3 toppings (8 ways), "
+              "and the count for 10 toppings (1024)",),
+        reading=(
+            "The first line says there are 8 ways to choose some of the 3 toppings. It counts every size, from "
+            "none to all 3. The order of the toppings does not matter. It also names the SymPy functions "
+            "underneath. The table lists the 8 ways, one in each row. Row 0 is empty: the plain pizza. Rows 1 to "
+            "3 hold one topping each. Rows 4 to 6 hold the pairs, and row 7 holds all three. An empty cell, shown "
+            "as NaN, means no further topping. Within each size, the rows keep the order of the list you gave. "
+            "The next line counts the ways for 10 toppings: 1,024. The last line repeats both counts. Say you "
+            "toss a fair coin for each topping, to put it on or leave it off. Then every pizza is equally likely, "
+            "and each has a chance of 1 in 8. In a report, write: \"Three toppings give 8 possible pizzas, the "
+            "plain one included.\""
+        ),
+        references=("kirk2023", "meurer2017"),
+        terms=("subset", "list of every subset"),
+        further=(
+            "A set is a collection of things, such as the toppings on a menu. A subset is some of them. It may "
+            "hold none of them, one of them, or all of them.",
+            "To count the subsets, go through the things one by one. Each one is either in or out. That gives two "
+            "choices for the first, two for the second, and so on. Three things give two times two times two. "
+            "That is eight.",
+            "Each new thing doubles the count. Ten things give over a thousand subsets. Twenty give over a "
+            "million. So a list of every subset soon becomes too long to print.",
+            "Two subsets are easy to forget. One is the empty one, with nothing in it. The other is the whole set. "
+            "Both of them count.",
+        ),
+    ),
+    Entry(
+        keys=(),
+        checklist=("AE07",),
+        title="How long a curved line is: the length of a curve",
+        question="How long is the curve that a formula draws between two points?",
+        idea=(
+            "Draw the curve y = x**2 from x = 0 to x = 1. How long is it, if you laid a string along it? A "
+            "straight line between the two ends is about 1.414 long. The curve bends, so it is longer. To measure "
+            "it, cut the curve into many tiny pieces. Each piece is almost straight. Its length comes from its "
+            "step across and its step up, as for the long side of a right-angled triangle. Add up all the "
+            "pieces, and let them get ever smaller. The sum is the length of the curve, which textbooks call the "
+            "arc length. formula.find_length_of_curve(between=[a, b]) works it out for a formula of one letter. "
+            "SymPy "
+            "does the adding up. It gives the exact answer, and the same answer as a decimal. When SymPy finds no "
+            "exact answer, simplydata stops. It then gives the sdata.find_area_under call that adds up the same "
+            "pieces as a decimal. The curve must be one smooth piece between the two ends. A break, a sharp "
+            "corner, or a stretch where the formula gives no real number stops it, with advice. A length is not "
+            "a chance. It sits here with the other maths basics of this chapter."
+        ),
+        use_when=(
+            "You have a formula y = f(x), and want the length of its curve between two values of x.",
+            "You want the exact length, with square roots and logs, when there is one.",
+            "The curve is one smooth piece between the two ends, with no breaks or sharp corners.",
+        ),
+        not_when=(
+            "You want the area under a curve, such as a chance from a density curve. Use "
+            "dist.find_chance_that_value (this chapter).",
+            "The curve has a sharp corner between the ends. simplydata stops and names the smooth pieces; measure "
+            "each with its own between= and add the lengths (this chapter).",
+            "You want how far apart the values of two groups are. Use table.compare_distributions_for with "
+            "show=\"wasserstein distance\" (this chapter).",
+        ),
+        code=("help:f.find_length_of_curve",),
+        reading=(
+            "The first line names the formula, x**2, and its one letter, x. The second line gives the length of "
+            "the curve from x = 0 to x = 1. The exact answer is asinh(2)/4 + sqrt(5)/2. Like sqrt, asinh is a "
+            "function on a scientific calculator. As a decimal, the length is about 1.47894. So the curve is "
+            "about 1.479 long. The straight line between the same ends is about 1.414 long. So the bend adds "
+            "about 0.065. The line also names the SymPy call underneath: line_integrate of 1 along the curve. The "
+            "length is in the units of x and y, so both must be in the same unit. If x is in metres and y in "
+            "seconds, a length has no meaning. In a report, write: \"The curve y = x**2 from 0 "
+            "to 1 is 1.479 long.\""
+        ),
+        references=("strang2016", "meurer2017"),
+        terms=("length of a curve",),
+        further=(
+            "Lay a piece of string along a curved road on a map. Then pull the string straight and measure it. "
+            "That is the length of the road.",
+            "A computer cannot lay string. So it cuts the curve into many short pieces. Each short piece is almost "
+            "a straight line. Its length is easy to find from how far it goes across and how far it goes up.",
+            "Add up the lengths of all the pieces. Then cut the curve into still shorter pieces, and add them up "
+            "again. The total settles down to one number. That number is the length of the curve.",
+            "A straight line is the shortest way between two points. So a curve between the same two points is "
+            "always at least as long as the straight line.",
         ),
     ),
     # ---------------------------------------------------------------- a distribution and what it tells you

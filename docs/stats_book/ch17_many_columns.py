@@ -74,9 +74,8 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.compare_spreads_of against="no links"', 'table.compare_spreads_of against="same spread and no '
-              'links"', "table.compare_spreads_of against= a list of lists",
-              "table.compare_shape_to a list of columns"),  # book gaps, batch D: entry text follows with the chapter extensions
-        checklist=("Y18",),  # Y18 (multivariate normality tests): entry text follows with the chapter extensions
+              'links"', "table.compare_spreads_of against= a list of lists"),
+        checklist=(),
         title="Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix",
         question="Before I look for hidden factors, are my test scores linked at all?",
         idea=(
@@ -131,6 +130,73 @@ ENTRIES = [
             "the links could be zero.",
             "A yes or no answer is not much. With many pupils, even very weak links give a small p-value. So also look "
             "at how strong the links are.",
+        ),
+    ),
+    Entry(
+        keys=("table.compare_shape_to a list of columns",),
+        checklist=("Y18",),
+        title="Several columns bell-shaped together: tests of multivariate normality",
+        question="Do my test scores, taken together, follow the bell shape for several columns?",
+        idea=(
+            "Some methods for several columns assume one shape for all of them at once. Bartlett's test above is "
+            "one. MANOVA, with a list of columns in compare_averages_of (chapter 5), is another. The shape is the "
+            "bell shape for several values, met in chapter 2 as the multivariate normal. Each column must be "
+            "bell-shaped, but that is not enough. Each pair of columns must also make an oval cloud of dots. "
+            "Being bell-shaped together is what textbooks call multivariate normality. So it asks more than each "
+            "column alone. Give compare_shape_to a list of columns and \"normal\", and it tests them together. The "
+            "default is the Henze-Zirkler test. It compares the distances between the rows with those the bell "
+            "shape gives. test_method=\"mardia\" runs Mardia's two tests. One looks at how lopsided the columns "
+            "are together, the other at their tails. With fewer than 20 rows, it uses a small-sample form. "
+            "test_method=\"royston\" joins the Shapiro-Wilk test of each column into one. simplydata runs it, as R "
+            "MVN does, for 4 to 2000 rows. Rows with an empty cell are left out, with a note. A column with one "
+            "value, or one that is a straight-line mix of the others, stops it. To check one column, name it "
+            "alone."
+        ),
+        use_when=(
+            "You plan a method that assumes several columns are bell-shaped together, such as MANOVA.",
+            "You have number columns measured on the same rows, and the rows are independent.",
+            "You want one test for the columns together, not one test for each column.",
+            "There are more rows than columns.",
+        ),
+        not_when=(
+            "You want to check one column. Name it alone, as in table.compare_shape_to(\"x1\", \"normal\") "
+            "(chapter 3).",
+            "You have hundreds of rows. Tiny, harmless departures then give small p-values; look at each column "
+            "with chart.draw_qq_dots too (chapter 2).",
+            "You want to test each group of rows. for_each_group_in= stops with advice: keep one group's rows and "
+            "test it alone (this chapter).",
+            "The columns are shares of a whole, which cannot be bell-shaped. Use table.add_log_ratio_columns "
+            "first (this chapter).",
+        ),
+        code=("underneath:table.compare_shape_to a list of columns",
+              "case:table.compare_shape_to|HolzingerSwineford1939, as the book reads it from R: Mardia's skewness "
+              "and kurtosis of the three visual tests (x1-x3) of 301 pupils together"),
+        reading=(
+            "The first code tests x1, x2 and x3 of the made-up table \"ability_tests\" together. These scores were "
+            "made from bell shapes, so they should pass. All 301 rows are used. The Henze-Zirkler test gives "
+            "HZ = 0.7734 and p = 0.550. Say the scores truly were bell-shaped together. Then a shape this far from "
+            "it would turn up in about 55 studies of 100. So there is no clear sign of a departure. That is not "
+            "proof of a bell shape. The second code reads the real scores of Holzinger and Swineford from R. "
+            "These pupils took the tests in 1939. The code runs Mardia's two tests. The skewness test gives a "
+            "chi-square of 39.34. That would turn up in fewer than 1 study in 10,000 if the bell shape held "
+            "(p < 0.0001). So the real scores lean to one side together. The kurtosis test gives z = 0.3851 and "
+            "p = 0.700. So there is no clear sign that their tails differ. One small p-value is enough, as the "
+            "printout says. The last line repeats the four numbers with all their digits. In a report, write: "
+            "\"By Mardia's test, x1 to x3 were not bell-shaped together (skewness p < 0.0001).\""
+        ),
+        references=("henze1990", "mardia1970", "royston1983", "korkmaz2014"),
+        terms=("bell-shaped together", "Henze-Zirkler test", "Mardia's test", "Royston's test"),
+        further=(
+            "Think of the heights and weights of many adults. Each column alone may be bell-shaped. Now plot one "
+            "against the other. The dots make an oval cloud. It is thickest in the middle and thins out evenly "
+            "towards the edges. That cloud is the bell shape for two columns at once.",
+            "Now picture a different cloud. Each column alone is still bell-shaped. But the dots form a cross, like "
+            "the letter X. The columns are bell-shaped one by one, but not together. A test of one column at a "
+            "time cannot see this.",
+            "A test of the joint shape looks at all the columns at once. A small p-value says that the cloud is not "
+            "the right shape. A large p-value says only that the data show no clear sign of a wrong shape.",
+            "With many rows, these tests notice even tiny bends in the cloud. Those may not matter for the method "
+            "you plan. So look at pictures of the columns too.",
         ),
     ),
     Entry(

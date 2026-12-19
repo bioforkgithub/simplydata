@@ -305,7 +305,7 @@ QUOTED_ELSEWHERE = {
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
          6: {"0.358", "0.623", "0.188", "1.19", "0.36", "0.62"}},  # Hartung-Knapp (entry 1), beside the normal
-    17: {17: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
+    17: {18: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)
