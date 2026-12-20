@@ -173,10 +173,10 @@ def _correction_method(kinds, name="Greenhouse-Geisser", code="GG") -> str:
         parts.append(f"{named(by_kind['two'])} {'has' if len(by_kind['two']) == 1 else 'have'} two matched groups, "
                      f"so there is nothing for {name}'s correction to correct")
     if "one" in by_kind:
-        parts.append(f"{name}'s epsilon {one} for {named(by_kind['one'])}, so no correction is needed")
+        parts.append(f"for {named(by_kind['one'])}, {name}'s epsilon {one}, so no correction is needed")
     if "unknown" in by_kind:
         parts.append(f"afex could not estimate {name}'s epsilon for {named(by_kind['unknown'])} (for "
-                     "example with fewer people than groups, or with no spread in the differences), so "
+                     "example with too few people for the number of groups, or with no spread in the differences), so "
                      f"{'its' if len(by_kind['unknown']) == 1 else 'their'} degrees of freedom are not corrected")
     return "; ".join(parts)
 

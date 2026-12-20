@@ -534,6 +534,7 @@ REFERENCES: dict[str, Reference] = {
     "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55(3):187-193.", doi="10.1198/000313001317098149"),
     "austin2015": _ref("Austin & Steyerberg 2015", "Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636.", doi="10.1016/j.jclinepi.2014.12.014"),
     "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
+    "lecoutre1991": _ref("Lecoutre 1991", "Lecoutre B (1991). A Correction for the Epsilon-Tilde Approximate Test in Repeated Measures Designs With Two or More Independent Groups. Journal of Educational Statistics (now Journal of Educational and Behavioral Statistics) 16(4):371-372.", doi="10.3102/10769986016004371"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
     "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
@@ -1268,13 +1269,15 @@ BASIS["table.compare_averages_of matched_by="] = _b(
     "and \"huynh-feldt\".", "convention")
 BASIS['table.compare_averages_of test_method="huynh-feldt"'] = _b(
     "The repeated-measures ANOVA with the Huynh-Feldt correction (R afex anova(correction = \"HF\"), from R car's "
-    "summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do.",
+    "summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do. With groups that do "
+    "not change within a person (a mixed ANOVA), car uses Lecoutre's (1991) corrected epsilon, so the Huynh-Feldt "
+    "df and p-value can differ from SPSS's, which uses the 1976 formula.",
     "Leave out test_method= (or test_method=\"greenhouse-geisser\") for the Greenhouse-Geisser correction.",
     "Huynh & Feldt 1976 corrected Greenhouse-Geisser's epsilon for its bias, which makes the Greenhouse-Geisser "
     "correction too strict when sphericity nearly holds; the Huynh-Feldt epsilon is never below Greenhouse-Geisser's, "
     "so it corrects less, and Haverkamp & Beauducel 2017 found it the better of the two corrections in their "
     "simulations. Its epsilon can be above 1, which car and afex then use as 1 (no correction).",
-    ("huynh1976", "greenhouse1959", "haverkamp2017"), "P3",
+    ("huynh1976", "lecoutre1991", "greenhouse1959", "haverkamp2017"), "P3",
     "Needs matched_by=; refused with based_on=\"trimmed averages\" (WRS2::rmanova has its own Huynh-Feldt-type "
     "correction); both epsilons are given in the result whichever is chosen.", "published")
 BASIS["table.compare_averages_of grouped_by="] = _b(

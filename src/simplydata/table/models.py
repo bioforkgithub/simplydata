@@ -1929,13 +1929,13 @@ class ModelWords:
             self._print_slopes(model, None)
             if fit.get("ddf") == "Kenward-Roger":
                 print("P-values: t-tests with Kenward-Roger degrees of freedom and standard errors and their 95 % "
-                      'intervals, run in R (lmerTest summary() and contest(ddf = "Kenward-Roger"), with pbkrtest); '
-                      "safer than Wald z-tests when there are few groups; Kenward and Roger (1997) also adjust the "
-                      "standard errors for the uncertainty in the estimated variances. Kenward-Roger needs a model fitted by REML, as explain() always fits "
-                      "it.")
+                      'intervals, run in R (lmerTest contest(ddf = "Kenward-Roger"), with pbkrtest vcovAdj()). They '
+                      "are safer than Wald z-tests when there are few groups. Kenward and Roger (1997) also adjust the "
+                      "standard errors for the uncertainty in the estimated variances. The method needs a REML fit, "
+                      "and explain() always fits by REML.")
             elif "satt" in fit:
                 print("P-values: t-tests with Satterthwaite degrees of freedom and their 95 % intervals, run in R "
-                      "(lmerTest summary() and contest()); safer than Wald z-tests when there are few groups.")
+                      "(lmerTest contest()); safer than Wald z-tests when there are few groups.")
             else:
                 print("P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R "
                       'confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R '
@@ -3375,9 +3375,13 @@ class ModelWords:
                                          ('effects="for the whole population"', effects != EFFECTS[0]),
                                          ("within_groups=", within != "alike")) if used]
         if grouped_by is None:
+            if p_value_by == "kenward-roger" and outcome != "numbers":
+                raise SimplydataError('Kenward-Roger is for mixed models of numbers (outcome="numbers" with '
+                                      f'grouped_by=), not for outcome="{outcome}". Leave out p_value_by=.')
             if p_value_by == "kenward-roger":
-                raise SimplydataError('Kenward-Roger is for mixed models (grouped_by=, rows that belong together); a '
-                                      "model without groups already has exact t-tests. Leave out p_value_by=, or add "
+                raise SimplydataError('Kenward-Roger is for mixed models (grouped_by=, rows that belong together), '
+                                      "where it corrects the tests for having few groups; a model without groups has "
+                                      "no groups to correct for. Leave out p_value_by=, or add "
                                       "grouped_by=, for example " + _call_example(column, variables or None,
                                                                                     grouped_by="school",
                                                                                     p_value_by="kenward-roger"))

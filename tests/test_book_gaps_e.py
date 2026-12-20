@@ -267,7 +267,7 @@ def test_kenward_roger_matches_lmertest_on_sleepstudy(needs_r, capsys):
         assert got[term]["p-value"] == pytest.approx(float(want["p"][i]), rel=1e-6), term
     assert got["Days"]["95 % CI low"] == pytest.approx(first(want["low"]), rel=1e-6)
     assert got["Days"]["95 % CI high"] == pytest.approx(first(want["high"]), rel=1e-6)
-    # balanced: Kenward-Roger and Satterthwaite give the same df (17) and the same standard errors here
+    # balanced: Kenward-Roger and Satterthwaite give the same df here (161 for Days)
     satt = r(SLEEP_KR.format(ddf="Satterthwaite"), packages=("lmerTest",))
     assert got["Days"]["degrees of freedom"] == pytest.approx(float(satt["df"][1]), rel=1e-6)
     assert got["Days"]["degrees of freedom"] == pytest.approx(161, rel=1e-6)
@@ -301,8 +301,8 @@ def test_kenward_roger_on_unbalanced_data_differs_from_satterthwaite_as_lmertest
         assert got[term]["standard error"] == pytest.approx(float(want["se"][i]), rel=1e-6), term
         assert got[term]["degrees of freedom"] == pytest.approx(float(want["df"][i]), rel=1e-6), term
         assert got[term]["p-value"] == pytest.approx(float(want["p"][i]), rel=1e-6), term
-    # the adjusted standard error is larger than the plain one, and the df differ from Satterthwaite's
-    assert float(want["se"][1]) > float(satt["se"][1])
+    # simplydata's adjusted standard error is larger than lmerTest's Satterthwaite one, and the df differ
+    assert got["age"]["standard error"] > float(satt["se"][1])
     assert got["age"]["degrees of freedom"] != pytest.approx(float(satt["df"][1]), rel=1e-4)
 
 
@@ -361,6 +361,7 @@ def test_kenward_roger_notes_large_tables(needs_r, capsys, monkeypatch):
 
 @pytest.mark.parametrize("options, words", [
     ({"p_value_by": "kenward-roger"}, "Kenward-Roger is for mixed models"),
+    ({"p_value_by": "kenward-roger", "outcome": "yes or no"}, 'not for outcome="yes or no". Leave out p_value_by='),
     ({"p_value_by": "kenward-roger", "grouped_by": "school", "outcome": "yes or no"},
      'p_value_by="kenward-roger" is for outcome="numbers"'),
     ({"p_value_by": "kenward-rogers", "grouped_by": "school"},
@@ -493,3 +494,109 @@ def test_pettitt_needs_readings_that_vary_and_at_least_4(needs_r):
         sdata.table({"x": [1.0, 2.0, 3.0]}).find_change_points_in("x", based_on="ranks")
     with pytest.raises(SimplydataError, match="readings that vary"):
         sdata.table({"x": [2.0] * 6}).find_change_points_in("x", based_on="ranks")
+
+
+# ---------------------------------------------------------------- the fix round of the review of PR #171 (2026-12-20)
+def test_kenward_roger_stop_without_groups_makes_no_claim_about_exact_tests():
+    school = sdata.get_example("school")
+    for column, outcome in (("marks", "numbers"), ("passed", "yes or no"), ("days_absent", "counts")):
+        with pytest.raises(SimplydataError) as stop:
+            school.explain(column, using=["hours"], outcome=outcome, p_value_by="kenward-roger")
+        text = str(stop.value)
+        assert "exact t-tests" not in text, outcome  # yes/no and count models get Wald z-tests
+        assert text[0].isupper(), text
+
+
+def test_kenward_roger_printout_names_only_what_runs(needs_r, capsys):
+    sleepstudy().explain("Reaction", using=["Days"], grouped_by="Subject", p_value_by="kenward-roger")
+    out = capsys.readouterr().out
+    line = next(x for x in out.splitlines() if x.startswith("P-values:"))
+    assert "summary()" not in line
+    assert 'contest(ddf = "Kenward-Roger")' in line and "vcovAdj()" in line
+
+
+def test_kenward_roger_with_crossed_groups_matches_lmertest(needs_r):
+    # the crossed branch of lmer_r: R lmerTest lmer(distance ~ age + (1 | Subject) + (1 | Sex)), summary(ddf = "KR")
+    want = r("d <- as.data.frame(nlme::Orthodont); d$Subject <- as.character(d$Subject); "
+             "d$Sex <- as.character(d$Sex); "
+             "m <- lmerTest::lmer(distance ~ age + (1 | Subject) + (1 | Sex), data = d, REML = TRUE); "
+             "s <- coef(summary(m, ddf = 'Kenward-Roger')); "
+             "list(b = s[, 'Estimate'], se = s[, 'Std. Error'], df = s[, 'df'], p = s[, 'Pr(>|t|)'])",
+             packages=("lmerTest", "pbkrtest", "nlme"))
+    table = sdata.get_example("Orthodont", from_r_package="nlme")
+    result = quiet(table.explain, "distance", using=["age"], grouped_by="Subject", crossed_with="Sex",
+                   p_value_by="kenward-roger")
+    got = by_term(result)
+    assert result.count_rows() == 2
+    for i, term in enumerate(["(intercept)", "age"]):
+        assert got[term]["estimate"] == pytest.approx(float(want["b"][i]), rel=1e-6), term
+        assert got[term]["standard error"] == pytest.approx(float(want["se"][i]), rel=1e-6), term
+        assert got[term]["degrees of freedom"] == pytest.approx(float(want["df"][i]), rel=1e-6), term
+        assert got[term]["p-value"] == pytest.approx(float(want["p"][i]), rel=1e-6), term
+
+
+@pytest.mark.parametrize("x, k", [([10.0, 1.0, 2.0, 1.0, 2.0], 1), ([2.0, 1.0, 2.0, 1.0, 10.0], 4)])
+def test_pettitt_change_at_either_end_gives_a_piece_of_one_reading(needs_r, x, k):
+    want = r(PETTITT_R, packages=("trend",), x=np.asarray(x))
+    assert int(first(want["k"])) == k and first(want["u"]) == 4 and first(want["p"]) == 1
+    rows = quiet(sdata.table({"x": x}).find_change_points_in, "x", based_on="ranks").as_pandas()
+    assert len(rows) == 2
+    assert list(rows["from"]) == [0, k] and list(rows["to"]) == [k - 1, len(x) - 1]
+    assert list(rows["readings"]) == [k, len(x) - k]
+    assert rows.loc[0, "average"] == pytest.approx(first(want["a1"]), rel=1e-12)
+    assert rows.loc[1, "average"] == pytest.approx(first(want["a2"]), rel=1e-12)
+    one = 0 if k == 1 else 1  # the piece of one reading has no standard deviation, as R sd() of one value
+    assert np.isnan(rows.loc[one, "standard deviation"])
+    assert rows.loc[1 - one, "standard deviation"] == pytest.approx(first(want["s2" if one == 0 else "s1"]),
+                                                                     rel=1e-12)
+    assert list(rows["statistic"]) == [4, 4] and list(rows["p-value"]) == [1, 1]
+
+
+def test_pettitt_p_value_above_one_half_is_not_printed_as_exact(needs_r, capsys):
+    x = [1.0, 4.0, 2.0, 3.0, 1.0, 4.0, 2.0, 3.0]
+    want = r(PETTITT_R, packages=("trend",), x=np.asarray(x))
+    assert first(want["p"]) == 1  # trend's min(1, 2 exp(...)): the cap
+    rows = sdata.table({"x": x}).find_change_points_in("x", based_on="ranks").as_pandas()
+    out = capsys.readouterr().out
+    assert len(rows) == 2 and list(rows["p-value"]) == [1, 1]  # the result keeps trend's value
+    assert "p = 1.000" not in out and "almost all of 100" not in out
+    assert "0.5 or more" in out and "only a rough guide" in out and "the most the formula allows" in out
+    # above 0.5 but below the cap (R: p = 0.708): rough, with no cap words and no number given as exact
+    y = [-0.62, -2.21, 1.12, -0.04, -0.02, 0.94, 0.82, 0.59, 0.92, 0.78, 0.07, -1.99]
+    p = first(r(PETTITT_R, packages=("trend",), x=np.asarray(y))["p"])
+    assert 0.5 < p < 1
+    sdata.table({"x": y}).find_change_points_in("x", based_on="ranks")
+    out = capsys.readouterr().out
+    assert "only a rough guide" in out and "the most the formula allows" not in out and "p = 0.7" not in out
+    # below 0.5 the p-value sentence is given as before (PagesData: p = 0.0146)
+    e = r("e <- new.env(); utils::data('PagesData', package = 'trend', envir = e); as.numeric(e$PagesData)",
+          packages=("trend",))
+    sdata.table({"x": np.asarray(e, float)}).find_change_points_in("x", based_on="ranks")
+    out = capsys.readouterr().out
+    assert "(p = 0.015)" in out and "only a rough guide" not in out
+
+
+# the book said the three methods were missing; the checklist marks them covered, so the book must not say so
+MISSING_CLAIMS = {"N05": ("Huynh-Feldt", "ch12_repeated_measures"), "M06": ("Kenward-Roger", "ch12_repeated_measures"),
+                  "AA15": ("Pettitt", "ch18_time_series")}
+
+
+@pytest.mark.parametrize("row", sorted(MISSING_CLAIMS))
+def test_the_book_does_not_call_a_covered_method_missing(row):
+    import re
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "docs"))
+    from stats_book import plan
+
+    status = {r["id"]: r["status"] for r in plan.checklist()}
+    assert status[row] == "covered"
+    name, chapter = MISSING_CLAIMS[row]
+    text = " ".join((root / "docs" / "stats_book" / f"{chapter}.py").read_text(encoding="utf-8").split())
+    text = text.replace('" "', "")  # join the pieces of each Python string
+    sentences = re.split(r"(?<=[.;])\s+", text)
+    missing = re.compile(r"not in (simplydata|explain\(\))|not yet in simplydata|simplydata lacks|R's trend package")
+    wrong = [s for s in sentences if name in s and missing.search(s)]
+    assert not wrong, f"{row} is covered, but the book says {name} is missing: {wrong}"

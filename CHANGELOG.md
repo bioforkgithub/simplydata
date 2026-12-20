@@ -15,6 +15,10 @@ names the new word; a renamed option keeps working for one release and prints a 
   (R trend::pettitt.test), with U* and the approximate p-value on each piece. Tests first (46 of the 47 fail on the old code),
   7 reliability-study cases (CO2, Blackmore, sleepstudy, the Nile, Page's series), method basis, other names,
   underneath entries, statistics-book plan and checklist (N05, M06, AA15 covered), counts.
+  After review: the statistics book no longer says these three are missing; a Pettitt p-value of 0.5 or more is
+  said to be rough (and 1 to be the cap) instead of printed as exact; the Huynh-Feldt help and method basis say
+  that in mixed designs car and afex use Lecoutre's (1991) corrected epsilon, which SPSS does not; the
+  Kenward-Roger stop without grouped_by= is true for every outcome, and its P-values line names only what runs.
 - A p-value that three decimals would show as 0.050 is now shown with enough digits to tell which side of 0.05 it
   is on ("p = 0.04995", "p = 0.05004"), so it no longer reads as not below 0.05 beside a sentence that says the
   0.05 line was crossed. p = 0.05 exactly and every other p-value are shown as before. The Shapiro-Wilk note of

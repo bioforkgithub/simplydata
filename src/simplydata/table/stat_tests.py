@@ -978,6 +978,8 @@ class StatTestWords:
         changes within a person and one that does not gives the mixed ANOVA. test_method="huynh-feldt" (also "hf" or
         "less strict") uses the Huynh-Feldt correction instead (afex anova(correction = "HF")): its epsilon is never
         below Greenhouse-Geisser's, so it corrects less; above 1 afex uses 1. The result gives both epsilons.
+        With groups that do not change within a person (a mixed ANOVA), afex and R car use Lecoutre's (1991)
+        corrected Huynh-Feldt epsilon, so their Huynh-Feldt df can differ from SPSS's, which uses the 1976 formula.
         grouped_by="tank" is for several rows from each tank, each tank in one group (nested): a
         nested ANOVA that tests the groups against the differences between tanks, R aov(length ~
         diet + Error(tank)) (needs R). A list of columns, compare_averages_of(["length", "width"],
