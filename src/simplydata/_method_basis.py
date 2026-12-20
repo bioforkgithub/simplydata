@@ -209,6 +209,7 @@ REFERENCES: dict[str, Reference] = {
     "baayen2008": _ref("Baayen et al. 2008", "Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59(4):390-412.", doi="10.1016/j.jml.2007.12.005"),
     "harville1977": _ref("Harville 1977", "Harville DA (1977). Maximum Likelihood Approaches to Variance Component Estimation and to Related Problems. Journal of the American Statistical Association 72:320-338.", doi="10.1080/01621459.1977.10480998"),
     "kenward1997": _ref("Kenward & Roger 1997", "Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997.", doi="10.2307/2533558"),
+    "halekoh2014": _ref("Halekoh & Højsgaard 2014", "Halekoh U, Højsgaard S (2014). A Kenward-Roger Approximation and Parametric Bootstrap Methods for Tests in Linear Mixed Models - The R Package pbkrtest. Journal of Statistical Software 59(9):1-32.", doi="10.18637/jss.v059.i09"),
     "dunnett1955": _ref("Dunnett 1955", "Dunnett CW (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association 50(272):1096-1121.", doi="10.1080/01621459.1955.10501294"),
     "olson1974": _ref("Olson 1974", "Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69(348):894-908.", doi="10.1080/01621459.1974.10480224"),
     "olson1976": _ref("Olson 1976", "Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586.", doi="10.1037/0033-2909.83.4.579"),
@@ -352,6 +353,7 @@ REFERENCES: dict[str, Reference] = {
     "yue2002": _ref("Yue et al. 2002", "Yue S, Pilon P, Phinney B et al. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16:1807-1829.", doi="10.1002/hyp.1095"),
     "zhang2007": _ref("Zhang & Siegmund 2007", "Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32.", doi="10.1111/j.1541-0420.2006.00662.x"),
     "pettitt1979": _ref("Pettitt 1979", "Pettitt AN (1979). A Non-Parametric Approach to the Change-Point Problem. Journal of the Royal Statistical Society Series C: Applied Statistics 28(2):126-135.", doi="10.2307/2346729"),
+    "cobb1978": _ref("Cobb 1978", "Cobb GW (1978). The problem of the Nile: Conditional solution to a changepoint problem. Biometrika 65(2):243-251.", doi="10.1093/biomet/65.2.243"),
     "killick2014": _ref("Killick & Eckley 2014", "Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19.", doi="10.18637/jss.v058.i03"),
     "wong2011": _ref("Wong 2011", "Wong B (2011). Points of view: Color blindness. Nature Methods 8:441-441.", doi="10.1038/nmeth.1618"),
     "liu2018": _ref("Liu & Heer 2018", "Liu Y, Heer J (2018). Somewhere Over the Rainbow. Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems:1-12.", doi="10.1145/3173574.3174172"),
@@ -398,7 +400,7 @@ REFERENCES: dict[str, Reference] = {
     "okada2013": _ref("Okada 2013", "Okada K (2013). Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova. Behaviormetrika 40(2):129-147.", doi="10.2333/bhmk.40.129"),
     "ernst2004": _ref("Ernst 2004", "Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685.", doi="10.1214/088342304000000396"),
     "greenhouse1959": _ref("Greenhouse & Geisser 1959", "Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112.", doi="10.1007/BF02289823"),
-    "haverkamp2017": _ref("Haverkamp & Beauducel 2017", "Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8.", doi="10.3389/fpsyg.2017.01841"),
+    "haverkamp2017": _ref("Haverkamp & Beauducel 2017", "Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8:1841.", doi="10.3389/fpsyg.2017.01841"),
     "hurlbert1984": _ref("Hurlbert 1984", "Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211.", doi="10.2307/1942661"),
     "zhang1998": _ref("Zhang & Yu 1998", "Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691.", doi="10.1001/jama.280.19.1690"),
     "wasserstein2016": _ref("Wasserstein & Lazar 2016", "Wasserstein RL, Lazar NA (2016). The ASA Statement on p -Values: Context, Process, and Purpose. The American Statistician 70:129-133.", doi="10.1080/00031305.2016.1154108"),
@@ -2757,8 +2759,8 @@ BASIS['table.find_change_points_in based_on="ranks"'] = _b(
     "Leave out based_on= for the PELT search, which finds several changes but gives no p-value.",
     "Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its "
     "p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the "
-    "printout says too.",
-    ("pettitt1979", "killick2014"), "P3",
+    "printout says too. On the Nile's yearly flow it finds the drop after 1898 that Cobb 1978 studied.",
+    ("pettitt1979", "killick2014", "cobb1978"), "P3",
     "Refused with penalty= and change=\"average and spread\"; fewer than 4 readings and readings that do not vary "
     "are refused; a note when more than half the readings share their value with another (ties weaken the ranks); "
     "when the statistic is as large at several places, the printout names them and shows the first.", "convention")
@@ -9003,9 +9005,9 @@ BASIS['table.explain p_value_by="kenward-roger"'] = _b(
     "p_value_by=\"satterthwaite\" for Satterthwaite degrees of freedom; leave out p_value_by= for Wald z-tests.",
     "Kenward & Roger 1997 adjust both the standard errors (for the uncertainty in the estimated variances) and the "
     "degrees of freedom of REML fits, which keeps the error rate near 5 % with few groups (Luke 2017). It needs the "
-    "REML fit, which explain() always uses. pbkrtest works with a matrix of rows by rows, so it is slow on large "
-    "tables.",
-    ("kenward1997", "luke2017"), "P5",
+    "REML fit, which explain() always uses. pbkrtest (Halekoh & Højsgaard 2014) works with a matrix of rows by "
+    "rows, so it is slow on large tables.",
+    ("kenward1997", "luke2017", "halekoh2014"), "P5",
     "outcome=\"numbers\" with grouped_by= only; above 3000 rows a note points to p_value_by=\"satterthwaite\" "
     "(emmeans' pbkrtest.limit), with no stop.", "published")
 BASIS['table.explain p_value_by="satterthwaite"'] = _b(

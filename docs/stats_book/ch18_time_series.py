@@ -734,9 +734,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_change_points_in",
-              'table.find_change_points_in based_on="ranks"'),  # book gaps, batch E1: entry text follows with the chapter extensions
-        checklist=("AA15",),  # AA15 (Pettitt's test) now covered: entry text follows with the chapter extensions
+        keys=("table.find_change_points_in",),
+        checklist=("AA15",),
         title="Where did the level jump: change points by PELT",
         question="Did the nitrate in the river drop at some point, and when?",
         idea=(
@@ -748,8 +747,8 @@ ENTRIES = [
             "change=\"average and spread\" lets the spread jump too. The method finds the points that its model and "
             "penalty allow. A smaller penalty finds more points, and a larger one fewer. A found point is not proof "
             "of a real event. It only says that the average looks different on the two sides. Linked neighbouring "
-            "readings can look like small jumps. based_on=\"ranks\" runs Pettitt's test of a single change point instead. "
-            "The readings must be in order and filled in. It runs in R."
+            "readings can look like small jumps. based_on=\"ranks\" runs Pettitt's test of a single change point instead "
+            "(next entry)."
         ),
         use_when=(
             "You expect the level of a series to jump, but do not know when.",
@@ -757,11 +756,11 @@ ENTRIES = [
             "You want the same answer as R changepoint, with a known penalty.",
         ),
         not_when=(
-            "You know the date of the change and want its size. Use table.fit_line with changes_at= (next entry, "
-            "this chapter).",
+            "You know the date of the change and want its size. Use table.fit_line with changes_at= (this "
+            "chapter).",
             "The level changes slowly, not in jumps. Use table.find_trend_of (this chapter).",
-            "You want a p-value for one change point. Use based_on=\"ranks\" (Pettitt's test), or changes_at= if the "
-            "date is known (this chapter).",
+            "You want a p-value for one change point. Use based_on=\"ranks\" (Pettitt's test, next entry), or "
+            "changes_at= if the date is known (this chapter).",
         ),
         code=("help:table.find_change_points_in", "underneath:table.find_change_points_in"),
         reading=(
@@ -785,6 +784,66 @@ ENTRIES = [
             "Each cut has a cost. Without a cost, the search would cut everywhere and call every wobble a step.",
             "The size of the cost decides how many steps you find. So the answer depends on a setting, and a step "
             "found is a hint to check, not a proof.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E1: AA15 (Pettitt's test)
+    Entry(
+        keys=('table.find_change_points_in based_on="ranks"',),
+        checklist=(),
+        title="Did the level change once, beyond chance: Pettitt's test",
+        question="Did the yearly flow of the Nile drop once, and when? Could chance alone give a split this clear?",
+        idea=(
+            "Say a river runs high for years, then drops and stays lower. Pettitt's test asks whether a series has "
+            "one change in its level. It turns the readings into ranks first (chapter 4). Then it tries every place "
+            "to split the series in two. At each split, it asks how far the ranks before lie above or below the "
+            "ranks after. This is the Mann-Whitney statistic of the split (chapter 4). The split where it is "
+            "largest is the likely change point. That largest value is called U*. The test needs no bell shape, "
+            "because it uses ranks. based_on=\"ranks\" runs it, as R trend does. It gives a p-value for the change, "
+            "which the PELT search of the last entry does not. The p-value is an approximation, good when it is "
+            "below 0.5. At 0.5 or more, read it only as a rough guide; simplydata never prints more than 1. The "
+            "test finds one change only. With two changes, it may find one of them, or neither. When more than half "
+            "the readings share their value with another, the printout adds a note: ties weaken the ranks. The "
+            "test also assumes that the readings are independent. The readings must be in time order and filled "
+            "in."
+        ),
+        use_when=(
+            "You expect at most one change in the level of a series, at a time you do not know.",
+            "You want a p-value for that change.",
+            "The readings may be lopsided or have far-out values, so ranks suit them.",
+        ),
+        not_when=(
+            "There may be several changes. Leave out based_on= for the PELT search (last entry, this chapter).",
+            "You know the date of the change. Use table.fit_line with changes_at= (next entry, this chapter).",
+            "The level drifts slowly, not in a jump. Use table.find_trend_of (this chapter).",
+            "Each reading is strongly linked to the one before. Check first with table.find_autocorrelation_of "
+            "(this chapter).",
+        ),
+        code=('underneath:table.find_change_points_in based_on="ranks"',),
+        reading=(
+            "The code reads the Nile from R. It holds the yearly flow at Aswan from 1871 to 1970, in 100 million "
+            "cubic metres. All 100 readings are used. The test finds the most likely change after 1898. The average "
+            "flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. Say the level truly never changed. Then a "
+            "split this clear would turn up in fewer than 1 study in 10,000. That p-value is far below 0.5, so the "
+            "approximation is good here. The Method line names the R call. It also says again that the test finds "
+            "one change only. Cobb (1978) studied the same drop after 1898. A test alone cannot show its cause. "
+            "The PELT search of the last entry, run on these flows, "
+            "also finds just one change, after 1898. We also checked each piece with table.find_autocorrelation_of. "
+            "In neither piece is the link with the year before outside the band of random noise. So the readings "
+            "are close enough to independent. In a report, write it like this. \"Pettitt's test found one change "
+            "in the yearly flow of the Nile, after 1898 (U* = 1617, p < 0.0001). The mean flow fell from 1098 to "
+            "850 (100 million cubic metres).\""
+        ),
+        references=("pettitt1979", "cobb1978"),
+        terms=("Pettitt's test",),
+        further=(
+            "Picture the yearly rainfall of a town, written on cards in year order. Each card also gets a rank: 1 "
+            "for the driest year, 2 for the next, and so on up.",
+            "Now cut the pile of cards in two. Say the early years were wetter. Then the early cards hold mostly "
+            "high ranks, and the later cards mostly low ones.",
+            "Try every place to cut. The cut where the two piles differ most is the best guess for the change.",
+            "Then ask how often pure chance would give a cut this clear. That is the p-value. Only the ranks are "
+            "used, so one very wet year cannot pull the answer far.",
+            "The test looks for one cut only. A series with two changes needs a search, such as PELT.",
         ),
     ),
     Entry(

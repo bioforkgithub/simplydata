@@ -5,6 +5,14 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps E1: chapter 12 gains "A less strict correction for the same plants" (the
+  Huynh-Feldt correction on R's CO2 grasses, where sphericity clearly fails; Lecoutre's form in mixed designs, and why
+  SPSS can differ) and "Tests that allow for unsure variances" (Kenward-Roger on ChickWeight, beside the Satterthwaite
+  entry), and chapter 18 gains "Did the level change once, beyond chance" (Pettitt's test on the Nile's yearly flow).
+  A new reliability-study case is the book's CO2 example, checked against the epsilons and F test worked out in NumPy
+  and SciPy and against R afex. New references Halekoh & Højsgaard (2014) and Cobb (1978); the article number of
+  Haverkamp & Beauducel (2017); four glossary terms (epsilon, Lecoutre's correction, Kenward-Roger method, Pettitt's
+  test); the Greenhouse-Geisser text and glossary say "a number called epsilon" instead of "a factor".
 - Book gaps, batch E1 (the statistics book's topic checklist): `compare_averages_of(..., matched_by=,
   test_method="huynh-feldt")` gives the repeated-measures ANOVA with the Huynh-Feldt correction (R afex
   `correction = "HF"`; also "less strict"); an epsilon above 1 is used as 1, as afex and car do, and the printout says

@@ -777,7 +777,9 @@ TERMS: dict[str, Term] = {
                        "spread.", 12),
     "Mauchly's test": Term("A test of sphericity. With few people it misses real problems.", 12),
     "Greenhouse-Geisser correction": Term("A correction of a repeated-measures ANOVA for a lack of sphericity. It "
-                                          "shrinks the degrees of freedom by a factor called epsilon.", 12),
+                                          "multiplies the degrees of freedom by a number called epsilon.", 12),
+    "epsilon": Term("In a repeated-measures ANOVA, the number a sphericity correction multiplies the degrees of "
+                    "freedom by. 1 means no correction, and a lower value a larger one.", 12),
     "mixed ANOVA": Term("An ANOVA with times measured within people and groups, such as wards, that differ between "
                         "people.", 12),
     "generalised eta-squared": Term("The share of the differences explained by a column in an ANOVA, worked out so "
@@ -802,6 +804,8 @@ TERMS: dict[str, Term] = {
                            "several examiners.", 12),
     "Satterthwaite degrees of freedom": Term("Degrees of freedom of a test in a mixed model, worked out from how "
                                              "much the data say about each effect.", 12),
+    "Kenward-Roger method": Term("Tests for mixed models that allow for the uncertainty in the estimated variances. "
+                                "They adjust the wobble of each effect, then pick degrees of freedom to match.", 12),
     "generalised linear mixed model": Term("A mixed model for yes or no, or count outcomes.", 12),
     "Laplace approximation": Term("A quick way to work out the likelihood of a generalised linear mixed model, "
                                   "which has to average over every possible level of each group. It is the default "
@@ -835,7 +839,10 @@ TERMS: dict[str, Term] = {
                          "differences between units.", 12),
     "pseudoreplication": Term("Counting repeated samples from one unit as if they were separate units. It makes "
                               "p-values far too small.", 12),
-    "Huynh-Feldt correction": Term("A milder shrinking of the degrees of freedom than Greenhouse-Geisser's, for when sphericity fails.", 12),
+    "Huynh-Feldt correction": Term("A correction for a lack of sphericity that is less strict than "
+                                   "Greenhouse-Geisser's. Its epsilon is never below theirs, and above 1 it is used as 1.", 12),
+    "Lecoutre's correction": Term("Lecoutre's 1991 fix of the Huynh-Feldt epsilon for designs with groups that stay "
+                                  "the same within a person. R car and afex use it; SPSS does not.", 12),
     "within-subject confidence interval": Term("An error bar for repeated measures that takes each person's own level away first, so it matches the test.", 12),
     "group-mean centring": Term("Taking each group's average away from a column, so it says how far a row lies from its group.", 12),
     "grand-mean centring": Term("Taking the average of all rows away from a column, which moves its zero to the average.", 12),
@@ -1184,6 +1191,8 @@ TERMS: dict[str, Term] = {
     "PELT": Term("A fast search that finds the best set of change points for a given penalty.", 18),
     "change-point penalty": Term("The price each extra change point must pay. A larger penalty finds fewer "
                                  "points.", 18),
+    "Pettitt's test": Term("A rank test of whether a series has one change in its level. It tries every split and "
+                           "keeps the one where the ranks before and after differ most.", 18),
     "interrupted time series": Term("A study of a series before and after an event of known date, asking whether "
                                     "the level or the trend changed.", 18),
     "level change": Term("In an interrupted time series, the jump of the line at the event.", 18),

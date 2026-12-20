@@ -24,6 +24,32 @@ CO2_OURS = """
 CO2_R = """
     d <- data.frame(Plant, Type, Treatment, conc = factor(conc), uptake)
 """
+CO2_BY_HAND = """
+    import numpy as np
+    from scipy import stats
+    wide = data.pivot_table(index="Plant", columns="conc", values="uptake", observed=True)
+    who = data.drop_duplicates("Plant").set_index("Plant").loc[wide.index]
+    cell = (who["Type"].astype(str) + "/" + who["Treatment"].astype(str)).to_numpy()
+    y = wide.to_numpy(dtype=float)
+    n, k = y.shape
+    groups = sorted(set(cell))
+    q, _ = np.linalg.qr(np.column_stack([np.ones(k), np.eye(k)[:, :k - 1]]))
+    c = q[:, 1:]                                   # orthonormal contrasts, each orthogonal to the mean
+    z = y @ c
+    d = k - 1
+    resid = np.vstack([z[cell == g] - z[cell == g].mean(axis=0) for g in groups])
+    df_error = n - len(groups)
+    s = resid.T @ resid / df_error
+    gg = np.trace(s) ** 2 / (d * np.trace(s @ s))
+    hf = min(1.0, ((df_error + 1) * d * gg - 2) / (d * (df_error - d * gg)))   # Lecoutre (1991): N - g + 1
+    ss_error = np.trace(resid.T @ resid)
+    chilled = who["Treatment"].astype(str).to_numpy()
+    ss_tc = sum((chilled == t).sum() * ((z[chilled == t].mean(axis=0) - z.mean(axis=0)) ** 2).sum()
+                for t in set(chilled))
+    f_tc = (ss_tc / d) / (ss_error / (d * df_error))
+    {"Greenhouse-Geisser epsilon": gg, "Huynh-Feldt epsilon": hf, "conc df 1": d * hf,
+     "Treatment : conc p-value": stats.f.sf(f_tc, d * hf, d * df_error * hf)}
+"""
 BLACKMORE_OURS = """
     table = sdata.table(data)
     table.add_column("lex", "log(exercise + 5/60) / log(2)")
@@ -88,6 +114,32 @@ def _cases(Case):
              """), r_packages=("car",), r_tolerance=1e-8,
              note="car's summary(multivariate = FALSE) works the epsilon out from the wide model, the route afex calls; "
                   "here it is called by hand with sum-to-zero contrasts, as afex sets them."),
+        Case("table.compare_averages_of", "CO2, as the book reads it from R: uptake of 12 grasses at 7 CO2 "
+             "concentrations, the Huynh-Feldt and Greenhouse-Geisser epsilons of the mixed ANOVA", "CO2", "real data",
+             option='test_method="huynh-feldt"',
+             ours="""
+                 table = sdata.get_example("CO2", from_r_package="datasets")
+                 anova = table.compare_averages_of("uptake", for_each_group_in=["conc", "Type", "Treatment"],
+                                                   matched_by="Plant", test_method="huynh-feldt")
+                 {"Greenhouse-Geisser epsilon": anova.get_cell_at(row=3, column="Greenhouse-Geisser epsilon"),
+                  "Huynh-Feldt epsilon": anova.get_cell_at(row=3, column="Huynh-Feldt epsilon"),
+                  "conc df 1": anova.get_cell_at(row=3, column="degrees of freedom 1"),
+                  "Treatment : conc p-value": anova.get_cell_at(row=5, column="p-value")}
+             """, ours_r=("afex",),
+             parent=CO2_BY_HAND, parent_label="the epsilons and F test worked out in NumPy and SciPy from the "
+                                              "plants' values on orthonormal contrasts (Huynh-Feldt as Lecoutre "
+                                              "1991 corrected it)", parent_tolerance=1e-9,
+             r=_join(CO2_R, """
+                 a <- afex::aov_ez(id = "Plant", dv = "uptake", data = d, within = "conc",
+                                   between = c("Type", "Treatment"))
+                 t <- anova(a, correction = "HF", es = "ges")
+                 adj <- suppressWarnings(summary(a))$pval.adjustments
+                 list(`Greenhouse-Geisser epsilon` = adj["conc", "GG eps"], `Huynh-Feldt epsilon` = adj["conc", "HF eps"],
+                      `conc df 1` = t["conc", "num Df"], `Treatment : conc p-value` = t["Treatment:conc", "Pr(>F)"])
+             """), r_packages=("afex",), r_tolerance=1e-9,
+             note="The statistics book's example (chapter 12): Mauchly's test and both epsilons say sphericity is not "
+                  "met. The NumPy route uses the balanced design (3 plants in each type and treatment), where the "
+                  "type 3 sums of squares are the plain ones."),
         # ---------------------------------------------------------------- M06: Kenward-Roger
         Case("table.explain", "Blackmore: exercise of 231 teenage girls at unequal visits, by age and group, "
              "Kenward-Roger t-tests (lmerTest)", "Blackmore (carData)", "real data", option='p_value_by="kenward-roger"',
