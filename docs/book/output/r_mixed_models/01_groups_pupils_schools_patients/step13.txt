@@ -1,5 +1,6 @@
-Comparing the average "pain" for each "ward", with several rows from each "patient" (200 "patient" groups inside 2 "ward" groups, 600 rows): a nested ANOVA, so "ward" is tested against the differences between "patient" groups, not between rows.
-  averages: ward A 5.17, ward B 4.68
-  "ward": F = 4.75, df = 1 and 198; about 3 of 100 studies would show this much if the averages truly did not differ (p = 0.031).
-  Variances (R lme4::lmer(), REML): between "patient" groups 1.89, between rows of a "patient" 1.92: about 50 % of the differences the groups do not explain lies between "patient" groups.
-Method: R aov(pain ~ ward + Error(patient)), the classical nested table: "ward" tested against the mean square between "patient" groups (7.59 on 198 df); the variances from R lme4::lmer(pain ~ ward + (1 | patient)).
+Comparing the average "pain" with a repeated-measures ANOVA: 200 "patient" each measured in every group of "week".
+  average "pain" for each "week": pain_week_0 5.99, pain_week_4 4.82, pain_week_8 3.98
+  "week": F = 225, df = 1.97 and 392 (Greenhouse-Geisser corrected), generalised eta-squared 0.177; fewer than 1 in 10,000 studies would show this much if the averages truly did not differ (p < 0.0001).
+  Sphericity of week (Mauchly's test, W = 0.984): about 20 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.197); Greenhouse-Geisser epsilon 0.984, Huynh-Feldt epsilon 0.994.
+Method: R afex::aov_ez(id = "patient", dv = "pain", within = "week") with type 3 tests; the degrees of freedom of the repeated groups are corrected with Greenhouse-Geisser's epsilon (anova(correction = "GG")), which allows for repeated values being more alike in some pairs of groups than others. Generalised eta-squared: the share of the differences explained.
+To see which groups differ: table.find_model_averages_of("pain", for_each_group_in="week", grouped_by="patient").
