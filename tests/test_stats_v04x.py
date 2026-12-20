@@ -296,7 +296,7 @@ def test_percent_to_trial_and_other_kinds(engine, capsys):
     assert got["effect size"] == pytest.approx(0.184690482422259, rel=1e-9)
     shown = capsys.readouterr().out
     assert ("If the percent were truly 40 %, a difference this big or bigger would turn up in about 5 of 100 studies "
-            "like this one (p = 0.050).") in shown and "This does not show" not in shown
+            "like this one (p = 0.0499).") in shown and "This does not show" not in shown
     flags = make(pd.DataFrame({"ok": [True] * 59 + [False] * 61, "n": [1] * 59 + [0] * 61}), engine)
     assert row(flags.compare_percent_to("ok", percent=40))["p-value"] == pytest.approx(got["p-value"])
     assert row(flags.compare_percent_to("n", percent=40))["p-value"] == pytest.approx(got["p-value"])

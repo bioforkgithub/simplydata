@@ -5,6 +5,13 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- A p-value that three decimals would show as 0.050 is now shown with enough digits to tell which side of 0.05 it
+  is on ("p = 0.04995", "p = 0.05004"), so it no longer reads as not below 0.05 beside a sentence that says the
+  0.05 line was crossed. p = 0.05 exactly and every other p-value are shown as before. The Shapiro-Wilk note of
+  the group tests now uses the same display.
+- A large p-value in the test of a fitted shape (compare_shape_to(column, "lognormal") and the other families) now
+  prints "There is no clear sign that the values of ... do not follow a ... distribution" instead of "could well
+  follow", as the other shape and steadiness tests say it. The lesson 20 answer says it the same way.
 - Statistics book, "Not in simplydata yet": each of the 86 topics now gives "Learn it", the official page of the
   function that does it, and "How to do it today", one line on carrying the table over with table.as_pandas() or
   table.save() and going on in that package. A test checks every link is there and the line uses only simplydata words.

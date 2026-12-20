@@ -522,8 +522,9 @@ ENTRIES = [
               'underneath:table.compare_each_pair_of test_method="lsd"'),
         reading=(
             "The first part is Scheffé's test. North field averages 8.60 more plants than South field. The interval "
-            "runs from 0.00955 to 17.2, and p = 0.050. Tukey's interval for the same pair ran from 0.376 to 16.8. "
-            "Scheffé's is wider, as expected. The other pairs give p = 0.738 and p = 0.213. The second part is "
+            "runs from 0.00955 to 17.2, and p = 0.0497, just below 0.05. Tukey's interval for the same pair ran "
+            "from 0.376 to 16.8. Scheffé's is wider, as expected. The other pairs give p = 0.738 and p = 0.213. "
+            "The second part is "
             "Fisher's LSD. Its first line says it plainly: the p-values are not adjusted. North against South gives p "
             "= 0.015, with an interval from 1.79 to 15.4. River against South gives p = 0.082, and North against River "
             "p = 0.440. The LSD intervals are the narrowest. There are three fields, and the classic ANOVA of the "

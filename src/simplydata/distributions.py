@@ -2587,8 +2587,9 @@ def shape_test(values, name, seed=SEED, samples=SHAPE_TEST_SAMPLES, column=None,
     what = f'"{column}"' if column else "the numbers"
     title = family.title if isinstance(family, Family) else f"SciPy {family}"
     fitted_words = _param_short(dist)
-    looks = "do not look like" if p < 0.05 else "could well follow"
-    sentence = (f"The values of {what} {looks} a {title} distribution (Anderson-Darling A = {a:.3f}, {len(x)} values; "
+    said = (f"The values of {what} do not look like" if p < 0.05 else
+            f"There is no clear sign that the values of {what} do not follow")
+    sentence = (f"{said} a {title} distribution (Anderson-Darling A = {a:.3f}, {len(x)} values; "
                 f"fitted {fitted_words}). "
                 + _p_sentence(p, f"the values truly came from a {title} distribution",
                               f"a shape this far from {title} or further", f"that they follow a {title} distribution"))

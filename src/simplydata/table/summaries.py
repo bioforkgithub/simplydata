@@ -531,12 +531,25 @@ def _strength(r: float) -> str:
 
 
 def _p_shown(p: float) -> str:
-    """"p = 0.031", "p = 0.0026" or "p < 0.0001"."""
+    """"p = 0.031", "p = 0.0004" or "p < 0.0001". A p-value that 3 decimals would show as 0.050 but that is
+    not exactly 0.05 gets as many digits as it takes to show which side of 0.05 it is on ("p = 0.04995",
+    "p = 0.05004"), because the words next to it say whether the 0.05 line was crossed."""
     if p is None or math.isnan(p):
         return "p cannot be worked out"
     if p < 0.0001:
         return "p < 0.0001"
-    return f"p = {p:.4f}" if p < 0.001 else f"p = {p:.3f}"
+    if p < 0.001:
+        return f"p = {p:.4f}"
+    shown = f"{p:.3f}"
+    if shown == "0.050" and p != 0.05:
+        digits = 4
+        while digits < 17:
+            rounded = float(f"{p:.{digits}g}")
+            if rounded != 0.05 and (rounded < 0.05) == (p < 0.05):
+                break
+            digits += 1
+        shown = f"{p:.{digits}g}"
+    return f"p = {shown}"
 
 
 def _studies(p: float) -> str:
