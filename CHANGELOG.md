@@ -5,6 +5,16 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch E1 (the statistics book's topic checklist): `compare_averages_of(..., matched_by=,
+  test_method="huynh-feldt")` gives the repeated-measures ANOVA with the Huynh-Feldt correction (R afex
+  `correction = "HF"`; also "less strict"); an epsilon above 1 is used as 1, as afex and car do, and the printout says
+  so. Both epsilons are now in the result table ("Huynh-Feldt epsilon" is new). `explain(..., grouped_by=,
+  p_value_by="kenward-roger")` gives t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R
+  lmerTest with pbkrtest; also "few groups, adjusted errors"), from the REML fit, with a note above 3000 rows that
+  points to "satterthwaite". `find_change_points_in(..., based_on="ranks")` runs Pettitt's test of one change in level
+  (R trend::pettitt.test), with U* and the approximate p-value on each piece. Tests first (46 of the 47 fail on the old code),
+  7 reliability-study cases (CO2, Blackmore, sleepstudy, the Nile, Page's series), method basis, other names,
+  underneath entries, statistics-book plan and checklist (N05, M06, AA15 covered), counts.
 - A p-value that three decimals would show as 0.050 is now shown with enough digits to tell which side of 0.05 it
   is on ("p = 0.04995", "p = 0.05004"), so it no longer reads as not below 0.05 beside a sentence that says the
   0.05 line was crossed. p = 0.05 exactly and every other p-value are shown as before. The Shapiro-Wilk note of

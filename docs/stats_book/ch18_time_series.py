@@ -734,8 +734,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_change_points_in",),
-        checklist=("AA15",),
+        keys=("table.find_change_points_in",
+              'table.find_change_points_in based_on="ranks"'),  # book gaps, batch E1: entry text follows with the chapter extensions
+        checklist=("AA15",),  # AA15 (Pettitt's test) now covered: entry text follows with the chapter extensions
         title="Where did the level jump: change points by PELT",
         question="Did the nitrate in the river drop at some point, and when?",
         idea=(

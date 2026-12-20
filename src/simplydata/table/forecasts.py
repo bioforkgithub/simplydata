@@ -15,7 +15,7 @@ import numpy as np
 from .. import _forecast as fc
 from .._errors import SimplydataError, choice_error, friendly
 from .._time_axis import future_times, need_filled, need_regular, series_of
-from .stat_tests import _num, _p_shown
+from .stat_tests import _list_words, _num, _p_shown
 
 SHOWS = ("forecast", "model")
 CALENDAR_WORDS = {"months": "month", "quarters": "quarter", "years": "year"}
@@ -161,6 +161,49 @@ def _with_outside(one, column, outside, frame, held, steps_ahead, step_name):
                               "in the rows to forecast.")
     n = len(values) - future
     return values[:n], x[:n], x[n:], list(one.rows[n:])
+
+
+def _pettitt_rows(one, column, raw, groups):
+    """find_change_points_in(based_on="ranks") for one series: R trend::pettitt.test, its two pieces as rows (with
+    the statistic and the p-value), and the sentences (book gaps, batch E1, AA15)."""
+    from .summaries import _p_sentence
+
+    n = len(one.values)
+    if np.all(one.values == one.values[0]):
+        raise SimplydataError("find_change_points_in() needs readings that vary; here every reading is the same, "
+                              "so there is no change to find.")
+    got = fc.r_pettitt(one.values)
+    k = got["k"][0]  # trend: the last reading before the change (R counts from 1)
+    if raw is not None:
+        at = [_time_value(raw[one.rows[i]]) for i in (0, k - 1, k, n - 1)]
+        before, after, where = "up to", "from", ["after " + _shown(_time_value(raw[one.rows[j - 1]]))
+                                                 for j in got["k"]]
+    else:
+        at = [0, k - 1, k, n - 1]
+        before, after, where = "up to reading", "from reading", [f"after reading {j - 1}" for j in got["k"]]
+    what = f'"{column}"' + (f" for {one.label}" if one.label else "")
+    average = got["average"]
+    p = got["p"]
+    u = f"{got['statistic']:.0f}"  # twice a rank sum minus a whole number: always whole
+    print(f"The most likely change in {what} is {where[0]}: the average is {_num(average[0])} {before} "
+          f"{_shown(at[1])}, then {_num(average[1])} {after} {_shown(at[2])} on (Pettitt's test, U* = {u}).")
+    if len(where) > 1:
+        print(f"  Pettitt's statistic is as large {_list_words(where)}; the first is shown.")
+    print("  " + _p_sentence(p, if_none="there were truly no change in level", this="a split this clear",
+                             not_shown=None))
+    if p >= 0.05:
+        print("  So there is no clear sign of a change in level; the split shown is only the most likely place if "
+              "there is one.")
+    if got["tied"] > n / 2:
+        print(f"  Note: {got['tied']} of the {n} readings share their value with another; many ties weaken a rank "
+              "test such as Pettitt's.")
+    rows = []
+    for j, (first, last, count) in enumerate(((at[0], at[1], k), (at[2], at[3], n - k))):
+        row = {", ".join(groups): one.label} if groups else {}
+        row.update({"piece": j + 1, "from": first, "to": last, "readings": count, "average": float(average[j]),
+                    "standard deviation": float(got["spread"][j]), "statistic": got["statistic"], "p-value": p})
+        rows.append(row)
+    return rows
 
 
 class ForecastWords:
@@ -472,7 +515,8 @@ class ForecastWords:
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_change_points_in(self: _Same, column=None, sorted_by=None, change="average", penalty="mbic", for_each_group_in=None) -> _Same:
+    def find_change_points_in(self: _Same, column=None, sorted_by=None, change="average", penalty="mbic", for_each_group_in=None,
+                              based_on="averages") -> _Same:
         """Find the points where the average of a column jumps to a new level (R changepoint, PELT).
 
         table = sdata.get_example("river")
@@ -486,12 +530,27 @@ class ForecastWords:
         R), "bic", "aic" or "hannan-quinn" sets how big a jump must be to count (a smaller penalty, such
         as "aic", finds more points). The readings are taken in order; they need no empty cells. Runs
         in R itself (simplydata[r]).
+        based_on="ranks" runs Pettitt's test instead (R trend::pettitt.test()): the one most likely change in level,
+        found from the ranks of the readings (a Mann-Whitney statistic at every split), with a p-value. It finds one
+        change only, and its p-value is an approximation, good below 0.5; the two pieces come back with the
+        statistic (U*) and the p-value on each row. It takes no penalty= and looks for a change in the average only.
+          table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station", based_on="ranks")
         """
         step_name = "find_change_points_in"
         example = 'table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")'
         self._need_name(step_name, "the column", column, example)
         kind = fc.read_change(change, step_name)
         chosen_penalty = fc.read_penalty(penalty, step_name)
+        if based_on not in ("averages", "ranks"):
+            raise choice_error(step_name, "based_on", based_on, ["averages", "ranks"])
+        ranks = based_on == "ranks"
+        if ranks and chosen_penalty != "mbic":
+            raise SimplydataError('Pettitt\'s test (based_on="ranks") has no penalty: it tests the one most '
+                                  'likely change. Leave out penalty=, or leave out based_on= for the PELT search with '
+                                  f'penalty="{penalty}".')
+        if ranks and kind != "average":
+            raise SimplydataError('Pettitt\'s test (based_on="ranks") looks for one shift in level, not in the spread: '
+                                  'leave out change=, or leave out based_on= for change="average and spread" (PELT).')
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
         raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
         rows = []
@@ -499,6 +558,9 @@ class ForecastWords:
             need_filled(one, column, step_name, sorted_by)
             if len(one.values) < 4:
                 raise SimplydataError(f"{step_name}() needs at least 4 readings; there are {len(one.values)}.")
+            if ranks:
+                rows += _pettitt_rows(one, column, raw, groups)
+                continue
             got = fc.r_change_points(one.values, kind, chosen_penalty)
             starts, ends = got["starts"], got["ends"]
             if raw is not None:
@@ -525,6 +587,14 @@ class ForecastWords:
                             "readings": int(ends[j] - starts[j] + 1), "average": float(got["average"][j]),
                             "standard deviation": float(got["spread"][j])})
                 rows.append(row)
+        if ranks:
+            print("Method: Pettitt's rank test for one change in level, as R trend::pettitt.test(x) (run in R): U* is the "
+                  "largest Mann-Whitney statistic over every split, the change is after the reading where it is "
+                  "largest, and the averages and standard deviations of the two pieces are R mean() and sd(). "
+                  "Pettitt's p-value is an approximation (Pettitt 1979), good when it is below 0.5. The test finds one "
+                  "change only; for several, leave out based_on= (the PELT search).")
+            data = {key: [r[key] for r in rows] for key in rows[0]}
+            return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
         call = ('changepoint::cpt.mean(x / s, method = "PELT", penalty = "{p}"), where s = mad(diff(x)) / sqrt(2). '
                 "Dividing by s is simplydata's choice, not part of changepoint: cpt.mean assumes noise with "
                 "standard deviation 1, and s is the noise size read from the differences between neighbours, "

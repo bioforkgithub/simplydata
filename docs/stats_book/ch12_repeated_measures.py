@@ -80,8 +80,9 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing matched columns
     Entry(
-        keys=("table.compare_averages_of matched_by=",),
-        checklist=("N05", "N06"),
+        keys=("table.compare_averages_of matched_by=",
+              'table.compare_averages_of test_method="huynh-feldt"'),  # book gaps, batch E1: entry text follows with the chapter extensions
+        checklist=("N05", "N06"),  # N05 (the Huynh-Feldt correction) now covered: entry text follows with the chapter extensions
         title="The same people at several times: repeated-measures ANOVA and mixed ANOVA",
         question="I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it "
                  "change in the same way in two wards?",
@@ -620,8 +621,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.explain p_value_by="satterthwaite"', "table.compare_models grouped_by="),
-        checklist=("M06", "M07"),
+        keys=('table.explain p_value_by="satterthwaite"', "table.compare_models grouped_by=",
+              'table.explain p_value_by="kenward-roger"'),  # book gaps, batch E1: entry text follows with the chapter extensions
+        checklist=("M06", "M07"),  # M06 (Kenward-Roger) now covered: entry text follows with the chapter extensions
         title="Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests",
         question="Four diets were each given to whole chicks, weighed many times. How sure can I be about the "
                  "diets, and how do I test a column by comparing two models?",

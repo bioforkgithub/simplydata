@@ -81,6 +81,15 @@ TABLES = {
                                "list(Exer = as.character(d$Exer), Smoke = as.character(d$Smoke), "
                                "Height = as.numeric(d$Height))"),
     "plant_growth": ((), "d <- datasets::PlantGrowth; list(weight = d$weight, group = as.character(d$group))"),
+    # book gaps, batch E1: Potvin's grasses and the Nile (R datasets), Blackmore and Davis's exercise data (carData, GPL
+    # >= 2) and Page's series as Pettitt analysed it (trend, GPL-3)
+    "co2": ((), "d <- datasets::CO2; list(Plant = as.character(d$Plant), Type = as.character(d$Type), "
+                "Treatment = as.character(d$Treatment), conc = as.integer(d$conc), uptake = d$uptake)"),
+    "nile": ((), "x <- datasets::Nile; list(time = as.integer(round(stats::time(x))), Nile = as.integer(x))"),
+    "blackmore": (("carData",), "d <- carData::Blackmore; list(subject = as.character(d$subject), age = d$age, "
+                                "exercise = d$exercise, group = as.character(d$group))"),
+    "pages_data": (("trend",), "e <- new.env(); utils::data('PagesData', package = 'trend', envir = e); "
+                               "list(value = as.numeric(e$PagesData))"),
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),

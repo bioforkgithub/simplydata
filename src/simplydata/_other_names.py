@@ -419,6 +419,11 @@ _TABLE = [
     ('table.fit_distribution_to("marks", "kernel density")', "gaussian_kde KDEUnivariate"),
     ('table.compare_correlations("hours", "marks", for_each_group_in="class"), on one subject (one row per child)', "cocor cocor_indep_groups compare_correlation"),
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
+    # book gaps, batch E1 (2026-12-20)
+    ('table.compare_averages_of("density", for_each_group_in="hour", matched_by="flask", test_method="huynh-feldt")',
+     "huynh_feldt huynhfeldt hf_correction hf_epsilon"),
+    ('table.explain("marks", using=["hours"], grouped_by="school", p_value_by="kenward-roger")',
+     "kenward_roger kenwardroger KRmodcomp vcovAdj get_Lb_ddf"),
     # book gaps, batch D (2026-12-19)
     ('table.compare_shape_to(["x1", "x2", "x3"], "normal") (with sdata.get_example("ability_tests")), the columns '
      'together', "mvn mvn_test multivariate_normality mardia royston henze_zirkler hz_test"),
@@ -4454,7 +4459,10 @@ _SWEEP_TABLE = [
      "Arima auto.arima ses holt get_forecast"),
     ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")', "tsCV"),
     ('table.find_best_power_of("days")', "BoxCox.lambda"),
-    ('table.find_change_points_in("nitrate", sorted_by="date")', "cpt.var cpt.np pettitt.test"),
+    ('table.find_change_points_in("nitrate", sorted_by="date")', "cpt.var cpt.np"),
+    # book gaps, batch E1 (2026-12-20): Pettitt's test is based_on="ranks"
+    ('table.find_change_points_in("nitrate", sorted_by="date", based_on="ranks"), Pettitt\'s test of one change',
+     "pettitt.test pettitt pettitt_test"),
     ('table.find_spectrum_of("signal", sorted_by="time")', "spectrum randlsp"),
     # statsmodels result attributes on the table a model word gives back
     ("table.show(): the table a model word gives back has one row for each term, with its estimate, interval and "
