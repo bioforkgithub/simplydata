@@ -364,8 +364,8 @@ def test_greenhouse_geisser_without_an_epsilon_is_not_called_two_groups(capsys, 
     assert ('"t": F = 0.968, df = 4.00 and 8.00 (afex could not estimate Greenhouse-Geisser\'s epsilon, so the '
             "degrees of freedom are not corrected)") in out
     assert "two matched groups" not in out and "epsilon is 1" not in out
-    assert ("afex could not estimate Greenhouse-Geisser's epsilon for \"t\" (for example with fewer people than "
-            "groups, or with no spread in the differences), so its degrees of freedom are not corrected.") in out
+    assert ("afex could not estimate Greenhouse-Geisser's epsilon for \"t\" (for example with too few people for "
+            "the number of groups, or with no spread in the differences), so its degrees of freedom are not corrected.") in out
     # exactly built values, 6 people and 3 groups: no sphericity rows from afex either
     rows = [{"id": s, "t": t, "y": float(s + i + (0.5 if (s + i) % 2 else -0.5))}
             for s in range(6) for i, t in enumerate("abc")]

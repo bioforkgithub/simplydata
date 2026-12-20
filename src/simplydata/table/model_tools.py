@@ -99,15 +99,32 @@ def _gee_score_test(small, big):
                       cov_struct=sm.cov_struct.Exchangeable()).compare_score_test(fitted)
 
 
-def _correction_kind(term, gg, levels):
-    """How Greenhouse-Geisser applies to one ANOVA term: None (only independent groups), "corrected" (afex
+# compare_averages_of(matched_by=, test_method=): the correction of the repeated groups (book gaps, batch E1, N05):
+# value -> (name in sentences, afex anova(correction =))
+REPEATED_CORRECTIONS = {"greenhouse-geisser": ("Greenhouse-Geisser", "GG"), "huynh-feldt": ("Huynh-Feldt", "HF")}
+REPEATED_CORRECTION_SPELLINGS = {"gg": "greenhouse-geisser", "greenhouse geisser": "greenhouse-geisser",
+                                 "hf": "huynh-feldt", "huynh feldt": "huynh-feldt", "less strict": "huynh-feldt"}
+
+
+def _repeated_correction(test_method):
+    """The repeated-groups correction that test_method= names ("greenhouse-geisser", "huynh-feldt"), or None."""
+    if not isinstance(test_method, str):
+        return None
+    text = test_method.strip().lower()
+    text = REPEATED_CORRECTION_SPELLINGS.get(text, text)
+    return text if text in REPEATED_CORRECTIONS else None
+
+
+def _correction_kind(term, eps, levels):
+    """How the correction applies to one ANOVA term: None (only independent groups), "corrected" (afex
     applied it: epsilon finite and below 1), "two" (every repeated column in the term has two groups: nothing
     to correct), "unknown" (more groups, but afex gave no epsilon: the df are not corrected) or "one"
-    (epsilon 1: nothing to correct). levels: the number of groups of each repeated column."""
+    (epsilon 1, or for Huynh-Feldt above 1, which afex uses as 1: nothing to correct). eps: term -> the epsilon
+    of the correction chosen; levels: the number of groups of each repeated column."""
     repeated = [part for part in term.split(" : ") if part in levels]
     if not repeated:
         return None
-    epsilon = gg.get(term, math.nan)
+    epsilon = eps.get(term, math.nan)
     if math.isfinite(epsilon) and epsilon < 1:
         return "corrected"
     if all(levels[c] == 2 for c in repeated):
@@ -115,29 +132,35 @@ def _correction_kind(term, gg, levels):
     return "unknown" if math.isnan(epsilon) else "one"
 
 
-CORRECTION_WORDS = {None: "", "corrected": " (Greenhouse-Geisser corrected)",
-                    "two": " (two matched groups, so no correction is needed)",
-                    "unknown": " (afex could not estimate Greenhouse-Geisser's epsilon, so the degrees of freedom "
-                               "are not corrected)",
-                    "one": " (Greenhouse-Geisser epsilon 1, so no correction is needed)"}
+def _correction_words(kind, name="Greenhouse-Geisser", epsilon=1.0) -> str:
+    """The words after the df of one term, true for its kind (name: "Greenhouse-Geisser" or "Huynh-Feldt")."""
+    if kind == "one" and epsilon > 1:  # only Huynh-Feldt's can be above 1; afex (R car) uses 1
+        return f" ({name} epsilon {_num(epsilon)}, used as 1, so no correction is made)"
+    return {None: "", "corrected": f" ({name} corrected)",
+            "two": " (two matched groups, so no correction is needed)",
+            "unknown": f" (afex could not estimate {name}'s epsilon, so the degrees of freedom are not corrected)",
+            "one": f" ({name} epsilon 1, so no correction is needed)"}[kind]
 
 
-def _correction_method(kinds) -> str:
-    """The Method sentence's words on Greenhouse-Geisser, true for each repeated term (kinds: term -> kind)."""
+def _correction_method(kinds, name="Greenhouse-Geisser", code="GG") -> str:
+    """The Method sentence's words on the correction, true for each repeated term (kinds: term -> kind)."""
     by_kind = {}
     for term, kind in kinds.items():
         if kind:
             by_kind.setdefault(kind, []).append(term)
     every = len(by_kind) == 1
-    corrected = ("Greenhouse-Geisser's epsilon (anova(correction = \"GG\")), which allows for repeated values being "
+    corrected = (f"{name}'s epsilon (anova(correction = \"{code}\")), which allows for repeated values being "
                  "more alike in some pairs of groups than others")
+    if code == "HF":
+        corrected += "; Huynh-Feldt's epsilon is never below Greenhouse-Geisser's, so it corrects less"
+    one = "is 1 or more, which afex uses as 1" if code == "HF" else "is 1"
     if every and "corrected" in by_kind:
         return "the degrees of freedom of the repeated groups are corrected with " + corrected
     if every and "two" in by_kind:
         return ("with two matched groups each person has one difference, so there is nothing for "
-                "Greenhouse-Geisser's correction to correct and the degrees of freedom are left as they are")
+                f"{name}'s correction to correct and the degrees of freedom are left as they are")
     if every and "one" in by_kind:
-        return ("Greenhouse-Geisser's epsilon is 1 (anova(correction = \"GG\")), so the degrees of freedom need "
+        return (f"{name}'s epsilon {one} (anova(correction = \"{code}\")), so the degrees of freedom need "
                 "no correction")
 
     def named(terms):
@@ -148,12 +171,12 @@ def _correction_method(kinds) -> str:
         parts.append(f"the degrees of freedom of {named(by_kind['corrected'])} are corrected with {corrected}")
     if "two" in by_kind:
         parts.append(f"{named(by_kind['two'])} {'has' if len(by_kind['two']) == 1 else 'have'} two matched groups, "
-                     "so there is nothing for Greenhouse-Geisser's correction to correct")
+                     f"so there is nothing for {name}'s correction to correct")
     if "one" in by_kind:
-        parts.append(f"Greenhouse-Geisser's epsilon is 1 for {named(by_kind['one'])}, so no correction is needed")
+        parts.append(f"for {named(by_kind['one'])}, {name}'s epsilon {one}, so no correction is needed")
     if "unknown" in by_kind:
-        parts.append(f"afex could not estimate Greenhouse-Geisser's epsilon for {named(by_kind['unknown'])} (for "
-                     "example with fewer people than groups, or with no spread in the differences), so "
+        parts.append(f"afex could not estimate {name}'s epsilon for {named(by_kind['unknown'])} (for "
+                     "example with too few people for the number of groups, or with no spread in the differences), so "
                      f"{'its' if len(by_kind['unknown']) == 1 else 'their'} degrees of freedom are not corrected")
     return "; ".join(parts)
 
@@ -401,8 +424,10 @@ class ModelToolWords:
                                   "so nothing is matched. Leave out matched_by= to compare independent groups.")
         return y, ids, groups, within, between, columns
 
-    def _repeated_averages(self, column, for_each, matched_by):
-        """compare_averages(..., matched_by=): a repeated-measures or mixed ANOVA, R afex::aov_ez()."""
+    def _repeated_averages(self, column, for_each, matched_by, correction="greenhouse-geisser"):
+        """compare_averages(..., matched_by=): a repeated-measures or mixed ANOVA, R afex::aov_ez(), with the
+        Greenhouse-Geisser or (test_method="huynh-feldt") the Huynh-Feldt correction."""
+        label, code = REPEATED_CORRECTIONS[correction]
         y, ids, groups, within, between, columns = self._matched_rows(column, for_each, matched_by)
         safe = {c: f"f{i}" for i, c in enumerate(columns)}
         from .models_r import repeated_anova
@@ -420,7 +445,7 @@ class ModelToolWords:
             return re.sub(r"(?<![A-Za-z0-9])L\d+x\d+(?!\d)", lambda m: every_code.get(m.group(0), m.group(0)), note)
 
         out = repeated_anova(y, ids, {safe[c]: coded[c] for c in within}, {safe[c]: coded[c] for c in between},
-                             note_words=say_names)
+                             note_words=say_names, correction=code)
         back = {v: k for k, v in safe.items()}
 
         def name(term):
@@ -428,6 +453,8 @@ class ModelToolWords:
 
         terms = [name(t) for t in np.atleast_1d(out["term"])]
         gg = dict(zip((name(t) for t in np.atleast_1d(out["gg_term"])), np.atleast_1d(out["gg"]).astype(float)))
+        hf = dict(zip((name(t) for t in np.atleast_1d(out["gg_term"])), np.atleast_1d(out["hf"]).astype(float)))
+        eps = hf if code == "HF" else gg
         sph = {name(t): (float(w), float(p)) for t, w, p in zip(np.atleast_1d(out["sph_term"]),
                                                                   np.atleast_1d(out["sph_w"]),
                                                                   np.atleast_1d(out["sph_p"]))}
@@ -457,22 +484,23 @@ class ModelToolWords:
             what = "the interaction " + term if interaction else f'"{term}"'
             null = ("the differences were truly the same in every group" if interaction
                     else "the averages truly did not differ")
-            kinds[term] = _correction_kind(term, gg, levels)
-            corrected = CORRECTION_WORDS[kinds[term]]
+            kinds[term] = _correction_kind(term, eps, levels)
+            corrected = _correction_words(kinds[term], label, eps.get(term, math.nan))
             print(f"  {what}: F = {_num(f)}, df = {_num(df1)} and {_num(df2)}{corrected}, generalised eta-squared "
                   f"{_num(ges)}; {_p_clause(p, null)}.")
             row = {"term": term, "statistic name": "F", "statistic": f, "degrees of freedom 1": df1,
                    "degrees of freedom 2": df2, "p-value": p, "generalised eta-squared": ges,
-                   "Greenhouse-Geisser epsilon": gg.get(term, math.nan)}
+                   "Greenhouse-Geisser epsilon": gg.get(term, math.nan), "Huynh-Feldt epsilon": hf.get(term, math.nan)}
             if term in sph:
                 row.update({"Mauchly W": sph[term][0], "Mauchly p-value": sph[term][1]})
             rows.append(row)
         for term, (w, p) in sph.items():
             print(f"  Sphericity of {term} (Mauchly's test, W = {_num(w)}): {_p_clause(p, 'the spread of the differences was truly the same')}; "
-                  "Greenhouse-Geisser epsilon "
-                  f"{_num(gg.get(term, math.nan))}.")
+                  f"Greenhouse-Geisser epsilon {_num(gg.get(term, math.nan))}, Huynh-Feldt epsilon "
+                  f"{_num(hf.get(term, math.nan))}"
+                  + (" (used as 1)" if code == "HF" and hf.get(term, math.nan) > 1 else "") + ".")
         b = f", between = {_list_words(_quoted(c) for c in between)}" if between else ""
-        how = _correction_method(kinds)
+        how = _correction_method(kinds, label, code)
         print(f'Method: R afex::aov_ez(id = "{matched_by}", dv = "{column}", within = '
               f"{_list_words(_quoted(c) for c in within)}{b}) with type 3 tests; {how}. Generalised "
               "eta-squared: the share of the differences explained.")

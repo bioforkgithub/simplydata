@@ -583,6 +583,9 @@ OPTION_CHAPTERS = {
     'table.explain grouped_by= with outcome="yes or no"': 12,
     'table.explain own_slope_for=': 12,
     'table.explain p_value_by="satterthwaite"': 12,
+    # book gaps, batch E1: the Huynh-Feldt correction and Kenward-Roger degrees of freedom, beside their siblings
+    'table.compare_averages_of test_method="huynh-feldt"': 12,
+    'table.explain p_value_by="kenward-roger"': 12,
     'table.explain grouped_by= a list with effects="for the whole population"': 12,
     'table.explain outcome="ordered groups" with grouped_by=': 12,
     'table.explain outcome="ordered groups" with within_groups="independent"': 12,

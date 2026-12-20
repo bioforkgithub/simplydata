@@ -9281,6 +9281,24 @@ culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step08.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Kenward-Roger: adjusted errors as well}\par\nopagebreak
+\code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}} also gives t-tests for few schools, and it adjusts the standard errors as well as the degrees of freedom (Kenward and Roger 1997). It needs the REML fit, which \code{explain()} uses.
+\par\noindent{\sffamily\small\color{inkgrey}R (lmerTest, pbkrtest) job: t-tests with Kenward-Roger degrees of freedom and standard errors (lmerTest with pbkrtest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="kenward-roger")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: A less strict correction}\par\nopagebreak
+\code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} corrects the degrees of freedom with Huynh and Feldt's epsilon instead of Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of the clinic table go into one column again, as in the first program.
+\par\noindent{\sffamily\small\color{inkgrey}R (afex) job: the repeated-measures ANOVA with the Huynh-Feldt correction (\code{anova(correction = \textquotedbl{}HF\textquotedbl{})}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+patients = sdata.get_example("clinic")
+patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient", test_method="huynh-feldt")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step10.txt}
+
 \begin{learnedbox}You can find model averages and compare them in pairs, against the first group or within other groups, follow them along a number column, and allow for unequal spread and for neighbours that are alike.\end{learnedbox}
 
 \setcounter{chapter}{12}

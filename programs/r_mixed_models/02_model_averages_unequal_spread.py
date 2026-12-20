@@ -68,6 +68,22 @@ table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
 culture = sdata.get_example("culture")
 culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")
 
+# ---- Step 9: Kenward-Roger: adjusted errors as well
+# p_value_by="kenward-roger" also gives t-tests for few schools, and it adjusts the standard errors as well as
+# the degrees of freedom (Kenward and Roger 1997). It needs the REML fit, which explain() uses.
+# R (lmerTest, pbkrtest) job: t-tests with Kenward-Roger degrees of freedom and standard errors (lmerTest with
+# pbkrtest).
+table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="kenward-roger")
+
+# ---- Step 10: A less strict correction
+# test_method="huynh-feldt" corrects the degrees of freedom with Huynh and Feldt's epsilon instead of
+# Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of
+# the clinic table go into one column again, as in the first program.
+# R (afex) job: the repeated-measures ANOVA with the Huynh-Feldt correction (anova(correction = "HF")).
+patients = sdata.get_example("clinic")
+patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient", test_method="huynh-feldt")
+
 
 # ---- What you learned
 # You can find model averages and compare them in pairs, against the first group or within other groups,

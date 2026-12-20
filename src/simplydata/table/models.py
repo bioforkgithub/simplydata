@@ -113,7 +113,15 @@ EMPTY_CELLS = ("leave out", "multiple imputation")
 # options for grouped_by=: p-values of a mixed model, the kind of effects, the correlation within groups (GEE)
 P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "satterthwaite",
               "few groups": "satterthwaite", "likelihood ratio": "likelihood ratio",
+              # book gaps, batch E1 (M06): Kenward-Roger, R lmerTest with pbkrtest
+              "kenward-roger": "kenward-roger", "kenward roger": "kenward-roger", "kr": "kenward-roger",
+              "few groups, adjusted errors": "kenward-roger",
               "likelihood-ratio": "likelihood ratio", "lr": "likelihood ratio", "lrt": "likelihood ratio"}
+# the lmerTest ddf = of each p_value_by= value (explain(grouped_by=))
+DDF = {"satterthwaite": "Satterthwaite", "kenward-roger": "Kenward-Roger"}
+# above this many rows, p_value_by="kenward-roger" gets a note: pbkrtest works with a rows-by-rows matrix (owner decision
+# 4 of the batch E design, 2026-12-20: a note, not a stop; emmeans switches Kenward-Roger off above 3000, pbkrtest.limit)
+KENWARD_ROGER_NOTE_ROWS = 3000
 # robust_errors= kinds of sandwich errors (statsmodels cov_type=, R sandwich::vcovHC(type = )); True is "HC3"
 ROBUST_KINDS = ("HC0", "HC1", "HC2", "HC3")
 # robust_errors="in time order" (statsmodels batch 2, 2.8): Newey-West errors; the same phrase as within_groups=
@@ -867,11 +875,15 @@ class ModelWords:
                         rows_back=grouping.get("rows_back"), inner=grouping.get("inner_groups"))
         if kind == "mixed" and grouping.get("inner"):
             return _nested_mixed(X, y, groups, grouping["inner_groups"])
-        if kind == "mixed" and (grouping.get("slope_cols") or grouping.get("satterthwaite")
+        if kind == "mixed" and (grouping.get("slope_cols") or grouping.get("ddf")
                                 or grouping.get("crossed_groups") is not None):
             from .models_r import lmer_r
 
-            out = lmer_r(grouping["model"], grouping.get("slope_cols", ()), grouping.get("satterthwaite"),
+            if grouping.get("ddf") == "Kenward-Roger" and len(y) > KENWARD_ROGER_NOTE_ROWS:
+                print(f"Note: Kenward-Roger works with a matrix of {len(y)} by {len(y)} rows (R pbkrtest), so with this "
+                      "many rows it is slow and needs a lot of memory; emmeans switches it off above 3000 rows "
+                      '(pbkrtest.limit). p_value_by="satterthwaite" (R lmerTest) needs no such matrix.')
+            out = lmer_r(grouping["model"], grouping.get("slope_cols", ()), grouping.get("ddf"),
                          grouping.get("tested", ()))
             k = X.shape[1]
             parts = _variance_parts(out, len(grouping.get("slope_cols", ())))
@@ -885,9 +897,10 @@ class ModelWords:
                    "nakagawa": np.atleast_1d(out["nakagawa"]).astype(float) if "nakagawa" in out else None}
             if out.get("crossed") is not None:
                 fit["crossed"] = float(np.atleast_1d(out["crossed"])[0])
-            if grouping.get("satterthwaite"):
+            if grouping.get("ddf"):  # "satt": the t- and F tests of lmerTest, with the ddf named in fit["ddf"]
                 fit["satt"] = {key: np.atleast_1d(out[key]).astype(float) for key in
                                ("df", "low", "high", "p", "f", "numdf", "dendf", "fp")}
+                fit["ddf"] = grouping["ddf"]
             return fit
         if kind == "lm":
             beta, unscaled, fitted, rss, llf = _least_squares(X, y, weights)
@@ -1200,7 +1213,7 @@ class ModelWords:
         beta = fit["beta"]
         se = np.sqrt(np.diag(fit["cov"]))
         stat = beta / se
-        if "satt" in fit:  # R lmerTest: Satterthwaite t-tests and intervals, each with its own df
+        if "satt" in fit:  # R lmerTest: Satterthwaite (or Kenward-Roger) t-tests and intervals, each with its own df
             satt = fit["satt"]
             return dict(beta=beta, se=se, stat=stat, p=satt["p"], low=satt["low"], high=satt["high"], name="t",
                         df=satt["df"])
@@ -1251,7 +1264,7 @@ class ModelWords:
             for i, (index, _) in enumerate(model["grouping"]["tested"]):
                 out.append(dict(term=" : ".join(terms[index]), name="F", stat=float(satt["f"][i]),
                                 df=float(satt["numdf"][i]), df2=float(satt["dendf"][i]), p=float(satt["fp"][i]),
-                                test="F test (Satterthwaite)"))
+                                test=f"F test ({fit.get('ddf', 'Satterthwaite')})"))
             return out
         if fit.get("robust"):  # the model as a whole: a Wald test of every column but the intercept, robust errors
             slopes = np.arange(1, X.shape[1])
@@ -1914,9 +1927,15 @@ class ModelWords:
                       f'{_num(within)}: about {round(icc * 100)} % of the differences in "{column}" that the columns '
                       f"do not explain lies between the groups (intraclass correlation, ICC = {icc:.3f}).")
             self._print_slopes(model, None)
-            if "satt" in fit:
+            if fit.get("ddf") == "Kenward-Roger":
+                print("P-values: t-tests with Kenward-Roger degrees of freedom and standard errors and their 95 % "
+                      'intervals, run in R (lmerTest contest(ddf = "Kenward-Roger"), with pbkrtest vcovAdj()). They '
+                      "are safer than Wald z-tests when there are few groups. Kenward and Roger (1997) also adjust the "
+                      "standard errors for the uncertainty in the estimated variances. The method needs a REML fit, "
+                      "and explain() always fits by REML.")
+            elif "satt" in fit:
                 print("P-values: t-tests with Satterthwaite degrees of freedom and their 95 % intervals, run in R "
-                      "(lmerTest summary() and contest()); safer than Wald z-tests when there are few groups.")
+                      "(lmerTest contest()); safer than Wald z-tests when there are few groups.")
             else:
                 print("P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R "
                       'confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R '
@@ -2285,7 +2304,9 @@ class ModelWords:
         crossed_with="item" with grouped_by="subject": a second grouping crossed with the first,
         (1 | subject) + (1 | item) (R lme4 itself), when each subject meets several items.
         p_value_by="satterthwaite" (or "few groups") gives t-tests with Satterthwaite degrees of
-        freedom (R lmerTest) instead of Wald z-tests. effects="for the whole population" fits
+        freedom (R lmerTest) instead of Wald z-tests; p_value_by="kenward-roger" (or "few groups, adjusted errors")
+        t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest with pbkrtest; slow
+        above about 3000 rows, which a note says). effects="for the whole population" fits
         GEE instead (statsmodels, as R geepack::geeglm()): effects averaged over all groups, with
         within_groups="alike" (the default), "in time order" (rows in table order, R geepack) or
         "independent"; GEE takes time=, out_of= (R geepack) and link= for yes or no too.
@@ -2793,7 +2814,8 @@ class ModelWords:
         if options["show"] == "risk ratios":
             model["thing"] = "the chance of yes"
         if "satt" in model["fit"]:
-            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("the Satterthwaite tests of a mixed model (R lmerTest)"))
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f"the {model['fit']['ddf']} tests of a mixed model (R "
+                                                            "lmerTest)"))
         model["level"] = level
         if options["show"] == "changes in chance":
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format('show="changes in chance" (R marginaleffects)'))
@@ -2924,7 +2946,7 @@ class ModelWords:
                 if _other_effects(effects):
                     why = ('and effects="for the whole population" yet: simplydata fits its GEE (statsmodels GEE) '
                            "without weights")
-                elif outcome != "numbers" or own_slope_for is not None or crossed_with is not None or                         P_VALUE_BY.get(p_text) == "satterthwaite":
+                elif outcome != "numbers" or own_slope_for is not None or crossed_with is not None or                         P_VALUE_BY.get(p_text) in DDF:
                     why = "yet (R lme4 reads weights differently)"
                 else:
                     why = "yet: this mixed model is statsmodels MixedLM, which takes no weights"
@@ -3315,8 +3337,11 @@ class ModelWords:
         """Check own_slope_for=, p_value_by=, effects= and within_groups=; a dict for the fit (empty: the usual)."""
         text = str(p_value_by).strip().lower() if isinstance(p_value_by, str) else p_value_by
         if text not in P_VALUE_BY:
-            raise SimplydataError(f'p_value_by= is "wald" (the default, Wald z-tests) or "satterthwaite" (also '
-                                  f'"few groups": t-tests as R lmerTest), not {p_value_by!r}.')
+            raise SimplydataError(f'p_value_by= is "wald" (the default, Wald z-tests), "satterthwaite" (also "few '
+                                  'groups": t-tests as R lmerTest), "kenward-roger" (also "few groups, adjusted '
+                                  'errors": t-tests with Kenward-Roger\'s adjusted errors, R lmerTest with pbkrtest) or '
+                                  '"likelihood ratio" (yes or no and counts, without grouped_by=), not '
+                                  f'{p_value_by!r}.')
         p_value_by = P_VALUE_BY[text]
         text = str(effects).strip().lower() if isinstance(effects, str) else effects
         effects = EFFECT_SPELLINGS.get(text, text)
@@ -3346,10 +3371,20 @@ class ModelWords:
                                                   within_groups=None if groups or value == "alike" else value))
         slopes = [own_slope_for] if isinstance(own_slope_for, str) else own_slope_for
         given = [name for name, used in (("own_slope_for=", slopes is not None),
-                                         ('p_value_by="satterthwaite"', p_value_by != "wald"),
+                                         (f'p_value_by="{p_value_by}"', p_value_by != "wald"),
                                          ('effects="for the whole population"', effects != EFFECTS[0]),
                                          ("within_groups=", within != "alike")) if used]
         if grouped_by is None:
+            if p_value_by == "kenward-roger" and outcome != "numbers":
+                raise SimplydataError('Kenward-Roger is for mixed models of numbers (outcome="numbers" with '
+                                      f'grouped_by=), not for outcome="{outcome}". Leave out p_value_by=.')
+            if p_value_by == "kenward-roger":
+                raise SimplydataError('Kenward-Roger is for mixed models (grouped_by=, rows that belong together), '
+                                      "where it corrects the tests for having few groups; a model without groups has "
+                                      "no groups to correct for. Leave out p_value_by=, or add "
+                                      "grouped_by=, for example " + _call_example(column, variables or None,
+                                                                                    grouped_by="school",
+                                                                                    p_value_by="kenward-roger"))
             if given:
                 raise SimplydataError(f"{_list_words(given)} {'goes' if len(given) == 1 else 'go'} with grouped_by=, "
                                       'for rows that belong together, for example grouped_by="school".')
@@ -3366,8 +3401,8 @@ class ModelWords:
                 raise SimplydataError('own_slope_for= and p_value_by= are for the mixed model (effects="for the '
                                       'average group"), not for GEE.')
             return {"effects": effects, "corr": WITHIN_GROUPS[within]}
-        if p_value_by == "satterthwaite" and outcome != "numbers":
-            raise SimplydataError('p_value_by="satterthwaite" is for outcome="numbers"; mixed models for yes/no and '
+        if p_value_by in DDF and outcome != "numbers":
+            raise SimplydataError(f'p_value_by="{p_value_by}" is for outcome="numbers"; mixed models for yes/no and '
                                   "counts give Wald z-tests, as R lme4::glmer().")
         if slopes is not None:
             if not isinstance(slopes, (list, tuple)) or not slopes or not all(isinstance(v, str) for v in slopes):
@@ -3381,7 +3416,7 @@ class ModelWords:
                                           "columns.")
         if slopes is None and p_value_by == "wald":
             return {}
-        return {"effects": effects, "slopes": list(slopes or []), "satterthwaite": p_value_by == "satterthwaite"}
+        return {"effects": effects, "slopes": list(slopes or []), "ddf": DDF.get(p_value_by)}
 
     @staticmethod
     def _check_smooth(smooth_for, outcome, terms, kinds, raw, grouped_by, empty_cells, robust, test_type, time,

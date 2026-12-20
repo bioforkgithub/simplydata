@@ -975,7 +975,11 @@ class StatTestWords:
         group of for_each_group_in=, for example compare_averages_of("marks", for_each_group_in="subject",
         matched_by="name"). It runs a repeated-measures ANOVA with the Greenhouse-Geisser
         correction, R afex::aov_ez() (needs R). for_each_group_in=["subject", "class"] with one column that
-        changes within a person and one that does not gives the mixed ANOVA.
+        changes within a person and one that does not gives the mixed ANOVA. test_method="huynh-feldt" (also "hf" or
+        "less strict") uses the Huynh-Feldt correction instead (afex anova(correction = "HF")): its epsilon is never
+        below Greenhouse-Geisser's, so it corrects less; above 1 afex uses 1. The result gives both epsilons.
+        With groups that do not change within a person (a mixed ANOVA), afex and R car use Lecoutre's (1991)
+        corrected Huynh-Feldt epsilon, so their Huynh-Feldt df can differ from SPSS's, which uses the 1976 formula.
         grouped_by="tank" is for several rows from each tank, each tank in one group (nested): a
         nested ANOVA that tests the groups against the differences between tanks, R aov(length ~
         diet + Error(tank)) (needs R). A list of columns, compare_averages_of(["length", "width"],
@@ -1037,6 +1041,17 @@ class StatTestWords:
                                       f"{len(groups)}. Keep two groups first (table.keep_rows_where(...)), or leave "
                                       "out test_method=\"bayesian\" for Welch's ANOVA.")
             return bayes_words.two_groups(self, column, for_each_group_in, groups, width, seed)
+        # book gaps, batch E1 (N05): test_method="huynh-feldt" or "greenhouse-geisser" corrects repeated groups
+        from .model_tools import REPEATED_CORRECTIONS, _repeated_correction
+
+        correction = _repeated_correction(test_method)
+        if correction is not None and matched_by is None:
+            raise SimplydataError(
+                f'{REPEATED_CORRECTIONS[correction][0]}\'s correction (test_method="{correction}") corrects the '
+                "degrees of freedom of repeated groups (the same person in "
+                "every group), so it goes with matched_by=, the column that names each person. For example, with "
+                f'sdata.get_example("marks"): table.compare_averages_of("marks", for_each_group_in="subject", '
+                f'matched_by="name", test_method="{correction}")')
         # S3d-2 (epidemiology and cause and effect): the 2 x 2 crossover (table/crossover.py)
         if period is not None:
             from .crossover import crossover
@@ -1072,6 +1087,14 @@ class StatTestWords:
             # book gaps, batch C (F4, F5, F7, F18, F19): the rest of the trimmed-average family (table/trimmed_more.py)
             from .trimmed_more import check_options
 
+            if correction is not None:
+                raise SimplydataError(
+                    f'{REPEATED_CORRECTIONS[correction][0]}\'s correction (test_method="{correction}") is for the '
+                    "repeated-measures ANOVA on averages (R afex). With "
+                    f'based_on="{based_on}" WRS2 chooses the test from the design (R WRS2::rmanova already adjusts '
+                    "its degrees of freedom by an estimate of Huynh and Feldt's epsilon). Leave out test_method=, or "
+                    f'leave out based_on= for the ANOVA on averages with the {correction} correction.')
+
             if isinstance(column, (list, tuple)):
                 raise SimplydataError(f'based_on="{based_on}", allowing_for= and p_value_by="bootstrap" compare one '
                                       "column; a list of columns is the MANOVA, on averages.")
@@ -1102,10 +1125,16 @@ class StatTestWords:
                 return manova(self, list(column), for_each_group_in)
             return nested_averages(self, column, for_each_group_in, grouped_by)
         if matched_by is not None:
-            if based_on != "averages" or test_method is not None:
+            if based_on != "averages":
                 raise SimplydataError('matched_by= runs a repeated-measures ANOVA on averages; leave out based_on= '
-                                      "and test_method= (for two matched columns side by side, compare_before_and_after() "
-                                      "has a rank test).")
+                                      "(for two matched columns side by side, compare_before_and_after() has a rank "
+                                      "test).")
+            if test_method is not None and correction is None:
+                raise SimplydataError(
+                    "With matched_by=, test_method= chooses the correction of the repeated-measures ANOVA: "
+                    '"greenhouse-geisser" (the default) or "huynh-feldt" (also "less strict"), not '
+                    f"{test_method!r}. For two matched columns side by side, compare_before_and_after() has other "
+                    "tests.")
             if (sides != 2 or higher is not None or lower is not None or alternative not in (None, "two-sided")
                     or p_value_by != "formula" or same_within is not None or not_lower is not None
                     or not_higher is not None or in_order is not None):
@@ -1113,7 +1142,7 @@ class StatTestWords:
                                       "leave out sides=, higher=, lower=, p_value_by=, same_within=, not_lower=, "
                                       "not_higher= and in_order=.")
             _no_interval(level, "the repeated-measures ANOVA (R afex::aov_ez()) gives a p-value, not an interval")
-            return self._repeated_averages(column, for_each_group_in, matched_by)
+            return self._repeated_averages(column, for_each_group_in, matched_by, correction or "greenhouse-geisser")
         example = 'with sdata.get_example("marks"): table.compare_averages_of("marks", for_each_group_in="class")'
         from .trimmed import trimmed_share
 

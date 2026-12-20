@@ -398,7 +398,9 @@ R = [
          ["table.find_model_averages_of", "table.find_model_averages_of comparing=\"each with the first\"",
           "table.find_model_averages_of within_each_group_in=", "table.find_model_averages_of over_range_of=",
           "table.explain spread_changes_with=", "table.explain neighbours_alike_in_order_of=",
-          "table.explain neighbours_alike_in_order_of= with grouped_by="]),
+          "table.explain neighbours_alike_in_order_of= with grouped_by=",
+          # book gaps, batch E1: the siblings of p_value_by="satterthwaite" and matched_by= (the first program is full)
+          'table.explain p_value_by="kenward-roger"', 'table.compare_averages_of test_method="huynh-feldt"']),
     ]),
     ("R2", "More kinds of models, lines and dose-response",
      "These R packages fit the models Python does not have, or does not fit the way R does: counts with many "

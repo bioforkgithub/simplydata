@@ -734,8 +734,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_change_points_in",),
-        checklist=("AA15",),
+        keys=("table.find_change_points_in",
+              'table.find_change_points_in based_on="ranks"'),  # book gaps, batch E1: entry text follows with the chapter extensions
+        checklist=("AA15",),  # AA15 (Pettitt's test) now covered: entry text follows with the chapter extensions
         title="Where did the level jump: change points by PELT",
         question="Did the nitrate in the river drop at some point, and when?",
         idea=(
@@ -747,7 +748,7 @@ ENTRIES = [
             "change=\"average and spread\" lets the spread jump too. The method finds the points that its model and "
             "penalty allow. A smaller penalty finds more points, and a larger one fewer. A found point is not proof "
             "of a real event. It only says that the average looks different on the two sides. Linked neighbouring "
-            "readings can look like small jumps. Pettitt's test of a single change point is not in simplydata yet. "
+            "readings can look like small jumps. based_on=\"ranks\" runs Pettitt's test of a single change point instead. "
             "The readings must be in order and filled in. It runs in R."
         ),
         use_when=(
@@ -759,8 +760,8 @@ ENTRIES = [
             "You know the date of the change and want its size. Use table.fit_line with changes_at= (next entry, "
             "this chapter).",
             "The level changes slowly, not in jumps. Use table.find_trend_of (this chapter).",
-            "You want a p-value for one change point. Pettitt's test is not in simplydata yet; R's trend package "
-            "has pettitt.test. Use changes_at= if the date is known (this chapter).",
+            "You want a p-value for one change point. Use based_on=\"ranks\" (Pettitt's test), or changes_at= if the "
+            "date is known (this chapter).",
         ),
         code=("help:table.find_change_points_in", "underneath:table.find_change_points_in"),
         reading=(

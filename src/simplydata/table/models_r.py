@@ -6,7 +6,8 @@ by ModelWords._fit_model) to R and gives back R's own numbers:
 * emmeans_table: adjusted averages and their pairwise differences, R emmeans::emmeans() and
   pairs() (Tukey's adjustment), for find_model_averages_of.
 * satterthwaite: a linear mixed model with Satterthwaite t-tests, R lmerTest::lmer() with
-  summary(), contest() and its intervals, for explain(..., p_value_by="satterthwaite").
+  summary(), contest() and its intervals, for explain(..., p_value_by="satterthwaite"), and the same with
+  ddf = "Kenward-Roger" (pbkrtest) for p_value_by="kenward-roger".
 * mixed_r: lme4::lmer() or glmer() with own slopes, (1 + x | g), for own_slope_for= when
   statsmodels does not give lme4's answer (yes/no and counts).
 * geeglm: R geepack::geeglm() itself, for effects="for the whole population" when the
@@ -169,11 +170,13 @@ def nakagawa_r(model):
     return np.atleast_1d(out["r2"]).astype(float)
 
 
-def lmer_r(model, slopes=(), satterthwaite=False, tested=()):
+def lmer_r(model, slopes=(), ddf=None, tested=()):
     """A linear mixed model fitted by R itself on explain()'s model matrix X: lme4::lmer(REML = TRUE)
     with (1 | g) or own slopes (1 + x | g), slopes= being the columns of X that get them; with
-    satterthwaite=True through R lmerTest::lmer(), whose summary() gives Satterthwaite t-tests, contest(confint = TRUE) their intervals, and contest(joint = TRUE) the
-    F test for each whole group column in tested (term index, its model columns)."""
+    ddf="Satterthwaite" or "Kenward-Roger" through R lmerTest::lmer(), whose contest(ddf =, confint = TRUE) gives the
+    t-tests and their intervals, and contest(ddf =, joint = TRUE) the F test for each whole group column in tested
+    (term index, its model columns). With Kenward-Roger the covariance of the effects is pbkrtest::vcovAdj(m), the
+    adjusted one lmerTest's tests use (it needs the REML fit, which this always is)."""
     from .._r import r_call
 
     X = np.asarray(model["X"], dtype=float)
@@ -187,7 +190,7 @@ def lmer_r(model, slopes=(), satterthwaite=False, tested=()):
     if crossed is not None:  # crossed_with=: a second grouping, crossed with the first, (1 | g) + (1 | c)
         values["c"] = np.asarray(crossed, dtype=object)
         random += " + (1 | c)"
-    fit = "lmerTest::lmer" if satterthwaite else "lme4::lmer"
+    fit = "lmerTest::lmer" if ddf else "lme4::lmer"
     code = f"g <- factor(g); {'c <- factor(c); ' if crossed is not None else ''}m <- {fit}(y ~ 0 + X + {random}, REML = TRUE); "
     # VarCorr() lists the groupings by their number of groups; g's rows first, then c's, then the residual
     code += ("vc <- as.data.frame(lme4::VarCorr(m)); vc <- rbind(vc[vc$grp == 'g', ], vc[vc$grp == 'c', ], "
@@ -202,14 +205,16 @@ def lmer_r(model, slopes=(), satterthwaite=False, tested=()):
         code += ("out$nakagawa <- tryCatch(suppressWarnings(suppressMessages(unname(unlist("
                  "performance::r2_nakagawa(m))))), error = function(e) c(NA_real_, NA_real_)); "
                  "out$crossed <- vc$vcov[vc$grp == 'c'][1]; ")
-    if satterthwaite:
+    if ddf:
+        if ddf == "Kenward-Roger":  # the adjusted covariance, whose square roots are lmerTest's standard errors
+            code += "out$cov <- unname(as.matrix(pbkrtest::vcovAdj(m))); "
         code += ("ci <- t(sapply(seq_len(ncol(L)), function(i) unlist(lmerTest::contest(m, L[i, ], confint = TRUE, "
-                 "joint = FALSE)[c('df', 'lower', 'upper', 'Pr(>|t|)')]))); "
+                 f"joint = FALSE, ddf = '{ddf}')[c('df', 'lower', 'upper', 'Pr(>|t|)')]))); "
                  "out$df <- unname(ci[, 1]); out$low <- unname(ci[, 2]); out$high <- unname(ci[, 3]); "
                  "out$p <- unname(ci[, 4]); "
                  "out$f <- numeric(0); out$numdf <- numeric(0); out$dendf <- numeric(0); out$fp <- numeric(0); "
                  "for (t in unique(tested_term)) { cols <- tested_col[tested_term == t]; "
-                 "a <- lmerTest::contest(m, L[cols, , drop = FALSE], joint = TRUE); "
+                 f"a <- lmerTest::contest(m, L[cols, , drop = FALSE], joint = TRUE, ddf = '{ddf}'); "
                  "out$f <- c(out$f, a[['F value']]); out$numdf <- c(out$numdf, a$NumDF); "
                  "out$dendf <- c(out$dendf, a$DenDF); out$fp <- c(out$fp, a[['Pr(>F)']]) }; ")
         values["L"] = np.eye(k)
@@ -219,19 +224,22 @@ def lmer_r(model, slopes=(), satterthwaite=False, tested=()):
         if not pairs:
             code = code.replace("for (t in unique(tested_term))", "for (t in integer(0))")
     code += "out"
-    packages = ("lme4", "lmerTest") if satterthwaite else ("lme4",)
+    packages = ("lme4", "lmerTest") if ddf else ("lme4",)
+    if ddf == "Kenward-Roger":
+        packages += ("pbkrtest",)
     if slopes or crossed is not None:
         packages += ("performance",)
-    what = ("Satterthwaite p-values for a mixed model (R lmerTest)" if satterthwaite else
+    what = ("Kenward-Roger p-values for a mixed model (R lmerTest with pbkrtest)" if ddf == "Kenward-Roger" else
+            "Satterthwaite p-values for a mixed model (R lmerTest)" if ddf else
             "A mixed model with crossed groups (R lme4::lmer())" if crossed is not None else
             "A mixed model with its own slope for each group (R lme4::lmer())")
-    if crossed is not None and not satterthwaite:
+    if crossed is not None and not ddf:
         note = "statsmodels MixedLM fits one grouping (or groups inside groups), not two crossed ones"
         out = r_call(code, packages=packages, source="lme4", what=what, python_note=note, **values)
         return out
-    note = ("explain() without p_value_by= gives Wald z-tests from statsmodels without R" if satterthwaite else
+    note = ("explain() without p_value_by= gives Wald z-tests from statsmodels without R" if ddf else
             "statsmodels MixedLM(re_formula=) fits own slopes too, but does not reliably reach lme4's answer")
-    out = r_call(code, packages=packages, source="lmerTest" if satterthwaite else "lme4", what=what,
+    out = r_call(code, packages=packages, source="lmerTest" if ddf else "lme4", what=what,
                  python_note=note, **values)
     return out
 
@@ -272,10 +280,11 @@ def geeglm_r(model, corstr, exposure=None, trials=None, link=None):
                   **values)
 
 
-def repeated_anova(y, ids, within, between, note_words=None):
+def repeated_anova(y, ids, within, between, note_words=None, correction="GG"):
     """R afex::aov_ez() itself: a repeated-measures (or mixed) ANOVA with the Greenhouse-Geisser
-    correction and generalised eta-squared, anova(correction = "GG", es = "ges"); Mauchly's test and
-    the GG epsilons from summary(). within= and between= map safe names to their values; note_words= puts
+    (correction="GG") or Huynh-Feldt ("HF") correction and generalised eta-squared, anova(correction =, es =
+    "ges"); Mauchly's test and the GG and HF epsilons from summary(). With HF, R car's warning "HF eps > 1
+    treated as 1" is not passed on: the printout says it in plain words. within= and between= map safe names to their values; note_words= puts
     afex's notes back into the user's words (the groups go to R as codes)."""
     from .._r import r_call
 
@@ -289,14 +298,16 @@ def repeated_anova(y, ids, within, between, note_words=None):
     code = (f"d <- data.frame({', '.join(parts)}, stringsAsFactors = TRUE); "
             f"a <- afex::aov_ez(id = 'id', dv = 'y', data = d, within = c({w})"
             + (f", between = c({b})" if between else "") + "); "
-            "t <- anova(a, correction = 'GG', es = 'ges'); "
-            "s <- suppressWarnings(summary(a)); sph <- s$sphericity.tests; adj <- s$pval.adjustments; "
+            + (f"t <- withCallingHandlers(anova(a, correction = '{correction}', es = 'ges'), warning = function(w) "
+               "if (identical(conditionMessage(w), 'HF eps > 1 treated as 1')) invokeRestart('muffleWarning')); ")
+            + "s <- suppressWarnings(summary(a)); sph <- s$sphericity.tests; adj <- s$pval.adjustments; "
             "list(term = rownames(t), numdf = t[['num Df']], dendf = t[['den Df']], f = t$F, ges = t$ges, "
             "p = t[['Pr(>F)']], sph_term = if (length(sph)) rownames(sph) else character(0), "
             "sph_w = if (length(sph)) unname(sph[, 1]) else numeric(0), "
             "sph_p = if (length(sph)) unname(sph[, 2]) else numeric(0), "
             "gg_term = if (length(adj)) rownames(adj) else character(0), "
-            "gg = if (length(adj)) unname(adj[, 'GG eps']) else numeric(0), subjects = nrow(a$data$wide), "
+            "gg = if (length(adj)) unname(adj[, 'GG eps']) else numeric(0), "
+            "hf = if (length(adj)) unname(adj[, 'HF eps']) else numeric(0), subjects = nrow(a$data$wide), "
             # the rows afex analysed (people with a missing group left out, repeated rows averaged): long_y and,
             # per column, long_<name>
             "long_y = a$data$long$y"

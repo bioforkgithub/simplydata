@@ -351,6 +351,7 @@ REFERENCES: dict[str, Reference] = {
     "hirsch1982": _ref("Hirsch et al. 1982", "Hirsch RM, Slack JR, Smith RA (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18(1):107-121.", doi="10.1029/WR018i001p00107"),
     "yue2002": _ref("Yue et al. 2002", "Yue S, Pilon P, Phinney B et al. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16:1807-1829.", doi="10.1002/hyp.1095"),
     "zhang2007": _ref("Zhang & Siegmund 2007", "Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32.", doi="10.1111/j.1541-0420.2006.00662.x"),
+    "pettitt1979": _ref("Pettitt 1979", "Pettitt AN (1979). A Non-Parametric Approach to the Change-Point Problem. Journal of the Royal Statistical Society Series C: Applied Statistics 28(2):126-135.", doi="10.2307/2346729"),
     "killick2014": _ref("Killick & Eckley 2014", "Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19.", doi="10.18637/jss.v058.i03"),
     "wong2011": _ref("Wong 2011", "Wong B (2011). Points of view: Color blindness. Nature Methods 8:441-441.", doi="10.1038/nmeth.1618"),
     "liu2018": _ref("Liu & Heer 2018", "Liu Y, Heer J (2018). Somewhere Over the Rainbow. Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems:1-12.", doi="10.1145/3173574.3174172"),
@@ -533,6 +534,7 @@ REFERENCES: dict[str, Reference] = {
     "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55(3):187-193.", doi="10.1198/000313001317098149"),
     "austin2015": _ref("Austin & Steyerberg 2015", "Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636.", doi="10.1016/j.jclinepi.2014.12.014"),
     "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
+    "lecoutre1991": _ref("Lecoutre 1991", "Lecoutre B (1991). A Correction for the Epsilon-Tilde Approximate Test in Repeated Measures Designs With Two or More Independent Groups. Journal of Educational Statistics (now Journal of Educational and Behavioral Statistics) 16(4):371-372.", doi="10.3102/10769986016004371"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
     "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
@@ -1260,10 +1262,24 @@ BASIS["table.compare_averages_of matched_by="] = _b(
     "Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error "
     "rate (Greenhouse & Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly "
     "met; Haverkamp & Beauducel 2017 found the Huynh-Feldt correction (Huynh & Feldt 1976) better, which "
-    "simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across "
+    "test_method=\"huynh-feldt\" gives. The effect size is the generalised eta-squared, which can be compared across "
     "designs with and without repeated measures (Olejnik & Algina 2003).",
     ("greenhouse1959", "huynh1976", "haverkamp2017", "olejnik2003"), "P3",
-    "Refused with based_on=, test_method=, sides=, p_value_by=, same_within=.", "convention")
+    "Refused with based_on=, sides=, p_value_by=, same_within=; test_method= takes only \"greenhouse-geisser\" "
+    "and \"huynh-feldt\".", "convention")
+BASIS['table.compare_averages_of test_method="huynh-feldt"'] = _b(
+    "The repeated-measures ANOVA with the Huynh-Feldt correction (R afex anova(correction = \"HF\"), from R car's "
+    "summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do. With groups that do "
+    "not change within a person (a mixed ANOVA), car uses Lecoutre's (1991) corrected epsilon, so the Huynh-Feldt "
+    "df and p-value can differ from SPSS's, which uses the 1976 formula.",
+    "Leave out test_method= (or test_method=\"greenhouse-geisser\") for the Greenhouse-Geisser correction.",
+    "Huynh & Feldt 1976 corrected Greenhouse-Geisser's epsilon for its bias, which makes the Greenhouse-Geisser "
+    "correction too strict when sphericity nearly holds; the Huynh-Feldt epsilon is never below Greenhouse-Geisser's, "
+    "so it corrects less, and Haverkamp & Beauducel 2017 found it the better of the two corrections in their "
+    "simulations. Its epsilon can be above 1, which car and afex then use as 1 (no correction).",
+    ("huynh1976", "lecoutre1991", "greenhouse1959", "haverkamp2017"), "P3",
+    "Needs matched_by=; refused with based_on=\"trimmed averages\" (WRS2::rmanova has its own Huynh-Feldt-type "
+    "correction); both epsilons are given in the result whichever is chosen.", "published")
 BASIS["table.compare_averages_of grouped_by="] = _b(
     "Nested ANOVA: the treatment is tested against the variation between the units (Error(rat)), not between "
     "readings.",
@@ -2735,6 +2751,17 @@ BASIS["table.find_change_points_in"] = _b(
     "Kay & Titterington 1990), its own step, said in the method line.",
     ("killick2012", "zhang2007", "killick2014", "hall1990"), "P2",
     "Fewer than 4 readings and readings that do not vary are refused.")
+BASIS['table.find_change_points_in based_on="ranks"'] = _b(
+    "Pettitt's rank test for one change in level (R trend::pettitt.test()), with the change after the reading where "
+    "the Mann-Whitney statistic of the split is largest, and its approximate p-value.",
+    "Leave out based_on= for the PELT search, which finds several changes but gives no p-value.",
+    "Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its "
+    "p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the "
+    "printout says too.",
+    ("pettitt1979", "killick2014"), "P3",
+    "Refused with penalty= and change=\"average and spread\"; fewer than 4 readings and readings that do not vary "
+    "are refused; a note when more than half the readings share their value with another (ties weaken the ranks); "
+    "when the statistic is as large at several places, the printout names them and shows the first.", "convention")
 
 # ---- Forecasts
 BASIS["table.forecast"] = _b(
@@ -8970,6 +8997,17 @@ BASIS["table.explain grouped_by= a list"] = _b(
     "Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups "
     "(Pinheiro & Bates 2000; Bates et al. 2015).",
     ("pinheiro2000", "bates2015"), "P2", "Fewer than 5 groups get a note.", "published")
+BASIS['table.explain p_value_by="kenward-roger"'] = _b(
+    "t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest contest(ddf = "
+    "\"Kenward-Roger\") with pbkrtest vcovAdj()) instead of Wald z-tests; F tests of whole group columns the same way.",
+    "p_value_by=\"satterthwaite\" for Satterthwaite degrees of freedom; leave out p_value_by= for Wald z-tests.",
+    "Kenward & Roger 1997 adjust both the standard errors (for the uncertainty in the estimated variances) and the "
+    "degrees of freedom of REML fits, which keeps the error rate near 5 % with few groups (Luke 2017). It needs the "
+    "REML fit, which explain() always uses. pbkrtest works with a matrix of rows by rows, so it is slow on large "
+    "tables.",
+    ("kenward1997", "luke2017"), "P5",
+    "outcome=\"numbers\" with grouped_by= only; above 3000 rows a note points to p_value_by=\"satterthwaite\" "
+    "(emmeans' pbkrtest.limit), with no stop.", "published")
 BASIS['table.explain p_value_by="satterthwaite"'] = _b(
     "t-tests with Satterthwaite degrees of freedom (R lmerTest, its default) instead of Wald z-tests.",
     "Leave out p_value_by= for Wald z-tests.",

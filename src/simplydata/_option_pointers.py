@@ -130,11 +130,11 @@ OPTION_POINTERS = {
     "reml": [(("explain",), ("grouped_by",),
               "nothing to set: explain() fits a mixed model by REML (statsmodels reml=True), and "
               "table.compare_models(...) refits mixed models by maximum likelihood to compare them")],
-    "ddf": [(("explain",), ("p_value_by",), 'p_value_by="satterthwaite" (R lmerTest ddf = "Satterthwaite"); '
-                                            "Kenward-Roger is not offered")],
+    "ddf": [(("explain",), ("p_value_by",), 'p_value_by="satterthwaite" (R lmerTest ddf = "Satterthwaite") or '
+                                            'p_value_by="kenward-roger" (ddf = "Kenward-Roger", with pbkrtest)')],
     "correction": [(("compare_averages_of",), ("matched_by",),
-                    "nothing to set: with matched_by= the repeated groups always get the Greenhouse-Geisser "
-                    'correction (afex correction = "GG"), named in the printout'),
+                    "with matched_by= the repeated groups get the Greenhouse-Geisser correction (afex correction = "
+                    '"GG"), or test_method="huynh-feldt" for the Huynh-Feldt correction (correction = "HF")'),
                    (("compare_counts_of",), ("test_method",),
                     "nothing to set: a 2 x 2 table gets Yates' correction, as R chisq.test() does; "
                     'test_method="g" (G-test) or test_method="fisher" gives another test'),

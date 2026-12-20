@@ -4910,6 +4910,13 @@ STEPS = {
         "t-tests with Satterthwaite degrees of freedom (lmerTest).",
         'table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")',
         who="R (lmerTest)"),
+    'table.explain p_value_by="kenward-roger"': Step(
+        "Kenward-Roger: adjusted errors as well",
+        "p_value_by=\"kenward-roger\" also gives t-tests for few schools, and it adjusts the standard errors as "
+        "well as the degrees of freedom (Kenward and Roger 1997). It needs the REML fit, which explain() uses.",
+        "t-tests with Kenward-Roger degrees of freedom and standard errors (lmerTest with pbkrtest).",
+        'table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="kenward-roger")',
+        who="R (lmerTest, pbkrtest)"),
     "table.compare_models grouped_by=": Step(
         "Does breakfast help?",
         "compare_models fits the two mixed models again by maximum likelihood and compares them with a "
@@ -4949,6 +4956,16 @@ STEPS = {
         'patients = sdata.get_example("clinic")\n'
         'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
         'patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")',
+        who="R (afex)"),
+    'table.compare_averages_of test_method="huynh-feldt"': Step(
+        "A less strict correction",
+        "test_method=\"huynh-feldt\" corrects the degrees of freedom with Huynh and Feldt's epsilon instead of "
+        "Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of "
+        "the clinic table go into one column again, as in the first program.",
+        "the repeated-measures ANOVA with the Huynh-Feldt correction (anova(correction = \"HF\")).",
+        'patients = sdata.get_example("clinic")\n'
+        'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
+        'patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient", test_method="huynh-feldt")',
         who="R (afex)"),
     "table.compare_averages_of grouped_by=": Step(
         "Patients inside wards",

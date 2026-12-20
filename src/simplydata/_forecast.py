@@ -392,6 +392,30 @@ def r_change_points(values, change, penalty):
             "average": np.asarray(out["average"], dtype=float), "spread": np.asarray(out["spread"], dtype=float)}
 
 
+# find_change_points_in(based_on="ranks") (book gaps, batch E1, AA15): Pettitt's test, R trend::pettitt.test(); K is the
+# last reading before the change (trend gives every K where |U| is largest); the pieces' averages and standard
+# deviations from R mean() and sd(); tied: how many readings share their value with another (for a note)
+_R_PETTITT = """
+found <- trend::pettitt.test(x)
+k <- as.integer(unname(found$estimate)); n <- length(x); first <- k[1]
+list(u = unname(found$statistic), p = found$p.value, k = k,
+     average = c(mean(x[1:first]), mean(x[(first + 1):n])), spread = c(stats::sd(x[1:first]), stats::sd(x[(first + 1):n])),
+     tied = sum(duplicated(x) | duplicated(x, fromLast = TRUE)))
+"""
+
+
+def r_pettitt(values):
+    """R trend::pettitt.test: dict(statistic (U*), p, k (positions from 1, one or more), average, spread, tied)."""
+    from ._r import r_call
+
+    out = r_call(_R_PETTITT, packages=("trend",), what="Pettitt's test for one change (R trend)",
+                 source="trend::pettitt.test", x=np.asarray(values, dtype=float))
+    return {"statistic": float(np.asarray(out["u"]).ravel()[0]), "p": float(np.asarray(out["p"]).ravel()[0]),
+            "k": [int(v) for v in np.atleast_1d(np.asarray(out["k"], dtype=float))],
+            "average": np.asarray(out["average"], dtype=float), "spread": np.asarray(out["spread"], dtype=float),
+            "tied": int(np.asarray(out["tied"]).ravel()[0])}
+
+
 def read_change(change, step_name):
     chosen = CHANGE_ALIASES.get(change.strip().lower(), change.strip().lower()) if isinstance(change, str) else change
     if chosen not in CHANGES:

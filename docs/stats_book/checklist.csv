@@ -179,7 +179,7 @@ M02,Mixed / multilevel models and GEE,ICC from a mixed model,2,covered,12,,,,
 M03,Mixed / multilevel models and GEE,Random slopes,1,covered,12,,,,
 M04,Mixed / multilevel models and GEE,Nested random effects,1,covered,12,,,,
 M05,Mixed / multilevel models and GEE,Crossed random effects,2,covered,12,,,,
-M06,Mixed / multilevel models and GEE,Satterthwaite / Kenward-Roger degrees of freedom,2,partly,12,Kenward-Roger degrees of freedom for the effects of explain() (Satterthwaite is in simplydata),"R lmerTest summary(ddf = ""Kenward-Roger""), pbkrtest",https://cran.r-project.org/web/packages/lmerTest/refman/lmerTest.html#topic+summary.lmerModLmerTest,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then lmerTest summary(ddf = ""Kenward-Roger"")."
+M06,Mixed / multilevel models and GEE,Satterthwaite / Kenward-Roger degrees of freedom,2,covered,12,,,,
 M07,Mixed / multilevel models and GEE,Likelihood-ratio comparison of mixed models (ML refit),2,covered,12,,,,
 M08,Mixed / multilevel models and GEE,GLMM: logistic and Poisson with random effects (Laplace / AGQ),1,covered,12,,,,
 M09,Mixed / multilevel models and GEE,GLMM negative binomial / zero-inflated,3,gap,12,,R glmmTMB,https://glmmtmb.github.io/glmmTMB/reference/glmmTMB.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then glmmTMB glmmTMB()."
@@ -195,7 +195,7 @@ M18,Mixed / multilevel models and GEE,Mixed design on trimmed means,3,covered,12
 N02,ANOVA family,"Factorial (two-way +) ANOVA table, type II",1,covered,8,,,,
 N03,ANOVA family,Type III sums of squares (sum-to-zero contrasts),1,covered,8,,,,
 N04,ANOVA family,ANCOVA with adjusted means and slopes check,1,covered,8,,,,
-N05,ANOVA family,"Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt",1,partly,12,the Huynh-Feldt correction (Mauchly's test and the Greenhouse-Geisser correction are in simplydata),"R afex anova(correction = ""HF"")",https://cran.r-project.org/web/packages/afex/refman/afex.html#topic+anova.afex_aov,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then afex aov_car() with anova(correction = ""HF"")."
+N05,ANOVA family,"Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt",1,covered,12,,,,
 N06,ANOVA family,"Mixed (split-plot) ANOVA, between x within",1,covered,12,,,,
 N07,ANOVA family,Nested / hierarchical ANOVA,2,covered,12,,,,
 N08,ANOVA family,Randomised blocks / Latin square analysis,2,covered,8,,,,
@@ -387,7 +387,7 @@ AA11,Time series,ARIMA / SARIMA with order selection,2,covered,18,,,,
 AA12,Time series,"Exponential smoothing (ETS, Holt-Winters)",2,covered,18,,,,
 AA13,Time series,Forecasts with prediction intervals,2,covered,18,,,,
 AA14,Time series,Sen's slope,2,covered,18,,,,
-AA15,Time series,"Change-point detection (Pettitt, PELT)",2,partly,18,Pettitt's test,R trend pettitt.test(),https://cran.r-project.org/web/packages/trend/refman/trend.html#topic+pettitt.test,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then trend pettitt.test()."
+AA15,Time series,"Change-point detection (Pettitt, PELT)",2,covered,18,,,,
 AA16,Time series,Interrupted time series (segmented regression),2,covered,18,,,,
 AA17,Time series,"Granger causality, VAR",3,covered,18,,,,
 AB01,Distributions and extreme values,"Density, cumulative chance, percentiles, random numbers (about 25 families)",1,covered,2,,,,
