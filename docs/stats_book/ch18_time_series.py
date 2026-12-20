@@ -801,10 +801,10 @@ ENTRIES = [
             "because it uses ranks. based_on=\"ranks\" runs it, as R trend does. It gives a p-value for the change, "
             "which the PELT search of the last entry does not. The p-value is an approximation, good when it is "
             "below 0.5. At 0.5 or more, read it only as a rough guide; simplydata never prints more than 1. The "
-            "test finds one change only. With two changes, it may find one of them, or neither. When more than half "
-            "the readings share their value with another, the printout adds a note: ties weaken the ranks. The "
-            "test also assumes that the readings are independent. The readings must be in time order and filled "
-            "in."
+            "test finds one change only. With two changes, it may find one of them, or neither. Ties weaken the "
+            "ranks. So the printout adds a note when more than half the readings share their value with another, "
+            "a cut-off simplydata chose. The test also assumes that no reading is linked to the ones before it. "
+            "sorted_by= names the time column, and the readings are taken in its order. No reading may be empty."
         ),
         use_when=(
             "You expect at most one change in the level of a series, at a time you do not know.",
@@ -815,23 +815,27 @@ ENTRIES = [
             "There may be several changes. Leave out based_on= for the PELT search (last entry, this chapter).",
             "You know the date of the change. Use table.fit_line with changes_at= (next entry, this chapter).",
             "The level drifts slowly, not in a jump. Use table.find_trend_of (this chapter).",
-            "Each reading is strongly linked to the one before. Check first with table.find_autocorrelation_of "
-            "(this chapter).",
+            "The readings are strongly linked to the ones before, even within the stretches before and after the "
+            "change. Check each stretch with table.find_autocorrelation_of (this chapter): a jump alone makes the "
+            "whole series look linked. If they are linked, read a change found only as a hint.",
         ),
-        code=('underneath:table.find_change_points_in based_on="ranks"',),
+        code=("case:table.find_change_points_in|the Nile, as the book reads it from R: Pettitt's test, the PELT "
+              "search and the autocorrelation of each piece",),
         reading=(
-            "The code reads the Nile from R. It holds the yearly flow at Aswan from 1871 to 1970, in 100 million "
-            "cubic metres. All 100 readings are used. The test finds the most likely change after 1898. The average "
-            "flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. Say the level truly never changed. Then a "
-            "split this clear would turn up in fewer than 1 study in 10,000. That p-value is far below 0.5, so the "
-            "approximation is good here. The Method line names the R call. It also says again that the test finds "
-            "one change only. Cobb (1978) studied the same drop after 1898. A test alone cannot show its cause. "
-            "The PELT search of the last entry, run on these flows, "
-            "also finds just one change, after 1898. We also checked each piece with table.find_autocorrelation_of. "
-            "In neither piece is the link with the year before outside the band of random noise. So the readings "
-            "are close enough to independent. In a report, write it like this. \"Pettitt's test found one change "
-            "in the yearly flow of the Nile, after 1898 (U* = 1617, p < 0.0001). The mean flow fell from 1098 to "
-            "850 (100 million cubic metres).\""
+            "The code reads the yearly flow of the Nile at Aswan from R, 1871 to 1970, in 100 million cubic "
+            "metres (100 readings). Pettitt's test finds the most likely change after 1898. The "
+            "average flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. If the level truly never changed, a "
+            "split this clear would turn up in fewer than 1 study in 10,000. Far below 0.5, this "
+            "approximate p-value is good. Cobb (1978) studied the same drop; a test alone cannot show its cause. "
+            "PELT (last entry) also finds one change, after 1898. As its Method line says, it first scales the "
+            "flows by a noise size from neighbour differences. Then the code "
+            "checks each piece for links between years. Up to 1898, the link with the year before is 0.120, inside "
+            "the noise band of 0.370. From 1899, it is 0.178, inside 0.231. With 28 readings, the first check "
+            "catches only strong links. In the later piece, the link 4 years back, -0.304, lies outside its band, "
+            "and a Ljung-Box test gives p = 0.038. So the year before shows no link, but a "
+            "weaker pattern may be there. The last line repeats five numbers in full. In a report, write: \"Pettitt's test "
+            "found one change in the Nile's yearly flow, after 1898 (U* = 1617, p < 0.0001). The mean flow fell "
+            "from 1098 to 850 (100 million cubic metres).\""
         ),
         references=("pettitt1979", "cobb1978"),
         terms=("Pettitt's test",),

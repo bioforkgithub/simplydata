@@ -401,6 +401,8 @@ REFERENCES: dict[str, Reference] = {
     "ernst2004": _ref("Ernst 2004", "Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685.", doi="10.1214/088342304000000396"),
     "greenhouse1959": _ref("Greenhouse & Geisser 1959", "Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112.", doi="10.1007/BF02289823"),
     "haverkamp2017": _ref("Haverkamp & Beauducel 2017", "Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8:1841.", doi="10.3389/fpsyg.2017.01841"),
+    "girden1992": _ref("Girden 1992", "Girden ER (1992). ANOVA: Repeated Measures. Sage University Paper Series on Quantitative Applications in the Social Sciences 07-084. Sage, Newbury Park, CA.", doi="10.4135/9781412983419"),
+    "dalgaard2007": _ref("Dalgaard 2007", "Dalgaard P (2007). New Functions for Multivariate Analysis. R News 7(2):2-7.", url="https://cran.r-project.org/doc/Rnews/Rnews_2007-2.pdf"),
     "hurlbert1984": _ref("Hurlbert 1984", "Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211.", doi="10.2307/1942661"),
     "zhang1998": _ref("Zhang & Yu 1998", "Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691.", doi="10.1001/jama.280.19.1690"),
     "wasserstein2016": _ref("Wasserstein & Lazar 2016", "Wasserstein RL, Lazar NA (2016). The ASA Statement on p -Values: Context, Process, and Purpose. The American Statistician 70:129-133.", doi="10.1080/00031305.2016.1154108"),
@@ -480,7 +482,7 @@ REFERENCES: dict[str, Reference] = {
     "lomb1976": _ref("Lomb 1976", "Lomb NR (1976). Least-squares frequency analysis of unequally spaced data. Astrophysics and Space Science 39(2):447-462.", doi="10.1007/BF00648343"),
     "scargle1982": _ref("Scargle 1982", "Scargle JD (1982). Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data. The Astrophysical Journal 263:835-853.", doi="10.1086/160554"),
     "chatfield1993": _ref("Chatfield 1993", "Chatfield C (1993). Calculating Interval Forecasts. Journal of Business & Economic Statistics 11(2):121-135.", doi="10.1080/07350015.1993.10509938"),
-    "emmeans": _ref("Lenth (emmeans)", "Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package.", url="https://CRAN.R-project.org/package=emmeans"),
+    "emmeans": _ref("Lenth (emmeans)", "Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
     "crawford2010": _ref("Crawford et al. 2010", "Crawford AV, Green SB, Levy R et al. (2010). Evaluation of Parallel Analysis Methods for Determining the Number of Factors. Educational and Psychological Measurement 70:885-901.", doi="10.1177/0013164410379332"),
     "lim2019": _ref("Lim & Jahng 2019", "Lim S, Jahng S (2019). Determining the number of factors using parallel analysis and its recent variants.. Psychological Methods 24:452-467.", doi="10.1037/met0000230"),
@@ -1263,7 +1265,8 @@ BASIS["table.compare_averages_of matched_by="] = _b(
     "table.explain(grouped_by=) for a mixed model; compare_matched_columns() for a rank test on columns.",
     "Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error "
     "rate (Greenhouse & Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly "
-    "met; Haverkamp & Beauducel 2017 found the Huynh-Feldt correction (Huynh & Feldt 1976) better, which "
+    "met; in simulations of designs without groups, Haverkamp & Beauducel 2017 found the Huynh-Feldt correction "
+    "(Huynh & Feldt 1976) better, which "
     "test_method=\"huynh-feldt\" gives. The effect size is the generalised eta-squared, which can be compared across "
     "designs with and without repeated measures (Olejnik & Algina 2003).",
     ("greenhouse1959", "huynh1976", "haverkamp2017", "olejnik2003"), "P3",
@@ -1272,14 +1275,16 @@ BASIS["table.compare_averages_of matched_by="] = _b(
 BASIS['table.compare_averages_of test_method="huynh-feldt"'] = _b(
     "The repeated-measures ANOVA with the Huynh-Feldt correction (R afex anova(correction = \"HF\"), from R car's "
     "summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do. With groups that do "
-    "not change within a person (a mixed ANOVA), car uses Lecoutre's (1991) corrected epsilon, so the Huynh-Feldt "
-    "df and p-value can differ from SPSS's, which uses the 1976 formula.",
+    "not change within a person (a mixed ANOVA), car uses Lecoutre's (1991) form of the epsilon, so the Huynh-Feldt "
+    "df and p-value can differ from SPSS's, which used the 1976 formula at least up to 2007 (Dalgaard 2007).",
     "Leave out test_method= (or test_method=\"greenhouse-geisser\") for the Greenhouse-Geisser correction.",
     "Huynh & Feldt 1976 corrected Greenhouse-Geisser's epsilon for its bias, which makes the Greenhouse-Geisser "
     "correction too strict when sphericity nearly holds; the Huynh-Feldt epsilon is never below Greenhouse-Geisser's, "
-    "so it corrects less, and Haverkamp & Beauducel 2017 found it the better of the two corrections in their "
-    "simulations. Its epsilon can be above 1, which car and afex then use as 1 (no correction).",
-    ("huynh1976", "lecoutre1991", "greenhouse1959", "haverkamp2017"), "P3",
+    "so it corrects less. When epsilon is low, Huynh-Feldt's can be too large (Huynh & Feldt 1976; Dalgaard 2007), "
+    "and a common rule of thumb keeps Greenhouse-Geisser below about 0.75 (Girden 1992); Haverkamp & Beauducel 2017 "
+    "found Huynh-Feldt the better of the two in their simulations of designs without groups. Its epsilon can be "
+    "above 1, which car and afex then use as 1 (no correction).",
+    ("huynh1976", "lecoutre1991", "haverkamp2017", "girden1992", "dalgaard2007"), "P3",
     "Needs matched_by=; refused with based_on=\"trimmed averages\" (WRS2::rmanova has its own Huynh-Feldt-type "
     "correction); both epsilons are given in the result whichever is chosen.", "published")
 BASIS["table.compare_averages_of grouped_by="] = _b(

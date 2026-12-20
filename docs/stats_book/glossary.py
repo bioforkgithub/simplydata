@@ -841,8 +841,8 @@ TERMS: dict[str, Term] = {
                               "p-values far too small.", 12),
     "Huynh-Feldt correction": Term("A correction for a lack of sphericity that is less strict than "
                                    "Greenhouse-Geisser's. Its epsilon is never below theirs, and above 1 it is used as 1.", 12),
-    "Lecoutre's correction": Term("Lecoutre's 1991 fix of the Huynh-Feldt epsilon for designs with groups that stay "
-                                  "the same within a person. R car and afex use it; SPSS does not.", 12),
+    "Lecoutre's form": Term("Lecoutre's 1991 form of the Huynh-Feldt epsilon, for designs with groups that stay the "
+                            "same within a person. R car and afex use it; SPSS, at least up to 2007, did not.", 12),
     "within-subject confidence interval": Term("An error bar for repeated measures that takes each person's own level away first, so it matches the test.", 12),
     "group-mean centring": Term("Taking each group's average away from a column, so it says how far a row lies from its group.", 12),
     "grand-mean centring": Term("Taking the average of all rows away from a column, which moves its zero to the average.", 12),
