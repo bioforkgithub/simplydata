@@ -1,19 +1,13 @@
-Loaded "CO2" from the R package datasets: 84 rows, 5 columns (R utils::data(CO2, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("Plant", "Type" and "Treatment" not in A to Z order).
-Comparing the average "uptake" with a mixed ANOVA (repeated and independent groups): 12 "Plant" each measured in every group of "conc", in groups of "Type" and "Treatment".
-  average "uptake" for each "conc": 95 12.3, 175 22.3, 250 28.9, 350 30.7, 500 30.9, 675 31.9, 1000 33.6
-  average "uptake" for each "Type": Mississippi 20.9, Quebec 33.5
-  average "uptake" for each "Treatment": chilled 23.8, nonchilled 30.6
-  "Type": F = 95.2, df = 1.00 and 8.00, generalised eta-squared 0.877; fewer than 1 in 10,000 studies would show this much if the averages truly did not differ (p < 0.0001).
-  "Treatment": F = 27.9, df = 1.00 and 8.00, generalised eta-squared 0.677; fewer than 1 in 1000 studies would show this much if the averages truly did not differ (p = 0.0007).
-  the interaction Type : Treatment: F = 6.38, df = 1.00 and 8.00, generalised eta-squared 0.324; about 4 of 100 studies would show this much if the differences were truly the same in every group (p = 0.035).
-  "conc": F = 173, df = 4.82 and 38.6 (Huynh-Feldt corrected), generalised eta-squared 0.896; fewer than 1 in 10,000 studies would show this much if the averages truly did not differ (p < 0.0001).
-  the interaction Type : conc: F = 15.9, df = 4.82 and 38.6 (Huynh-Feldt corrected), generalised eta-squared 0.443; fewer than 1 in 10,000 studies would show this much if the differences were truly the same in every group (p < 0.0001).
-  the interaction Treatment : conc: F = 4.28, df = 4.82 and 38.6 (Huynh-Feldt corrected), generalised eta-squared 0.176; about 4 of 1000 studies would show this much if the differences were truly the same in every group (p = 0.004).
-  the interaction Type : Treatment : conc: F = 4.75, df = 4.82 and 38.6 (Huynh-Feldt corrected), generalised eta-squared 0.192; about 2 of 1000 studies would show this much if the differences were truly the same in every group (p = 0.002).
-  Sphericity of conc (Mauchly's test, W = 0.00194): about 3 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.027); Greenhouse-Geisser epsilon 0.489, Huynh-Feldt epsilon 0.804.
-  Sphericity of Type : conc (Mauchly's test, W = 0.00194): about 3 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.027); Greenhouse-Geisser epsilon 0.489, Huynh-Feldt epsilon 0.804.
-  Sphericity of Treatment : conc (Mauchly's test, W = 0.00194): about 3 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.027); Greenhouse-Geisser epsilon 0.489, Huynh-Feldt epsilon 0.804.
-  Sphericity of Type : Treatment : conc (Mauchly's test, W = 0.00194): about 3 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.027); Greenhouse-Geisser epsilon 0.489, Huynh-Feldt epsilon 0.804.
-Method: R afex::aov_ez(id = "Plant", dv = "uptake", within = "conc", between = "Type" and "Treatment") with type 3 tests; the degrees of freedom of the repeated groups are corrected with Huynh-Feldt's epsilon (anova(correction = "HF")), which allows for repeated values being more alike in some pairs of groups than others; Huynh-Feldt's epsilon is never below Greenhouse-Geisser's, so it corrects less. Generalised eta-squared: the share of the differences explained.
-To see which groups differ: table.find_model_averages_of("uptake", for_each_group_in="conc", grouped_by="Plant").
-{'Greenhouse-Geisser epsilon': 0.48934294734255585, 'Huynh-Feldt epsilon': 0.8038703718903403, 'conc df 1': 4.823222231342042, 'Treatment : conc p-value': 0.0037196928660154795}
+Loaded "Orthodont" from the R package nlme: 108 rows, 4 columns (R utils::data(Orthodont, package = "nlme")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("Subject" and "Sex" not in A to Z order).
+Comparing the average "distance" with a mixed ANOVA (repeated and independent groups): 27 "Subject" each measured in every group of "age", in groups of "Sex".
+  average "distance" for each "age": 8 22.2, 10 23.2, 12 24.6, 14 26.1
+  average "distance" for each "Sex": Female 22.6, Male 25.0
+  "Sex": F = 9.29, df = 1.00 and 25.0, generalised eta-squared 0.211; about 1 of 100 studies would show this much if the averages truly did not differ (p = 0.005).
+  "age": F = 35.3, df = 2.93 and 73.3 (Huynh-Feldt corrected), generalised eta-squared 0.285; fewer than 1 in 10,000 studies would show this much if the averages truly did not differ (p < 0.0001).
+  the interaction Sex : age: F = 2.36, df = 2.93 and 73.3 (Huynh-Feldt corrected), generalised eta-squared 0.0259; about 8 of 100 studies would show this much if the differences were truly the same in every group (p = 0.080).
+  Sphericity of age (Mauchly's test, W = 0.735): about 20 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.200); Greenhouse-Geisser epsilon 0.867, Huynh-Feldt epsilon 0.977.
+  Sphericity of Sex : age (Mauchly's test, W = 0.735): about 20 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.200); Greenhouse-Geisser epsilon 0.867, Huynh-Feldt epsilon 0.977.
+Method: R afex::aov_ez(id = "Subject", dv = "distance", within = "age", between = "Sex") with type 3 tests; the degrees of freedom of the repeated groups are corrected with Huynh-Feldt's epsilon (anova(correction = "HF")), which allows for repeated values being more alike in some pairs of groups than others; Huynh-Feldt's epsilon is never below Greenhouse-Geisser's, so it corrects less. Generalised eta-squared: the share of the differences explained.
+To see which groups differ: table.find_model_averages_of("distance", for_each_group_in="age", grouped_by="Subject").
+A large p-value does not show that there is no difference, only that the data cannot tell.
+{'Mauchly W': 0.7353334480448896, 'Mauchly p-value': 0.20008911932993098, 'Greenhouse-Geisser epsilon': 0.8671974356005449, 'Huynh-Feldt epsilon': 0.9768759886262741, 'Huynh-Feldt epsilon, 1976 formula': 1.0155929120557858, 'age F': 35.34733454230573, 'Sex : age p-value': 0.07966787819801266}
