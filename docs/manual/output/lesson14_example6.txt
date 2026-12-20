@@ -1,8 +1,8 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Do the values of "marks" look bell-shaped (normal) in each "class"? Shapiro-Wilk test (as R shapiro.test()); each p-value says how often a shape this far from normal or further would turn up if the values truly came from a bell shape:
-  A: could well be bell-shaped (W = 0.868, p = 0.217, 6 values)
-  B: could well be bell-shaped (W = 0.968, p = 0.882, 6 values)
-  C: could well be bell-shaped (W = 0.965, p = 0.855, 6 values)
+  A: no clear sign that the column is not bell-shaped (W = 0.868, p = 0.217, 6 values)
+  B: no clear sign that the column is not bell-shaped (W = 0.968, p = 0.882, 6 values)
+  C: no clear sign that the column is not bell-shaped (W = 0.965, p = 0.855, 6 values)
 A large p-value does not prove that the values are bell-shaped.
 Outliers in "marks" by Tukey's rule: values more than 1.5 x IQR below the first quartile (Q1) or above the third quartile (Q3).
 IQR, the interquartile range, is Q3 - Q1: the spread of the middle half of the values.

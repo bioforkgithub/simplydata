@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-19. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit by hand.
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51555 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51565 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527729258609 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735410750951 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774797703099 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192982575915 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877275676893 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215604153236 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208810714107 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854939298015 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246387158215 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528771718863 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735063015212 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774135705728 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193007968941 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877563564459 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215633743551 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208503429542 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549341448191 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246640963945 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -62321,7 +62321,7 @@ Note: The book's example of centring for a mixed model (chapter 12), on the made
 | HZ | R | 0.948845316001659 | 0.948845316001659 | relative 1e-10 | pass |
 | p-value | R | 0.0499535561792252 | 0.0499535561792252 | relative 1e-10 | pass |
 
-Note: R runs MVN::mvn(mvn_test = "hz") itself, the dispatcher simplydata does not use (it calls MVN::hz() directly because mvn()'s default tidy = TRUE rounds to 3 digits); the parent check works the statistic out from Henze & Zirkler's formula. HZ = 0.949, p = 0.050: the four measures together are just at the edge of a bell shape.
+Note: R runs MVN::mvn(mvn_test = "hz") itself, the dispatcher simplydata does not use (it calls MVN::hz() directly because mvn()'s default tidy = TRUE rounds to 3 digits); the parent check works the statistic out from Henze & Zirkler's formula. HZ = 0.949, p = 0.04995, just under 0.05: the four measures together are just at the edge of a bell shape.
 
 **Anderson's irises: Mardia's skewness and kurtosis of the 50 setosa flowers** (real data; data: iris)
 
@@ -62336,7 +62336,7 @@ Note: R runs MVN::mvn(mvn_test = "hz") itself, the dispatcher simplydata does no
 | kurtosis | R | 1.29499223711606 | 1.29499223711606 | relative 1e-10 | pass |
 | p of kurtosis | R | 0.195322907441934 | 0.195322907441934 | relative 1e-10 | pass |
 
-Note: Skewness 25.66 (p = 0.18) and kurtosis 1.29 (p = 0.20): by Mardia's tests the setosa measures could well be bell-shaped together, while Henze-Zirkler's p is 0.050, so the tests look at different things.
+Note: Skewness 25.66 (p = 0.18) and kurtosis 1.29 (p = 0.20): by Mardia's tests there is no clear sign that the setosa measures are not bell-shaped together, while Henze-Zirkler's p is just under 0.05, so the tests look at different things.
 
 **Holzinger & Swineford's ability tests: the three visual tests (x1-x3) of 301 pupils together, Henze-Zirkler and Royston** (real data; data: Holzinger & Swineford 1939 (lavaan))
 
@@ -62370,18 +62370,28 @@ Note: The book's example (chapter 17), with the table read from R lavaan by sdat
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| AIC at the start | statsmodels OLS of the full and the final model, with R's extractAIC formula | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
-| AIC at the end | statsmodels OLS of the full and the final model, with R's extractAIC formula | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
-| Education | statsmodels OLS of the full and the final model, with R's extractAIC formula | -0.980263828953537 | -0.98026382895354 | relative 1e-10 | pass |
-| Infant.Mortality | statsmodels OLS of the full and the final model, with R's extractAIC formula | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
-| columns kept | statsmodels OLS of the full and the final model, with R's extractAIC formula | 4 | 4 | relative 1e-10 | pass |
+| AIC at the start | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
+| AIC at the end | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
+| Education | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | -0.980263828953537 | -0.98026382895354 | relative 1e-10 | pass |
+| Infant.Mortality | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
+| columns kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 4 | 4 | relative 1e-10 | pass |
+| Agriculture kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1 | 1 | relative 1e-10 | pass |
+| Examination kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 0 | 0 | relative 1e-10 | pass |
+| Education kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1 | 1 | relative 1e-10 | pass |
+| Catholic kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1 | 1 | relative 1e-10 | pass |
+| Infant.Mortality kept | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1 | 1 | relative 1e-10 | pass |
 | AIC at the start | R | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
 | AIC at the end | R | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
 | Education | R | -0.980263828953537 | -0.980263828953537 | relative 1e-10 | pass |
 | Infant.Mortality | R | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
 | columns kept | R | 4 | 4 | relative 1e-10 | pass |
+| Agriculture kept | R | 1 | 1 | relative 1e-10 | pass |
+| Examination kept | R | 0 | 0 | relative 1e-10 | pass |
+| Education kept | R | 1 | 1 | relative 1e-10 | pass |
+| Catholic kept | R | 1 | 1 | relative 1e-10 | pass |
+| Infant.Mortality kept | R | 1 | 1 | relative 1e-10 | pass |
 
-Note: The search takes out Examination (AIC 190.69 to 189.86) and then stops. R's reference is MASS's stepAIC(), not the stats::step() simplydata runs; the parent check refits the start and the end with statsmodels.
+Note: The search takes out Examination (AIC 190.69 to 189.86) and then stops. R's reference is MASS's stepAIC(), not the stats::step() simplydata runs; the parent check runs the search itself with statsmodels fits (each column out, each one taken out back in, the lowest AIC each step) and compares the kept cell of every column.
 
 **step by step: low birth weight from eight columns, logistic (Venables & Ripley's stepAIC example)** (real data; data: birthwt)
 
@@ -62404,10 +62414,10 @@ Note: Venables & Ripley (2002, section 7.1) run stepAIC on this model: ftv and a
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| AIC at the start | statsmodels OLS of the full and the final model, with R's extractAIC formula | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
-| AIC at the end | statsmodels OLS of the full and the final model, with R's extractAIC formula | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
-| Education | statsmodels OLS of the full and the final model, with R's extractAIC formula | -0.980263828953537 | -0.98026382895354 | relative 1e-10 | pass |
-| Infant.Mortality | statsmodels OLS of the full and the final model, with R's extractAIC formula | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
+| AIC at the start | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
+| AIC at the end | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
+| Education | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | -0.980263828953537 | -0.98026382895354 | relative 1e-10 | pass |
+| Infant.Mortality | the search worked out with statsmodels OLS fits and R's extractAIC formula, both ways at each step | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
 | AIC at the start | R | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
 | AIC at the end | R | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
 | Education | R | -0.980263828953537 | -0.980263828953537 | relative 1e-10 | pass |
