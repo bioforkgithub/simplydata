@@ -44,7 +44,7 @@ import numpy as np
 from .._errors import SimplydataError, friendly
 from .stat_tests import _direction, _label, _list_words, _non_inferiority, _one_sided_sentence, _skipped_note, _whole
 from .stat_tests import _num as _num_plain
-from .summaries import _check_percent, _p_sentence
+from .summaries import _check_percent, _p_sentence, _p_shown
 
 # value pairs read as (event, no event) without asking
 EVENT_PAIRS = (("yes", "no"), ("true", "false"), ("1", "0"), ("1.0", "0.0"), ("y", "n"), ("positive", "negative"),
@@ -357,10 +357,10 @@ def _mantel_haenszel(strata, group, against, level, rows):
     else:
         if bd >= 0.05:
             verdict = (f'No clear sign that the odds ratio differs between the groups of "{name}" (Breslow-Day test, '
-                       f"p = {_num(bd)}). This does not show that it is the same.")
+                       f"{_p_shown(bd)}). This does not show that it is the same.")
         else:
             verdict = (f'The odds ratio is different between the groups of "{name}" (Breslow-Day test, '
-                       f"p = {_num(bd)}): report each group's odds ratio.")
+                       f"{_p_shown(bd)}): report each group's odds ratio.")
         # each group's own odds ratio, as statsmodels Table2x2 gives it (nothing added to an empty cell)
         with warnings.catch_warnings():  # an empty cell gives no odds ratio (division by 0): said below
             warnings.simplefilter("ignore", RuntimeWarning)
@@ -460,8 +460,8 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
         print(_p_sentence(p, f"the difference were truly outside {span} percentage points",
                           "a difference this far inside the margin", "that they differ by more than the margin"))
         print(f"Method: two one-sided tests (TOST, Wald z-tests of two percents, statsmodels tost_proportions_2indep), "
-              f"as R TOSTER::twoprop_test(alternative = \"equivalence\"); the larger p counts (p = {_num(p_low)} against "
-              f"{low:g}, p = {_num(p_high)} against {high:g}). The 90 % interval goes with the two 5 % tests.")
+              f"as R TOSTER::twoprop_test(alternative = \"equivalence\"); the larger p counts ({_p_shown(p_low)} against "
+              f"{low:g}, {_p_shown(p_high)} against {high:g}). The 90 % interval goes with the two 5 % tests.")
         return [{"measure": "risk difference (percentage points), equivalence", "group": group, "against": against,
                  "estimate": diff * 100, "estimate 90 % CI low": lo90, "estimate 90 % CI high": hi90,
                  "p-value against the low margin": p_low, "p-value against the high margin": p_high, "p-value": p,
@@ -654,7 +654,7 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
         print(_p_sentence(p, f"the rate ratio were truly outside {span}", "a ratio this far inside the margin",
                           "that they differ by more than the margin"))
         print(f"Method: two one-sided exact conditional tests (TOST, statsmodels tost_poisson_2indep), as two R "
-              f"poisson.test(r = ) one-sided tests (p = {_num(p_low)} against {_num(low)}, p = {_num(p_high)} against "
+              f"poisson.test(r = ) one-sided tests ({_p_shown(p_low)} against {_num(low)}, {_p_shown(p_high)} against "
               f"{_num(high)}); the 90 % interval from R poisson.test().")
         return [{"measure": "rate ratio, equivalence", "group": group, "against": against, "estimate": ratio,
                  "estimate 90 % CI low": ci_low, "estimate 90 % CI high": ci_high, "p-value against the low margin": p_low,

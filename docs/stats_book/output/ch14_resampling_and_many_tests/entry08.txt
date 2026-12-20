@@ -1,6 +1,6 @@
 The difference is 0.440; the 90 % confidence interval, 0.0392 to 0.841, lies inside -1 to 1, so ward A and ward B are the same within 1.
 If the difference were truly outside -1 to 1, a difference this far inside the margin would turn up in about 1 of 100 studies like this one (p = 0.011).
-Method: two one-sided tests (TOST, Welch); the larger of the two p-values counts (p = 6.62e-09 against -1, p = 0.0110 against 1). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST().
+Method: two one-sided tests (TOST, Welch); the larger of the two p-values counts (p < 0.0001 against -1, p = 0.011 against 1). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST().
 The difference is 2.18; the 90 % confidence interval, 1.61 to 2.75, lies inside -5 to 5, so "device_b" and "device_a" are the same within 5.
 If the difference were truly outside -5 to 5, a difference this far inside the margin would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Method: two one-sided tests (TOST, paired); the larger of the two p-values counts (p = 1.78e-52 against -5, p = 1.29e-14 against 5). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST(paired = TRUE).
+Method: two one-sided tests (TOST, paired); the larger of the two p-values counts (p < 0.0001 against -5, p < 0.0001 against 5). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST(paired = TRUE).

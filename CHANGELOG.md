@@ -9,6 +9,12 @@ names the new word; a renamed option keeps working for one release and prints a 
   is on ("p = 0.04995", "p = 0.05004"), so it no longer reads as not below 0.05 beside a sentence that says the
   0.05 line was crossed. p = 0.05 exactly and every other p-value are shown as before. The Shapiro-Wilk note of
   the group tests now uses the same display.
+- Every other line that prints a p-value now prints it the same way: the method lines of the equivalence tests
+  (TOST in compare_averages_of, compare_percent_to, compare_risks and compare_rates), the Breslow-Day verdict of
+  compare_risks(allowing_for=), Grubbs's and Dixon's outlier tests, explain(show="changes in chance"),
+  combine_studies(p_values=) and the title of the with_picture=True chart. So a p-value next to 0.05 shows its
+  side of 0.05 there too, and an ordinary p-value reads "p = 0.011", "p = 0.0004" or "p < 0.0001" as in the
+  sentences, instead of 3 significant digits ("p = 0.0110", "p = 0.000373").
 - A large p-value in the test of a fitted shape (compare_shape_to(column, "lognormal") and the other families) now
   prints "There is no clear sign that the values of ... do not follow a ... distribution" instead of "could well
   follow", as the other shape and steadiness tests say it. The lesson 20 answer says it the same way.
