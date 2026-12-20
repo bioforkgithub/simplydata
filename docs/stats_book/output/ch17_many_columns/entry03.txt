@@ -1,37 +1,14 @@
-Factor analysis of 9 columns (301 rows): 3 hidden factors, minimum residual (minres), oblimin rotation (the factors may correlate).
-Parallel analysis suggests 3 factors: 3 stand out more than they would in random data of the same size (Horn 1965; with_seed=1).
-Factor analysis looks for a few hidden factors that the columns share; principal components (add_principal_components) only sum the columns up.
-Loadings (how strongly each column goes with each factor, usually -1 to 1; below 0.3 left blank here, all of them in the table given back), and each column's shared part (communality):
-      factor 1  factor 2  factor 3  shared part
-  x1                          0.74         0.56
-  x2                          0.59         0.36
-  x3                          0.56         0.33
-  x4      0.86                             0.72
-  x5      0.78                             0.64
-  x6      0.81                             0.66
-  x7                0.78                   0.57
-  x8                0.74                   0.56
-  x9                0.62                   0.57
-Together the factors hold 55 % of the columns' spread (factor 1 23 %, factor 2 18 % and factor 3 15 %).
-Correlations between the factors: factor 1 with factor 2 0.32, factor 1 with factor 3 0.38 and factor 2 with factor 3 0.36.
-Method: R set.seed(1), psych::fa.parallel(x, fm = "minres", fa = "fa") chose 3, then psych::fa(x, nfactors = 3, fm = "minres", rotate = "oblimin") (the rotation by GPArotation::oblimin); psych::KMO(x) for the KMO.
-simplydata chooses: minres (psych's default; it gives an answer where maximum likelihood can fail), oblimin (factors in real data usually correlate) and parallel analysis to choose how many (the 'eigenvalue above 1' rule finds too many).
-The signs of a factor are arbitrary: flipping one changes nothing.
-Factor analysis of 9 columns (301 rows): 3 hidden factors, minimum residual (minres), varimax rotation (the factors kept uncorrelated).
-Factor analysis looks for a few hidden factors that the columns share; principal components (add_principal_components) only sum the columns up.
-Loadings (how strongly each column goes with each factor, usually -1 to 1; below 0.3 left blank here, all of them in the table given back), and each column's shared part (communality):
-      factor 1  factor 2  factor 3  shared part
-  x1                          0.72         0.56
-  x2                          0.58         0.36
-  x3                          0.55         0.33
-  x4      0.83                             0.72
-  x5      0.77                             0.64
-  x6      0.79                             0.66
-  x7                0.75                   0.57
-  x8                0.72                   0.56
-  x9                0.64      0.38         0.57
-Together the factors hold 55 % of the columns' spread (factor 1 22 %, factor 2 18 % and factor 3 16 %).
-Method: R set.seed(1), then psych::fa(x, nfactors = 3, fm = "minres", rotate = "varimax") (the rotation by stats::varimax); psych::KMO(x) for the KMO.
-simplydata chooses: minres (psych's default; it gives an answer where maximum likelihood can fail). You chose rotation='varimax' and how_many=3.
-The signs of a factor are arbitrary: flipping one changes nothing.
-Note: "x9" goes with more than one factor (loadings of 0.3 or more on two): such a column does not measure one thing only.
+Do "x1", "x2" and "x3" together look bell-shaped (multivariate normal)? Henze-Zirkler test (as R MVN::hz(), which MVN::mvn(mvn_test = "hz") runs; 301 rows): it compares the distances between the rows with those a multivariate bell shape gives.
+  Henze-Zirkler test: HZ = 0.7734, p = 0.550.
+  If the rows truly came from a multivariate bell shape, a shape this far from it or further would turn up in about 55 of 100 studies like this one (p = 0.550). This does not show that they are bell-shaped together.
+So there is no clear sign that the columns are not bell-shaped together.
+Each column can look bell-shaped on its own while the columns together do not. A large p-value does not prove that they are bell-shaped together. Test: Henze-Zirkler test, R MVN 6.3.
+Loaded "HolzingerSwineford1939" from the R package lavaan: 301 rows, 15 columns (R utils::data(HolzingerSwineford1939, package = "lavaan")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline. 1 empty cell (R's NA).
+Do "x1", "x2" and "x3" together look bell-shaped (multivariate normal)? Mardia's test (as R MVN::mardia(), which MVN::mvn(mvn_test = "mardia") runs; 301 rows): it tests the skewness and the kurtosis of the columns together (two tests).
+  Mardia's skewness test: chi-square = 39.34, p < 0.0001.
+  If the rows truly came from a multivariate bell shape, a shape this far from it or further would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+  Mardia's kurtosis test: z = 0.3851, p = 0.700.
+  If the rows truly came from a multivariate bell shape, a shape this far from it or further would turn up in about 70 of 100 studies like this one (p = 0.700). This does not show that they are bell-shaped together.
+So the columns do not look bell-shaped together (one of the two tests is enough).
+Each column can look bell-shaped on its own while the columns together do not. A large p-value does not prove that they are bell-shaped together. Test: Mardia's test, R MVN 6.3.
+{'skewness': 39.34073661325038, 'p of skewness': 2.2126584291832485e-05, 'kurtosis': 0.38507138311682615, 'p of kurtosis': 0.7001845292590287}

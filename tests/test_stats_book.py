@@ -318,12 +318,13 @@ QUOTED_ELSEWHERE = {
         15: {"3.5"},                        # a response typed in the code
         16: {"3.0"},                        # exp(b) - 1, the yearly growth in %
         18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
+    9: {15: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
          6: {"0.358", "0.623", "0.188", "1.19", "0.36", "0.62"}},  # Hartung-Knapp (entry 1), beside the normal
-    17: {17: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
+    17: {18: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)

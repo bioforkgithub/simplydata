@@ -354,9 +354,9 @@ ENTRIES = [
         reading=(
             "The code keeps the Maths rows, one for each child. The first part tests each class with "
             "Shapiro-Wilk. Class A has W = 0.868 and p = 0.217. Class B has W = 0.968 and p = 0.882. Class C has "
-            "W = 0.965 and p = 0.855. All three could well be bell-shaped. But each class has only 6 children, "
-            "fewer than the 10 suggested above. "
-            "With so few values, a test finds only large departures. So \"could well be\" says little here. The "
+            "W = 0.965 and p = 0.855. So there is no clear sign that any class is not bell-shaped. But each class "
+            "has only 6 children, fewer than the 10 suggested above. With so few values, a test finds only large "
+            "departures. So \"no clear sign\" says little here. The "
             "next line says so: a large p-value does not prove the bell shape. The second part tests all 18 marks "
             "with Jarque-Bera. JB is 0.632, with p = 0.729. Again nothing argues against a bell shape. Jarque-Bera "
             "takes its p-value from a formula meant for large samples, so with 18 values it is rough. The last "

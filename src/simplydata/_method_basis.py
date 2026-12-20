@@ -220,7 +220,7 @@ REFERENCES: dict[str, Reference] = {
     "zeileis2008": _ref("Zeileis et al. 2008", "Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25.", doi="10.18637/jss.v027.i08"),
     "lambert1992": _ref("Lambert 1992", "Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14.", doi="10.2307/1269547"),
     "perperoglou2019": _ref("Perperoglou et al. 2019", "Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19.", doi="10.1186/s12874-019-0666-3"),
-    "harrell2015": _ref("Harrell 2015", "Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer.", doi="10.1007/978-3-319-19425-7"),
+    "harrell2015": _ref("Harrell 2015", "Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham.", doi="10.1007/978-3-319-19425-7"),
     "greenland1986": _ref("Greenland et al. 1986", "Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208.", doi="10.1093/oxfordjournals.aje.a114229"),
     "gelman2008": _ref("Gelman 2008", "Gelman A (2008). Scaling regression inputs by dividing by two standard deviations. Statistics in Medicine 27:2865-2873.", doi="10.1002/sim.3107"),
     "box1964": _ref("Box & Cox 1964", "Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243.", doi="10.1111/j.2517-6161.1964.tb00553.x"),
@@ -553,13 +553,13 @@ REFERENCES: dict[str, Reference] = {
     "swed1943": _ref("Swed & Eisenhart 1943", "Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87.", doi="10.1214/aoms/1177731494"),
     "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23(3):412-433.", doi="10.1037/met0000144"),
     "leys2013": _ref("Leys et al. 2013", "Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766.", doi="10.1016/j.jesp.2013.03.013"),
-    "akaike1974": _ref("Akaike 1974", "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723.", doi="10.1109/TAC.1974.1100705"),
+    "akaike1974": _ref("Akaike 1974", "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723.", doi="10.1109/TAC.1974.1100705"),
     "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ.", doi="10.1002/9781118548387"),
     "kalbfleisch2002": _ref("Kalbfleisch & Prentice 2002", "Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken.", doi="10.1002/9781118032985"),
     "feinstein1990": _ref("Feinstein & Cicchetti 1990", "Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43(6):543-549.", doi="10.1016/0895-4356(90)90158-L"),
     "suissa2008": _ref("Suissa 2008", "Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167(4):492-499.", doi="10.1093/aje/kwm324"),
     "berk2013": _ref("Berk et al. 2013", "Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837.", doi="10.1214/12-AOS1077"),
-    "whittingham2006": _ref("Whittingham et al. 2006", "Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189.", doi="10.1111/j.1365-2656.2006.01141.x"),
+    "whittingham2006": _ref("Whittingham et al. 2006", "Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75(5):1182-1189.", doi="10.1111/j.1365-2656.2006.01141.x"),
     # S3c-3: directions, places and extremes (each DOI looked up in Crossref on 2026-11-21)
     "fisher1993": _ref("Fisher 1993", "Fisher NI (1993). Statistical Analysis of Circular Data. 1st ed. Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511564345"),
     "mardia1999": _ref("Mardia & Jupp 1999", "Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470316979"),
@@ -9413,9 +9413,22 @@ REFERENCES.update({
     "royston1983": _ref("Royston 1983", "Royston JP (1983). Some techniques for assessing multivariate normality based "
                         "on the Shapiro-Wilk W. Applied Statistics 32(2):121-133.", doi="10.2307/2347291"),
     "royston1992": _ref("Royston 1992", "Royston P (1992). Approximating the Shapiro-Wilk W-test for non-normality. "
-                        "Statistics and Computing 2:117-119.", doi="10.1007/BF01891203"),
+                        "Statistics and Computing 2(3):117-119.", doi="10.1007/BF01891203"),
     "korkmaz2014": _ref("Korkmaz et al. 2014", "Korkmaz S, Goksuluk D, Zararsiz G (2014). MVN: An R package for "
                         "assessing multivariate normality. The R Journal 6(2):151-162.", doi="10.32614/RJ-2014-031"),
+    # the statistics book's entries for batch D (DOI looked up in Crossref, the OpenStax pages read, 2026-12-19)
+    "austin2004": _ref("Austin & Tu 2004", "Austin PC, Tu JV (2004). Automated variable selection methods for logistic "
+                       "regression produced unstable models for predicting acute myocardial infarction mortality. "
+                       "Journal of Clinical Epidemiology 57(11):1138-1146.", doi="10.1016/j.jclinepi.2004.04.003"),
+    "kirk2023": _ref("Kirk 2023", "Kirk D (2023). Contemporary Mathematics (1st ed.), section 1.2, Subsets. OpenStax, "
+                     "Houston, TX.", url="https://openstax.org/books/contemporary-mathematics/pages/1-2-subsets"),
+    "strang2016": _ref("Strang & Herman 2016", "Strang G, Herman E (2016). Calculus Volume 2 (1st ed.), section 2.4, "
+                       "Arc Length of a Curve and Surface Area. OpenStax, Houston, TX.",
+                       url="https://openstax.org/books/calculus-volume-2/pages/2-4-arc-length-of-a-curve-and-surface-area"),
+    # the source of MVN's default test (its 6.x code and reference manual: mvn(mvn_test = "hz"); read 2026-12-20)
+    "r_mvn": _ref("R MVN manual", "Korkmaz S, Goksuluk D, Zararsiz G. MVN: Multivariate Normality Tests, version 6 "
+                  "(R package reference manual, CRAN): mvn(), whose mvn_test is \"hz\" by default.",
+                  url="https://CRAN.R-project.org/package=MVN"),
 })
 BASIS["table.compare_shape_to a list of columns"] = _b(
     "The Henze-Zirkler test of the columns together (R MVN::hz(), MVN's own default, the test MVN::mvn(mvn_test = "
@@ -9424,11 +9437,12 @@ BASIS["table.compare_shape_to a list of columns"] = _b(
     "(the Shapiro-Wilk test of each column joined into one, MVN::royston(), 4 to 2000 rows); one column at a time "
     "with the one-column tests.",
     "Henze-Zirkler's test is consistent against every alternative and does not change with the units of the columns "
-    "(Henze & Zirkler 1990), and it is MVN's default (Korkmaz et al. 2014). Mardia's test looks at skewness and "
+    "(Henze & Zirkler 1990), and it is the default of MVN::mvn() (the MVN 6 reference manual; the package is "
+    "described in Korkmaz et al. 2014). Mardia's test looks at skewness and "
     "kurtosis separately (Mardia 1970); Royston's extends Shapiro-Wilk to several columns (Royston 1983, with the "
     "approximation of Royston 1992). The MVN functions are called directly because MVN::mvn() with tidy = TRUE "
     "rounds its results to 3 digits.",
-    ("henze1990", "korkmaz2014", "mardia1970", "royston1983", "royston1992"), "P2",
+    ("henze1990", "r_mvn", "korkmaz2014", "mardia1970", "royston1983", "royston1992"), "P2",
     "Two or more number columns, each once; more rows than columns; a column with the same value in every row stops; a "
     "column that is a straight-line mix of the others (checked on the columns put on one scale) stops (MVN's "
     "solve(tol = 1e-25) would let it through with meaningless numbers); Royston outside 4 to 2000 rows stops; for_each_group_in=, samples= and with_seed= stop with advice; needs MVN 6.0 or newer.",
@@ -9441,7 +9455,28 @@ BASIS['table.find_columns_that_predict test_method="step by step"'] = _b(
     "Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables & Ripley 2002), and direction = "
     "\"both\" lets a column taken out come back. Its p-values and effects are biased after the search, because the "
     "same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the "
-    "lasso.",
-    ("akaike1974", "venables2002", "whittingham2006", "harrell2015"), "P3",
+    "lasso; and the columns it keeps can change a lot from sample to sample (Austin & Tu 2004).",
+    ("akaike1974", "venables2002", "whittingham2006", "harrell2015", "austin2004"), "P3",
     "At least two columns in using=; with_seed= stops (there is no random part); a text column goes in or out as "
     "one term.", "published")
+# the statistics book's entries for batch D (chapter 2): the textbook sources of the power set and the length of a curve
+BASIS['sdata.list_ways_to_choose how_many="all sizes"'] = _b(
+    "Every subset, from the empty one to the whole, in SymPy's order: subsets(things, k) for k = 0 to n (the "
+    "power set); the ways are counted first (SymPy Pow, 2**n).",
+    "A single size with how_many= a number; sdata.count_ways_to_choose(\"all sizes\", out_of=n) counts without "
+    "listing.",
+    "A set of n things has 2**n subsets, the empty set and the whole set among them (Kirk 2023); SymPy's subsets "
+    "and FiniteSet.powerset() list them (Meurer et al. 2017).",
+    ("kirk2023", "meurer2017"), "P3",
+    "More than 100,000 ways stop, with the count words named; a table of more than 1,000,000 cells (16 things) "
+    "stops, asking for fewer things.", "published")
+BASIS["f.find_length_of_curve"] = _b(
+    "The exact length of y = f(x) between the two ends: SymPy line_integrate of 1 along Curve([x, f(x)]), which "
+    "adds up the length element sqrt(1 + f'(x)**2).",
+    "When SymPy finds no exact length, it stops and gives the sdata.find_area_under call that adds up the same "
+    "length element as a decimal.",
+    "The length of a curve is the integral of sqrt(1 + f'(x)**2) from a to b, for a curve whose slope is smooth "
+    "(Strang & Herman 2016, theorem 2.4); SymPy builds and integrates that element itself (Meurer et al. 2017).",
+    ("strang2016", "meurer2017"), "P3",
+    "One letter; between= with the low end first and finite ends; breaks, corners and ends where the formula is not "
+    "a real number stop with advice.", "published")

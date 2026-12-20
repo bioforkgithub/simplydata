@@ -586,8 +586,8 @@ ENTRIES = [
             "one has very little support. The Akaike weight turns the differences into shares that add up to 1. It "
             "says how strongly the data favour each model among these. It is not the chance that a model is true. "
             "The true model may not be in the list at all. Choose the list from what you know before you look at "
-            "the data. Trying a long list of models one after another is stepwise selection. The last entry of this "
-            "chapter explains its dangers."
+            "the data. Adding or dropping one column at a time, model after model, is stepwise selection. The last "
+            "entry of this chapter explains its dangers."
         ),
         use_when=(
             "You have a few candidate models, chosen from subject knowledge.",
@@ -736,14 +736,13 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_columns_that_predict",
-              'table.find_columns_that_predict test_method="step by step"'),  # book gaps, batch D: entry text follows with the chapter extensions
-        checklist=("L09", "L10", "L11"),  # L11 (stepwise selection by AIC): entry text follows with the chapter extensions
+        keys=("table.find_columns_that_predict",),
+        checklist=("L09", "L10"),
         title="Letting the data choose columns, with care: the lasso and the elastic net",
         question="Which of many columns help to predict the outcome?",
         idea=(
             "Sometimes there are many columns and no clear idea which matter. An old way is stepwise selection. It "
-            "adds or drops columns one at a time by their p-values. Its p-values come out too small and its "
+            "adds or drops columns one at a time, by their p-values or their AIC. Its p-values come out too small and its "
             "effects too big. The columns it keeps often change with a new sample. The lasso is a better tool for "
             "prediction, though the columns it keeps can also change with a new sample. It "
             "fits all the columns at once, but adds a penalty for big effects. The penalty pushes weak effects to "
@@ -765,8 +764,8 @@ ENTRIES = [
             "chapter).",
             "You want effects with p-values and intervals for a report. Fit the model you planned with "
             "table.explain (chapter 8).",
-            "You want stepwise selection by p-values or AIC. simplydata does not offer it, on purpose; use "
-            "table.compare_models with using= a short list of models (this chapter).",
+            "You must repeat a stepwise selection by AIC. Use test_method=\"step by step\" (this chapter), and "
+            "read its warning.",
         ),
         code=("help:table.find_columns_that_predict",),
         reading=(
@@ -793,6 +792,68 @@ ENTRIES = [
             "picks a level that predicts well with few columns.",
             "Even so, the chosen columns are a guess about this sample. Check them in new data before you believe "
             "them.",
+        ),
+    ),
+    Entry(
+        keys=('table.find_columns_that_predict test_method="step by step"',),
+        checklist=("L11",),
+        title="Choosing columns one step at a time: stepwise selection by AIC",
+        question="Which columns would a search keep, if it took out or put back one column at a time?",
+        idea=(
+            "Stepwise selection is the old way of choosing columns, named in the entry above. "
+            "test_method=\"step by step\" runs it as R's step() does. It starts from the model with every using= "
+            "column. At each step it tries taking out each column in turn. It also tries putting back each column "
+            "taken out before. It makes the one change that lowers the AIC most. AIC is a score for a fit, with a "
+            "cost for each value estimated, and lower is better (chapter 2). The search stops when no change "
+            "lowers the AIC. Rows with an empty cell in any of the columns are left out before the search. So "
+            "every model is fitted on the same rows. A text column goes in or out as one term, with all its "
+            "groups. The printout shows each step, and then the model that is left. Its effects and p-values look "
+            "like those of any model, but they cannot be read the same way. The same data chose the columns. So the p-values come out "
+            "too small, the intervals too narrow, and the effects too far from 0. The columns kept can also change "
+            "a lot with a small change in the data. The lasso, the default, is the steadier choice."
+        ),
+        use_when=(
+            "You must repeat a published analysis that used stepwise selection, and say how it was done.",
+            "You want a first look at which columns a search keeps, to test later in new data.",
+            "There are many more rows than columns, and the rows are independent.",
+        ),
+        not_when=(
+            "You want a steadier choice of columns for prediction. Use the lasso: table.find_columns_that_predict "
+            "without test_method= (this chapter).",
+            "You want to compare a few models you chose beforehand. Use table.compare_models with using= a short "
+            "list of models (this chapter).",
+            "You want effects with p-values and intervals for a report. Fit the model you planned with "
+            "table.explain (chapter 8).",
+        ),
+        code=("case:table.find_columns_that_predict|swiss, as the book reads it from R: which social measures "
+              "predict fertility (1888), step by step from all five by AIC",),
+        reading=(
+            "The code reads \"swiss\" from R: 47 French-speaking provinces of Switzerland in about 1888. It predicts "
+            "a measure of fertility from five social measures. No cell is empty, so all 47 rows are used. The search "
+            "starts from all five columns, with an AIC of 190.69. This is the AIC that R's step() uses. It differs "
+            "from AIC() by the same amount for every model, so only the differences matter. Step 1 takes out "
+            "Examination, and the AIC falls to 189.86. No other step lowers it, so the search stops. Four columns "
+            "are kept. Examination has no effect in the table, because the search left it out. Its \"kept\" cell is "
+            "False. That does not show that it does not matter. The AIC fell by only 0.83, under 2. So the two "
+            "models fit about equally well (entry 11). This is the unstable choice the idea warns about. Education "
+            "has an effect of -0.980. So fertility was about 1 point lower for each extra percent of young men "
+            "schooled beyond primary school, with the other columns fixed. Infant.Mortality has an effect of 1.08. "
+            "As the warning says, their p-values are too small, because the same data chose the columns. The last "
+            "line repeats four numbers with all their digits. In a report, write: \"Stepwise selection by AIC "
+            "dropped Examination and kept the other four columns. Its p-values are not given, because the data chose "
+            "the columns.\""
+        ),
+        references=("venables2002", "whittingham2006", "harrell2015", "austin2004"),
+        further=(
+            "Picture a coach who picks a team from a squad of ten. The coach tries the team with one player left "
+            "out, then another. Whoever helps least is dropped. A player left out may also be brought back. The "
+            "coach stops when every change makes the team worse.",
+            "That is how a step-by-step search picks columns. It is easy to follow. But it has a catch.",
+            "The coach watched only one season. Some players looked good that season by luck. Another season "
+            "might give a different team.",
+            "Columns are the same. The search keeps those that did well in these rows, partly by luck. So the kept "
+            "columns look stronger than they are, and their p-values come out too small.",
+            "The fair test is new data. Check the kept columns there before you believe them.",
         ),
     ),
 ]

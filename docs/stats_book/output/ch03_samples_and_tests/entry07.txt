@@ -1,12 +1,12 @@
-The values of "marks" could well be bell-shaped (normal) (Anderson-Darling A2 = 0.483, 180 values).
+There is no clear sign that the column "marks" is not bell-shaped (normal) (Anderson-Darling A2 = 0.483, 180 values).
 If the values truly came from a bell shape, a shape this far from normal or further would turn up in about 23 of 100 studies like this one (p = 0.227). This does not show that they are bell-shaped.
 Test: Anderson-Darling test (as R nortest::ad.test()); chosen with test_method=.
-The values of "marks" could well be bell-shaped (normal) (D'Agostino skewness z = -0.793, 54 values).
+There is no clear sign that the column "marks" is not bell-shaped (normal) (D'Agostino skewness z = -0.793, 54 values).
 If the values truly came from a bell shape, a shape this far from normal or further would turn up in about 43 of 100 studies like this one (p = 0.428). This does not show that they are bell-shaped.
 Test: D'Agostino skewness test (as R moments::agostino.test()); chosen with test_method=.
 Note: "name" repeats (each value appears 3 times), so these rows may not be independent. If the same person was measured more than once, use compare_matched_columns or one row per person (see lesson 14).
 0.42798059346646256
-The values of "marks" could well be bell-shaped (normal) (Anscombe-Glynn kurtosis z = -0.483, 54 values).
+There is no clear sign that the column "marks" is not bell-shaped (normal) (Anscombe-Glynn kurtosis z = -0.483, 54 values).
 If the values truly came from a bell shape, a shape this far from normal or further would turn up in about 63 of 100 studies like this one (p = 0.629). This does not show that they are bell-shaped.
 Test: Anscombe-Glynn kurtosis test (as R moments::anscombe.test()); chosen with test_method=.
 Note: "name" repeats (each value appears 3 times), so these rows may not be independent. If the same person was measured more than once, use compare_matched_columns or one row per person (see lesson 14).
