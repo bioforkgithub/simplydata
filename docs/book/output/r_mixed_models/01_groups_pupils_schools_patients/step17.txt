@@ -1,1 +1,0 @@
-Error bars: the within-subject 95 % confidence interval of the average: each "name"'s own average is taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how spread out the values are. They come from the chart's own table.

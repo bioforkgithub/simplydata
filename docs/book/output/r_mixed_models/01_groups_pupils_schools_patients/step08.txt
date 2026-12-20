@@ -1,7 +1,8 @@
-Comparing two models of "marks" on the same 180 rows in "school" groups:
-  using= marks ~ hours: AIC = 1244, BIC = 1256 (4 values estimated)
-  against= marks ~ hours + breakfast: AIC = 1238, BIC = 1254 (5 values estimated)
-Lower AIC: the against= model (by 5.26).
-AIC and BIC of the mixed models come from maximum-likelihood fits, as R anova() gives them.
-Does "breakfast" help? Likelihood-ratio test (chi-square = 7.26, df = 1): about 1 of 100 studies would show this much if the extra columns truly did not help (p = 0.007).
-Method: both models fitted as lme4::lmer(marks ~ hours + breakfast + (1 | school)) and the smaller one, then a likelihood-ratio test of the two models fitted by maximum likelihood (statsmodels MixedLM), as R anova(m0, m1) refits lme4 models; AIC and BIC as R AIC() and BIC().
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0233, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.94 (95 % CI 1.55 to 2.42); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: logistic mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(passed ~ hours + (1 | school), family = binomial) with the Laplace approximation; counted as yes: "passed" = "yes". Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 2.14 (on the log-odds scale).
+How well it fits: R squared 0.324 from the columns alone and 0.591 with the groups too. AIC 183, BIC 193: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.
