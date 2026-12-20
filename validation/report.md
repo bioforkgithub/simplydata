@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51605 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51640 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252798259655 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735204511775 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773986541686 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193077650426 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877575479054 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215687924527 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208777178905 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549452508466 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246551302516 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528305066576 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748734984147884 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774595184856 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193084537982 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877364798775 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521560211949 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208737813775 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549397452813 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246355261296 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -62582,6 +62582,86 @@ Note: trend's own help example: U* = 1617, K = 28 (1898), p = 3.6e-7.
 
 Note: The data are simulated (Page 1955), published with Pettitt's analysis; trend's help says it gives Pettitt's U of table 1, row 4. trend's help gives the published p as 0.014; Pettitt's approximation gives 0.01456, which does not round to it, so the p-value is checked against R only.
 
+### `table.explain test_whether=`
+
+**Duncan: are the effects of income and education on prestige the same size? (Fox's own car::linearHypothesis example)** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 0.0682328600599139 | 0.0682328600599153 | relative 1e-09 | pass |
+| df 1 | R | 1 | 1 | relative 1e-09 | pass |
+| df 2 | R | 42 | 42 | relative 1e-09 | pass |
+| p-value | R | 0.795203994108336 | 0.795203994108334 | relative 1e-09 | pass |
+
+Note: A large p-value: no clear sign that the two effects differ (the data cannot tell).
+
+**Duncan: income = education as the F test of the model with one shared slope against the full model (a second route, R anova of two lm fits)** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 0.0682328600599139 | 0.0682328600599131 | relative 1e-09 | pass |
+| df 1 | R | 1 | 1 | relative 1e-09 | pass |
+| df 2 | R | 42 | 42 | relative 1e-09 | pass |
+| p-value | R | 0.795203994108336 | 0.795203994108337 | relative 1e-09 | pass |
+
+**Duncan: income and education both 0, tested together** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 101.216246546028 | 101.216246546028 | relative 1e-09 | pass |
+| df 1 | R | 2 | 2 | relative 1e-09 | pass |
+| df 2 | R | 42 | 42 | relative 1e-09 | pass |
+| p-value | R | 8.64763624870892e-17 | 8.64763624870876e-17 | relative 1e-09 | pass |
+
+**birthwt: is the effect of smoking on low birth weight the size of the effect of high blood pressure? (log odds, Wald chi-square)** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | R | 2.13540626120549 | 2.1354062612055 | relative 1e-07 | pass |
+| df | R | 1 | 1 | relative 1e-07 | pass |
+| p-value | R | 0.143932325396828 | 0.143932325396833 | relative 1e-07 | pass |
+
+Note: Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so they agree to about 1e-8, not to the last digit.
+
+### `table.explain test_whether= with robust_errors=`
+
+**Duncan: income = education with robust (HC3) errors** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 0.0260859110755032 | 0.0260859110755038 | relative 1e-09 | pass |
+| df 1 | R | 1 | 1 | relative 1e-09 | pass |
+| df 2 | R | 42 | 42 | relative 1e-09 | pass |
+| p-value | R | 0.872465141731927 | 0.872465141731926 | relative 1e-09 | pass |
+
+### `table.check_model_of show="what each column adds"`
+
+**Duncan: the added-variable picture of income (what income adds once education is in the model), its dots and slope** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| slope | R | 0.598732821529495 | 0.598732821529495 | relative 1e-09 | pass |
+| first x | R | 0.238589838626901 | 0.238589838626836 | relative 1e-09 | pass |
+| first y | R | 4.14436334606833 | 4.14436334606838 | relative 1e-09 | pass |
+| last x | R | -21.6390003991561 | -21.6390003991561 | relative 1e-09 | pass |
+| last y | R | -19.1478645150254 | -19.1478645150254 | relative 1e-09 | pass |
+| sum of x * y | R | 7472.76648799681 | 7472.76648799681 | relative 1e-09 | pass |
+
+Note: R car::avPlots() draws these residuals; the slope equals income's effect in the full model (Frisch-Waugh-Lovell).
+
+### `table.check_model_of show="bends in each column"`
+
+**Prestige: the component-plus-residual picture of income (Fox's crPlots example, where income bends), its slope and the spread of its dots** (real data; data: Prestige)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| slope | R | 0.00131356042825135 | 0.00131356042825136 | relative 1e-09 | pass |
+| first y, centred | R | 11.8774460704625 | 11.8774460704623 | relative 1e-09 | pass |
+| last y, centred | R | -2.09976104807266 | -2.09976104807266 | relative 1e-09 | pass |
+| sum of squares of y, centred | R | 9175.27630140009 | 9175.27630140009 | relative 1e-09 | pass |
+
+Note: statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are compared after centring.
+
 ## 2. The same underneath (the manual's boxes)
 
 Each box's library code is run next to the simplydata word and compared. Table words run on a pandas and on a Polars table.
@@ -65115,6 +65195,12 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain p_value_by="kenward-roger"` | R + Python | polars | result | relative 1e-06 | pass |
 | `table.find_change_points_in based_on="ranks"` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.find_change_points_in based_on="ranks"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.explain test_whether=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain test_whether=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.check_model_of show="what each column adds"` | statsmodels | pandas | value | relative 1e-09 | pass |
+| `table.check_model_of show="what each column adds"` | statsmodels | polars | value | relative 1e-09 | pass |
+| `table.check_model_of show="bends in each column"` | statsmodels | pandas | value | relative 1e-09 | pass |
+| `table.check_model_of show="bends in each column"` | statsmodels | polars | value | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -66593,6 +66679,9 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_averages_of test_method="huynh-feldt"` (1): the Huynh-Feldt correction, anova(correction = "HF"); an epsilon above 1 is used as 1, as afex and car do.
 - `table.explain p_value_by="kenward-roger"` (1): t-tests with Kenward-Roger's degrees of freedom and adjusted standard errors (pbkrtest), from the REML fit.
 - `table.find_change_points_in based_on="ranks"` (1): Pettitt's test of one change in level, from the ranks of the readings (trend's only method); the change is after the reading K that trend gives.
+- `table.explain test_whether=` (1): an F test of the equation for least squares (statsmodels f_test(), as R car::linearHypothesis()); for yes or no and counts a Wald chi-square test (wald_test(scalar=True)).
+- `table.check_model_of show="what each column adds"` (1): one added-variable picture for each effect (a group column gets one per group but the first, as R car::avPlots()), its line the slope statsmodels draws.
+- `table.check_model_of show="bends in each column"` (1): the column's part of the prediction plus the residuals, not centred, as statsmodels plot_ccpr() draws it (R car::crPlots() centres it: the same shape, shifted).
 
 ## Datasets
 
@@ -66724,3 +66813,5 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Blackmore (carData)](https://cran.r-project.org/package=carData) | exercise (hours a week) of 231 teenage girls, eating-disordered patients and controls, at ages 8 to 18, a different number of visits each (945 rows) | Personal communication from Elizabeth Blackmore and Caroline Davis, York University; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
 | [Nile](https://doi.org/10.1093/biomet/65.2.243) | yearly flow of the Nile at Aswan, 1871-1970, in 10^8 cubic metres | Cobb, G. W. (1978). The problem of the Nile: conditional solution to a changepoint problem. Biometrika 65, 243-251; copy from R's datasets package (Nile). | R's datasets package (GPL-2 \| GPL-3). Published measurements (facts). Not stored here: read from the installed R package, so it needs R. |
 | [PagesData (trend)](https://doi.org/10.2307/2346729) | 40 simulated values with a change in level, Page's test example | Page, E. S. (1955). A test for a change in a parameter occurring at an unknown point. Biometrika 42, 523-527; analysed in Pettitt, A. N. (1979). A non-parametric approach to the change-point problem. Applied Statistics 28, 126-135, table 1; shipped with the R package trend (PagesData). | Simulated values from a publication. GPL-3 (trend's copy). Not stored here: read from the installed R package, so it needs R. |
+| [Duncan](https://cran.r-project.org/package=carData) | prestige, income and education of 45 US occupations in 1950, with their type (blue collar, professional, white collar) | Duncan, O. D. (1961). A socioeconomic index for all occupations. In Reiss, A. J., Jr. (ed.) Occupations and Social Status. Free Press; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Published measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
+| [Prestige](https://cran.r-project.org/package=carData) | prestige, education, income and share of women of 102 Canadian occupations in 1971 | Canada (1971) Census of Canada, vol. 3, part 6; Pineo-Porter prestige scores; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Published measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
