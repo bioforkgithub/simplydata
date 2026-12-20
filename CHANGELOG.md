@@ -5,6 +5,20 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch E2 (the statistics book's topic checklist): `explain(..., test_whether="hours = sleep")` tests an
+  equation of the effects after the model, or a list of them together (`test_whether=["hours = 0", "sleep = 0"]`):
+  statsmodels `f_test()` for least squares (an F test) and `wald_test(scalar=True)` for yes or no, counts and
+  positive numbers (a Wald chi-square test), as R `car::linearHypothesis()`, with the robust errors of
+  `robust_errors=` and with `weights=`; the test is printed after the model and added to the result as one row,
+  "hours = sleep (test)". It stops, with advice, for mixed models, curves, Bayesian models and the other model kinds,
+  for a name that is not a term (listing the terms), and for repeated or redundant equations.
+  `check_model_of(..., show="what each column adds")` draws one added-variable picture for each effect (statsmodels
+  `plot_partregress`, as R `car::avPlots()`), and `show="bends in each column"` one component-plus-residual picture
+  for each number column with a LOWESS line (statsmodels `plot_ccpr`, as R `car::crPlots()`, which centres the part:
+  the dots are shifted, with the same shape). `result.f_test` now also points to `test_whether=`. Tests first (all 40
+  new code tests fail on the old code, and the 2 new book tests on the old checklist), 7 reliability-study cases (Duncan, Prestige,
+  birthwt), method basis (new references Fox & Weisberg 2019, Larsen & McCleary 1972, Velleman & Welsch 1981), other
+  names, option pointers, underneath entries, statistics-book plan and checklist (O20, O21 covered), counts.
 - Book gaps, batch E1 (the statistics book's topic checklist): `compare_averages_of(..., matched_by=,
   test_method="huynh-feldt")` gives the repeated-measures ANOVA with the Huynh-Feldt correction (R afex
   `correction = "HF"`; also "less strict"); an epsilon above 1 is used as 1, as afex and car do, and the printout says

@@ -11,8 +11,9 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- checking one model
     Entry(
-        keys=("table.check_model_of",),
-        checklist=("O01", "O03", "O13"),
+        keys=("table.check_model_of", 'table.check_model_of show="what each column adds"',
+              'table.check_model_of show="bends in each column"'),  # book gaps, batch E2: entry text follows with the chapter extensions
+        checklist=("O01", "O03", "O13", "O20"),  # O20 (added-variable and component-plus-residual pictures) now covered: entry text follows with the chapter extensions
         title="Looking at the leftovers: residual pictures",
         question="Does my model keep the promises that its effects and p-values rest on?",
         idea=(
@@ -360,8 +361,9 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing models
     Entry(
-        keys=("table.compare_models",),
-        checklist=("O09",),
+        keys=("table.compare_models",
+              "table.explain test_whether="),  # book gaps, batch E2: entry text follows with the chapter extensions
+        checklist=("O09", "O21"),  # O21 (tests of linear hypotheses) now covered: entry text follows with the chapter extensions
         title="Does a column help: nested models, the F test and the likelihood-ratio test",
         question="Does a bigger model explain the outcome better than a smaller one?",
         idea=(
