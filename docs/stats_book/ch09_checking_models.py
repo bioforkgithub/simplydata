@@ -11,9 +11,8 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- checking one model
     Entry(
-        keys=("table.check_model_of", 'table.check_model_of show="what each column adds"',
-              'table.check_model_of show="bends in each column"'),  # book gaps, batch E2: entry text follows with the chapter extensions
-        checklist=("O01", "O03", "O13", "O20"),  # O20 (added-variable and component-plus-residual pictures) now covered: entry text follows with the chapter extensions
+        keys=("table.check_model_of",),
+        checklist=("O01", "O03", "O13"),
         title="Looking at the leftovers: residual pictures",
         question="Does my model keep the promises that its effects and p-values rest on?",
         idea=(
@@ -28,7 +27,7 @@ ENTRIES = [
             "The third is the scale-location picture. Its line is flat when the spread is the same everywhere. The "
             "fourth shows leverage and Cook's distance, which come later in this chapter. One promise has no "
             "picture: the rows must be independent. Judge that from how the data were collected. For a yes-or-no "
-            "outcome, a fifth picture shows calibration."
+            "outcome, a fifth picture shows calibration. The next entry looks at one column at a time."
         ),
         use_when=(
             "You have fitted a model with table.explain and want to trust its p-values.",
@@ -69,6 +68,63 @@ ENTRIES = [
             "If the gaps follow a pattern, the rule has missed something. Say the gaps are all above 0 for the "
             "lowest and highest guesses. Then the real link bends, and a straight line cannot follow it.",
             "The pictures make such patterns easy to see. Look at them before you trust any p-value of the model.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E2: O20 (pictures of each column)
+    Entry(
+        keys=('table.check_model_of show="what each column adds"', 'table.check_model_of show="bends in each column"'),
+        checklist=("O20",),
+        title="One column at a time: added-variable and component-plus-residual pictures",
+        question="The four pictures look at the whole model. How do I see what each column adds, and whether it "
+                 "bends?",
+        idea=(
+            "Say a model explains the prestige of 102 jobs from their income, education and share of women. The "
+            "four pictures of the last entry look at the model as a whole. They cannot say which column a problem "
+            "comes from. show=\"what each column adds\" draws an added-variable picture for each effect. It takes "
+            "out of the outcome what the other columns explain. It does the same for the column itself. Then it "
+            "puts the two leftovers against each other. The slope of the line is the column's effect in the whole "
+            "model. It is the same number explain() gives. A dot far from the rest pulls that effect. "
+            "show=\"bends in each column\" draws one component-plus-residual picture for each number column. Each "
+            "dot is the column's part of the model's guess, plus the row's residual. The dashed straight line is "
+            "what the model assumes. A LOWESS line (chapter 7) follows the dots. If it bends away from the dashed "
+            "line, the column may need a curve. A group column gets one added-variable picture for each group but "
+            "the first. It cannot bend, so it gets no bends picture. An interaction gets only an added-variable "
+            "picture. Both pictures are for models of "
+            "numbers fitted by least squares, as statsmodels draws them. R car also draws them for yes-or-no and "
+            "count models. R draws a LOESS line for bends, so the smooth lines can differ a little."
+        ),
+        use_when=(
+            "The model is fitted by least squares to a number outcome, with two or more columns.",
+            "The four pictures show a problem, and you want to know which column it comes from.",
+            "You want to see which rows pull one effect.",
+            "You want to know if a number column needs a curve.",
+        ),
+        not_when=(
+            "The outcome is yes or no, or a count. Use table.check_model_of without show= (this chapter).",
+            "The rows come in groups or in time order. Use table.check_model_of with grouped_by= or sorted_by=, "
+            "without show= (this chapter).",
+            "You look for bends, and the model has an interaction. Use show=\"what each column adds\", or leave "
+            "the interaction out of using= (this chapter).",
+            "You want a list of the rows that pull the model most. Use table.show_rows_that_pull_model (this "
+            "chapter).",
+        ),
+        code=("case:table.check_model_of|Prestige, as the book reads it from R: the added-variable and "
+              "component-plus-residual pictures of prestige from income, education and women, and a curve for "
+              "income",),
+        reading=(
+            "READING TO FOLLOW"
+        ),
+        references=("velleman1981", "larsen1972", "cleveland1979", "fox2019"),
+        terms=("added-variable picture", "component-plus-residual picture"),
+        further=(
+            "Say a model guesses the price of a house from its size and its age. Big houses also tend to be newer. "
+            "So a plain plot of price against size mixes up the two.",
+            "An added-variable picture takes out of the price what age explains. It takes out of the size what age "
+            "explains too. Then it plots what is left of one against what is left of the other.",
+            "The slope of that cloud is the effect of size, with age held fixed. A dot far from the rest is a house "
+            "that pulls that effect on its own.",
+            "A component-plus-residual picture asks another question. Is the link with size really a straight "
+            "line? If the smooth line curves, a straight line is the wrong shape for size.",
         ),
     ),
     Entry(
@@ -361,9 +417,8 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing models
     Entry(
-        keys=("table.compare_models",
-              "table.explain test_whether="),  # book gaps, batch E2: entry text follows with the chapter extensions
-        checklist=("O09", "O21"),  # O21 (tests of linear hypotheses) now covered: entry text follows with the chapter extensions
+        keys=("table.compare_models",),
+        checklist=("O09",),
         title="Does a column help: nested models, the F test and the likelihood-ratio test",
         question="Does a bigger model explain the outcome better than a smaller one?",
         idea=(
@@ -377,7 +432,7 @@ ENTRIES = [
             "leans towards smaller models. An AIC difference under 2 means the two fit about equally well. Mixed "
             "models are usually fitted in another way (chapter 12). With grouped_by=, both are fitted again by "
             "maximum likelihood first, as R does. Decide which columns to test before "
-            "you look at the data."
+            "you look at the data. Whether two effects of one model are the same size is the next entry."
         ),
         use_when=(
             "One model holds every column of the other, and more.",
@@ -414,6 +469,60 @@ ENTRIES = [
             "than luck would give. The test answers that.",
             "AIC and BIC answer a cousin of the question. They give each recipe a score for how well it fits, then "
             "take points off for each step. A recipe must earn its extra steps.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E2: O21 (linear hypotheses)
+    Entry(
+        keys=("table.explain test_whether=",),
+        checklist=("O21",),
+        title="Are two effects the same size: tests of linear hypotheses",
+        question="In one model, does a step in one column count as much as a step in another?",
+        idea=(
+            "Say a model explains the prestige of 45 jobs from income and education. Both columns are percentages "
+            "of the men in the job. Does one more percent count the same in both? Each effect has its own test "
+            "against 0, but that does not answer it. test_whether=\"income = education\" tests the equation "
+            "itself. Textbooks call such an equation a linear hypothesis. The names are those of the result's "
+            "\"term\" column, such as \"class (green)\" for a group. The intercept is \"(intercept)\". An "
+            "interaction is written with spaces, as in \"hours : sleep\". A number always means that number, as "
+            "in \"hours = 2\". A list, such as [\"income = 0\", \"education = 0\"], tests the equations "
+            "together. For a model of numbers, statsmodels gives an F test, as R car's linearHypothesis() does. For "
+            "yes or no and counts it gives a Wald chi-square test. A Wald test uses the effects and their wobbles "
+            "from one fit. It is not a likelihood-ratio test of two fits. The equation is then about the log-odds "
+            "or log scale. With robust_errors=, the test uses those errors. A large p-value never shows that the "
+            "effects are equal. Choose the equations before you look at the data. A few rows can decide the "
+            "answer, so check them with table.show_rows_that_pull_model."
+        ),
+        use_when=(
+            "You want to know if two effects of one model are the same size, and their columns share a unit.",
+            "You want to test an effect against a value known beforehand, such as 1.",
+            "You want one test of several effects together.",
+            "The model comes from table.explain, for numbers, yes or no, counts or positive numbers.",
+        ),
+        not_when=(
+            "The model has grouped_by=. test_whether= stops; use robust_errors= with the group column instead "
+            "(chapter 8).",
+            "The two columns are in different units, such as hours and pounds. Equal effects then mean little; "
+            "compare effects per standard deviation with show=\"standardised effects\" (chapter 8).",
+            "You want to know if extra columns help the model. Use table.compare_models (this chapter).",
+        ),
+        code=("case:table.explain|Duncan, as the book reads it from R: are the effects of income and education the "
+              "same size, both 0, and the same size without the two occupations that pull the model most",
+              "case:table.explain|school, as the book reads it: does an hour of study go with as many more marks as "
+              "an hour of sleep, with errors that allow pupils of one school to be alike"),
+        reading=(
+            "READING TO FOLLOW"
+        ),
+        references=("fox2019", "cameron2015"),
+        terms=("linear hypothesis", "Wald chi-square test"),
+        further=(
+            "Picture a model as a machine with two dials, one for income and one for education. Each effect says "
+            "how far the guess moves when you turn one dial by one step.",
+            "The usual tests ask whether each dial does anything at all. A test of an equation asks something "
+            "else. Do both dials move the guess by the same amount?",
+            "For a model of numbers, the test fits the model again with one shared dial. Then it asks how much "
+            "worse the guesses get.",
+            "If the shared dial does almost as well, the data cannot tell the two dials apart. That is not proof "
+            "that they are the same.",
         ),
     ),
     Entry(
@@ -837,7 +946,7 @@ ENTRIES = [
             "Examination, and the AIC falls to 189.86. No other step lowers it, so the search stops. Four columns "
             "are kept. Examination has no effect in the table, because the search left it out. Its \"kept\" cell is "
             "False. That does not show that it does not matter. The AIC fell by only 0.83, under 2. So the two "
-            "models fit about equally well (entry 11). This is the unstable choice the idea warns about. Education "
+            "models fit about equally well (entry 13). This is the unstable choice the idea warns about. Education "
             "has an effect of -0.980. So fertility was about 1 point lower for each extra percent of young men "
             "schooled beyond primary school, with the other columns fixed. Infant.Mortality has an effect of 1.08. "
             "As the warning says, their p-values are too small, because the same data chose the columns. The last "

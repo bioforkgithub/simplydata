@@ -580,6 +580,15 @@ TERMS: dict[str, Term] = {
     "Akaike weight": Term("How strongly the data favour one model among a set, as shares that add up to 1 over "
                           "the set. It is not the chance that the model is true.", 9),
     "Wald interval": Term("An interval made as the estimate plus or minus about two wobbles.", 9),
+    "added-variable picture": Term("A picture of what is left of the outcome against what is left of one column, "
+                                   "once the other columns are taken out of both. Its slope is that column's effect "
+                                   "in the whole model.", 9),
+    "component-plus-residual picture": Term("A picture of one column's part of a model's guess plus the residuals, "
+                                            "against the column. A bend in it says the column may need a curve.", 9),
+    "linear hypothesis": Term("An equation about the effects of one model, such as two effects being equal. Its "
+                              "test asks whether the data argue against it.", 9),
+    "Wald chi-square test": Term("A test of effects made from one fitted model, from the effects and their "
+                                 "wobbles. It needs no second fit.", 9),
     "profile-likelihood interval": Term("An interval made from the values of an effect where the fit becomes "
                                         "clearly worse. It follows the real shape of the likelihood.", 9),
     "pseudo R squared": Term("A number from 0 up that says how much better a yes-or-no or count model fits than "
