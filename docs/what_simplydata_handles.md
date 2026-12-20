@@ -13,7 +13,7 @@ simplydata's names and the code per task are counted again from the code with ev
 | | With the packages underneath | With simplydata |
 |---|---|---|
 | Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1463 names: 772 commands and 691 options, about 92 % fewer |
-| Packages and languages | 116 packages run by simplydata (25 Python, 91 R), plus 24 R ones that only check its answers, in Python and R | 1 package, in basic Python |
+| Packages and languages | 116 packages run by simplydata (25 Python, 91 R), plus 25 R ones that only check its answers, in Python and R | 1 package, in basic Python |
 | Code per task | 8853 lines and 8121 function calls in the 1557 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 4031 lines and 4394 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
 | Choosing the method | you choose, from the package's documentation | the recommended default, with its published basis: see [How simplydata chooses methods](how_simplydata_chooses.md) (you can also choose the method you want) |
 
@@ -96,6 +96,7 @@ so you never need them:
 | AICcmodavg | the AICc table and Akaike weights that `compare_models(using=[[...], [...]])` is checked against |
 | meta, metadat | a second meta-analysis package, and the published study data (BCG vaccine, passive smoking), that `combine_studies` is checked against |
 | ismev, sp | the published data of Coles (2001: Port Pirie sea levels, daily rain) and the meuse soil samples that `find_return_levels_of`, `find_autocorrelation_of(x=, y=)` and `find_variogram_of` are checked against |
+| carData | Blackmore and Davis's exercise data, on which `explain(grouped_by=, p_value_by="kenward-roger")` is checked against lmerTest and pbkrtest |
 | ape | a second Moran's I (`ape::Moran.I`) that `find_autocorrelation_of(x=, y=)` is checked against |
 | gsignal, signal, pracma, control | the filter, envelope, peak and system answers that `frequency_filter`, `find_envelope`, `find_each_peak_that` and the `system` words are checked against (Octave-style `butter` and `hilbert`, `findpeaks`, and transfer functions; signal's `remez`, `blackman` and `filtfilt` for the FIR filters of `keep_each_frequency_that` and `add_filtered_column`) |
 | Matrix | the matrix exponential (`Matrix::expm`) that `grid.take_matrix_exp()` is checked against |
