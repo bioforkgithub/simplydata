@@ -3045,7 +3045,7 @@ class RowWords:
         """test_method="grubbs" / "dixon" / "rosner": outlier tests from R (outliers::grubbs.test, outliers::dixon.test,
         EnvStats::rosnerTest), group by group; the value tested is the one R outliers::outlier() names."""
         from .._r import need_r, r_call
-        from .stat_tests import _num
+        from .summaries import _p_shown
 
         groups = self._for_each(step, for_each, column, example)
         place = _NEW + "place"
@@ -3087,7 +3087,7 @@ class RowWords:
                 at = [int(i) - 1 for i in np.atleast_1d(np.asarray(found["at"], dtype=float))] if p < 0.05 else []
                 lines.append(f"{label}the value farthest from the average, {_nice(float(x[int(np.atleast_1d(found['at'])[0]) - 1]))}, "
                              f"{'is an outlier' if at else 'is not shown to be an outlier'} "
-                             f"({'p < 0.0001' if p < 1e-4 else 'p = ' + _num(p)})")
+                             f"({_p_shown(p)})")
             flagged.extend(int(places[rows][i]) for i in at)
         print(f'Outliers in "{column}" by {rule.capitalize()}\'s test (R {r_name}, at the 5 % level), '
               + ("for each " + ", ".join(groups) + ":" if groups else "here:"))

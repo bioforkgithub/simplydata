@@ -26,7 +26,7 @@ import numpy as np
 from .._errors import SimplydataError, friendly
 from .checking_more import _new_rows_table
 from .stat_tests import _list_words, _num, _skipped_note
-from .summaries import _p_sentence
+from .summaries import _p_sentence, _p_shown
 
 # combine_studies(p_values=, test_method=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28), SciPy
 # combine_pvalues: name -> (test in sentences, SciPy method, statistic name)
@@ -193,7 +193,7 @@ class MetaWords:
                "statistic name": stat_name, "statistic": stat, "p-value": combined, "studies": len(p)}
         if names is not None:
             self._need_columns(names)
-        print(f'Combined p-value of {len(p)} studies ("{p_values}"): {_num(combined)} ({stat_name} = {_num(stat)}).')
+        print(f'Combined p-value of {len(p)} studies ("{p_values}"): {_p_shown(combined)} ({stat_name} = {_num(stat)}).')
         print(_p_sentence(combined, "none of the studies' effects were real", "p-values this small together"))
         print(f"Method: {title} (SciPy combine_pvalues(method=\"{P_VALUE_METHODS[method][1]}\")"
               + (", weighted by the square root of each study's size" if counts else "")

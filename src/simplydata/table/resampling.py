@@ -180,6 +180,8 @@ def picture_of_made_up(table, made_up, found, centre, alternative, what, p):
     as R infer shade_p_value()), and a line at the result found. Gives back the chart."""
     import narwhals as nw
 
+    from .summaries import _p_shown
+
     made_up = np.asarray(made_up, dtype=float)
     if alternative == "greater":
         far = made_up >= found
@@ -193,7 +195,7 @@ def picture_of_made_up(table, made_up, found, centre, alternative, what, p):
     chart = pictured.start_chart()
     chart.draw_histogram(x=what, colour="made-up result", stacked=True)
     chart.draw_line_at_x(found, labelled=f"found: {found:.3g}")
-    chart.write_title_on_top(f"{len(made_up):,} made-up results; p = {p:.3g}")
+    chart.write_title_on_top(f"{len(made_up):,} made-up results; {_p_shown(p)}")
     print(f'Gives back a chart of the {len(made_up):,} made-up results (save it with chart.save("made_up.png")).')
     return chart
 

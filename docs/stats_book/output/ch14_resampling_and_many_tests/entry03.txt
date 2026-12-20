@@ -1,8 +1,8 @@
-Combined p-value of 6 studies ("p-value"): 0.00930 (chi-square = 26.4).
+Combined p-value of 6 studies ("p-value"): p = 0.009 (chi-square = 26.4).
 If none of the studies' effects were real, p-values this small together would turn up in about 1 of 100 studies like this one (p = 0.009).
 Method: Fisher's method of combining p-values (SciPy combine_pvalues(method="fisher")); it says whether any study shows an effect, not how big it is: combine the estimates with their standard errors (estimates=, standard_errors=) when you have them.
 0.00929670229386421
-Combined p-value of 6 studies ("p-value"): 0.00171 (z = 2.93).
+Combined p-value of 6 studies ("p-value"): p = 0.002 (z = 2.93).
 If none of the studies' effects were real, p-values this small together would turn up in about 2 of 1000 studies like this one (p = 0.002).
 Method: Stouffer's z method of combining p-values (SciPy combine_pvalues(method="stouffer")); it says whether any study shows an effect, not how big it is: combine the estimates with their standard errors (estimates=, standard_errors=) when you have them.
 0.0017072045603447159

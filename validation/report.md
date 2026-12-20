@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51605 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51565 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1021-aws (x86_64) |
+| system | Linux 7.0.0-1024-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528946731252 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735735975505 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773327208602 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193014326518 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877287015877 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305216065855374 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208427956441 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468550133509248 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246483982456 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528180775097 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735733988732 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774153854123 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193127262305 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.2428772188881 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521606241694 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208289684503 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549685317772 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246478454811 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -61567,9 +61567,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -62492,95 +62492,6 @@ Note: pracma's arclength() adds up chords with Richardson extrapolation (its def
 | exp(x) | R | 2.00349711162735 | 2.00349711162735 | relative 1e-08 | pass |
 
 Note: SymPy finds both lengths exactly (for exp(x) with logs and square roots).
-
-### `table.compare_averages_of test_method="huynh-feldt"`
-
-**CO2: uptake of 12 grasses at 7 CO2 concentrations, by type and chilling, the mixed ANOVA with the Huynh-Feldt correction (afex)** (real data; data: CO2)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| conc F | R | 172.562253862466 | 172.562253862466 | relative 1e-09 | pass |
-| conc df 1 | R | 4.82322223134204 | 4.82322223134204 | relative 1e-09 | pass |
-| conc df 2 | R | 38.5857778507363 | 38.5857778507363 | relative 1e-09 | pass |
-| conc p-value | R | 4.11223124433638e-25 | 4.11223124433635e-25 | relative 1e-09 | pass |
-| Type : conc p-value | R | 2.27027386731658e-08 | 2.27027386731658e-08 | relative 1e-09 | pass |
-| Huynh-Feldt epsilon | R | 0.80387037189034 | 0.80387037189034 | relative 1e-09 | pass |
-
-Note: Sphericity is clearly not met here (HF epsilon 0.80), so the correction matters; the df are the plain df times the epsilon.
-
-**CO2: the Huynh-Feldt epsilon and p-value of concentration, by R car's Anova() of the multivariate model (a second route)** (real data; data: CO2)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| Huynh-Feldt epsilon | R | 0.80387037189034 | 0.80387037189034 | relative 1e-08 | pass |
-| conc p-value | R | 4.11223124433638e-25 | 4.11223124433638e-25 | relative 1e-08 | pass |
-| Type : conc p-value | R | 2.27027386731658e-08 | 2.27027386731658e-08 | relative 1e-08 | pass |
-
-Note: car's summary(multivariate = FALSE) works the epsilon out from the wide model, the route afex calls; here it is called by hand with sum-to-zero contrasts, as afex sets them.
-
-### `table.explain p_value_by="kenward-roger"`
-
-**Blackmore: exercise of 231 teenage girls at unequal visits, by age and group, Kenward-Roger t-tests (lmerTest)** (real data; data: Blackmore (carData))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| age standard error | R | 0.0271704465442799 | 0.0271704465444008 | relative 1e-06 | pass |
-| age degrees of freedom | R | 735.070148003954 | 735.070148004785 | relative 1e-06 | pass |
-| age p-value | R | 0.011290006123361 | 0.0112900061237027 | relative 1e-06 | pass |
-| group standard error | R | 0.432955462835334 | 0.43295546283544 | relative 1e-06 | pass |
-| group degrees of freedom | R | 940.23878940757 | 940.238789406727 | relative 1e-06 | pass |
-| group p-value | R | 7.33161187243708e-07 | 7.33161187263278e-07 | relative 1e-06 | pass |
-| age : group standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
-| age : group degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| age : group p-value | R | 3.2930190493626e-11 | 3.29301905012701e-11 | relative 1e-06 | pass |
-
-Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors differ from Satterthwaite's. The tolerance is that of the REML optimum (simplydata fits on its own model matrix).
-
-**Blackmore: the Kenward-Roger df and adjusted standard error of age : group, from pbkrtest itself (a second route)** (real data; data: Blackmore (carData))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
-
-Note: pbkrtest's own df for one effect and its adjusted covariance, without lmerTest.
-
-**sleepstudy: reaction times of 18 drivers over 10 days, Kenward-Roger t-tests of a balanced design** (real data; data: sleepstudy (lme4))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| Days degrees of freedom | R | 161 | 161 | relative 1e-06 | pass |
-| Days standard error | R | 0.80422142894524 | 0.80422142894524 | relative 1e-06 | pass |
-| Days 95 % CI low | R | 8.87910297415472 | 8.87910297415472 | relative 1e-06 | pass |
-| Days 95 % CI high | R | 12.0554689450372 | 12.0554689450372 | relative 1e-06 | pass |
-
-Note: Balanced: Kenward-Roger gives the same df (161) and standard error as Satterthwaite here.
-
-### `table.find_change_points_in based_on="ranks"`
-
-**the Nile at Aswan, 1871-1970: Pettitt's test of one change in the yearly flow** (published; data: Nile)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| last year before the change | Cobb (1978): the flow drops after 1898 (the first Aswan dam) | 1898 | 1898 | within 0 (printed rounding) | pass |
-| last year before the change | R | 1898 | 1898 | relative 1e-12 | pass |
-| U* | R | 1617 | 1617 | relative 1e-12 | pass |
-| p-value | R | 3.59102217693629e-07 | 3.59102217693629e-07 | relative 1e-12 | pass |
-| average before | R | 1097.75 | 1097.75 | relative 1e-12 | pass |
-| average after | R | 849.972222222222 | 849.972222222222 | relative 1e-12 | pass |
-
-Note: trend's own help example: U* = 1617, K = 28 (1898), p = 3.6e-7.
-
-**Page's series of 40 values as Pettitt (1979, table 1) analysed it: the change at 17** (published; data: PagesData (trend))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| K | Pettitt (1979), table 1 | 17 | 17 | within 0 (printed rounding) | pass |
-| K | R | 17 | 17 | relative 1e-12 | pass |
-| U* | R | 232 | 232 | relative 1e-12 | pass |
-| p-value | R | 0.0145555975397895 | 0.0145555975397895 | relative 1e-12 | pass |
-
-Note: The data are simulated (Page 1955), published with Pettitt's analysis; trend's help says it gives Pettitt's U of table 1, row 4. trend's help gives the published p as 0.014; Pettitt's approximation gives 0.01456, which does not round to it, so the p-value is checked against R only.
 
 ## 2. The same underneath (the manual's boxes)
 
@@ -65109,12 +65020,6 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `sdata.list_ways_to_choose how_many="all sizes"` | SymPy | pandas | value | relative 1e-09 | pass |
 | `sdata.count_ways_to_choose how_many="all sizes"` | SymPy | pandas | value | relative 0 | pass |
 | `f.find_length_of_curve` | SymPy | pandas | value | relative 1e-15 | pass |
-| `table.compare_averages_of test_method="huynh-feldt"` | R + Python | pandas | result | relative 1e-09 | pass |
-| `table.compare_averages_of test_method="huynh-feldt"` | R + Python | polars | result | relative 1e-09 | pass |
-| `table.explain p_value_by="kenward-roger"` | R + Python | pandas | result | relative 1e-06 | pass |
-| `table.explain p_value_by="kenward-roger"` | R + Python | polars | result | relative 1e-06 | pass |
-| `table.find_change_points_in based_on="ranks"` | R + Python | pandas | result | relative 1e-09 | pass |
-| `table.find_change_points_in based_on="ranks"` | R + Python | polars | result | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -66590,9 +66495,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_spreads_of test_method="biggest over smallest spread"` (1): Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution (PMCMRplus hartleyTest); groups of the same size only.
 - `table.compare_shape_to a list of columns` (1): the Henze-Zirkler test, MVN's own default (MVN::mvn(mvn_test = "hz") runs MVN::hz()); test_method="mardia" and "royston" run MVN::mardia() and MVN::royston(). simplydata calls them directly, because MVN::mvn() with its default tidy = TRUE rounds to 3 digits.
 - `table.find_columns_that_predict test_method="step by step"` (1): direction = "both" from the model with every column, by AIC (k = 2), as R step() and MASS::stepAIC() do by default.
-- `table.compare_averages_of test_method="huynh-feldt"` (1): the Huynh-Feldt correction, anova(correction = "HF"); an epsilon above 1 is used as 1, as afex and car do.
-- `table.explain p_value_by="kenward-roger"` (1): t-tests with Kenward-Roger's degrees of freedom and adjusted standard errors (pbkrtest), from the REML fit.
-- `table.find_change_points_in based_on="ranks"` (1): Pettitt's test of one change in level, from the ranks of the readings (trend's only method); the change is after the reading K that trend gives.
 
 ## Datasets
 
@@ -66720,7 +66622,3 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [npk](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/npk.html) | pea yields of 24 plots in a field trial of nitrogen, phosphate and potash, in 6 blocks | Yates, F. (1935). Complex experiments. Supplement to the Journal of the Royal Statistical Society 2, 181-247; copy from R's datasets package (npk). | R's datasets package (GPL-2 \| GPL-3). Published measurements (facts). Not stored here: read from the installed R package, so it needs R. |
 | [survey (MASS)](https://cran.r-project.org/package=MASS) | answers of statistics students at the University of Adelaide: how often they exercise, how much they smoke and their height (the 209 students who gave all three) | Venables, W. N. & Ripley, B. D. (2002). Modern Applied Statistics with S (4th ed.). Springer; shipped with the R package MASS (survey). | Survey answers (facts). GPL-2 \| GPL-3 (MASS's copy); read from the installed package. Not stored here: read from the installed R package, so it needs R. |
 | [PlantGrowth](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/PlantGrowth.html) | the dried weights of 30 plants, 10 under a control and 10 under each of two treatments | Dobson, A. J. (1983). An Introduction to Statistical Modelling. Chapman & Hall, table 2.1; copy from R's datasets package (PlantGrowth). | R's datasets package (GPL-2 \| GPL-3). Published measurements (facts). Not stored here: read from the installed R package, so it needs R. |
-| [CO2](https://doi.org/10.2307/1938276) | CO2 uptake of 12 plants of the grass Echinochloa crus-galli, from Quebec and Mississippi, chilled or not, each measured at 7 CO2 concentrations (84 rows) | Potvin, C., Lechowicz, M. J. & Tardif, S. (1990). The statistical analysis of ecophysiological response curves obtained from experiments involving repeated measures. Ecology 71, 1389-1400; copy from R's datasets package (CO2). | R's datasets package (GPL-2 \| GPL-3). Published measurements (facts). Not stored here: read from the installed R package, so it needs R. |
-| [Blackmore (carData)](https://cran.r-project.org/package=carData) | exercise (hours a week) of 231 teenage girls, eating-disordered patients and controls, at ages 8 to 18, a different number of visits each (945 rows) | Personal communication from Elizabeth Blackmore and Caroline Davis, York University; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
-| [Nile](https://doi.org/10.1093/biomet/65.2.243) | yearly flow of the Nile at Aswan, 1871-1970, in 10^8 cubic metres | Cobb, G. W. (1978). The problem of the Nile: conditional solution to a changepoint problem. Biometrika 65, 243-251; copy from R's datasets package (Nile). | R's datasets package (GPL-2 \| GPL-3). Published measurements (facts). Not stored here: read from the installed R package, so it needs R. |
-| [PagesData (trend)](https://doi.org/10.2307/2346729) | 40 simulated values with a change in level, Page's test example | Page, E. S. (1955). A test for a change in a parameter occurring at an unknown point. Biometrika 42, 523-527; analysed in Pettitt, A. N. (1979). A non-parametric approach to the change-point problem. Applied Statistics 28, 126-135, table 1; shipped with the R package trend (PagesData). | Simulated values from a publication. GPL-3 (trend's copy). Not stored here: read from the installed R package, so it needs R. |

@@ -58,5 +58,5 @@ def test_grubbs_by_group(engine, needs_r, capsys):
     t.show_rows_with_outliers("v", for_each_group_in="g", test_method="grubbs")
     out = capsys.readouterr().out
     # R: grubbs.test(x)$p.value = 0.02053415795634 in group a; group b (no outlier) is not flagged
-    assert "a: the value farthest from the average, 25.6, is an outlier (p = 0.0205" in out
+    assert "a: the value farthest from the average, 25.6, is an outlier (p = 0.021)" in out
     assert "Found 1 row" in out
