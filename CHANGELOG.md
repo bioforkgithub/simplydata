@@ -5,6 +5,19 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps E1: chapter 12 gains "A less strict correction" (the Huynh-Feldt correction
+  on Potthoff and Roy's growth data, R nlme Orthodont, where Greenhouse-Geisser's epsilon is 0.87, a mild lack of
+  sphericity; the 0.75 rule of thumb of Girden (1992) and a "Do not use" line for low epsilon; Lecoutre's form in mixed
+  designs, and SPSS's 1976 formula as Dalgaard (2007) reported it) and "Tests that allow for unsure variances"
+  (Kenward-Roger on ChickWeight, beside the Satterthwaite entry, with the caution that the model has one growth rate),
+  and chapter 18 gains "Did the level change once, beyond chance" (Pettitt's test on the Nile, with the PELT search and
+  the autocorrelation of each piece in the code). Two new reliability-study cases are the book's examples, each
+  checked against every quoted number worked out in NumPy and SciPy, and against R (car, mauchly.test, trend,
+  changepoint, acf). New references Girden (1992), Dalgaard (2007), Halekoh & Højsgaard (2014) and Cobb (1978); the
+  article number of Haverkamp & Beauducel (2017) and the version of emmeans; four glossary terms (epsilon, Lecoutre's
+  form, Kenward-Roger method, Pettitt's test); "a number called epsilon" instead of "a factor". The help of
+  compare_averages_of and the method basis now say SPSS used the 1976 formula "at least up to 2007" and give the 0.75
+  rule of thumb.
 - Book gaps, batch E1 (the statistics book's topic checklist): `compare_averages_of(..., matched_by=,
   test_method="huynh-feldt")` gives the repeated-measures ANOVA with the Huynh-Feldt correction (R afex
   `correction = "HF"`; also "less strict"); an epsilon above 1 is used as 1, as afex and car do, and the printout says

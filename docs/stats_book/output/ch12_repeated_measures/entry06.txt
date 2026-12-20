@@ -1,6 +1,12 @@
-Groups in "pain_0": "no": 13 rows, "yes": 187 rows.
-Groups in "pain_4": "no": 40 rows, "yes": 160 rows.
-Groups in "pain_8": "no": 76 rows, "yes": 124 rows.
-"yes": 187 of 200 in "pain_0", 160 of 200 in "pain_4" and 124 of 200 in "pain_8" (each row measured 3 times).
+Kept 3 columns: name, subject, marks.
+Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 4 columns.
+The median is 64.5 in "Maths", 70.0 in "Science" and 62.0 in "English" (18 rows, each measured 3 times). Kendall's W = 0.160 (95 % bootstrap CI, R seed 1, 0.0216 to 0.528): how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same).
+If the columns truly did not differ, differences this big or bigger between them would turn up in about 6 of 100 studies like this one (p = 0.056). This does not show that the columns are alike.
+Test: Friedman test (chi-square = 5.78, df = 2), because the columns hold numbers measured in the same rows; it compares the ranks within each row, so it does not need bell-shaped values. As R friedman.test().
+Note from R (Kendall's W with its 95 % interval (R effectsize)): 102 block(s) contain ties, some containing only 1 unique ranking.
+The median is 6.00 in "pain_week_0", 5.00 in "pain_week_4" and 4.00 in "pain_week_8" (200 rows, each measured 3 times). Kendall's W = 0.564 (95 % bootstrap CI, R seed 1, 0.501 to 0.646): how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same).
 If the columns truly did not differ, differences this big or bigger between them would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Test: Cochran's Q test (Q = 85.6, df = 2), because the columns are yes/no (counted as yes: "yes"); as R DescTools::CochranQTest().
+Test: Quade test (F = 202, df = 2 and 398), chosen with test_method=; like Friedman's it ranks within each row, and it gives more weight to rows that vary more. Run in R: stats::quade.test().
+The median is 4.00 in "pain_week_8", 5.00 in "pain_week_4" and 6.00 in "pain_week_0" (200 rows, each measured 3 times, in this order).
+If the values truly did not rise along this order, a rise this steady or steadier would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Test: Page's test for a trend (L = 2671, asymptotic): it only looks for values that rise from the first column to the last; a fall would not count (give the columns the other way round for a fall). SciPy page_trend_test, as R crank::page.trend.test().

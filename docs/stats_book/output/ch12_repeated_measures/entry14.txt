@@ -1,39 +1,17 @@
-Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
-  intercept: 34.6, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.78 more "marks" (95 % CI 2.42 to 3.14); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and rows of the same "school" alike and rows of the same "class" inside it more alike ("nested"): statsmodels GEE(family=gaussian, cov_struct=Nested(), dep_data= "class"). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-12 groups in "school" and 36 groups of "class" inside them. Working variance between them 26.5, between the "class" groups inside them 4.29, and within 46.0 (statsmodels Nested, estimated from the rows' Pearson residuals). Scale (variance) 76.0. The effects are averages over the whole population of groups, not for one group.
-Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0233, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.94 (95 % CI 1.55 to 2.42); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: logistic mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(passed ~ hours + (1 | school), family = binomial) with the Laplace approximation; counted as yes: "passed" = "yes". Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 2.14 (on the log-odds scale).
+How well it fits: R squared 0.324 from the columns alone and 0.591 with the groups too. AIC 183, BIC 193: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC as R AIC(), BIC().
 A link does not show that one thing causes the other.
-Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
-Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
-  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
-  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order), as R geepack::geeglm(pain ~ week, id = patient, family = gaussian, corstr = "ar1") (R geepack itself). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-200 groups in "patient". Working correlation between rows of a group: 0.784. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
-A link does not show that one thing causes the other.
-Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
-Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
-  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
-  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and each pair of positions in a group with its own correlation ("unstructured", the rows of each group in table order: 1st, 2nd, 3rd ...): statsmodels GEE(family=gaussian, cov_struct=Unstructured(), time= the position of each row in its group). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-R geepack::geeglm(corstr = "unstructured") gives slightly different numbers: it scales every pair by one variance for all positions, statsmodels by the variance of each position.
-200 groups in "patient". Working correlation between the rows of a group, by position: 1 and 2: 0.732; 1 and 3: 0.681; 2 and 3: 0.733. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
-A link does not show that one thing causes the other.
-Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
-Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
-  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
-  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and rows of a group alike by how many rows apart they are, each gap up to 1 row with its own correlation and rows further apart not alike ("stationary", rows in table order): statsmodels GEE(family=gaussian, cov_struct=Stationary(max_lag=1, grid=True)). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-200 groups in "patient". Working correlation between rows of a group, by gap: 1 row apart 0.732; further apart 0. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
+Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds the other columns fixed:
+  intercept: 6.14, the expected count when every number column is 0.
+  hours: each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.895); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: Poisson mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(days_absent ~ hours + (1 | school), family = poisson) with the Laplace approximation. Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 0 (on the log scale).
+Note: the variance between groups is about 0 (R calls this a singular fit): the groups in "school" cannot be told apart by these data, so the model is the same as without grouped_by=.
+How well it fits: no R squared for this model. AIC 694, BIC 703: smaller is better, but only to compare models of the same rows (compare_models).
+Method: R performance::r2_nakagawa() cannot give one for it; AIC and BIC as R AIC(), BIC().
 A link does not show that one thing causes the other.

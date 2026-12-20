@@ -55,10 +55,10 @@ ENTRIES = [
             "10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools "
             "48.5. So the ICC is 0.386: about 39 % of the leftover differences lies between schools. Pupils of one "
             "school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine "
-            "with many groups. Twelve schools are few, so entry 11 gives a safer choice. The R squared is 0.376 from "
+            "with many groups. Twelve schools are few, so entry 12 gives a safer choice. The R squared is 0.376 from "
             "hours alone. It is 0.617 with the schools too. So the schools explain a good share that hours do not. "
             "These AIC and BIC come from REML. They only compare models with the same rows and the same columns. "
-            "Entry 11 shows how to compare columns. In a report, write it like this. \"We fitted a "
+            "Entry 12 shows how to compare columns. In a report, write it like this. \"We fitted a "
             "linear mixed model with a random intercept for school (180 pupils in 12 schools). Each extra hour of "
             "study went with 2.82 more marks (95 % CI 2.39 to 3.25; p < 0.0001). The ICC was 0.386.\""
         ),
@@ -80,9 +80,8 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- comparing matched columns
     Entry(
-        keys=("table.compare_averages_of matched_by=",
-              'table.compare_averages_of test_method="huynh-feldt"'),  # book gaps, batch E1: entry text follows with the chapter extensions
-        checklist=("N05", "N06"),  # N05 (the Huynh-Feldt correction) now covered: entry text follows with the chapter extensions
+        keys=("table.compare_averages_of matched_by=",),
+        checklist=("N05", "N06"),
         title="The same people at several times: repeated-measures ANOVA and mixed ANOVA",
         question="I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it "
                  "change in the same way in two wards?",
@@ -94,9 +93,9 @@ ENTRIES = [
             "matched_by= with the column that names the patient. The table needs one row per patient and week, so "
             "gather_into_rows comes first. The test rests on sphericity. That means the changes between any two "
             "weeks are equally spread. Mauchly's test checks it, but with few patients it misses real problems. "
-            "So simplydata applies the Greenhouse-Geisser correction by default. It shrinks the degrees of freedom by "
-            "a factor called epsilon. An epsilon of 1 means no correction. test_method=\"huynh-feldt\" gives the milder "
-            "Huynh-Feldt correction instead; the next entry uses a similar one on trimmed averages. Add a column that does not change within a patient, such as the ward, to "
+            "So simplydata applies the Greenhouse-Geisser correction by default. It multiplies the degrees of freedom by "
+            "a number called epsilon. An epsilon of 1 means no correction. test_method=\"huynh-feldt\" gives the less "
+            "strict Huynh-Feldt correction instead (next entry). Add a column that does not change within a patient, such as the ward, to "
             "for_each_group_in=. Then you get a mixed ANOVA. It tests the wards, the weeks and their interaction. "
             "The effect size is the generalised eta-squared. A patient with an empty week is left out whole. A "
             "mixed model keeps that patient's other weeks."
@@ -133,7 +132,7 @@ ENTRIES = [
         ),
         references=("greenhouse1959", "mauchly1940", "olejnik2003"),
         terms=("repeated measures", "repeated-measures ANOVA", "sphericity", "Mauchly's test",
-               "Greenhouse-Geisser correction", "mixed ANOVA", "generalised eta-squared"),
+               "Greenhouse-Geisser correction", "epsilon", "mixed ANOVA", "generalised eta-squared"),
         further=(
             "Say you weigh the same ten people each month. Some are heavy and some are light. That gap between "
             "people is large, but it is not what you want to study.",
@@ -145,6 +144,76 @@ ENTRIES = [
             "to use it every time, so simplydata does.",
         ),
     ),
+    # ---------------------------------------------------------------- book gaps, batch E1: N05 (Huynh-Feldt)
+    Entry(
+        keys=('table.compare_averages_of test_method="huynh-feldt"',),
+        checklist=(),
+        title="A less strict correction: the Huynh-Feldt correction",
+        question="Sphericity fails only a little, and Greenhouse-Geisser's correction may be too strict. Is there a "
+                 "less strict one?",
+        idea=(
+            "Say a distance in the skull of 27 children is measured at ages 8, 10, 12 and 14. Sphericity may fail "
+            "a little. The last entry then multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. "
+            "When sphericity nearly holds, that epsilon tends to come out too small. Then the correction is too "
+            "strict, and the test can miss real changes. Huynh and Feldt worked out an epsilon with less of this "
+            "bias. It is never below Greenhouse-Geisser's, so it corrects less. test_method=\"huynh-feldt\" uses "
+            "it, as R afex does with correction = \"HF\". An epsilon above 1 is used as 1, which means no "
+            "correction. The choice is debated. When epsilon is low, Huynh and Feldt's can come out too large. "
+            "The test then finds changes too often. So a common rule of thumb uses Huynh-Feldt only when "
+            "Greenhouse-Geisser's epsilon is above about 0.75. One large simulation study of designs without "
+            "groups found Huynh-Feldt as good or better in every case it tried. Some designs also have a group "
+            "column that stays the same within a child, such as sex. For these mixed designs, Lecoutre fixed the "
+            "formula in 1991. R car and afex use Lecoutre's form. SPSS used the 1976 formula, at least up to "
+            "2007, so its numbers can differ."
+        ),
+        use_when=(
+            "The same people or things are measured at the same three or more times or conditions.",
+            "Every person or thing has a value at every time.",
+            "The epsilons suggest a mild lack of sphericity: Greenhouse-Geisser's epsilon is above about 0.75.",
+            "You want a correction that is less strict than Greenhouse-Geisser's.",
+        ),
+        not_when=(
+            "Greenhouse-Geisser's epsilon is below about 0.75. Huynh and Feldt's can then be too large; leave out "
+            "test_method= for Greenhouse-Geisser (last entry, this chapter).",
+            "Some children miss an age. They would be left out whole; use table.explain with grouped_by= (this "
+            "chapter).",
+            "You must match SPSS in a mixed design, which used the 1976 formula at least up to 2007. Leave out "
+            "test_method= for Greenhouse-Geisser, whose formula is the same in both (this chapter).",
+            "A few values lie far out. Use based_on=\"trimmed averages\" with matched_by= (next entry, this "
+            "chapter).",
+            "There are only two times. Sphericity cannot fail then; use table.compare_before_and_after (chapter 4).",
+        ),
+        code=("case:table.compare_averages_of|Orthodont, as the book reads it from R: a skull distance of 27 "
+              "children at ages 8 to 14, by sex, the mixed ANOVA with the Huynh-Feldt correction",),
+        reading=(
+            "The code reads \"Orthodont\" from R: real data on a distance in the skull of 16 boys and 11 girls (108 rows). "
+            "It was measured on X-rays, in mm, at ages 8, 10, 12 and 14. Mauchly's W is 0.735. A gap from sphericity this big or bigger would turn up in about 20 studies of 100 if "
+            "the spread were truly the same. With 27 children, the test can miss real problems. "
+            "Greenhouse-Geisser's epsilon is 0.867, and Huynh-Feldt's is 0.977. So sphericity fails only a little, "
+            "the case for Huynh-Feldt. The average grows from 22.2 mm at age 8 to 26.1 mm at 14. For age, F = 35.3 "
+            "with 2.93 and 73.3 degrees of freedom. If the distance truly did not change, a rise this big would "
+            "turn up in fewer than 1 study in 10,000. For sex by age, p = 0.080: the data cannot tell "
+            "whether boys and girls grow at a different pace. The last line gives seven "
+            "numbers in full; rows count from 0, so row 1 is age. The 1976 formula gives 1.016, above 1: no "
+            "correction. In a report, write: \"A mixed ANOVA used the Huynh-Feldt correction (Lecoutre's "
+            "form, epsilon 0.977). The distance grew with age (F = 35.3; df 2.93 and 73.3; p < 0.0001). The data "
+            "could not tell whether boys and girls grew differently (p = 0.080).\""
+        ),
+        references=("huynh1976", "girden1992", "haverkamp2017", "dalgaard2007"),
+        terms=("Huynh-Feldt correction", "Lecoutre's form"),
+        further=(
+            "Think of a recipe that says to bake a cake for 40 minutes. Ovens differ. So a careful cook takes a few "
+            "minutes off, to be safe.",
+            "A correction for sphericity works the same way. When the promise of equal spreads fails, the test is "
+            "too eager. It finds changes that are not there. So the correction takes some degrees of freedom away.",
+            "Greenhouse and Geisser's way often takes off a lot. It is safe, but sometimes too safe. Then it misses "
+            "changes that are real.",
+            "Huynh and Feldt's way takes off less. When the promise nearly holds, that is often the right amount. "
+            "When the promise fails badly, it can take off too little. Experts still argue about where the line "
+            "lies.",
+            "Both ways give a number called epsilon. A value of 1 means the promise holds, and nothing is taken off.",
+        ),
+    ),
     # ---------------------------------------------------------------- book gaps: F5, F18 and F19 (WRS2)
     Entry(
         keys=('table.compare_averages_of based_on="trimmed averages", matched_by=',
@@ -154,9 +223,9 @@ ENTRIES = [
         title="The same people on trimmed averages: robust repeated-measures and mixed ANOVA",
         question="Do the middles of three subjects differ for the same children, when a few marks lie far out?",
         idea=(
-            "The repeated-measures ANOVA of the last entry compares plain averages. A few far-out values can pull "
+            "The repeated-measures ANOVAs of the last two entries compare plain averages. A few far-out values can pull "
             "them. based_on=\"trimmed averages\" with matched_by= compares 20 % trimmed averages instead. WRS2's "
-            "rmanova runs the test. Its degrees of freedom are shrunk by Huynh and Feldt's epsilon, worked out "
+            "rmanova runs the test. Its degrees of freedom are multiplied by Huynh and Feldt's epsilon, worked out "
             "from winsorised values (chapter 1). So the test allows for a lack of sphericity. "
             "compare_each_pair_of then compares each pair of subjects on the trimmed average of the differences. "
             "simplydata adjusts those p-values with Hochberg's method, through R p.adjust. WRS2's guide also "
@@ -198,14 +267,13 @@ ENTRIES = [
             "F = 1.09 (df = 1.99 and 21.9), p = 0.352.\""
         ),
         references=("mair2020", "hochberg1988", "rom1990", "wilcox2003"),
-        terms=("Huynh-Feldt correction",),
         further=(
             "Picture 18 children who each sat three tests. One child had a terrible day in Maths. That one mark "
             "drags the plain Maths average down.",
             "Trimming sets the most extreme marks of each test aside. The comparison then rests on the middle "
             "marks, which one bad day cannot move far.",
             "Each child is still compared with themselves. So the large gaps between strong and weak pupils drop "
-            "out, as in the last entry.",
+            "out, as in the last two entries.",
             "The cost is a little less power when every mark is well behaved. With far-out marks, trimming often "
             "finds more.",
         ),
@@ -621,9 +689,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.explain p_value_by="satterthwaite"', "table.compare_models grouped_by=",
-              'table.explain p_value_by="kenward-roger"'),  # book gaps, batch E1: entry text follows with the chapter extensions
-        checklist=("M06", "M07"),  # M06 (Kenward-Roger) now covered: entry text follows with the chapter extensions
+        keys=('table.explain p_value_by="satterthwaite"', "table.compare_models grouped_by="),
+        checklist=("M06", "M07"),
         title="Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests",
         question="Four diets were each given to whole chicks, weighed many times. How sure can I be about the "
                  "diets, and how do I test a column by comparing two models?",
@@ -634,7 +701,7 @@ ENTRIES = [
             "freedom are worked out from how much the data say about each effect. These are Satterthwaite degrees "
             "of freedom. A column that is the same for every row of a group can only learn from the groups. So it "
             "gets few degrees of freedom when there are few groups, and a wider interval. The Kenward-Roger "
-            "method, a close cousin, is p_value_by=\"kenward-roger\"; it also adjusts the wobble of each effect. A second way to test a column is to compare two "
+            "method of the next entry is a close cousin. A second way to test a column is to compare two "
             "models. compare_models with grouped_by= fits the model with and without breakfast. REML values of "
             "models with different columns cannot be compared. So compare_models refits both by maximum likelihood "
             "(chapter 2) first, as R anova() does. Then it gives a likelihood-ratio test (chapter 9) and the AIC of "
@@ -682,6 +749,70 @@ ENTRIES = [
             "and the p-value is a little larger. That is the honest answer.",
             "Comparing two models is another way to ask the same question. Fit one model with the column and one "
             "without. If the column helps, the model with it fits clearly better.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E1: M06 (Kenward-Roger)
+    Entry(
+        keys=('table.explain p_value_by="kenward-roger"',),
+        checklist=(),
+        title="Tests that allow for unsure variances: the Kenward-Roger method",
+        question="My diets were given to whole chicks. Can the tests of the diets also allow for how unsure the "
+                 "variances are?",
+        idea=(
+            "In the last entry, the tests of the diets used Satterthwaite degrees of freedom. They work out the "
+            "wobble of each effect as if the variances were known exactly. They are not known. They are estimated "
+            "from the same 50 chicks. Kenward and Roger's method allows for that. It adjusts the wobble of each "
+            "effect for how unsure the variances are. Most often this makes the wobble a little larger. Then the "
+            "method works out the degrees of freedom to match. p_value_by=\"kenward-roger\" does this, as R lmerTest "
+            "does with the pbkrtest package. It also tests a group column with three or more groups as a whole. "
+            "The method needs the REML fit, and explain() always fits by REML. It is only for outcomes that are "
+            "numbers. In a simulation study, both methods kept false alarms near the planned rate, even in smaller "
+            "samples. Their answers can differ in small data with groups of unequal size. Even then they are often "
+            "close, as in the reliability study's exercise data of 231 girls with unequal visits. The work grows "
+            "fast with the number of rows. Above 3000 rows, the printout says it may be slow and points to "
+            "p_value_by=\"satterthwaite\". R's emmeans package uses the same cut-off: above 3000 rows, it switches "
+            "both methods off."
+        ),
+        use_when=(
+            "You fitted a mixed model of numbers with few groups.",
+            "The groups differ in size, or some rows are missing.",
+            "You want tests that allow for how unsure the estimated variances are.",
+            "The table has no more than a few thousand rows.",
+        ),
+        not_when=(
+            "The table has many thousands of rows. Kenward-Roger is then slow; use p_value_by=\"satterthwaite\" "
+            "(this chapter).",
+            "The outcome is yes or no, or a count. Kenward-Roger is only for numbers; use outcome=\"yes or no\" or "
+            "outcome=\"counts\" with grouped_by= (this chapter).",
+            "The rows do not come in groups. Use table.explain without grouped_by= (chapter 8).",
+        ),
+        code=('underneath:table.explain p_value_by="kenward-roger"',),
+        reading=(
+            "The code fits the model of the last entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
+            "Only the tests change. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 % CI 17.5 to "
+            "55.6). Say the diets truly did not differ. Then a gap this big would turn up in fewer than 1 study in "
+            "1000 (p = 0.0004). The test of all four diets gives F = 6.27, with 3 and 45.5 degrees of freedom. The "
+            "last entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
+            "gives a gap of 16.2 g (95 % CI -2.85 to 35.3). A gap this big or bigger would turn up in about 9 "
+            "studies of 100 if there were truly no difference. So the data cannot tell. With fewer than 3000 "
+            "rows, there is no note about speed. One caution: this model gives every diet the same growth rate. "
+            "The diets also differ in how fast chicks grow. That needs Time : Diet in using= (chapter 8). So read "
+            "36.5 g as an average gap in a simple model. In a report, write it like this. \"In a mixed model with "
+            "one growth rate for all diets, chicks on diet 3 weighed 36.5 g more than on diet 1. The 95 % CI was "
+            "17.5 to 55.6 (p = 0.0004, Kenward-Roger tests).\""
+        ),
+        references=("kenward1997", "luke2017", "halekoh2014", "emmeans"),
+        terms=("Kenward-Roger method",),
+        further=(
+            "Say you weigh a parcel on a kitchen scale. You know the scale can be a little off. So you say the "
+            "parcel weighs 2 kilos, give or take 50 grams.",
+            "Now say you do not really know how good the scale is. You only guessed it from a few test weights. "
+            "Then your give or take should be a little wider. Your guess about the scale may itself be off.",
+            "A mixed model is in the same spot. It guesses how much the groups vary from the same data. With few "
+            "groups, that guess is shaky.",
+            "Kenward and Roger's method allows for the shaky guess. It adjusts the wobble of each effect, and then "
+            "picks the degrees of freedom to fit. So the p-values stay closer to honest when there are few groups.",
+            "With many groups the guess is good. Then the method changes little, as with the 50 chicks here.",
         ),
     ),
     Entry(
@@ -783,7 +914,7 @@ ENTRIES = [
         reading=(
             "Each extra hour of study multiplies the odds of passing by 1.64 (95 % CI 1.41 to 1.90). Say there "
             "were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed "
-            "model of entry 12 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
+            "model of entry 14 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
             "expected. It averages over schools with high and low starting levels. The method line names the "
             "working correlation, \"exchangeable\". The next line gives it: 0.199 between two pupils of a "
             "school. The note warns that 12 schools are too few. The robust errors may be too small, so the "
