@@ -425,20 +425,22 @@ Do you know your question, but not the name of the method? Find the question her
 \item How much of the gap between two groups comes from how they differ in other columns? \textbf{Splitting a gap between two groups: the Oaxaca-Blinder decomposition}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:18})
 \item How can a model use the rows with empty cells, without pretending to know what was in them? \textbf{Filling empty cells many times: multiple imputation}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 8, page \pageref{entry:ch08_regression:19})
 \item Does my model keep the promises that its effects and p-values rest on? \textbf{Looking at the leftovers: residual pictures}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:1})
-\item Is the spread of the residuals the same everywhere, and are my columns too much alike? \textbf{The check as numbers: tests of equal spread and variance inflation factors}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:2})
-\item Does my model miss a bend in the link between the outcome and a column? \textbf{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:3})
-\item In a model for yes or no, does each number column act in a straight line, or does it bend? \textbf{A straight line on the log-odds scale: the Box-Tidwell test}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:4})
-\item Are the residuals of rows close in time alike? \textbf{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:5})
-\item Which rows change my model the most, and should I worry about them? \textbf{Rows that pull the model: leverage, studentised residuals and Cook's distance}: \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (chapter 9, page \pageref{entry:ch09_checking_models:6})
-\item Does a bigger model explain the outcome better than a smaller one? \textbf{Does a column help: nested models, the F test and the likelihood-ratio test}: \code{table.\allowbreak{}compare\_\allowbreak{}models}, \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:7})
-\item Does a column help a model whose effects are averages over all the groups? \textbf{Comparing models of grouped rows for the whole population: the generalised score test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:8})
-\item Which of two models with different columns fits better? \textbf{Two models with different columns: the J test and the Cox test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:9})
-\item How well does my model fit the data as a whole? \textbf{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:10})
-\item Which of several candidate models do the data support best? \textbf{Ranking several models: AIC, AICc and Akaike weights}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:11})
-\item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:12})
-\item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:13})
-\item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:14})
-\item Which columns would a search keep, if it took out or put back one column at a time? \textbf{Choosing columns one step at a time: stepwise selection by AIC}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:15})
+\item The four pictures look at the whole model. How do I see what each column adds, and whether it bends? \textbf{One column at a time: added-variable and component-plus-residual pictures}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:2})
+\item Is the spread of the residuals the same everywhere, and are my columns too much alike? \textbf{The check as numbers: tests of equal spread and variance inflation factors}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:3})
+\item Does my model miss a bend in the link between the outcome and a column? \textbf{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:4})
+\item In a model for yes or no, does each number column act in a straight line, or does it bend? \textbf{A straight line on the log-odds scale: the Box-Tidwell test}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:5})
+\item Are the residuals of rows close in time alike? \textbf{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:6})
+\item Which rows change my model the most, and should I worry about them? \textbf{Rows that pull the model: leverage, studentised residuals and Cook's distance}: \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (chapter 9, page \pageref{entry:ch09_checking_models:7})
+\item Does a bigger model explain the outcome better than a smaller one? \textbf{Does a column help: nested models, the F test and the likelihood-ratio test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:8})
+\item In one model, does a step in one column count as much as a step in another? \textbf{Are two effects the same size: tests of linear hypotheses}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:9})
+\item Does a column help a model whose effects are averages over all the groups? \textbf{Comparing models of grouped rows for the whole population: the generalised score test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:10})
+\item Which of two models with different columns fits better? \textbf{Two models with different columns: the J test and the Cox test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:11})
+\item How well does my model fit the data as a whole? \textbf{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:12})
+\item Which of several candidate models do the data support best? \textbf{Ranking several models: AIC, AICc and Akaike weights}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:13})
+\item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:14})
+\item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:15})
+\item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:16})
+\item Which columns would a search keep, if it took out or put back one column at a time? \textbf{Choosing columns one step at a time: stepwise selection by AIC}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:17})
 \item How do several columns change the chance of a yes, such as catching an infection? \textbf{Yes or no from several columns: logistic regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:1})
 \item How many times as likely is a yes in one group, with other columns held fixed? \textbf{How many times as likely: risk ratios from modified Poisson and log-binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:2})
 \item Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one? \textbf{Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:3})
@@ -5556,7 +5558,7 @@ table.find_correlation_between("sleep", "marks", empty_cells="multiple imputatio
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A model is a rule that makes a guess for each row. For a pupil with 5 hours of study and breakfast, the rule guesses a mark. The real mark is a bit higher or lower. That gap is the residual.\par\smallskip\noindent If the rule is good, the gaps look like plain luck. They are sometimes up and sometimes down. They are about as big for low guesses as for high ones. Most are small, and a few are large.\par\smallskip\noindent If the gaps follow a pattern, the rule has missed something. Say the gaps are all above 0 for the lowest and highest guesses. Then the real link bends, and a straight line cannot follow it.\par\smallskip\noindent The pictures make such patterns easy to see. Look at them before you trust any p-value of the model.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} A model makes a few promises. Its p-values and intervals hold only if it keeps them. Some broken promises also make its effects wrong. The residuals show whether it does. A residual is what is left of a row's value after the model's guess (chapter 7). \code{check\_\allowbreak{}model\_\allowbreak{}of} fits the model of \code{table.\allowbreak{}explain} and draws four pictures, as R does. The first puts the residuals against the fitted values, the model's guesses for the rows. An even band around 0 means the form of the model fits. A curve means the model misses a bend. The second is a Q-Q plot of the residuals (chapter 2). Dots on the line mean the residuals are bell-shaped. For a yes-or-no outcome they need not be. With many rows, a little lopsidedness matters less for the p-values. It still matters for prediction intervals (chapter 8). The third is the scale-location picture. Its line is flat when the spread is the same everywhere. The fourth shows leverage and Cook's distance, which come later in this chapter. One promise has no picture: the rows must be independent. Judge that from how the data were collected. For a yes-or-no outcome, a fifth picture shows calibration.
+\par\noindent\textbf{The idea.} A model makes a few promises. Its p-values and intervals hold only if it keeps them. Some broken promises also make its effects wrong. The residuals show whether it does. A residual is what is left of a row's value after the model's guess (chapter 7). \code{check\_\allowbreak{}model\_\allowbreak{}of} fits the model of \code{table.\allowbreak{}explain} and draws four pictures, as R does. The first puts the residuals against the fitted values, the model's guesses for the rows. An even band around 0 means the form of the model fits. A curve means the model misses a bend. The second is a Q-Q plot of the residuals (chapter 2). Dots on the line mean the residuals are bell-shaped. For a yes-or-no outcome they need not be. With many rows, a little lopsidedness matters less for the p-values. It still matters for prediction intervals (chapter 8). The third is the scale-location picture. Its line is flat when the spread is the same everywhere. The fourth shows leverage and Cook's distance, which come later in this chapter. One promise has no picture: the rows must be independent. Judge that from how the data were collected. For a yes-or-no outcome, a fifth picture shows calibration. The next entry looks at one column at a time.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have fitted a model with \code{table.\allowbreak{}explain} and want to trust its p-values.\item You want to see where a model fails, not only whether it fails.\item The outcome is a number, yes or no, or a count.\item You check every model before you report it.\end{itemize}
 
@@ -5580,6 +5582,45 @@ table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
 
 \par\noindent\textbf{Why simplydata chose this.} The four pictures of R \code{plot(lm)}: residuals against fitted values, Q-Q, scale-location, leverage with Cook's distance contours at 0.5 and 1; Breusch-Pagan (Koenker's studentised form) and White's tests as notes; for yes/no outcomes calibration in tenths, Hosmer-Lemeshow (10 groups) and the Brier score. Model checks are shown before they are tested: tests flag harmless departures in large samples, and the Hosmer-Lemeshow test depends on its groups (Hosmer et al. 1997); calibration is best shown (Van Calster et al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981). The Brier score is the average squared distance between the predicted chance and what happened (Brier 1950).
 
+\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980. \url{https://doi.org/10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+
+\needspace{16\baselineskip}\section{One column at a time: added-variable and component-plus-residual pictures}\label{entry:ch09_checking_models:2}
+
+\noindent\textbf{Your question.} The four pictures look at the whole model. How do I see what each column adds, and whether it bends?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say a model guesses the price of a house from its size and its age. Big houses also tend to be newer. So a plain plot of price against size mixes up the two.\par\smallskip\noindent An added-variable picture takes out of the price what age explains. It takes out of the size what age explains too. Then it plots what is left of one against what is left of the other.\par\smallskip\noindent The slope of that cloud is the effect of size, with age held fixed. A dot far from the rest is a house that pulls that effect on its own.\par\smallskip\noindent A component-plus-residual picture asks another question. Is the link with size really a straight line? If the smooth line curves, a straight line is the wrong shape for size.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a model explains the prestige of 102 jobs from their income, education and share of women. The four pictures of the last entry look at the model as a whole. They cannot say which column a problem comes from. \code{show=\textquotedbl{}what each column adds\textquotedbl{}} draws an added-variable picture for each effect. It takes out of the outcome what the other columns explain. It does the same for the column itself. Then it puts the two leftovers against each other. The slope of the line is the column's effect in the whole model. It is the same number \code{explain()} gives. A dot far from the rest pulls that effect. \code{show=\textquotedbl{}bends in each column\textquotedbl{}} draws one component-plus-residual picture for each number column. Each dot is the column's part of the model's guess, plus the row's residual. The dashed straight line is what the model assumes. A LOWESS line (chapter 7) follows the dots. If it bends away from the dashed line, the column may need a curve. A group column gets one added-variable picture for each group but the first. It cannot bend, so it gets no bends picture. An interaction gets only an added-variable picture. Both pictures are for models of numbers fitted by least squares, as statsmodels draws them. R car also draws them for yes-or-no and count models. R draws a LOESS line for bends, so the smooth lines can differ a little.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The model is fitted by least squares to a number outcome, with two or more columns.\item The four pictures show a problem, and you want to know which column it comes from.\item You want to see which rows pull one effect.\item You want to know if a number column needs a curve.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The outcome is yes or no, or a count. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} without \code{show=} (this chapter).\item The rows come in groups or in time order. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} with \code{grouped\_\allowbreak{}by=} or \code{sorted\_\allowbreak{}by=}, without \code{show=} (this chapter).\item You look for bends, and the model has an interaction. Use \code{show=\textquotedbl{}what each column adds\textquotedbl{}}, or leave the interaction out of \code{using=} (this chapter).\item You want a list of the rows that pull the model most. Use \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("Prestige", from_r_package="carData")
+straight = table.explain("prestige", using=["income", "education", "women"])
+adds = table.check_model_of("prestige", using=["income", "education", "women"],
+                            show="what each column adds")
+adds.save("what_each_column_adds.png")
+bends = table.check_model_of("prestige", using=["income", "education", "women"],
+                             show="bends in each column")
+bends.save("bends_in_each_column.png")
+table.explain("prestige", using=["income", "education", "women"], curve_for="income")
+{"income": straight.get_cell_at(row=1, column="estimate"),
+ "education": straight.get_cell_at(row=2, column="estimate"),
+ "women": straight.get_cell_at(row=3, column="estimate")}
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry02.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch09_checking_models_entry02_what_each_column_adds.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch09_checking_models_entry02_bends_in_each_column.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} READING TO FOLLOW
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of show=\textquotedbl{}what each column adds\textquotedbl{}}: statsmodels \code{plot\_\allowbreak{}partregress()}
 
 \par\noindent\textbf{Why simplydata chose this.} One added-variable picture for each effect (statsmodels \code{plot\_\allowbreak{}partregress}, as R car::\code{avPlots()}): what is left of the outcome once the other columns are taken out, against what is left of the column, with statsmodels' line; a group column gets one picture for each group but the first. The slope of an added-variable picture is the column's effect in the whole model, and its dots show which rows pull that effect and how strongly the column is tied to the others (Velleman \& Welsch 1981; Fox \& Weisberg 2019, who draw one for each effect, as here).
@@ -5588,9 +5629,9 @@ table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
 
 \par\noindent\textbf{Why simplydata chose this.} One component-plus-residual picture for each number column (statsmodels \code{plot\_\allowbreak{}ccpr}, as R car::\code{crPlots()}): the column times its effect plus the residuals, against the column, with the straight line and a LOWESS line (statsmodels lowess; R \code{crPlots()} draws a loess line, so the smooth lines can differ a little). A partial residual picture shows whether one column needs a curve, once the others are in the model (Larsen \& McCleary 1972; Fox \& Weisberg 2019). statsmodels does not centre the column's part, R car does: the dots are shifted by a fixed amount, with the same shape and slope, which the printout says.
 
-\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980. \url{https://doi.org/10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+\par\noindent\textbf{Sources.} Velleman PF, Welsch RE (1981). Efficient Computing of Regression Diagnostics. The American Statistician 35(4):234-242. \url{https://doi.org/10.1080/00031305.1981.10479362}; Larsen WA, McCleary SJ (1972). The Use of Partial Residual Plots in Regression Analysis. Technometrics 14(3):781-790. \url{https://doi.org/10.1080/00401706.1972.10488966}; Cleveland WS (1979). Robust Locally Weighted Regression and Smoothing Scatterplots. Journal of the American Statistical Association 74:829-836. \url{https://doi.org/10.1080/01621459.1979.10481038}; Fox J, Weisberg S (2019). An R Companion to Applied Regression (3rd ed.). Sage, Thousand Oaks, CA. \url{https://www.john-fox.ca/Companion/}
 
-\needspace{16\baselineskip}\section{The check as numbers: tests of equal spread and variance inflation factors}\label{entry:ch09_checking_models:2}
+\needspace{16\baselineskip}\section{The check as numbers: tests of equal spread and variance inflation factors}\label{entry:ch09_checking_models:3}
 
 \noindent\textbf{Your question.} Is the spread of the residuals the same everywhere, and are my columns too much alike?
 
@@ -5610,7 +5651,7 @@ numbers = table.check_model_of("marks", using=["hours", "sleep"], show="numbers"
 numbers.keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry02.txt}
+\printedoutput{output/ch09_checking_models/entry03.txt}
 
 \par\noindent\textbf{Reading the answer.} This model has hours and sleep. 19 rows have an empty cell, so 161 rows are used. The Breusch-Pagan test gives chi-square = 2.11 with 2 degrees of freedom. If the spread were truly even, a chi-square this big or bigger would turn up in about 35 studies of 100 (p = 0.348). White's test gives chi-square = 2.18 with 5 degrees of freedom (p = 0.824). So there is no clear sign of uneven spread. A large p-value does not show that the spread is even, as the printout says. Hours and sleep each have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps only the row of the Breusch-Pagan test. In a report, write it like this. \code{\textquotedbl{}There was no clear sign of uneven spread (Breusch-Pagan test: chi-square = 2.\allowbreak{}11,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}348).\allowbreak{}\textquotedbl{}}
 
@@ -5620,7 +5661,7 @@ numbers.keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
 
 \par\noindent\textbf{Sources.} Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287. \url{https://doi.org/10.2307/1911963}; Koenker R (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics 17:107-112. \url{https://doi.org/10.1016/0304-4076(81)90062-2}; White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838. \url{https://doi.org/10.2307/1912934}; O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality \& Quantity 41:673-690. \url{https://doi.org/10.1007/s11135-006-9018-6}
 
-\needspace{16\baselineskip}\section{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}\label{entry:ch09_checking_models:3}
+\needspace{16\baselineskip}\section{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}\label{entry:ch09_checking_models:4}
 
 \noindent\textbf{Your question.} Does my model miss a bend in the link between the outcome and a column?
 
@@ -5640,7 +5681,7 @@ checks = table.check_model_of("marks", using=["hours", "sleep"], show="numbers")
 checks.keep_rows_where("check", is_equal_to="Rainbow test (F)")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry03.txt}
+\printedoutput{output/ch09_checking_models/entry04.txt}
 
 \par\noindent\textbf{Reading the answer.} The model is the one of the entry before: marks from hours and sleep, on 161 rows. The printout names only the tests that flag a problem. Here that is the Harvey-Collier test, with p = 0.0009. If the line truly fitted, guesses this far off would turn up in fewer than 1 in 1000 studies. But the note under it warns that the test reads the rows in table order. This table is sorted by school, and pupils of one school are alike. The RESET test and the Lagrange multiplier test do not depend on the order, and they do not flag. Neither does the Rainbow test. So the flag points to the schools, not to a bend. To check, sort the table by hours and run the check again. The plain model's p-values cannot be trusted here; fit it with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}, as in the first entry. The code keeps the row of the Rainbow test. In a report, write it like this. \code{\textquotedbl{}The Harvey-Collier test flagged a bend (p = 0.\allowbreak{}0009),\allowbreak{} but it reads the rows in table order,\allowbreak{} and the table was sorted by school.\allowbreak{} The RESET test,\allowbreak{} which does not depend on the order,\allowbreak{} did not flag.\allowbreak{}\textquotedbl{}}
 
@@ -5650,7 +5691,7 @@ checks.keep_rows_where("check", is_equal_to="Rainbow test (F)")
 
 \par\noindent\textbf{Sources.} Ramsey JB (1969). Tests for Specification Errors in Classical Linear Least-Squares Regression Analysis. Journal of the Royal Statistical Society Series B 31(2):350-371. \url{https://doi.org/10.1111/j.2517-6161.1969.tb00796.x}; Harvey AC, Collier P (1977). Testing for functional misspecification in regression analysis. Journal of Econometrics 6:103-119. \url{https://doi.org/10.1016/0304-4076(77)90057-4}; Utts JM (1982). The rainbow test for lack of fit in regression. Communications in Statistics - Theory and Methods 11:2801-2815. \url{https://doi.org/10.1080/03610928208828423}; Godfrey LG (1988). Misspecification Tests in Econometrics: The Lagrange Multiplier Principle and Other Approaches. Cambridge University Press. \url{https://doi.org/10.1017/CCOL0521266165}
 
-\needspace{16\baselineskip}\section{A straight line on the log-odds scale: the Box-Tidwell test}\label{entry:ch09_checking_models:4}
+\needspace{16\baselineskip}\section{A straight line on the log-odds scale: the Box-Tidwell test}\label{entry:ch09_checking_models:5}
 
 \noindent\textbf{Your question.} In a model for yes or no, does each number column act in a straight line, or does it bend?
 
@@ -5671,7 +5712,7 @@ numbers.keep_rows_where("check", is_equal_to="Box-Tidwell test of a straight log
 numbers.keep_rows_where("term", is_equal_to="hours")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry04.txt}
+\printedoutput{output/ch09_checking_models/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} The code models \code{\textquotedbl{}passed\textquotedbl{}}, a yes-or-no column of the made-up table \code{\textquotedbl{}school\textquotedbl{}}, from hours and sleep. 19 rows have an empty cell, so 161 rows are used. The printout first names the five pictures of the check. The Brier score is 0.177. Always guessing the share of passes would give 0.247, so the model does better. The Hosmer-Lemeshow test gives p = 0.830, so it finds no clear misfit. Then comes the Box-Tidwell line. It finds no clear sign that either column bends: each of the 2 p-values is 0.05 or above. As the printout says, the data cannot tell. Hours and sleep each have a variance inflation factor of 1.05, so they are hardly linked. The last lines keep the Box-Tidwell row of hours from the table of numbers. The pupils come from 12 schools, so with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). In a report, write: \code{\textquotedbl{}The Box-Tidwell test gave no clear sign of a bend (each p-value 0.\allowbreak{}05 or above).\allowbreak{}\textquotedbl{}}
 
@@ -5681,7 +5722,7 @@ numbers.keep_rows_where("term", is_equal_to="hours")
 
 \par\noindent\textbf{Sources.} Box GEP, Tidwell PW (1962). Transformation of the independent variables. Technometrics 4(4):531-550. \url{https://doi.org/10.1080/00401706.1962.10490038}; Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118548387}
 
-\needspace{16\baselineskip}\section{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}\label{entry:ch09_checking_models:5}
+\needspace{16\baselineskip}\section{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}\label{entry:ch09_checking_models:6}
 
 \noindent\textbf{Your question.} Are the residuals of rows close in time alike?
 
@@ -5702,7 +5743,7 @@ checks = table.check_model_of("sales", using=["customers"], sorted_by="date", ro
 checks.keep_rows_where("check", is_equal_to="Breusch-Godfrey test (chi-square)")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry05.txt}
+\printedoutput{output/ch09_checking_models/entry06.txt}
 
 \par\noindent\textbf{Reading the answer.} The code keeps the 90 days of the shop Northgate. 7 rows have an empty cell, so 83 days remain. The model explains sales from customers, with the days in date order. The two tests of equal spread both flag a problem. The Breusch-Pagan test gives chi-square = 13.9 with 1 degree of freedom. If the spread were truly even, a chi-square this big or bigger would turn up in fewer than 1 in 1000 studies (p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's specification test asks about the form and the spread together. The Breusch-Godfrey, ARCH and OLS-CUSUM tests do not flag. So there is no clear sign that next-door days are alike, though that does not prove they are not. The flags point to uneven spread. The Goldfeld-Quandt and Rainbow tests read the days in date order, so their flags may also mean a change over time. Use \code{robust\_\allowbreak{}errors=} for the p-values, and look at the pictures. The code keeps the row of the Breusch-Godfrey test. In a report, write it like this. \code{\textquotedbl{}Residuals showed uneven spread (Breusch-Pagan test: chi-square = 13.\allowbreak{}9,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}0002).\allowbreak{}\textquotedbl{}}
 
@@ -5712,7 +5753,7 @@ checks.keep_rows_where("check", is_equal_to="Breusch-Godfrey test (chi-square)")
 
 \par\noindent\textbf{Sources.} Durbin J, Watson GS (1950). Testing for serial correlation in least squares regression. I. Biometrika 37(3-4):409-428. \url{https://doi.org/10.1093/biomet/37.3-4.409}; Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293. \url{https://doi.org/10.2307/1913829}; Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50:987. \url{https://doi.org/10.2307/1912773}; Hansen BE (1992). Testing for parameter instability in linear models. Journal of Policy Modeling 14:517-533. \url{https://doi.org/10.1016/0161-8938(92)90019-9}
 
-\needspace{16\baselineskip}\section{Rows that pull the model: leverage, studentised residuals and Cook's distance}\label{entry:ch09_checking_models:6}
+\needspace{16\baselineskip}\section{Rows that pull the model: leverage, studentised residuals and Cook's distance}\label{entry:ch09_checking_models:7}
 
 \noindent\textbf{Your question.} Which rows change my model the most, and should I worry about them?
 
@@ -5734,7 +5775,7 @@ found = table.show_rows_that_pull_model("marks", using=["hours", "sleep"], show=
 found.keep_columns("row", "pull on hours", "pull on own prediction", "pull on errors")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry06.txt}
+\printedoutput{output/ch09_checking_models/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The model is marks from hours and breakfast, on 180 rows. The cut-off is 4 divided by 180, or 0.0222. 12 rows lie above it, and the ten biggest are shown. Row 47 pulls most. That pupil studied 2.40 hours and scored 68, far above the model's guess. Its studentised residual is 3.06, and its Cook's distance 0.0459. Row 68 has the highest leverage of all rows, 0.0582. That pupil studied 12.3 hours, more than anyone else in the list. But it lies close to the model, with a studentised residual of 1.41. The average leverage is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count from 0, as in Python. The method line names the statsmodels call and the R functions that agree. In a report, write it like this. \code{\textquotedbl{}No row had a large influence on the model (largest Cook's distance 0.\allowbreak{}046,\allowbreak{} row 47).\allowbreak{}\textquotedbl{}} The second code models marks from hours and sleep, on 161 rows with 3 effects, counting the intercept. 17 rows move at least one effect by more than 2 divided by the square root of 161, or 0.158. 9 rows move their own prediction by more than 0.273. 16 rows have a covariance ratio further from 1 than 0.0559. These cut-offs come from Belsley, Kuh and Welsch, and they flag rows to look at.
 
@@ -5748,13 +5789,13 @@ found.keep_columns("row", "pull on hours", "pull on own prediction", "pull on er
 
 \par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hoaglin DC, Welsch RE (1978). The Hat Matrix in Regression and ANOVA. The American Statistician 32(1):17-22. \url{https://doi.org/10.1080/00031305.1978.10479237}; Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5). \url{https://ci.nii.ac.jp/ncid/BA10580603}; Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: Identifying Influential Data and Sources of Collinearity (1st ed.). Wiley, New York. \url{https://doi.org/10.1002/0471725153}
 
-\needspace{16\baselineskip}\section{Does a column help: nested models, the F test and the likelihood-ratio test}\label{entry:ch09_checking_models:7}
+\needspace{16\baselineskip}\section{Does a column help: nested models, the F test and the likelihood-ratio test}\label{entry:ch09_checking_models:8}
 
 \noindent\textbf{Your question.} Does a bigger model explain the outcome better than a smaller one?
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of two recipes for guessing a pupil's mark. The short one uses only hours of study. The long one uses hours and breakfast. The long recipe holds the whole short one, plus one more step.\par\smallskip\noindent On these pupils, the long recipe will always guess at least a little better, even if breakfast does nothing. Any extra step can soak up some luck in the data.\par\smallskip\noindent So the question is not whether it guesses better. The question is whether it guesses better by more than luck would give. The test answers that.\par\smallskip\noindent AIC and BIC answer a cousin of the question. They give each recipe a score for how well it fits, then take points off for each step. A recipe must earn its extra steps.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Does breakfast add anything once hours are in the model? \code{compare\_\allowbreak{}models} fits two models on the same rows. The bigger one, \code{against=}, holds every column of the smaller one, \code{using=}, and more. Such models are nested. For a number outcome, the F test asks if the extra columns explain more than chance would. For yes or no and for most counts, the likelihood-ratio test asks the same. It compares how likely the data are under each model. Both models use the rows with a value in every column of either. Otherwise they would not be compared on the same data. The printout also gives AIC and BIC for each model. Smaller is better for both. With 8 rows or more, BIC takes more off for each value estimated, so it leans towards smaller models. An AIC difference under 2 means the two fit about equally well. Mixed models are usually fitted in another way (chapter 12). With \code{grouped\_\allowbreak{}by=}, both are fitted again by maximum likelihood first, as R does. Decide which columns to test before you look at the data.
+\par\noindent\textbf{The idea.} Does breakfast add anything once hours are in the model? \code{compare\_\allowbreak{}models} fits two models on the same rows. The bigger one, \code{against=}, holds every column of the smaller one, \code{using=}, and more. Such models are nested. For a number outcome, the F test asks if the extra columns explain more than chance would. For yes or no and for most counts, the likelihood-ratio test asks the same. It compares how likely the data are under each model. Both models use the rows with a value in every column of either. Otherwise they would not be compared on the same data. The printout also gives AIC and BIC for each model. Smaller is better for both. With 8 rows or more, BIC takes more off for each value estimated, so it leans towards smaller models. An AIC difference under 2 means the two fit about equally well. Mixed models are usually fitted in another way (chapter 12). With \code{grouped\_\allowbreak{}by=}, both are fitted again by maximum likelihood first, as R does. Decide which columns to test before you look at the data. Whether two effects of one model are the same size is the next entry.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item One model holds every column of the other, and more.\item You want one test for the extra columns together.\item You chose the columns to test before you looked at the data.\end{itemize}
 
@@ -5769,19 +5810,59 @@ table.compare_models("passed", using=["hours"], against=["hours", "breakfast"], 
 table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry07.txt}
+\printedoutput{output/ch09_checking_models/entry08.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part compares marks from hours with marks from hours and breakfast, on 180 rows. The bigger model has the lower AIC, 1292 against 1296, a difference of 3.72. The F test gives F = 5.72, with 1 and 177 degrees of freedom. If breakfast truly did not help, an F this big or bigger would turn up in about 2 studies of 100 (p = 0.018). The second part asks the same for passing. The likelihood-ratio test gives chi-square = 1.34 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 25 studies of 100 (p = 0.246). Here the smaller model has the lower AIC, by 0.656. The third part gives each school its own level. The test gives chi-square = 7.26 (p = 0.007), so breakfast helps more clearly once schools are allowed for. In a report, write it like this. \code{\textquotedbl{}Adding breakfast to hours improved the model of marks (F = 5.\allowbreak{}72,\allowbreak{} df = 1 and 177,\allowbreak{} p = 0.\allowbreak{}018).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Why simplydata chose this.} Nested models tested as R \code{anova(m0,\allowbreak{} m1)}: the F test for linear models, quasi-Poisson and Gamma; the likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R logLik. Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by maximum likelihood before their fixed effects are compared (Pinheiro \& Bates 2000). The likelihood-ratio statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion (Schwarz 1978).
 
+\par\noindent\textbf{Sources.} Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. \url{https://doi.org/10.1214/aoms/1177732360}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
+
+\needspace{16\baselineskip}\section{Are two effects the same size: tests of linear hypotheses}\label{entry:ch09_checking_models:9}
+
+\noindent\textbf{Your question.} In one model, does a step in one column count as much as a step in another?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a model as a machine with two dials, one for income and one for education. Each effect says how far the guess moves when you turn one dial by one step.\par\smallskip\noindent The usual tests ask whether each dial does anything at all. A test of an equation asks something else. Do both dials move the guess by the same amount?\par\smallskip\noindent For a model of numbers, the test fits the model again with one shared dial. Then it asks how much worse the guesses get.\par\smallskip\noindent If the shared dial does almost as well, the data cannot tell the two dials apart. That is not proof that they are the same.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a model explains the prestige of 45 jobs from income and education. Both columns are percentages of the men in the job. Does one more percent count the same in both? Each effect has its own test against 0, but that does not answer it. \code{test\_\allowbreak{}whether=\textquotedbl{}income = education\textquotedbl{}} tests the equation itself. Textbooks call such an equation a linear hypothesis. The names are those of the result's \code{\textquotedbl{}term\textquotedbl{}} column, such as \code{\textquotedbl{}class (green)\textquotedbl{}} for a group. The intercept is \code{\textquotedbl{}(intercept)\textquotedbl{}}. An interaction is written with spaces, as in \code{\textquotedbl{}hours : sleep\textquotedbl{}}. A number always means that number, as in \code{\textquotedbl{}hours = 2\textquotedbl{}}. A list, such as [\code{\textquotedbl{}income = 0\textquotedbl{}}, \code{\textquotedbl{}education = 0\textquotedbl{}}], tests the equations together. For a model of numbers, statsmodels gives an F test, as R car's \code{linearHypothesis()} does. For yes or no and counts it gives a Wald chi-square test. A Wald test uses the effects and their wobbles from one fit. It is not a likelihood-ratio test of two fits. The equation is then about the log-odds or log scale. With \code{robust\_\allowbreak{}errors=}, the test uses those errors. A large p-value never shows that the effects are equal. Choose the equations before you look at the data. A few rows can decide the answer, so check them with \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model}.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to know if two effects of one model are the same size, and their columns share a unit.\item You want to test an effect against a value known beforehand, such as 1.\item You want one test of several effects together.\item The model comes from \code{table.\allowbreak{}explain}, for numbers, yes or no, counts or positive numbers.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The model has \code{grouped\_\allowbreak{}by=}. \code{test\_\allowbreak{}whether=} stops; use \code{robust\_\allowbreak{}errors=} with the group column instead (chapter 8).\item The two columns are in different units, such as hours and pounds. Equal effects then mean little; compare effects per standard deviation with \code{show=\textquotedbl{}standardised effects\textquotedbl{}} (chapter 8).\item You want to know if extra columns help the model. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("Duncan", from_r_package="carData")
+same = table.explain("prestige", using=["income", "education"], test_whether="income = education")
+both = table.explain("prestige", using=["income", "education"],
+                     test_whether=["income = 0", "education = 0"])
+table.show_rows_that_pull_model("prestige", using=["income", "education"])
+table.remove_rows_where("row name", is_one_of=["minister", "conductor"])
+fewer = table.explain("prestige", using=["income", "education"], test_whether="income = education")
+{"F": same.get_cell_at(row=3, column="statistic"), "p-value": same.get_cell_at(row=3, column="p-value"),
+ "F, both 0": both.get_cell_at(row=3, column="statistic"),
+ "F without minister and conductor": fewer.get_cell_at(row=3, column="statistic"),
+ "p-value without minister and conductor": fewer.get_cell_at(row=3, column="p-value")}
+table = sdata.get_example("school")
+test = table.explain("marks", using=["hours", "sleep"], robust_errors="school",
+                     test_whether="hours = sleep")
+{"F": test.get_cell_at(row=3, column="statistic"),
+ "degrees of freedom 2": test.get_cell_at(row=3, column="degrees of freedom 2"),
+ "p-value": test.get_cell_at(row=3, column="p-value")}
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} READING TO FOLLOW
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain test\_\allowbreak{}whether=}: statsmodels \code{ols()}.fit(), \code{f\_\allowbreak{}test()}
 
 \par\noindent\textbf{Why simplydata chose this.} A test of one equation of the effects, or of a list together (\code{\textquotedbl{}hours = sleep\textquotedbl{}}, \code{\textquotedbl{}hours = 2\textquotedbl{}}): statsmodels \code{f\_\allowbreak{}test()} for least squares (an F test) and \code{wald\_\allowbreak{}test(scalar=True)} for the GLMs (a Wald chi-square test), as R car::\code{linearHypothesis()}; with \code{robust\_\allowbreak{}errors=} the robust covariance (\code{linearHypothesis(vcov.\allowbreak{} =)}). A linear hypothesis is tested with the Wald statistic of its restrictions; for a least-squares model that is the F test of the restricted against the full model (Fox \& Weisberg 2019). For yes or no and counts the effects are on the model's own scale (log odds, log rates), which the printout says.
 
-\par\noindent\textbf{Sources.} Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. \url{https://doi.org/10.1214/aoms/1177732360}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
+\par\noindent\textbf{Sources.} Fox J, Weisberg S (2019). An R Companion to Applied Regression (3rd ed.). Sage, Thousand Oaks, CA. \url{https://www.john-fox.ca/Companion/}; Cameron AC, Miller DL (2015). A Practitioner's Guide to Cluster-Robust Inference. Journal of Human Resources 50(2):317-372. \url{https://doi.org/10.3368/jhr.50.2.317}
 
-\needspace{16\baselineskip}\section{Comparing models of grouped rows for the whole population: the generalised score test}\label{entry:ch09_checking_models:8}
+\needspace{16\baselineskip}\section{Comparing models of grouped rows for the whole population: the generalised score test}\label{entry:ch09_checking_models:10}
 
 \noindent\textbf{Your question.} Does a column help a model whose effects are averages over all the groups?
 
@@ -5802,7 +5883,7 @@ tests = table.compare_models("marks", using=["hours"], against=["hours", "breakf
 tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry08.txt}
+\printedoutput{output/ch09_checking_models/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} Both models are fitted on the 180 rows, in groups by school. The \code{using=} model has hours, and the \code{against=} model adds breakfast. The printout says there is no AIC or BIC, because GEE has no likelihood. The generalised score test gives chi-square = 6.75 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 1 study of 100 (p = 0.009). So breakfast helps the model, with the rows of each school allowed to be alike. The answer is close to the one for the model with each school's own level, in the entry before. The method line names the R call that fits the same models, and the statsmodels test. The last line keeps the row of the test. In a report, write it like this. \code{\textquotedbl{}Breakfast improved the population-averaged model of marks (generalised score test: chi-square = 6.\allowbreak{}75,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}009).\allowbreak{}\textquotedbl{}}
 
@@ -5812,7 +5893,7 @@ tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 
 \par\noindent\textbf{Sources.} Boos DD (1992). On generalized score tests. The American Statistician 46:327-333. \url{https://doi.org/10.1080/00031305.1992.10475921}; Guo X, Pan W, Connett JE et al. (2005). Small-sample performance of the robust score test and its modifications in generalized estimating equations. Statistics in Medicine 24:3479-3495. \url{https://doi.org/10.1002/sim.2161}
 
-\needspace{16\baselineskip}\section{Two models with different columns: the J test and the Cox test}\label{entry:ch09_checking_models:9}
+\needspace{16\baselineskip}\section{Two models with different columns: the J test and the Cox test}\label{entry:ch09_checking_models:11}
 
 \noindent\textbf{Your question.} Which of two models with different columns fits better?
 
@@ -5835,7 +5916,7 @@ tests = table.compare_models("marks", using=["hours"], against=["sleep"], test_m
 tests.keep_rows_where("statistic name", is_equal_to="z")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry09.txt}
+\printedoutput{output/ch09_checking_models/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} Both parts compare marks from hours with marks from sleep. 19 rows have an empty cell, so 161 rows are used. The hours model has the lower AIC, by 65.9. The J test asks first if the sleep model adds to the hours model. It gives t = 3.12. If the hours model were enough, a t this big or bigger would turn up in about 2 studies of 1000 (p = 0.002). The other way round gives t = 9.72 (p \textless{} 0.0001). Both p-values are small. So neither model is enough on its own: marks go with both hours and sleep. A model with both columns is the next step. The Cox test, in the second part, agrees: both of its p-values are below 0.0001. The last lines of each part keep the two test rows. In a report, write it like this. \code{\textquotedbl{}J tests rejected both models (sleep added to hours: t = 3.\allowbreak{}12,\allowbreak{} p = 0.\allowbreak{}002; hours added to sleep: t = 9.\allowbreak{}72,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -5849,7 +5930,7 @@ tests.keep_rows_where("statistic name", is_equal_to="z")
 
 \par\noindent\textbf{Sources.} Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781. \url{https://doi.org/10.2307/1911522}; Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153. \url{https://doi.org/10.2307/2296710}
 
-\needspace{16\baselineskip}\section{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}\label{entry:ch09_checking_models:10}
+\needspace{16\baselineskip}\section{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}\label{entry:ch09_checking_models:12}
 
 \noindent\textbf{Your question.} How well does my model fit the data as a whole?
 
@@ -5868,7 +5949,7 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry10.txt}
+\printedoutput{output/ch09_checking_models/entry12.txt}
 
 \par\noindent\textbf{Reading the answer.} The model explains marks from hours and breakfast, on 180 rows. Each extra hour goes with 2.82 more marks (95 \% CI 2.29 to 3.34). Pupils who eat breakfast score 3.21 higher (95 \% CI 0.561 to 5.86). R squared is 0.403, and the adjusted R squared 0.397. So the model explains about 40 \% of the differences in marks. The model as a whole gives F = 59.8, with 2 and 177 degrees of freedom. If no column truly mattered, an F this big or bigger would turn up in fewer than 1 in 10,000 studies (p \textless{} 0.0001). AIC is 1292 and BIC 1305. These numbers mean something only next to another model of the same rows. The last line is a reminder: a link does not show a cause. The code shows the printout; the table it gives back holds one row per measure. In a report, write it like this. \code{\textquotedbl{}Hours and breakfast explained 40 \% of the variation in marks (R squared = 0.\allowbreak{}403,\allowbreak{} adjusted 0.\allowbreak{}397).\allowbreak{}\textquotedbl{}}
 
@@ -5878,7 +5959,7 @@ table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
 
 \par\noindent\textbf{Sources.} Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}
 
-\needspace{16\baselineskip}\section{Ranking several models: AIC, AICc and Akaike weights}\label{entry:ch09_checking_models:11}
+\needspace{16\baselineskip}\section{Ranking several models: AIC, AICc and Akaike weights}\label{entry:ch09_checking_models:13}
 
 \noindent\textbf{Your question.} Which of several candidate models do the data support best?
 
@@ -5898,7 +5979,7 @@ result = table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]]
 result.keep_rows_where("term", is_equal_to="marks ~ hours")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry11.txt}
+\printedoutput{output/ch09_checking_models/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} Two models of marks are compared on the same 180 rows. The larger has 4 values estimated, so there are at least 40 rows per value. So the printout uses plain AIC, not AICc. The model with hours and breakfast comes first, with AIC 1292. Its weight is 0.87. The model with hours alone has AIC 1296, a difference of 3.72, and a weight of 0.13. So the data favour the model with breakfast, but not overwhelmingly. The printout reminds you that a weight is not the chance that a model is true. It also points to \code{compare\_\allowbreak{}models} with \code{against=} for a test of the two. The last line of the code keeps the row of the model with hours alone. In a report, write it like this. \code{\textquotedbl{}Of the two candidate models,\allowbreak{} the one with hours and breakfast had the lower AIC (difference 3.\allowbreak{}72; Akaike weight 0.\allowbreak{}87).\allowbreak{}\textquotedbl{}}
 
@@ -5908,7 +5989,7 @@ result.keep_rows_where("term", is_equal_to="marks ~ hours")
 
 \par\noindent\textbf{Sources.} Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307. \url{https://doi.org/10.1093/biomet/76.2.297}; Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}
 
-\needspace{16\baselineskip}\section{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}\label{entry:ch09_checking_models:12}
+\needspace{16\baselineskip}\section{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}\label{entry:ch09_checking_models:14}
 
 \noindent\textbf{Your question.} Can I trust the intervals and p-values of a model for a yes-or-no outcome?
 
@@ -5930,7 +6011,7 @@ table.explain("passed", using=["hours", "breakfast"], outcome="yes or no",
               p_value_by="likelihood ratio")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry12.txt}
+\printedoutput{output/ch09_checking_models/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part explains passing from hours alone, on 180 rows. Each extra hour multiplies the odds of passing by 1.65. Its profile-likelihood interval runs from 1.40 to 1.98. The printout says how it is made: from the values whose log-likelihood is within 1.92 of the best. The p-values of this part are still Wald z-tests. The second part explains passing from hours and breakfast, on 180 rows. Each extra hour multiplies the odds of passing by 1.66 (95 \% CI 1.40 to 1.98). The likelihood-ratio test gives p \textless{} 0.0001. Breakfast multiplies the odds by 1.52 (95 \% CI 0.747 to 3.07). If breakfast truly made no difference, a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.246). The intervals of this part are Wald intervals, as the method line says. McFadden's pseudo R squared is 0.192, Nagelkerke's 0.310 and Tjur's 0.243. Of the pupils, 43 \% passed, so an odds ratio is not a risk ratio here. In a report, write it like this. \code{\textquotedbl{}Each extra hour of study multiplied the odds of passing by 1.\allowbreak{}66 (95 \% Wald CI 1.\allowbreak{}40 to 1.\allowbreak{}98).\allowbreak{}\textquotedbl{}}
 
@@ -5944,7 +6025,7 @@ table.explain("passed", using=["hours", "breakfast"], outcome="yes or no",
 
 \par\noindent\textbf{Sources.} Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87. \url{https://doi.org/10.2307/2347496}; McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York. \url{https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf}; Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692. \url{https://doi.org/10.1093/biomet/78.3.691}; Tjur T (2009). Coefficients of Determination in Logistic Regression Models\textemdash{}A New Proposal: The Coefficient of Discrimination. The American Statistician 63:366-372. \url{https://doi.org/10.1198/tast.2009.08210}
 
-\needspace{16\baselineskip}\section{Checking a model on rows it did not see: k-fold cross-validation}\label{entry:ch09_checking_models:13}
+\needspace{16\baselineskip}\section{Checking a model on rows it did not see: k-fold cross-validation}\label{entry:ch09_checking_models:15}
 
 \noindent\textbf{Your question.} How well does my model predict rows it was not fitted to?
 
@@ -5964,7 +6045,7 @@ result = table.compare_models("marks", using=["hours"], check_on_left_out_rows=T
 result
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry13.txt}
+\printedoutput{output/ch09_checking_models/entry15.txt}
 
 \par\noindent\textbf{Reading the answer.} The code checks one model, marks from hours, on 180 rows. The rows are split into 10 parts, with \code{with\_\allowbreak{}seed=1}. Mean squared error is the average squared distance between a mark and its prediction. Lower is better. On the left-out rows it is 78.0. Each fit used only nine tenths of the rows, which makes that a little too big. So the printout also gives a bias-corrected value, 77.9. On the rows the model was fitted to, it is 75.9. The gap between 78.0 and 75.9 is small. So this model of one column hardly flatters itself. A model with many columns and few rows would show a bigger gap. Another seed would give slightly different numbers. The split is by pupil, so this measures prediction for new pupils of the same 12 schools. To compare models, give \code{using=} a list of models as well. They then share the same split. The method line names the R call, and says that cv.glm's own default leaves out one row at a time. In a report, write it like this. \code{\textquotedbl{}In 10-fold cross-validation,\allowbreak{} the mean squared error was 78.\allowbreak{}0 on left-out rows and 75.\allowbreak{}9 on the rows used for fitting.\allowbreak{}\textquotedbl{}}
 
@@ -5974,7 +6055,7 @@ result
 
 \par\noindent\textbf{Sources.} Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291. \url{https://doi.org/10.2307/1403680}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}; Babyak MA (2004). What You See May Not Be What You Get: A Brief, Nontechnical Introduction to Overfitting in Regression-Type Models. Psychosomatic Medicine 66(3):411-421. \url{https://doi.org/10.1097/01.psy.0000127692.23278.a9}; Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. 1st ed. (Cambridge Series in Statistical and Probabilistic Mathematics 1). Cambridge University Press, Cambridge. \url{https://doi.org/10.1017/CBO9780511802843}
 
-\needspace{16\baselineskip}\section{Letting the data choose columns, with care: the lasso and the elastic net}\label{entry:ch09_checking_models:14}
+\needspace{16\baselineskip}\section{Letting the data choose columns, with care: the lasso and the elastic net}\label{entry:ch09_checking_models:16}
 
 \noindent\textbf{Your question.} Which of many columns help to predict the outcome?
 
@@ -5994,7 +6075,7 @@ table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "
 table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", "class"], outcome="yes or no")
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry14.txt}
+\printedoutput{output/ch09_checking_models/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part chooses columns for marks from hours, sleep, breakfast and class. 19 rows have an empty cell, so 161 rows are used. Breakfast and class become 0/1 columns, so there are 5 to choose from. The lasso keeps 2: hours, with an effect of 2.07, and sleep, with 0.603. Both are shrunk towards 0. It leaves out breakfast and the two class columns, though chapter 8 found breakfast linked with marks. The lasso asks what helps to predict, not what is linked. Cross-validation tried 65 penalties. The chosen one, 1.68, is the largest within one wobble of the best, 0.0281. Its error on left-out rows is 81.3, against 73.9 at the best. So the simpler choice costs a little accuracy. There are no p-values, and the printout says why. The second part does the same for passing. It keeps hours and sleep again, as odds ratios of 1.31 and 1.16. In a report, write it like this. \code{\textquotedbl{}The lasso,\allowbreak{} with its penalty chosen by 10-fold cross-validation,\allowbreak{} kept hours and sleep; these were not tested further.\allowbreak{}\textquotedbl{}}
 
@@ -6004,7 +6085,7 @@ table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", 
 
 \par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75(5):1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
 
-\needspace{16\baselineskip}\section{Choosing columns one step at a time: stepwise selection by AIC}\label{entry:ch09_checking_models:15}
+\needspace{16\baselineskip}\section{Choosing columns one step at a time: stepwise selection by AIC}\label{entry:ch09_checking_models:17}
 
 \noindent\textbf{Your question.} Which columns would a search keep, if it took out or put back one column at a time?
 
@@ -6028,9 +6109,9 @@ chosen.show()
  "Infant.Mortality": chosen.get_cell_at(row=7, column="estimate")}
 \end{lstlisting}
 
-\printedoutput{output/ch09_checking_models/entry15.txt}
+\printedoutput{output/ch09_checking_models/entry17.txt}
 
-\par\noindent\textbf{Reading the answer.} The code reads \code{\textquotedbl{}swiss\textquotedbl{}} from R: 47 French-speaking provinces of Switzerland in about 1888. It predicts a measure of fertility from five social measures. No cell is empty, so all 47 rows are used. The search starts from all five columns, with an AIC of 190.69. This is the AIC that R's \code{step()} uses. It differs from \code{AIC()} by the same amount for every model, so only the differences matter. Step 1 takes out Examination, and the AIC falls to 189.86. No other step lowers it, so the search stops. Four columns are kept. Examination has no effect in the table, because the search left it out. Its \code{\textquotedbl{}kept\textquotedbl{}} cell is False. That does not show that it does not matter. The AIC fell by only 0.83, under 2. So the two models fit about equally well (entry 11). This is the unstable choice the idea warns about. Education has an effect of -0.980. So fertility was about 1 point lower for each extra percent of young men schooled beyond primary school, with the other columns fixed. Infant.Mortality has an effect of 1.08. As the warning says, their p-values are too small, because the same data chose the columns. The last line repeats four numbers with all their digits. In a report, write: \code{\textquotedbl{}Stepwise selection by AIC dropped Examination and kept the other four columns.\allowbreak{} Its p-values are not given,\allowbreak{} because the data chose the columns.\allowbreak{}\textquotedbl{}}
+\par\noindent\textbf{Reading the answer.} The code reads \code{\textquotedbl{}swiss\textquotedbl{}} from R: 47 French-speaking provinces of Switzerland in about 1888. It predicts a measure of fertility from five social measures. No cell is empty, so all 47 rows are used. The search starts from all five columns, with an AIC of 190.69. This is the AIC that R's \code{step()} uses. It differs from \code{AIC()} by the same amount for every model, so only the differences matter. Step 1 takes out Examination, and the AIC falls to 189.86. No other step lowers it, so the search stops. Four columns are kept. Examination has no effect in the table, because the search left it out. Its \code{\textquotedbl{}kept\textquotedbl{}} cell is False. That does not show that it does not matter. The AIC fell by only 0.83, under 2. So the two models fit about equally well (entry 13). This is the unstable choice the idea warns about. Education has an effect of -0.980. So fertility was about 1 point lower for each extra percent of young men schooled beyond primary school, with the other columns fixed. Infant.Mortality has an effect of 1.08. As the warning says, their p-values are too small, because the same data chose the columns. The last line repeats four numbers with all their digits. In a report, write: \code{\textquotedbl{}Stepwise selection by AIC dropped Examination and kept the other four columns.\allowbreak{} Its p-values are not given,\allowbreak{} because the data chose the columns.\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}}: R stats::\code{step()}
 
@@ -12508,6 +12589,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Tweedie model] A model for amounts that are often exactly 0 and otherwise positive, such as insurance claims. Chapter 10.
 \item[Venn diagram] Circles that overlap, one for each set. The overlap holds what the sets share. Chapter 2.
 \item[Voronoi region] The part of an area that is closer to one point than to any other point. Chapter 19.
+\item[Wald chi-square test] A test of effects made from one fitted model, from the effects and their wobbles. It needs no second fit. Chapter 9.
 \item[Wald interval] An interval made as the estimate plus or minus about two wobbles. Chapter 9.
 \item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
@@ -12527,6 +12609,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[absolute agreement] Agreement in which a rater who always reads higher by the same amount counts as disagreeing. Chapter 13.
 \item[accelerated failure time model] A survival model in which each column stretches or shrinks the time until the event. Chapter 11.
 \item[actuarial assumption] In a life table, people lost during an interval count as followed for half of it. Chapter 11.
+\item[added-variable picture] A picture of what is left of the outcome against what is left of one column, once the other columns are taken out of both. Its slope is that column's effect in the whole model. Chapter 9.
 \item[adjusted R squared] R squared with a little taken off for each column in the model, so that adding columns does not raise it by itself. Chapter 8.
 \item[adjusted p-value] A p-value made larger to allow for the number of tests run. Chapter 5.
 \item[adjusted survival curve] The survival curve a group would have with the same mix of other columns as all the rows together. Chapter 11.
@@ -12602,6 +12685,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
 \item[completely randomised design] An experiment in which all runs are put in one random order. Chapter 15.
 \item[component weight] How much one old column counts in a principal component. Chapter 17.
+\item[component-plus-residual picture] A picture of one column's part of a model's guess plus the residuals, against the column. A bend in it says the column may need a curve. Chapter 9.
 \item[compositional data] Columns that are parts of a whole, such as shares or reads, so that only how they compare within a row means something. Chapter 17.
 \item[conditional Poisson regression] A Poisson model that compares counts only within each set, so the level of each set drops out. Chapter 10.
 \item[conditional R squared] In a mixed model, the share explained by the columns and the groups together. Chapter 12.
@@ -12776,6 +12860,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
 \item[limits of agreement] The range in which about 95 \% of the differences between two ways of measuring lie: the average difference plus and minus 1.96 standard deviations. Chapter 13.
 \item[linear discriminant analysis] A method that finds the mixes of columns that best separate known groups, and a rule to place new rows in them. Chapter 17.
+\item[linear hypothesis] An equation about the effects of one model, such as two effects being equal. Its test asks whether the data argue against it. Chapter 9.
 \item[link] The scale on which a generalised linear model draws its straight line, such as the log of the odds. Chapter 10.
 \item[linkage] How hierarchical clustering measures the distance between two groups of rows, such as the average distance between their rows. Chapter 17.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.

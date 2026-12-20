@@ -103,9 +103,8 @@ DUNCAN_BY_HAND = """
         f = rb @ np.linalg.solve(r @ np.linalg.inv(x.T @ x) @ r.T, rb) / (len(r) * s2)
         return f, stats.f.sf(f, len(r), df)
     f, p = f_test(data, [0, 1, -1])
-    f0, _ = f_test(data, [[0, 1, 0], [0, 0, 1]])
     f2, p2 = f_test(data[~data["occupation"].isin(["minister", "conductor"])], [0, 1, -1])
-    {"F": f, "p-value": p, "F, both 0": f0, "F without minister and conductor": f2,
+    {"F": f, "p-value": p, "F without minister and conductor": f2,
      "p-value without minister and conductor": p2}
 """
 DUNCAN_R = """
@@ -384,18 +383,15 @@ def _cases(Case):
                   "compared after centring."),
         # ---------------------------------------------------------------- batch E2: the statistics book's examples
         Case("table.explain", "Duncan, as the book reads it from R: are the effects of income and education the same "
-             "size, both 0, and the same size without the two occupations that pull the model most", "Duncan",
+             "size, with and without the two occupations that pull the model most", "Duncan",
              "real data", option="test_whether=",
              ours="""
                  table = sdata.get_example("Duncan", from_r_package="carData")
                  same = table.explain("prestige", using=["income", "education"], test_whether="income = education")
-                 both = table.explain("prestige", using=["income", "education"],
-                                      test_whether=["income = 0", "education = 0"])
                  table.show_rows_that_pull_model("prestige", using=["income", "education"])
                  table.remove_rows_where("row name", is_one_of=["minister", "conductor"])
                  fewer = table.explain("prestige", using=["income", "education"], test_whether="income = education")
                  {"F": same.get_cell_at(row=3, column="statistic"), "p-value": same.get_cell_at(row=3, column="p-value"),
-                  "F, both 0": both.get_cell_at(row=3, column="statistic"),
                   "F without minister and conductor": fewer.get_cell_at(row=3, column="statistic"),
                   "p-value without minister and conductor": fewer.get_cell_at(row=3, column="p-value")}
              """, ours_r=("carData",),
@@ -404,18 +400,17 @@ def _cases(Case):
              r="""
                  m <- lm(prestige ~ income + education)
                  h <- car::linearHypothesis(m, "income = education")
-                 b <- car::linearHypothesis(m, c("income = 0", "education = 0"))
                  keep <- !(occupation %in% c("minister", "conductor"))
                  f <- car::linearHypothesis(lm(prestige ~ income + education, subset = keep), "income = education")
-                 list(F = h$F[2], `p-value` = h[["Pr(>F)"]][2], `F, both 0` = b$F[2],
+                 list(F = h$F[2], `p-value` = h[["Pr(>F)"]][2],
                       `F without minister and conductor` = f$F[2],
                       `p-value without minister and conductor` = f[["Pr(>F)"]][2])
              """, r_packages=("car",), r_tolerance=1e-9,
              note="The statistics book's example (chapter 9). Income and education are both percentages of the men in "
                   "an occupation, so an equal effect is a fair question. Fox and Weisberg refit the model without "
                   "minister and conductor, the rows that pull it most; the book shows both fits."),
-        Case("table.explain", "school, as the book reads it: does an hour of study go with as many more marks as an "
-             "hour of sleep, with errors that allow pupils of one school to be alike", "made-up", "made-up",
+        Case("table.explain", "school: does an hour of study go with as many more marks as an hour of sleep, with "
+             "errors that allow pupils of one school to be alike (the numbers the statistics book quotes, chapter 9)", "made-up", "made-up",
              option="test_whether= with robust_errors=",
              ours="""
                  table = sdata.get_example("school")
@@ -446,7 +441,7 @@ def _cases(Case):
                  {"F": f, "degrees of freedom 2": g - 1, "p-value": stats.f.sf(f, 1, g - 1)}
              """, parent_label="the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with "
                                "groups - 1 degrees of freedom", parent_tolerance=1e-9,
-             note="The statistics book's example (chapter 9) of a test with cluster-robust errors, on the made-up "
+             note="The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up "
                   "practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with "
                   "sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158)."),
         Case("table.check_model_of", "Prestige, as the book reads it from R: the added-variable and "

@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51664 checks passed, 13 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51683 checks passed, 13 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512527610016596 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748736540670451 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542773840932883 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279192903391197 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877223008954 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521570154401 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208240337776 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549879238858 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246968667193 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528086809243 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.74873630577294 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774189765808 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279192936139935 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877408406396 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521560057657 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208144504073 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549702867981 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.54324687089979 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173449 | 0.512528062224596 | relative 1e-05 | pass |
 | own part of x2 | R | 0.748735160386899 | 0.748735775111145 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729753 | 0.542774360020361 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -62659,6 +62659,23 @@ Note: A large p-value: no clear sign that the two effects differ (the data canno
 
 Note: Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so they agree to about 1e-8, not to the last digit.
 
+**Duncan, as the book reads it from R: are the effects of income and education the same size, both 0, and the same size without the two occupations that pull the model most** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.0682328600599116 | 0.0682328600599144 | relative 1e-09 | pass |
+| p-value | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.795203994108339 | 0.795203994108335 | relative 1e-09 | pass |
+| F, both 0 | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 101.216246546028 | 101.216246546028 | relative 1e-09 | pass |
+| F without minister and conductor | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 6.51257874329091 | 6.5125787432909 | relative 1e-09 | pass |
+| p-value without minister and conductor | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.0146362306611974 | 0.0146362306611974 | relative 1e-09 | pass |
+| F | R | 0.0682328600599116 | 0.0682328600599158 | relative 1e-09 | pass |
+| p-value | R | 0.795203994108339 | 0.795203994108333 | relative 1e-09 | pass |
+| F, both 0 | R | 101.216246546028 | 101.216246546028 | relative 1e-09 | pass |
+| F without minister and conductor | R | 6.51257874329091 | 6.51257874329092 | relative 1e-09 | pass |
+| p-value without minister and conductor | R | 0.0146362306611974 | 0.0146362306611973 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 9). Income and education are both percentages of the men in an occupation, so an equal effect is a fair question. Fox and Weisberg refit the model without minister and conductor, the rows that pull it most; the book shows both fits.
+
 ### `table.explain test_whether= with robust_errors=`
 
 **Duncan: income = education with robust (HC3) errors** (real data; data: Duncan)
@@ -62669,6 +62686,16 @@ Note: Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so
 | df 1 | R | 1 | 1 | relative 1e-09 | pass |
 | df 2 | R | 42 | 42 | relative 1e-09 | pass |
 | p-value | R | 0.872465141731929 | 0.872465141731925 | relative 1e-09 | pass |
+
+**school, as the book reads it: does an hour of study go with as many more marks as an hour of sleep, with errors that allow pupils of one school to be alike** (made-up; data: made-up)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.313048162669502 | 0.313048162669527 | relative 1e-09 | pass |
+| degrees of freedom 2 | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 11 | 11 | relative 1e-09 | pass |
+| p-value | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.587027284813966 | 0.587027284813952 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 9) of a test with cluster-robust errors, on the made-up practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158).
 
 ### `table.check_model_of show="what each column adds"`
 
@@ -62697,6 +62724,19 @@ Note: R car::avPlots() draws these residuals; the slope equals income's effect i
 | sum of squares of y, centred | R | 9175.2763014001 | 9175.27630140009 | relative 1e-09 | pass |
 
 Note: statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are compared after centring.
+
+**Prestige, as the book reads it from R: the added-variable and component-plus-residual pictures of prestige from income, education and women, and a curve for income** (real data; data: Prestige)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| income | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | 0.00131356042825136 | 0.00131356042825135 | relative 1e-09 | pass |
+| education | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | 4.18663727464293 | 4.18663727464292 | relative 1e-09 | pass |
+| women | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | -0.00890515674247343 | -0.00890515674247363 | relative 1e-09 | pass |
+| income | R | 0.00131356042825136 | 0.00131356042825136 | relative 1e-09 | pass |
+| education | R | 4.18663727464293 | 4.18663727464293 | relative 1e-09 | pass |
+| women | R | -0.00890515674247343 | -0.00890515674247347 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 9), Fox's own crPlots example, where income bends. The pictures' dots are checked against R in the two cases above; this case checks the effects each line's slope equals. The pictures are saved for the book.
 
 ## 2. The same underneath (the manual's boxes)
 

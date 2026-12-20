@@ -1717,7 +1717,7 @@ a word that chooses a method has no entry, or when this file is out of date.
 - Floater MS, Hormann K (2007). Barycentric rational interpolation with no poles and high rates of approximation. Numerische Mathematik 107:315-331. doi:[10.1007/s00211-007-0093-y](https://doi.org/10.1007/s00211-007-0093-y)
 - Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. doi:[10.1002/9780470627242](https://doi.org/10.1002/9780470627242)
 - Fox J, Monette G (1992). Generalized Collinearity Diagnostics. Journal of the American Statistical Association 87(417):178-183. doi:[10.1080/01621459.1992.10475190](https://doi.org/10.1080/01621459.1992.10475190)
-- Fox J, Weisberg S (2019). An R Companion to Applied Regression (3rd ed.). Sage. <https://www.john-fox.ca/Companion/>
+- Fox J, Weisberg S (2019). An R Companion to Applied Regression (3rd ed.). Sage, Thousand Oaks, CA. <https://www.john-fox.ca/Companion/>
 - Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476. doi:[10.1007/BF01025868](https://doi.org/10.1007/BF01025868)
 - Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1(2):121-129. doi:[10.1002/sim.4780010204](https://doi.org/10.1002/sim.4780010204)
 - Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8(12):1421-1432. doi:[10.1002/sim.4780081202](https://doi.org/10.1002/sim.4780081202)

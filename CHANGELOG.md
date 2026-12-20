@@ -5,6 +5,15 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps E2: chapter 9 gains "One column at a time" (the added-variable and
+  component-plus-residual pictures of `check_model_of(show=)` on Prestige, R carData, where income bends, with
+  `curve_for="income"` as the fix) and "Are two effects the same size" (`explain(test_whether=)` on Duncan, Fox's own
+  example, with and without the minister and the conductor, the two rows that pull the model, and the
+  cluster-robust test on the practice table school, where R's linearHypothesis() uses the residual df). Three new
+  reliability-study cases check every number the entries quote against NumPy and SciPy worked from the definitions
+  and against R car; validation's Duncan table keeps its occupation names. Four glossary terms (added-variable
+  picture, component-plus-residual picture, linear hypothesis, Wald chi-square test); the issue number of
+  Cleveland (1979) and the place of Fox & Weisberg (2019).
 - Book gaps, batch E2 (the statistics book's topic checklist): `explain(..., test_whether="hours = sleep")` tests an
   equation of the effects after the model, or a list of them together (`test_whether=["hours = 0", "sleep = 0"]`):
   statsmodels `f_test()` for least squares (an F test) and `wald_test(scalar=True)` for yes or no, counts and

@@ -112,7 +112,21 @@ ENTRIES = [
               "component-plus-residual pictures of prestige from income, education and women, and a curve for "
               "income",),
         reading=(
-            "READING TO FOLLOW"
+            "The code reads \"Prestige\" from R: 102 Canadian jobs in 1971. "
+            "Income is the average pay in dollars, education the average years at school. Women is the percent of "
+            "women in the job. No cell the model uses is empty, so all 102 rows count. The straight model comes "
+            "first. Each extra dollar of income goes with 0.00131 more points of prestige. Each extra year of "
+            "education goes with 4.19 more. The effect of women has p = 0.770, so the data cannot tell if it "
+            "matters. The first page shows what each column adds. Income and education have clear slopes, and "
+            "women a nearly flat line. In the income picture, two jobs lie far to the right. They can pull its "
+            "line; table.show_rows_that_pull_model would name them. The second page looks for bends. For "
+            "education, the LOWESS line stays close to the dashed line. For income, it climbs steeply up to about "
+            "10,000 dollars, then flattens. A straight line misses that bend. The last code lets income follow a "
+            "curve. The curve has 3.65 effective degrees of freedom, where 1 would be a straight line. The "
+            "adjusted R squared rises from 0.792 to 0.831. The effect of education falls to 3.48, so the missed "
+            "bend moved it too. In a report, write it like this. \"Component-plus-residual plots "
+            "showed that prestige levelled off with income above about 10,000 dollars. So income entered the "
+            "model as a smooth curve.\""
         ),
         references=("velleman1981", "larsen1972", "cleveland1979", "fox2019"),
         terms=("added-variable picture", "component-plus-residual picture"),
@@ -488,7 +502,9 @@ ENTRIES = [
             "together. For a model of numbers, statsmodels gives an F test, as R car's linearHypothesis() does. For "
             "yes or no and counts it gives a Wald chi-square test. A Wald test uses the effects and their wobbles "
             "from one fit. It is not a likelihood-ratio test of two fits. The equation is then about the log-odds "
-            "or log scale. With robust_errors=, the test uses those errors. A large p-value never shows that the "
+            "or log scale. With robust_errors=, the test uses those errors. With cluster-robust errors from a "
+            "number of groups (chapter 8), statsmodels compares F with the groups less 1. R's linearHypothesis() "
+            "uses the rows less the effects, so its p-value is smaller. A large p-value never shows that the "
             "effects are equal. Choose the equations before you look at the data. A few rows can decide the "
             "answer, so check them with table.show_rows_that_pull_model."
         ),
@@ -506,11 +522,22 @@ ENTRIES = [
             "You want to know if extra columns help the model. Use table.compare_models (this chapter).",
         ),
         code=("case:table.explain|Duncan, as the book reads it from R: are the effects of income and education the "
-              "same size, both 0, and the same size without the two occupations that pull the model most",
-              "case:table.explain|school, as the book reads it: does an hour of study go with as many more marks as "
-              "an hour of sleep, with errors that allow pupils of one school to be alike"),
+              "same size, with and without the two occupations that pull the model most",),
         reading=(
-            "READING TO FOLLOW"
+            "The code reads \"Duncan\" from R: 45 US jobs in 1950. Income is the percent of men in the job who "
+            "earned 3500 dollars or more, education the percent who finished high school. Prestige is the "
+            "percent of raters who called it good or excellent. Each percent of income adds 0.599 points of "
+            "prestige, and each percent of education 0.546. The test of \"income = education\" gives "
+            "F = 0.0682, with 1 and 42 degrees of freedom. If the effects were truly equal, a gap this big or bigger "
+            "would turn up in about 80 studies of 100 (p = 0.795). So the data cannot tell them apart. "
+            "Row 5, the minister, has a Cook's distance of 0.566. Row 15, "
+            "the conductor, has 0.224. Fox and Weisberg fit the model again without these two, as the code "
+            "does. The effects become 0.867 and 0.332. Now F = 6.51, with 1 and 40 "
+            "df. A gap this big or bigger would turn up in about 15 studies of 1000 (p = 0.015). So "
+            "the answer hangs on two jobs. Report both fits. On the school table, cluster-robust errors from 12 "
+            "schools give F = 0.313 with 11 degrees of freedom (p = 0.587); R uses 158 (p = 0.577). "
+            "In a report, write: \"The effects of income and education did not differ clearly "
+            "(F = 0.0682; df 1 and 42; p = 0.795). Without two influential jobs they did (F = 6.51; p = 0.015).\""
         ),
         references=("fox2019", "cameron2015"),
         terms=("linear hypothesis", "Wald chi-square test"),
