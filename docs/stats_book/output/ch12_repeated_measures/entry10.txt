@@ -1,19 +1,14 @@
-Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
-  intercept: 34.6, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.78 more "marks" (95 % CI 2.35 to 3.21); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: linear mixed model with its own starting level for each "school" and for each "class" inside it, fitted by REML, as R lme4::lmer(marks ~ hours + (1 | school/class)).
-12 groups in "school". Variance between them 29.3, between the "class" groups inside them 4.30, and within 45.5: about 37 % of the differences in "marks" that the columns do not explain lies between the "school" groups and 5 % between the "class" groups inside them.
-P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
-How well it fits: R squared 0.368 from the columns alone and 0.637 with the groups too. AIC 1242, BIC 1258: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
+Added the column "hours_overall"; the table now has 10 columns.
+Added the column "hours_in_school"; the table now has 11 columns.
+Added the column "school_hours"; the table now has 12 columns.
+Explaining "marks" from "hours_in_school" and "school_hours" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 34.2, the expected "marks" when every number column is 0.
+  hours_in_school: each 1 more "hours_in_school" goes with 2.82 more "marks" (95 % CI 2.39 to 3.26); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  school_hours: each 1 more "school_hours" goes with 2.85 more "marks" (95 % CI -3.23 to 8.92); about 32 of 100 studies would show this much if there were truly none (p = 0.321).
+Method: linear mixed model with a random intercept (its own starting level) for each "school", fitted by REML in R, as R lmerTest::lmer(marks ~ hours_in_school + school_hours + (1 | school)).
+12 groups in "school". Variance between groups 33.9, within groups 48.5: about 41 % of the differences in "marks" that the columns do not explain lies between the groups (intraclass correlation, ICC = 0.411).
+P-values: t-tests with Satterthwaite degrees of freedom and their 95 % intervals, run in R (lmerTest contest()); safer than Wald z-tests when there are few groups.
+How well it fits: R squared 0.366 from the columns alone and 0.627 with the groups too. AIC 1240, BIC 1256: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
 Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
-A link does not show that one thing causes the other.
-Loaded "VerbAgg" from the R package lme4: 7,584 rows, 9 columns (R utils::data(VerbAgg, package = "lme4")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("item", "id" and "mode" not in A to Z order).
-Explaining "r2" from "Anger" and "Gender" (7584 rows). Each odds ratio below holds the other columns fixed:
-  intercept: 0.250, the odds of yes when every number column is 0 and every group column is at its baseline.
-  Anger: each 1 more "Anger" multiplies the odds of yes by 1.06 (95 % CI 1.02 to 1.09); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0007).
-  Gender "M" against "F": the odds of yes is 1.38 times as high (95 % CI 0.946 to 2.01); about 10 of 100 studies would show this much if there were truly none (p = 0.095).
-Method: logistic mixed model with a random intercept (its own starting level) for each "id", and its own starting level for each "item" (crossed with "id"), run in R: lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item), family = binomial) with the Laplace approximation; counted as yes: "r2" = "Y". Wald 95 % intervals and z-tests, as R summary().
-316 groups in "id" and 24 in "item" (crossed: each "id" group meets several "item" groups). Variance between the "id" groups 1.80, between the "item" groups 1.28 (on the log-odds scale).
-How well it fits: R squared 0.015 from the columns alone and 0.491 with the groups too. AIC 8199, BIC 8234: smaller is better, but only to compare models of the same rows (compare_models).
-Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC as R AIC(), BIC().
 A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+{'pupil 1, centred overall': -0.6977777777777776, 'pupil 1, centred in school': -1.4666666666666668, 'pupil 1, school average': 5.766666666666667}

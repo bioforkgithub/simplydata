@@ -88,6 +88,9 @@ TABLES = {
     "nile": ((), "x <- datasets::Nile; list(time = as.integer(round(stats::time(x))), Nile = as.integer(x))"),
     "blackmore": (("carData",), "d <- carData::Blackmore; list(subject = as.character(d$subject), age = d$age, "
                                 "exercise = d$exercise, group = as.character(d$group))"),
+    # the statistics book's Huynh-Feldt example: Potthoff and Roy's growth data (nlme, GPL >= 2)
+    "orthodont": (("nlme",), "d <- nlme::Orthodont; list(distance = d$distance, age = as.integer(d$age), "
+                             "Subject = as.character(d$Subject), Sex = as.character(d$Sex))"),
     "pages_data": (("trend",), "e <- new.env(); utils::data('PagesData', package = 'trend', envir = e); "
                                "list(value = as.numeric(e$PagesData))"),
     # book gaps, batch E2: Duncan's and the Canadian occupations (carData, GPL >= 2)

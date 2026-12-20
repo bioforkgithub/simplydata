@@ -320,6 +320,7 @@ QUOTED_ELSEWHERE = {
         18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     9: {15: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
+    12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird

@@ -1,12 +1,8 @@
-Kept 3 columns: name, subject, marks.
-Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 4 columns.
-The median is 64.5 in "Maths", 70.0 in "Science" and 62.0 in "English" (18 rows, each measured 3 times). Kendall's W = 0.160 (95 % bootstrap CI, R seed 1, 0.0216 to 0.528): how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same).
-If the columns truly did not differ, differences this big or bigger between them would turn up in about 6 of 100 studies like this one (p = 0.056). This does not show that the columns are alike.
-Test: Friedman test (chi-square = 5.78, df = 2), because the columns hold numbers measured in the same rows; it compares the ranks within each row, so it does not need bell-shaped values. As R friedman.test().
-Note from R (Kendall's W with its 95 % interval (R effectsize)): 102 block(s) contain ties, some containing only 1 unique ranking.
-The median is 6.00 in "pain_week_0", 5.00 in "pain_week_4" and 4.00 in "pain_week_8" (200 rows, each measured 3 times). Kendall's W = 0.564 (95 % bootstrap CI, R seed 1, 0.501 to 0.646): how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same).
-If the columns truly did not differ, differences this big or bigger between them would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Test: Quade test (F = 202, df = 2 and 398), chosen with test_method=; like Friedman's it ranks within each row, and it gives more weight to rows that vary more. Run in R: stats::quade.test().
-The median is 4.00 in "pain_week_8", 5.00 in "pain_week_4" and 6.00 in "pain_week_0" (200 rows, each measured 3 times, in this order).
-If the values truly did not rise along this order, a rise this steady or steadier would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Test: Page's test for a trend (L = 2671, asymptotic): it only looks for values that rise from the first column to the last; a fall would not count (give the columns the other way round for a fall). SciPy page_trend_test, as R crank::page.trend.test().
+Loaded "sleep" from the R package datasets: 20 rows, 3 columns (R utils::data(sleep, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("ID" not in A to Z order).
+Error bars: the 95 % confidence interval of the average (where the true average very likely is).
+Error bars: the within-subject 95 % confidence interval of the average: each "ID"'s own average is taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how spread out the values are. They come from the chart's own table.
+Read 28 drawn points in 5 layers: 2 groups of dots, 2 sets of error bar caps, 1 set of error bars.
+Kept 2 of 28 rows where kind is "error bar". The table was changed (table.undo() takes it back).
+Read 28 drawn points in 5 layers: 2 groups of dots, 2 sets of error bar caps, 1 set of error bars.
+Kept 2 of 28 rows where kind is "error bar". The table was changed (table.undo() takes it back).
+{'plain half width, drug 1': 1.2797804135262316, 'plain half width, drug 2': 1.4323224606232943, 'within-subject half width, drug 1': 0.6221731898826555, 'within-subject half width, drug 2': 0.6221731898826555}

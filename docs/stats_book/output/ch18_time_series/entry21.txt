@@ -1,6 +1,8 @@
-Forecast of "signal" by VAR(2) (2 past values of every column): next -0.0295 (95 % prediction interval -1.06 to 0.999); 4 steps ahead 0.110 (-1.35 to 1.57).
-Forecast of "vibration" by VAR(2) (2 past values of every column): next 0.160 (95 % prediction interval -0.358 to 0.678); 4 steps ahead 0.0749 (-0.602 to 0.752).
-Method: VAR(2), as statsmodels VAR(columns).fit(2) and forecast_interval(last 2 rows, 4); 95 % intervals (run in statsmodels).
-The past of "vibration" helps predict "signal" beyond signal's own past (Granger F test, 3 rows back, p < 0.0001).
-The past of "signal" helps predict "vibration" beyond vibration's own past (Granger F test, 3 rows back, p < 0.0001).
-Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test (ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping to predict is not the same as causing. (run in statsmodels)
+Best on the last 12 readings of "visitors" for Harbour Museum: exponential smoothing (MASE 0.693), then same season last time (1.38), straight on (3.27), last value (3.73). Below 1 means smaller than the one-step errors of the same season last time within the fitted readings, not its errors on the held-back readings.
+Best on the last 12 readings of "visitors" for Hill Gallery: exponential smoothing (MASE 0.515), then same season last time (0.922), straight on (3.08), last value (3.45). Below 1 means smaller than the one-step errors of the same season last time within the fitted readings, not its errors on the held-back readings.
+Method: each method fitted on all but the last 12 readings and checked on them, as R forecast::accuracy(f, held-back readings) (MASE scaled by the in-sample error of forecast::snaive); run in R.
+Kept 144 of 288 rows where museum is "Harbour Museum". The table was changed (table.undo() takes it back).
+Best on the last 12 readings of "visitors": exponential smoothing (MASE 0.693), then same season last time (1.38). Below 1 means smaller than the one-step errors of the same season last time within the fitted readings, not its errors on the held-back readings.
+Are the errors of exponential smoothing and same season last time on the last 12 readings of "visitors" really different? Diebold-Mariano test, DM = -3.29, p = 0.007 (R forecast::dm.test(), squared errors, both directions, the errors treated as one-step errors: h = 1). The 12 errors come from one forecast made at one time, 1 to 12 steps ahead, so they are linked, and this p-value is too small: read it as a rough guide.
+Method: each method fitted on all but the last 12 readings and checked on them, as R forecast::accuracy(f, held-back readings) (MASE scaled by the in-sample error of forecast::snaive); run in R.
+Kept 1 of 3 rows where method contains "Diebold-Mariano". The table was changed (table.undo() takes it back).

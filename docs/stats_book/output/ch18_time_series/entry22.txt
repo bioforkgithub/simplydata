@@ -1,7 +1,6 @@
-Explaining "oxygen" from its own last 2 rows and "temperature" now and its last 2 rows, in order of time_utc (430 rows used): an autoregressive distributed lag model. Each term is named as statsmodels names it: oxygen.L1 is oxygen one row back.
-Method: statsmodels ARDL(oxygen, 2, temperature, 2) with a constant, least squares; 95 % intervals and t-tests for each effect. show="long run" gives the long-run effects.
-Checked on the last 12 readings of "oxygen": ARIMA(1,1,0) (1 difference and 1 past value), fitted on the readings before: estimates ar1 -0.464, was off by 0.0444 on average (MAE; RMSE 0.0525, MAPE 0.518 %, MASE 0.936: below 1 means smaller than the one-step errors of the last value within the fitted readings, not its errors on the held-back readings).
-Method: ARIMA(1,1,0) (1 difference and 1 past value), as R arima(x, order = c(1, 1, 0), method = "ML") and forecast::forecast(fit, h); 95 % intervals; accuracy as R forecast::accuracy(f, held-back readings) (run in R).
-For "oxygen", "temperature" helps: ARIMA with it as a regressor (R forecast::Arima(xreg =)), and their values in the last 12 rows are used to check it.
-Checked on the last 12 readings of "oxygen": ARIMA(1,1,0) (1 difference and 1 past value), fitted on the readings before: estimates ar1 -0.486, temperature -0.183, was off by 0.0353 on average (MAE; RMSE 0.0415, MAPE 0.413 %, MASE 0.745: below 1 means smaller than the one-step errors of the last value within the fitted readings, not its errors on the held-back readings).
-Method: ARIMA(1,1,0) (1 difference and 1 past value), as R forecast::Arima(x, order = c(1, 1, 0), xreg = the using= columns, method = "ML") and forecast::forecast(fit, xreg = their values ahead); 95 % intervals; accuracy as R forecast::accuracy(f, held-back readings) (run in R).
+Forecast of "signal" by VAR(2) (2 past values of every column): next -0.0295 (95 % prediction interval -1.06 to 0.999); 4 steps ahead 0.110 (-1.35 to 1.57).
+Forecast of "vibration" by VAR(2) (2 past values of every column): next 0.160 (95 % prediction interval -0.358 to 0.678); 4 steps ahead 0.0749 (-0.602 to 0.752).
+Method: VAR(2), as statsmodels VAR(columns).fit(2) and forecast_interval(last 2 rows, 4); 95 % intervals (run in statsmodels).
+The past of "vibration" helps predict "signal" beyond signal's own past (Granger F test, 3 rows back, p < 0.0001).
+The past of "signal" helps predict "vibration" beyond vibration's own past (Granger F test, 3 rows back, p < 0.0001).
+Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test (ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping to predict is not the same as causing. (run in statsmodels)
