@@ -579,6 +579,8 @@ def test_pettitt_p_value_above_one_half_is_not_printed_as_exact(needs_r, capsys)
 # the book said the three methods were missing; the checklist marks them covered, so the book must not say so
 MISSING_CLAIMS = {"N05": ("Huynh-Feldt", "ch12_repeated_measures"), "M06": ("Kenward-Roger", "ch12_repeated_measures"),
                   "AA15": ("Pettitt", "ch18_time_series"),
+                  # batch E2: tests of linear hypotheses and the added-variable / component-plus-residual pictures
+                  "O21": ("linear hypothes", "ch09_checking_models"), "O20": ("added-variable", "ch09_checking_models"),
                   # batch E3: charts of model averages, chances made elsewhere, exact matching
                   "O18": ("draw", "ch08_regression"), "R07": ("chances made elsewhere", "ch13_agreement_and_diagnosis"),
                   "AD02": ("xact matching", "ch20_cause_and_effect")}
@@ -604,3 +606,574 @@ def test_the_book_does_not_call_a_covered_method_missing(row):
                          r"gives neither yet")
     wrong = [s for s in sentences if name in s and missing.search(s)]
     assert not wrong, f"{row} is covered, but the book says {name} is missing: {wrong}"
+
+
+# ================================================================================================ batch E2
+# O21 explain(test_whether=): tests of linear hypotheses, statsmodels f_test() / wald_test(scalar=True), checked against
+#     R car::linearHypothesis() itself (Fox's own example, Duncan: "income = education").
+# O20 check_model_of(show="what each column adds" / "bends in each column"): added-variable and
+#     component-plus-residual pictures, statsmodels plot_partregress / plot_ccpr, checked against the numbers behind
+#     R car avPlots() / crPlots(): residuals(lm(y ~ others)), residuals(lm(x ~ others)) and residuals(m, "partial").
+
+def duncan():
+    return sdata.get_example("Duncan", from_r_package="carData")
+
+
+# made-up tables in the shape of Duncan and mtcars, for the checks that need no R (they run without R too)
+def made_up_duncan():
+    rng = np.random.default_rng(173)
+    kind = np.array(["bc", "prof", "wc"] * 15)
+    income, education = rng.uniform(5, 80, 45), rng.uniform(5, 100, 45)
+    prestige = 0.6 * income + 0.5 * education + 10 * (kind == "prof") + rng.normal(0, 10, 45)
+    return sdata.table(pd.DataFrame({"prestige": prestige, "income": income, "education": education, "type": kind}))
+
+
+def made_up_cars():
+    rng = np.random.default_rng(32)
+    wt, hp, qsec = rng.uniform(1.5, 5.5, 32), rng.uniform(50, 330, 32), rng.uniform(14.5, 23, 32)
+    mpg = 37 - 3.9 * wt - 0.03 * hp + 0.5 * (qsec - 18) + rng.normal(0, 2.5, 32)
+    am = rng.binomial(1, 1 / (1 + np.exp(-(6 - 2 * wt)))).astype(float)
+    cyl = np.repeat([4.0, 6.0, 8.0], [11, 7, 14])
+    return sdata.table(pd.DataFrame({"mpg": mpg, "wt": wt, "hp": hp, "qsec": qsec, "cyl": cyl, "am": am}))
+
+
+LH_LM = ("m <- lm({formula}, data = {data}{weights}); h <- car::linearHypothesis(m, hyp{vcov}); "
+         "list(f = h$F[2], df = h$Df[2], df2 = h$Res.Df[2], p = h[['Pr(>F)']][2])")
+LH_GLM = ("m <- {fit}; h <- car::linearHypothesis(m, hyp{vcov}); "
+          "list(chi = h$Chisq[2], df = h$Df[2], p = h[['Pr(>Chisq)']][2])")
+
+
+def lh_lm(hyp, formula="prestige ~ income + education", data="carData::Duncan", weights="", vcov=""):
+    return r(LH_LM.format(formula=formula, data=data, weights=weights, vcov=vcov), packages=("car", "carData", "sandwich"),
+             hyp=np.asarray(hyp, dtype=object).astype(str))
+
+
+def hypothesis_row(result):
+    frame = result.as_pandas()
+    rows = frame[frame["term"].str.endswith("(test)")]
+    assert len(rows) == 1
+    return rows.iloc[0]
+
+
+@pytest.mark.parametrize("ours, theirs", [
+    ("income = education", ["income = education"]),
+    (["income = 0", "education = 0"], ["income = 0", "education = 0"]),
+    ("income = 2 * education", ["income = 2 * education"]),
+    ("income + education = 1", ["income + education = 1"]),
+    ("(intercept) = -6", ["(Intercept) = -6"]),
+])
+def test_linear_hypothesis_matches_car_on_duncan(needs_r, capsys, ours, theirs):
+    want = lh_lm(theirs)
+    result = duncan().explain("prestige", using=["income", "education"], test_whether=ours)
+    assert result.count_rows() == 4  # the 3 effects and the test
+    row = hypothesis_row(result)
+    assert row["statistic name"] == "F"
+    assert row["statistic"] == pytest.approx(first(want["f"]), rel=1e-9)
+    assert row["degrees of freedom 1"] == pytest.approx(first(want["df"]), rel=1e-12)
+    assert row["degrees of freedom 2"] == pytest.approx(first(want["df2"]), rel=1e-12)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-9)
+    out = capsys.readouterr().out
+    assert "Method: statsmodels OLS f_test(" in out and "car::linearHypothesis(m, " in out
+
+
+def test_linear_hypothesis_printout_is_true_for_a_large_and_a_small_p_value(needs_r, capsys):
+    duncan().explain("prestige", using=["income", "education"], test_whether="income = education")
+    out = capsys.readouterr().out
+    line = [t for t in out.splitlines() if t.startswith("Test of")]
+    assert len(line) == 1
+    assert 'Test of "income = education": F = 0.0682, df = 1 and 42.' in line[0]
+    assert "(p = 0.795)" in line[0] and "the data cannot tell" in line[0]
+    assert "does not show that" in line[0] and "are equal" not in out and "is equal" not in out
+    duncan().explain("prestige", using=["income", "education"], test_whether=["income = 0", "education = 0"])
+    out = capsys.readouterr().out
+    line = [t for t in out.splitlines() if t.startswith("Test of")]
+    assert len(line) == 1
+    assert '"income = 0" and "education = 0" together: F = 101, df = 2 and 42' in line[0]
+    assert "fewer than 1 in 10,000" in line[0] and "(p < 0.0001)" in line[0] and "cannot tell" not in line[0]
+    assert 'f_test(["income = 0", "education = 0"])' in out
+    assert 'linearHypothesis(m, c("income = 0", "education = 0"))' in out
+
+
+def test_linear_hypothesis_with_robust_errors_matches_car_with_sandwich(needs_r, capsys):
+    want = lh_lm(["income = education"], vcov=", vcov. = sandwich::vcovHC(m, type = 'HC3')")
+    row = hypothesis_row(duncan().explain("prestige", using=["income", "education"], robust_errors=True,
+                                    test_whether="income = education"))
+    assert row["statistic"] == pytest.approx(first(want["f"]), rel=1e-9)
+    assert row["degrees of freedom 2"] == pytest.approx(first(want["df2"]), rel=1e-12)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-9)
+    out = capsys.readouterr().out
+    assert 'with the robust errors above (cov_type="HC3")' in out and 'vcov. = sandwich::vcovHC(m, type = "HC3"))' in out
+
+
+def test_linear_hypothesis_with_weights_matches_car(needs_r):
+    want = lh_lm(["income = education"], weights=", weights = education")
+    frame = duncan().as_pandas()
+    frame["w"] = frame["education"]  # a weights= column cannot also be in using=
+    row = hypothesis_row(sdata.table(frame).explain("prestige", using=["income", "education"], weights="w",
+                                                    test_whether="income = education"))
+    assert row["statistic"] == pytest.approx(first(want["f"]), rel=1e-9)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-9)
+
+
+def test_linear_hypothesis_with_cluster_errors_is_statsmodels_with_groups_minus_1_df():
+    import statsmodels.api as sm
+
+    frame = made_up_duncan().as_pandas()
+    result = made_up_duncan().explain("prestige", using=["income", "education"], robust_errors="type",
+                              test_whether="income = education")
+    row = hypothesis_row(result)
+    X = sm.add_constant(frame[["income", "education"]].to_numpy(dtype=float))
+    codes = pd.factorize(frame["type"])[0]
+    fit = sm.OLS(frame["prestige"].to_numpy(dtype=float), X).fit(cov_type="cluster", cov_kwds={"groups": codes},
+                                                                 use_t=True)
+    want = fit.f_test(np.array([[0.0, 1.0, -1.0]]))
+    assert row["statistic"] == pytest.approx(float(want.fvalue), rel=1e-9)
+    assert row["degrees of freedom 2"] == 2  # 3 types - 1
+    assert row["p-value"] == pytest.approx(float(want.pvalue), rel=1e-9)
+
+
+def test_linear_hypothesis_of_a_yes_or_no_model_matches_car_chi_square(needs_r, capsys):
+    want = r(LH_GLM.format(fit="glm(low ~ age + lwt + smoke + ht, family = binomial, data = MASS::birthwt, "
+                           "control = glm.control(epsilon = 1e-14, maxit = 100))", vcov=""),
+             packages=("car", "MASS"), hyp=np.asarray(["smoke = ht"], dtype=object))
+    table = sdata.get_example("birthwt", from_r_package="MASS")
+    result = table.explain("low", using=["age", "lwt", "smoke", "ht"], outcome="yes or no", test_whether="smoke = ht")
+    assert result.count_rows() == 6
+    row = hypothesis_row(result)
+    assert row["statistic name"] == "chi-square"
+    assert row["statistic"] == pytest.approx(first(want["chi"]), rel=1e-8)
+    assert row["degrees of freedom 1"] == pytest.approx(first(want["df"]), rel=1e-12)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-8)
+    out = capsys.readouterr().out
+    assert 'GLM wald_test("smoke = ht", scalar=True), a Wald chi-square test' in out
+    assert "log-odds scale" in out and "an odds ratio of 1" in out
+
+
+@pytest.mark.parametrize("outcome, family", [("counts", "poisson"), ("counts (overdispersed)", "quasipoisson")])
+def test_linear_hypothesis_of_group_effects_in_count_models_matches_car(needs_r, capsys, outcome, family):
+    want = r(LH_GLM.format(fit=f"glm(breaks ~ wool + tension, family = {family}, data = datasets::warpbreaks, "
+                           "control = glm.control(epsilon = 1e-14, maxit = 100))",
+                           vcov=""), packages=("car",), hyp=np.asarray(["tensionM = tensionH"], dtype=object))
+    table = sdata.get_example("warpbreaks", from_r_package="datasets")
+    result = table.explain("breaks", using=["wool", "tension"], outcome=outcome,
+                           test_whether="tension (M) = tension (H)")
+    row = hypothesis_row(result)
+    # both fits stop by a convergence rule (statsmodels IRLS tol=1e-10, R epsilon): agreement to about 1e-7
+    assert row["statistic"] == pytest.approx(first(want["chi"]), rel=1e-6)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-6)
+    assert "a rate ratio of 1" in capsys.readouterr().out
+
+
+def test_linear_hypothesis_of_standardised_effects_matches_car_on_scaled_columns(needs_r):
+    want = lh_lm(["income = education"], data="as.data.frame(scale(carData::Duncan[c('prestige', 'income', "
+                                              "'education')]))")
+    row = hypothesis_row(duncan().explain("prestige", using=["income", "education"], show="standardised effects",
+                                    test_whether="income = education"))
+    assert row["statistic"] == pytest.approx(first(want["f"]), rel=1e-9)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-9)
+
+
+def test_linear_hypothesis_reads_names_with_spaces_and_signs_and_ignores_shifts():
+    frame = made_up_duncan().as_pandas()[["prestige", "income", "education"]]
+    plain = hypothesis_row(made_up_duncan().explain("prestige", using=["income", "education"], test_whether="income = education"))
+    odd = sdata.table(pd.DataFrame({"prestige": frame["prestige"], "income (per 1000)": frame["income"] + 500,
+                                    "x-1": frame["education"]}))
+    row = hypothesis_row(odd.explain("prestige", using=["income (per 1000)", "x-1"], test_whether="income (per 1000) = x-1"))
+    assert row["statistic"] == pytest.approx(plain["statistic"], rel=1e-9)  # a shift changes no slope
+    assert row["p-value"] == pytest.approx(plain["p-value"], rel=1e-9)
+    # a name that is part of a longer one: "x" and "x2" are told apart
+    two = sdata.table(pd.DataFrame({"y": frame["prestige"], "x": frame["income"], "x2": frame["education"]}))
+    row = hypothesis_row(two.explain("y", using=["x2", "x"], test_whether="x = 2 * x2"))
+    want = hypothesis_row(made_up_duncan().explain("prestige", using=["income", "education"], test_whether="income = 2 * education"))
+    assert row["statistic"] == pytest.approx(want["statistic"], rel=1e-9)
+
+
+@pytest.mark.parametrize("options, words", [
+    (dict(grouped_by="type"), ['test_whether= cannot be used with grouped_by= yet', 'robust_errors="type"']),
+    (dict(curve_for="income"), ["test_whether= cannot be used with curve_for="]),
+    (dict(test_method="bayesian"), ["test_whether= cannot be used with test_method="]),
+    (dict(empty_cells="multiple imputation"), ["test_whether= cannot be used with empty_cells="]),
+    (dict(giving_outliers_less_weight=True), ["test_whether= cannot be used with giving_outliers_less_weight="]),
+    (dict(for_percentile=90), ["test_whether= cannot be used with for_percentile="]),
+    (dict(show="how well it fits"), ["test_whether= cannot be used with show="]),
+    (dict(outcome="ordered groups", in_order=[1, 2]), ['outcome= "numbers"', 'not outcome="ordered groups"']),
+    (dict(test_whether="income = educatoin"), ['names "educatoin"', '"(intercept)", "income" and "education"']),
+    (dict(test_whether="income == 2"), ["statsmodels could not read", "expected a noun"]),
+    (dict(test_whether=["income = 0", "income = 0"]), ["the same equation twice"]),
+    (dict(test_whether=["income = 0", "2 * income = 0"]), ["not 2 separate questions", "full rank"]),
+    (dict(test_whether=3), ["test_whether= is an equation"]),
+    (dict(test_whether=" "), ["an empty equation"]),
+])
+def test_linear_hypothesis_stops_with_advice_and_prints_nothing(capsys, options, words):
+    kwargs = dict(using=["income", "education"], test_whether="income = education")
+    kwargs.update(options)
+    with pytest.raises(SimplydataError) as error:
+        made_up_duncan().explain("prestige", **kwargs)
+    for word in words:
+        assert word in str(error.value)
+    assert "Explaining" not in capsys.readouterr().out
+
+
+def test_linear_hypothesis_of_a_whole_group_column_needs_its_terms():
+    with pytest.raises(SimplydataError) as error:
+        made_up_duncan().explain("prestige", using=["income", "type"], test_whether="type = 0")
+    text = str(error.value)
+    assert 'names "type"' in text and '"type (prof)" and "type (wc)"' in text and "table_of_tests=" in text
+    row = hypothesis_row(quiet(made_up_duncan().explain, "prestige", using=["income", "type"],
+                         test_whether=["type (prof) = 0", "type (wc) = 0"]))
+    assert row["degrees of freedom 1"] == 2
+
+
+# ---------------------------------------------------------------------------------------------------------------- O20
+AV_R = ("d <- carData::Duncan; m <- lm(prestige ~ income + education, data = d); "
+        "list(x = residuals(lm(income ~ education, data = d)), y = residuals(lm(prestige ~ education, data = d)), "
+        "x2 = residuals(lm(education ~ income, data = d)), y2 = residuals(lm(prestige ~ income, data = d)), "
+        "b = unname(coef(m)[c('income', 'education')]))")
+
+
+def drawn_dots(page, i):
+    from matplotlib.figure import Figure
+
+    chart = page._charts[i]
+    figure = Figure()
+    ax = figure.add_subplot(projection=chart._settings["projection"])
+    chart._draw_panel(figure, ax)
+    return np.asarray(ax.collections[0].get_offsets(), dtype=float), ax
+
+
+def test_added_variable_pictures_match_car_numbers_on_duncan(needs_r, capsys):
+    want = r(AV_R, packages=("carData",))
+    page = duncan().check_model_of("prestige", using=["income", "education"], show="what each column adds")
+    numbers = page._check_numbers
+    assert list(numbers) == ["income", "education"] and len(page._charts) == 2
+    for key, (x, y, b) in {"income": ("x", "y", 0), "education": ("x2", "y2", 1)}.items():
+        assert len(numbers[key]["x"]) == 45
+        assert numbers[key]["x"] == pytest.approx(np.asarray(want[x], float), rel=1e-9, abs=1e-9)
+        assert numbers[key]["y"] == pytest.approx(np.asarray(want[y], float), rel=1e-9, abs=1e-9)
+        assert numbers[key]["slope"] == pytest.approx(float(want["b"][b]), rel=1e-9)  # Frisch-Waugh-Lovell
+    dots, _ = drawn_dots(page, 0)  # the drawn points, read back from the chart
+    assert dots.shape == (45, 2)
+    assert dots[:, 0] == pytest.approx(np.asarray(want["x"], float), rel=1e-9, abs=1e-9)
+    assert dots[:, 1] == pytest.approx(np.asarray(want["y"], float), rel=1e-9, abs=1e-9)
+    out = capsys.readouterr().out
+    assert "car::avPlots(lm(prestige ~ income + education))" in out and "plot_partregress" in out
+    assert "a dot far from the rest pulls the effect" in out and "p =" not in out
+
+
+def test_added_variable_pictures_give_a_group_column_one_picture_per_effect(needs_r):
+    want = r("d <- carData::Duncan; X <- model.matrix(~ income + type, d); "
+             "list(x = residuals(lm(X[, 'typeprof'] ~ X[, c('income', 'typewc')])), "
+             "y = residuals(lm(d$prestige ~ X[, c('income', 'typewc')])))", packages=("carData",))
+    page = quiet(duncan().check_model_of, "prestige", using=["income", "type"], show="what each column adds")
+    assert list(page._check_numbers) == ["income", "type (prof)", "type (wc)"]
+    assert page._check_numbers["type (prof)"]["x"] == pytest.approx(np.asarray(want["x"], float), rel=1e-9, abs=1e-9)
+    assert page._check_numbers["type (prof)"]["y"] == pytest.approx(np.asarray(want["y"], float), rel=1e-9, abs=1e-9)
+
+
+CR_R = ("d <- carData::Prestige; m <- lm(prestige ~ income + education + women, data = d); "
+        "pr <- residuals(m, type = 'partial'); "
+        "list(income = pr[, 'income'], education = pr[, 'education'], women = pr[, 'women'], b = unname(coef(m)[-1]))")
+
+
+def test_component_plus_residual_pictures_match_car_up_to_its_centring(needs_r, capsys):
+    want = r(CR_R, packages=("carData",))
+    table = sdata.get_example("Prestige", from_r_package="carData")
+    page = table.check_model_of("prestige", using=["income", "education", "women"], show="bends in each column")
+    frame = table.as_pandas()
+    numbers = page._check_numbers
+    assert list(numbers) == ["income", "education", "women"] and len(page._charts) == 3
+    for i, key in enumerate(numbers):
+        ours, theirs = numbers[key]["y"], np.asarray(want[key], float)
+        assert len(ours) == 102
+        assert numbers[key]["x"] == pytest.approx(frame[key].to_numpy(dtype=float), rel=1e-12)
+        shift = ours - theirs  # R centres the part, statsmodels does not: a fixed shift
+        assert shift == pytest.approx(np.full(102, shift[0]), abs=1e-8)
+        assert numbers[key]["slope"] == pytest.approx(float(want["b"][i]), rel=1e-9)
+    _, ax = drawn_dots(page, 0)
+    assert len(ax.lines) >= 2  # the straight line and the LOWESS line
+    out = capsys.readouterr().out
+    assert "car::crPlots(" in out and 'curve_for="income"' in out and "not centred" in out and "p =" not in out
+
+
+def test_bends_leave_out_group_columns_with_a_note(capsys):
+    page = made_up_duncan().check_model_of("prestige", using=["income", "type"], show="bends in each column")
+    assert list(page._check_numbers) == ["income"]
+    assert 'the group column "type" is left out' in capsys.readouterr().out
+    with pytest.raises(SimplydataError, match="draws number columns only"):
+        made_up_duncan().check_model_of("prestige", using=["type"], show="bends in each column")
+
+
+@pytest.mark.parametrize("options, words", [
+    (dict(outcome="yes or no", column="passed"), ['need outcome="numbers"']),
+    (dict(grouped_by="school"), ["leave out grouped_by="]),
+    (dict(sorted_by="hours"), ["leave out sorted_by="]),
+    (dict(test_method="bayesian"), ["leave out test_method="]),
+    (dict(using=["hours * sleep"]), ["without interactions"]),
+    (dict(show="bends in each colum"), ['"what each column adds"', '"bends in each column"', '"numbers"',
+                                        '"prior check"']),
+])
+def test_column_pictures_stop_with_advice(options, words):
+    kwargs = dict(column="marks", using=["hours", "sleep"], show="bends in each column")
+    kwargs.update(options)
+    with pytest.raises(SimplydataError) as error:
+        quiet(sdata.get_example("school").check_model_of, **kwargs)
+    for word in words:
+        assert word in str(error.value)
+
+
+def test_column_pictures_stop_above_12_pictures():
+    rng = np.random.default_rng(1)
+    frame = pd.DataFrame(rng.normal(size=(40, 14)), columns=[f"c{i}" for i in range(14)])
+    with pytest.raises(SimplydataError, match="13 pictures, more than 12"):
+        sdata.table(frame).check_model_of("c0", using=[f"c{i}" for i in range(1, 14)], show="what each column adds")
+
+
+# ------------------------------------------------------------------------------- O21 and O20: fixes of the review
+# (independent review of PR #173): numbers and alike names are never guessed, the true reason of each rank stop, an R
+# call that runs in R, what differs from R with cluster errors, and the robust GLM, Gamma, negative binomial,
+# two-way and Newey-West paths, each against R.
+def mtcars():
+    frame = sdata.get_example("mtcars", from_r_package="datasets").as_pandas()
+    frame["cylf"] = frame["cyl"].astype(int).astype(str)  # R factor(cyl): its terms are cylf6 and cylf8 in R
+    return sdata.table(frame)
+
+
+R_MTCARS = "d <- datasets::mtcars; d$cylf <- factor(d$cyl); "
+
+
+def printed_r_call(out):
+    """The R call of the Method line, R car::linearHypothesis(...), cut out of the printout."""
+    text = " ".join(out.split())
+    start = text.index("R car::linearHypothesis(m, ") + 2
+    depth, quoted = 0, False
+    for i in range(start, len(text)):
+        if text[i] == '"':
+            quoted = not quoted
+        elif not quoted and text[i] == "(":
+            depth += 1
+        elif not quoted and text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+    raise AssertionError("no whole R call in the printout")
+
+
+def run_printed_call(out, model, f_test=True):
+    """Runs the printed R call in R on the same model; gives back R's statistic and p-value."""
+    call = printed_r_call(out)
+    pick = ("list(s = h$F[2], p = h[['Pr(>F)']][2])" if f_test else "list(s = h$Chisq[2], p = h[['Pr(>Chisq)']][2])")
+    found = r(f"{R_MTCARS}m <- {model}; h <- {call}; {pick}", packages=("car", "sandwich"))
+    return first(found["s"]), first(found["p"])
+
+
+TIGHT = "control = glm.control(epsilon = 1e-14, maxit = 100)"
+
+
+@pytest.mark.parametrize("options, model", [
+    (dict(using=["wt", "qsec", "cylf"], test_whether=["(intercept) = 30", "cylf (6) = cylf (8)", "wt = 2 * qsec"]),
+     "lm(mpg ~ wt + qsec + cylf, data = d)"),
+    (dict(using=["wt * hp"], test_whether="wt : hp = 0"), "lm(mpg ~ wt * hp, data = d)"),
+    (dict(using=["wt", "qsec"], test_whether="wt - 0.5 * qsec = -1", robust_errors=True),
+     "lm(mpg ~ wt + qsec, data = d)"),
+    (dict(using=["wt", "hp"], test_whether=["wt = 0", "hp = 0"], robust_errors="in time order", rows_back=2),
+     "lm(mpg ~ wt + hp, data = d)"),
+])
+def test_linear_hypothesis_prints_an_r_call_that_runs_in_r_and_gives_the_same_test(needs_r, capsys, options, model):
+    row = hypothesis_row(mtcars().explain("mpg", **options))
+    out = capsys.readouterr().out
+    statistic, p = run_printed_call(out, model)
+    assert row["statistic"] == pytest.approx(statistic, rel=1e-9)
+    assert row["p-value"] == pytest.approx(p, rel=1e-9)
+    assert "(intercept)" not in printed_r_call(out) and "cylf (" not in printed_r_call(out)
+
+
+@pytest.mark.parametrize("options, model", [
+    (dict(using=["wt", "hp"], outcome="yes or no", test_whether="hp = 0.01"),
+     f"glm(am ~ wt + hp, family = binomial, data = d, {TIGHT})"),
+    (dict(using=["wt", "hp"], outcome="yes or no", test_whether="hp = 0.01", robust_errors="gear"),
+     f"glm(am ~ wt + hp, family = binomial, data = d, {TIGHT})"),
+    (dict(using=["wt", "hp"], outcome="positive numbers", test_whether="wt = 10 * hp"),
+     f"glm(mpg ~ wt + hp, family = Gamma(link = 'log'), data = d, {TIGHT})"),
+])
+def test_linear_hypothesis_of_glms_prints_an_r_call_that_runs_in_r(needs_r, capsys, options, model):
+    column = "am" if options["outcome"] == "yes or no" else "mpg"
+    row = hypothesis_row(mtcars().explain(column, **options))
+    out = capsys.readouterr().out
+    statistic, p = run_printed_call(out, model, f_test=False)
+    assert row["statistic"] == pytest.approx(statistic, rel=1e-8)
+    assert row["p-value"] == pytest.approx(p, rel=1e-8)
+
+
+def test_linear_hypothesis_of_a_yes_or_no_model_with_hc3_errors_matches_r_sandwich(needs_r, capsys):
+    # simplydata's GLM HC3 errors are R sandwich::vcovHC(type = "HC3") of R's own refit (R glm's default stop),
+    # with statsmodels' effects: the two fits agree to about 1e-8
+    want = r(f"{R_MTCARS}m <- glm(am ~ wt + hp, family = binomial, data = d); "
+             "h <- car::linearHypothesis(m, 'hp = 0.01', vcov. = sandwich::vcovHC(m, type = 'HC3')); "
+             "list(s = h$Chisq[2], p = h[['Pr(>Chisq)']][2])", packages=("car", "sandwich"))
+    row = hypothesis_row(mtcars().explain("am", using=["wt", "hp"], outcome="yes or no", robust_errors=True,
+                                          test_whether="hp = 0.01"))
+    assert row["statistic"] == pytest.approx(first(want["s"]), rel=1e-7)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-7)
+    out = " ".join(capsys.readouterr().out.split())
+    assert 'with the robust errors above (R sandwich::vcovHC(m, type = "HC3"))' in out
+
+
+def test_linear_hypothesis_of_a_negative_binomial_model_matches_r_glm_nb(needs_r):
+    # the theta of the negative binomial is found by each program with its own stopping rule (statsmodels and R
+    # glm.nb): their tests agree to about 2e-7
+    want = r("m <- MASS::glm.nb(Days ~ Sex + Age + Lrn, data = MASS::quine); "
+             "h <- car::linearHypothesis(m, 'AgeF1 = AgeF2'); "
+             "list(s = h$Chisq[2], df = h$Df[2], p = h[['Pr(>Chisq)']][2])", packages=("car", "MASS"))
+    table = sdata.get_example("quine", from_r_package="MASS")
+    row = hypothesis_row(quiet(table.explain, "Days", using=["Sex", "Age", "Lrn"], outcome="counts that vary a lot",
+                               test_whether="Age (F1) = Age (F2)"))
+    assert row["statistic name"] == "chi-square" and row["degrees of freedom 1"] == first(want["df"])
+    assert row["statistic"] == pytest.approx(first(want["s"]), rel=1e-6)
+    assert row["p-value"] == pytest.approx(first(want["p"]), rel=1e-6)
+
+
+@pytest.mark.parametrize("robust, groups", [("gear", "~ gear"), (["gear", "carb"], "~ gear + carb")])
+def test_linear_hypothesis_with_cluster_errors_says_how_it_differs_from_r(needs_r, capsys, robust, groups):
+    want = r(f"{R_MTCARS}m <- lm(mpg ~ wt + hp, data = d); "
+             f"h <- car::linearHypothesis(m, 'wt = 0', vcov. = sandwich::vcovCL(m, cluster = {groups})); "
+             "list(f = h$F[2], df2 = h$Res.Df[2], p = h[['Pr(>F)']][2], ours = pf(h$F[2], 1, 2, lower.tail = FALSE))",
+             packages=("car", "sandwich"))
+    row = hypothesis_row(mtcars().explain("mpg", using=["wt", "hp"], robust_errors=robust, test_whether="wt = 0"))
+    assert row["statistic"] == pytest.approx(first(want["f"]), rel=1e-9)  # the same F as R
+    assert row["degrees of freedom 2"] == 2  # 3 gears - 1, as statsmodels; R takes the residual df
+    assert first(want["df2"]) == 29
+    assert row["p-value"] == pytest.approx(first(want["ours"]), rel=1e-9)
+    assert row["p-value"] > first(want["p"])
+    out = " ".join(capsys.readouterr().out.split())
+    method = out[out.index("Method: statsmodels OLS f_test"):]
+    assert "as R car" not in method and "gives the same F but compares it with 29 degrees of freedom" in method
+    assert "so its p-value is smaller" in method and "takes 2" in method
+    if isinstance(robust, list):
+        assert 'cov_type="cluster" with the two group columns "gear" and "carb"' in method
+        assert "two-way" not in method and "the smaller number of groups - 1" in method
+    else:
+        assert 'cov_type="cluster", groups from "gear"' in method
+
+
+def test_a_bare_number_always_means_the_number_and_a_column_named_like_one_stops():
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(size=50), rng.normal(size=50)
+    frame = pd.DataFrame({"y": 1 + 2 * a + 3 * b + rng.normal(size=50), "a": a, "2": b})
+    with pytest.raises(SimplydataError) as error:
+        quiet(sdata.table(frame).explain, "y", using=["a", "2"], test_whether="a = 2")
+    assert 'has "2", which is a number and also the name of a column' in str(error.value)
+    assert 'table.rename_column("2", to="column 2")' in str(error.value)
+    renamed = sdata.table(frame.rename(columns={"2": "b"}))
+    row = hypothesis_row(quiet(renamed.explain, "y", using=["a", "b"], test_whether="a = 2"))
+    import statsmodels.api as sm
+
+    fit = sm.OLS(frame["y"].to_numpy(), sm.add_constant(np.column_stack([a, b]))).fit()
+    assert row["statistic"] == pytest.approx(float(fit.f_test("x1 = 2").fvalue), rel=1e-9)  # a = 2, the number
+
+
+def test_two_terms_with_one_name_stop_and_name_both():
+    rng = np.random.default_rng(2)
+    frame = pd.DataFrame({"y": rng.normal(size=60), "class": np.array(["blue", "green", "red"] * 20),
+                          "class (green)": rng.normal(size=60)})
+    with pytest.raises(SimplydataError) as error:
+        quiet(sdata.table(frame).explain, "y", using=["class", "class (green)"], test_whether="class (green) = 0")
+    text = str(error.value)
+    assert '"class (green)" is the name of 2 terms of this model' in text
+    assert 'the group "green" of the column "class"' in text and 'the number column "class (green)"' in text
+
+
+@pytest.mark.parametrize("options, words", [
+    (dict(robust_errors="cyl", test_whether=["wt = 0", "hp = 0", "qsec = 0"]),
+     ['from the 3 groups of "cyl" can test at most 2 equations together', "test_whether= has 3"]),
+    (dict(test_whether=["wt = 0", "wt = 1"]), ["contradict each other"]),
+    (dict(test_whether=["wt = 0", "2 * wt = 0"]), ["not 2 separate questions: one follows from the others"]),
+])
+def test_rank_stops_give_their_true_reason(capsys, options, words):
+    with pytest.raises(SimplydataError) as error:
+        made_up_cars().explain("mpg", using=["wt", "hp", "qsec"], **options)
+    for word in words:
+        assert word in str(error.value)
+    if "wt = 1" in options["test_whether"] or "robust_errors" in options:
+        assert "follows from the others" not in str(error.value)
+    assert "Explaining" not in capsys.readouterr().out
+
+
+def test_an_r_call_is_shown_only_when_r_reads_the_equation(capsys):
+    quiet(made_up_cars().explain, "mpg", using=["wt", "qsec"], test_whether="wt = qsec")
+    made_up_cars().explain("mpg", using=["wt", "qsec"], test_whether="wt = qsec / 2")
+    out = " ".join(capsys.readouterr().out.split())
+    assert "car::linearHypothesis(m, " not in out and "so no R call is shown" in out
+
+
+@pytest.mark.parametrize("given, words", [
+    ("(Intercept) = 1", ['the intercept is written "(intercept)", in small letters']),
+    ("wt:hp = 0", ['with spaces around ":"', "this model has none"]),
+    ("wt = qsec = 0", ['has 2 "=" signs', 'test_whether=["wt = qsec", "qsec = 0"]']),
+])
+def test_linear_hypothesis_stops_say_the_right_spelling(given, words):
+    with pytest.raises(SimplydataError) as error:
+        quiet(made_up_cars().explain, "mpg", using=["wt", "hp", "qsec"], test_whether=given)
+    for word in words:
+        assert word in str(error.value)
+
+
+def test_linear_hypothesis_printout_reads_well(capsys):
+    row = hypothesis_row(made_up_cars().explain("mpg", using=["wt", "qsec"], test_whether="wt"))
+    assert row["term"] == "wt = 0 (test)"
+    assert 'Test of "wt = 0"' in capsys.readouterr().out
+    made_up_cars().explain("mpg", using=["wt", "qsec", "hp"], test_whether=["hp = 0", "qsec = 0"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert 'If "hp = 0" and "qsec = 0" were both truly so' in out
+    frame = made_up_cars().as_pandas()
+    frame["x-1"] = frame["qsec"]
+    sdata.table(frame).explain("mpg", using=["wt", "x-1"], test_whether="x-1 = 0")
+    out = " ".join(capsys.readouterr().out.split())
+    assert 'Note: "x-1" is read as the name of the column "x-1"' in out and "write spaces around + and -" in out
+    made_up_cars().explain("am", using=["wt", "hp"], outcome="yes or no", show="standardised effects", test_whether="wt = hp")
+    out = " ".join(capsys.readouterr().out.split())
+    assert "standardised effects above (each per standard deviation), on the log-odds scale" in out
+    assert "a Wald chi-square test (from the effects and their covariance, not a likelihood-ratio test" in out
+    assert "with m fitted on the z-scores of the number columns" in out
+
+
+def test_linear_hypothesis_result_has_degrees_of_freedom_1_and_2_as_its_siblings():
+    row = hypothesis_row(quiet(made_up_duncan().explain, "prestige", using=["income", "education"],
+                               test_whether="income = education"))
+    assert row["degrees of freedom 1"] == 1 and row["degrees of freedom 2"] == 42
+    assert np.isnan(row["degrees of freedom"])  # that column holds the t-tests' residual df of the terms
+
+
+def test_glht_points_to_test_whether_and_says_what_differs(capsys):
+    sdata.help("glht")
+    out = " ".join(capsys.readouterr().out.split())
+    assert "R multcomp::glht() instead gives each equation its own test, adjusted for testing several" in out
+
+
+def test_added_variable_pictures_draw_an_interaction_as_r_car_avplots(needs_r, capsys):
+    want = r(f"{R_MTCARS}X <- model.matrix(~ wt * hp, d); "
+             "list(x = residuals(lm(X[, 'wt:hp'] ~ X[, c('wt', 'hp')])), y = residuals(lm(d$mpg ~ X[, c('wt', 'hp')])),"
+             " b = unname(coef(lm(mpg ~ wt * hp, d))['wt:hp']))", packages=())
+    page = mtcars().check_model_of("mpg", using=["wt * hp"], show="what each column adds")
+    assert list(page._check_numbers) == ["wt", "hp", "wt : hp"]
+    numbers = page._check_numbers["wt : hp"]
+    assert numbers["x"] == pytest.approx(np.asarray(want["x"], float), rel=1e-9, abs=1e-9)
+    assert numbers["y"] == pytest.approx(np.asarray(want["y"], float), rel=1e-9, abs=1e-9)
+    assert numbers["slope"] == pytest.approx(first(want["b"]), rel=1e-9)
+    assert "a group column has one for each group but the first" in " ".join(capsys.readouterr().out.split())
+
+
+def test_column_picture_stops_are_true_for_the_picture_they_stop(capsys):
+    table = sdata.get_example("school")
+    with pytest.raises(SimplydataError) as error:
+        table.check_model_of("passed", using=["hours"], outcome="yes or no", show="what each column adds")
+    text = " ".join(str(error.value).split())
+    assert "R car avPlots() and crPlots() also draw generalised linear models" in text and "are for lm()" not in text
+    with pytest.raises(SimplydataError) as error:
+        table.check_model_of("marks", using=["hours * sleep"], show="bends in each column")
+    assert "R car crPlots() refuses them too" in str(error.value) and 'show="what each column adds"' in str(error.value)
+    quiet(table.check_model_of, "marks", using=["hours"], show="bends in each column")
+    page = table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column")
+    out = " ".join(capsys.readouterr().out.split())
+    assert "one for each number column (group columns cannot bend)" in out
+    assert "R crPlots() draws a loess line instead" in out and "as R lowess()" not in out
+    assert list(page._check_numbers) == ["hours", "sleep"]

@@ -539,6 +539,9 @@ OPTION_CHAPTERS = {
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,
     'table.explain show="how well it fits"': 9,
+    # book gaps, batch E2: tests of linear hypotheses, beside the comparison of nested models (the two show= values of
+    # check_model_of are in chapter 9 already, their word's home)
+    'table.explain test_whether=': 9,
     # chapter 10: other outcomes (generalised linear models)
     'table.explain link="cauchit"': 10,
     'table.explain robust_errors= with link="cauchit"': 10,

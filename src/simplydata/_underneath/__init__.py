@@ -1,6 +1,6 @@
 """The same work in the packages underneath: tested entries for 742 of simplydata's 772 words.
 
-There are 1619 entries: one for each of 742 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1622 entries: one for each of 742 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
 nums.find_most_common, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
@@ -99,7 +99,8 @@ trimmed-average family, test_method="hidden bell curves" and test_method="bigges
 book_gaps_d.py (book gaps, batch D, 2026-12-19: compare_shape_to with a list of columns, test_method="step by step" on
 find_columns_that_predict, how_many="all sizes" and f.find_length_of_curve) and book_gaps_e.py (book gaps, batch E1,
 2026-12-20: test_method="huynh-feldt" on compare_averages_of, p_value_by="kenward-roger" on explain and
-based_on="ranks" on find_change_points_in) and book_gaps_e3.py (book gaps, batch E3, 2026-12-20: with_picture= on
+based_on="ranks" on find_change_points_in; batch E2: test_whether= on explain and show="what each column adds" and
+show="bends in each column" on check_model_of) and book_gaps_e3.py (book gaps, batch E3, 2026-12-20: with_picture= on
 find_model_averages_of, show="how true the chances are" on compare_to_truth and test_method="matching on same values"
 on compare_balanced_groups_of).
 From phase U1 on, the words that were still without an entry join the file of their area (tables.py, numbers.py,

@@ -130,6 +130,13 @@ OPTION_POINTERS = {
     "reml": [(("explain",), ("grouped_by",),
               "nothing to set: explain() fits a mixed model by REML (statsmodels reml=True), and "
               "table.compare_models(...) refits mixed models by maximum likelihood to compare them")],
+    # book gaps, batch E2: R car::linearHypothesis(hypothesis.matrix =, rhs =) and statsmodels f_test(r_matrix=)
+    "hypothesis": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (R car::linearHypothesis(); '
+                                                     'statsmodels f_test()), or a list tested together')],
+    "hypothesis_matrix": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (R car::linearHypothesis(); '
+                                                            "write the equations, not the matrix)")],
+    "r_matrix": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (statsmodels f_test(r_matrix=); '
+                                                   "write the equations, not the matrix)")],
     # book gaps, batch E3: MatchIt's exact= is match_exactly_on= (or the value "matching on same values")
     "exact": [(("compare_balanced_groups_of",), ("match_exactly_on",),
                'match_exactly_on=["race", "married"] with test_method="matching" (R MatchIt exact = ~ race + married), '

@@ -1,8 +1,11 @@
 """Book gaps, batch E1 (design BATCH_E_DESIGN_2026-12-20, approved by Manish 2026-12-20): the Huynh-Feldt correction of
 compare_averages_of(matched_by=, test_method="huynh-feldt") (R afex), Kenward-Roger t-tests of explain(grouped_by=,
 p_value_by="kenward-roger") (R lmerTest with pbkrtest) and Pettitt's test of find_change_points_in(based_on="ranks")
-(R trend). Each runs on R's own copy of a table that suits the method: afex's obk.long (sphericity clearly not met, so
-the correction matters), datasets' ChickWeight (unequal groups) and the Nile's yearly flow (one known drop, 1898).
+(R trend). Batch E2 (2026-12-20) adds explain(test_whether=) (statsmodels f_test(), as R car::linearHypothesis()) and
+check_model_of(show="what each column adds" / "bends in each column") (statsmodels plot_partregress and plot_ccpr), on
+the practice table school. The batch E1 entries each run on R's own copy of a table that suits the method: afex's
+obk.long (sphericity clearly not met, so the correction matters), datasets' ChickWeight (unequal groups) and the Nile's
+yearly flow (one known drop, 1898).
 """
 
 from . import Entry
@@ -96,5 +99,86 @@ ENTRIES = [
         python_note="SciPy and statsmodels have no Pettitt test, so it comes from R trend.",
         also="simplydata also gives the average and standard deviation of the two pieces (R mean() and sd()), says "
              "that the p-value is an approximation and that the test finds one change only. " + SENTENCE,
+    ),
+    # ---------------------------------------------------------------- batch E2 (O21, O20), on the practice table school
+    Entry(
+        word="table.explain", option="test_whether=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep")
+        """,
+        code={
+            "statsmodels": """
+                # explain("marks", using=["hours", "sleep"], test_whether="hours = sleep")
+                import pandas as pd
+                import statsmodels.formula.api as smf
+
+                df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "sleep"])
+                fit = smf.ols("marks ~ hours + sleep", data=df).fit()
+                test = fit.f_test("hours = sleep")                                # (1)
+                {"statistic": float(test.fvalue), "degrees of freedom 1": float(test.df_num),
+                 "degrees of freedom 2": float(test.df_denom), "p-value": float(test.pvalue)}
+            """,
+        },
+        compare="result", row="hours = sleep (test)",
+        fields=("statistic", "degrees of freedom 1", "degrees of freedom 2", "p-value"), tolerance=1e-9,
+        choices=("an F test of the equation for least squares (statsmodels f_test(), as R car::linearHypothesis()); "
+                 "for yes or no and counts a Wald chi-square test (wald_test(scalar=True)).",),
+        also="simplydata also reads the equation in the names of the result's \"term\" column (group columns too), "
+             "uses the robust errors of robust_errors=, stops with the list of terms when a name is not one, and says "
+             "on which scale the equation is for yes or no and counts. " + SENTENCE,
+    ),
+    Entry(
+        word="table.check_model_of", option='show="what each column adds"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.check_model_of("marks", using=["hours", "sleep"], show="what each column adds")._check_numbers["hours"]["y"]
+        """,
+        code={
+            "statsmodels": """
+                # check_model_of("marks", using=["hours", "sleep"], show="what each column adds")
+                import pandas as pd
+                from statsmodels.graphics.regressionplots import plot_partregress
+
+                df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "sleep"])
+                found = plot_partregress("marks", "hours", ["sleep"], data=df, obs_labels=False,
+                                         result_object=True)                     # (1)
+                found.coords[1]
+            """,
+        },
+        compare="value", tolerance=1e-9,
+        choices=("one added-variable picture for each effect (a group column gets one per group but the first, as R "
+                 "car::avPlots()), its line the slope statsmodels draws.",),
+        also="simplydata also draws every picture on one page, says what to look for, and stops for outcomes other "
+             "than numbers, groups, time order and interactions, with advice.",
+    ),
+    Entry(
+        word="table.check_model_of", option='show="bends in each column"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column")._check_numbers["hours"]["y"]
+        """,
+        code={
+            "statsmodels": """
+                # check_model_of("marks", using=["hours", "sleep"], show="bends in each column")
+                import pandas as pd
+                import statsmodels.formula.api as smf
+                from statsmodels.graphics.regressionplots import plot_ccpr
+
+                df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "sleep"])
+                fit = smf.ols("marks ~ hours + sleep", data=df).fit()
+                figure = plot_ccpr(fit, "hours")                                  # (1)
+                figure.axes[0].lines[0].get_ydata()
+            """,
+        },
+        compare="value", tolerance=1e-9,
+        choices=("the column's part of the prediction plus the residuals, not centred, as statsmodels plot_ccpr() "
+                 "draws it (R car::crPlots() centres it: the same shape, shifted).",),
+        also="simplydata also adds a LOWESS line (statsmodels lowess; R crPlots() draws loess), leaves out group "
+             "columns with a note, and "
+             "points to curve_for= when a column bends.",
     ),
 ]

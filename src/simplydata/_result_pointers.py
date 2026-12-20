@@ -115,9 +115,12 @@ def result_attribute_error(columns, name: str) -> MissingWordError | None:
         if "term" not in columns:
             return None
         if kind == "tests":
-            return MissingWordError(f"{head}, with one row for each term; {what} is a comparison of two models: "
-                                    'table.compare_models("marks", using=["hours"], against=["hours", "breakfast"]) '
-                                    "(the table you fitted on, with the smaller and the bigger list of columns).")
+            return MissingWordError(f"{head}, with one row for each term; {what} is an equation of the effects, "
+                                    'tested by test_whether= on explain(): table.explain("marks", using=["hours", '
+                                    '"sleep"], test_whether=["hours = 0", "sleep = 0"]) (or "hours = sleep"), or a '
+                                    'comparison of two models: table.compare_models("marks", using=["hours"], '
+                                    'against=["hours", "breakfast"]) (the table you fitted on, with the smaller and '
+                                    "the bigger list of columns).")
         if kind == "fit":
             return MissingWordError(f"{head}, with one row for each term; {what} (R squared, AIC, BIC) is printed in "
                                     'the sentence above it, and show="how well it fits" gives it back as a table of '

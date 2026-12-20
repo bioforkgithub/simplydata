@@ -76,6 +76,9 @@ ALLOWED = {
     "table/joint_shape.py::joint_shape": "matrix_rank: checks the columns before R MVN (its solve(tol = 1e-25) lets a "
                                          "straight-line mix through), as _fit_model does (book gaps, batch D)",
     "table/models.py::ModelWords._more_model": "matrix_rank: the same column check before fitting",
+    "table/effect_tests.py::_rank_stop": "matrix_rank: after statsmodels' own full-rank warning, chooses the reason "
+                                         "the stop gives (equations that repeat or contradict, or too few cluster "
+                                         "groups); no number of the result (book gaps, batch E2, review fix)",
     "table/models.py::ModelWords._explain_matched": "matrix_rank: the same column check before conditional logistic "
                                                     "regression (statsmodels ConditionalLogit)",
     "table/models_extra.py::lost_columns": "matrix_rank: a bootstrap resample whose model columns lose rank is "
