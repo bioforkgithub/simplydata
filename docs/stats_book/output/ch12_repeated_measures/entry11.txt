@@ -8,7 +8,7 @@ Explaining "weight" from "Time" and "Diet" (578 rows). Each effect below holds t
   Diet, all groups together: F test (Satterthwaite) (F = 6.28, df = 3 and 46.0); about 1 of 1000 studies would show this much if the groups truly did not differ (p = 0.001).
 Method: linear mixed model with a random intercept (its own starting level) for each "Chick", fitted by REML in R, as R lmerTest::lmer(weight ~ Time + Diet + (1 | Chick)).
 50 groups in "Chick". Variance between groups 525, within groups 799: about 40 % of the differences in "weight" that the columns do not explain lies between the groups (intraclass correlation, ICC = 0.397).
-P-values: t-tests with Satterthwaite degrees of freedom and their 95 % intervals, run in R (lmerTest summary() and contest()); safer than Wald z-tests when there are few groups.
+P-values: t-tests with Satterthwaite degrees of freedom and their 95 % intervals, run in R (lmerTest contest()); safer than Wald z-tests when there are few groups.
 How well it fits: R squared 0.738 from the columns alone and 0.842 with the groups too. AIC 5598, BIC 5629: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
 Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
 A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
