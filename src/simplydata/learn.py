@@ -5941,7 +5941,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("shop"))
                 table.compare_distributions_for("sales")
                 table.compare_shape_to("sales", "lognormal")"""),
-             "Lognormal has the smallest AIC, and its shape could well fit (p = 0.65)."),
+             "Lognormal has the smallest AIC, and there is no clear sign that its shape does not fit (p = 0.65)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))

@@ -631,7 +631,7 @@ def _shape_notes(named_values, what="the values") -> list[str]:
         p = float(stats.shapiro(values).pvalue)
         if p >= 0.05:
             continue
-        shown = "p < 0.0001" if p < 0.0001 else f"p = {p:.3f}" if p >= 0.001 else f"p = {p:.4f}"
+        shown = _p_shown(p)
         if n < CLT_SIZE:
             notes.append(
                 f"Note: {subject} don't look bell-shaped (Shapiro-Wilk {shown}); "
