@@ -87,7 +87,7 @@ from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
-from .summaries import _p_clause
+from .summaries import _p_clause, _p_shown
 
 OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot", "positive numbers")
 COUNT_OUTCOMES = ("counts", "counts (overdispersed)", "counts that vary a lot")
@@ -3547,7 +3547,7 @@ class ModelWords:
             what = (f'"{name[:name.index(" (")]}" = {name[name.index("(") + 1:-1]} instead of the first group'
                     if group else f'one more "{name}"')
             lines.append(f"  {what}: {'+' if change >= 0 else ''}{_num(change * 100)} percentage points "
-                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; p {'< 0.001' if p < 0.001 else '= ' + format(p, '.3f')})")
+                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; {_p_shown(p)})")
         print(f'How much the chance that "{model["column"]}" is yes changes, on average over the {model["n"]} rows '
               "(average marginal effects):")
         for line in lines:

@@ -173,8 +173,8 @@ ENTRIES = [
         reading=(
             "The table is made up. Six small, separate trials of the same medicine each gave only a one-sided "
             "p-value. Each asked whether the medicine helps. None is small enough at the usual 5 % level on its own. Fisher's method gives a "
-            "combined p-value of 0.00930, with a chi-square of 26.4. Say none of the six effects were real. Then "
-            "p-values this small together would turn up in about 1 study of 100. Stouffer's method gives 0.00171, "
+            "combined p = 0.009, with a chi-square of 26.4. Say none of the six effects were real. Then "
+            "p-values this small together would turn up in about 1 study of 100. Stouffer's method gives p = 0.002, "
             "with z = 2.93. That is smaller still. All six trials lean the same way, each by a little. Stouffer's "
             "method is built for just that. Fisher's method would win if one trial had a tiny p-value and the rest "
             "were large. The last line of each part is the p-value again, from the result. The method lines give a "

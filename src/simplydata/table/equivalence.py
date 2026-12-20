@@ -101,7 +101,7 @@ def non_inferior(kind, data, edge, toward):
 def say(result, low, high, unit_words, names, method, if_far):
     """The three-answer sentences for an equivalence test; returns (lines, verdict)."""
     from .stat_tests import _interval_words, _num
-    from .summaries import _p_sentence
+    from .summaries import _p_sentence, _p_shown
 
     lo90, hi90 = result["ci90"]
     lo95, hi95 = result["ci95"]
@@ -127,8 +127,8 @@ def say(result, low, high, unit_words, names, method, if_far):
              f"{_num(hi90)}, {inside} {span}, {answer}.")
     second = _p_sentence(result["p"], if_far, "a difference this far inside the margin",
                          "that they differ by more than the margin")
-    third = (f"Method: two one-sided tests (TOST, {method}); the larger of the two p-values counts (p = "
-             f"{_num(result['p_low'])} against {low:g}, p = {_num(result['p_high'])} against {high:g}). "
+    third = (f"Method: two one-sided tests (TOST, {method}); the larger of the two p-values counts ("
+             f"{_p_shown(result['p_low'])} against {low:g}, {_p_shown(result['p_high'])} against {high:g}). "
              "The 90 % interval goes with the two 5 % tests.")
     return [first, second, third], verdict
 
