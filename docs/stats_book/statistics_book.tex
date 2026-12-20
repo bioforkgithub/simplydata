@@ -472,22 +472,24 @@ Do you know your question, but not the name of the method? Find the question her
 \item Does age change the risk of acquiring ESBL in hospital, when going home can come first? \textbf{Models with competing events: cause-specific hazards and the Fine-Gray model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:14})
 \item My 180 pupils come from 12 schools. How do I explain their marks by hours of study, when pupils of one school are alike? \textbf{Rows that come in groups: a mixed model with a random intercept, and the ICC}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:1})
 \item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
-\item Do the middles of three subjects differ for the same children, when a few marks lie far out? \textbf{The same people on trimmed averages: robust repeated-measures and mixed ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:3})
-\item How should error bars look when the same people are measured in every group? \textbf{Error bars for the same people: within-subject confidence intervals}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars} (chapter 12, page \pageref{entry:ch12_repeated_measures:4})
-\item Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks? \textbf{Matched columns by ranks: the Friedman, Quade and Page tests}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:5})
-\item The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change? \textbf{Yes or no, asked three times or more: Cochran's Q test}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:6})
-\item Which schools do better or worse than the average, after allowing for hours of study? \textbf{Each group's own level: group-level predictions (BLUPs)}: \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:7})
-\item Reaction times grow with each day of a sleep study. Does each person slow down at their own pace? \textbf{Each group its own slope: random slopes}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:8})
-\item Do pupils who study more than their school's average do better, and do schools that study more do better? \textbf{Within a group or between groups: centring a column}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:9})
-\item My pupils sit in classes inside schools. How do I allow for both, and what if two groupings cross? \textbf{Groups inside groups, and groups that cross: nested and crossed random effects}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:10})
-\item Four diets were each given to whole chicks, weighed many times. How sure can I be about the diets, and how do I test a column by comparing two models? \textbf{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}: \code{table.\allowbreak{}compare\_\allowbreak{}models}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:11})
-\item Does each extra hour of study raise the odds of passing, when pupils of a school are alike? \textbf{Yes or no and counts in groups: generalised linear mixed models}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:12})
-\item I want the effect of hours of study on passing across all pupils, not within one school. How do I allow for the schools? \textbf{Effects for the whole population: generalised estimating equations (GEE)}: \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:13})
-\item My rows are classes inside schools, or visits in time order. Which working correlation should GEE assume? \textbf{How alike rows of a group are: working correlations in GEE, including AR(1)}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:14})
-\item Each person is measured every day. Are rows next in time more alike than the mixed model assumes? \textbf{Neighbours in time inside each group: a mixed model with AR(1) rows}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:15})
-\item Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course? \textbf{Ordered answers in groups: ordinal GEE}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:16})
-\item Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood? \textbf{Each person gets both treatments: crossover trials}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:17})
-\item Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen? \textbf{Several rows from each unit: nested ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:18})
+\item I measured 12 grass plants at 7 levels of CO2 each, and sphericity clearly fails. Which correction should I use? \textbf{A less strict correction for the same plants: the Huynh-Feldt correction}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:3})
+\item Do the middles of three subjects differ for the same children, when a few marks lie far out? \textbf{The same people on trimmed averages: robust repeated-measures and mixed ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:4})
+\item How should error bars look when the same people are measured in every group? \textbf{Error bars for the same people: within-subject confidence intervals}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars} (chapter 12, page \pageref{entry:ch12_repeated_measures:5})
+\item Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks? \textbf{Matched columns by ranks: the Friedman, Quade and Page tests}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:6})
+\item The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change? \textbf{Yes or no, asked three times or more: Cochran's Q test}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:7})
+\item Which schools do better or worse than the average, after allowing for hours of study? \textbf{Each group's own level: group-level predictions (BLUPs)}: \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:8})
+\item Reaction times grow with each day of a sleep study. Does each person slow down at their own pace? \textbf{Each group its own slope: random slopes}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:9})
+\item Do pupils who study more than their school's average do better, and do schools that study more do better? \textbf{Within a group or between groups: centring a column}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:10})
+\item My pupils sit in classes inside schools. How do I allow for both, and what if two groupings cross? \textbf{Groups inside groups, and groups that cross: nested and crossed random effects}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:11})
+\item Four diets were each given to whole chicks, weighed many times. How sure can I be about the diets, and how do I test a column by comparing two models? \textbf{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}: \code{table.\allowbreak{}compare\_\allowbreak{}models}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:12})
+\item My diets were given to only 50 chicks. Can the tests of the diets also allow for how unsure the variances are? \textbf{Tests that allow for unsure variances: the Kenward-Roger method}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:13})
+\item Does each extra hour of study raise the odds of passing, when pupils of a school are alike? \textbf{Yes or no and counts in groups: generalised linear mixed models}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:14})
+\item I want the effect of hours of study on passing across all pupils, not within one school. How do I allow for the schools? \textbf{Effects for the whole population: generalised estimating equations (GEE)}: \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:15})
+\item My rows are classes inside schools, or visits in time order. Which working correlation should GEE assume? \textbf{How alike rows of a group are: working correlations in GEE, including AR(1)}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:16})
+\item Each person is measured every day. Are rows next in time more alike than the mixed model assumes? \textbf{Neighbours in time inside each group: a mixed model with AR(1) rows}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:17})
+\item Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course? \textbf{Ordered answers in groups: ordinal GEE}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:18})
+\item Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood? \textbf{Each person gets both treatments: crossover trials}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:19})
+\item Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen? \textbf{Several rows from each unit: nested ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:20})
 \item A nurse and a doctor each rated the same patients as mild, moderate or severe. How well do they agree? \textbf{Do two raters agree on groups: Cohen's kappa, weighted kappa, Fleiss' kappa and Krippendorff's alpha}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:1})
 \item Two devices measured the same 200 patients. How well do their readings agree? \textbf{Do two devices agree on numbers: the intraclass correlation (ICC)}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:2})
 \item If I swap one device for the other, how far apart can the two readings be for one patient? \textbf{How far apart two methods can be: Bland-Altman limits of agreement and Lin's concordance}: \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:3})
@@ -576,15 +578,16 @@ Do you know your question, but not the name of the method? Find the question her
 \item Does my sensor signal stay around one level, or does it drift away and never come back? \textbf{Does a series stay steady, or wander off: the ADF and KPSS tests}: \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time} (chapter 18, page \pageref{entry:ch18_time_series:12})
 \item The usual tests may be fooled by a jump or by odd readings. Are there other checks of whether my series is steady? \textbf{Other checks of steadiness: Zivot-Andrews, the range test and Leybourne-McCabe}: \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time} (chapter 18, page \pageref{entry:ch18_time_series:13})
 \item Did the nitrate in the river drop at some point, and when? \textbf{Where did the level jump: change points by PELT}: \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in} (chapter 18, page \pageref{entry:ch18_time_series:14})
-\item A treatment works opened on 1 April 2025. How much did the nitrate in the river change after it? \textbf{Did a known event change the level or the trend: interrupted time series}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}fit\_\allowbreak{}line} (chapter 18, page \pageref{entry:ch18_time_series:15})
-\item How many visitors will each museum have in each month of next year, and how sure is that? \textbf{What comes next: forecasts by Holt-Winters exponential smoothing, with prediction intervals}: \code{nums.\allowbreak{}forecast}, \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:16})
-\item Which ARIMA model suits my monthly visitors, and what does it forecast? \textbf{Letting R choose the model: ARIMA and seasonal ARIMA by auto.arima}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:17})
-\item Should my exponential smoothing have a damped trend, or a season that grows? Can R choose? \textbf{Letting R choose the form of exponential smoothing: ETS and STL forecasts}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:18})
-\item How do I show the forecast as a dashed line after the data, with its interval as a band? \textbf{Drawing the forecast after the data: a forecast chart with its prediction band}: \code{draw\_\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:19})
-\item Would exponential smoothing have forecast last year better than simply repeating the year before? \textbf{Which forecast method works best: checking on held-back readings, MASE and the Diebold-Mariano test}: \code{table.\allowbreak{}compare\_\allowbreak{}forecasts\_\allowbreak{}for} (chapter 18, page \pageref{entry:ch18_time_series:20})
-\item Two sensors move together. Can I forecast both at once, and does the past of one help predict the other? \textbf{Forecasting two series together, and does one help predict the other: VAR and Granger tests}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:21})
-\item Oxygen in a fjord seems to follow the water temperature. How do I explain or forecast oxygen from temperature? \textbf{Explaining or forecasting one series from another: ARDL models and ARIMA with an outside column}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:22})
-\item Oxygen and temperature both wander. Do they wander together, held by a link that lasts? \textbf{Two series that wander together: the Engle-Granger test and the long-run effect}: \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time}, \code{table.\allowbreak{}explain} (chapter 18, page \pageref{entry:ch18_time_series:23})
+\item Did the yearly flow of the Nile drop once, and when? Could chance alone give a split this clear? \textbf{Did the level change once, beyond chance: Pettitt's test}: \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in} (chapter 18, page \pageref{entry:ch18_time_series:15})
+\item A treatment works opened on 1 April 2025. How much did the nitrate in the river change after it? \textbf{Did a known event change the level or the trend: interrupted time series}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}fit\_\allowbreak{}line} (chapter 18, page \pageref{entry:ch18_time_series:16})
+\item How many visitors will each museum have in each month of next year, and how sure is that? \textbf{What comes next: forecasts by Holt-Winters exponential smoothing, with prediction intervals}: \code{nums.\allowbreak{}forecast}, \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:17})
+\item Which ARIMA model suits my monthly visitors, and what does it forecast? \textbf{Letting R choose the model: ARIMA and seasonal ARIMA by auto.arima}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:18})
+\item Should my exponential smoothing have a damped trend, or a season that grows? Can R choose? \textbf{Letting R choose the form of exponential smoothing: ETS and STL forecasts}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:19})
+\item How do I show the forecast as a dashed line after the data, with its interval as a band? \textbf{Drawing the forecast after the data: a forecast chart with its prediction band}: \code{draw\_\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:20})
+\item Would exponential smoothing have forecast last year better than simply repeating the year before? \textbf{Which forecast method works best: checking on held-back readings, MASE and the Diebold-Mariano test}: \code{table.\allowbreak{}compare\_\allowbreak{}forecasts\_\allowbreak{}for} (chapter 18, page \pageref{entry:ch18_time_series:21})
+\item Two sensors move together. Can I forecast both at once, and does the past of one help predict the other? \textbf{Forecasting two series together, and does one help predict the other: VAR and Granger tests}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:22})
+\item Oxygen in a fjord seems to follow the water temperature. How do I explain or forecast oxygen from temperature? \textbf{Explaining or forecasting one series from another: ARDL models and ARIMA with an outside column}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:23})
+\item Oxygen and temperature both wander. Do they wander together, held by a link that lasts? \textbf{Two series that wander together: the Engle-Granger test and the long-run effect}: \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time}, \code{table.\allowbreak{}explain} (chapter 18, page \pageref{entry:ch18_time_series:24})
 \item My currents flow to 350\textdegree{} and 10\textdegree{} and so on. What is their average direction, and how close together are they? \textbf{The average of directions: circular mean, resultant length and rose diagram}: \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}direction\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:1})
 \item Do my currents favour one direction, or could they point any way at all? \textbf{Do the directions have a preferred way: the Rayleigh test and the von Mises shape}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:2})
 \item Is the zinc in the mud more alike at stations close together than at stations far apart? \textbf{Are nearby places alike: Moran's I}: \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:3})
@@ -7105,7 +7108,7 @@ table.explain("marks", using=["hours"], grouped_by="school")
 
 \printedoutput{output/ch12_repeated_measures/entry01.txt}
 
-\par\noindent\textbf{Reading the answer.} The first lines give the effects. Each extra hour of study goes with 2.82 more marks (95 \% CI 2.39 to 3.25). Say there were truly no link. Then a slope this steep would turn up in fewer than 1 study in 10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools 48.5. So the ICC is 0.386: about 39 \% of the leftover differences lies between schools. Pupils of one school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine with many groups. Twelve schools are few, so entry 11 gives a safer choice. The R squared is 0.376 from hours alone. It is 0.617 with the schools too. So the schools explain a good share that hours do not. These AIC and BIC come from REML. They only compare models with the same rows and the same columns. Entry 11 shows how to compare columns. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept for school (180 pupils in 12 schools).\allowbreak{} Each extra hour of study went with 2.\allowbreak{}82 more marks (95 \% CI 2.\allowbreak{}39 to 3.\allowbreak{}25; p \textless{} 0.\allowbreak{}0001).\allowbreak{} The ICC was 0.\allowbreak{}386.\allowbreak{}\textquotedbl{}}
+\par\noindent\textbf{Reading the answer.} The first lines give the effects. Each extra hour of study goes with 2.82 more marks (95 \% CI 2.39 to 3.25). Say there were truly no link. Then a slope this steep would turn up in fewer than 1 study in 10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools 48.5. So the ICC is 0.386: about 39 \% of the leftover differences lies between schools. Pupils of one school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine with many groups. Twelve schools are few, so entry 12 gives a safer choice. The R squared is 0.376 from hours alone. It is 0.617 with the schools too. So the schools explain a good share that hours do not. These AIC and BIC come from REML. They only compare models with the same rows and the same columns. Entry 12 shows how to compare columns. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept for school (180 pupils in 12 schools).\allowbreak{} Each extra hour of study went with 2.\allowbreak{}82 more marks (95 \% CI 2.\allowbreak{}39 to 3.\allowbreak{}25; p \textless{} 0.\allowbreak{}0001).\allowbreak{} The ICC was 0.\allowbreak{}386.\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
 
@@ -7119,7 +7122,7 @@ table.explain("marks", using=["hours"], grouped_by="school")
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you weigh the same ten people each month. Some are heavy and some are light. That gap between people is large, but it is not what you want to study.\par\smallskip\noindent A repeated-measures ANOVA first takes each person's own level away. What is left is how each person changed. So the big gaps between people no longer hide a small change over time.\par\smallskip\noindent The test makes one promise about those changes. The change from month 1 to month 2 should be about as spread out as the change from month 1 to month 3. This promise is called sphericity.\par\smallskip\noindent When it fails, the test finds changes too often. A correction makes the test more careful. It is safe to use it every time, so simplydata does.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Each patient gives three pain scores. These are repeated measures: several values from the same person. Scores of one patient are linked, so a one-way ANOVA (chapter 5) would be wrong. A repeated-measures ANOVA compares the averages of the weeks. It takes away each patient's own level first. So it tests the changes within patients. \code{compare\_\allowbreak{}averages\_\allowbreak{}of} does this when you add \code{matched\_\allowbreak{}by=} with the column that names the patient. The table needs one row per patient and week, so \code{gather\_\allowbreak{}into\_\allowbreak{}rows} comes first. The test rests on sphericity. That means the changes between any two weeks are equally spread. Mauchly's test checks it, but with few patients it misses real problems. So simplydata applies the Greenhouse-Geisser correction by default. It shrinks the degrees of freedom by a factor called epsilon. An epsilon of 1 means no correction. \code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} gives the milder Huynh-Feldt correction instead; the next entry uses a similar one on trimmed averages. Add a column that does not change within a patient, such as the ward, to \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. Then you get a mixed ANOVA. It tests the wards, the weeks and their interaction. The effect size is the generalised eta-squared. A patient with an empty week is left out whole. A mixed model keeps that patient's other weeks.
+\par\noindent\textbf{The idea.} Each patient gives three pain scores. These are repeated measures: several values from the same person. Scores of one patient are linked, so a one-way ANOVA (chapter 5) would be wrong. A repeated-measures ANOVA compares the averages of the weeks. It takes away each patient's own level first. So it tests the changes within patients. \code{compare\_\allowbreak{}averages\_\allowbreak{}of} does this when you add \code{matched\_\allowbreak{}by=} with the column that names the patient. The table needs one row per patient and week, so \code{gather\_\allowbreak{}into\_\allowbreak{}rows} comes first. The test rests on sphericity. That means the changes between any two weeks are equally spread. Mauchly's test checks it, but with few patients it misses real problems. So simplydata applies the Greenhouse-Geisser correction by default. It multiplies the degrees of freedom by a number called epsilon. An epsilon of 1 means no correction. \code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} gives the less strict Huynh-Feldt correction instead (next entry). Add a column that does not change within a patient, such as the ward, to \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. Then you get a mixed ANOVA. It tests the wards, the weeks and their interaction. The effect size is the generalised eta-squared. A patient with an empty week is left out whole. A mixed model keeps that patient's other weeks.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people are measured at the same few times, or under the same few conditions.\item Every person has a value at every time.\item The values are numbers, roughly bell-shaped within each time.\item You may also have a group column that stays the same within a person, such as the ward.\end{itemize}
 
@@ -7142,19 +7145,49 @@ table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by
 
 \par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which \code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} gives. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
 
+\par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
+
+\needspace{16\baselineskip}\section{A less strict correction for the same plants: the Huynh-Feldt correction}\label{entry:ch12_repeated_measures:3}
+
+\noindent\textbf{Your question.} I measured 12 grass plants at 7 levels of CO2 each, and sphericity clearly fails. Which correction should I use?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a recipe that says to bake a cake for 40 minutes. Ovens differ. So a careful cook takes a few minutes off, to be safe.\par\smallskip\noindent A correction for sphericity works the same way. When the promise of equal spreads fails, the test is too eager. It finds changes that are not there. So the correction takes some degrees of freedom away.\par\smallskip\noindent Greenhouse and Geisser's way often takes off a lot. It is safe, but sometimes too safe. Then it misses changes that are real.\par\smallskip\noindent Huynh and Feldt's way takes off less. It aims at the right amount, not the safest amount. Tests on made-up data have found that it keeps false alarms close to the planned rate.\par\smallskip\noindent Both ways give a number called epsilon. A value of 1 means the promise holds, and nothing is taken off.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say 12 grass plants are each measured at 7 levels of CO2. The changes between some pairs of levels spread much more than others. So sphericity fails, and the plain F test finds changes too often. The last entry multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. That epsilon tends to come out too small when sphericity nearly holds. Then the correction is too strict, and the test can miss real changes. Huynh and Feldt worked out an epsilon with less of this bias. It is never below Greenhouse-Geisser's, so it corrects less. \code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} uses it, as R afex does. Huynh and Feldt's epsilon can come out above 1. Then it is used as 1, which means no correction, and the printout says so. Some designs also have a group column that stays the same within a plant, such as where the plant came from. In these mixed designs, R car and afex use the formula as Lecoutre fixed it in 1991. This is Lecoutre's correction. SPSS uses the 1976 formula. So its degrees of freedom and p-value can differ. In one large simulation study, its false alarms were as near the planned rate as Greenhouse-Geisser's, or nearer. Both epsilons are in the result table, whichever you choose.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people or things are measured at the same three or more times or conditions.\item Every person or thing has a value at every time.\item Mauchly's test or the epsilons suggest that sphericity does not hold.\item You want a correction that is less strict than Greenhouse-Geisser's.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Some plants miss a level. They would be left out whole; use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\item You must match the numbers of SPSS in a mixed design. Leave out \code{test\_\allowbreak{}method=} for Greenhouse-Geisser, which both give alike (this chapter).\item A few values lie far out. Use \code{based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}} with \code{matched\_\allowbreak{}by=} (next entry, this chapter).\item There are only two times. Sphericity cannot fail then; use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("CO2", from_r_package="datasets")
+anova = table.compare_averages_of("uptake", for_each_group_in=["conc", "Type", "Treatment"],
+                                  matched_by="Plant", test_method="huynh-feldt")
+{"Greenhouse-Geisser epsilon": anova.get_cell_at(row=3, column="Greenhouse-Geisser epsilon"),
+ "Huynh-Feldt epsilon": anova.get_cell_at(row=3, column="Huynh-Feldt epsilon"),
+ "conc df 1": anova.get_cell_at(row=3, column="degrees of freedom 1"),
+ "Treatment : conc p-value": anova.get_cell_at(row=5, column="p-value")}
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The code reads \code{\textquotedbl{}CO2\textquotedbl{}} from R. It holds real data on 12 grass plants, 6 from Quebec and 6 from Mississippi. Half of each were chilled overnight before the test. Each plant's CO2 uptake was measured at 7 levels of CO2, so all 84 rows are used. Mauchly's test gives W = 0.00194. A gap from sphericity this big or bigger would turn up in about 3 studies of 100 if the spread were truly the same. Greenhouse-Geisser's epsilon is 0.489, and Huynh-Feldt's is 0.804. Both are well below 1, so sphericity clearly fails. Average uptake rises from 12.3 at the lowest level to 33.6 at the highest. For the CO2 level, F = 173 with 4.82 and 38.6 degrees of freedom. Say uptake truly did not change. Then a rise this big would turn up in fewer than 1 study in 10,000. The default would multiply the degrees of freedom by 0.489 instead. The plants form four groups of origin and chilling, so the epsilon is Lecoutre's. The 1976 formula gives an epsilon above 1 for these plants. So SPSS would make no correction. The last line repeats four numbers with all their digits. In a report, write it like this. \code{\textquotedbl{}A mixed ANOVA with the Huynh-Feldt correction (Lecoutre's form) gave epsilon 0.\allowbreak{}804.\allowbreak{} Uptake changed with the CO2 level (F = 173; df 4.\allowbreak{}82 and 38.\allowbreak{}6; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}}: R afex::\code{aov\_\allowbreak{}ez()}
 
 \par\noindent\textbf{Why simplydata chose this.} The repeated-measures ANOVA with the Huynh-Feldt correction (R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}, from R car's summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do. With groups that do not change within a person (a mixed ANOVA), car uses Lecoutre's (1991) corrected epsilon, so the Huynh-Feldt df and p-value can differ from SPSS's, which uses the 1976 formula. Huynh \& Feldt 1976 corrected Greenhouse-Geisser's epsilon for its bias, which makes the Greenhouse-Geisser correction too strict when sphericity nearly holds; the Huynh-Feldt epsilon is never below Greenhouse-Geisser's, so it corrects less, and Haverkamp \& Beauducel 2017 found it the better of the two corrections in their simulations. Its epsilon can be above 1, which car and afex then use as 1 (no correction).
 
-\par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
+\par\noindent\textbf{Sources.} Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82. \url{https://doi.org/10.3102/10769986001001069}; Lecoutre B (1991). A Correction for the Epsilon-Tilde Approximate Test in Repeated Measures Designs With Two or More Independent Groups. Journal of Educational Statistics (now Journal of Educational and Behavioral Statistics) 16(4):371-372. \url{https://doi.org/10.3102/10769986016004371}; Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8:1841. \url{https://doi.org/10.3389/fpsyg.2017.01841}
 
-\needspace{16\baselineskip}\section{The same people on trimmed averages: robust repeated-measures and mixed ANOVA}\label{entry:ch12_repeated_measures:3}
+\needspace{16\baselineskip}\section{The same people on trimmed averages: robust repeated-measures and mixed ANOVA}\label{entry:ch12_repeated_measures:4}
 
 \noindent\textbf{Your question.} Do the middles of three subjects differ for the same children, when a few marks lie far out?
 
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 18 children who each sat three tests. One child had a terrible day in Maths. That one mark drags the plain Maths average down.\par\smallskip\noindent Trimming sets the most extreme marks of each test aside. The comparison then rests on the middle marks, which one bad day cannot move far.\par\smallskip\noindent Each child is still compared with themselves. So the large gaps between strong and weak pupils drop out, as in the last entry.\par\smallskip\noindent The cost is a little less power when every mark is well behaved. With far-out marks, trimming often finds more.\end{furtherbox}
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 18 children who each sat three tests. One child had a terrible day in Maths. That one mark drags the plain Maths average down.\par\smallskip\noindent Trimming sets the most extreme marks of each test aside. The comparison then rests on the middle marks, which one bad day cannot move far.\par\smallskip\noindent Each child is still compared with themselves. So the large gaps between strong and weak pupils drop out, as in the last two entries.\par\smallskip\noindent The cost is a little less power when every mark is well behaved. With far-out marks, trimming often finds more.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} The repeated-measures ANOVA of the last entry compares plain averages. A few far-out values can pull them. \code{based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}} with \code{matched\_\allowbreak{}by=} compares 20 \% trimmed averages instead. WRS2's rmanova runs the test. Its degrees of freedom are shrunk by Huynh and Feldt's epsilon, worked out from winsorised values (chapter 1). So the test allows for a lack of sphericity. \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} then compares each pair of subjects on the trimmed average of the differences. simplydata adjusts those p-values with Hochberg's method, through R p.adjust. WRS2's guide also names Hochberg, but its code uses Rom's cut-offs, which step through the sorted p-values like Hochberg's. In WRS2 1.1.7 they are worked out from the wrong column, so they are not used. Hochberg's method assumes the tests are independent or pull the same way. Add a group column that stays the same within a person to \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. Then you get a mixed ANOVA on trimmed averages, with Johansen's test of each term. If the groups of that column differ in size, simplydata stops with advice. WRS2 can then give wrong answers.
+\par\noindent\textbf{The idea.} The repeated-measures ANOVAs of the last two entries compare plain averages. A few far-out values can pull them. \code{based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}} with \code{matched\_\allowbreak{}by=} compares 20 \% trimmed averages instead. WRS2's rmanova runs the test. Its degrees of freedom are shrunk by Huynh and Feldt's epsilon, worked out from winsorised values (chapter 1). So the test allows for a lack of sphericity. \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} then compares each pair of subjects on the trimmed average of the differences. simplydata adjusts those p-values with Hochberg's method, through R p.adjust. WRS2's guide also names Hochberg, but its code uses Rom's cut-offs, which step through the sorted p-values like Hochberg's. In WRS2 1.1.7 they are worked out from the wrong column, so they are not used. Hochberg's method assumes the tests are independent or pull the same way. Add a group column that stays the same within a person to \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. Then you get a mixed ANOVA on trimmed averages, with Johansen's test of each term. If the groups of that column differ in size, simplydata stops with advice. WRS2 can then give wrong answers.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people are measured in each of three groups or more, such as subjects or weeks.\item A few values lie far out, and you want to compare the middles.\item Every person has a value in every group.\item For the mixed form, each group of the between column holds the same number of people.\end{itemize}
 
@@ -7174,7 +7207,7 @@ table.compare_averages_of("marks", for_each_group_in=["subject", "class"], match
                           based_on="trimmed averages")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry03.txt}
+\printedoutput{output/ch12_repeated_measures/entry04.txt}
 
 \par\noindent\textbf{Reading the answer.} The first code uses the 18 children of the made-up table \code{\textquotedbl{}marks\textquotedbl{}}, each with three subjects. The 20 \% trimmed averages are 63.5 in English, 63.8 in Maths and 70.2 in Science. The test gives F = 1.09, with 1.99 and 21.9 degrees of freedom, and p = 0.352. If the subjects were truly alike, differences this big or bigger would turn up in about 35 studies of 100. So the data cannot tell. The second code compares each pair. English is 8.92 lower than Science (95 \% CI -22.3 to 4.45), with Hochberg-adjusted p = 0.260. The intervals hold for all 3 pairs at once. The third code adds the class, with 6 children in each. Class gives Q = 3.61 and p = 0.094. Subject gives p = 0.302, and the interaction p = 0.953. No term shows a clear sign. In a report, write: \code{\textquotedbl{}On 20 \% trimmed averages,\allowbreak{} marks did not clearly differ between subjects.\allowbreak{} A robust repeated-measures ANOVA gave F = 1.\allowbreak{}09 (df = 1.\allowbreak{}99 and 21.\allowbreak{}9),\allowbreak{} p = 0.\allowbreak{}352.\allowbreak{}\textquotedbl{}}
 
@@ -7192,7 +7225,7 @@ table.compare_averages_of("marks", for_each_group_in=["subject", "class"], match
 
 \par\noindent\textbf{Sources.} Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 package. Behavior Research Methods 52(2):464-488. \url{https://doi.org/10.3758/s13428-019-01246-w}; Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of significance. Biometrika 75(4):800-802. \url{https://doi.org/10.1093/biomet/75.4.800}; Rom DM (1990). A sequentially rejective test procedure based on a modified Bonferroni inequality. Biometrika 77(3):663-665. \url{https://doi.org/10.1093/biomet/77.3.663}; Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8(3):254-274. \url{https://doi.org/10.1037/1082-989X.8.3.254}
 
-\needspace{16\baselineskip}\section{Error bars for the same people: within-subject confidence intervals}\label{entry:ch12_repeated_measures:4}
+\needspace{16\baselineskip}\section{Error bars for the same people: within-subject confidence intervals}\label{entry:ch12_repeated_measures:5}
 
 \noindent\textbf{Your question.} How should error bars look when the same people are measured in every group?
 
@@ -7226,7 +7259,7 @@ within_bars.keep_rows_where("kind", is_equal_to="error bar")
                                        - within_bars.get_cell_at(row=1, column="low")) / 2}
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry04.txt}
+\printedoutput{output/ch12_repeated_measures/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} The code reads Student's \code{\textquotedbl{}sleep\textquotedbl{}} from R: the extra hours of sleep of the same 10 patients with each of two drugs, 20 rows. It draws two charts, one with plain bars and one with \code{matched\_\allowbreak{}by=\textquotedbl{}ID\textquotedbl{}}. The book does not save the charts. Instead, the code reads the bars back with \code{get\_\allowbreak{}numbers\_\allowbreak{}drawn}. The bar numbers come from the chart's own table. The last line gives half the length of each bar. The plain bars reach 1.28 and 1.43 hours each way. The within-subject bars reach 0.622 each way, less than half as far. The gaps between patients have been taken out. The printout names Cousineau's method, Morey's correction and R's Rmisc. It warns that the bars show how sure the differences are, not how spread out the values are. In a figure legend, write: \code{\textquotedbl{}Error bars are within-subject 95 \% confidence intervals (Cousineau's method with Morey's correction).\allowbreak{}\textquotedbl{}} Such bars are only right if every patient has a value with each drug.
 
@@ -7236,7 +7269,7 @@ within_bars.keep_rows_where("kind", is_equal_to="error bar")
 
 \par\noindent\textbf{Sources.} Cousineau D (2005). Confidence intervals in within-subject designs: A simpler solution to Loftus and Masson's method. Tutorials in Quantitative Methods for Psychology 1(1):42-45. \url{https://doi.org/10.20982/tqmp.01.1.p042}; Morey RD (2008). Confidence intervals from normalized data: A correction to Cousineau (2005). Tutorials in Quantitative Methods for Psychology 4(2):61-64. \url{https://doi.org/10.20982/tqmp.04.2.p061}
 
-\needspace{16\baselineskip}\section{Matched columns by ranks: the Friedman, Quade and Page tests}\label{entry:ch12_repeated_measures:5}
+\needspace{16\baselineskip}\section{Matched columns by ranks: the Friedman, Quade and Page tests}\label{entry:ch12_repeated_measures:6}
 
 \noindent\textbf{Your question.} Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks?
 
@@ -7261,7 +7294,7 @@ table = sdata.get_example("clinic")
 table.compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_method="page")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry05.txt}
+\printedoutput{output/ch12_repeated_measures/entry06.txt}
 
 \par\noindent\textbf{Reading the answer.} The first lines turn the marks into one column per subject. The medians are 64.5 in Maths, 70.0 in Science and 62.0 in English. Kendall's W is 0.160 (95 \% CI 0.0216 to 0.528), so the pupils share only a weak common order. The Friedman test gives a chi-square of 5.78. A gap this big or bigger would turn up in about 6 studies of 100 if there were truly no difference. That is no proof that the subjects are alike. The next example uses the pain scores of 200 patients. R prints its note first. In 102 patients, two or more weeks have the same score. Tied scores share their ranks. The Quade test gives F = 202. Say pain truly did not change. Then a gap this big would turn up in fewer than 1 study in 10,000. Page's test gives the columns from week 8 to week 0. It asks whether pain rises in that order, so whether it falls over time. A trend this steady would turn up in fewer than 1 study in 10,000 if there were none. In a report, write it like this. \code{\textquotedbl{}Marks did not clearly differ between Maths,\allowbreak{} Science and English (Friedman test,\allowbreak{} chi-square 5.\allowbreak{}78,\allowbreak{} df 2,\allowbreak{} p = 0.\allowbreak{}056).\allowbreak{} Kendall's W was 0.\allowbreak{}160.\allowbreak{}\textquotedbl{}}
 
@@ -7279,7 +7312,7 @@ table.compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_
 
 \par\noindent\textbf{Sources.} Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701. \url{https://doi.org/10.1080/01621459.1937.10503522}; Kendall MG, Babington Smith B (1939). The Problem of m Rankings. The Annals of Mathematical Statistics 10(3):275-287. \url{https://doi.org/10.1214/aoms/1177732186}; Quade D (1979). Using Weighted Rankings in the Analysis of Complete Blocks with Additive Block Effects. Journal of the American Statistical Association 74(367):680-683. \url{https://doi.org/10.1080/01621459.1979.10481670}; Page EB (1963). Ordered Hypotheses for Multiple Treatments: A Significance Test for Linear Ranks. Journal of the American Statistical Association 58(301):216-230. \url{https://doi.org/10.1080/01621459.1963.10500843}
 
-\needspace{16\baselineskip}\section{Yes or no, asked three times or more: Cochran's Q test}\label{entry:ch12_repeated_measures:6}
+\needspace{16\baselineskip}\section{Yes or no, asked three times or more: Cochran's Q test}\label{entry:ch12_repeated_measures:7}
 
 \noindent\textbf{Your question.} The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change?
 
@@ -7301,7 +7334,7 @@ table.add_group_column("pain_8", from_column="pain_week_8", cut_at=[4], names=["
 table.compare_matched_columns("pain_0", "pain_4", "pain_8")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry06.txt}
+\printedoutput{output/ch12_repeated_measures/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The first three lines come from \code{add\_\allowbreak{}group\_\allowbreak{}column}. They count the patients in pain at each week. There were 187 at week 0, 160 at week 4 and 124 at week 8, out of 200. So fewer patients were in pain over time. Cochran's Q is 85.6 with 2 degrees of freedom. Say the share in pain truly stayed the same. Then a change this big would turn up in fewer than 1 study in 10,000. The last line names the test and the value counted as yes. To see which weeks differ, compare pairs of weeks with \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}. Then adjust the p-values for the number of pairs (chapter 5). In a report, write it like this. \code{\textquotedbl{}The share of patients in pain fell from 187 of 200 at week 0 to 124 of 200 at week 8.\allowbreak{} Cochran's Q test gave Q = 85.\allowbreak{}6 (df 2,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}} Give the three counts too. They say how big the change is, which the p-value does not.
 
@@ -7311,7 +7344,7 @@ table.compare_matched_columns("pain_0", "pain_4", "pain_8")
 
 \par\noindent\textbf{Sources.} Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37(3-4):256-266. \url{https://doi.org/10.1093/biomet/37.3-4.256}
 
-\needspace{16\baselineskip}\section{Each group's own level: group-level predictions (BLUPs)}\label{entry:ch12_repeated_measures:7}
+\needspace{16\baselineskip}\section{Each group's own level: group-level predictions (BLUPs)}\label{entry:ch12_repeated_measures:8}
 
 \noindent\textbf{Your question.} Which schools do better or worse than the average, after allowing for hours of study?
 
@@ -7331,7 +7364,7 @@ result = table.find_group_levels_of("marks", using=["hours"], grouped_by="school
 result.keep_rows_where("term", is_equal_to="School A")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry07.txt}
+\printedoutput{output/ch12_repeated_measures/entry08.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line names the model: 180 pupils in 12 schools. The next line says how to read the rest. The average starting level is 34.4 marks, where hours is 0. Each school then gets a line, from the lowest to the highest. School C is lowest, at -10.8 from the average, so its own level is 23.5 (after rounding). School D is highest, at +8.34, with its own level at 42.7. School A is at -5.52 (95 \% interval -8.87 to -2.17). Its interval does not reach 0, so School A is likely below the average. Intervals that cross 0, such as School J's, do not say that. The note repeats the warning: these levels are shrunk and carry uncertainty. The last line keeps only the row of School A. In a report, write it like this. \code{\textquotedbl{}After allowing for hours of study,\allowbreak{} School A's own level was 28.\allowbreak{}8 marks,\allowbreak{} against 34.\allowbreak{}4 for the average school.\allowbreak{} The gap had a 95 \% interval of -8.\allowbreak{}87 to -2.\allowbreak{}17.\allowbreak{}\textquotedbl{}}
 
@@ -7341,7 +7374,7 @@ result.keep_rows_where("term", is_equal_to="School A")
 
 \par\noindent\textbf{Sources.} Robinson GK (1991). That BLUP is a Good Thing: The Estimation of Random Effects. Statistical Science 6(1):15-32. \url{https://doi.org/10.1214/ss/1177011926}; Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28(4):948-952. \url{https://doi.org/10.1093/beheco/arx023}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
 
-\needspace{16\baselineskip}\section{Each group its own slope: random slopes}\label{entry:ch12_repeated_measures:8}
+\needspace{16\baselineskip}\section{Each group its own slope: random slopes}\label{entry:ch12_repeated_measures:9}
 
 \noindent\textbf{Your question.} Reaction times grow with each day of a sleep study. Does each person slow down at their own pace?
 
@@ -7360,7 +7393,7 @@ table = sdata.get_example("sleepstudy", from_r_package="lme4")
 table.explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="Days")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry08.txt}
+\printedoutput{output/ch12_repeated_measures/entry09.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line loads the table from R. Each extra day of the study goes with a reaction time 10.5 milliseconds slower (95 \% CI 7.44 to 13.5). Say there were truly no change. Then a slope this steep would turn up in fewer than 1 study in 10,000. The average person starts at 251 milliseconds. The starting levels vary between people with a variance of 612. The variance within people is 655. The slopes vary with a variance of 35.1. The link between starting level and slope is 0.0656, close to none. So slow starters do not clearly slow down faster. The R squared is 0.279 from days alone. It is 0.799 with each person's own line. So people differ a lot. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept and a random slope for days,\allowbreak{} per person (18 people).\allowbreak{} Each extra day of the study went with a reaction time 10.\allowbreak{}5 ms slower (95 \% CI 7.\allowbreak{}44 to 13.\allowbreak{}5; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -7370,7 +7403,7 @@ table.explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="D
 
 \par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}; Schielzeth H, Forstmeier W (2009). Conclusions beyond support: overconfident estimates in mixed models. Behavioral Ecology 20(2):416-420. \url{https://doi.org/10.1093/beheco/arn145}; Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12. \url{https://doi.org/10.1046/j.1365-2869.2003.00337.x}
 
-\needspace{16\baselineskip}\section{Within a group or between groups: centring a column}\label{entry:ch12_repeated_measures:9}
+\needspace{16\baselineskip}\section{Within a group or between groups: centring a column}\label{entry:ch12_repeated_measures:10}
 
 \noindent\textbf{Your question.} Do pupils who study more than their school's average do better, and do schools that study more do better?
 
@@ -7396,13 +7429,13 @@ table.explain("marks", using=["hours_in_school", "school_hours"], grouped_by="sc
  "pupil 1, school average": table.get_cell_at(row=0, column="school_hours")}
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry09.txt}
+\printedoutput{output/ch12_repeated_measures/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} The code makes three columns and fits the model on all 180 pupils in 12 schools. Within a school, each extra hour goes with 2.82 more marks (95 \% CI 2.39 to 3.26). With no true link, fewer than 1 study in 10,000 would show this. Between schools, each extra hour of the school's average goes with 2.85 more marks. But its interval runs from -3.23 to 8.92, and p = 0.321. So the data cannot tell whether schools that study more do better. Only 12 school averages carry this slope, and they lie close together. The ICC is 0.411. The last line shows the three new cells of pupil 1. Centred on all pupils, the pupil's hours are -0.698. Centred in the school, they are -1.47, below the school's average of 5.77. In a report, write: \code{\textquotedbl{}Within schools,\allowbreak{} each extra hour went with 2.\allowbreak{}82 more marks (95 \% CI 2.\allowbreak{}39 to 3.\allowbreak{}26).\allowbreak{} The slope between schools was unclear (2.\allowbreak{}85; 95 \% CI -3.\allowbreak{}23 to 8.\allowbreak{}92; Satterthwaite t-tests).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Sources.} Enders CK, Tofighi D (2007). Centering predictor variables in cross-sectional multilevel models: a new look at an old issue. Psychological Methods 12(2):121-138. \url{https://doi.org/10.1037/1082-989X.12.2.121}; Kreft IGG, de Leeuw J, Aiken LS (1995). The effect of different forms of centering in hierarchical linear models. Multivariate Behavioral Research 30(1):1-21. \url{https://doi.org/10.1207/s15327906mbr3001_1}
 
-\needspace{16\baselineskip}\section{Groups inside groups, and groups that cross: nested and crossed random effects}\label{entry:ch12_repeated_measures:10}
+\needspace{16\baselineskip}\section{Groups inside groups, and groups that cross: nested and crossed random effects}\label{entry:ch12_repeated_measures:11}
 
 \noindent\textbf{Your question.} My pupils sit in classes inside schools. How do I allow for both, and what if two groupings cross?
 
@@ -7423,7 +7456,7 @@ table = sdata.get_example("VerbAgg", from_r_package="lme4")
 table.explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry10.txt}
+\printedoutput{output/ch12_repeated_measures/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model has classes inside schools. Each extra hour goes with 2.78 more marks (95 \% CI 2.35 to 3.21). The variance between schools is 29.3, between classes of a school 4.30, and within classes 45.5. So about 37 \% of the leftover differences lies between schools and 5 \% between classes. Pupils of a class are only a little more alike than pupils of a school. The R squared is 0.368 from hours alone and 0.637 with the groups. The second model asks whether each person would curse or scold. Its outcome is yes or no, so the model gives odds ratios. Each extra point on an anger scale multiplies the odds of yes by 1.06 (95 \% CI 1.02 to 1.09). The odds of men are 1.38 times those of women (95 \% CI 0.946 to 2.01). A gap this big or bigger would turn up in about 10 studies of 100 if there were truly no difference. The variance is 1.80 between people and 1.28 between questions. So both groupings matter. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with random intercepts for school and for class within school.\allowbreak{} Each extra hour of study went with 2.\allowbreak{}78 more marks (95 \% CI 2.\allowbreak{}35 to 3.\allowbreak{}21; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -7437,13 +7470,13 @@ table.explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="
 
 \par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59(4):390-412. \url{https://doi.org/10.1016/j.jml.2007.12.005}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}
 
-\needspace{16\baselineskip}\section{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}\label{entry:ch12_repeated_measures:11}
+\needspace{16\baselineskip}\section{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}\label{entry:ch12_repeated_measures:12}
 
 \noindent\textbf{Your question.} Four diets were each given to whole chicks, weighed many times. How sure can I be about the diets, and how do I test a column by comparing two models?
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A t-test has degrees of freedom. They say how much the data can tell you about the wobble of a value. More degrees of freedom means the wobble is better known, and the interval is narrower.\par\smallskip\noindent In a mixed model, the degrees of freedom are not simply the number of rows. A diet given to whole chicks can only learn from the chicks. With 50 chicks, that is 50 pieces of news, not 578.\par\smallskip\noindent Satterthwaite's method works out a fair number for each effect. With few groups, the number is small, and the p-value is a little larger. That is the honest answer.\par\smallskip\noindent Comparing two models is another way to ask the same question. Fit one model with the column and one without. If the column helps, the model with it fits clearly better.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} \code{explain()} with \code{grouped\_\allowbreak{}by=} gives Wald z-tests by default. They treat the wobble of each effect as known exactly. With many groups that is fine. With few groups it is not, and the p-values come out too small. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives t-tests instead, as R lmerTest does. Their degrees of freedom are worked out from how much the data say about each effect. These are Satterthwaite degrees of freedom. A column that is the same for every row of a group can only learn from the groups. So it gets few degrees of freedom when there are few groups, and a wider interval. The Kenward-Roger method, a close cousin, is \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}}; it also adjusts the wobble of each effect. A second way to test a column is to compare two models. \code{compare\_\allowbreak{}models} with \code{grouped\_\allowbreak{}by=} fits the model with and without breakfast. REML values of models with different columns cannot be compared. So \code{compare\_\allowbreak{}models} refits both by maximum likelihood (chapter 2) first, as R \code{anova()} does. Then it gives a likelihood-ratio test (chapter 9) and the AIC of each model. Both ways answer the same question. With many groups, they agree closely. The order of the rows does not matter for either.
+\par\noindent\textbf{The idea.} \code{explain()} with \code{grouped\_\allowbreak{}by=} gives Wald z-tests by default. They treat the wobble of each effect as known exactly. With many groups that is fine. With few groups it is not, and the p-values come out too small. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives t-tests instead, as R lmerTest does. Their degrees of freedom are worked out from how much the data say about each effect. These are Satterthwaite degrees of freedom. A column that is the same for every row of a group can only learn from the groups. So it gets few degrees of freedom when there are few groups, and a wider interval. The Kenward-Roger method of the next entry is a close cousin. A second way to test a column is to compare two models. \code{compare\_\allowbreak{}models} with \code{grouped\_\allowbreak{}by=} fits the model with and without breakfast. REML values of models with different columns cannot be compared. So \code{compare\_\allowbreak{}models} refits both by maximum likelihood (chapter 2) first, as R \code{anova()} does. Then it gives a likelihood-ratio test (chapter 9) and the AIC of each model. Both ways answer the same question. With many groups, they agree closely. The order of the rows does not matter for either.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You fitted a mixed model with few groups, say fewer than 50.\item You want t-tests and intervals that allow for the number of groups.\item You want to test whether one or more columns help, by comparing two mixed models of the same rows.\end{itemize}
 
@@ -7459,7 +7492,7 @@ tests = table.compare_models("marks", using=["hours"], against=["hours", "breakf
 tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry11.txt}
+\printedoutput{output/ch12_repeated_measures/entry12.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model uses R's practice table \code{\textquotedbl{}ChickWeight\textquotedbl{}}. It holds 50 chicks on 4 diets, each weighed up to 12 times. Each extra day goes with 8.72 g more weight. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 \% CI 17.5 to 55.6). The test of all four diets gives F = 6.28, with 3 and 46.0 degrees of freedom. A chick keeps its diet in every row. So the test can only learn from the 50 chicks, not from the 578 rows. Say the diets truly did not differ. Then a gap this big would turn up in about 1 study of 1000. The second part uses the pupils again. It compares the models with and without breakfast. Both are refitted by maximum likelihood. The AIC falls from 1244 to 1238 with breakfast, by 5.26 (the AICs are rounded). The likelihood-ratio test gives a chi-square of 7.26 with 1 degree of freedom. A gap this big or bigger would turn up in about 1 study of 100 if breakfast truly did not help. The last line keeps only the row of the chi-square. In a report, write it like this. \code{\textquotedbl{}Chicks on diet 3 weighed 36.\allowbreak{}5 g more than chicks on diet 1 (95 \% CI 17.\allowbreak{}5 to 55.\allowbreak{}6; p = 0.\allowbreak{}0003).\allowbreak{} This used a linear mixed model with a random intercept for chick and Satterthwaite degrees of freedom.\allowbreak{}\textquotedbl{}}
 
@@ -7471,13 +7504,38 @@ tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 
 \par\noindent\textbf{Why simplydata chose this.} Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R \code{anova()} refits lme4 models). REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum likelihood first (Pinheiro \& Bates 2000; Bates et al. 2015).
 
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}}: R lmerTest::\code{lmer()}
-
-\par\noindent\textbf{Why simplydata chose this.} t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest \code{contest(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})} with pbkrtest \code{vcovAdj()}) instead of Wald z-tests; F tests of whole group columns the same way. Kenward \& Roger 1997 adjust both the standard errors (for the uncertainty in the estimated variances) and the degrees of freedom of REML fits, which keeps the error rate near 5 \% with few groups (Luke 2017). It needs the REML fit, which \code{explain()} always uses. pbkrtest works with a matrix of rows by rows, so it is slow on large tables.
-
 \par\noindent\textbf{Sources.} Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114. \url{https://doi.org/10.2307/3002019}; Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \url{https://doi.org/10.3758/s13428-016-0809-y}; Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \url{https://doi.org/10.2307/2533558}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
-\needspace{16\baselineskip}\section{Yes or no and counts in groups: generalised linear mixed models}\label{entry:ch12_repeated_measures:12}
+\needspace{16\baselineskip}\section{Tests that allow for unsure variances: the Kenward-Roger method}\label{entry:ch12_repeated_measures:13}
+
+\noindent\textbf{Your question.} My diets were given to only 50 chicks. Can the tests of the diets also allow for how unsure the variances are?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you weigh a parcel on a kitchen scale. You know the scale can be a little off. So you say the parcel weighs 2 kilos, give or take 50 grams.\par\smallskip\noindent Now say you do not really know how good the scale is. You only guessed it from a few test weights. Then your give or take should be a little wider. Your guess about the scale may itself be off.\par\smallskip\noindent A mixed model is in the same spot. It guesses how much the groups vary from the same data. With few groups, that guess is shaky.\par\smallskip\noindent Kenward and Roger's method allows for the shaky guess. It adjusts the wobble of each effect, and then picks the degrees of freedom to fit. So the p-values stay honest when there are few groups.\par\smallskip\noindent With many groups the guess is good. Then the method changes little, as with the 50 chicks here.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The last entry gave the diets of 50 chicks t-tests with Satterthwaite degrees of freedom. Those tests still treat the variances between and within chicks as known. They are not known. They are estimated from the same 50 chicks. Kenward and Roger's method allows for that. It adjusts the wobble of each effect for how unsure the variances are, and most often makes it a little larger. Then it works out the degrees of freedom to match. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}} does this, as R lmerTest does with the pbkrtest package. It also tests a group column with three or more groups as a whole. The method needs the REML fit, and \code{explain()} always fits by REML. It is only for outcomes that are numbers. In a simulation study, both methods kept false alarms near the planned rate, even with few groups. With few groups, or groups of unequal size, its answer can differ from Satterthwaite's. In some designs with groups of equal size, the two agree exactly. The work grows fast with the number of rows. Above 3000 rows, the printout says it may be slow and points to \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}. R's emmeans package uses the same limit of 3000 rows.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You fitted a mixed model of numbers with few groups.\item The groups differ in size, or some rows are missing.\item You want tests that allow for how unsure the estimated variances are.\item The table has no more than a few thousand rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The table has many thousands of rows. Kenward-Roger is then slow; use \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} (this chapter).\item The outcome is yes or no, or a count. Kenward-Roger is only for numbers; use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} or \code{outcome=\textquotedbl{}counts\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} (this chapter).\item The rows do not come in groups. Use \code{table.\allowbreak{}explain} without \code{grouped\_\allowbreak{}by=} (chapter 8).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("ChickWeight", from_r_package="datasets")
+table.explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="kenward-roger")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The code fits the model of the last entry to R's \code{\textquotedbl{}ChickWeight\textquotedbl{}} again: 50 chicks on 4 diets, 578 rows. Only the tests change. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 \% CI 17.5 to 55.6). Say the diets truly did not differ. Then a gap this big would turn up in fewer than 1 study in 1000 (p = 0.0004). The test of all four diets gives F = 6.27, with 3 and 45.5 degrees of freedom. The last entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. A chick keeps its diet in every row. So the tests of the diets learn from the chicks, not from the rows. Diet 2 gives a gap of 16.2 g (95 \% CI -2.85 to 35.3). A gap this big or bigger would turn up in about 9 studies of 100 if there were truly no difference. So the data cannot tell whether diet 2 differs from diet 1. The P-values line names the R calls. The table has fewer than 3000 rows, so there is no note about speed. In a report, write it like this. \code{\textquotedbl{}Chicks on diet 3 weighed 36.\allowbreak{}5 g more than chicks on diet 1 (95 \% CI 17.\allowbreak{}5 to 55.\allowbreak{}6; p = 0.\allowbreak{}0004).\allowbreak{} We used a linear mixed model with a random intercept for chick,\allowbreak{} with Kenward-Roger tests.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}}: R lmerTest::\code{lmer()}
+
+\par\noindent\textbf{Why simplydata chose this.} t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest \code{contest(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})} with pbkrtest \code{vcovAdj()}) instead of Wald z-tests; F tests of whole group columns the same way. Kenward \& Roger 1997 adjust both the standard errors (for the uncertainty in the estimated variances) and the degrees of freedom of REML fits, which keeps the error rate near 5 \% with few groups (Luke 2017). It needs the REML fit, which \code{explain()} always uses. pbkrtest (Halekoh \& H\o{}jsgaard 2014) works with a matrix of rows by rows, so it is slow on large tables.
+
+\par\noindent\textbf{Sources.} Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \url{https://doi.org/10.2307/2533558}; Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \url{https://doi.org/10.3758/s13428-016-0809-y}; Halekoh U, H\o{}jsgaard S (2014). A Kenward-Roger Approximation and Parametric Bootstrap Methods for Tests in Linear Mixed Models - The R Package pbkrtest. Journal of Statistical Software 59(9):1-32. \url{https://doi.org/10.18637/jss.v059.i09}; Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package. \url{https://CRAN.R-project.org/package=emmeans}
+
+\needspace{16\baselineskip}\section{Yes or no and counts in groups: generalised linear mixed models}\label{entry:ch12_repeated_measures:14}
 
 \noindent\textbf{Your question.} Does each extra hour of study raise the odds of passing, when pupils of a school are alike?
 
@@ -7498,7 +7556,7 @@ table = sdata.get_example("school")
 table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry12.txt}
+\printedoutput{output/ch12_repeated_measures/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model is about passing. Each extra hour multiplies the odds of passing by 1.94 (95 \% CI 1.55 to 2.42). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The variance between schools is 2.14 on the log-odds scale. The R squared is 0.324 from hours alone and 0.591 with the schools. So schools matter a lot for passing. The second model is about days absent. Each extra hour multiplies the expected number of days absent by 0.861 (95 \% CI 0.828 to 0.895). Pupils who study more miss fewer days. Here the variance between schools is 0. The note calls this a singular fit. So the data cannot tell the schools apart in days absent. There is no R squared for this model. In a report, write it like this. \code{\textquotedbl{}We fitted a logistic mixed model with a random intercept for school.\allowbreak{} Each extra hour of study multiplied the odds of passing by 1.\allowbreak{}94 (95 \% CI 1.\allowbreak{}55 to 2.\allowbreak{}42; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -7512,7 +7570,7 @@ table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="scho
 
 \par\noindent\textbf{Sources.} Breslow NE, Clayton DG (1993). Approximate Inference in Generalized Linear Mixed Models. Journal of the American Statistical Association 88(421):9-25. \url{https://doi.org/10.1080/01621459.1993.10594284}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \url{https://doi.org/10.1111/j.2041-210x.2012.00261.x}
 
-\needspace{16\baselineskip}\section{Effects for the whole population: generalised estimating equations (GEE)}\label{entry:ch12_repeated_measures:13}
+\needspace{16\baselineskip}\section{Effects for the whole population: generalised estimating equations (GEE)}\label{entry:ch12_repeated_measures:15}
 
 \noindent\textbf{Your question.} I want the effect of hours of study on passing across all pupils, not within one school. How do I allow for the schools?
 
@@ -7534,9 +7592,9 @@ table = sdata.get_example("school")
 table.add_predicted_column("marks", using=["hours"], grouped_by="school", effects="for the whole population")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry13.txt}
+\printedoutput{output/ch12_repeated_measures/entry15.txt}
 
-\par\noindent\textbf{Reading the answer.} Each extra hour of study multiplies the odds of passing by 1.64 (95 \% CI 1.41 to 1.90). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed model of entry 12 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as expected. It averages over schools with high and low starting levels. The method line names the working correlation, \code{\textquotedbl{}exchangeable\textquotedbl{}}. The next line gives it: 0.199 between two pupils of a school. The note warns that 12 schools are too few. The robust errors may be too small, so the interval may be too narrow. Read it with care. GEE gives no AIC, BIC or R squared. The last line comes from \code{add\_\allowbreak{}predicted\_\allowbreak{}column}, run on a model of marks. It adds a column \code{\textquotedbl{}predicted marks\textquotedbl{}} with the fitted value of each pupil. In a report, write it like this. \code{\textquotedbl{}Across the population of pupils,\allowbreak{} each extra hour of study multiplied the odds of passing by 1.\allowbreak{}64.\allowbreak{} This used GEE with an exchangeable working correlation and cluster-robust errors.\allowbreak{} With only 12 schools,\allowbreak{} the interval (1.\allowbreak{}41 to 1.\allowbreak{}90) may be too narrow.\allowbreak{}\textquotedbl{}}
+\par\noindent\textbf{Reading the answer.} Each extra hour of study multiplies the odds of passing by 1.64 (95 \% CI 1.41 to 1.90). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed model of entry 14 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as expected. It averages over schools with high and low starting levels. The method line names the working correlation, \code{\textquotedbl{}exchangeable\textquotedbl{}}. The next line gives it: 0.199 between two pupils of a school. The note warns that 12 schools are too few. The robust errors may be too small, so the interval may be too narrow. Read it with care. GEE gives no AIC, BIC or R squared. The last line comes from \code{add\_\allowbreak{}predicted\_\allowbreak{}column}, run on a model of marks. It adds a column \code{\textquotedbl{}predicted marks\textquotedbl{}} with the fitted value of each pupil. In a report, write it like this. \code{\textquotedbl{}Across the population of pupils,\allowbreak{} each extra hour of study multiplied the odds of passing by 1.\allowbreak{}64.\allowbreak{} This used GEE with an exchangeable working correlation and cluster-robust errors.\allowbreak{} With only 12 schools,\allowbreak{} the interval (1.\allowbreak{}41 to 1.\allowbreak{}90) may be too narrow.\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain effects=}: statsmodels \code{GEE()}.fit(), \code{astype()}, \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Binomial()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}
 
@@ -7548,7 +7606,7 @@ table.add_predicted_column("marks", using=["hours"], grouped_by="school", effect
 
 \par\noindent\textbf{Sources.} Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \url{https://doi.org/10.2307/2531734}; Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21(4):467-474. \url{https://doi.org/10.1097/EDE.0b013e3181caeb90}; Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \url{https://doi.org/10.1111/j.0006-341X.2001.00126.x}
 
-\needspace{16\baselineskip}\section{How alike rows of a group are: working correlations in GEE, including AR(1)}\label{entry:ch12_repeated_measures:14}
+\needspace{16\baselineskip}\section{How alike rows of a group are: working correlations in GEE, including AR(1)}\label{entry:ch12_repeated_measures:16}
 
 \noindent\textbf{Your question.} My rows are classes inside schools, or visits in time order. Which working correlation should GEE assume?
 
@@ -7582,7 +7640,7 @@ table.explain("pain", using=["week"], grouped_by="patient", effects="for the who
               within_groups="by gap in time")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry14.txt}
+\printedoutput{output/ch12_repeated_measures/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model allows for classes inside schools. Each extra hour goes with 2.78 more marks (95 \% CI 2.42 to 3.14). The working variances are 26.5 between schools, 4.29 between classes of a school, and 46.0 within. The note warns that 12 schools are too few for robust errors. The next three models use the pain scores of 200 patients at weeks 0, 4 and 8. \code{gather\_\allowbreak{}into\_\allowbreak{}rows} makes one row per patient and week. \code{sort\_\allowbreak{}by} puts the weeks of each patient in time order. The \code{AR(1)} model gives a working correlation of 0.784 between neighbouring weeks. The unstructured model gives one for each pair of weeks: 0.732, 0.681 and 0.733. The model by gap in time gives 0.732 for weeks next to each other, and 0 further apart. All three give the same effects. Pain is 2.01 lower at week 8 than at week 0 (95 \% CI -2.21 to -1.81). They agree because each patient has all three weeks, and the model has one effect per week. With missing weeks or a number column, the choice would matter more. In a report, write it like this. \code{\textquotedbl{}Across the population of patients,\allowbreak{} pain was 2.\allowbreak{}01 lower at week 8 than at week 0 (95 \% CI -2.\allowbreak{}21 to -1.\allowbreak{}81).\allowbreak{} This used GEE with an AR(1) working correlation and cluster-robust errors.\allowbreak{}\textquotedbl{}}
 
@@ -7604,7 +7662,7 @@ table.explain("pain", using=["week"], grouped_by="patient", effects="for the who
 
 \par\noindent\textbf{Sources.} Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \url{https://doi.org/10.2307/2531734}; Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951. \url{https://doi.org/10.1080/03610919408813210}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
-\needspace{16\baselineskip}\section{Neighbours in time inside each group: a mixed model with AR(1) rows}\label{entry:ch12_repeated_measures:15}
+\needspace{16\baselineskip}\section{Neighbours in time inside each group: a mixed model with AR(1) rows}\label{entry:ch12_repeated_measures:17}
 
 \noindent\textbf{Your question.} Each person is measured every day. Are rows next in time more alike than the mixed model assumes?
 
@@ -7627,7 +7685,7 @@ r = table.explain("Reaction", using=["Days"], grouped_by="Subject",
  "correlation of neighbours": r.get_cell_at(row=2, column="estimate")}
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry15.txt}
+\printedoutput{output/ch12_repeated_measures/entry17.txt}
 
 \par\noindent\textbf{Reading the answer.} The code reads \code{\textquotedbl{}sleepstudy\textquotedbl{}} from R's lme4: the reaction times of 18 people kept short of sleep, on each of 10 days. That makes 180 rows. Each extra day goes with 10.5 milliseconds more reaction time (95 \% CI 7.81 to 13.1). The starting levels of the people spread by 31.7, and what is left over by 37.6. Neighbouring days of one person have a correlation of 0.653 (95 \% CI 0.434 to 0.799). Days two steps apart are less alike. The model with \code{AR(1)} has an AIC of 1746, against 1794 without it. The likelihood-ratio test gives chi-square = 50.3 with 1 degree of freedom. If neighbours were truly not alike, a gap this big would turn up in fewer than 1 study in 10,000. Take care: each person may also have their own slope (this chapter). A missed slope can look like alike neighbours. In a report, write: \code{\textquotedbl{}A mixed model with AR(1) rows gave a neighbour correlation of 0.\allowbreak{}653 (95 \% CI 0.\allowbreak{}434 to 0.\allowbreak{}799).\allowbreak{}\textquotedbl{}}
 
@@ -7637,7 +7695,7 @@ r = table.explain("Reaction", using=["Days"], grouped_by="Subject",
 
 \par\noindent\textbf{Sources.} Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
-\needspace{16\baselineskip}\section{Ordered answers in groups: ordinal GEE}\label{entry:ch12_repeated_measures:16}
+\needspace{16\baselineskip}\section{Ordered answers in groups: ordinal GEE}\label{entry:ch12_repeated_measures:18}
 
 \noindent\textbf{Your question.} Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course?
 
@@ -7662,7 +7720,7 @@ table.explain("teaching", using=["would_recommend"], outcome="ordered groups",
               grouped_by="programme", effects="for the whole population", within_groups="independent")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry16.txt}
+\printedoutput{output/ch12_repeated_measures/entry18.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model links the students of a programme by a global odds ratio of 0.903. Below 1, students of a programme are, if anything, a little less alike than chance. It says students who disagree that they would recommend the course have odds of a higher rating 0.0869 times those who agree. Then comes a note. statsmodels had to adjust the working correlation of some programmes. The note says to compare with the second model, and the gap is large. With \code{within\_\allowbreak{}groups=\textquotedbl{}independent\textquotedbl{}}, the same odds ratio is 0.765 (95 \% CI 0.252 to 2.32). A gap this big or bigger would turn up in about 64 studies of 100 if there were truly no difference. None of the four odds ratios is clear there. So the strong effect of the first model most likely comes from the adjustment, not from the data. Both models also warn that 3 programmes are far too few for robust errors. So neither interval can be trusted. In a report, write it like this. \code{\textquotedbl{}With only three programmes,\allowbreak{} an ordinal GEE could not give intervals we could trust.\allowbreak{} We therefore report no population-average effect of recommending the course on the teaching rating.\allowbreak{}\textquotedbl{}}
 
@@ -7676,7 +7734,7 @@ table.explain("teaching", using=["would_recommend"], outcome="ordered groups",
 
 \par\noindent\textbf{Sources.} Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036. \url{https://doi.org/10.1080/01621459.1996.10476973}; Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \url{https://doi.org/10.1111/j.0006-341X.2001.00126.x}
 
-\needspace{16\baselineskip}\section{Each person gets both treatments: crossover trials}\label{entry:ch12_repeated_measures:17}
+\needspace{16\baselineskip}\section{Each person gets both treatments: crossover trials}\label{entry:ch12_repeated_measures:19}
 
 \noindent\textbf{Your question.} Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood?
 
@@ -7696,13 +7754,13 @@ table.compare_averages_of("auc", for_each_group_in="formulation", matched_by="su
                           same_within=[0.8, 1.25])
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry17.txt}
+\printedoutput{output/ch12_repeated_measures/entry19.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line counts 18 people, 9 in each sequence. The values are the AUC: the area under the curve of drug level over time, a measure of total exposure. The test tablet gives a drug level 94.74 \% of the reference level, as a ratio of geometric means. The 90 \% interval runs from 88.18 \% to 101.80 \%. The within-subject CV is 12.39 \%. That is how much one person's level varies from one period to the next. The next line checks the limits. The interval lies inside 80.00 \% to 125.00 \%. So the two tablets count as bioequivalent. The method line names the model and the limits. The last line says why simplydata does not test for carry-over first. In a report, write it like this. \code{\textquotedbl{}This was a 2 x 2 crossover trial of 18 volunteers.\allowbreak{} The test tablet gave 94.\allowbreak{}74 \% of the reference tablet's drug level (90 \% CI 88.\allowbreak{}18 \% to 101.\allowbreak{}80 \%).\allowbreak{} This lies within the limits of 80.\allowbreak{}00 \% to 125.\allowbreak{}00 \%,\allowbreak{} so the two are bioequivalent.\allowbreak{} The within-subject CV was 12.\allowbreak{}39 \%.\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Sources.} Senn S (2002). Cross-over Trials in Clinical Research. 2nd ed. Wiley, Chichester. \url{https://doi.org/10.1002/0470854596}; European Medicines Agency, Committee for Medicinal Products for Human Use (2010). Guideline on the Investigation of Bioequivalence. CPMP/EWP/QWP/1401/98 Rev. 1/Corr**. \url{https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1_en.pdf}; Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8(12):1421-1432. \url{https://doi.org/10.1002/sim.4780081202}
 
-\needspace{16\baselineskip}\section{Several rows from each unit: nested ANOVA}\label{entry:ch12_repeated_measures:18}
+\needspace{16\baselineskip}\section{Several rows from each unit: nested ANOVA}\label{entry:ch12_repeated_measures:20}
 
 \noindent\textbf{Your question.} Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen?
 
@@ -7725,7 +7783,7 @@ rats = {"treatment": ["control"] * 12 + ["glucose"] * 12 + ["glucose and fructos
 sdata.table(rats).compare_averages_of("glycogen", for_each_group_in="treatment", grouped_by="rat")
 \end{lstlisting}
 
-\printedoutput{output/ch12_repeated_measures/entry18.txt}
+\printedoutput{output/ch12_repeated_measures/entry20.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line counts 36 rows from 6 rats in 3 diets. It says the diet is tested against the rats, not the rows. The average glycogen is 140 with the control diet, 151 with glucose and 135 with glucose and fructose. The test gives F = 2.93 with 2 and 3 degrees of freedom. A gap this big or bigger would turn up in about 20 studies of 100 if there were truly no difference. With only 6 rats, the test has little power. So this is no proof that the diets are alike. The variance between rats is 38.9, and within a rat 32.5. So about 54 \% of the leftover differences lies between rats. The readings of a rat are much alike. Counting them as 36 separate rats would make the p-value far too small. In a report, write it like this. \code{\textquotedbl{}Average liver glycogen was 151 with glucose,\allowbreak{} against 140 with the control diet.\allowbreak{} A nested ANOVA with rats as units gave F = 2.\allowbreak{}93 (df 2 and 3,\allowbreak{} p = 0.\allowbreak{}197).\allowbreak{} This is no clear sign of a difference.\allowbreak{}\textquotedbl{}}
 
@@ -10771,11 +10829,11 @@ table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne"
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a factory that makes bolts. One day a machine is reset, and from then on the bolts are a little longer. On a chart of lengths, the line steps up.\par\smallskip\noindent A change-point search looks for such steps. It tries cutting the series in many places. It keeps the cuts that make each piece flat inside.\par\smallskip\noindent Each cut has a cost. Without a cost, the search would cut everywhere and call every wobble a step.\par\smallskip\noindent The size of the cost decides how many steps you find. So the answer depends on a setting, and a step found is a hint to check, not a proof.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Say nitrate in a river runs near 4 mg/L for over a year, then near 2.7. The point where the level jumps is a change point. \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in} splits the readings into pieces, each with its own average. It uses PELT, which searches all ways of cutting the series quickly and exactly. Each extra cut must pay a price, the change-point penalty. The default penalty is MBIC, a stricter form of BIC and the default of R's changepoint package. \code{penalty=\textquotedbl{}aic\textquotedbl{}} is smaller, so it finds as many points or more. \code{change=\textquotedbl{}average and spread\textquotedbl{}} lets the spread jump too. The method finds the points that its model and penalty allow. A smaller penalty finds more points, and a larger one fewer. A found point is not proof of a real event. It only says that the average looks different on the two sides. Linked neighbouring readings can look like small jumps. \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} runs Pettitt's test of a single change point instead. The readings must be in order and filled in. It runs in R.
+\par\noindent\textbf{The idea.} Say nitrate in a river runs near 4 mg/L for over a year, then near 2.7. The point where the level jumps is a change point. \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in} splits the readings into pieces, each with its own average. It uses PELT, which searches all ways of cutting the series quickly and exactly. Each extra cut must pay a price, the change-point penalty. The default penalty is MBIC, a stricter form of BIC and the default of R's changepoint package. \code{penalty=\textquotedbl{}aic\textquotedbl{}} is smaller, so it finds as many points or more. \code{change=\textquotedbl{}average and spread\textquotedbl{}} lets the spread jump too. The method finds the points that its model and penalty allow. A smaller penalty finds more points, and a larger one fewer. A found point is not proof of a real event. It only says that the average looks different on the two sides. Linked neighbouring readings can look like small jumps. \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} runs Pettitt's test of a single change point instead (next entry).
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You expect the level of a series to jump, but do not know when.\item You want each stretch between jumps, with its average.\item You want the same answer as R changepoint, with a known penalty.\end{itemize}
 
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You know the date of the change and want its size. Use \code{table.\allowbreak{}fit\_\allowbreak{}line} with \code{changes\_\allowbreak{}at=} (next entry, this chapter).\item The level changes slowly, not in jumps. Use \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (this chapter).\item You want a p-value for one change point. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (Pettitt's test), or \code{changes\_\allowbreak{}at=} if the date is known (this chapter).\end{itemize}
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You know the date of the change and want its size. Use \code{table.\allowbreak{}fit\_\allowbreak{}line} with \code{changes\_\allowbreak{}at=} (this chapter).\item The level changes slowly, not in jumps. Use \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (this chapter).\item You want a p-value for one change point. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (Pettitt's test, next entry), or \code{changes\_\allowbreak{}at=} if the date is known (this chapter).\end{itemize}
 
 \par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
 
@@ -10795,13 +10853,38 @@ table.find_change_points_in("reading")
 
 \par\noindent\textbf{Why simplydata chose this.} Changes in the average by PELT with the MBIC penalty (R changepoint::\code{cpt.\allowbreak{}mean(method = \textquotedbl{}PELT\textquotedbl{})}), after dividing by the noise estimated as the median absolute deviation of neighbouring differences / \code{sqrt(2)}. PELT finds the best set of changes exactly and fast (Killick, Fearnhead \& Eckley 2012); cpt.mean's own default method finds at most one change. MBIC is changepoint's default penalty (Zhang \& Siegmund 2007). cpt.mean assumes a noise of 1, so simplydata scales by a robust difference-based noise estimate (in the spirit of Hall, Kay \& Titterington 1990), its own step, said in the method line.
 
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}: R trend::\code{pettitt.\allowbreak{}test()}, stats::\code{time()}
-
-\par\noindent\textbf{Why simplydata chose this.} Pettitt's rank test for one change in level (R trend::\code{pettitt.\allowbreak{}test()}), with the change after the reading where the Mann-Whitney statistic of the split is largest, and its approximate p-value. Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the printout says too.
-
 \par\noindent\textbf{Sources.} Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107(500):1590-1598. \url{https://doi.org/10.1080/01621459.2012.737745}; Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32. \url{https://doi.org/10.1111/j.1541-0420.2006.00662.x}; Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19. \url{https://doi.org/10.18637/jss.v058.i03}
 
-\needspace{16\baselineskip}\section{Did a known event change the level or the trend: interrupted time series}\label{entry:ch18_time_series:15}
+\needspace{16\baselineskip}\section{Did the level change once, beyond chance: Pettitt's test}\label{entry:ch18_time_series:15}
+
+\noindent\textbf{Your question.} Did the yearly flow of the Nile drop once, and when? Could chance alone give a split this clear?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture the yearly rainfall of a town, written on cards in year order. Each card also gets a rank: 1 for the driest year, 2 for the next, and so on up.\par\smallskip\noindent Now cut the pile of cards in two. Say the early years were wetter. Then the early cards hold mostly high ranks, and the later cards mostly low ones.\par\smallskip\noindent Try every place to cut. The cut where the two piles differ most is the best guess for the change.\par\smallskip\noindent Then ask how often pure chance would give a cut this clear. That is the p-value. Only the ranks are used, so one very wet year cannot pull the answer far.\par\smallskip\noindent The test looks for one cut only. A series with two changes needs a search, such as PELT.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a river runs high for years, then drops and stays lower. Pettitt's test asks whether a series has one change in its level. It turns the readings into ranks first (chapter 4). Then it tries every place to split the series in two. At each split, it asks how far the ranks before lie above or below the ranks after. This is the Mann-Whitney statistic of the split (chapter 4). The split where it is largest is the likely change point. That largest value is called U*. The test needs no bell shape, because it uses ranks. \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} runs it, as R trend does. It gives a p-value for the change, which the PELT search of the last entry does not. The p-value is an approximation, good when it is below 0.5. At 0.5 or more, read it only as a rough guide; simplydata never prints more than 1. The test finds one change only. With two changes, it may find one of them, or neither. When more than half the readings share their value with another, the printout adds a note: ties weaken the ranks. The test also assumes that the readings are independent. The readings must be in time order and filled in.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You expect at most one change in the level of a series, at a time you do not know.\item You want a p-value for that change.\item The readings may be lopsided or have far-out values, so ranks suit them.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There may be several changes. Leave out \code{based\_\allowbreak{}on=} for the PELT search (last entry, this chapter).\item You know the date of the change. Use \code{table.\allowbreak{}fit\_\allowbreak{}line} with \code{changes\_\allowbreak{}at=} (next entry, this chapter).\item The level drifts slowly, not in a jump. Use \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (this chapter).\item Each reading is strongly linked to the one before. Check first with \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("Nile", from_r_package="datasets")
+table.find_change_points_in("Nile", sorted_by="time", based_on="ranks")
+\end{lstlisting}
+
+\printedoutput{output/ch18_time_series/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The code reads the Nile from R. It holds the yearly flow at Aswan from 1871 to 1970, in 100 million cubic metres. All 100 readings are used. The test finds the most likely change after 1898. The average flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. Say the level truly never changed. Then a split this clear would turn up in fewer than 1 study in 10,000. That p-value is far below 0.5, so the approximation is good here. The Method line names the R call. It also says again that the test finds one change only. Cobb (1978) studied the same drop after 1898. A test alone cannot show its cause. The PELT search of the last entry, run on these flows, also finds just one change, after 1898. We also checked each piece with \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of}. In neither piece is the link with the year before outside the band of random noise. So the readings are close enough to independent. In a report, write it like this. \code{\textquotedbl{}Pettitt's test found one change in the yearly flow of the Nile,\allowbreak{} after 1898 (U* = 1617,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{} The mean flow fell from 1098 to 850 (100 million cubic metres).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}: R trend::\code{pettitt.\allowbreak{}test()}, stats::\code{time()}
+
+\par\noindent\textbf{Why simplydata chose this.} Pettitt's rank test for one change in level (R trend::\code{pettitt.\allowbreak{}test()}), with the change after the reading where the Mann-Whitney statistic of the split is largest, and its approximate p-value. Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the printout says too. On the Nile's yearly flow it finds the drop after 1898 that Cobb 1978 studied.
+
+\par\noindent\textbf{Sources.} Pettitt AN (1979). A Non-Parametric Approach to the Change-Point Problem. Journal of the Royal Statistical Society Series C: Applied Statistics 28(2):126-135. \url{https://doi.org/10.2307/2346729}; Cobb GW (1978). The problem of the Nile: Conditional solution to a changepoint problem. Biometrika 65(2):243-251. \url{https://doi.org/10.1093/biomet/65.2.243}
+
+\needspace{16\baselineskip}\section{Did a known event change the level or the trend: interrupted time series}\label{entry:ch18_time_series:16}
 
 \noindent\textbf{Your question.} A treatment works opened on 1 April 2025. How much did the nitrate in the river change after it?
 
@@ -10825,7 +10908,7 @@ table.explain("nitrate", using=["date"], changes_at={"date": "2025-04-01"}).keep
     "term", is_equal_to="after date 2025-04-01")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry15.txt}
+\printedoutput{output/ch18_time_series/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} The code keeps Station B, with 722 readings, nearly one a day. Before 2025-04-01 the nitrate rose by 0.000406 a day (95 \% CI 0.000168 to 0.000643). At that date the level changed by -1.57 mg/L (95 \% CI -1.67 to -1.47). Say there were truly no jump. Then a jump this big would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). The slope changed by -0.000248 a day, with an interval from -0.000812 to 0.000317. A change this big would turn up in about 39 of 100 studies if the slope truly stayed the same (p = 0.389). So the data cannot tell whether the slope changed. The model used 453 readings before and 269 after. The correlation of each leftover with the one before is 0.01, near 0, as the intervals assume. The second part gives the same jump by explain. Fitting the same model to Station A, without the works, would make a useful comparison series. In a report, write it like this. \code{\textquotedbl{}When the works opened,\allowbreak{} nitrate changed by -1.\allowbreak{}57 mg/L (95 \% CI -1.\allowbreak{}67 to -1.\allowbreak{}47).\allowbreak{}\textquotedbl{}}
 
@@ -10839,7 +10922,7 @@ table.explain("nitrate", using=["date"], changes_at={"date": "2025-04-01"}).keep
 
 \par\noindent\textbf{Sources.} Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46(1):348-355. \url{https://doi.org/10.1093/ije/dyw098}
 
-\needspace{16\baselineskip}\section{What comes next: forecasts by Holt-Winters exponential smoothing, with prediction intervals}\label{entry:ch18_time_series:16}
+\needspace{16\baselineskip}\section{What comes next: forecasts by Holt-Winters exponential smoothing, with prediction intervals}\label{entry:ch18_time_series:17}
 
 \noindent\textbf{Your question.} How many visitors will each museum have in each month of next year, and how sure is that?
 
@@ -10860,7 +10943,7 @@ numbers = sdata.get_example("visitors").get_column("visitors").keep_first_number
 numbers.forecast(steps_ahead=12, repeats_every=12)
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry16.txt}
+\printedoutput{output/ch18_time_series/entry17.txt}
 
 \par\noindent\textbf{Reading the answer.} Each museum gets its own forecast for the 12 months of 2026. For Harbour Museum the weights are 0.0579 on the level, 0.0266 on the trend and 0.285 on the season. So the level and trend move slowly. January 2026 is forecast at 2016 visitors, with a 95 \% prediction interval from 1887 to 2146. December is forecast at 2109 (1976 to 2241). The intervals widen only a little over the year, because the small weights let the level and trend move little. The leftover one-step errors show no clear pattern (Ljung-Box, p = 0.282). Say there were truly no pattern. Then this much would turn up in about 28 of 100 studies. So the data cannot tell. That is no proof that the model is right. The printout names 24 degrees of freedom, none taken off for the fitted weights. Hill Gallery is forecast at 947 for January. The second part uses the numbers word on the first 144 values. Those are Harbour Museum, so the numbers are the same. In a report, write it like this. \code{\textquotedbl{}Holt-Winters forecast 2016 visitors to Harbour Museum for January 2026 (95 \% prediction interval 1887 to 2146).\allowbreak{}\textquotedbl{}}
 
@@ -10872,7 +10955,7 @@ numbers.forecast(steps_ahead=12, repeats_every=12)
 
 \par\noindent\textbf{Sources.} Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6(3):324-342. \url{https://doi.org/10.1287/mnsc.6.3.324}; Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}; Chatfield C (1993). Calculating Interval Forecasts. Journal of Business \& Economic Statistics 11(2):121-135. \url{https://doi.org/10.1080/07350015.1993.10509938}; Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31(10):1237-1246. \url{https://doi.org/10.1287/mnsc.31.10.1237}
 
-\needspace{16\baselineskip}\section{Letting R choose the model: ARIMA and seasonal ARIMA by auto.arima}\label{entry:ch18_time_series:17}
+\needspace{16\baselineskip}\section{Letting R choose the model: ARIMA and seasonal ARIMA by auto.arima}\label{entry:ch18_time_series:18}
 
 \noindent\textbf{Your question.} Which ARIMA model suits my monthly visitors, and what does it forecast?
 
@@ -10892,7 +10975,7 @@ table.forecast("visitors", sorted_by="month", test_method="arima", order="automa
                for_each_group_in="museum")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry17.txt}
+\printedoutput{output/ch18_time_series/entry18.txt}
 
 \par\noindent\textbf{Reading the answer.} For Harbour Museum, auto.arima chose \code{ARIMA(0,\allowbreak{}0,\allowbreak{}0)}(2,1,0)[12] with drift. In words: no past values or errors of the month before. For the season, it takes the change from the same month last year, and the values 12 and 24 months back. The drift, 6.94, is the rise per month. January 2026 is forecast at 1997 (95 \% prediction interval 1868 to 2126). But the leftover errors still hold a pattern (Ljung-Box, p = 0.0006). Say there were truly no pattern. Then this much would turn up in fewer than 1 study in 1000. The Holt-Winters leftovers showed no clear pattern; this model leaves one. For Hill Gallery, auto.arima chose \code{ARIMA(0,\allowbreak{}0,\allowbreak{}0)}(0,1,1)[12] with drift. Its leftovers show no clear pattern (p = 0.316). Each printout warns that the intervals are a little too narrow. The last note suggests the log of the column, for swings that grow with the level. In a report, write it like this. \code{\textquotedbl{}Auto.\allowbreak{}arima chose ARIMA(0,\allowbreak{}0,\allowbreak{}0)(0,\allowbreak{}1,\allowbreak{}1)[12] with drift for Hill Gallery (smallest AICc).\allowbreak{}\textquotedbl{}}
 
@@ -10902,7 +10985,7 @@ table.forecast("visitors", sorted_by="month", test_method="arima", order="automa
 
 \par\noindent\textbf{Sources.} Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3):1-22. \url{https://doi.org/10.18637/jss.v027.i03}; Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}; Ljung GM, Box GEP (1978). On a measure of lack of fit in time series models. Biometrika 65(2):297-303. \url{https://doi.org/10.1093/biomet/65.2.297}
 
-\needspace{16\baselineskip}\section{Letting R choose the form of exponential smoothing: ETS and STL forecasts}\label{entry:ch18_time_series:18}
+\needspace{16\baselineskip}\section{Letting R choose the form of exponential smoothing: ETS and STL forecasts}\label{entry:ch18_time_series:19}
 
 \noindent\textbf{Your question.} Should my exponential smoothing have a damped trend, or a season that grows? Can R choose?
 
@@ -10927,7 +11010,7 @@ table.forecast("visitors", sorted_by="month", repeats_every="year", test_method=
                steps_ahead=6)
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry18.txt}
+\printedoutput{output/ch18_time_series/entry19.txt}
 
 \par\noindent\textbf{Reading the answer.} Both parts forecast Harbour Museum 6 months ahead. In the first, ets chose \code{ETS(A,\allowbreak{}A,\allowbreak{}A)}. The weights are tiny: 0.00252 on the level, 0.00251 on the trend and 0.000126 on the season. So the model treats the trend and season as almost fixed. ets measures these weights on another scale than Holt-Winters, so do not compare them directly. January 2026 is forecast at 1988 (95 \% prediction interval 1876 to 2101). The leftover errors still hold a pattern (Ljung-Box, p = 0.0003). That test uses 8 degrees of freedom: it takes off the 16 values ets fitted. Holt-Winters took none off, so the two p-values are not on one footing. In the second part, STL took the season out first. Then ets chose \code{ETS(M,\allowbreak{}A,\allowbreak{}N)} for the rest: multiplied errors, an added trend and no season. January is forecast at 2015 (1895 to 2135). Its leftovers also hold a pattern (p \textless{} 0.0001). Both printouts warn that the form was chosen from the data. To see which method forecasts better, check them on held-back readings with \code{table.\allowbreak{}compare\_\allowbreak{}forecasts\_\allowbreak{}for} (this chapter). In a report, write it like this. \code{\textquotedbl{}Exponential smoothing with the form chosen by ets,\allowbreak{} ETS(A,\allowbreak{}A,\allowbreak{}A),\allowbreak{} forecast 1988 visitors for January 2026.\allowbreak{}\textquotedbl{}}
 
@@ -10941,7 +11024,7 @@ table.forecast("visitors", sorted_by="month", repeats_every="year", test_method=
 
 \par\noindent\textbf{Sources.} Hyndman RJ, Koehler AB, Snyder RD, Grose S (2002). A state space framework for automatic forecasting using exponential smoothing methods. International Journal of Forecasting 18(3):439-454. \url{https://doi.org/10.1016/S0169-2070(01)00110-8}; Hyndman RJ, Koehler AB, Ord JK, Snyder RD (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer Series in Statistics. Springer, Berlin, Heidelberg. \url{https://doi.org/10.1007/978-3-540-71918-2}; Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}; Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6(1):3-73. \url{https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf}
 
-\needspace{16\baselineskip}\section{Drawing the forecast after the data: a forecast chart with its prediction band}\label{entry:ch18_time_series:19}
+\needspace{16\baselineskip}\section{Drawing the forecast after the data: a forecast chart with its prediction band}\label{entry:ch18_time_series:20}
 
 \noindent\textbf{Your question.} How do I show the forecast as a dashed line after the data, with its interval as a band?
 
@@ -10963,9 +11046,9 @@ chart.draw_forecast(steps_ahead=12, repeats_every="year")
 chart.save("forecast.png")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry19.txt}
+\printedoutput{output/ch18_time_series/entry20.txt}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch18_time_series_entry19_forecast.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch18_time_series_entry20_forecast.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The chart draws the visitors of both museums from 2014 to 2025, one colour each. After the data come dashed lines for the 12 months of 2026, with shaded bands. The printed lines are those of the forecast entry. Harbour Museum is forecast at 2016 visitors in January, with a 95 \% prediction interval from 1887 to 2146. Hill Gallery is forecast at 947 (887 to 1008). On the chart, both forecasts carry on the summer peaks and the slow rise. They do not widen much over the year. A band that looked much narrower than the past swings would be a warning, as the idea says. Year-to-year surprises, such as a closed gallery, would fall outside them. In a report, write it like this. \code{\textquotedbl{}Figure 1 shows the monthly visitors and the Holt-Winters forecasts for 2026 with 95 \% prediction intervals.\allowbreak{}\textquotedbl{}}
 
@@ -10975,7 +11058,7 @@ chart.save("forecast.png")
 
 \par\noindent\textbf{Sources.} Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}; Chatfield C (1993). Calculating Interval Forecasts. Journal of Business \& Economic Statistics 11(2):121-135. \url{https://doi.org/10.1080/07350015.1993.10509938}
 
-\needspace{16\baselineskip}\section{Which forecast method works best: checking on held-back readings, MASE and the Diebold-Mariano test}\label{entry:ch18_time_series:20}
+\needspace{16\baselineskip}\section{Which forecast method works best: checking on held-back readings, MASE and the Diebold-Mariano test}\label{entry:ch18_time_series:21}
 
 \noindent\textbf{Your question.} Would exponential smoothing have forecast last year better than simply repeating the year before?
 
@@ -10999,7 +11082,7 @@ result = table.compare_forecasts_for("visitors", sorted_by="month", repeats_ever
 result.keep_rows_where("method", contains="Diebold-Mariano")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry20.txt}
+\printedoutput{output/ch18_time_series/entry21.txt}
 
 \par\noindent\textbf{Reading the answer.} For Harbour Museum, exponential smoothing did best on the last 12 months, with a MASE of 0.693. So its errors were about 70 \% of the one-step errors of repeating the same month last year, within the fitted years. Then come the same season last time (1.38), straight on (3.27) and last value (3.73). Straight on draws a line from the first to the last reading and carries it on. Even the same season last time scores above 1, since forecasting 12 months ahead is harder than one. For Hill Gallery the order is the same, with exponential smoothing at 0.515. The second part asks the entry's question for Harbour Museum alone. The Diebold-Mariano test compares exponential smoothing with the same season last time: DM = -3.29. Say the two methods truly erred equally. Then a gap this big would turn up in about 7 of 1000 studies (p = 0.007). But the 12 errors are linked, so this p-value is too small, as the printout warns. Read it as a rough guide. The code keeps that row. In a report, write it like this. \code{\textquotedbl{}On the 12 held-back months,\allowbreak{} exponential smoothing had the smallest MASE (0.\allowbreak{}693).\allowbreak{}\textquotedbl{}}
 
@@ -11013,7 +11096,7 @@ result.keep_rows_where("method", contains="Diebold-Mariano")
 
 \par\noindent\textbf{Sources.} Hyndman RJ, Koehler AB (2006). Another look at measures of forecast accuracy. International Journal of Forecasting 22(4):679-688. \url{https://doi.org/10.1016/j.ijforecast.2006.03.001}; Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business \& Economic Statistics 13(3):253-263. \url{https://doi.org/10.1080/07350015.1995.10524599}; Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13(2):281-291. \url{https://doi.org/10.1016/S0169-2070(96)00719-4}; Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}
 
-\needspace{16\baselineskip}\section{Forecasting two series together, and does one help predict the other: VAR and Granger tests}\label{entry:ch18_time_series:21}
+\needspace{16\baselineskip}\section{Forecasting two series together, and does one help predict the other: VAR and Granger tests}\label{entry:ch18_time_series:22}
 
 \noindent\textbf{Your question.} Two sensors move together. Can I forecast both at once, and does the past of one help predict the other?
 
@@ -11034,7 +11117,7 @@ table = sdata.get_example("sensor")
 table.forecast(["signal", "vibration"], sorted_by="time", rows_back=3, show="what helps predict")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry21.txt}
+\printedoutput{output/ch18_time_series/entry22.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part forecasts the two sensor columns 4 steps ahead by \code{VAR(2)}. The next signal is forecast at -0.0295, with a 95 \% prediction interval from -1.06 to 0.999. The next vibration is 0.160 (-0.358 to 0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. A larger \code{rows\_\allowbreak{}back=} uses more rows back. The second part asks the Granger question, 3 rows back. The past of signal helps predict vibration (p \textless{} 0.0001). Say it truly did not help. Then a gain this big would turn up in fewer than 1 study in 10,000. But the past of vibration also helps predict signal (p \textless{} 0.0001). The vibration was made as a later copy of the signal. It cannot cause the signal. It helps only because it carries the signal's own past. Vibration follows signal by 6 rows (entry 10). So vibration 1 to 3 rows back carries the signal 7 to 9 rows back. The test's own 3 rows of signal leave those out. That is the warning in the last line. In a report, write it like this. \code{\textquotedbl{}Each sensor's past improved the forecasts of the other (Granger F tests,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -11048,7 +11131,7 @@ table.forecast(["signal", "vibration"], sorted_by="time", rows_back=3, show="wha
 
 \par\noindent\textbf{Sources.} Granger CWJ (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica 37(3):424-438. \url{https://doi.org/10.2307/1912791}; L\"utkepohl H (2005). New Introduction to Multiple Time Series Analysis. Springer, Berlin, Heidelberg. \url{https://doi.org/10.1007/978-3-540-27752-1}
 
-\needspace{16\baselineskip}\section{Explaining or forecasting one series from another: ARDL models and ARIMA with an outside column}\label{entry:ch18_time_series:22}
+\needspace{16\baselineskip}\section{Explaining or forecasting one series from another: ARDL models and ARIMA with an outside column}\label{entry:ch18_time_series:23}
 
 \noindent\textbf{Your question.} Oxygen in a fjord seems to follow the water temperature. How do I explain or forecast oxygen from temperature?
 
@@ -11071,7 +11154,7 @@ table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1,
                using=["temperature"], check_on_last=12)
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry22.txt}
+\printedoutput{output/ch18_time_series/entry23.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part explains oxygen from its own last 2 rows, and temperature now and in each of its last 2 rows. It used 430 rows, since the first 2 have no rows before them. The table it gives back holds one row per effect. The next entry turns them into one long-run effect. The second part forecasts oxygen by \code{ARIMA(1,\allowbreak{}1,\allowbreak{}0)} alone, and holds back the last 12 readings to check. ar1, the weight on the change one row back, is -0.464. The forecast was off by 0.0444 on average. The third part adds temperature as an outside column. Its effect is -0.183: in these data, warmer water goes with less oxygen. Now the forecast was off by 0.0353 on average. So temperature helped here. But this check used the true temperatures of the held-back rows. A real forecast would not know them in advance, so the check is too kind. The MASE of 0.745 says these errors were about three quarters of the one-step errors of the last value within the fitted readings. In a report, write it like this. \code{\textquotedbl{}ARIMA(1,\allowbreak{}1,\allowbreak{}0) with the true temperatures forecast oxygen with an MAE of 0.\allowbreak{}0353 on 12 held-back readings (MASE 0.\allowbreak{}745).\allowbreak{}\textquotedbl{}}
 
@@ -11085,7 +11168,7 @@ table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1,
 
 \par\noindent\textbf{Sources.} Pesaran MH, Shin Y (1999). An Autoregressive Distributed-Lag Modelling Approach to Cointegration Analysis. In: Str\o{}m S (ed.), Econometrics and Economic Theory in the 20th Century: The Ragnar Frisch Centennial Symposium. Cambridge University Press, Cambridge, 371-413. \url{https://doi.org/10.1017/CCOL521633230.011}; Durbin J, Koopman SJ (2012). Time Series Analysis by State Space Methods (2nd ed.). Oxford University Press, Oxford. \url{https://doi.org/10.1093/acprof:oso/9780199641178.001.0001}; Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne. \url{https://otexts.com/fpp3/}
 
-\needspace{16\baselineskip}\section{Two series that wander together: the Engle-Granger test and the long-run effect}\label{entry:ch18_time_series:23}
+\needspace{16\baselineskip}\section{Two series that wander together: the Engle-Granger test and the long-run effect}\label{entry:ch18_time_series:24}
 
 \noindent\textbf{Your question.} Oxygen and temperature both wander. Do they wander together, held by a link that lasts?
 
@@ -11108,7 +11191,7 @@ table = sdata.get_example("fjord_logger")
 table.explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2, show="long run")
 \end{lstlisting}
 
-\printedoutput{output/ch18_time_series/entry23.txt}
+\printedoutput{output/ch18_time_series/entry24.txt}
 
 \par\noindent\textbf{Reading the answer.} The first two checks look at each column alone. Oxygen wanders: ADF gives p = 0.785 and KPSS p below 0.01, so both tests agree. Temperature wanders too (ADF p = 0.686, KPSS p below 0.01). The practice table was made that way: a slowly wandering water mass moves both. Then the Engle-Granger test asks whether they wander together. It points that way. Say they truly wandered apart. Then a gap this steady would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). The Method line repeats the warning: each column should wander on its own. The second part gives the long-run link from the ARDL model of the previous entry, with 2 rows back. In the long run, oxygen moves by -0.448 mg/L for each 1 \textdegree{}C of temperature. In these data, warmer water goes with less oxygen; that alone does not show a cause. The bounds test gives F = 90.3. Both of its p-values are below 0.0001. With no long-run link, an F this large would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the columns are steady or wander. In a report, write it like this. \code{\textquotedbl{}Oxygen and temperature wandered together (Engle-Granger,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{} In the long run,\allowbreak{} oxygen was 0.\allowbreak{}448 mg/L lower for each 1 \textdegree{}C warmer.\allowbreak{}\textquotedbl{}}
 
@@ -12285,7 +12368,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Goodman and Kruskal's gamma] A measure for ordered groups that counts pairs in the same and in the opposite order, and leaves tied pairs out. Chapter 7.
 \item[Granger test] A test of whether the past of one series helps predict another, beyond that series' own past. It is about prediction, not cause. Chapter 18.
 \item[Gray's test] A test of whether the cumulative incidence of an event differs between groups. Chapter 11.
-\item[Greenhouse-Geisser correction] A correction of a repeated-measures ANOVA for a lack of sphericity. It shrinks the degrees of freedom by a factor called epsilon. Chapter 12.
+\item[Greenhouse-Geisser correction] A correction of a repeated-measures ANOVA for a lack of sphericity. It multiplies the degrees of freedom by a number called epsilon. Chapter 12.
 \item[Harrell's C] The share of comparable pairs of people (the earlier time is an event) in which the model gives the higher risk to the one who had the event first. It depends on how much is censored, and 0.5 is a coin toss. Chapter 11.
 \item[Hartley's Fmax] The biggest group variance divided by the smallest. It needs equal group sizes and bell-shaped values. Chapter 5.
 \item[Hartung-Knapp interval] A confidence interval of a combined effect that allows for the between-study spread being estimated. simplydata never lets it be narrower than the older interval. Chapter 16.
@@ -12302,7 +12385,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Hommel's method] A way of adjusting p-values with the same promise as Holm's method, but only when the tests are independent or linked in the same direction. It finds at least as much as Hochberg's method. Chapter 14.
 \item[Hosmer-Lemeshow test] A test of calibration that sorts the rows into ten groups by predicted chance and compares the yes counted with the yes expected. A large p-value is no proof of a good fit. Chapter 9.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
-\item[Huynh-Feldt correction] A milder shrinking of the degrees of freedom than Greenhouse-Geisser's, for when sphericity fails. Chapter 12.
+\item[Huynh-Feldt correction] A correction for a lack of sphericity that is less strict than Greenhouse-Geisser's. Its epsilon is never below theirs, and above 1 it is used as 1. Chapter 12.
 \item[I-squared] The share of the spread in the study results that is beyond chance. It says how much of the spread is real, not how big the spread is. Chapter 16.
 \item[ICC form] Which kind of intraclass correlation is meant: which raters, absolute agreement or consistency, and one rater or their average. Each form gives another value. Chapter 13.
 \item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
@@ -12315,6 +12398,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Kaplan-Meier estimate] The usual survival curve. At each event it takes away the share of those still followed who had the event then. Chapter 11.
 \item[Kendall's W] How alike the rows rank the columns, from 0 (no common order) to 1 (every row ranks the columns the same way). Chapter 12.
 \item[Kendall's tau] A correlation from pairs of rows: the share of pairs in the same order in both columns minus the share in the opposite order. Chapter 7.
+\item[Kenward-Roger method] Tests for mixed models that allow for the uncertainty in the estimated variances. They adjust the wobble of each effect, then pick degrees of freedom to match. Chapter 12.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
 \item[Krippendorff's alpha] A measure of agreement beyond chance for any number of raters, for groups, ordered groups or numbers. Chapter 13.
 \item[Kruskal-Wallis test] A rank test of whether the values of some of several groups tend to lie higher than others. Chapter 5.
@@ -12323,6 +12407,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Laplace approximation] A quick way to work out the likelihood of a generalised linear mixed model, which has to average over every possible level of each group. It is the default of R lme4. Chapter 12.
 \item[Latin hypercube sample] A set of runs in which the range of each input is cut into as many slices as there are runs, with one run in each slice. Chapter 15.
 \item[Latin square] A layout in a grid in which each treatment is once in every row and once in every column. Chapter 15.
+\item[Lecoutre's correction] Lecoutre's 1991 fix of the Huynh-Feldt epsilon for designs with groups that stay the same within a person. R car and afex use it; SPSS does not. Chapter 12.
 \item[Levene's test] A test of whether groups differ in spread, from each value's distance to its group's middle. Chapter 5.
 \item[Leybourne-McCabe test] A test like KPSS that starts from a steady series, and lets each reading depend on the ones before. Chapter 18.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
@@ -12359,6 +12444,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[Pearson's r] The usual correlation. It measures how close the dots lie to a straight line. Chapter 7.
 \item[Peters' test] A test like Egger's, made for odds ratios from counts, with study size in place of the wobble. simplydata also uses it for risk ratios. Chapter 16.
 \item[Peto's method] A quick way to combine odds ratios from counts, from the events seen and expected in each study. It suits rare events, groups of like size and small effects. Chapter 16.
+\item[Pettitt's test] A rank test of whether a series has one change in its level. It tries every split and keeps the one where the ranks before and after differ most. Chapter 18.
 \item[Pillai's trace] The number a MANOVA usually reports. It is the safest of four choices when groups differ in size or spread. Chapter 5.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Poisson regression] A model for counts. It fits a straight line to the log of the expected count, so each effect is a rate ratio. Chapter 10.
@@ -12564,6 +12650,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[elastic net] A mix of the lasso and ridge regression. Chapter 9.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
+\item[epsilon] In a repeated-measures ANOVA, the number a sphericity correction multiplies the degrees of freedom by. 1 means no correction, and a lower value a larger one. Chapter 12.
 \item[epsilon-squared] An effect size for the Kruskal-Wallis test: the share of the differences in the ranks that the groups explain. Chapter 5.
 \item[equivalence margin] The largest difference that would not matter, fixed from subject knowledge before the data are seen. Chapter 14.
 \item[equivalence test] A test of whether a difference lies inside a margin set beforehand, so that two things count as the same. Chapter 14.

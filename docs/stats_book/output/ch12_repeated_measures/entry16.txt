@@ -1,18 +1,39 @@
-Explaining "teaching" (strongly disagree < disagree < neutral < agree < strongly agree) from "would_recommend" (120 rows in 3 groups of "programme"). Each odds ratio below is for the whole population and holds the other columns fixed:
-  "would_recommend" "disagree" against "agree": the odds of a higher "teaching" are 0.0869 times as high (95 % CI 0.0501 to 0.151); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
-  "would_recommend" "neutral" against "agree": the odds of a higher "teaching" are 0.227 times as high (95 % CI 0.0970 to 0.532); fewer than 1 in 1000 studies would show this much if it truly made no difference (p = 0.0006).
-  "would_recommend" "strongly agree" against "agree": the odds of a higher "teaching" are 0.918 times as high (95 % CI 0.619 to 1.36); about 67 of 100 studies would show this much if it truly made no difference (p = 0.670).
-  "would_recommend" "strongly disagree" against "agree": the odds of a higher "teaching" are 0.455 times as high (95 % CI 0.209 to 0.987); about 5 of 100 studies would show this much if it truly made no difference (p = 0.046).
-Cut-points between the groups (log-odds, when every number column is 0): strongly disagree | disagree -3.42, disagree | neutral -2.36, neutral | agree -1.41, agree | strongly agree 0.185. statsmodels gives them as the intercepts of the chance of a group above each cut-point, with the other sign.
-Global odds ratio between rows of the same "programme" group: 0.903 (how much more likely two rows of a group are to be on the same side of a cut-point; 1 is no link). statsmodels pairs the rows of each group in table order for it, so another row order gives a slightly different odds ratio.
-Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct=GlobalOddsRatio("ordinal"), one odds ratio for every pair of rows in a group): one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr(teaching ~ would_recommend). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-Note: only 3 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
-Note: statsmodels warned that the working covariance of some groups was not positive semi-definite and had to be projected during the fit: the effects rest on an adjusted working covariance and can differ a lot from those of within_groups="independent", which needs no such adjustment. Compare the two.
-Explaining "teaching" (strongly disagree < disagree < neutral < agree < strongly agree) from "would_recommend" (120 rows in 3 groups of "programme"). Each odds ratio below is for the whole population and holds the other columns fixed:
-  "would_recommend" "disagree" against "agree": the odds of a higher "teaching" are 0.765 times as high (95 % CI 0.252 to 2.32); about 64 of 100 studies would show this much if it truly made no difference (p = 0.637).
-  "would_recommend" "neutral" against "agree": the odds of a higher "teaching" are 0.726 times as high (95 % CI 0.267 to 1.97); about 53 of 100 studies would show this much if it truly made no difference (p = 0.529).
-  "would_recommend" "strongly agree" against "agree": the odds of a higher "teaching" are 0.882 times as high (95 % CI 0.571 to 1.36); about 57 of 100 studies would show this much if it truly made no difference (p = 0.570).
-  "would_recommend" "strongly disagree" against "agree": the odds of a higher "teaching" are 0.307 times as high (95 % CI 0.0595 to 1.59); about 16 of 100 studies would show this much if it truly made no difference (p = 0.159).
-Cut-points between the groups (log-odds, when every number column is 0): strongly disagree | disagree -3.35, disagree | neutral -2.07, neutral | agree -1.000, agree | strongly agree 0.635. statsmodels gives them as the intercepts of the chance of a group above each cut-point, with the other sign.
-Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct=OrdinalIndependence, rows treated as independent): one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr(teaching ~ would_recommend). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-Note: only 3 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
+Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 34.6, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.78 more "marks" (95 % CI 2.42 to 3.14); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and rows of the same "school" alike and rows of the same "class" inside it more alike ("nested"): statsmodels GEE(family=gaussian, cov_struct=Nested(), dep_data= "class"). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+12 groups in "school" and 36 groups of "class" inside them. Working variance between them 26.5, between the "class" groups inside them 4.29, and within 46.0 (statsmodels Nested, estimated from the rows' Pearson residuals). Scale (variance) 76.0. The effects are averages over the whole population of groups, not for one group.
+Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.
+Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
+Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
+  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
+  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order), as R geepack::geeglm(pain ~ week, id = patient, family = gaussian, corstr = "ar1") (R geepack itself). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+200 groups in "patient". Working correlation between rows of a group: 0.784. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.
+Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
+Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
+  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
+  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and each pair of positions in a group with its own correlation ("unstructured", the rows of each group in table order: 1st, 2nd, 3rd ...): statsmodels GEE(family=gaussian, cov_struct=Unstructured(), time= the position of each row in its group). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+R geepack::geeglm(corstr = "unstructured") gives slightly different numbers: it scales every pair by one variance for all positions, statsmodels by the variance of each position.
+200 groups in "patient". Working correlation between the rows of a group, by position: 1 and 2: 0.732; 1 and 3: 0.681; 2 and 3: 0.733. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.
+Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
+Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
+  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
+  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and rows of a group alike by how many rows apart they are, each gap up to 1 row with its own correlation and rows further apart not alike ("stationary", rows in table order): statsmodels GEE(family=gaussian, cov_struct=Stationary(max_lag=1, grid=True)). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+200 groups in "patient". Working correlation between rows of a group, by gap: 1 row apart 0.732; further apart 0. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.

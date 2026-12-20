@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51605 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51613 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252798259655 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735204511775 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773986541686 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193077650426 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877575479054 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215687924527 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208777178905 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549452508466 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246551302516 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528658581198 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735458571542 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774142985748 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193267272605 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877178824204 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521559217861 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208560369774 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549760083138 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324638847822 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -62517,6 +62517,21 @@ Note: Sphericity is clearly not met here (HF epsilon 0.80), so the correction ma
 | Type : conc p-value | R | 2.27027386731658e-08 | 2.27027386731658e-08 | relative 1e-08 | pass |
 
 Note: car's summary(multivariate = FALSE) works the epsilon out from the wide model, the route afex calls; here it is called by hand with sum-to-zero contrasts, as afex sets them.
+
+**CO2, as the book reads it from R: uptake of 12 grasses at 7 CO2 concentrations, the Huynh-Feldt and Greenhouse-Geisser epsilons of the mixed ANOVA** (real data; data: CO2)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Greenhouse-Geisser epsilon | the epsilons and F test worked out in NumPy and SciPy from the plants' values on orthonormal contrasts (Huynh-Feldt as Lecoutre 1991 corrected it) | 0.489342947342556 | 0.489342947342556 | relative 1e-09 | pass |
+| Huynh-Feldt epsilon | the epsilons and F test worked out in NumPy and SciPy from the plants' values on orthonormal contrasts (Huynh-Feldt as Lecoutre 1991 corrected it) | 0.80387037189034 | 0.803870371890339 | relative 1e-09 | pass |
+| conc df 1 | the epsilons and F test worked out in NumPy and SciPy from the plants' values on orthonormal contrasts (Huynh-Feldt as Lecoutre 1991 corrected it) | 4.82322223134204 | 4.82322223134204 | relative 1e-09 | pass |
+| Treatment : conc p-value | the epsilons and F test worked out in NumPy and SciPy from the plants' values on orthonormal contrasts (Huynh-Feldt as Lecoutre 1991 corrected it) | 0.00371969286601549 | 0.00371969286601545 | relative 1e-09 | pass |
+| Greenhouse-Geisser epsilon | R | 0.489342947342556 | 0.489342947342556 | relative 1e-09 | pass |
+| Huynh-Feldt epsilon | R | 0.80387037189034 | 0.80387037189034 | relative 1e-09 | pass |
+| conc df 1 | R | 4.82322223134204 | 4.82322223134204 | relative 1e-09 | pass |
+| Treatment : conc p-value | R | 0.00371969286601549 | 0.00371969286601548 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 12): Mauchly's test and both epsilons say sphericity is not met. The NumPy route uses the balanced design (3 plants in each type and treatment), where the type 3 sums of squares are the plain ones.
 
 ### `table.explain p_value_by="kenward-roger"`
 

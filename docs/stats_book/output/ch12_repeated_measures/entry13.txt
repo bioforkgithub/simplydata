@@ -1,9 +1,14 @@
-Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
-  intercept: 0.0627, the odds of yes when every number column is 0.
-  hours: each 1 more "hours" multiplies the odds of yes by 1.64 (95 % CI 1.41 to 1.90); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and rows in the same group alike ("exchangeable"), as R geepack::geeglm(passed ~ hours, id = school, family = binomial, corstr = "exchangeable") (statsmodels GEE); counted as yes: "passed" = "yes". Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-12 groups in "school". Working correlation between rows of a group: 0.199. The effects are averages over the whole population of groups, not for one group.
-Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
-A link does not show that one thing causes the other.
-Added "predicted marks": the fitted value of "marks" from "hours" (GEE, effects for the whole population (statsmodels GEE, as R geepack::geeglm()), 180 rows).
+Loaded "ChickWeight" from the R package datasets: 578 rows, 4 columns (R utils::data(ChickWeight, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("Chick" not in A to Z order).
+Explaining "weight" from "Time" and "Diet" (578 rows). Each effect below holds the other columns fixed:
+  intercept: 11.2, the expected "weight" when every number column is 0 and every group column is at its baseline.
+  Time: each 1 more "Time" goes with 8.72 more "weight" (95 % CI 8.37 to 9.06); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  Diet "2" against "1": "weight" is 16.2 higher (95 % CI -2.85 to 35.3); about 9 of 100 studies would show this much if there were truly none (p = 0.094).
+  Diet "3" against "1": "weight" is 36.5 higher (95 % CI 17.5 to 55.6); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0004).
+  Diet "4" against "1": "weight" is 30.0 higher (95 % CI 10.9 to 49.1); about 3 of 1000 studies would show this much if there were truly none (p = 0.003).
+  Diet, all groups together: F test (Kenward-Roger) (F = 6.27, df = 3 and 45.5); about 1 of 1000 studies would show this much if the groups truly did not differ (p = 0.001).
+Method: linear mixed model with a random intercept (its own starting level) for each "Chick", fitted by REML in R, as R lmerTest::lmer(weight ~ Time + Diet + (1 | Chick)).
+50 groups in "Chick". Variance between groups 525, within groups 799: about 40 % of the differences in "weight" that the columns do not explain lies between the groups (intraclass correlation, ICC = 0.397).
+P-values: t-tests with Kenward-Roger degrees of freedom and standard errors and their 95 % intervals, run in R (lmerTest contest(ddf = "Kenward-Roger"), with pbkrtest vcovAdj()). They are safer than Wald z-tests when there are few groups. Kenward and Roger (1997) also adjust the standard errors for the uncertainty in the estimated variances. The method needs a REML fit, and explain() always fits by REML.
+How well it fits: R squared 0.738 from the columns alone and 0.842 with the groups too. AIC 5598, BIC 5629: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
