@@ -578,7 +578,10 @@ def test_pettitt_p_value_above_one_half_is_not_printed_as_exact(needs_r, capsys)
 
 # the book said the three methods were missing; the checklist marks them covered, so the book must not say so
 MISSING_CLAIMS = {"N05": ("Huynh-Feldt", "ch12_repeated_measures"), "M06": ("Kenward-Roger", "ch12_repeated_measures"),
-                  "AA15": ("Pettitt", "ch18_time_series")}
+                  "AA15": ("Pettitt", "ch18_time_series"),
+                  # batch E3: charts of model averages, chances made elsewhere, exact matching
+                  "O18": ("draw", "ch08_regression"), "R07": ("chances made elsewhere", "ch13_agreement_and_diagnosis"),
+                  "AD02": ("xact matching", "ch20_cause_and_effect")}
 
 
 @pytest.mark.parametrize("row", sorted(MISSING_CLAIMS))
@@ -597,6 +600,7 @@ def test_the_book_does_not_call_a_covered_method_missing(row):
     text = " ".join((root / "docs" / "stats_book" / f"{chapter}.py").read_text(encoding="utf-8").split())
     text = text.replace('" "', "")  # join the pieces of each Python string
     sentences = re.split(r"(?<=[.;])\s+", text)
-    missing = re.compile(r"not in (simplydata|explain\(\))|not yet in simplydata|simplydata lacks|R's trend package")
+    missing = re.compile(r"not in (simplydata|explain\(\))|not yet in simplydata|simplydata lacks|R's trend package|"
+                         r"gives neither yet")
     wrong = [s for s in sentences if name in s and missing.search(s)]
     assert not wrong, f"{row} is covered, but the book says {name} is missing: {wrong}"

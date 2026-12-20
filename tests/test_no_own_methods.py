@@ -142,9 +142,19 @@ ALLOWED_ARITHMETIC = {
     "table/checking_more.py::compare_many": "Akaike weights exp(-difference / 2) scaled to 1, and the differences, "
                                             "from statsmodels' AIC / AICc (as R AICcmodavg::aictab; no Python package "
                                             "gives the weights)",
-    "table/checking_more.py::calibration": "the Brier score mean((p - y)^2) of statsmodels' fitted chances (as R "
-                                           "DescTools::BrierScore), the no-skill reference share * (1 - share), and "
-                                           "each tenth's average chance and share of yes for the picture",
+    "table/checking_more.py::calibration": "the share of yes and the number of different chances, for the sentences "
+                                           "(batch E3: the Brier scores come from brier_scores, the picture from "
+                                           "calibration_picture)",
+    # book gaps, batch E3 (2026-12-20)
+    "table/checking_more.py::brier_scores": "only when R with DescTools is not ready: the Brier score mean((p - y)^2), "
+                                            "DescTools::BrierScore's own formula, and that of always predicting the "
+                                            "share of yes; the printout names this route",
+    "table/checking_more.py::calibration_picture": "each tenth's average chance and share of yes (pandas qcut and "
+                                                   "groupby), for the calibration picture",
+    "table/checking_more.py::averages_picture": "the error-bar sizes emmeans' average minus its low end and high end "
+                                                "minus average, which draw_error_bars(column=[below, above]) takes",
+    "table/accuracy_words.py::chance_engine": "the share of yes, for the sentence (the Brier scores from DescTools, the "
+                                              "calibration fits from statsmodels GLM)",
     "table/checking_more.py::nested_averages": "the raw group averages, and the share of lme4's two variances that "
                                                "lies between units",
     "table/checking_more.py::manova": "each group's averages of the compared columns, for the printout (the test "

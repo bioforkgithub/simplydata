@@ -274,7 +274,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 
 ## What simplydata handles
 
-**772 words (commands) in 67 groups, with 691 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
+**772 words (commands) in 67 groups, with 692 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
 91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), checked by 51629 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
@@ -572,7 +572,7 @@ shows the same job written in the package underneath, in a grey box that a test 
   every entry the table below had then, with its references, was read again by automated review passes told to act
   as hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1106 defaults: for each, the default,
+[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1111 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 

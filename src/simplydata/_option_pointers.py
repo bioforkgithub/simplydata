@@ -130,6 +130,11 @@ OPTION_POINTERS = {
     "reml": [(("explain",), ("grouped_by",),
               "nothing to set: explain() fits a mixed model by REML (statsmodels reml=True), and "
               "table.compare_models(...) refits mixed models by maximum likelihood to compare them")],
+    # book gaps, batch E3: MatchIt's exact= is match_exactly_on= (or the value "matching on same values")
+    "exact": [(("compare_balanced_groups_of",), ("match_exactly_on",),
+               'match_exactly_on=["race", "married"] with test_method="matching" (R MatchIt exact = ~ race + married), '
+               'or test_method="matching on same values" to match every allowing_for= column exactly (method = '
+               '"exact")')],
     "ddf": [(("explain",), ("p_value_by",), 'p_value_by="satterthwaite" (R lmerTest ddf = "Satterthwaite") or '
                                             'p_value_by="kenward-roger" (ddf = "Kenward-Roger", with pbkrtest)')],
     "correction": [(("compare_averages_of",), ("matched_by",),

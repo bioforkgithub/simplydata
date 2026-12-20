@@ -15,6 +15,11 @@ people reason far better with counts than with conditional percents (Gigerenzer 
   the yes/no answer at that cut-off. Higher scores count as positive (pROC's default "auto" picks
   the direction from the data, which can hide a test that works the wrong way round);
   positive_when="lower" turns it round. cut_off= gives the answer at a chosen cut-off.
+* compare_to_truth("risk", truth="low", show="how true the chances are") (book gaps, batch E3, R07): a column of
+  chances made elsewhere is checked against what happened: the Brier score (R DescTools::BrierScore(), shared with
+  check_model_of), and the calibration intercept and slope (statsmodels GLM Binomial with offset logit(chance), and of
+  the outcome on logit(chance), as R glm(); Wald intervals, as R confint.default()); with_picture=True gives the
+  calibration picture of check_model_of.
 * compare_accuracy("crp", "procalcitonin", truth="infected"): DeLong's test of two AUCs measured on
   the same rows (pROC::roc.test(method = "delong", paired = TRUE)), with the interval of the difference.
 
@@ -283,6 +288,132 @@ def roc_engine(truth01, score, level, positive_when, score_name, truth_words, cu
     return rows
 
 
+CHANCES = "how true the chances are"  # compare_to_truth(show=), book gaps, batch E3 (R07)
+CHANCE_OTHERS = {"calibration": CHANCES, "brier": CHANCES, "brier score": CHANCES}
+FEW_EVENTS = 100  # fewer rows with or without it than this: the slope and the picture are unsteady (Vergouwe 2005)
+
+
+def _level_words(level) -> str:
+    return f"{level:g} %"
+
+
+def _logistic_fit(y, X, offset=None):
+    """statsmodels GLM Binomial; gives back the fit, or the plain reason it has no reliable answer."""
+    import warnings
+
+    import statsmodels.api as sm
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning, PerfectSeparationWarning
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            fit = sm.GLM(y, X, family=sm.families.Binomial(), offset=offset).fit()
+        except Exception as error:  # noqa: BLE001 older statsmodels stops on perfect separation
+            return None, f"statsmodels stopped with: {error}"
+    trouble = [str(w.message).strip() for w in caught
+               if issubclass(w.category, (PerfectSeparationWarning, ConvergenceWarning))]
+    if trouble or not fit.converged or not np.all(np.isfinite(np.asarray(fit.bse, dtype=float))):
+        return None, "statsmodels: " + (trouble[0] if trouble else "the fit did not settle on an answer")
+    return fit, None
+
+
+def chance_engine(truth01, chances, level, name, truth_words, with_picture):
+    """compare_to_truth(show="how true the chances are"): the Brier score (R DescTools), the calibration intercept and
+    slope with Wald intervals (statsmodels GLM Binomial); prints them in words and gives back (rows, chart or None)."""
+    from scipy.special import logit
+
+    from .checking_more import brier_scores, calibration_picture
+
+    y, p = np.asarray(truth01, dtype=float), np.asarray(chances, dtype=float)
+    n_yes, n_no = int((y == 1).sum()), int((y == 0).sum())
+    if n_yes == 0 or n_no == 0:
+        raise SimplydataError("To check chances against what happened, the truth needs rows that have it and rows that do "
+                              f"not; here {'none have it' if n_yes == 0 else 'all have it'}.")
+    ci = _ci(level)
+    alpha = (100 - level) / 100
+    brier, reference, brier_words = brier_scores(y, p)
+    share = n_yes / len(y)  # [D] the share of yes, for the sentence
+    print(f"Brier score {_num(brier)}: the average squared distance between the predicted chance in {name} and what "
+          f"happened (0 is perfect; always predicting the share of yes, {_num(share)}, would give {_num(reference)}); "
+          f"{len(y)} rows, {truth_words} counts as having it.")
+    rows = [{"measure": "Brier score", "estimate": brier,
+             "what it means": "the average squared distance between the chance and what happened (0 is perfect)",
+             "method": brier_words.replace("Brier scores", "Brier score")},
+            {"measure": "Brier score of always predicting the share of yes", "estimate": reference,
+             "what it means": f"the Brier score of giving everyone the chance {_num(share)}, to compare with",
+             "method": brier_words.replace("Brier scores", "Brier score")}]
+    inside = (p > 0) & (p < 1)
+    left = int((~inside).sum())
+    if left:
+        print(f"Note: {left} row{'s' if left != 1 else ''} with a chance of exactly 0 or 1 {'have' if left != 1 else 'has'} "
+              "no log-odds, so the calibration intercept and slope leave them out; the Brier score uses every row.")
+    yi, lp = y[inside], logit(p[inside])
+    fits = {}
+    why = None
+    if len(np.unique(lp)) < 2 or len(np.unique(yi)) < 2:
+        why = ("fewer than two different chances" if len(np.unique(lp)) < 2 else "only one outcome") +               " among the rows with a chance between 0 and 1"
+    else:
+        import statsmodels.api as sm
+
+        fits["slope"], why = _logistic_fit(yi, sm.add_constant(lp, has_constant="add"))
+        if why is None:
+            fits["intercept"], why = _logistic_fit(yi, np.ones((len(yi), 1)), offset=lp)
+    if why is not None:
+        print(f"Note: the calibration intercept and slope cannot be worked out here ({why}). The Brier score still "
+              "holds.")
+        for measure in ("calibration intercept", "calibration slope"):
+            rows.append({"measure": measure, "estimate": math.nan, f"estimate {ci} low": math.nan,
+                         f"estimate {ci} high": math.nan, "what it means": "not worked out: " + why, "method": "-"})
+    else:
+        a = float(fits["intercept"].params[0])
+        a_low, a_high = (float(v) for v in np.asarray(fits["intercept"].conf_int(alpha=alpha))[0])
+        b = float(fits["slope"].params[1])
+        b_low, b_high = (float(v) for v in np.asarray(fits["slope"].conf_int(alpha=alpha))[1])
+        if a_low > 0:
+            a_words = "above 0, so the chances are too low overall (more have it than they predict)"
+        elif a_high < 0:
+            a_words = "below 0, so the chances are too high overall (fewer have it than they predict)"
+        else:
+            a_words = "no clear sign that the chances are too high or too low overall (the interval includes 0)"
+        if b_high < 0:
+            b_words = "below 0, so higher chances go with fewer that have it: the chances point the wrong way"
+        elif b_high < 1:
+            b_words = "below 1, so the chances are too extreme (too close to 0 and 1)"
+        elif b_low > 1:
+            b_words = "above 1, so the chances are too cautious (too close to the share of yes)"
+        else:
+            b_words = (f"{'below' if b < 1 else 'above'} 1, so the chances may be too "
+                       f"{'extreme' if b < 1 else 'cautious'}, though the interval includes 1")
+        print(f"Calibration slope {_num(b)} ({ci} {_num(b_low)} to {_num(b_high)}): {b_words}.")
+        print(f"Calibration intercept {_num(a)} ({ci} {_num(a_low)} to {_num(a_high)}): {a_words}.")
+        rows += [{"measure": "calibration intercept", "estimate": a, f"estimate {ci} low": a_low,
+                  f"estimate {ci} high": a_high, "count": int(inside.sum()),
+                  "what it means": "0 is right; below 0 the chances are too high overall, above 0 too low",
+                  "method": "statsmodels GLM Binomial with offset logit(chance), as R glm(y ~ 1 + offset(qlogis(p)), "
+                            "family = binomial); Wald interval, as R confint.default()"},
+                 {"measure": "calibration slope", "estimate": b, f"estimate {ci} low": b_low,
+                  f"estimate {ci} high": b_high, "count": int(inside.sum()),
+                  "what it means": "1 is right; below 1 the chances are too extreme, above 1 too cautious",
+                  "method": "statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p), family = "
+                            "binomial); Wald interval, as R confint.default()"}]
+    if min(n_yes, n_no) < FEW_EVENTS:
+        print(f"Note: {min(n_yes, n_no)} rows {'have it' if n_yes <= n_no else 'do not have it'}; with fewer than "
+              f"{FEW_EVENTS} rows that have it and {FEW_EVENTS} that do not, the calibration slope and picture are "
+              "unsteady (Vergouwe et al. 2005 advise at least 100 of each when a model is checked on new data).")
+    print(f"Method: {brier_words}; the calibration intercept (calibration in the large) from statsmodels GLM Binomial "
+          "with offset logit(chance) and a constant only, as R glm(y ~ 1 + offset(qlogis(p)), family = binomial); the "
+          "calibration slope from statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p), "
+          f"family = binomial); Wald {_level_words(level)} intervals, as R confint.default(). R rms::val.prob() gives the same slope; "
+          "its \"Intercept\" is the intercept of the slope model, another number.")
+    if not with_picture:
+        return rows, None
+    chart, table = calibration_picture(y, p, title=f"Calibration of {name}")
+    print(f"Gives back the calibration picture: the share of yes in {len(table)} groups of rows (from the lowest chances "
+          "to the highest) against their average chance, with the diagonal; dots near the diagonal mean the chances "
+          "can be trusted. Leave out with_picture= for the table.")
+    return rows, chart
+
+
 class AccuracyWords:
     def _truth_and_test(self, step, columns, truth, positive, example):
         names = list(columns) + [truth]
@@ -298,7 +429,7 @@ class AccuracyWords:
 
     @friendly
     def compare_to_truth(self, test_column=None, truth=None, positive=None, prevalence=None, interval=95,
-                         cut_off=None, positive_when="higher"):
+                         cut_off=None, positive_when="higher", show=None, with_picture=False):
         """How well does a test find what is really there (sensitivity, specificity, predictive values)?
 
         table = sdata.get_example("clinic")
@@ -313,6 +444,13 @@ class AccuracyWords:
         DeLong interval, the best cut-off by Youden's index and the answer at that cut-off;
         cut_off=3 gives the answer at a chosen cut-off. Higher scores count as positive;
         positive_when="lower" turns it round. Gives back one row per measure.
+        show="how true the chances are" checks a column of predicted chances (from 0 to 1) made elsewhere, such as
+        by another program or a published model: the Brier score (R DescTools::BrierScore(); 0 is perfect), and
+        the calibration intercept (0 is right; below 0 the chances are too high overall) and calibration slope (1 is
+        right; below 1 too extreme), with their intervals (statsmodels GLM Binomial on logit(chance), as R glm()).
+        with_picture=True with it gives back the calibration picture instead of the table, as check_model_of draws it.
+          table.compare_to_truth("risk", truth="low", show="how true the chances are")
+        Other names: calibration, Brier score (R rms val.prob(), scikit-learn calibration_curve(), brier_score_loss()).
         """
         step = "compare_to_truth"
         example = 'table.compare_to_truth("rapid_test", truth="infected")'
@@ -321,14 +459,58 @@ class AccuracyWords:
         level = _level(step, interval, example)
         prev = _check_prevalence(step, prevalence, example)
         self._check_choice(step, "positive_when", positive_when, WHEN)
+        if not isinstance(with_picture, bool):
+            raise SimplydataError("with_picture= takes True or False.")
+        if show is not None:
+            text = show.strip().lower() if isinstance(show, str) else show
+            if text in CHANCE_OTHERS:
+                from .._errors import other_value_note
+
+                other_value_note("show", show, CHANCE_OTHERS[text])
+                text = CHANCE_OTHERS[text]
+            if text != CHANCES:
+                from .._errors import choice_error
+
+                raise choice_error(step, "show", show, [CHANCES])
+            given = [o for o, v, d in (("cut_off=", cut_off, None), ("prevalence=", prevalence, None),
+                                       ("positive_when=", positive_when, "higher")) if v != d]
+            if given:
+                raise SimplydataError(f'{" and ".join(given)} {"is" if len(given) == 1 else "are"} for a test or a score; '
+                                      f'show="{CHANCES}" checks chances, so leave {"it" if len(given) == 1 else "them"} '
+                                      "out.")
+        elif with_picture:
+            raise SimplydataError(f'with_picture=True draws the calibration picture, so it goes with show="{CHANCES}": '
+                                  f'table.compare_to_truth("{test_column}", truth="{truth}", show="{CHANCES}", '
+                                  "with_picture=True).")
         kept, truth01, truth_words = self._truth_and_test(step, [test_column], truth, positive, example)
         schema = self._frame.schema[test_column]
         values = kept[test_column].to_list()
+        if show is not None:
+            if not schema.is_numeric():
+                raise SimplydataError(f'show="{CHANCES}" needs a column of chances, numbers from 0 to 1; "{test_column}" '
+                                      "holds text.")
+            chances = kept[test_column].to_numpy().astype(float)
+            if np.any((chances < 0) | (chances > 1)):
+                if np.all((chances >= 0) & (chances <= 100)):
+                    raise SimplydataError(f'"{test_column}" has values above 1 (up to {_num(float(chances.max()))}), so it '
+                                          "is not a column of chances from 0 to 1. Did you mean percents? Divide them by "
+                                          f'100 first: table.add_column("chance", from_column="{test_column}", '
+                                          "divide_by=100).")
+                raise SimplydataError(f'show="{CHANCES}" needs chances from 0 to 1; "{test_column}" has values from '
+                                      f"{_num(float(chances.min()))} to {_num(float(chances.max()))}.")
+            if set(np.unique(chances)) <= {0.0, 1.0}:
+                raise SimplydataError(f'"{test_column}" holds only 0 and 1: yes/no results, not chances. Leave out show= '
+                                      "for the sensitivity and specificity of a yes/no test.")
+            rows, chart = chance_engine(truth01, chances, level, f'"{test_column}"', truth_words, with_picture)
+            return chart if with_picture else self._many_rows_table(rows)
         if schema.is_numeric() and len(set(values)) > 2:
             if cut_off is not None and (isinstance(cut_off, bool) or not isinstance(cut_off, (int, float))):
                 raise SimplydataError("cut_off= needs a number on the scale of the test column, such as cut_off=3.")
             score = kept[test_column].to_numpy().astype(float)
             rows = roc_engine(truth01, score, level, positive_when, f'"{test_column}"', truth_words, cut_off, prev)
+            if np.all((score >= 0) & (score <= 1)):
+                print(f'These values all lie between 0 and 1. If they are predicted chances, show="{CHANCES}" checks '
+                      "them (the Brier score and calibration).")
         else:
             if cut_off is not None:
                 raise SimplydataError(f'cut_off= is for a column of numbers (a score); "{test_column}" has two values.')

@@ -221,7 +221,8 @@ class ModelToolWords:
     # ------------------------------------------------------------------ find_model_averages_of
     @friendly(renamed={"for_each": "for_each_group_in"})
     def find_model_averages_of(self, column=None, for_each_group_in=None, using=None, outcome="numbers", grouped_by=None,
-                               in_order=None, comparing="each pair", within_each_group_in=None, over_range_of=None):
+                               in_order=None, comparing="each pair", within_each_group_in=None, over_range_of=None,
+                               with_picture=False):
         """The average the model gives for each group, once the other columns are allowed for.
 
         table = sdata.get_example("school")
@@ -246,15 +247,24 @@ class ModelToolWords:
         for outcome="ordered groups" it keeps its meaning there, the order of the outcome's groups. within_each_group_in="sex" compares the groups within each sex (simple
         effects), after the interaction test (R emmeans joint_tests()). over_range_of="hours" gives
         the model average at 50 evenly spaced values of hours, ready to draw (R emmeans(at =)).
+        with_picture=True gives back a chart instead of the table: with over_range_of=, the line of model
+        averages with its 95 % band (one colour for each group of for_each_group_in=); without it, one dot for
+        each group with its 95 % interval. The chart draws the numbers emmeans gave; the pairs are not drawn.
+          table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"], with_picture=True)
         """
         step = "find_model_averages_of"
+        if not isinstance(with_picture, bool):
+            raise SimplydataError("with_picture= takes True or False.")
+        if with_picture and (comparing != "each pair" or within_each_group_in is not None):
+            raise SimplydataError("with_picture=True draws the model averages, not comparisons of them; comparing= and "
+                                  "within_each_group_in= give comparisons. Leave out with_picture= to get their table.")
         # S3a-3 (checking and comparing): contrasts, simple effects and averages across a range (checking_more.py)
         if (comparing != "each pair" or within_each_group_in is not None or over_range_of is not None
                 or (in_order is not None and outcome not in ("ordered groups", "groups"))):
             from .checking_more import averages_compared
 
             return averages_compared(self, column, for_each_group_in, using, outcome, grouped_by, in_order, comparing,
-                                     within_each_group_in, over_range_of)
+                                     within_each_group_in, over_range_of, with_picture)
         grouped_by, inner = self._groups_inside(step, grouped_by)
         self._need_name(step, "the column to explain", column, AVERAGES_EXAMPLE)
         self._need_name(step, "for_each_group_in=", for_each_group_in, AVERAGES_EXAMPLE)
@@ -367,6 +377,11 @@ class ModelToolWords:
                         "degrees of freedom": float(out["pdf"][i]), "statistic": float(out["stat"][i]),
                         "p-value (Tukey)": float(out["p"][i])})
             rows.append(row)
+        if with_picture:
+            from .checking_more import averages_picture
+
+            return averages_picture(self, [r for r in rows if "p-value (Tukey)" not in r], for_each_group_in, column,
+                                    f"{column} group" if chances else None)
         return self._rows_table(rows)
 
     def _rows_table(self, rows):

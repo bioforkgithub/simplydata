@@ -656,34 +656,65 @@ def spread_tests(model, numbers):
     return found
 
 
-def calibration(model):
-    """The calibration picture of a yes/no model (the share of yes against the predicted chance in 10 groups of
-    rows, with the diagonal), the Hosmer-Lemeshow test (R performance) and the Brier score."""
+def brier_scores(y, p):
+    """The Brier score of the chances p against the 0/1 outcomes y, and the Brier score of always predicting the share
+    of yes, both from R DescTools::BrierScore(y, p) (book gaps, batch E3: check_model_of and compare_to_truth(show="how
+    true the chances are") share this one route, so they give the same number). Gives back (brier, reference, words):
+    words names the route used. Without R, the same formula, mean((p - y)^2), is worked out here [D], and words says so."""
+    from .._r import RMissing, r_call
+
+    try:
+        found = r_call("list(b = DescTools::BrierScore(y, p), r = DescTools::BrierScore(y, rep(mean(y), length(y))))",
+                       packages=("DescTools",), what="the Brier score (R DescTools::BrierScore())",
+                       y=np.asarray(y, dtype=float), p=np.asarray(p, dtype=float))
+        return (float(np.atleast_1d(found["b"])[0]), float(np.atleast_1d(found["r"])[0]),
+                "Brier scores from R DescTools::BrierScore()")
+    except RMissing:
+        y, p = np.asarray(y, dtype=float), np.asarray(p, dtype=float)
+        share = float(np.mean(y))  # [D] the share of yes, the chance of the reference
+        return (float(np.mean((p - y) ** 2)), float(np.mean((share - y) ** 2)),  # [D] mean((p - y)^2)
+                "Brier scores worked out here as mean((chance - outcome)^2), the formula of R DescTools::BrierScore(), "
+                "because R with DescTools is not ready here")
+
+
+def calibration_picture(y, p, title="Calibration"):
+    """The calibration picture: the share of yes in 10 groups of rows (the tenths of the predicted chances, pandas qcut,
+    as R performance::performance_hosmer() cuts them) against their average predicted chance, with the diagonal.
+    Shared by check_model_of and compare_to_truth(show="how true the chances are", with_picture=True), so the two look
+    alike. Gives back (chart, table of predicted, observed, rows)."""
     import pandas as pd
 
-    from .._r import RMissing
     from ..chart import chart as make_chart
-    from .checking_r import hosmer
 
-    y = np.asarray(model["y"], dtype=float)
-    p = np.asarray(model["fit"]["fitted"], dtype=float)
-    groups = pd.qcut(p, 10, duplicates="drop")
-    frame = pd.DataFrame({"chance": p, "yes": y, "group": groups})
+    groups = pd.qcut(np.asarray(p, dtype=float), 10, duplicates="drop")
+    frame = pd.DataFrame({"chance": np.asarray(p, dtype=float), "yes": np.asarray(y, dtype=float), "group": groups})
     # [D] each group's average predicted chance and share of yes (pandas groupby), for the picture
     table = frame.groupby("group", observed=True).agg(predicted=("chance", "mean"), observed=("yes", "mean"),
                                                       rows=("yes", "size")).reset_index(drop=True)
     picture = pd.DataFrame({"predicted chance": table["predicted"], "share of yes": table["observed"]})
     chart = (make_chart(picture).draw_dots(x="predicted chance", y="share of yes").draw_line_with_slope(1, intercept=0)
-             .set_range_x(0, 1).set_range_y(0, 1).write_title_on_top("Calibration"))
-    brier = float(np.mean((p - y) ** 2))  # [D] the Brier score, mean((p - y)^2), as R DescTools::BrierScore()
-    share = float(np.mean(y))  # [D] the share of yes, and share * (1 - share), the Brier score of always predicting it
+             .set_range_x(0, 1).set_range_y(0, 1).write_title_on_top(title))
+    return chart, table
+
+
+def calibration(model):
+    """The calibration picture of a yes/no model (the share of yes against the predicted chance in 10 groups of
+    rows, with the diagonal), the Hosmer-Lemeshow test (R performance) and the Brier score (R DescTools)."""
+    from .._r import RMissing
+    from .checking_r import hosmer
+
+    y = np.asarray(model["y"], dtype=float)
+    p = np.asarray(model["fit"]["fitted"], dtype=float)
+    chart, table = calibration_picture(y, p)
+    brier, reference, brier_words = brier_scores(y, p)
+    share = float(np.mean(y))  # [D] the share of yes, for the sentence
     found = {"calibration_predicted": table["predicted"].to_numpy(), "calibration_observed": table["observed"].to_numpy(),
              "calibration_rows": table["rows"].to_numpy(), "brier": brier}
     bins = len(table)
     print(f"  5. calibration: the share of yes in {bins} groups of rows (from the lowest predicted chances to the "
           "highest) against their average predicted chance; dots near the diagonal mean the chances can be trusted.")
     print(f"Brier score {_num(brier)}: the average squared distance between the predicted chance and what happened (0 "
-          f"is perfect; always predicting the share of yes, {_num(share)}, would give {_num(share * (1 - share))}).")
+          f"is perfect; always predicting the share of yes, {_num(share)}, would give {_num(reference)}).")
     try:
         out = hosmer(model["X"], y, 10)
         stopped = out.get("stopped")
@@ -711,7 +742,7 @@ def calibration(model):
             print("A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found "
                   "no misfit it can see.")
     print("Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R "
-          "performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().")
+          f"performance::performance_hosmer() cuts them); {brier_words}.")
     return chart, found
 
 
@@ -826,7 +857,8 @@ def _comparing_choice(comparing, levels):
     return text, EMMEANS_METHODS[text], None
 
 
-def averages_compared(words, column, for_each, using, outcome, grouped_by, in_order, comparing, within, over_range):
+def averages_compared(words, column, for_each, using, outcome, grouped_by, in_order, comparing, within, over_range,
+                      with_picture=False):
     """find_model_averages_of with comparing=, within_each_group_in= or over_range_of=: R emmeans."""
     from .checking_r import model_contrasts
     from .model_tools import AVERAGE_OUTCOMES, AVERAGE_WORDS, RATIO_PAIRS, model_call
@@ -884,7 +916,7 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
     for name in added:
         print(f'Note: "{name}" was not in using=, so it was added to the model.')
     if over_range is not None:
-        return _averages_over_range(words, model, column, for_each, over_range, how_text, call, what)
+        return _averages_over_range(words, model, column, for_each, over_range, how_text, call, what, with_picture)
     for name, role in ((for_each, "for_each_group_in="), (within, "within_each_group_in=")):
         if name is not None and model["kinds"][name] != "group":
             raise SimplydataError(f'{role}"{name}" holds numbers; it needs a group (text) column. For a number column, '
@@ -974,6 +1006,8 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
                         "model average": float(out["average"][i]), "95 % CI low": float(out["low"][i]),
                         "95 % CI high": float(out["high"][i]), "standard error": float(out["se"][i]),
                         "degrees of freedom": float(out["df"][i])})
+    if with_picture:  # in_order= with the default comparing= (book gaps, batch E3, O18): the averages, in that order
+        return averages_picture(words, rows[:len(out["level"])], for_each, column)
     return _new_rows_table(words, rows)
 
 
@@ -1029,7 +1063,7 @@ def _print_within(words, model, out, for_each, within, rows):
                      "degrees of freedom 1": d1, "degrees of freedom 2": d2, "p-value": p})
 
 
-def _averages_over_range(words, model, column, for_each, over_range, how_text, call, what):
+def _averages_over_range(words, model, column, for_each, over_range, how_text, call, what, with_picture=False):
     from .checking_r import model_contrasts
 
     if model["kinds"][over_range] != "number":
@@ -1056,8 +1090,9 @@ def _averages_over_range(words, model, column, for_each, over_range, how_text, c
                   f"(95 % CI {_num(out['low'][i])} to {_num(out['high'][i])})")
     print(f"  (all {len(x)} rows are in the table that comes back)")
     colour = f', colour="{for_each}"' if for_each is not None else ""
-    print(f'To draw them: chart = sdata.chart(result), then chart.draw_lines(x="{over_range}", y="model average"{colour}) '
-          f'and chart.draw_band(x="{over_range}", between=["95 % CI low", "95 % CI high"]{colour}).')
+    if not with_picture:
+        print(f'To draw them: chart = sdata.chart(result), then chart.draw_lines(x="{over_range}", y="model average"'
+              f'{colour}) and chart.draw_band(x="{over_range}", between=["95 % CI low", "95 % CI high"]{colour}).')
     spec = f"~ {_r_name(over_range)}" + (f" | {_r_name(for_each)}" if for_each is not None else "")
     print(f"Method: the model {call}, then R emmeans::emmeans(m, {spec}, at = list({_r_name(over_range)} = "
           f"{RANGE_POINTS} evenly spaced values)" + ("" if model["outcome"] == "numbers" else ', type = "response"')
@@ -1071,7 +1106,40 @@ def _averages_over_range(words, model, column, for_each, over_range, how_text, c
                     "95 % CI high": float(out["high"][i]), "standard error": float(out["se"][i]),
                     "degrees of freedom": float(out["df"][i])})
         rows.append(row)
-    return _new_rows_table(words, rows)
+    result = _new_rows_table(words, rows)
+    if not with_picture:
+        return result
+    # book gaps, batch E3 (O18): the printed chain, drawn for the user, on the numbers emmeans gave
+    chart = result.start_chart().draw_lines(x=over_range, y="model average", colour=for_each).draw_band(
+        x=over_range, between=["95 % CI low", "95 % CI high"], colour=for_each)
+    chart.write_title_on_top(f'Model {_plural(what)} of "{column}" across "{over_range}", with 95 % intervals')
+    print(f'Gives back the chart (chart.draw_lines(x="{over_range}", y="model average"{colour}) and chart.draw_band(x='
+          f'"{over_range}", between=["95 % CI low", "95 % CI high"]{colour}) on its {len(x)} rows of model averages); leave out '
+          "with_picture= for the table.")
+    return chart
+
+
+def averages_picture(words, rows, for_each, column, colour=None):
+    """find_model_averages_of(with_picture=True) without over_range_of= (book gaps, batch E3, O18): one dot for each
+    group at its model average, with its interval as an error bar, from emmeans' numbers in rows (the group rows of
+    the result). colour= the outcome-group column of ordered groups and groups. The bar sizes below and above are
+    [D] display arithmetic (average - low, high - average), what draw_error_bars(column=[below, above]) takes."""
+    import narwhals as nw
+
+    y = "model chance" if colour else "model average"
+    data = {for_each: [str(r["term"]) for r in rows], y: [float(r[y]) for r in rows],
+            "below": [float(r[y]) - float(r["95 % CI low"]) for r in rows],  # [D]
+            "above": [float(r["95 % CI high"]) - float(r[y]) for r in rows]}  # [D]
+    if colour:
+        data[colour] = [str(r[colour]) for r in rows]
+    table = words._new_table(nw.from_dict(data, backend=words._frame.implementation))
+    chart = table.start_chart().draw_dots(x=for_each, y=y, colour=colour).draw_error_bars(column=["below", "above"])
+    chart.order_x(*dict.fromkeys(data[for_each]))  # emmeans' order (1, 2, 10 stay in that order), not sorted as text
+    what = "chances" if colour else "averages"
+    chart.write_title_on_top(f'Model {what} of "{column}" for each "{for_each}", with 95 % intervals')
+    print(f"Gives back the chart: one dot for each group at its model {what[:-1]}, with its 95 % interval (the pairs "
+          "are not drawn); leave out with_picture= for the table.")
+    return chart
 
 
 # ---------------------------------------------------------------- compare_averages_of(grouped_by=) and a list

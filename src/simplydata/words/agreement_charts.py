@@ -167,6 +167,23 @@ def _interval_columns(columns, x):
     return found[0] if found else None
 
 
+def _bare_interval_columns(data, x):
+    """("95 % CI low", "95 % CI high", "95 %") when the table holds exactly one such pair, not named after x, and x lies
+    inside it on every row that has all three (so the interval is x's own), such as explain(show="changes in chance");
+    otherwise None."""
+    columns = [str(c) for c in data.columns]
+    pairs = [(c, c[:-4] + " high", c.split(" % ")[0] + " %") for c in columns
+             if re.match(r"^\d+(?:\.\d+)?\s%\sCI low$", c) and c[:-4] + " high" in columns]
+    if len(pairs) != 1 or x not in columns:
+        return None
+    low, high, _ = pairs[0]
+    values = [pd.to_numeric(data[c], errors="coerce") for c in (x, low, high)]
+    given = values[0].notna() & values[1].notna() & values[2].notna()
+    if not given.any() or not ((values[1][given] <= values[0][given]) & (values[0][given] <= values[2][given])).all():
+        return None
+    return pairs[0]
+
+
 def _other_level_rows(data, low, high, others):
     """True for each row whose interval is of another level (empty in low/high, given in another pair)."""
     empty = pd.to_numeric(data[low], errors="coerce").isna() & pd.to_numeric(data[high], errors="coerce").isna()
@@ -377,7 +394,9 @@ class AgreementChartWords:
         any result table with intervals works too, such as compare_each_pair_of's: x="difference", y="group 1")
 
         Draws each row's x as a dot and its interval as a line, from a result table with the
-        columns "<x> 95 % CI low" and "<x> 95 % CI high" (any level). y names the rows. Ratios
+        columns "<x> 95 % CI low" and "<x> 95 % CI high" (any level), or with one pair "95 % CI low" and "95 % CI
+        high" around x on every row, as explain(show="changes in chance") gives: chart.draw_forest_plot(x="change in
+        chance", y="term"). y names the rows. Ratios
         (x or every row label says "ratio") are drawn on a log scale with a dashed line at 1 (no
         effect), other results on a plain scale with the line at 0; log_scale=True or False and
         line_at= choose. When the table holds intervals of more than one level (such as 95 % and
@@ -393,6 +412,8 @@ class AgreementChartWords:
                                   f"\nFor example {example} (on a result table).")
         check(self._data, x=x, y=y)
         found = _interval_columns(list(self._data.columns), x)
+        if found is None:  # book gaps, batch E3 (O18): a result with one bare interval, such as explain()'s changes
+            found = _bare_interval_columns(self._data, x)
         if found is None:
             raise SimplydataError(f'.draw_forest_plot() needs the columns "{x} 95 % CI low" and "{x} 95 % CI high" (any '
                                   "level) next to the estimate, as in the result tables of compare_risks, "

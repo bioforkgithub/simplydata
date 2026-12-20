@@ -1,6 +1,6 @@
 """The same work in the packages underneath: tested entries for 742 of simplydata's 772 words.
 
-There are 1616 entries: one for each of 742 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1619 entries: one for each of 742 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
 nums.find_most_common, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
@@ -99,7 +99,9 @@ trimmed-average family, test_method="hidden bell curves" and test_method="bigges
 book_gaps_d.py (book gaps, batch D, 2026-12-19: compare_shape_to with a list of columns, test_method="step by step" on
 find_columns_that_predict, how_many="all sizes" and f.find_length_of_curve) and book_gaps_e.py (book gaps, batch E1,
 2026-12-20: test_method="huynh-feldt" on compare_averages_of, p_value_by="kenward-roger" on explain and
-based_on="ranks" on find_change_points_in).
+based_on="ranks" on find_change_points_in) and book_gaps_e3.py (book gaps, batch E3, 2026-12-20: with_picture= on
+find_model_averages_of, show="how true the chances are" on compare_to_truth and test_method="matching on same values"
+on compare_balanced_groups_of).
 From phase U1 on, the words that were still without an entry join the file of their area (tables.py, numbers.py,
 statistics.py, charts.py ...); starting.py holds the starting words (a table, a chart, numbers, a grid, a distribution,
 random numbers, a run of dates) and the help and 30-day words, which run no library (compare="none", with a note).
@@ -216,7 +218,7 @@ class Entry:
 
 
 def _join() -> dict[str, Entry]:
-    from . import (bayesian, book_gaps, book_gaps_b, book_gaps_c, book_gaps_d, book_gaps_e, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_3_4,
+    from . import (bayesian, book_gaps, book_gaps_b, book_gaps_c, book_gaps_d, book_gaps_e, book_gaps_e3, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_3_4,
                    charts_gallery_3_4_types, charts_gallery_5_6, charts_more, mpl_gaps, numpy_gaps,
                    charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
@@ -235,7 +237,7 @@ def _join() -> dict[str, Entry]:
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
                    windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_3_4,
                    charts_gallery_3_4_types, charts_gallery_5_6, statsmodels_batches, mpl_gaps, numpy_gaps, book_gaps,
-                   book_gaps_b, book_gaps_c, book_gaps_d, book_gaps_e):
+                   book_gaps_b, book_gaps_c, book_gaps_d, book_gaps_e, book_gaps_e3):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")
