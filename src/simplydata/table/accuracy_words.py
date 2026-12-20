@@ -381,6 +381,8 @@ def chance_engine(truth01, chances, level, name, truth_words, with_picture):
             b_words = "below 1, so the chances are too extreme (too close to 0 and 1)"
         elif b_low > 1:
             b_words = "above 1, so the chances are too cautious (too close to the share of yes)"
+        elif _num(b) == _num(1.0) or _num(b) == "1.00":  # printed as 1: neither above nor below it
+            b_words = "about 1, as it should be (the interval includes 1)"
         else:
             b_words = (f"{'below' if b < 1 else 'above'} 1, so the chances may be too "
                        f"{'extreme' if b < 1 else 'cautious'}, though the interval includes 1")

@@ -332,6 +332,20 @@ def test_chances_note_few_events(needs_r, capsys):
     assert "29 rows have it" in out and "unsteady" in out
 
 
+def test_a_slope_printed_as_1_is_not_called_above_or_below_1(needs_r, capsys):
+    # chances from a model of the same rows: the slope is 1 and the intercept 0, up to the last digit of the fit
+    table = sdata.get_example("clinic")
+    table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")
+    capsys.readouterr()
+    r = table.compare_to_truth("chance", truth="infected", show="how true the chances are")
+    out = capsys.readouterr().out
+    assert r.count_rows() == 4
+    assert r.get_cell_at(row=3, column="estimate") == pytest.approx(1, abs=1e-6)
+    line = next(t for t in out.splitlines() if t.startswith("Calibration slope"))
+    assert "Calibration slope 1.00 " in line and "about 1, as it should be" in line
+    assert "above 1" not in line and "below 1" not in line and "cautious" not in line and "extreme" not in line
+
+
 def test_chances_picture_shows_tenths_of_the_chances(needs_r, capsys):
     table, want = birthwt_chances()
     chart = table.compare_to_truth("risk", truth="low", show="how true the chances are", with_picture=True)
