@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 86 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 83 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -7140,7 +7140,11 @@ table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of matched\_\allowbreak{}by=}: R afex::\code{aov\_\allowbreak{}ez()}
 
-\par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
+\par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which \code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} gives. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}}: R afex::\code{aov\_\allowbreak{}ez()}
+
+\par\noindent\textbf{Why simplydata chose this.} The repeated-measures ANOVA with the Huynh-Feldt correction (R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}, from R car's summary of the multivariate model); an epsilon above 1 is used as 1, as car and afex do. Huynh \& Feldt 1976 corrected Greenhouse-Geisser's epsilon for its bias, which makes the Greenhouse-Geisser correction too strict when sphericity nearly holds; the Huynh-Feldt epsilon is never below Greenhouse-Geisser's, so it corrects less, and Haverkamp \& Beauducel 2017 found it the better of the two corrections in their simulations. Its epsilon can be above 1, which car and afex then use as 1 (no correction).
 
 \par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
 
@@ -7466,6 +7470,10 @@ tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}
 
 \par\noindent\textbf{Why simplydata chose this.} Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R \code{anova()} refits lme4 models). REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum likelihood first (Pinheiro \& Bates 2000; Bates et al. 2015).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}kenward-roger\textquotedbl{}}: R lmerTest::\code{lmer()}
+
+\par\noindent\textbf{Why simplydata chose this.} t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest \code{contest(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})} with pbkrtest \code{vcovAdj()}) instead of Wald z-tests; F tests of whole group columns the same way. Kenward \& Roger 1997 adjust both the standard errors (for the uncertainty in the estimated variances) and the degrees of freedom of REML fits, which keeps the error rate near 5 \% with few groups (Luke 2017). It needs the REML fit, which \code{explain()} always uses. pbkrtest works with a matrix of rows by rows, so it is slow on large tables.
 
 \par\noindent\textbf{Sources.} Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114. \url{https://doi.org/10.2307/3002019}; Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \url{https://doi.org/10.3758/s13428-016-0809-y}; Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \url{https://doi.org/10.2307/2533558}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
@@ -10787,6 +10795,10 @@ table.find_change_points_in("reading")
 
 \par\noindent\textbf{Why simplydata chose this.} Changes in the average by PELT with the MBIC penalty (R changepoint::\code{cpt.\allowbreak{}mean(method = \textquotedbl{}PELT\textquotedbl{})}), after dividing by the noise estimated as the median absolute deviation of neighbouring differences / \code{sqrt(2)}. PELT finds the best set of changes exactly and fast (Killick, Fearnhead \& Eckley 2012); cpt.mean's own default method finds at most one change. MBIC is changepoint's default penalty (Zhang \& Siegmund 2007). cpt.mean assumes a noise of 1, so simplydata scales by a robust difference-based noise estimate (in the spirit of Hall, Kay \& Titterington 1990), its own step, said in the method line.
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}change\_\allowbreak{}points\_\allowbreak{}in based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}: R trend::\code{pettitt.\allowbreak{}test()}, stats::\code{time()}
+
+\par\noindent\textbf{Why simplydata chose this.} Pettitt's rank test for one change in level (R trend::\code{pettitt.\allowbreak{}test()}), with the change after the reading where the Mann-Whitney statistic of the split is largest, and its approximate p-value. Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the printout says too.
+
 \par\noindent\textbf{Sources.} Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107(500):1590-1598. \url{https://doi.org/10.1080/01621459.2012.737745}; Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32. \url{https://doi.org/10.1111/j.1541-0420.2006.00662.x}; Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19. \url{https://doi.org/10.18637/jss.v058.i03}
 
 \needspace{16\baselineskip}\section{Did a known event change the level or the trend: interrupted time series}\label{entry:ch18_time_series:15}
@@ -12008,15 +12020,11 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 
 \begin{itemize}
 
-\item M06. Satterthwaite / Kenward-Roger degrees of freedom: Kenward-Roger degrees of freedom for the effects of explain() (Satterthwaite is in simplydata) (the rest is in chapter 12). Importance 2. \textit{Who does it today:} R lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}, pbkrtest. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/lmerTest/refman/lmerTest.html#topic+summary.lmerModLmerTest}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}.
-
 \item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB. \textit{Learn it:} \url{https://glmmtmb.github.io/glmmTMB/reference/glmmTMB.html}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then glmmTMB \code{glmmTMB()}.
 
 \item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/multgee/refman/multgee.html#topic+nomLORgee}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then multgee \code{nomLORgee()}.
 
 \item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/nlme/refman/nlme.html#topic+nlme}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then nlme \code{nlme()}.
-
-\item N05. Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt: the Huynh-Feldt correction (Mauchly's test and the Greenhouse-Geisser correction are in simplydata) (the rest is in chapter 12). Importance 1. \textit{Who does it today:} R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/afex/refman/afex.html#topic+anova.afex_aov}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then afex \code{aov\_\allowbreak{}car()} with \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}.
 
 \item SM03. Quadratic inference functions (QIF). Importance 3. \textit{Who does it today:} statsmodels QIF. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.qif.QIF.html}. \textit{How to do it today:} \code{table.\allowbreak{}as\_\allowbreak{}pandas()}, then statsmodels QIF on that data frame.
 
@@ -12097,8 +12105,6 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \unsection{Chapter 18: Time series and forecasts}{appendix:ch18_time_series}
 
 \begin{itemize}
-
-\item AA15. Change-point detection (Pettitt, PELT): Pettitt's test (the rest is in chapter 18). Importance 2. \textit{Who does it today:} R trend \code{pettitt.\allowbreak{}test()}. \textit{Learn it:} \url{https://cran.r-project.org/web/packages/trend/refman/trend.html#topic+pettitt.test}. \textit{How to do it today:} \code{table.\allowbreak{}save(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}; in R, \code{read.\allowbreak{}csv(\textquotedbl{}my\_\allowbreak{}table.\allowbreak{}csv\textquotedbl{})}, then trend \code{pettitt.\allowbreak{}test()}.
 
 \item SM01. Simulating an ARMA process. Importance 3. \textit{Who does it today:} statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, ArmaProcess. \textit{Learn it:} \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima_process.arma_generate_sample.html}. \textit{How to do it today:} Make the series with statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, save it as a \code{.\allowbreak{}csv} file, then \code{sdata.\allowbreak{}table()} reads it.
 
