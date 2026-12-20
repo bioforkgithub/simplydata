@@ -615,6 +615,24 @@ def duncan():
     return sdata.get_example("Duncan", from_r_package="carData")
 
 
+# made-up tables in the shape of Duncan and mtcars, for the checks that need no R (they run without R too)
+def made_up_duncan():
+    rng = np.random.default_rng(173)
+    kind = np.array(["bc", "prof", "wc"] * 15)
+    income, education = rng.uniform(5, 80, 45), rng.uniform(5, 100, 45)
+    prestige = 0.6 * income + 0.5 * education + 10 * (kind == "prof") + rng.normal(0, 10, 45)
+    return sdata.table(pd.DataFrame({"prestige": prestige, "income": income, "education": education, "type": kind}))
+
+
+def made_up_cars():
+    rng = np.random.default_rng(32)
+    wt, hp, qsec = rng.uniform(1.5, 5.5, 32), rng.uniform(50, 330, 32), rng.uniform(14.5, 23, 32)
+    mpg = 37 - 3.9 * wt - 0.03 * hp + 0.5 * (qsec - 18) + rng.normal(0, 2.5, 32)
+    am = rng.binomial(1, 1 / (1 + np.exp(-(6 - 2 * wt)))).astype(float)
+    cyl = np.repeat([4.0, 6.0, 8.0], [11, 7, 14])
+    return sdata.table(pd.DataFrame({"mpg": mpg, "wt": wt, "hp": hp, "qsec": qsec, "cyl": cyl, "am": am}))
+
+
 LH_LM = ("m <- lm({formula}, data = {data}{weights}); h <- car::linearHypothesis(m, hyp{vcov}); "
          "list(f = h$F[2], df = h$Df[2], df2 = h$Res.Df[2], p = h[['Pr(>F)']][2])")
 LH_GLM = ("m <- {fit}; h <- car::linearHypothesis(m, hyp{vcov}); "
@@ -696,8 +714,8 @@ def test_linear_hypothesis_with_weights_matches_car(needs_r):
 def test_linear_hypothesis_with_cluster_errors_is_statsmodels_with_groups_minus_1_df():
     import statsmodels.api as sm
 
-    frame = duncan().as_pandas()
-    result = duncan().explain("prestige", using=["income", "education"], robust_errors="type",
+    frame = made_up_duncan().as_pandas()
+    result = made_up_duncan().explain("prestige", using=["income", "education"], robust_errors="type",
                               test_whether="income = education")
     row = hypothesis_row(result)
     X = sm.add_constant(frame[["income", "education"]].to_numpy(dtype=float))
@@ -752,8 +770,8 @@ def test_linear_hypothesis_of_standardised_effects_matches_car_on_scaled_columns
 
 
 def test_linear_hypothesis_reads_names_with_spaces_and_signs_and_ignores_shifts():
-    frame = duncan().as_pandas()[["prestige", "income", "education"]]
-    plain = hypothesis_row(duncan().explain("prestige", using=["income", "education"], test_whether="income = education"))
+    frame = made_up_duncan().as_pandas()[["prestige", "income", "education"]]
+    plain = hypothesis_row(made_up_duncan().explain("prestige", using=["income", "education"], test_whether="income = education"))
     odd = sdata.table(pd.DataFrame({"prestige": frame["prestige"], "income (per 1000)": frame["income"] + 500,
                                     "x-1": frame["education"]}))
     row = hypothesis_row(odd.explain("prestige", using=["income (per 1000)", "x-1"], test_whether="income (per 1000) = x-1"))
@@ -762,7 +780,7 @@ def test_linear_hypothesis_reads_names_with_spaces_and_signs_and_ignores_shifts(
     # a name that is part of a longer one: "x" and "x2" are told apart
     two = sdata.table(pd.DataFrame({"y": frame["prestige"], "x": frame["income"], "x2": frame["education"]}))
     row = hypothesis_row(two.explain("y", using=["x2", "x"], test_whether="x = 2 * x2"))
-    want = hypothesis_row(duncan().explain("prestige", using=["income", "education"], test_whether="income = 2 * education"))
+    want = hypothesis_row(made_up_duncan().explain("prestige", using=["income", "education"], test_whether="income = 2 * education"))
     assert row["statistic"] == pytest.approx(want["statistic"], rel=1e-9)
 
 
@@ -786,7 +804,7 @@ def test_linear_hypothesis_stops_with_advice_and_prints_nothing(capsys, options,
     kwargs = dict(using=["income", "education"], test_whether="income = education")
     kwargs.update(options)
     with pytest.raises(SimplydataError) as error:
-        duncan().explain("prestige", **kwargs)
+        made_up_duncan().explain("prestige", **kwargs)
     for word in words:
         assert word in str(error.value)
     assert "Explaining" not in capsys.readouterr().out
@@ -794,10 +812,10 @@ def test_linear_hypothesis_stops_with_advice_and_prints_nothing(capsys, options,
 
 def test_linear_hypothesis_of_a_whole_group_column_needs_its_terms():
     with pytest.raises(SimplydataError) as error:
-        duncan().explain("prestige", using=["income", "type"], test_whether="type = 0")
+        made_up_duncan().explain("prestige", using=["income", "type"], test_whether="type = 0")
     text = str(error.value)
     assert 'names "type"' in text and '"type (prof)" and "type (wc)"' in text and "table_of_tests=" in text
-    row = hypothesis_row(quiet(duncan().explain, "prestige", using=["income", "type"],
+    row = hypothesis_row(quiet(made_up_duncan().explain, "prestige", using=["income", "type"],
                          test_whether=["type (prof) = 0", "type (wc) = 0"]))
     assert row["degrees of freedom 1"] == 2
 
@@ -874,11 +892,11 @@ def test_component_plus_residual_pictures_match_car_up_to_its_centring(needs_r, 
 
 
 def test_bends_leave_out_group_columns_with_a_note(capsys):
-    page = duncan().check_model_of("prestige", using=["income", "type"], show="bends in each column")
+    page = made_up_duncan().check_model_of("prestige", using=["income", "type"], show="bends in each column")
     assert list(page._check_numbers) == ["income"]
     assert 'the group column "type" is left out' in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="draws number columns only"):
-        duncan().check_model_of("prestige", using=["type"], show="bends in each column")
+        made_up_duncan().check_model_of("prestige", using=["type"], show="bends in each column")
 
 
 @pytest.mark.parametrize("options, words", [
@@ -1068,7 +1086,7 @@ def test_two_terms_with_one_name_stop_and_name_both():
 ])
 def test_rank_stops_give_their_true_reason(capsys, options, words):
     with pytest.raises(SimplydataError) as error:
-        mtcars().explain("mpg", using=["wt", "hp", "qsec"], **options)
+        made_up_cars().explain("mpg", using=["wt", "hp", "qsec"], **options)
     for word in words:
         assert word in str(error.value)
     if "wt = 1" in options["test_whether"] or "robust_errors" in options:
@@ -1077,8 +1095,8 @@ def test_rank_stops_give_their_true_reason(capsys, options, words):
 
 
 def test_an_r_call_is_shown_only_when_r_reads_the_equation(capsys):
-    quiet(mtcars().explain, "mpg", using=["wt", "qsec"], test_whether="wt = qsec")
-    mtcars().explain("mpg", using=["wt", "qsec"], test_whether="wt = qsec / 2")
+    quiet(made_up_cars().explain, "mpg", using=["wt", "qsec"], test_whether="wt = qsec")
+    made_up_cars().explain("mpg", using=["wt", "qsec"], test_whether="wt = qsec / 2")
     out = " ".join(capsys.readouterr().out.split())
     assert "car::linearHypothesis(m, " not in out and "so no R call is shown" in out
 
@@ -1090,24 +1108,24 @@ def test_an_r_call_is_shown_only_when_r_reads_the_equation(capsys):
 ])
 def test_linear_hypothesis_stops_say_the_right_spelling(given, words):
     with pytest.raises(SimplydataError) as error:
-        quiet(mtcars().explain, "mpg", using=["wt", "hp", "qsec"], test_whether=given)
+        quiet(made_up_cars().explain, "mpg", using=["wt", "hp", "qsec"], test_whether=given)
     for word in words:
         assert word in str(error.value)
 
 
 def test_linear_hypothesis_printout_reads_well(capsys):
-    row = hypothesis_row(mtcars().explain("mpg", using=["wt", "qsec"], test_whether="wt"))
+    row = hypothesis_row(made_up_cars().explain("mpg", using=["wt", "qsec"], test_whether="wt"))
     assert row["term"] == "wt = 0 (test)"
     assert 'Test of "wt = 0"' in capsys.readouterr().out
-    mtcars().explain("mpg", using=["wt", "qsec", "hp"], test_whether=["hp = 0", "qsec = 0"])
+    made_up_cars().explain("mpg", using=["wt", "qsec", "hp"], test_whether=["hp = 0", "qsec = 0"])
     out = " ".join(capsys.readouterr().out.split())
     assert 'If "hp = 0" and "qsec = 0" were both truly so' in out
-    frame = mtcars().as_pandas()
+    frame = made_up_cars().as_pandas()
     frame["x-1"] = frame["qsec"]
     sdata.table(frame).explain("mpg", using=["wt", "x-1"], test_whether="x-1 = 0")
     out = " ".join(capsys.readouterr().out.split())
     assert 'Note: "x-1" is read as the name of the column "x-1"' in out and "write spaces around + and -" in out
-    mtcars().explain("am", using=["wt", "hp"], outcome="yes or no", show="standardised effects", test_whether="wt = hp")
+    made_up_cars().explain("am", using=["wt", "hp"], outcome="yes or no", show="standardised effects", test_whether="wt = hp")
     out = " ".join(capsys.readouterr().out.split())
     assert "standardised effects above (each per standard deviation), on the log-odds scale" in out
     assert "a Wald chi-square test (from the effects and their covariance, not a likelihood-ratio test" in out
@@ -1115,7 +1133,7 @@ def test_linear_hypothesis_printout_reads_well(capsys):
 
 
 def test_linear_hypothesis_result_has_degrees_of_freedom_1_and_2_as_its_siblings():
-    row = hypothesis_row(quiet(duncan().explain, "prestige", using=["income", "education"],
+    row = hypothesis_row(quiet(made_up_duncan().explain, "prestige", using=["income", "education"],
                                test_whether="income = education"))
     assert row["degrees of freedom 1"] == 1 and row["degrees of freedom 2"] == 42
     assert np.isnan(row["degrees of freedom"])  # that column holds the t-tests' residual df of the terms
