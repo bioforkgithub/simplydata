@@ -4564,7 +4564,11 @@ _REAL_CHAINS_TABLE = [
     # book gaps, batch E2 (2026-12-20): car::linearHypothesis is explain(test_whether=), not compare_models
     ('table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep"): a test of an equation of the '
      'effects (several together: test_whether=["hours = 0", "sleep = 0"])',
-     "linearHypothesis linear_hypothesis glht"),
+     "linearHypothesis linear_hypothesis"),
+    # R multcomp::glht() is not the same job: it gives each equation its own test, adjusted for testing several
+    ('table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep") tests one equation, or a list '
+     "as one joint test; R multcomp::glht() instead gives each equation its own test, adjusted for testing several "
+     "at once, which simplydata does not do (compare_each_pair_of adjusts the tests of pairs of groups)", "glht"),
     ('table.find_correlation_between("hours", "marks", "height") gives the square table of correlations, then '
      ".start_chart().draw_heatmap(with_numbers=True) draws it", "corrplot ggcorrplot"),
 ]

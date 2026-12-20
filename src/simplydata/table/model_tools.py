@@ -620,13 +620,14 @@ class ModelToolWords:
         statsmodels plot_partregress): what is left of the outcome once the other columns are taken out, against what
         is left of the column once the other columns are taken out. The slope of its line is the column's effect in
         the model; a dot far from the others pulls that effect. A group column gets one picture for each of its
-        effects. show="bends in each column" draws one component-plus-residual picture for each number column (R
-        car::crPlots(); statsmodels plot_ccpr): the column's part of the prediction plus the residuals, against the
-        column, with the model's straight line and a LOWESS line. A LOWESS line that bends away from the straight
-        line says the column needs a curve (curve_for= on explain()). statsmodels does not centre the part, R car
-        does, so the dots sit higher or lower than in R by a fixed amount, with the same shape. Both are for
-        outcome="numbers" without grouped_by=, sorted_by= or an interaction, at most 12 pictures; each gives back the
-        page of pictures:
+        effects, and an interaction one of its own. show="bends in each column" draws one component-plus-residual
+        picture for each number column (R car::crPlots(); statsmodels plot_ccpr; group columns cannot bend and are
+        left out): the column's part of the prediction plus the residuals, against the column, with the model's
+        straight line and a LOWESS line (R crPlots() draws a loess line, so the smooth lines can differ a little). A
+        LOWESS line that bends away from the straight line says the column needs a curve (curve_for= on explain()).
+        statsmodels does not centre the part, R car does, so the dots sit higher or lower than in R by a fixed
+        amount, with the same shape. Both are for outcome="numbers" without grouped_by= or sorted_by=, at most 12
+        pictures (bends also without an interaction); each gives back the page of pictures:
           table.check_model_of("marks", using=["hours", "sleep", "breakfast"], show="what each column adds")
           table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column")
         show="numbers" gives back the numbers it prints as a table instead of the pictures: the variance

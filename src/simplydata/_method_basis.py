@@ -2040,8 +2040,11 @@ BASIS["table.explain test_whether="] = _b(
     ("fox2019",), "P2",
     "least-squares and GLM models only (outcome= numbers, yes or no, counts, positive numbers); refused with "
     "grouped_by=, curve_for=, test_method=, multiple imputation and the other model kinds, each with advice; a name "
-    "that is not a term stops with the list of terms; repeated or redundant equations are refused; with cluster "
-    "errors the second df is the number of groups - 1, as statsmodels gives it.", "published")
+    "that is not a term stops with the list of terms; a number always means the number (a column named like one, "
+    "or two terms with one name, stop with advice to rename); equations that repeat or contradict each other, and "
+    "more equations than cluster errors from G groups can test (G - 1), are refused with their reason; with cluster "
+    "errors the second df is the number of groups - 1, as statsmodels gives it (R linearHypothesis() takes the "
+    "residual df, so its p-value is smaller), which the printout says.", "published")
 BASIS["table.explain table_of_tests="] = _b(
     "No table unless asked; with table_of_tests=\"type 2\" (R car's default), each column tested after the others but "
     "before its interactions (as R car::Anova(type = 2)).",
@@ -2200,11 +2203,14 @@ BASIS['table.check_model_of show="what each column adds"'] = _b(
     "pull that effect and how strongly the column is tied to the others (Velleman & Welsch 1981; Fox & Weisberg "
     "2019, who draw one for each effect, as here).",
     ("velleman1981", "fox2019"), "P2",
-    "outcome=\"numbers\" only (statsmodels' picture is for least squares); refused with grouped_by=, sorted_by=, "
-    "test_method= and interactions; more than 12 pictures are refused with advice to name fewer columns.", "published")
+    "outcome=\"numbers\" only (statsmodels' picture is for ordinary least squares; R car avPlots() also draws "
+    "GLMs, which simplydata does not draw yet); an interaction gets its own picture, as in car; refused with "
+    "grouped_by=, sorted_by= and test_method=; more than 12 pictures are refused with advice to name fewer columns.",
+    "published")
 BASIS['table.check_model_of show="bends in each column"'] = _b(
     "One component-plus-residual picture for each number column (statsmodels plot_ccpr, as R car::crPlots()): the "
-    "column times its effect plus the residuals, against the column, with the straight line and a LOWESS line.",
+    "column times its effect plus the residuals, against the column, with the straight line and a LOWESS line "
+    "(statsmodels lowess; R crPlots() draws a loess line, so the smooth lines can differ a little).",
     "Leave out show= for the four pictures of the whole model; show=\"what each column adds\" for the added-variable "
     "pictures; curve_for= on explain() fits the curve the picture suggests.",
     "A partial residual picture shows whether one column needs a curve, once the others are in the model (Larsen & "

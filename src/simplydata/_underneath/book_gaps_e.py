@@ -117,12 +117,12 @@ ENTRIES = [
                 df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "sleep"])
                 fit = smf.ols("marks ~ hours + sleep", data=df).fit()
                 test = fit.f_test("hours = sleep")                                # (1)
-                {"statistic": float(test.fvalue), "degrees of freedom": float(test.df_num),
+                {"statistic": float(test.fvalue), "degrees of freedom 1": float(test.df_num),
                  "degrees of freedom 2": float(test.df_denom), "p-value": float(test.pvalue)}
             """,
         },
         compare="result", row="hours = sleep (test)",
-        fields=("statistic", "degrees of freedom", "degrees of freedom 2", "p-value"), tolerance=1e-9,
+        fields=("statistic", "degrees of freedom 1", "degrees of freedom 2", "p-value"), tolerance=1e-9,
         choices=("an F test of the equation for least squares (statsmodels f_test(), as R car::linearHypothesis()); "
                  "for yes or no and counts a Wald chi-square test (wald_test(scalar=True)).",),
         also="simplydata also reads the equation in the names of the result's \"term\" column (group columns too), "
@@ -177,7 +177,8 @@ ENTRIES = [
         compare="value", tolerance=1e-9,
         choices=("the column's part of the prediction plus the residuals, not centred, as statsmodels plot_ccpr() "
                  "draws it (R car::crPlots() centres it: the same shape, shifted).",),
-        also="simplydata also adds a LOWESS line (statsmodels lowess), leaves out group columns with a note, and "
+        also="simplydata also adds a LOWESS line (statsmodels lowess; R crPlots() draws loess), leaves out group "
+             "columns with a note, and "
              "points to curve_for= when a column bends.",
     ),
 ]

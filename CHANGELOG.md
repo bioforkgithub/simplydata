@@ -19,6 +19,15 @@ names the new word; a renamed option keeps working for one release and prints a 
   new code tests fail on the old code, and the 2 new book tests on the old checklist), 7 reliability-study cases (Duncan, Prestige,
   birthwt), method basis (new references Fox & Weisberg 2019, Larsen & McCleary 1972, Velleman & Welsch 1981), other
   names, option pointers, underneath entries, statistics-book plan and checklist (O20, O21 covered), counts.
+  Fixes of the independent review: a number in `test_whether=` always means the number (a column named like one
+  stops, with advice to rename it), two terms with one name stop and are both named, the rank stops give their true
+  reason (equations that repeat or contradict, or cluster errors from G groups testing more than G - 1 equations),
+  the Method line shows an R call only in R's own names and forms (checked by running it in R), says how cluster
+  errors differ from R (groups - 1 against the residual degrees of freedom) and names `cov_type="cluster"` for two-way
+  clusters; the test row has "degrees of freedom 1" and "degrees of freedom 2"; `show="what each column adds"` draws
+  interactions (as `car::avPlots()`); clearer stops for "(Intercept)", "wt:hp" and two "=" signs; `glht` now says
+  how it differs. 22 new tests fail on the code before the fixes; new checks against R for robust GLMs, Gamma,
+  negative binomial, two-way clusters and Newey-West errors.
 - Book gaps, batch E1 (the statistics book's topic checklist): `compare_averages_of(..., matched_by=,
   test_method="huynh-feldt")` gives the repeated-measures ANOVA with the Huynh-Feldt correction (R afex
   `correction = "HF"`; also "less strict"); an epsilon above 1 is used as 1, as afex and car do, and the printout says

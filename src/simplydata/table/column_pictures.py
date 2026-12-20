@@ -1,13 +1,15 @@
-"""check_model_of(..., show="what each column adds") and show="bends in each column": one picture per column (book
-gaps, batch E2, O20).
+"""check_model_of(..., show="what each column adds") and show="bends in each column": pictures of each column of a
+least-squares model (book gaps, batch E2, O20).
 
-* "what each column adds": the added-variable picture of each effect (R car::avPlots()). statsmodels
-  plot_partregress(result_object=True) gives the dots, what is left of the outcome and of the column once the other
-  columns are taken out (two least-squares fits), and draws the line through them; its slope is the column's effect
-  in the model (Frisch-Waugh-Lovell).
-* "bends in each column": the component-plus-residual picture of each number column (R car::crPlots()).
-  statsmodels plot_ccpr() gives the dots, the column's part of the prediction plus the residuals, and the straight
-  line; simplydata adds the LOWESS line of draw_smooth_line() (statsmodels lowess, as R lowess()).
+* "what each column adds": the added-variable picture of each effect (R car::avPlots()): one per term of the
+  "term" column, so a group column gets one for each group but the first, and an interaction one of its own.
+  statsmodels plot_partregress(result_object=True) gives the dots, what is left of the outcome and of the effect's
+  column once the other columns are taken out (two least-squares fits), and draws the line through them; its slope
+  is the effect in the model (Frisch-Waugh-Lovell).
+* "bends in each column": the component-plus-residual picture of each number column (R car::crPlots()); group
+  columns cannot bend and are left out with a note. statsmodels plot_ccpr() gives the dots, the column's part of
+  the prediction plus the residuals, and the straight line; simplydata adds the LOWESS line of draw_smooth_line()
+  (statsmodels lowess). R crPlots() draws a loess line instead, so the smooth lines can differ a little.
 
 simplydata draws the numbers statsmodels gives (read from the axes statsmodels drew on) on its own charts.
 """
@@ -26,6 +28,8 @@ BENDS = "bends in each column"
 PICTURES = (ADDS, BENDS)
 MOST = 12  # pictures on one page
 WHAT = 'show="what each column adds" and show="bends in each column" draw pictures of a least-squares model'
+PARENT = ("statsmodels plot_partregress() and plot_ccpr(), which draw them here, take ordinary least squares only; R "
+          "car avPlots() and crPlots() also draw generalised linear models, which simplydata does not draw yet")
 
 
 def check_options(column, using, outcome, show, given):
@@ -33,24 +37,23 @@ def check_options(column, using, outcome, show, given):
     example = (f'table.check_model_of("{column}", using={list(using) if isinstance(using, (list, tuple)) else using!r},'
                f' show="{show}")').replace("'", '"')
     if outcome != "numbers":
-        raise SimplydataError(f'{WHAT} (statsmodels plot_partregress and plot_ccpr are for least squares, as R car '
-                              f'avPlots() and crPlots() are for lm()), so they need outcome="numbers", not '
-                              f'outcome="{outcome}". For other outcomes, the pictures of check_model_of without show= '
-                              "check the model.")
+        raise SimplydataError(f'{WHAT} ({PARENT}), so they need outcome="numbers", not outcome="{outcome}". For '
+                              "other outcomes, the pictures of check_model_of without show= check the model.")
     used = [option for option, value, default in given if value is not default and value != default]
     if used:
-        raise SimplydataError(f"{WHAT} without groups, time order or a Bayesian model (statsmodels plot_partregress "
-                              f"and plot_ccpr are for least squares, as R car avPlots() and crPlots() are for lm()), "
-                              f"so leave out {_list_words(used)}.\nFor example, {example}")
+        raise SimplydataError(f"{WHAT} without groups, time order or a Bayesian model (statsmodels plot_partregress() "
+                              f"and plot_ccpr() take one ordinary least-squares model of the rows as they are), so "
+                              f"leave out {_list_words(used)}.\nFor example, {example}")
 
 
 def _model_columns(model, show, column):
     """The (label, model column) pairs to draw, and the group columns left out (bends only)."""
     terms, owner, kinds = model["terms"], np.asarray(model["owner"]), model["kinds"]
-    if any(len(term) > 1 for term in terms):
-        raise SimplydataError(f"{WHAT} without interactions (\"a * b\") here: an interaction's effect depends on "
-                              "the other column, so one picture per column would mislead (R car crPlots() refuses "
-                              "them too). Leave the interaction out of using= to draw them.")
+    if show == BENDS and any(len(term) > 1 for term in terms):
+        raise SimplydataError(f'show="{BENDS}" draws models without interactions ("a * b"): the part of a column in '
+                              "an interaction depends on the other column, so one picture per column would mislead "
+                              f'(R car crPlots() refuses them too). Leave the interaction out of using=, or use '
+                              f'show="{ADDS}", which draws an interaction\'s own picture (as R car avPlots()).')
     drawn, left_out = [], []
     for index, term in enumerate(terms):
         columns = [int(c) for c in np.flatnonzero(owner == index)]
@@ -129,7 +132,8 @@ def draw(table, model, pieces, show):
     count = len(drawn)
     if show == ADDS:
         print(f'Checking what each column adds to the model of "{column}" ({model["n"]} rows), {count} added-variable '
-              f"picture{'s' if count != 1 else ''}, one for each effect, as R car::avPlots({call}):")
+              f"picture{'s' if count != 1 else ''}, one for each effect (a group column has one for each group but "
+              f"the first), as R car::avPlots({call}):")
         print(f'  each puts what is left of "{column}" once the other columns are taken out against what is left of '
               "the column once the other columns are taken out; the slope of the line is the column's effect in the "
               "model, the same number explain() gives. A line with a clear slope means the column adds to the "
@@ -137,7 +141,8 @@ def draw(table, model, pieces, show):
         print("Numbers from statsmodels plot_partregress (the leftovers of two least-squares fits, and its line).")
     else:
         print(f'Checking for bends in each number column of the model of "{column}" ({model["n"]} rows), {count} '
-              f"component-plus-residual picture{'s' if count != 1 else ''}, as R car::crPlots({call}):")
+              f"component-plus-residual picture{'s' if count != 1 else ''}, one for each number column (group "
+              f"columns cannot bend), as R car::crPlots({call}):")
         first = drawn[0][0]
         print("  each puts the column's part of the prediction plus the residuals against the column, with the "
               "model's straight line (dashed) and a LOWESS line. A LOWESS line that bends away from the straight "
@@ -148,7 +153,8 @@ def draw(table, model, pieces, show):
                   f'left out: a group column cannot bend. show="{ADDS}" draws group columns too.')
         print("Numbers from statsmodels plot_ccpr (the part is the column times its effect, not centred; R car centres "
               "it, so its dots sit higher or lower by a fixed amount, with the same shape and slope); the smooth line "
-              "is LOWESS (statsmodels lowess, as R lowess()).")
+              "is LOWESS (statsmodels lowess); R crPlots() draws a loess line instead, so the smooth lines can differ "
+              "a little.")
     page = put_in_rows_and_columns(*charts, per_row=min(count, 3))
     page._check_numbers = numbers
     return page

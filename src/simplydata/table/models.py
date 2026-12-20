@@ -2253,13 +2253,16 @@ class ModelWords:
         wald_test(scalar=True) for yes or no, counts and positive numbers, a Wald chi-square test, as R
         car::linearHypothesis()). Write the equations in the names of the "term" column of the result: "hours = 2",
         "hours = 2 * sleep", "hours + sleep = 0", "class (green) = class (red)", "(intercept) = 30"; a list,
-        test_whether=["hours = 0", "sleep = 0"], tests them together (one joint test). For yes or no and counts the
-        equations are about the effects on the model's own scale (log odds, log rates), so "hours = 0" means an odds
+        test_whether=["hours = 0", "sleep = 0"], tests them together (one joint test). A number always means the
+        number; write spaces around + and - (a column named "x-1" is read as that column), and "hours" alone means
+        "hours = 0". With robust_errors="school" the F test takes the number of schools - 1 as its second degrees
+        of freedom, as statsmodels does (R linearHypothesis() takes the rows less the effects). For yes or no and
+        counts the equations are about the effects on the model's own scale (log odds, log rates), so "hours = 0" means an odds
         or rate ratio of 1. With robust_errors= the test uses the robust errors (R linearHypothesis(vcov. =)); it
         works with weights= too. Compare effects measured in the same unit (hours against hours, not hours against
         kilograms), or test the standardised effects with show="standardised effects". The test is printed after the
-        model and added to the result as one row, "hours = sleep (test)", with its statistic, degrees of freedom and
-        p-value:
+        model and added to the result as one row, "hours = sleep (test)", with its statistic, degrees of freedom 1
+        and 2 and p-value:
           table = sdata.get_example("school")
           table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep")
         outcome="ordered groups": ordered logistic regression (R MASS::polr()); give the order of

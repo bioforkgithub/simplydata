@@ -46,7 +46,7 @@ DUNCAN_TEST = """
     assert r.count_rows() == 4 and r.get_cell_at(row=3, column="term").endswith("(test)")
 """
 DUNCAN_F = """
-    {"F": r.get_cell_at(row=3, column="statistic"), "df 1": r.get_cell_at(row=3, column="degrees of freedom"),
+    {"F": r.get_cell_at(row=3, column="statistic"), "df 1": r.get_cell_at(row=3, column="degrees of freedom 1"),
      "df 2": r.get_cell_at(row=3, column="degrees of freedom 2"), "p-value": r.get_cell_at(row=3, column="p-value")}
 """
 DUNCAN_R = """
@@ -231,7 +231,7 @@ def _cases(Case):
                                                test_whether="smoke = ht")
                  assert r.count_rows() == 6 and r.get_cell_at(row=5, column="term") == "smoke = ht (test)"
                  {"chi-square": r.get_cell_at(row=5, column="statistic"),
-                  "df": r.get_cell_at(row=5, column="degrees of freedom"),
+                  "df": r.get_cell_at(row=5, column="degrees of freedom 1"),
                   "p-value": r.get_cell_at(row=5, column="p-value")}
              """),
              r=_join("""
