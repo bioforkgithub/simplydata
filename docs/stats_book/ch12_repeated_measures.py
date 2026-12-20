@@ -758,7 +758,7 @@ ENTRIES = [
                  "variances are?",
         idea=(
             "The last entry gave the diets of 50 chicks t-tests with Satterthwaite degrees of freedom. Those tests "
-            "still treat the variances between and within chicks as known. They are not known. They are estimated "
+            "work out the wobble of each effect as if the variances were known exactly. They are not known. They are estimated "
             "from the same 50 chicks. Kenward and Roger's method allows for that. It adjusts the wobble of each "
             "effect for how unsure the variances are, and most often makes it a little larger. Then it works out "
             "the degrees of freedom to match. p_value_by=\"kenward-roger\" does this, as R lmerTest does with the "
