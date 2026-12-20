@@ -43,6 +43,13 @@ table.compare_accuracy("crp", "procalcitonin", truth="infected")
 chart = sdata.chart(table)
 chart.draw_trade_off_curve(score="crp", truth="infected")
 
+# ---- Step 6: How true are the chances
+# Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration
+# slope say how close such chances are to what happened; chances from another study are checked the same way.
+# R (DescTools) job: the Brier score (BrierScore) and the calibration slope and intercept (glm).
+table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")
+table.compare_to_truth("chance", truth="infected", show="how true the chances are")
+
 
 # ---- What you learned
 # You can check a test from four counts, find the AUC of a number, compare two tests on the same patients, and
