@@ -389,18 +389,18 @@ R = [
      ["lme4", "lmerTest", "pbkrtest", "performance", "emmeans", "afex", "nlme", "geepack", "Rmisc"], [
         ("Groups: pupils in schools, patients over time", "school",
          ["table.explain grouped_by=", "table.explain own_slope_for=", "table.explain grouped_by= a list",
-          "table.explain crossed_with=", 'table.explain p_value_by="satterthwaite"',
-          'table.explain p_value_by="kenward-roger"', "table.compare_models grouped_by=",
+          "table.explain crossed_with=", 'table.explain p_value_by="satterthwaite"', "table.compare_models grouped_by=",
           'table.explain grouped_by= with outcome="yes or no"', 'table.explain grouped_by= with outcome="counts"',
           "table.find_group_levels_of", "doc:show_rows_that_pull_model (groups that pull the model) - lme4",
-          "table.compare_averages_of matched_by=", 'table.compare_averages_of test_method="huynh-feldt"',
-          "table.compare_averages_of grouped_by=",
+          "table.compare_averages_of matched_by=", "table.compare_averages_of grouped_by=",
           'table.explain within_groups="in time order"', "draw_error_bars matched_by="]),
         ("Model averages, unequal spread and rows in time order", "school",
          ["table.find_model_averages_of", "table.find_model_averages_of comparing=\"each with the first\"",
           "table.find_model_averages_of within_each_group_in=", "table.find_model_averages_of over_range_of=",
           "table.explain spread_changes_with=", "table.explain neighbours_alike_in_order_of=",
-          "table.explain neighbours_alike_in_order_of= with grouped_by="]),
+          "table.explain neighbours_alike_in_order_of= with grouped_by=",
+          # book gaps, batch E1: the siblings of p_value_by="satterthwaite" and matched_by= (the first program is full)
+          'table.explain p_value_by="kenward-roger"', 'table.compare_averages_of test_method="huynh-feldt"']),
     ]),
     ("R2", "More kinds of models, lines and dose-response",
      "These R packages fit the models Python does not have, or does not fit the way R does: counts with many "

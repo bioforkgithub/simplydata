@@ -4960,8 +4960,11 @@ STEPS = {
     'table.compare_averages_of test_method="huynh-feldt"': Step(
         "A less strict correction",
         "test_method=\"huynh-feldt\" corrects the degrees of freedom with Huynh and Feldt's epsilon instead of "
-        "Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less.",
+        "Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of "
+        "the clinic table go into one column again, as in the first program.",
         "the repeated-measures ANOVA with the Huynh-Feldt correction (anova(correction = \"HF\")).",
+        'patients = sdata.get_example("clinic")\n'
+        'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
         'patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient", test_method="huynh-feldt")',
         who="R (afex)"),
     "table.compare_averages_of grouped_by=": Step(
