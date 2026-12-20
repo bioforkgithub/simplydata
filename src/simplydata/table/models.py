@@ -2231,7 +2231,7 @@ class ModelWords:
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
                 against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
-                repeats_every=None, rows_back=None, sorted_by=None, spread_power=None):
+                repeats_every=None, rows_back=None, sorted_by=None, spread_power=None, test_whether=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -2248,6 +2248,23 @@ class ModelWords:
         tries (R glm(cbind(yes, tries - yes) ~ ..., family = binomial)). With out_of=,
         outcome="yes or no (overdispersed)" is quasi-binomial (R glm(family = quasibinomial)), for
         yes counts that vary more than the binomial allows.
+        test_whether="hours = sleep" tests an equation of the effects after the model: are the effects of hours
+        and sleep the same size? (a test of a linear hypothesis, statsmodels f_test() for numbers, an F test, and
+        wald_test(scalar=True) for yes or no, counts and positive numbers, a Wald chi-square test, as R
+        car::linearHypothesis()). Write the equations in the names of the "term" column of the result: "hours = 2",
+        "hours = 2 * sleep", "hours + sleep = 0", "class (green) = class (red)", "(intercept) = 30"; a list,
+        test_whether=["hours = 0", "sleep = 0"], tests them together (one joint test). A number always means the
+        number; write spaces around + and - (a column named "x-1" is read as that column), and "hours" alone means
+        "hours = 0". With robust_errors="school" the F test takes the number of schools - 1 as its second degrees
+        of freedom, as statsmodels does (R linearHypothesis() takes the rows less the effects). For yes or no and
+        counts the equations are about the effects on the model's own scale (log odds, log rates), so "hours = 0" means an odds
+        or rate ratio of 1. With robust_errors= the test uses the robust errors (R linearHypothesis(vcov. =)); it
+        works with weights= too. Compare effects measured in the same unit (hours against hours, not hours against
+        kilograms), or test the standardised effects with show="standardised effects". The test is printed after the
+        model and added to the result as one row, "hours = sleep (test)", with its statistic, degrees of freedom 1
+        and 2 and p-value:
+          table = sdata.get_example("school")
+          table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep")
         outcome="ordered groups": ordered logistic regression (R MASS::polr()); give the order of
         text groups, lowest first, with in_order=["low", "middle", "high"]. outcome="groups":
         multinomial logistic regression, each group against the first (R nnet::multinom()).
@@ -2507,6 +2524,27 @@ class ModelWords:
             return self._explain_family(family, column, using, link, spread_power, time, zero_part_using, interval,
                                         robust_errors)
         from .models_extra import asks_for_fit_table
+        if test_whether is not None:  # book gaps, batch E2 (O21): tests of linear hypotheses, lm and GLM only
+            from . import effect_tests
+            from .models_extra import SHOW_SPELLINGS
+
+            test_whether = effect_tests.read_equations(test_whether)
+            shown = SHOW_SPELLINGS.get(show.strip().lower(), show.strip().lower()) if isinstance(show, str) else show
+            effect_tests.check_options([
+                ("grouped_by=", grouped_by, None), ("crossed_with=", crossed_with, None),
+                ("own_slope_for=", own_slope_for, None), ("effects=", effects, "for the average group"),
+                ("curve_for=", curve_for, None), ("test_method=", test_method, None),
+                ("empty_cells=", empty_cells, "leave out"), ("matched_by=", matched_by, None),
+                ("through=", through, None), ("allowing_for=", allowing_for, None), ("against=", against, None),
+                ("spread_changes_with=", spread_changes_with, None),
+                ("neighbours_alike_in_order_of=", neighbours_alike_in_order_of, None),
+                ("changes_at=", changes_at, None), ("for_percentile=", for_percentile, None),
+                ("giving_outliers_less_weight=", giving_outliers_less_weight, False),
+                ("zero_part_using=", zero_part_using, None),
+                ("show=", show if shown in ("risk ratios", "changes in chance") or asks_for_fit_table(show) else None,
+                 None)])
+            effect_tests.check_outcome(OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
+                                       if isinstance(outcome, str) else outcome)
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items()
                      if k not in ("self", "show", "asks_for_fit_table", "FAMILY_OPTIONS", "route", "family")}
@@ -2837,12 +2875,21 @@ class ModelWords:
             from .anova_tables import need_r_for
 
             need_r_for(model)  # R car::Anova() for yes/no and counts: missing R is said before the printout
+        tested = None
+        if test_whether is not None:  # book gaps, batch E2 (O21): run before the printout, so a stop prints nothing
+            from . import effect_tests
+
+            tested = effect_tests.run_test(model, test_whether)
         coef, tests = self._report(model, pieces, grouped_by)
         more = []
         if table_of_tests is not None:
             from .anova_tables import report
 
             more = report(model, table_of_tests)
+        if tested is not None:
+            from . import effect_tests
+
+            more = list(more) + [effect_tests.report(model, tested)]
         result = self._term_table(model, coef, tests, more_rows=more)
         # new.add_predicted_column("marks", using=result) predicts from this model (missing-pieces names, item 9)
         object.__setattr__(result, "_explained", model)
@@ -3671,6 +3718,7 @@ class ModelWords:
             else:
                 result = _least_squares_model(model).fit(method="qr", cov_type=kind)
             fit["cov"] = np.asarray(result.cov_params())
+            fit["robust_result"] = result  # its f_test() for test_whether= (book gaps, batch E2)
         else:
             from .models_r import robust_cov
 
@@ -3715,6 +3763,7 @@ class ModelWords:
                                                          cov_kwds={"groups": code, "maxlags": lag})
                 fit["robust_shortest"] = int(np.bincount(code).min())
         fit["cov"] = np.asarray(result.cov_params())
+        fit["robust_result"] = result  # its f_test() for test_whether= (book gaps, batch E2)
         fit["robust"] = True
         fit["robust_how"] = (kind, columns, found)
         fit["robust_lag"] = (lag, rows_back is None)

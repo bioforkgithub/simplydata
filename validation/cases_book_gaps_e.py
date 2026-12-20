@@ -1,4 +1,4 @@
-"""The reliability study for book gaps, batch E1 (design BATCH_E_DESIGN_2026-12-20): cases on real data, or with a
+"""The reliability study for book gaps, batches E1 and E2 (design BATCH_E_DESIGN_2026-12-20): cases on real data, or with a
 published answer, for each new option value. Each case runs the word and compares it with the parent package called
 directly in R (afex, car, lmerTest, pbkrtest, trend), never with simplydata's own code path; where there is a second
 route (R car for the Huynh-Feldt epsilon, pbkrtest itself for the Kenward-Roger degrees of freedom, the published
@@ -12,6 +12,11 @@ exercise of teenage girls by Blackmore and Davis (R carData, unequal visits), sl
 yearly flow (R datasets), Page's simulated series as Pettitt (1979) analysed it (R trend) and Potthoff and Roy's growth
 data (R nlme Orthodont). The GPL tables are read
 from the installed R packages (r_data.py), not stored.
+
+Batch E2: tests of linear hypotheses (explain(test_whether=), against R car::linearHypothesis() and, as a second route,
+R anova() of the model with one shared slope) on Duncan's occupations (carData) and birthwt (MASS), and the
+added-variable and component-plus-residual pictures (check_model_of(show=)) against the residuals R car avPlots() and
+crPlots() draw, on Duncan and Prestige (carData).
 
 cases.py loads this file and calls add_to(), which adds the datasets and cases below to its own.
 """
@@ -73,6 +78,19 @@ BLACKMORE_OURS = """
 BLACKMORE_R = """
     d <- data.frame(subject = factor(subject), age, group = factor(group), lex = log2(exercise + 5/60))
     m <- lmerTest::lmer(lex ~ age * group + (1 | subject), data = d, REML = TRUE)
+"""
+
+
+DUNCAN_TEST = """
+    r = sdata.table(data).explain("prestige", using=["income", "education"], {options})
+    assert r.count_rows() == 4 and r.get_cell_at(row=3, column="term").endswith("(test)")
+"""
+DUNCAN_F = """
+    {"F": r.get_cell_at(row=3, column="statistic"), "df 1": r.get_cell_at(row=3, column="degrees of freedom 1"),
+     "df 2": r.get_cell_at(row=3, column="degrees of freedom 2"), "p-value": r.get_cell_at(row=3, column="p-value")}
+"""
+DUNCAN_R = """
+    m <- lm(prestige ~ income + education)
 """
 
 
@@ -257,6 +275,94 @@ def _cases(Case):
              note="The data are simulated (Page 1955), published with Pettitt's analysis; trend's help says it gives "
                   "Pettitt's U of table 1, row 4. trend's help gives the published p as 0.014; Pettitt's "
                   "approximation gives 0.01456, which does not round to it, so the p-value is checked against R only."),
+        # ---------------------------------------------------------------- batch E2, O21: tests of linear hypotheses
+        Case("table.explain", "Duncan: are the effects of income and education on prestige the same size? (Fox's own "
+             "car::linearHypothesis example)", "Duncan", "real data", option="test_whether=",
+             ours=_join(DUNCAN_TEST.format(options='test_whether="income = education"'), DUNCAN_F),
+             r=_join(DUNCAN_R, """
+                 h <- car::linearHypothesis(m, "income = education")
+                 list(F = h$F[2], `df 1` = h$Df[2], `df 2` = h$Res.Df[2], `p-value` = h[["Pr(>F)"]][2])
+             """), r_packages=("car",), r_tolerance=1e-9,
+             note="A large p-value: no clear sign that the two effects differ (the data cannot tell)."),
+        Case("table.explain", "Duncan: income = education as the F test of the model with one shared slope against "
+             "the full model (a second route, R anova of two lm fits)", "Duncan", "real data", option="test_whether=",
+             ours=_join(DUNCAN_TEST.format(options='test_whether="income = education"'), DUNCAN_F),
+             r=_join(DUNCAN_R, """
+                 a <- stats::anova(lm(prestige ~ I(income + education)), m)
+                 list(F = a$F[2], `df 1` = a$Df[2], `df 2` = a$Res.Df[2], `p-value` = a[["Pr(>F)"]][2])
+             """), r_tolerance=1e-9),
+        Case("table.explain", "Duncan: income and education both 0, tested together", "Duncan", "real data",
+             option="test_whether=",
+             ours=_join(DUNCAN_TEST.format(options='test_whether=["income = 0", "education = 0"]'), DUNCAN_F),
+             r=_join(DUNCAN_R, """
+                 h <- car::linearHypothesis(m, c("income = 0", "education = 0"))
+                 list(F = h$F[2], `df 1` = h$Df[2], `df 2` = h$Res.Df[2], `p-value` = h[["Pr(>F)"]][2])
+             """), r_packages=("car",), r_tolerance=1e-9),
+        Case("table.explain", "Duncan: income = education with robust (HC3) errors", "Duncan", "real data",
+             option="test_whether= with robust_errors=",
+             ours=_join(DUNCAN_TEST.format(options='test_whether="income = education", robust_errors=True'),
+                        DUNCAN_F),
+             r=_join(DUNCAN_R, """
+                 h <- car::linearHypothesis(m, "income = education", vcov. = sandwich::vcovHC(m, type = "HC3"))
+                 list(F = h$F[2], `df 1` = h$Df[2], `df 2` = h$Res.Df[2], `p-value` = h[["Pr(>F)"]][2])
+             """), r_packages=("car", "sandwich"), r_tolerance=1e-9),
+        Case("table.explain", "birthwt: is the effect of smoking on low birth weight the size of the effect of high "
+             "blood pressure? (log odds, Wald chi-square)", "birthwt", "real data", option="test_whether=",
+             ours=_join("""
+                 r = sdata.table(data).explain("low", using=["age", "lwt", "smoke", "ht"], outcome="yes or no",
+                                               test_whether="smoke = ht")
+                 assert r.count_rows() == 6 and r.get_cell_at(row=5, column="term") == "smoke = ht (test)"
+                 {"chi-square": r.get_cell_at(row=5, column="statistic"),
+                  "df": r.get_cell_at(row=5, column="degrees of freedom 1"),
+                  "p-value": r.get_cell_at(row=5, column="p-value")}
+             """),
+             r=_join("""
+                 m <- glm(low ~ age + lwt + smoke + ht, family = binomial,
+                          control = glm.control(epsilon = 1e-14, maxit = 100))
+                 h <- car::linearHypothesis(m, "smoke = ht")
+                 list(`chi-square` = h$Chisq[2], df = h$Df[2], `p-value` = h[["Pr(>Chisq)"]][2])
+             """), r_packages=("car",), r_tolerance=1e-7,
+             note="Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so they agree to about "
+                  "1e-8, not to the last digit."),
+        # ---------------------------------------------------------------- batch E2, O20: one picture per column
+        Case("table.check_model_of", "Duncan: the added-variable picture of income (what income adds once education "
+             "is in the model), its dots and slope", "Duncan", "real data", option='show="what each column adds"',
+             ours=_join("""
+                 page = sdata.table(data).check_model_of("prestige", using=["income", "education"],
+                                                         show="what each column adds")
+                 n = page._check_numbers["income"]
+                 assert len(n["x"]) == 45
+                 {"slope": n["slope"], "first x": n["x"][0], "first y": n["y"][0], "last x": n["x"][-1],
+                  "last y": n["y"][-1], "sum of x * y": float((n["x"] * n["y"]).sum())}
+             """),
+             r=_join(DUNCAN_R, """
+                 x <- residuals(lm(income ~ education)); y <- residuals(lm(prestige ~ education))
+                 list(slope = unname(coef(m)["income"]), `first x` = x[[1]], `first y` = y[[1]],
+                      `last x` = x[[45]], `last y` = y[[45]], `sum of x * y` = sum(x * y))
+             """), r_tolerance=1e-9,
+             note="R car::avPlots() draws these residuals; the slope equals income's effect in the full model "
+                  "(Frisch-Waugh-Lovell)."),
+        Case("table.check_model_of", "Prestige: the component-plus-residual picture of income (Fox's crPlots example, "
+             "where income bends), its slope and the spread of its dots", "Prestige", "real data",
+             option='show="bends in each column"',
+             ours=_join("""
+                 page = sdata.table(data).check_model_of("prestige", using=["income", "education", "women"],
+                                                         show="bends in each column")
+                 n = page._check_numbers["income"]
+                 assert len(n["y"]) == 102
+                 centred = n["y"] - n["y"].mean()  # R centres the part, statsmodels does not
+                 {"slope": n["slope"], "first y, centred": centred[0], "last y, centred": centred[-1],
+                  "sum of squares of y, centred": float((centred ** 2).sum())}
+             """),
+             r=_join("""
+                 m <- lm(prestige ~ income + education + women)
+                 y <- residuals(m, type = "partial")[, "income"]
+                 y <- y - mean(y)
+                 list(slope = unname(coef(m)["income"]), `first y, centred` = y[[1]], `last y, centred` = y[[102]],
+                      `sum of squares of y, centred` = sum(y^2))
+             """), r_tolerance=1e-9,
+             note="statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are "
+                  "compared after centring."),
         Case("table.find_change_points_in", "the Nile, as the book reads it from R: Pettitt's test, the PELT search and "
              "the autocorrelation of each piece", "Nile", "real data", option='based_on="ranks"',
              ours="""
@@ -340,6 +446,21 @@ def _datasets(Dataset):
                 "table 1; shipped with the R package trend (PagesData).",
                 "Simulated values from a publication. GPL-3 (trend's copy).",
                 "https://doi.org/10.2307/2346729"),
+        # batch E2
+        Dataset("Duncan", "duncan.csv",
+                "prestige, income and education of 45 US occupations in 1950, with their type (blue collar, "
+                "professional, white collar)",
+                "Duncan, O. D. (1961). A socioeconomic index for all occupations. In Reiss, A. J., Jr. (ed.) "
+                "Occupations and Social Status. Free Press; shipped with the R package carData (Fox, J. & Weisberg, "
+                "S. (2019). An R Companion to Applied Regression, 3rd ed. Sage).",
+                "Published measurements (facts). GPL (>= 2) (carData's copy).",
+                "https://cran.r-project.org/package=carData"),
+        Dataset("Prestige", "prestige.csv",
+                "prestige, education, income and share of women of 102 Canadian occupations in 1971",
+                "Canada (1971) Census of Canada, vol. 3, part 6; Pineo-Porter prestige scores; shipped with the R "
+                "package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage).",
+                "Published measurements (facts). GPL (>= 2) (carData's copy).",
+                "https://cran.r-project.org/package=carData"),
     ]
 
 

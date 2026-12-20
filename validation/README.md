@@ -38,7 +38,7 @@ with Python 3.11 to 3.13 for every change.
    level at which statistical software is judged on them (McCullough 1999).
    In these cases, made-up data are used only for edge cases that no real dataset tests (empty cells, no
    rows left, an exact line) and for two examples of the statistics book on practice tables (centring a
-   column within groups, and a bootstrap test of two small fields): 5 of the 1844 cases, each labelled
+   column within groups, and a bootstrap test of two small fields): 5 of the 1851 cases, each labelled
    *made-up* in the report.
    Words that take no data at all (a system, a wave, a window shape) are checked against the answer
    worked out by hand from their formula; the report labels them *closed form*.
@@ -51,25 +51,25 @@ with Python 3.11 to 3.13 for every change.
    a limit of precision (for example the NIST Wampler polynomials, below) is listed as an *explained
    difference*, with its reason, and counted apart from the passes and the failures.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1616
+2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1619
    entries, counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
-   it says it makes; they are not checks against an independent answer, and 902 of the 1616 run on made-up
+   it says it makes; they are not checks against an independent answer, and 905 of the 1619 run on made-up
    practice tables (all practice tables are made up; 714 need no table). The report counts them together with the cases of
    part 1, so its total number of checks mixes both kinds.
 
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for
    example Welch's t-test where SciPy's `ttest_ind` assumes equal spreads, or 10 histogram bins), the report lists it, so a difference is never hidden.
 
-The study now has 1844 cases on 126 datasets (115 with a published or certified answer, 1566 compared with the
+The study now has 1851 cases on 128 datasets (115 with a published or certified answer, 1573 compared with the
 parent package and R, 5 made-up cases). The other 158 are closed-form checks: the exact answer is known from
 mathematics itself (a table of Laplace transforms, an OEIS sequence, the definition of a function).
 The "datasets" include published sources that hold no data (power
-manuals, design tables, worked examples): 29 of the 1566 are simulation and formula checks against R that use no data at
-all; the other 1537 run on real data. A word passes when it agrees with the reference to the stated, justified
-tolerance. They cover 717 words, or 1595 words and options. Words are added with each release; a word counts as done only
+manuals, design tables, worked examples): 29 of the 1573 are simulation and formula checks against R that use no data at
+all; the other 1544 run on real data. A word passes when it agrees with the reference to the stated, justified
+tolerance. They cover 717 words, or 1599 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
 ### Which words are compared, and where
@@ -212,6 +212,7 @@ which table is in [DATA_LICENSES.md](../DATA_LICENSES.md).
 | HairEyeColor, UCBAdmissions, nottem, BodyWeight (book gaps, batch B) | not stored | Snee, R. D. (1974). The American Statistician 28(1), 9-12 (HairEyeColor); Bickel, P. J., Hammel, E. A. & O'Connell, J. W. (1975). Science 187, 398-403 (UCBAdmissions); Anderson, O. D. (1976). Time Series Analysis and Forecasting. Butterworths (nottem), all copies from R's `datasets`; Hand, D. & Crowder, M. (1996). Practical Longitudinal Data Analysis. Chapman & Hall, shipped with R nlme (BodyWeight). The exact unit factors of NIST SP 811 (Thompson & Taylor 2008) are quoted, no data | Published counts and measurements (facts); R's copies GPL-2 \| GPL-3, nlme's GPL (>= 2); read from the installed packages, so they need R |
 | npk, PlantGrowth, survey (book gaps, batch C) | not stored | Yates, F. (1935). Journal of the Royal Statistical Society Supplement 2, 181-247 (npk); Dobson, A. J. (1983). An Introduction to Statistical Modelling. Chapman & Hall (PlantGrowth), both copies from R's `datasets`; Venables, W. N. & Ripley, B. D. (2002). Modern Applied Statistics with S, 4th ed. Springer, shipped with R MASS (survey) | Published measurements and survey answers (facts); R's copies GPL-2 \| GPL-3, MASS's GPL-2 \| GPL-3; read from the installed packages, so they need R |
 | CO2, Blackmore, Nile, PagesData (book gaps, batch E1) | not stored | Potvin, C., Lechowicz, M. J. & Tardif, S. (1990). Ecology 71, 1389-1400 (CO2); Cobb, G. W. (1978). Biometrika 65, 243-251 (Nile), both copies from R's `datasets`; Blackmore, E. and Davis, C., York University, shipped with R carData (Blackmore); Page, E. S. (1955). Biometrika 42, 523-527, as analysed in Pettitt, A. N. (1979). Applied Statistics 28, 126-135, shipped with R trend (PagesData) | Published measurements (facts) and published simulated values; R's copies GPL-2 \| GPL-3, carData's GPL (>= 2), trend's GPL-3; read from the installed packages, so they need R |
+| Duncan, Prestige (book gaps, batch E2) | not stored | Duncan, O. D. (1961). A socioeconomic index for all occupations. In Reiss, A. J., Jr. (ed.) Occupations and Social Status. Free Press (Duncan); Canada (1971) Census of Canada, with the Pineo-Porter prestige scores (Prestige); both shipped with R carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage) | Published measurements (facts); carData's copies GPL (>= 2); read from the installed package, so they need R |
 
 The same list, with what each dataset holds, is at the end of the report.
 

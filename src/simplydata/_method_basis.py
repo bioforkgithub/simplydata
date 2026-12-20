@@ -352,6 +352,9 @@ REFERENCES: dict[str, Reference] = {
     "hirsch1982": _ref("Hirsch et al. 1982", "Hirsch RM, Slack JR, Smith RA (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18(1):107-121.", doi="10.1029/WR018i001p00107"),
     "yue2002": _ref("Yue et al. 2002", "Yue S, Pilon P, Phinney B et al. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16:1807-1829.", doi="10.1002/hyp.1095"),
     "zhang2007": _ref("Zhang & Siegmund 2007", "Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32.", doi="10.1111/j.1541-0420.2006.00662.x"),
+    "fox2019": _ref("Fox & Weisberg 2019", "Fox J, Weisberg S (2019). An R Companion to Applied Regression (3rd ed.). Sage.", url="https://www.john-fox.ca/Companion/"),
+    "larsen1972": _ref("Larsen & McCleary 1972", "Larsen WA, McCleary SJ (1972). The Use of Partial Residual Plots in Regression Analysis. Technometrics 14(3):781-790.", doi="10.1080/00401706.1972.10488966"),
+    "velleman1981": _ref("Velleman & Welsch 1981", "Velleman PF, Welsch RE (1981). Efficient Computing of Regression Diagnostics. The American Statistician 35(4):234-242.", doi="10.1080/00031305.1981.10479362"),
     "pettitt1979": _ref("Pettitt 1979", "Pettitt AN (1979). A Non-Parametric Approach to the Change-Point Problem. Journal of the Royal Statistical Society Series C: Applied Statistics 28(2):126-135.", doi="10.2307/2346729"),
     "cobb1978": _ref("Cobb 1978", "Cobb GW (1978). The problem of the Nile: Conditional solution to a changepoint problem. Biometrika 65(2):243-251.", doi="10.1093/biomet/65.2.243"),
     "killick2014": _ref("Killick & Eckley 2014", "Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19.", doi="10.18637/jss.v058.i03"),
@@ -2032,6 +2035,23 @@ BASIS["table.explain robust_errors="] = _b(
     "and F tests use the number of groups - 1 as degrees of freedom, as statsmodels does and Cameron & Miller 2015 "
     "advise with few groups.",
     ("white1980", "mackinnon1985", "long2000", "cameron2015"), "P2", "Refused with grouped_by= (GEE is suggested).")
+BASIS["table.explain test_whether="] = _b(
+    "A test of one equation of the effects, or of a list together (\"hours = sleep\", \"hours = 2\"): statsmodels "
+    "f_test() for least squares (an F test) and wald_test(scalar=True) for the GLMs (a Wald chi-square test), as R "
+    "car::linearHypothesis(); with robust_errors= the robust covariance (linearHypothesis(vcov. =)).",
+    "Leave out test_whether= for the test of each effect against 0; compare_models(using=, against=) for whether "
+    "extra columns help; table_of_tests= for each column as a whole.",
+    "A linear hypothesis is tested with the Wald statistic of its restrictions; for a least-squares model that is the "
+    "F test of the restricted against the full model (Fox & Weisberg 2019). For yes or no and counts the effects are "
+    "on the model's own scale (log odds, log rates), which the printout says.",
+    ("fox2019",), "P2",
+    "least-squares and GLM models only (outcome= numbers, yes or no, counts, positive numbers); refused with "
+    "grouped_by=, curve_for=, test_method=, multiple imputation and the other model kinds, each with advice; a name "
+    "that is not a term stops with the list of terms; a number always means the number (a column named like one, "
+    "or two terms with one name, stop with advice to rename); equations that repeat or contradict each other, and "
+    "more equations than cluster errors from G groups can test (G - 1), are refused with their reason; with cluster "
+    "errors the second df is the number of groups - 1, as statsmodels gives it (R linearHypothesis() takes the "
+    "residual df, so its p-value is smaller), which the printout says.", "published")
 BASIS["table.explain table_of_tests="] = _b(
     "No table unless asked; with table_of_tests=\"type 2\" (R car's default), each column tested after the others but "
     "before its interactions (as R car::Anova(type = 2)).",
@@ -2180,6 +2200,33 @@ BASIS["table.check_model_of"] = _b(
     ("cook1977", "breusch1979", "koenker1981", "white1980", "hosmer1997", "vancalster2019", "brier1950"), "P2",
     "Rows with Cook's distance above 0.5 get a note; a large p-value is said not to prove a good fit; for yes/no "
     "and counts the Q-Q picture is not read as a check of a bell curve (their residuals need not follow one).")
+BASIS['table.check_model_of show="what each column adds"'] = _b(
+    "One added-variable picture for each effect (statsmodels plot_partregress, as R car::avPlots()): what is left of "
+    "the outcome once the other columns are taken out, against what is left of the column, with statsmodels' line; a "
+    "group column gets one picture for each group but the first.",
+    "Leave out show= for the four pictures of the whole model; show=\"bends in each column\" for the "
+    "component-plus-residual pictures.",
+    "The slope of an added-variable picture is the column's effect in the whole model, and its dots show which rows "
+    "pull that effect and how strongly the column is tied to the others (Velleman & Welsch 1981; Fox & Weisberg "
+    "2019, who draw one for each effect, as here).",
+    ("velleman1981", "fox2019"), "P2",
+    "outcome=\"numbers\" only (statsmodels' picture is for ordinary least squares; R car avPlots() also draws "
+    "GLMs, which simplydata does not draw yet); an interaction gets its own picture, as in car; refused with "
+    "grouped_by=, sorted_by= and test_method=; more than 12 pictures are refused with advice to name fewer columns.",
+    "published")
+BASIS['table.check_model_of show="bends in each column"'] = _b(
+    "One component-plus-residual picture for each number column (statsmodels plot_ccpr, as R car::crPlots()): the "
+    "column times its effect plus the residuals, against the column, with the straight line and a LOWESS line "
+    "(statsmodels lowess; R crPlots() draws a loess line, so the smooth lines can differ a little).",
+    "Leave out show= for the four pictures of the whole model; show=\"what each column adds\" for the added-variable "
+    "pictures; curve_for= on explain() fits the curve the picture suggests.",
+    "A partial residual picture shows whether one column needs a curve, once the others are in the model (Larsen & "
+    "McCleary 1972; Fox & Weisberg 2019). statsmodels does not centre the column's part, R car does: the dots are "
+    "shifted by a fixed amount, with the same shape and slope, which the printout says.",
+    ("larsen1972", "fox2019"), "P2",
+    "outcome=\"numbers\" only; group columns are left out with a note (a group column cannot bend), and a model with "
+    "only group columns is refused; refused with grouped_by=, sorted_by=, test_method= and interactions (car "
+    "crPlots() refuses them too); more than 12 pictures are refused.", "published")
 BASIS["table.show_rows_that_pull_model"] = _b(
     "Rows with Cook's distance above 4/n, biggest first (at most 10), with leverage and residuals; for mixed models "
     "groups above 4/k.",

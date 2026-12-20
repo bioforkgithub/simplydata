@@ -419,6 +419,13 @@ _TABLE = [
     ('table.fit_distribution_to("marks", "kernel density")', "gaussian_kde KDEUnivariate"),
     ('table.compare_correlations("hours", "marks", for_each_group_in="class"), on one subject (one row per child)', "cocor cocor_indep_groups compare_correlation"),
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
+    # book gaps, batch E2 (2026-12-20)
+    ('table.check_model_of("marks", using=["hours", "sleep"], show="what each column adds"), one added-variable '
+     "picture for each effect", "avPlots avPlot plot_partregress plot_partregress_grid added_variable_plot "
+     "partial_regression_plot"),
+    ('table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column"), one component-plus-residual '
+     "picture for each number column", "crPlots crPlot plot_ccpr plot_ccpr_grid partial_residual_plot "
+     "component_residual_plot"),
     # book gaps, batch E1 (2026-12-20)
     ('table.compare_averages_of("density", for_each_group_in="hour", matched_by="flask", test_method="huynh-feldt")',
      "huynh_feldt huynhfeldt hf_correction hf_epsilon"),
@@ -4554,8 +4561,14 @@ _REAL_CHAINS_TABLE = [
      "get_margeff margeff avg_slopes marginaleffects"),
     ('table.explain("marks", using=["hours"], robust_errors="school"): errors that allow rows of the same school to '
      "be alike (cluster-robust)", "vcovCL"),
-    ('table.compare_models("marks", using=["hours"], against=["hours", "sleep"]): an F test of whether the extra '
-     "columns help", "linearHypothesis"),
+    # book gaps, batch E2 (2026-12-20): car::linearHypothesis is explain(test_whether=), not compare_models
+    ('table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep"): a test of an equation of the '
+     'effects (several together: test_whether=["hours = 0", "sleep = 0"])',
+     "linearHypothesis linear_hypothesis"),
+    # R multcomp::glht() is not the same job: it gives each equation its own test, adjusted for testing several
+    ('table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep") tests one equation, or a list '
+     "as one joint test; R multcomp::glht() instead gives each equation its own test, adjusted for testing several "
+     "at once, which simplydata does not do (compare_each_pair_of adjusts the tests of pairs of groups)", "glht"),
     ('table.find_correlation_between("hours", "marks", "height") gives the square table of correlations, then '
      ".start_chart().draw_heatmap(with_numbers=True) draws it", "corrplot ggcorrplot"),
 ]

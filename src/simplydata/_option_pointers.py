@@ -130,6 +130,13 @@ OPTION_POINTERS = {
     "reml": [(("explain",), ("grouped_by",),
               "nothing to set: explain() fits a mixed model by REML (statsmodels reml=True), and "
               "table.compare_models(...) refits mixed models by maximum likelihood to compare them")],
+    # book gaps, batch E2: R car::linearHypothesis(hypothesis.matrix =, rhs =) and statsmodels f_test(r_matrix=)
+    "hypothesis": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (R car::linearHypothesis(); '
+                                                     'statsmodels f_test()), or a list tested together')],
+    "hypothesis_matrix": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (R car::linearHypothesis(); '
+                                                            "write the equations, not the matrix)")],
+    "r_matrix": [(("explain",), ("test_whether",), 'test_whether="hours = sleep" (statsmodels f_test(r_matrix=); '
+                                                   "write the equations, not the matrix)")],
     "ddf": [(("explain",), ("p_value_by",), 'p_value_by="satterthwaite" (R lmerTest ddf = "Satterthwaite") or '
                                             'p_value_by="kenward-roger" (ddf = "Kenward-Roger", with pbkrtest)')],
     "correction": [(("compare_averages_of",), ("matched_by",),

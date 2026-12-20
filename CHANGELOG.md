@@ -5,6 +5,29 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch E2 (the statistics book's topic checklist): `explain(..., test_whether="hours = sleep")` tests an
+  equation of the effects after the model, or a list of them together (`test_whether=["hours = 0", "sleep = 0"]`):
+  statsmodels `f_test()` for least squares (an F test) and `wald_test(scalar=True)` for yes or no, counts and
+  positive numbers (a Wald chi-square test), as R `car::linearHypothesis()`, with the robust errors of
+  `robust_errors=` and with `weights=`; the test is printed after the model and added to the result as one row,
+  "hours = sleep (test)". It stops, with advice, for mixed models, curves, Bayesian models and the other model kinds,
+  for a name that is not a term (listing the terms), and for repeated or redundant equations.
+  `check_model_of(..., show="what each column adds")` draws one added-variable picture for each effect (statsmodels
+  `plot_partregress`, as R `car::avPlots()`), and `show="bends in each column"` one component-plus-residual picture
+  for each number column with a LOWESS line (statsmodels `plot_ccpr`, as R `car::crPlots()`, which centres the part:
+  the dots are shifted, with the same shape). `result.f_test` now also points to `test_whether=`. Tests first (all 40
+  new code tests fail on the old code, and the 2 new book tests on the old checklist), 7 reliability-study cases (Duncan, Prestige,
+  birthwt), method basis (new references Fox & Weisberg 2019, Larsen & McCleary 1972, Velleman & Welsch 1981), other
+  names, option pointers, underneath entries, statistics-book plan and checklist (O20, O21 covered), counts.
+  Fixes of the independent review: a number in `test_whether=` always means the number (a column named like one
+  stops, with advice to rename it), two terms with one name stop and are both named, the rank stops give their true
+  reason (equations that repeat or contradict, or cluster errors from G groups testing more than G - 1 equations),
+  the Method line shows an R call only in R's own names and forms (checked by running it in R), says how cluster
+  errors differ from R (groups - 1 against the residual degrees of freedom) and names `cov_type="cluster"` for two-way
+  clusters; the test row has "degrees of freedom 1" and "degrees of freedom 2"; `show="what each column adds"` draws
+  interactions (as `car::avPlots()`); clearer stops for "(Intercept)", "wt:hp" and two "=" signs; `glht` now says
+  how it differs. 22 new tests fail on the code before the fixes; new checks against R for robust GLMs, Gamma,
+  negative binomial, two-way clusters and Newey-West errors.
 - Statistics book, entries for book gaps E1: chapter 12 gains "A less strict correction" (the Huynh-Feldt correction
   on Potthoff and Roy's growth data, R nlme Orthodont, where Greenhouse-Geisser's epsilon is 0.87, a mild lack of
   sphericity; the 0.75 rule of thumb of Girden (1992) and a "Do not use" line for low epsilon; Lecoutre's form in mixed

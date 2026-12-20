@@ -93,6 +93,11 @@ TABLES = {
                              "Subject = as.character(d$Subject), Sex = as.character(d$Sex))"),
     "pages_data": (("trend",), "e <- new.env(); utils::data('PagesData', package = 'trend', envir = e); "
                                "list(value = as.numeric(e$PagesData))"),
+    # book gaps, batch E2: Duncan's and the Canadian occupations (carData, GPL >= 2)
+    "duncan": (("carData",), "d <- carData::Duncan; list(type = as.character(d$type), income = as.integer(d$income), "
+                             "education = as.integer(d$education), prestige = as.integer(d$prestige))"),
+    "prestige": (("carData",), "d <- carData::Prestige; list(education = d$education, income = as.integer(d$income), "
+                               "women = d$women, prestige = d$prestige)"),
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),

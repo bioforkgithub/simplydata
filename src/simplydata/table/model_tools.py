@@ -616,6 +616,20 @@ class ModelToolWords:
         of using= (with every value above 0) gets the column times its log added in one refit (statsmodels GLM
         Binomial, as R glm(y ~ x + x:log(x), family = binomial)); a small p-value for that term says the column
         bends on the log-odds scale. Columns with 0 or below are left out, with a note.
+        show="what each column adds" draws one added-variable picture for each effect instead (R car::avPlots();
+        statsmodels plot_partregress): what is left of the outcome once the other columns are taken out, against what
+        is left of the column once the other columns are taken out. The slope of its line is the column's effect in
+        the model; a dot far from the others pulls that effect. A group column gets one picture for each of its
+        effects, and an interaction one of its own. show="bends in each column" draws one component-plus-residual
+        picture for each number column (R car::crPlots(); statsmodels plot_ccpr; group columns cannot bend and are
+        left out): the column's part of the prediction plus the residuals, against the column, with the model's
+        straight line and a LOWESS line (R crPlots() draws a loess line, so the smooth lines can differ a little). A
+        LOWESS line that bends away from the straight line says the column needs a curve (curve_for= on explain()).
+        statsmodels does not centre the part, R car does, so the dots sit higher or lower than in R by a fixed
+        amount, with the same shape. Both are for outcome="numbers" without grouped_by= or sorted_by=, at most 12
+        pictures (bends also without an interaction); each gives back the page of pictures:
+          table.check_model_of("marks", using=["hours", "sleep", "breakfast"], show="what each column adds")
+          table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column")
         show="numbers" gives back the numbers it prints as a table instead of the pictures: the variance
         inflation factors, the Breusch-Pagan and White tests, the Brier score, Hosmer-Lemeshow test and Box-Tidwell
         test (z, one row per column; yes or no) and the rows with a Cook's distance above 0.5; with test_method="bayesian", R-hat and the
@@ -647,7 +661,22 @@ class ModelToolWords:
         if test_method is not None and not wants:
             self._check_choice(step, "test_method", test_method, ("bayesian",))
         if show is not None:
-            self._check_choice(step, "show", show, ("numbers", "prior check"))
+            from .column_pictures import PICTURES
+
+            self._check_choice(step, "show", show, ("numbers", "prior check") + PICTURES)
+        if show in ("what each column adds", "bends in each column"):  # book gaps, batch E2 (O20): one picture per column
+            from . import column_pictures
+
+            if isinstance(outcome, str):
+                from .models import OUTCOME_SPELLINGS
+
+                outcome = OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
+            column_pictures.check_options(column, using, outcome, show, [
+                ("grouped_by=", grouped_by, None), ("test_method=", test_method, None), ("sorted_by=", sorted_by, None),
+                ("rows_back=", rows_back, None), ("effects=", effects, "for the average group"),
+                ("with_seed=", with_seed, 1)])
+            model, pieces = self._one_model(step, column, using, outcome)
+            return column_pictures.draw(self, model, pieces, show)
         if wants or show == "prior check" or with_seed != 1:
             from . import bayes_words
 
