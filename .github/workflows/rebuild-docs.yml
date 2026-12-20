@@ -171,6 +171,9 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - uses: ./.github/actions/setup-simplydata
       - uses: r-lib/actions/setup-tinytex@v2
+      # tlmgr stops ("tlmgr itself needs to be updated") once the TinyTeX repository moves on: update it first
+      - name: Update tlmgr
+        run: tlmgr update --self
       # The packages of docs/manual/preamble.tex and of the dictionary's and the guide's preambles
       - name: Install the LaTeX packages
         run: >-
