@@ -78,20 +78,19 @@ ENTRIES = [
         question="The four pictures look at the whole model. How do I see what each column adds, and whether it "
                  "bends?",
         idea=(
-            "Say a model explains the prestige of 102 jobs from their income, education and share of women. The "
-            "four pictures of the last entry look at the model as a whole. They cannot say which column a problem "
-            "comes from. show=\"what each column adds\" draws an added-variable picture for each effect. It takes "
-            "out of the outcome what the other columns explain. It does the same for the column itself. Then it "
-            "puts the two leftovers against each other. The slope of the line is the column's effect in the whole "
-            "model. It is the same number explain() gives. A dot far from the rest can pull that effect. "
-            "show=\"bends in each column\" draws one component-plus-residual picture for each number column. Each "
-            "dot is the column's part of the model's guess, plus the row's residual. The dashed straight line is "
-            "what the model assumes. A LOWESS line (chapter 7) follows the dots. If it bends away from the dashed "
-            "line, the column may need a curve. A group column gets one added-variable picture for each group but "
-            "the first. It cannot bend, so it gets no bends picture. An interaction gets only an added-variable "
-            "picture. Both pictures are for models of "
-            "numbers fitted by least squares, as statsmodels draws them. R car also draws them for yes-or-no and "
-            "count models. R draws a LOESS line for bends, so the smooth lines can differ a little."
+            "Say a model explains the prestige of 102 jobs from their income, education and share of women. The four "
+            "pictures of the entry before cannot say which column a problem comes from. show=\"what each column adds\" draws "
+            "an added-variable picture for each effect. It takes out of the outcome what the other columns explain. It does "
+            "the same for the column itself, then plots the two leftovers. The slope of the line is the column's effect in "
+            "the whole model, the number table.explain gives. A dot far from the rest can pull that effect. show=\"bends in "
+            "each column\" draws a component-plus-residual picture for each number column. Each dot is the column's part of "
+            "the model's guess, plus the row's residual. The dashed straight line is what the model assumes. statsmodels "
+            "draws only that line; simplydata adds a LOWESS line (chapter 7). If it bends away from the dashed line, the "
+            "column may need a curve. Textbooks call an added-variable picture a partial regression plot. They call a "
+            "component-plus-residual picture a partial residual plot. A group column gets one for each group but the first. "
+            "simplydata gives it no bends picture; R car draws boxes for it. An interaction gets only an added-variable "
+            "picture. simplydata draws both for least squares only; R car also draws them for yes-or-no and count models. "
+            "Its smooth line differs a little from LOWESS."
         ),
         use_when=(
             "The model is fitted by least squares to a number outcome, with two or more columns.",
@@ -100,11 +99,12 @@ ENTRIES = [
             "You want to know if a number column needs a curve.",
         ),
         not_when=(
-            "The outcome is yes or no, or a count. Use table.check_model_of without show= (this chapter).",
-            "The rows come in groups or in time order. Use table.check_model_of with grouped_by= or sorted_by=, "
-            "without show= (this chapter).",
-            "You look for bends, and the model has an interaction. Use show=\"what each column adds\", or leave "
-            "the interaction out of using= (this chapter).",
+            "The outcome is yes or no, or a count. simplydata draws these pictures for least squares only. Use "
+            "table.check_model_of without show= (this chapter), or R car's avPlots() and crPlots().",
+            "You model groups or time order with grouped_by= or sorted_by=. These pictures leave that out, so "
+            "simplydata refuses show= then; use table.check_model_of without show= (this chapter).",
+            "You look for bends, and the model has an interaction. Check bends in a model without the interaction "
+            "first, then put it back with table.explain (chapter 8).",
             "You want a list of the rows that pull the model most. Use table.show_rows_that_pull_model (this "
             "chapter).",
         ),
@@ -112,33 +112,33 @@ ENTRIES = [
               "component-plus-residual pictures of prestige from income, education and women, and a curve for "
               "income",),
         reading=(
-            "The code reads \"Prestige\" from R: 102 Canadian jobs in 1971. "
-            "Income is the average pay in dollars, education the average years at school. Women is the percent of "
-            "women in the job. No cell the model uses is empty, so all 102 rows count. The straight model comes "
-            "first. Each extra dollar of income goes with 0.00131 more points of prestige. Each extra year of "
-            "education goes with 4.19 more. The effect of women has p = 0.770, so the data cannot tell if it "
-            "matters. The first page shows what each column adds. Income and education have clear slopes, and "
-            "women a nearly flat line. In the income picture, two jobs lie far to the right. They can pull its "
-            "line; table.show_rows_that_pull_model would name them. The second page looks for bends. For "
-            "education, the LOWESS line stays close to the dashed line. For income, it climbs steeply up to about "
-            "10,000 dollars, then flattens. A straight line misses that bend. The last code lets income follow a "
-            "curve. The curve has 3.65 effective degrees of freedom, where 1 would be a straight line. The "
-            "adjusted R squared rises from 0.792 to 0.831. The effect of education falls to 3.48, so the missed "
-            "bend moved it too. In a report, write it like this. \"Component-plus-residual plots "
-            "showed that prestige rose more slowly with income above about 10,000 dollars. So income entered the "
-            "model as a smooth curve.\""
+            "The code reads \"Prestige\" from R: 102 Canadian jobs, all used. The prestige score comes from a survey in the "
+            "mid-1960s. Pay, schooling and women come from the 1971 census. In the straight model, each extra dollar of "
+            "average pay goes with 0.00131 more points of prestige. Each extra year at school goes with 4.19 more. The "
+            "percent of women has p = 0.770, so the data cannot tell if it matters. The first page shows what each column "
+            "adds. Income and education have clear slopes, and women a nearly flat line. In the income picture, general "
+            "managers and physicians lie far to the right. They can pull its line. The second page looks for bends. For "
+            "education, the LOWESS line stays close to the dashed line. For income, it climbs steeply up to about 10,000 "
+            "dollars, then rises more slowly. The last code lets income follow a curve, with 3.65 effective degrees of "
+            "freedom. The adjusted R squared rises from 0.792 to 0.831, and education's effect falls to 3.48. The effect of "
+            "women even changes sign, now with p = 0.045. The curve was chosen from the pictures, so that is weak evidence. "
+            "What the model says about women hangs on the shape of income. In a report, write: \"Component-plus-residual "
+            "plots showed that prestige rose more slowly with income above about 10,000 dollars. So income entered as a "
+            "smooth curve (3.65 effective degrees of freedom).\""
         ),
         references=("velleman1981", "larsen1972", "cleveland1979", "fox2019"),
         terms=("added-variable picture", "component-plus-residual picture"),
         further=(
-            "Say a model guesses the price of a house from its size and its age. Big houses also tend to be newer. "
-            "So a plain plot of price against size mixes up the two.",
+            "Say a model guesses the price of a house from its size and its age. Big houses also tend to be newer. So "
+            "a plain plot of price against size mixes up the two.",
             "An added-variable picture takes out of the price what age explains. It takes out of the size what age "
             "explains too. Then it plots what is left of one against what is left of the other.",
             "The slope of that cloud is the effect of size, with age held fixed. A dot far from the rest is a house "
             "that pulls that effect on its own.",
-            "A component-plus-residual picture asks another question. Is the link with size really a straight "
-            "line? If the smooth line curves, a straight line is the wrong shape for size.",
+            "A component-plus-residual picture asks another question. Is the link with size really a straight line? "
+            "If the smooth line clearly curves, a straight line may be the wrong shape for size.",
+            "Take care when size and age are tied together by a curve. Then the picture can show a bend that is not "
+            "really there.",
         ),
     ),
     Entry(
@@ -492,21 +492,19 @@ ENTRIES = [
         title="Are two effects the same size: tests of linear hypotheses",
         question="In one model, does a step in one column count as much as a step in another?",
         idea=(
-            "Say a model explains the prestige of 45 jobs from income and education. Both columns are percentages "
-            "of the men in the job. Does one more percent count the same in both? Each effect has its own test "
-            "against 0, but that does not answer it. test_whether=\"income = education\" tests the equation "
-            "itself. Textbooks call such an equation a linear hypothesis. The names are those of the result's "
-            "\"term\" column, such as \"class (green)\" for a group. The intercept is \"(intercept)\". An "
-            "interaction is written with spaces, as in \"hours : sleep\". A number always means that number, as "
-            "in \"hours = 2\". A list, such as [\"income = 0\", \"education = 0\"], tests the equations "
-            "together. For a model of numbers, statsmodels gives an F test, as R car's linearHypothesis() does. For "
-            "yes or no and counts it gives a Wald chi-square test. A Wald test uses the effects and their wobbles "
-            "from one fit. It is not a likelihood-ratio test of two fits. The equation is then about the log-odds "
-            "or log scale. With robust_errors=, the test uses those errors. With cluster-robust errors (chapter 8), "
-            "statsmodels compares F with the number of groups less 1. R's linearHypothesis() "
-            "uses the rows less the effects, so its p-value is smaller. A large p-value never shows that the "
-            "effects are equal. Choose the equations before you look at the data. A few rows can decide the "
-            "answer, so check them with table.show_rows_that_pull_model."
+            "Say a model explains the prestige of 45 jobs from income and education. Both are percentages of the men in the "
+            "job. Does a percent count the same in both? test_whether=\"income = education\" tests that equation. Textbooks "
+            "call such an equation a linear hypothesis. The names are those of the \"term\" column of table.explain, such as "
+            "\"class (green)\" for a group. The intercept is \"(intercept)\". An interaction is written with spaces, as in "
+            "\"hours : sleep\". A number is read as a value, never as a column name, as in \"hours = 2\". A list, such as "
+            "[\"income = 0\", \"education = 0\"], tests the equations together. For a model of numbers, statsmodels gives an F "
+            "test, as R car's linearHypothesis() does. With ordinary errors, that equals comparing the model with a fit "
+            "that shares one effect. For yes or no, counts and positive numbers it gives a Wald chi-square test, on the "
+            "model's own scale, such as log-odds. A Wald test uses the effects and their wobbles from one fit; it is not a "
+            "likelihood-ratio test. With robust_errors=, the F test is such a one-fit test too. With cluster-robust errors "
+            "(chapter 8), statsmodels compares F with the number of groups less 1. R uses the rows less the effects, so its "
+            "p-value is smaller. With few groups, statsmodels' choice is safer. A large p-value never shows that the effects "
+            "are equal. Choose the equations before you look at the data."
         ),
         use_when=(
             "You want to know if two effects of one model are the same size, and their columns share a unit.",
@@ -519,37 +517,36 @@ ENTRIES = [
             "(chapter 8).",
             "The two columns are in different units, such as hours and pounds. Equal effects then mean little; "
             "compare effects per standard deviation with show=\"standardised effects\" (chapter 8).",
-            "You want to know if extra columns help the model. Use table.compare_models (this chapter).",
+            "You want to know if extra columns help the model. Use table.compare_models (this chapter); for least "
+            "squares, a list of \"... = 0\" equations gives the same F.",
         ),
         code=("case:table.explain|Duncan, as the book reads it from R: are the effects of income and education the "
               "same size, with and without the two occupations that pull the model most",),
         reading=(
-            "The code reads \"Duncan\" from R: 45 US jobs in 1950. Income is the percent of men in the job who "
-            "earned 3500 dollars or more, education the percent who finished high school. Prestige is the "
-            "percent of raters who called it good or excellent. Each percent of income goes with 0.599 more "
-            "points of prestige, and of education 0.546. The test of \"income = education\" gives "
-            "F = 0.0682, with 1 and 42 degrees of freedom. If the effects were truly equal, a gap this big or bigger "
-            "would turn up in about 80 studies of 100 (p = 0.795). So the data cannot tell them apart. "
-            "The minister, row 5, pulls most (Cook's distance 0.566). The "
-            "conductor, row 15, has 0.224. Fox and Weisberg fit the model again without these two, as the code "
-            "does. The effects become 0.867 and 0.332. Now F = 6.51, with 1 and 40 "
-            "df. A gap this big or bigger would turn up in about 15 studies of 1000 (p = 0.015). "
-            "The answer hangs on two jobs. Report both fits. On the school table, cluster-robust errors from 12 "
-            "schools give F = 0.313 with 11 degrees of freedom (p = 0.587); R uses 158 (p = 0.577). "
-            "In a report, write: \"The effects of income and education did not differ clearly "
-            "(F = 0.0682; df 1 and 42; p = 0.795). Without two influential jobs they did (F = 6.51; p = 0.015).\""
+            "The code reads \"Duncan\" from R: 45 US jobs, 1950. Income is the percent of men earning 3500 dollars or more; "
+            "education, the percent with high school. The effects are 0.599 for income and 0.546 for education. The test "
+            "gives F = 0.0682, with 1 and 42 degrees of freedom. If the effects were truly equal, a gap this big or bigger "
+            "would turn up in about 80 studies of 100 (p = 0.795). The data cannot tell them apart. Three jobs pass the "
+            "pull cut-off: the minister (Cook's distance 0.566), the conductor (0.224) and the reporter (0.0990). As a "
+            "check, the code drops the first two, as Fox and Weisberg do. The effects become 0.867 and 0.332, and F = 6.51. "
+            "A gap this big would turn up in about 2 studies of 100 (p = 0.015). But the two were picked after fitting, not "
+            "for wrong data, so this p-value is too small. Still, the answer rests on two jobs. On the school table, "
+            "test_whether=\"hours = sleep\" with robust_errors=\"school\" gives F = 0.313, with 1 and 11 degrees of freedom (p "
+            "= 0.587). R uses 158 degrees of freedom (p = 0.577). Either way the data cannot tell. Twelve schools are few "
+            "for these errors (chapter 8). In a report, write: \"The effects of income and education did not differ clearly "
+            "(F = 0.0682; df 1 and 42; p = 0.795). The answer rested on two jobs.\""
         ),
         references=("fox2019", "cameron2015"),
         terms=("linear hypothesis", "Wald chi-square test"),
         further=(
-            "Picture a model as a machine with two dials, one for income and one for education. Each effect says "
-            "how far the guess moves when you turn one dial by one step.",
-            "The usual tests ask whether each dial does anything at all. A test of an equation asks something "
-            "else. Do both dials move the guess by the same amount?",
-            "For a model of numbers, the test fits the model again with one shared dial. Then it asks how much "
-            "worse the guesses get.",
-            "If the shared dial does almost as well, the data cannot tell the two dials apart. That is not proof "
-            "that they are the same.",
+            "Picture a model as a machine with two dials, one for income and one for education. Each effect says how "
+            "far the guess moves when you turn one dial by one step.",
+            "The usual tests ask whether each dial does anything at all. A test of an equation asks something else. "
+            "Do both dials move the guess by the same amount?",
+            "For a plain model of numbers, the answer is the same as fitting again with one shared dial. Then it asks "
+            "how much worse the guesses get.",
+            "If the shared dial does almost as well, the data cannot tell the two dials apart. That is not proof that "
+            "they are the same.",
         ),
     ),
     Entry(
@@ -587,7 +584,7 @@ ENTRIES = [
             "likelihood. The generalised score test gives chi-square = 6.75 with 1 degree of freedom. If breakfast "
             "truly did not help, a chi-square this big or bigger would turn up in about 1 study of 100 (p = 0.009). "
             "So breakfast helps the model, with the rows of each school allowed to be alike. The answer is close to "
-            "the one for the model with each school's own level, in the entry before. The method line names the "
+            "the one for the model with each school's own level, in entry 8. The method line names the "
             "R call that fits the same models, and the statsmodels test. The last line keeps the row of the test. "
             "In a report, write it like this. \"Breakfast improved the population-averaged model of marks (generalised score "
             "test: chi-square = 6.75, df = 1, p = 0.009).\""

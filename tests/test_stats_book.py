@@ -318,8 +318,9 @@ QUOTED_ELSEWHERE = {
         15: {"3.5"},                        # a response typed in the code
         16: {"3.0"},                        # exp(b) - 1, the yearly growth in %
         18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
-    9: {9: {"0.313", "0.587", "0.577"},     # the cluster-robust test on the school table (validation case "school: does
-                                            # an hour of study ...") and R's p-value with 158 df, F(1, 158) beyond 0.313
+    9: {9: {"0.313", "0.587", "0.577"},     # the cluster-robust test of "hours = sleep" on the school table, and R's
+                                            # p-value with 158 df: validation case "school: does an hour of study ..."
+                                            # checks all three (NumPy, and R car with sandwich::vcovCL)
         17: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger

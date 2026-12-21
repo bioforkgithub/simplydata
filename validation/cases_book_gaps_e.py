@@ -112,6 +112,16 @@ DUNCAN_R = """
 """
 
 
+def _school_csv() -> str:
+    """The practice table school as shipped with simplydata, for R to read itself (forward slashes for R)."""
+    from importlib.resources import files
+
+    return str(files("simplydata.data") / "school.csv").replace("\\", "/")
+
+
+SCHOOL_CSV = _school_csv()
+
+
 def _join(*parts: str) -> str:
     import textwrap
 
@@ -416,9 +426,11 @@ def _cases(Case):
                  table = sdata.get_example("school")
                  test = table.explain("marks", using=["hours", "sleep"], robust_errors="school",
                                       test_whether="hours = sleep")
-                 {"F": test.get_cell_at(row=3, column="statistic"),
-                  "degrees of freedom 2": test.get_cell_at(row=3, column="degrees of freedom 2"),
-                  "p-value": test.get_cell_at(row=3, column="p-value")}
+                 f = test.get_cell_at(row=3, column="statistic")
+                 residual_df = sdata.distribution("F", degrees_of_freedom_1=1, degrees_of_freedom_2=161 - 3)
+                 {"F": f, "degrees of freedom 2": test.get_cell_at(row=3, column="degrees of freedom 2"),
+                  "p-value": test.get_cell_at(row=3, column="p-value"),
+                  "p-value with the rows less the effects": residual_df.find_chance_that_value(is_above=f)}
              """,
              parent="""
                  import numpy as np
@@ -441,9 +453,16 @@ def _cases(Case):
                  {"F": f, "degrees of freedom 2": g - 1, "p-value": stats.f.sf(f, 1, g - 1)}
              """, parent_label="the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with "
                                "groups - 1 degrees of freedom", parent_tolerance=1e-9,
+             r=f"""
+                 d <- utils::read.csv("{SCHOOL_CSV}")
+                 m <- lm(marks ~ hours + sleep, data = d)
+                 h <- car::linearHypothesis(m, "hours = sleep", vcov. = sandwich::vcovCL(m, cluster = ~ school))
+                 list(F = h$F[2], `p-value with the rows less the effects` = h[["Pr(>F)"]][2])
+             """, r_packages=("car", "sandwich"), r_tolerance=1e-9,
              note="The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up "
                   "practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with "
-                  "sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158)."),
+                  "sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158), so its p-value "
+                  "is checked against the F distribution on 158 degrees of freedom."),
         Case("table.check_model_of", "Prestige, as the book reads it from R: the added-variable and "
              "component-plus-residual pictures of prestige from income, education and women, and a curve for "
              "income", "Prestige", "real data", option='show="bends in each column"',
