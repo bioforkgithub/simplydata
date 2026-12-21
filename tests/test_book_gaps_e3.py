@@ -262,18 +262,27 @@ def test_chances_slope_is_rms_val_prob_slope_where_rms_is_installed(needs_r):
         assert abs(rows["calibration intercept"]["estimate"] - first(v["int"])) > 0.1
 
 
-def test_check_model_of_and_compare_to_truth_give_the_same_brier_score(needs_r, capsys):
+def test_check_model_of_and_compare_to_truth_give_the_same_brier_score(needs_r, capsys, monkeypatch):
+    from simplydata.table import checking_more
+
+    seen = []  # the outcomes and chances check_model_of hands to the shared Brier route
+    shared = checking_more.brier_scores
+    monkeypatch.setattr(checking_more, "brier_scores", lambda y, p: seen.append((y, p)) or shared(y, p))
     table = sdata.get_example("birthwt", from_r_package="MASS")
     page = table.check_model_of("low", using=["age", "lwt", "smoke"], outcome="yes or no")
     out = capsys.readouterr().out
+    assert len(seen) == 1
     want = r("d <- MASS::birthwt; m <- glm(low ~ age + lwt + smoke, family = binomial, data = d); "
              "list(p = unname(fitted(m)), y = d$low, b = DescTools::BrierScore(m), "
              "r = DescTools::BrierScore(d$low, rep(mean(d$low), nrow(d))))", packages=("MASS", "DescTools"))
     assert page._check_numbers["brier"] == pytest.approx(first(want["b"]), rel=1e-12)
     assert "Brier scores from R DescTools::BrierScore()" in out
     assert "would give 0.215)" in out  # the reference, printed as before
-    chances = sdata.table({"chance": np.asarray(want["p"], float), "low": np.asarray(want["y"], int)})
+    y, p = (np.asarray(v, dtype=float) for v in seen[0])
+    assert len(p) == 189 and p == pytest.approx(np.asarray(want["p"], float), rel=1e-9)
+    chances = sdata.table({"chance": p, "low": y.astype(int)})  # the very chances check_model_of scored
     rows = by_measure(quiet(chances.compare_to_truth, "chance", truth="low", show="how true the chances are"))
+    assert len(seen) == 2  # compare_to_truth took the same route
     assert rows["Brier score"]["estimate"] == page._check_numbers["brier"]
     assert rows["Brier score of always predicting the share of yes"]["estimate"] == pytest.approx(first(want["r"]),
                                                                                                    rel=1e-12)
