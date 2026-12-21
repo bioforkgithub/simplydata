@@ -104,6 +104,9 @@ class CausalWords:
         same values in every allowing_for= column (R MatchIt::matchit(method = "exact")), with no propensity score;
         rows with no such row are left out, and the printout counts them. The effect is from lm() on the matched rows
         with robust standard errors (HC3), as the MatchIt vignette advises; effect_for= takes "everyone" or a group.
+        When rows of "everyone", or of the effect_for= group, find no match, the effect is for the rows that found a
+        match: the "effect for" column says "rows that found a match (ATM)", and "rows that found a match" counts them
+        ("rows" is the rows used, before matching).
         Number columns need few values (cut them into groups first with table.add_group_column(...)).
         match_exactly_on=["race", "married"] with test_method="matching" pairs rows on the score only among rows with
         the same values of those columns (MatchIt exact = ~ race + married); they must be columns of allowing_for=.
@@ -224,6 +227,11 @@ class CausalWords:
             event, yes_words = _event_value(step, column, values, None, what="yes")
             yes_words = yes_words.replace("; choose with positive=", "")
             y = np.array([1.0 if v == event else 0.0 for v in values])
+        same = [name for name in allowing if len(set(kept[name].to_list())) < 2]
+        if same:  # R stops with "contrasts can be applied only to factors with 2 or more levels"
+            raise SimplydataError(f"{_list_words(chr(34) + n + chr(34) for n in same)} {'has' if len(same) == 1 else 'have'} one value in every row "
+                                  f"used, so {'it' if len(same) == 1 else 'they'} cannot make the groups more alike; "
+                                  f"leave {'it' if len(same) == 1 else 'them'} out of allowing_for=.")
         columns, shown_names = {}, {}
         for i, name in enumerate(allowing):
             key = f"x{i + 1}"
@@ -307,11 +315,22 @@ class CausalWords:
                       f"{'was' if n_left == 1 else 'were'} left out, so the effect is for the matched rows of that group "
                       "only.")
         # ---- 4. the effect
+        # whom the effect is about: everyone (ATE) or the effect_for= group (ATT), unless rows of that population were
+        # left out; then it is the effect in the rows that found a match (MatchIt's ATM: the vignette, "neither the
+        # population ATT nor the population ATE"). Rows of the other group left out of an ATT change nothing.
+        if test_method == EXACT:
+            lost_focal = found["kept"][1] < found["all"][1]
+            lost = lost_focal or found["kept"][0] < found["all"][0]
+        else:
+            unmatched = found.get("unmatched") if test_method == "matching" else None
+            lost_focal = lost = bool(unmatched is not None and unmatched.size == 2 and unmatched[1] > 0)
+        narrowed = lost if effect == "everyone" else lost_focal
         who = ("everyone (the average effect, ATE)" if effect == "everyone"
                else f'those in "{_label(focal)}" (the effect among them, ATT)')
-        if test_method == EXACT and any(k < n for k, n in zip(found["kept"], found["all"])):
-            who = ("the matched rows (rows with no match are left out, so not everyone)" if effect == "everyone" else
-                   f'the matched rows of "{_label(focal)}" (rows with no match are left out)')
+        if narrowed:
+            who = ("the rows that found a match (rows with no match are left out, so not everyone)"
+                   if effect == "everyone" else
+                   f'the rows of "{_label(focal)}" that found a match (rows with no match are left out)')
         thing = ("the chance of yes (a risk difference)" if yes_words else f'the average of "{column}"')
         est, low, high, p = (float(found[k][0]) for k in ("estimate", "low", "high", "p"))
         ci = f"{level:g} % CI"
@@ -335,12 +354,16 @@ class CausalWords:
                   f"\"exact\", estimand = \"{'ATE' if effect == 'everyone' else 'ATT'}\")): each row is matched only "
                   "with rows of the other group that have the same values in all of them, with no propensity score; the "
                   "effect from lm(y ~ t, weights = weights) on MatchIt::match.data() with robust standard errors "
-                  "(sandwich::vcovHC(type = \"HC3\"), lmtest::coeftest, t test), as the MatchIt vignette \"Estimating "
-                  f"Effects After Matching\" advises for exact matching, which makes no pairs; {BALANCE_FROM}.")
+                  "(sandwich::vcovHC(type = \"HC3\"), lmtest::coeftest, t test); the MatchIt vignette \"Estimating "
+                  "Effects After Matching\" advises HC3 errors for exact matching, which makes no pairs (its "
+                  "marginaleffects::avg_comparisons() gives the same estimate and standard error, with a z test in place "
+                  f"of the t test); {BALANCE_FROM}.")
         else:
             caliper = ("" if match_within is None else f", caliper {_num(match_within)} standard deviations of the "
                        "logit of the score (link = \"linear.logit\")")
-            exactly = ("" if not exact_on else ", exact = ~ " + " + ".join(exact_on))
+            from .models import _r_name
+
+            exactly = ("" if not exact_on else ", exact = ~ " + " + ".join(_r_name(c) for c in exact_on))
             within = ("" if not exact_on else f", only among rows with the same {_list_words(exact_on)}")
             print(f"Method: 1:1 nearest-neighbour matching on the propensity score without replacement{within} (R "
                   f"MatchIt::matchit(method = \"nearest\", distance = \"glm\"{caliper}{exactly})), the effect from lm() on the "
@@ -353,8 +376,11 @@ class CausalWords:
                       "itself, so it matches other rows and gives another effect.")
         row = {"term": f"{_label(focal)} against {_label(ref)}", "estimate": est,
                "standard error": float(found["se"][0]), f"estimate {ci} low": low, f"estimate {ci} high": high,
-               "p-value": p, "effect for": "everyone (ATE)" if effect == "everyone" else f"{_label(focal)} (ATT)",
-               "rows": len(t), "method": (f"{EXACT} (R MatchIt method = \"exact\")" if test_method == EXACT else
+               "p-value": p, "effect for": ("rows that found a match (ATM)" if narrowed else
+                                            "everyone (ATE)" if effect == "everyone" else f"{_label(focal)} (ATT)"),
+               "rows": len(t), **({"rows that found a match": int(round(found["kept"][0] + found["kept"][1]))}
+                                  if test_method == EXACT else {}),
+               "method": (f"{EXACT} (R MatchIt method = \"exact\")" if test_method == EXACT else
                                           f"{test_method} on the propensity score (R "
                                           f"{'WeightIt' if test_method == 'weighting' else 'MatchIt'})"
                                           + (f", exactly on {_list_words(exact_on)}" if exact_on else ""))}
@@ -394,13 +420,15 @@ class CausalWords:
         counts = [(focal, int(round(kept[1])), int(round(every[1]))), (ref, int(round(kept[0])), int(round(every[0])))]
         print(" and ".join(f'{k} of {n} rows of "{for_each}" = {_label(g)}' for g, k, n in counts)
               + f" found a match with the same {_list_words(allowing)}.")
-        if any(k < n for _, k, n in counts):
-            text = "Rows with no match are left out, so the effect is for the matched rows only"
-            if effect == "everyone":
-                text += ", not for everyone"
-            elif counts[0][1] < counts[0][2]:
-                text += f', not for the whole "{_label(focal)}" group'
-            print(text + ".")
+        if effect == "everyone" and any(k < n for _, k, n in counts):
+            print("Rows with no match are left out, so the effect is for the rows that found a match only, not for "
+                  "everyone.")
+        elif effect != "everyone" and counts[0][1] < counts[0][2]:
+            print(f'Rows with no match are left out, so the effect is for the rows of "{_label(focal)}" that found a '
+                  f'match only, not for the whole "{_label(focal)}" group.')
+        elif effect != "everyone" and counts[1][1] < counts[1][2]:
+            print(f'Every row of "{_label(focal)}" found a match; the rows of "{_label(ref)}" with no match are left '
+                  f'out, which does not change whom the effect is about (all of "{_label(focal)}").')
 
     @staticmethod
     def _balance_name(row, shown_names):

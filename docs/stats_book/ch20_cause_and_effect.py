@@ -137,8 +137,9 @@ ENTRIES = [
             "match_within=0.2 (this chapter); the answer is then about the matched rows only, so say how many "
             "were left out.",
             "You need partners that agree exactly in a column, such as the same sex. Add match_exactly_on=[\"sex\"] "
-            "(R MatchIt exact =), or match every column exactly with test_method=\"matching on same values\" "
-            "(this chapter).",
+            "(R MatchIt exact =), or match every column exactly with test_method=\"matching on same values\"; "
+            "this chapter's entry on them is still to come, so for now sdata.help(\"compare_balanced_groups_of\") "
+            "explains both.",
             "A column that matters was not measured. Matching cannot pair on it, since allowing_for= holds only "
             "measured columns (this chapter).",
             "Chance decided the groups. Compare them directly with table.compare_averages_of (chapter 4).",

@@ -19,7 +19,11 @@ names the new word; a renamed option keeps working for one release and prints a 
   score from the same route (R DescTools, or the same formula with a plain note when R is not ready), so both words give
   the same number. `draw_forest_plot` also finds one bare "95 % CI low/high" pair. Tests first (all 47 new tests fail
   on the old code), 9 reliability-study cases (lalonde, birthwt), method basis, other names, underneath entries,
-  statistics-book plan and checklist (O18, R07, AD02 covered), counts.
+  statistics-book plan and checklist (O18, R07, AD02 covered), counts. After the independent review: exact matching
+  that leaves out rows of the target population says the effect is for the "rows that found a match (ATM)" and
+  counts them; a column of one value in `allowing_for=` stops in plain words; `draw_forest_plot` takes the bare pair
+  only for the one column inside it on every row; the group picture's own columns never clash with a group named
+  "below" or "above".
 - Book gaps, batch E2 (the statistics book's topic checklist): `explain(..., test_whether="hours = sleep")` tests an
   equation of the effects after the model, or a list of them together (`test_whether=["hours = 0", "sleep = 0"]`):
   statsmodels `f_test()` for least squares (an F test) and `wald_test(scalar=True)` for yes or no, counts and

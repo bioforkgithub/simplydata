@@ -338,7 +338,7 @@ def test_chances_note_few_events(needs_r, capsys):
     table, _ = birthwt_chances()
     table.compare_to_truth("risk", truth="low", show="how true the chances are")
     out = capsys.readouterr().out
-    assert "29 rows have it" in out and "unsteady" in out
+    assert "29 of the 94 rows the calibration slope uses have it" in out and "unsteady" in out
 
 
 def test_a_slope_printed_as_1_is_not_called_above_or_below_1(needs_r, capsys):
@@ -473,7 +473,8 @@ def test_matching_on_same_values_says_when_rows_are_left_out(needs_r, capsys):
     kept, every = np.asarray(want["kept"], float), np.asarray(want["all"], float)
     assert kept[1] < every[1]
     assert f'{int(kept[1])} of {int(every[1])} rows of "treat" = 1' in out
-    assert 'not for the whole "1" group' in out and 'the matched rows of "1"' in out
+    assert 'not for the whole "1" group' in out and 'the rows of "1" that found a match' in out
+    assert frame.iloc[0]["effect for"] == "rows that found a match (ATM)"
     assert frame.iloc[0]["estimate"] == pytest.approx(first(want["est"]), rel=1e-9)
     assert frame.iloc[0]["standard error"] == pytest.approx(first(want["se"]), rel=1e-9)
 
@@ -545,3 +546,181 @@ def test_exact_matching_takes_exact_as_another_name(needs_r):
     frame = quiet(lalonde().compare_balanced_groups_of, "re78", for_each_group_in="treat",
                   allowing_for=["race", "married", "nodegree"], test_method="exact", effect_for="1").as_pandas()
     assert frame.iloc[0]["estimate"] == pytest.approx(first(want["est"]), rel=1e-9)
+
+
+# ---------------------------------------------------------------------------------------------------------------- the
+# fix round after the independent review of PR #174 (each test failed on the head the review read)
+def test_forest_plot_refuses_a_bare_interval_that_is_another_columns():
+    # explain() of yes/no gives "odds ratio", "log odds ratio" and the odds ratio's bare 95 % pair; with this seed the
+    # log odds happen to lie inside the odds-ratio intervals, which must not make the pair theirs
+    rng = np.random.default_rng(103)
+    x = rng.normal(size=30)
+    y = (rng.random(30) < 1 / (1 + np.exp(-(0.4 + 0.3 * x)))).astype(int)
+    result = quiet(sdata.table({"y": y, "x": x}).explain, "y", using=["x"], outcome="yes or no")
+    frame = result.as_pandas()
+    assert len(frame) == 2
+    inside = (frame["95 % CI low"] <= frame["log odds ratio"]) & (frame["log odds ratio"] <= frame["95 % CI high"])
+    assert inside.all()  # the case of the review: the old guard took the pair for the log odds
+    with pytest.raises(SimplydataError, match="CI low"):
+        result.start_chart().draw_forest_plot(x="log odds ratio", y="term")
+
+
+LALONDE_LESS = "d <- MatchIt::lalonde; d <- d[!(d$race == 'hispan' & d$married == 1 & d$treat == 0), ]; "
+
+
+def lalonde_less():
+    frame = lalonde().as_pandas()
+    return sdata.table(frame[~((frame["race"] == "hispan") & (frame["married"] == 1) & (frame["treat"] == 0))])
+
+
+def test_exact_matching_that_loses_rows_of_everyone_is_the_effect_in_the_matched_rows(needs_r, capsys):
+    want = r(LALONDE_LESS + "fit <- MatchIt::matchit(treat ~ race + married + nodegree, data = d, method = 'exact', "
+             "estimand = 'ATE'); md <- MatchIt::match.data(fit); m <- lm(re78 ~ treat, data = md, weights = weights); "
+             "co <- lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = 'HC3')); nn <- summary(fit)$nn; "
+             "list(est = co['treat', 1], se = co['treat', 2], kept = unname(nn['Matched', ]), all = unname(nn['All', ]))",
+             packages=("MatchIt", "sandwich", "lmtest"))
+    frame = lalonde_less().compare_balanced_groups_of("re78", for_each_group_in="treat",
+                                                      allowing_for=["race", "married", "nodegree"],
+                                                      test_method="matching on same values", effect_for="everyone",
+                                                      against="0").as_pandas()
+    assert len(frame) == 1
+    kept, every = np.asarray(want["kept"], float), np.asarray(want["all"], float)
+    assert kept.sum() < every.sum()
+    row = frame.iloc[0]
+    assert row["effect for"] == "rows that found a match (ATM)"  # not "everyone (ATE)": the vignette's ATM
+    assert row["rows"] == int(every.sum()) and row["rows that found a match"] == int(kept.sum())
+    assert row["estimate"] == pytest.approx(first(want["est"]), rel=1e-9)
+    assert row["standard error"] == pytest.approx(first(want["se"]), rel=1e-9)
+    out = capsys.readouterr().out
+    assert "the effect is for the rows that found a match only, not for everyone" in out
+    assert "Effect for the rows that found a match" in out
+    assert "with a z test in place of the t test" in out  # what the vignette's avg_comparisons() does instead
+
+
+def test_exact_matching_att_whose_other_group_loses_rows_is_still_the_att(needs_r, capsys):
+    want = r(LALONDE_LESS + "d$t <- as.numeric(d$treat == 0); "
+             "fit <- MatchIt::matchit(t ~ race + married + nodegree, data = d, method = 'exact', estimand = 'ATT'); "
+             "md <- MatchIt::match.data(fit); m <- lm(re78 ~ t, data = md, weights = weights); "
+             "co <- lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = 'HC3')); nn <- summary(fit)$nn; "
+             "list(est = co['t', 1], kept = unname(nn['Matched', ]), all = unname(nn['All', ]))",
+             packages=("MatchIt", "sandwich", "lmtest"))
+    kept, every = np.asarray(want["kept"], float), np.asarray(want["all"], float)
+    assert kept[1] == every[1] and kept[0] < every[0]  # every row of "0" matched; rows of "1" left out
+    frame = lalonde_less().compare_balanced_groups_of("re78", for_each_group_in="treat",
+                                                      allowing_for=["race", "married", "nodegree"],
+                                                      test_method="matching on same values", effect_for="0").as_pandas()
+    assert len(frame) == 1
+    assert frame.iloc[0]["effect for"] == "0 (ATT)"
+    assert frame.iloc[0]["estimate"] == pytest.approx(first(want["est"]), rel=1e-9)
+    out = capsys.readouterr().out
+    assert "found a match only" not in out and "(rows with no match are left out)" not in out
+    assert 'Every row of "0" found a match; the rows of "1" with no match are left out' in out
+    assert 'Effect for those in "0" (the effect among them, ATT)' in out
+
+
+@pytest.mark.parametrize("options", [{"test_method": "weighting"}, {"test_method": "matching", "effect_for": "1"},
+                                     {"test_method": "matching on same values", "effect_for": "1"}])
+def test_a_column_of_one_value_stops_in_plain_words(options):
+    frame = sdata.get_example("job_training").as_pandas().assign(same="x")
+    with pytest.raises(SimplydataError, match='"same" has one value in every row used, so it cannot make the groups '
+                                              'more alike; leave it out of allowing_for='):
+        sdata.table(frame).compare_balanced_groups_of("re78", for_each_group_in="treat",
+                                                      allowing_for=["race", "same"], **options)
+
+
+@pytest.mark.parametrize("name", ["below", "above", "model average"])
+def test_picture_of_group_averages_with_a_group_column_named_like_its_own_columns(needs_r, name):
+    table = sdata.get_example("school")
+    plain = drawn(quiet(table.find_model_averages_of, "marks", for_each_group_in="breakfast",
+                        using=["hours", "breakfast"], with_picture=True))
+    renamed = sdata.table(table.as_pandas().rename(columns={"breakfast": name}))
+    ax = drawn(quiet(renamed.find_model_averages_of, "marks", for_each_group_in=name, using=["hours", name],
+                     with_picture=True))
+    want, got = plain.collections[0].get_offsets(), ax.collections[0].get_offsets()
+    assert np.asarray(got).shape == (2, 2)
+    np.testing.assert_allclose(got, want, rtol=1e-12)
+    np.testing.assert_allclose(np.vstack(ax.collections[1].get_segments()),
+                               np.vstack(plain.collections[1].get_segments()), rtol=1e-12)
+    assert [t.get_text() for t in ax.get_xticklabels()] == [t.get_text() for t in plain.get_xticklabels()]
+
+
+def test_exact_matching_at_90_matches_both_ends_of_r(needs_r):
+    want = r("d <- MatchIt::lalonde; fit <- MatchIt::matchit(treat ~ race + married + nodegree, data = d, "
+             "method = 'exact', estimand = 'ATT'); md <- MatchIt::match.data(fit); "
+             "m <- lm(re78 ~ treat, data = md, weights = weights); V <- sandwich::vcovHC(m, type = 'HC3'); "
+             "ci <- lmtest::coefci(m, vcov. = V, level = 0.9); list(low = ci['treat', 1], high = ci['treat', 2])",
+             packages=("MatchIt", "sandwich", "lmtest"))
+    frame = quiet(lalonde().compare_balanced_groups_of, "re78", for_each_group_in="treat",
+                  allowing_for=["race", "married", "nodegree"], test_method="matching on same values", effect_for="1",
+                  interval=90).as_pandas()
+    assert len(frame) == 1
+    assert frame.iloc[0]["estimate 90 % CI low"] == pytest.approx(first(want["low"]), rel=1e-9)
+    assert frame.iloc[0]["estimate 90 % CI high"] == pytest.approx(first(want["high"]), rel=1e-9)
+
+
+@pytest.mark.parametrize("make, measure, words", [
+    (lambda z: z + 1.5, "calibration intercept", "below 0, so the chances are too high overall"),
+    (lambda z: -z, "calibration slope", "below 0, so higher chances go with fewer that have it: the chances point "
+                                        "the wrong way"),
+    (lambda z: z / 3, "calibration slope", "above 1, so the chances are too cautious"),
+])
+def test_chances_say_which_way_they_are_off(needs_r, capsys, make, measure, words):
+    rng = np.random.default_rng(7)
+    z = rng.normal(size=2000)
+    y = (rng.random(2000) < 1 / (1 + np.exp(-z))).astype(int)
+    p = 1 / (1 + np.exp(-make(z)))
+    want = r("s <- glm(y ~ qlogis(p), family = binomial); i <- glm(y ~ 1 + offset(qlogis(p)), family = binomial); "
+             "list(slope = unname(coef(s)[2]), int = unname(coef(i)[1]))", p=p, y=y.astype(float))
+    rows = by_measure(sdata.table({"risk": p, "died": y}).compare_to_truth("risk", truth="died",
+                                                                          show="how true the chances are"))
+    assert len(rows) == 4
+    assert rows["calibration slope"]["estimate"] == pytest.approx(first(want["slope"]), rel=1e-8)
+    assert rows["calibration intercept"]["estimate"] == pytest.approx(first(want["int"]), rel=1e-8)
+    line = next(t for t in capsys.readouterr().out.splitlines() if t.startswith(measure.capitalize()))
+    assert words in line
+
+
+def test_show_given_as_a_list_stops_with_the_value_to_use():
+    table = sdata.table({"risk": [0.1, 0.4, 0.8, 0.3] * 5, "died": [0, 0, 1, 1] * 5})
+    with pytest.raises(SimplydataError, match='show= takes one value, written as text; you can use: '
+                                              'show="how true the chances are"'):
+        table.compare_to_truth("risk", truth="died", show=["calibration"])
+
+
+def test_method_line_writes_a_column_name_with_a_space_as_r_reads_it(needs_r, capsys):
+    frame = lalonde().as_pandas().rename(columns={"race": "race group"})
+    quiet_out = sdata.table(frame).compare_balanced_groups_of(
+        "re78", for_each_group_in="treat", allowing_for=["age", "educ", "race group", "married", "re74"],
+        test_method="matching", effect_for="1", match_exactly_on=["race group"])
+    assert quiet_out.count_rows() == 1
+    line = next(t for t in capsys.readouterr().out.splitlines() if t.startswith("Method: 1:1 nearest"))
+    shown = line.split("exact = ", 1)[1].split(")")[0]
+    assert shown == "~ `race group`"
+    parsed = r("f <- eval(parse(text = s)); list(terms = all.vars(f))", s=shown)
+    assert list(np.atleast_1d(parsed["terms"])) == ["race group"]
+
+
+def test_few_events_note_counts_the_rows_the_slope_uses(needs_r, capsys):
+    _, want = birthwt_chances()
+    p = np.asarray(want["p"], float).copy()
+    y = np.asarray(want["y"], int)
+    p[np.flatnonzero(y == 1)[:9]] = 1.0  # 9 rows that have it leave the slope
+    sdata.table({"risk": p, "low": y}).compare_to_truth("risk", truth="low", show="how true the chances are")
+    out = capsys.readouterr().out
+    used = (p > 0) & (p < 1)
+    assert used.sum() == 85 and int(y[used].sum()) == 20
+    assert "20 of the 85 rows the calibration slope uses have it" in out
+
+
+def test_chapter_20_points_to_help_that_explains_both_exact_ways():
+    import importlib
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs"))
+    chapter = importlib.import_module("stats_book.ch20_cause_and_effect")
+    lines = [line for e in chapter.ENTRIES for line in e.not_when if "match_exactly_on=" in line]
+    assert len(lines) == 1 and 'sdata.help("compare_balanced_groups_of")' in lines[0]
+    assert "(this chapter)." not in lines[0]
+    text = sdata.table({"a": [1]}).compare_balanced_groups_of.__doc__
+    assert 'test_method="matching on same values"' in text and "match_exactly_on=" in text

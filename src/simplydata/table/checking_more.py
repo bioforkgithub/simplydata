@@ -1126,14 +1126,23 @@ def averages_picture(words, rows, for_each, column, colour=None):
     [D] display arithmetic (average - low, high - average), what draw_error_bars(column=[below, above]) takes."""
     import narwhals as nw
 
-    y = "model chance" if colour else "model average"
-    data = {for_each: [str(r["term"]) for r in rows], y: [float(r[y]) for r in rows],
-            "below": [float(r[y]) - float(r["95 % CI low"]) for r in rows],  # [D]
-            "above": [float(r["95 % CI high"]) - float(r[y]) for r in rows]}  # [D]
+    taken = {for_each, colour}
+
+    def free(name):  # the picture table's own columns never take the name of the user's group columns
+        while name in taken:
+            name += " (drawn)"
+        taken.add(name)
+        return name
+
+    given = "model chance" if colour else "model average"
+    y, below, above = free(given), free("below"), free("above")
+    data = {for_each: [str(r["term"]) for r in rows], y: [float(r[given]) for r in rows],
+            below: [float(r[given]) - float(r["95 % CI low"]) for r in rows],  # [D]
+            above: [float(r["95 % CI high"]) - float(r[given]) for r in rows]}  # [D]
     if colour:
         data[colour] = [str(r[colour]) for r in rows]
     table = words._new_table(nw.from_dict(data, backend=words._frame.implementation))
-    chart = table.start_chart().draw_dots(x=for_each, y=y, colour=colour).draw_error_bars(column=["below", "above"])
+    chart = table.start_chart().draw_dots(x=for_each, y=y, colour=colour).draw_error_bars(column=[below, above])
     chart.order_x(*dict.fromkeys(data[for_each]))  # emmeans' order (1, 2, 10 stay in that order), not sorted as text
     what = "chances" if colour else "averages"
     chart.write_title_on_top(f'Model {what} of "{column}" for each "{for_each}", with 95 % intervals')

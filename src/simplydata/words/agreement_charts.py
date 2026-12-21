@@ -168,20 +168,26 @@ def _interval_columns(columns, x):
 
 
 def _bare_interval_columns(data, x):
-    """("95 % CI low", "95 % CI high", "95 %") when the table holds exactly one such pair, not named after x, and x lies
-    inside it on every row that has all three (so the interval is x's own), such as explain(show="changes in chance");
-    otherwise None."""
+    """("95 % CI low", "95 % CI high", "95 %") when the table holds exactly one such pair, not named after x, and x is
+    the only number column that lies inside it on every row that has all three (so the interval can only be x's own),
+    such as explain(show="changes in chance"); otherwise None. A table with "odds ratio" and "log odds ratio" and the
+    odds ratio's bare pair gives None for x="log odds ratio", even where the log odds happen to lie inside it."""
     columns = [str(c) for c in data.columns]
     pairs = [(c, c[:-4] + " high", c.split(" % ")[0] + " %") for c in columns
              if re.match(r"^\d+(?:\.\d+)?\s%\sCI low$", c) and c[:-4] + " high" in columns]
     if len(pairs) != 1 or x not in columns:
         return None
     low, high, _ = pairs[0]
-    values = [pd.to_numeric(data[c], errors="coerce") for c in (x, low, high)]
-    given = values[0].notna() & values[1].notna() & values[2].notna()
-    if not given.any() or not ((values[1][given] <= values[0][given]) & (values[0][given] <= values[2][given])).all():
-        return None
-    return pairs[0]
+    ends = [pd.to_numeric(data[c], errors="coerce") for c in (low, high)]
+
+    def inside(column):
+        value = pd.to_numeric(data[column], errors="coerce")
+        given = value.notna() & ends[0].notna() & ends[1].notna()
+        return bool(given.any() and ((ends[0][given] <= value[given]) & (value[given] <= ends[1][given])).all())
+
+    fitting = [c for c in columns if c not in (low, high) and pd.to_numeric(data[c], errors="coerce").notna().any()
+               and inside(c)]
+    return pairs[0] if fitting == [x] else None
 
 
 def _other_level_rows(data, low, high, others):

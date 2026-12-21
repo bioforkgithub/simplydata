@@ -595,7 +595,6 @@ REFERENCES: dict[str, Reference] = {
     "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34(28):3661-3679.", doi="10.1002/sim.6607"),
     "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23(19):2937-2960.", doi="10.1002/sim.1903"),
     "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21.", doi="10.1214/09-STS313"),
-    "hill2006": _ref("Hill & Reiter 2006", "Hill J, Reiter JP (2006). Interval estimation for treatment effects using propensity score matching. Statistics in Medicine 25(13):2230-2256.", doi="10.1002/sim.2277"),
     "iacus2012": _ref("Iacus et al. 2012", "Iacus SM, King G, Porro G (2012). Causal Inference without Balance Checking: Coarsened Exact Matching. Political Analysis 20(1):1-24.", doi="10.1093/pan/mpr013"),
     "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28.", doi="10.18637/jss.v042.i08"),
     "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334.", doi="10.1037/a0020761"),
@@ -3555,13 +3554,16 @@ BASIS['table.compare_balanced_groups_of test_method="matching on same values"'] 
     "allowing_for= columns; rows with no row of the other group in their subclass leave, and the printout counts "
     "them. The effect from lm() with the matching weights on MatchIt::match.data(), with HC3 robust standard errors "
     "(sandwich::vcovHC), as the MatchIt vignette advises for exact matching, which makes no pairs; effect_for= "
-    "\"everyone\" (ATE) or a group (ATT).",
+    "\"everyone\" (ATE) or a group (ATT). When rows of that population find no match, the effect is for the rows "
+    "that found a match (ATM) and the result says so.",
     "test_method=\"matching\" with match_exactly_on= for exact matching on a few columns and the score on the rest; "
     "test_method=\"weighting\".",
     "Exact matching needs no propensity model and balances the matched columns perfectly (Stuart 2010; Iacus et al. "
     "2012), but rows with no exact partner leave, which changes whom the effect is about (the MatchIt vignette). "
-    "Robust (HC3) errors are the vignette's advice when there are no pairs (Hill & Reiter 2006).",
-    ("stuart2010", "iacus2012", "ho2011", "hill2006"), "P3",
+    "Robust (HC3) errors are the vignette's advice for exact matching, which makes no pairs to cluster on; its "
+    "avg_comparisons() gives the same estimate and standard error with a z test, where simplydata gives the t test "
+    "of lmtest::coeftest.",
+    ("stuart2010", "iacus2012", "ho2011"), "P3",
     "effect_for= must be given; refused with match_within= (no score) and show=\"propensity scores\"; a number "
     "column with more than 10 values is refused with advice to cut it into groups; values written the same way "
     "(1 and \"1\") are refused; no match at all stops with advice.", "published")

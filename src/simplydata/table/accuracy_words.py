@@ -398,10 +398,12 @@ def chance_engine(truth01, chances, level, name, truth_words, with_picture):
                   "what it means": "1 is right; below 1 the chances are too extreme, above 1 too cautious",
                   "method": "statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p), family = "
                             "binomial); Wald interval, as R confint.default()"}]
-    if min(n_yes, n_no) < FEW_EVENTS:
-        print(f"Note: {min(n_yes, n_no)} rows {'have it' if n_yes <= n_no else 'do not have it'}; with fewer than "
-              f"{FEW_EVENTS} rows that have it and {FEW_EVENTS} that do not, the calibration slope and picture are "
-              "unsteady (Vergouwe et al. 2005 advise at least 100 of each when a model is checked on new data).")
+    used_yes, used_no = int((yi == 1).sum()), int((yi == 0).sum())  # the rows the slope uses (chances inside 0 and 1)
+    if why is None and min(used_yes, used_no) < FEW_EVENTS:
+        print(f"Note: {min(used_yes, used_no)} of the {len(yi)} rows the calibration slope uses "
+              f"{'have it' if used_yes <= used_no else 'do not have it'}; with fewer than {FEW_EVENTS} rows that have "
+              f"it and {FEW_EVENTS} that do not, the calibration slope and picture are unsteady (Vergouwe et al. 2005 "
+              "advise at least 100 of each when a model is checked on new data).")
     print(f"Method: {brier_words}; the calibration intercept (calibration in the large) from statsmodels GLM Binomial "
           "with offset logit(chance) and a constant only, as R glm(y ~ 1 + offset(qlogis(p)), family = binomial); the "
           "calibration slope from statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p), "
@@ -464,7 +466,9 @@ class AccuracyWords:
         if not isinstance(with_picture, bool):
             raise SimplydataError("with_picture= takes True or False.")
         if show is not None:
-            text = show.strip().lower() if isinstance(show, str) else show
+            if not isinstance(show, str):  # a list such as show=["calibration"]: one value, written as text
+                raise SimplydataError(f'show= takes one value, written as text; you can use: show="{CHANCES}".')
+            text = show.strip().lower()
             if text in CHANCE_OTHERS:
                 from .._errors import other_value_note
 
