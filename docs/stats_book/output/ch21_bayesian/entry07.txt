@@ -1,9 +1,9 @@
 Explaining "marks" from "hours" and "breakfast", with its own starting level for each "school" the Bayesian way (180 rows). Each effect below holds the other columns fixed:
-  intercept: 32.5 (28.2 to 36.8), the expected "marks" when every number column is 0 and every group column is at its baseline.
-  hours: each 1 more "hours" goes with 2.80 more "marks" (2.39 to 3.24).
-  breakfast (yes) against the baseline group: "marks" is 2.94 higher (0.809 to 5.09).
-  spread around the model (sigma): 6.86 (6.20 to 7.65) in "marks".
-  variance between the "school" groups (of their own starting levels): 32.4 (13.3 to 92.2).
+  intercept: 32.5 (28.1 to 37.0), the expected "marks" when every number column is 0 and every group column is at its baseline.
+  hours: each 1 more "hours" goes with 2.80 more "marks" (2.37 to 3.23).
+  breakfast (yes) against the baseline group: "marks" is 2.98 higher (0.836 to 5.13).
+  spread around the model (sigma): 6.85 (6.20 to 7.67) in "marks".
+  variance between the "school" groups (of their own starting levels): 31.8 (13.4 to 90.9).
 Each number: the posterior median with its 95 % credible interval: given the data and the prior, a 95 % chance that the value lies in it. There are no p-values in a Bayesian model.
 Prior used (rstanarm's default weakly informative priors, scaled to the spread of the data; R rstanarm::prior_summary()):
     Intercept (after predictors centered)
@@ -23,6 +23,6 @@ Prior used (rstanarm's default weakly informative priors, scaled to the spread o
         ~ exponential(rate = 0.09)
     Covariance
      ~ decov(reg. = 1, conc. = 1, shape = 1, scale = 1)
-Convergence: R-hat at most 1.004 (rank-normalised; the guide is below 1.01), at least 871 effective draws in the middle and 1454 in the tails (the guide: 400 or more), 0 divergent transitions; over all 17 parameters and 4,000 draws, the posterior package's rhat(), ess_bulk() and ess_tail() (Vehtari et al. 2021).
+Convergence: R-hat at most 1.003 (rank-normalised; the guide is below 1.01), at least 794 effective draws in the middle and 1582 in the tails (the guide: 400 or more), 0 divergent transitions; over all 17 parameters and 4,000 draws, the posterior package's rhat(), ess_bulk() and ess_tail() (Vehtari et al. 2021).
 Method: R rstanarm::stan_glmer(marks ~ hours + breakfast + (1 | school), family = gaussian(), chains = 4, iter = 2000, seed = with_seed): 4 chains of 1000 draws after 1000 warm-up, the posterior median and the central 95 % interval (posterior_interval()); with_seed=1 gives the same draws again on the same computer. The prior scales follow the spread of the data, so they change when the data change.
 A link does not show that one thing causes the other.
