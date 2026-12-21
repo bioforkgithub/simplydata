@@ -473,7 +473,7 @@ R = [
      ["pROC", "irr", "icr", "psych", "BlandAltmanLeh", "GPArotation", "lavaan"], [
         ("Is a test right?", "clinic",
          ["sdata.compare_to_truth", "table.compare_to_truth a column of numbers", "table.compare_accuracy",
-          "draw_trade_off_curve"]),
+          "draw_trade_off_curve", 'table.compare_to_truth show="how true the chances are"']),
         ("Do two raters or two methods agree?", "clinic",
          ["table.find_agreement_between columns of numbers", "doc:Krippendorff's alpha - icr",
           "doc:the ICC - psych", "table.find_limits_of_agreement", "draw_difference_dots",

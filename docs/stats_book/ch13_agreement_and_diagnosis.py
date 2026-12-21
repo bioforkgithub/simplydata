@@ -552,8 +552,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.compare_accuracy",),
-        checklist=("R04", "R07"),
+        keys=("table.compare_accuracy", 'table.compare_to_truth show="how true the chances are"',
+              "table.compare_to_truth with_picture="),  # book gaps, batch E3: entry text follows with the chapter extensions
+        checklist=("R04", "R07"),  # R07 (Brier score and calibration) now covered: entry text follows with the chapter extensions
         title="Which of two scores is better: comparing two AUCs with DeLong's test",
         question="CRP and procalcitonin were measured in the same patients. Which one picks out infection better?",
         idea=(
@@ -566,7 +567,8 @@ ENTRIES = [
             "Say a model gives each patient a chance of infection. Two more questions then matter. Are the "
             "chances right, group by group? That is calibration. How far are the chances from what happened? The "
             "Brier score measures that. table.check_model_of gives both for a yes-or-no model (chapter 9). For a "
-            "column of chances made elsewhere, simplydata gives neither yet."
+            "column of chances made elsewhere, table.compare_to_truth gives both with show=\"how true the chances "
+            "are\"."
         ),
         use_when=(
             "Two scores were measured on the same people, and the truth is known.",

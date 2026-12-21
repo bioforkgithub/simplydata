@@ -9739,6 +9739,15 @@ chart = sdata.chart(table)
 chart.draw_trade_off_curve(score="crp", truth="infected")
 \end{lstlisting}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: How true are the chances}\par\nopagebreak
+Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration slope say how close such chances are to what happened; chances from another study are checked the same way.
+\par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: the Brier score (BrierScore) and the calibration slope and intercept (glm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")
+table.compare_to_truth("chance", truth="infected", show="how true the chances are")
+\end{lstlisting}
+\printedoutput{output/r_agreement/01_test_right/step06.txt}
+
 \begin{learnedbox}You can check a test from four counts, find the AUC of a number, compare two tests on the same patients, and draw the ROC curve.\end{learnedbox}
 
 \section{Do two raters or two methods agree?}

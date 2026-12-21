@@ -426,6 +426,17 @@ _TABLE = [
     ('table.check_model_of("marks", using=["hours", "sleep"], show="bends in each column"), one component-plus-residual '
      "picture for each number column", "crPlots crPlot plot_ccpr plot_ccpr_grid partial_residual_plot "
      "component_residual_plot"),
+    # book gaps, batch E3 (2026-12-20)
+    ('table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"], with_picture=True): '
+     "a chart of the model averages with their intervals",
+     "emmip plot_predictions ggpredict ggemmeans predict_response plot_model effect_plot"),
+    ('table.add_predicted_column("died", using=["age"], outcome="yes or no", name="risk") then '
+     'table.compare_to_truth("risk", truth="died", show="how true the chances are"): the Brier score and calibration '
+     "of chances, also chances made elsewhere (with_picture=True for the calibration picture)",
+     "val.prob calibration_curve brier_score_loss BrierScore calibration_plot calibration_slope"),
+    ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["race", "married"], '
+     'test_method="matching on same values", effect_for="1"): exact matching (match_exactly_on= with '
+     'test_method="matching" for a few columns)', "exact_matching matchit_exact"),
     # book gaps, batch E1 (2026-12-20)
     ('table.compare_averages_of("density", for_each_group_in="hour", matched_by="flask", test_method="huynh-feldt")',
      "huynh_feldt huynhfeldt hf_correction hf_epsilon"),

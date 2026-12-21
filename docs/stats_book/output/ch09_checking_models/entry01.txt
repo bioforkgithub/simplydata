@@ -24,7 +24,7 @@ Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LO
 Brier score 0.185: the average squared distance between the predicted chance and what happened (0 is perfect; always predicting the share of yes, 0.433, would give 0.246).
 Hosmer-Lemeshow test with 10 groups (a note: its answer depends on the number of groups and it misses much; the picture says more): chi-square = 4.42, df = 8; about 82 of 100 studies would show this much if the predicted chances truly matched what happened (p = 0.817).
 A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found no misfit it can see.
-Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().
+Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R performance::performance_hosmer() cuts them); Brier scores from R DescTools::BrierScore().
 Box-Tidwell check of a straight log-odds link (statsmodels GLM Binomial with column x log(column) added, as R glm(... + hours:log(hours), family = binomial)):
   no clear sign that any column bends on the log-odds scale (each p-value is 0.05 or above; 1 column checked). This does not show that the links are straight, only that the data cannot tell.
 How strongly each column is linked with the others (variance inflation factor, R car::vif() itself): "hours" 1.01 and "breakfast" 1.01. Above 5 a column's effect is hard to tell apart from the others'.

@@ -5307,6 +5307,14 @@ STEPS = {
         "chart = sdata.chart(table)\n"
         'chart.draw_trade_off_curve(score="crp", truth="infected")',
         who="R (pROC)"),
+    'table.compare_to_truth show="how true the chances are"': Step(
+        "How true are the chances",
+        "Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration "
+        "slope say how close such chances are to what happened; chances from another study are checked the same way.",
+        "the Brier score (BrierScore) and the calibration slope and intercept (glm).",
+        'table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")\n'
+        'table.compare_to_truth("chance", truth="infected", show="how true the chances are")',
+        who="R (DescTools)"),
     # ---------------------------------------------------------------- 15.2 Raters and methods
     "table.find_agreement_between columns of numbers": Step(
         "Do two devices agree",

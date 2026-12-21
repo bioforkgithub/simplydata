@@ -5,6 +5,25 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch E3 (the statistics book's topic checklist): `find_model_averages_of(..., with_picture=True)` gives
+  the chart of the model averages, a line with its 95 % band over `over_range_of=` (one for each group of
+  `for_each_group_in=`) or a dot with its interval for each group, drawn from R emmeans' own numbers in emmeans'
+  order. `compare_to_truth("risk", truth=..., show="how true the chances are")` checks chances made outside
+  simplydata: the Brier score with that of always predicting the share of yes (R DescTools::BrierScore), and the
+  calibration intercept and slope with Wald intervals (statsmodels GLM, as R glm() and confint.default()), with notes on
+  chances of exactly 0 or 1, separation and few events; `with_picture=True` gives the calibration picture.
+  `compare_balanced_groups_of(..., test_method="matching on same values")` matches on the same values of every
+  `allowing_for=` column (R MatchIt method = "exact", HC3 errors as the MatchIt vignette advises), and
+  `match_exactly_on=` with `test_method="matching"` matches on the propensity score only among rows with the same
+  values (MatchIt exact =); the printout counts the rows that found no partner. `check_model_of` now takes its Brier
+  score from the same route (R DescTools, or the same formula with a plain note when R is not ready), so both words give
+  the same number. `draw_forest_plot` also finds one bare "95 % CI low/high" pair. Tests first (all 47 new tests fail
+  on the old code), 9 reliability-study cases (lalonde, birthwt), method basis, other names, underneath entries,
+  statistics-book plan and checklist (O18, R07, AD02 covered), counts. After the independent review: exact matching
+  that leaves out rows of the target population says the effect is for the "rows that found a match (ATM)" and
+  counts them; a column of one value in `allowing_for=` stops in plain words; `draw_forest_plot` takes the bare pair
+  only for the one column inside it on every row; the group picture's own columns never clash with a group named
+  "below" or "above".
 - Book gaps, batch E2 (the statistics book's topic checklist): `explain(..., test_whether="hours = sleep")` tests an
   equation of the effects after the model, or a list of them together (`test_whether=["hours = 0", "sleep = 0"]`):
   statsmodels `f_test()` for least squares (an F test) and `wald_test(scalar=True)` for yes or no, counts and
