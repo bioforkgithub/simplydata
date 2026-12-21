@@ -1,6 +1,6 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-20. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-21. Generated: do not edit by hand.
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527549302594 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735566059581 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773925567264 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193182489747 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877683071665 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521558312106 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220869135474 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549285912203 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246934686733 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528045541716 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736028807489 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774059150603 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193019768155 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877282865313 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305216006957225 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208654897276 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549594558054 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246682098017 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -3268,12 +3268,12 @@ Note: simplydata orders the groups as text ("V-shaped" before "straight"), so th
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| wt | R | -3.85951737315735 | -3.85951737315735 | relative 1e-09 | pass |
-| wt 95 % low | R | -5.17810665610348 | -5.17810665610348 | relative 1e-09 | pass |
-| wt 95 % high | R | -2.54937525695956 | -2.54937525695956 | relative 1e-09 | pass |
-| hp | R | -0.0317827716455394 | -0.0317827716455394 | relative 1e-09 | pass |
-| sigma | R | 2.66823085963917 | 2.66823085963917 | relative 1e-09 | pass |
-| wt R-hat | R | 1.00143215504973 | 1.00143215504973 | relative 1e-09 | pass |
+| wt | R | -3.88595655750216 | -3.88595655750216 | relative 1e-09 | pass |
+| wt 95 % low | R | -5.1681287329022 | -5.1681287329022 | relative 1e-09 | pass |
+| wt 95 % high | R | -2.51093508388045 | -2.51093508388045 | relative 1e-09 | pass |
+| hp | R | -0.0316320085834506 | -0.0316320085834506 | relative 1e-09 | pass |
+| sigma | R | 2.64587158256116 | 2.64587158256116 | relative 1e-09 | pass |
+| wt R-hat | R | 1.00052654646749 | 1.00052654646749 | relative 1e-09 | pass |
 
 Note: lm() gives -3.88 for wt and -0.0318 for hp; the posterior medians are close to them because rstanarm's priors are weak here.
 
@@ -3283,10 +3283,10 @@ Note: lm() gives -3.88 for wt and -0.0318 for hp; the posterior medians are clos
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Days | R | 10.475593537464 | 10.475593537464 | relative 1e-09 | pass |
-| Days 95 % low | R | 8.91955474591739 | 8.91955474591739 | relative 1e-09 | pass |
-| Days 95 % high | R | 12.0071510819039 | 12.0071510819039 | relative 1e-09 | pass |
-| intercept | R | 251.203742026359 | 251.203742026359 | relative 1e-09 | pass |
+| Days | R | 10.4743053648073 | 10.4743053648073 | relative 1e-09 | pass |
+| Days 95 % low | R | 8.83691155725137 | 8.83691155725137 | relative 1e-09 | pass |
+| Days 95 % high | R | 12.0436001957911 | 12.0436001957911 | relative 1e-09 | pass |
+| intercept | R | 250.911088452531 | 250.911088452531 | relative 1e-09 | pass |
 
 Note: lme4's REML estimates are 251.4 and 10.47 (Bates et al. 2015); the posterior medians are close.
 
@@ -3296,10 +3296,10 @@ Note: lme4's REML estimates are 251.4 and 10.47 (Bates et al. 2015); the posteri
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| data density at point 100 | R | 0.0605203009213107 | 0.0605203009213107 | relative 1e-09 | pass |
-| set 3 at point 100 | R | 0.0250130477338937 | 0.0250130477338937 | relative 1e-09 | pass |
-| set 50 at point 200 | R | 0.0327979199969549 | 0.0327979199969549 | relative 1e-09 | pass |
-| grid end | R | 37.0622730135303 | 37.0622730135303 | relative 1e-09 | pass |
+| data density at point 100 | R | 0.0465463894608511 | 0.0465463894608511 | relative 1e-09 | pass |
+| set 3 at point 100 | R | 0.0270926129996781 | 0.0270926129996781 | relative 1e-09 | pass |
+| set 50 at point 200 | R | 0.0381588916580147 | 0.0381588916580147 | relative 1e-09 | pass |
+| grid end | R | 36.3695204134181 | 36.3695204134181 | relative 1e-09 | pass |
 
 Note: The picture's lines are R stats::density() of the data and of each set made up by posterior_predict(), on one grid from the smallest to the largest value.
 
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
