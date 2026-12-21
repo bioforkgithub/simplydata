@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252845050727 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735202351261 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774418274184 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192982611516 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.2428772219719 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215867114398 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208830704504 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549650674941 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246555838142 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528843234497 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735333192251 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773227394812 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193133534375 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877382099788 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215907602693 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208374015568 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468550117740462 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246682009014 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61567,9 +61567,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -62545,15 +62545,15 @@ Note: The statistics book's example (chapter 12): Greenhouse-Geisser's epsilon i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age standard error | R | 0.0271704465442799 | 0.0271704465444008 | relative 1e-06 | pass |
-| age degrees of freedom | R | 735.070148003954 | 735.070148004785 | relative 1e-06 | pass |
-| age p-value | R | 0.011290006123361 | 0.0112900061237027 | relative 1e-06 | pass |
-| group standard error | R | 0.432955462835334 | 0.43295546283544 | relative 1e-06 | pass |
-| group degrees of freedom | R | 940.23878940757 | 940.238789406727 | relative 1e-06 | pass |
-| group p-value | R | 7.33161187243708e-07 | 7.33161187263278e-07 | relative 1e-06 | pass |
-| age : group standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
-| age : group degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| age : group p-value | R | 3.2930190493626e-11 | 3.29301905012701e-11 | relative 1e-06 | pass |
+| age standard error | R | 0.0271704465442064 | 0.0271704465444195 | relative 1e-06 | pass |
+| age degrees of freedom | R | 735.070148003281 | 735.070148004824 | relative 1e-06 | pass |
+| age p-value | R | 0.0112900061231433 | 0.0112900061237491 | relative 1e-06 | pass |
+| group standard error | R | 0.432955462835287 | 0.432955462835468 | relative 1e-06 | pass |
+| group degrees of freedom | R | 940.238789407895 | 940.238789406532 | relative 1e-06 | pass |
+| group p-value | R | 7.33161187233452e-07 | 7.33161187267262e-07 | relative 1e-06 | pass |
+| age : group standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
+| age : group degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
+| age : group p-value | R | 3.29301904889867e-11 | 3.29301905024614e-11 | relative 1e-06 | pass |
 
 Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors differ from Satterthwaite's. The tolerance is that of the REML optimum (simplydata fits on its own model matrix).
 
@@ -62561,8 +62561,8 @@ Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors diffe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
+| degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
+| standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
 
 Note: pbkrtest's own df for one effect and its adjusted covariance, without lmerTest.
 
@@ -62745,8 +62745,8 @@ Note: For a least-squares model of number columns only, emmeans at the average o
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| non-smokers at 80 pounds, band low | R | 2626.17982118993 | 2626.17982118993 | relative 1e-06 | pass |
-| non-smokers at 80 pounds, band high | R | 3053.94862042718 | 3053.94862042718 | relative 1e-06 | pass |
+| non-smokers at 85 pounds, band low | R | 2658.49264281602 | 2658.49264281602 | relative 1e-06 | pass |
+| non-smokers at 85 pounds, band high | R | 3074.81374016068 | 3074.81374016068 | relative 1e-06 | pass |
 | smoking: change in chance | R | 0.143145431076456 | 0.143145431076417 | relative 1e-06 | pass |
 | smoking: its standard error | R | 0.0692562322173053 | 0.0692562270198428 | relative 1e-06 | pass |
 | smoking: interval high, drawn | R | 0.278885151927317 | 0.278885141740439 | relative 1e-06 | pass |

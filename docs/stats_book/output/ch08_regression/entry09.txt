@@ -22,4 +22,4 @@ Read 200 drawn points in 4 layers: 2 lines, 2 bands.
 Kept 100 of 200 rows where kind is "band". The table was changed (table.undo() takes it back).
 Read 10 drawn points in 5 layers: 1 group of dots, 2 sets of error bar caps, 1 line, 1 set of error bars.
 Kept 2 of 10 rows where kind is "error bar". The table was changed (table.undo() takes it back).
-{'non-smokers at 85 pounds, band low': 2658.4926428160193, 'non-smokers at 85 pounds, band high': 3074.813740160677, 'smoking: change in chance': 0.14314543107645608, 'smoking: its standard error': 0.06925623221730527, 'smoking: interval high, drawn': 0.278885151927317}
+{'non-smokers at 85 pounds, band low': 2658.49264281602, 'non-smokers at 85 pounds, band high': 3074.813740160677, 'smoking: change in chance': 0.14314543107645647, 'smoking: its standard error': 0.06925623221730531, 'smoking: interval high, drawn': 0.27888515192731744}
