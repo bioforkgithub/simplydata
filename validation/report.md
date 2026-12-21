@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-21. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51730 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51734 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1024-azure (x86_64) |
+| system | Linux 7.0.0-1021-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528843234497 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735333192251 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773227394812 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193133534375 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877382099788 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215907602693 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208374015568 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468550117740462 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246682009014 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527597531246 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736133917026 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774643764969 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193007279841 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877246961989 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.3052156669933 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208548090014 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549624453748 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246733284257 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61567,9 +61567,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
-| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
-| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -62545,15 +62545,15 @@ Note: The statistics book's example (chapter 12): Greenhouse-Geisser's epsilon i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age standard error | R | 0.0271704465442064 | 0.0271704465444195 | relative 1e-06 | pass |
-| age degrees of freedom | R | 735.070148003281 | 735.070148004824 | relative 1e-06 | pass |
-| age p-value | R | 0.0112900061231433 | 0.0112900061237491 | relative 1e-06 | pass |
-| group standard error | R | 0.432955462835287 | 0.432955462835468 | relative 1e-06 | pass |
-| group degrees of freedom | R | 940.238789407895 | 940.238789406532 | relative 1e-06 | pass |
-| group p-value | R | 7.33161187233452e-07 | 7.33161187267262e-07 | relative 1e-06 | pass |
-| age : group standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
-| age : group degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
-| age : group p-value | R | 3.29301904889867e-11 | 3.29301905024614e-11 | relative 1e-06 | pass |
+| age standard error | R | 0.0271704465442799 | 0.0271704465444008 | relative 1e-06 | pass |
+| age degrees of freedom | R | 735.070148003954 | 735.070148004785 | relative 1e-06 | pass |
+| age p-value | R | 0.011290006123361 | 0.0112900061237027 | relative 1e-06 | pass |
+| group standard error | R | 0.432955462835334 | 0.43295546283544 | relative 1e-06 | pass |
+| group degrees of freedom | R | 940.23878940757 | 940.238789406727 | relative 1e-06 | pass |
+| group p-value | R | 7.33161187243708e-07 | 7.33161187263278e-07 | relative 1e-06 | pass |
+| age : group standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
+| age : group degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
+| age : group p-value | R | 3.2930190493626e-11 | 3.29301905012701e-11 | relative 1e-06 | pass |
 
 Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors differ from Satterthwaite's. The tolerance is that of the REML optimum (simplydata fits on its own model matrix).
 
@@ -62561,8 +62561,8 @@ Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors diffe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
-| standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
+| degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
+| standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
 
 Note: pbkrtest's own df for one effect and its adjusted covariance, without lmerTest.
 
@@ -62659,6 +62659,21 @@ Note: A large p-value: no clear sign that the two effects differ (the data canno
 
 Note: Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so they agree to about 1e-8, not to the last digit.
 
+**Duncan, as the book reads it from R: are the effects of income and education the same size, with and without the two occupations that pull the model most** (real data; data: Duncan)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.0682328600599139 | 0.0682328600599164 | relative 1e-09 | pass |
+| p-value | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.795203994108336 | 0.795203994108332 | relative 1e-09 | pass |
+| F without minister and conductor | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 6.51257874329092 | 6.51257874329098 | relative 1e-09 | pass |
+| p-value without minister and conductor | the F tests worked out in NumPy and SciPy from the least-squares fit: (Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2) | 0.0146362306611973 | 0.0146362306611969 | relative 1e-09 | pass |
+| F | R | 0.0682328600599139 | 0.0682328600599153 | relative 1e-09 | pass |
+| p-value | R | 0.795203994108336 | 0.795203994108334 | relative 1e-09 | pass |
+| F without minister and conductor | R | 6.51257874329092 | 6.51257874329093 | relative 1e-09 | pass |
+| p-value without minister and conductor | R | 0.0146362306611973 | 0.0146362306611972 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 9). Income and education are both percentages of the men in an occupation, so an equal effect is a fair question. Fox and Weisberg refit the model without minister and conductor, the rows that pull it most; the book shows both fits.
+
 ### `table.explain test_whether= with robust_errors=`
 
 **Duncan: income = education with robust (HC3) errors** (real data; data: Duncan)
@@ -62669,6 +62684,18 @@ Note: Both fits stop by a convergence rule (statsmodels IRLS, R glm.control), so
 | df 1 | R | 1 | 1 | relative 1e-09 | pass |
 | df 2 | R | 42 | 42 | relative 1e-09 | pass |
 | p-value | R | 0.872465141731927 | 0.872465141731926 | relative 1e-09 | pass |
+
+**school: does an hour of study go with as many more marks as an hour of sleep, with errors that allow pupils of one school to be alike (the numbers the statistics book quotes, chapter 9)** (made-up; data: made-up)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.31304816266956 | 0.313048162669505 | relative 1e-09 | pass |
+| degrees of freedom 2 | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 11 | 11 | relative 1e-09 | pass |
+| p-value | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.587027284813932 | 0.587027284813965 | relative 1e-09 | pass |
+| F | R | 0.31304816266956 | 0.313048162669483 | relative 1e-09 | pass |
+| p-value with the rows less the effects | R | 0.57660798793422 | 0.576607987934268 | relative 1e-09 | pass |
+
+Note: The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158), so its p-value is checked against the F distribution on 158 degrees of freedom.
 
 ### `table.check_model_of show="what each column adds"`
 
@@ -62697,6 +62724,19 @@ Note: R car::avPlots() draws these residuals; the slope equals income's effect i
 | sum of squares of y, centred | R | 9175.27630140009 | 9175.27630140009 | relative 1e-09 | pass |
 
 Note: statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are compared after centring.
+
+**Prestige, as the book reads it from R: the added-variable and component-plus-residual pictures of prestige from income, education and women, and a curve for income** (real data; data: Prestige)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| income | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | 0.00131356042825136 | 0.00131356042825135 | relative 1e-09 | pass |
+| education | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | 4.18663727464292 | 4.18663727464293 | relative 1e-09 | pass |
+| women | the least-squares effects worked out in NumPy; each is the slope of its added-variable picture | -0.00890515674247342 | -0.00890515674247403 | relative 1e-09 | pass |
+| income | R | 0.00131356042825136 | 0.00131356042825136 | relative 1e-09 | pass |
+| education | R | 4.18663727464292 | 4.18663727464293 | relative 1e-09 | pass |
+| women | R | -0.00890515674247342 | -0.00890515674247348 | relative 1e-09 | pass |
+
+Note: The statistics book's example (chapter 9), Fox's own crPlots example, where income bends. The pictures' dots are checked against R in the two cases above; this case checks the effects each line's slope equals. The pictures are saved for the book.
 
 ### `table.find_model_averages_of with_picture=`
 
@@ -62741,18 +62781,6 @@ Note: For a least-squares model of number columns only, emmeans at the average o
 | white low | R | 6677.63817554303 | 6677.63817554303 | relative 1e-09 | pass |
 | white high | R | 8367.55961015756 | 8367.55961015756 | relative 1e-09 | pass |
 
-**birthwt, as the book reads it from R: birth weight by the mother's weight, one line for smokers and one for non-smokers, and the forest plot of the change in the chance of a low birth weight, read back from the charts** (real data; data: birthwt)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| non-smokers at 85 pounds, band low | R | 2658.49264281602 | 2658.49264281602 | relative 1e-06 | pass |
-| non-smokers at 85 pounds, band high | R | 3074.81374016068 | 3074.81374016068 | relative 1e-06 | pass |
-| smoking: change in chance | R | 0.143145431076456 | 0.143145431076417 | relative 1e-06 | pass |
-| smoking: its standard error | R | 0.0692562322173053 | 0.0692562270198428 | relative 1e-06 | pass |
-| smoking: interval high, drawn | R | 0.278885151927317 | 0.278885141740439 | relative 1e-06 | pass |
-
-Note: The book's example (chapter 8). The band comes from emmeans; the change in chance and its delta-method interval are worked out in R from the glm fit by their definition (the mean of the two predicted chances' difference, and its gradient), not by the code simplydata calls (statsmodels get_margeff, whose gradient is numerical, hence the tolerance; the low end of the interval lies near 0, where a relative tolerance says little, so the standard error is compared instead).
-
 ### `table.compare_to_truth show="how true the chances are"`
 
 **birthwt: chances of a low birth weight from a model of the white mothers, checked on the other mothers: Brier score (DescTools), calibration intercept and slope (R glm)** (real data; data: birthwt)
@@ -62777,19 +62805,6 @@ Note: The chances are made outside the rows they are checked on (the white mothe
 | Brier score | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.266428483267969 | 0.266428483267971 | relative 1e-06 | pass |
 | Brier score of always predicting the share | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.237252861602497 | 0.237252861602497 | relative 1e-06 | pass |
 | calibration slope | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.866382063884218 | 0.866382063885502 | relative 1e-06 | pass |
-
-**Pima.te, as the book reads it from R: chances of diabetes for 332 women from a model of 200 other women (Pima.tr), the Brier score and the calibration intercept and slope** (real data; data: Pima.te (MASS))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| Brier score | R | 0.139310593980578 | 0.139310593980578 | relative 1e-08 | pass |
-| Brier score of always predicting the share | R | 0.220523660908695 | 0.220523660908695 | relative 1e-08 | pass |
-| calibration intercept | R | -0.0646079732170171 | -0.0646079732170243 | relative 1e-08 | pass |
-| calibration slope | R | 0.953381877346191 | 0.953381877346191 | relative 1e-08 | pass |
-| calibration slope low | R | 0.737612172936183 | 0.737612172936184 | relative 1e-08 | pass |
-| calibration slope high | R | 1.1691515817562 | 1.1691515817562 | relative 1e-08 | pass |
-
-Note: The book's example (chapter 13): the chances come from a model fitted on other women, so they are checked on rows the model never saw. The tolerance is that of the logistic fits.
 
 ### `table.compare_balanced_groups_of test_method="matching on same values"`
 
@@ -62822,17 +62837,6 @@ Note: Every man finds a partner with the same race, marriage and degree here; HC
 | estimate | R | 1309.89721000308 | 1309.89721000308 | relative 1e-09 | pass |
 
 Note: The weighted least-squares slope of one 0/1 column is the difference of the two weighted averages.
-
-**Titanic, as the book reads it from R: first against third class, exact matching on sex and age (child or adult) (MatchIt exact, HC3 errors)** (real data; data: Titanic)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| estimate | R | 0.327562636288443 | 0.327562636288443 | relative 1e-09 | pass |
-| standard error | R | 0.0339576549611284 | 0.0339576549611284 | relative 1e-09 | pass |
-| p-value | R | 3.87520346889302e-21 | 3.87520346889302e-21 | relative 1e-09 | pass |
-| rows that found a match | R | 1031 | 1031 | relative 1e-09 | pass |
-
-Note: The book's example (chapter 20): the counts become one row per person (repeat_each_row_by), and every passenger of either class finds a partner of the same sex and age group.
 
 ### `table.compare_balanced_groups_of match_exactly_on=`
 
@@ -67011,5 +67015,3 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [PagesData (trend)](https://doi.org/10.2307/2346729) | 40 simulated values with a change in level, Page's test example | Page, E. S. (1955). A test for a change in a parameter occurring at an unknown point. Biometrika 42, 523-527; analysed in Pettitt, A. N. (1979). A non-parametric approach to the change-point problem. Applied Statistics 28, 126-135, table 1; shipped with the R package trend (PagesData). | Simulated values from a publication. GPL-3 (trend's copy). Not stored here: read from the installed R package, so it needs R. |
 | [Duncan](https://cran.r-project.org/package=carData) | prestige, income and education of 45 US occupations in 1950, with their type (blue collar, professional, white collar) | Duncan, O. D. (1961). A socioeconomic index for all occupations. In Reiss, A. J., Jr. (ed.) Occupations and Social Status. Free Press; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Published measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
 | [Prestige](https://cran.r-project.org/package=carData) | prestige, education, income and share of women of 102 Canadian occupations in 1971 | Canada (1971) Census of Canada, vol. 3, part 6; Pineo-Porter prestige scores; shipped with the R package carData (Fox, J. & Weisberg, S. (2019). An R Companion to Applied Regression, 3rd ed. Sage). | Published measurements (facts). GPL (>= 2) (carData's copy). Not stored here: read from the installed R package, so it needs R. |
-| [Pima.te (MASS)](https://cran.r-project.org/package=MASS) | 332 women of Pima Indian heritage, aged 21 or over, near Phoenix, Arizona: pregnancies, glucose, blood pressure, skin fold, BMI, diabetes pedigree, age and diabetes by the WHO criteria (the test set; the 200 women of Pima.tr are the training set) | Smith, J. W. et al. (1988). Using the ADAP learning algorithm to forecast the onset of diabetes mellitus. Proceedings of the Symposium on Computer Applications in Medical Care, 261-265; as split by Ripley, B. D. (1996). Pattern Recognition and Neural Networks. Cambridge University Press; shipped with the R package MASS (Pima.te). | Published measurements (facts). GPL-2 \| GPL-3 (MASS's copy). Not stored here: read from the installed R package, so it needs R. |
-| [Titanic](https://doi.org/10.1080/10691898.1995.11910499) | the 2201 people on board the Titanic (1912), counted by class (1st, 2nd, 3rd, crew), sex, age (child or adult) and survival (32 counts) | British Board of Trade (1990). Report on the Loss of the 'Titanic' (S.S.). British Board of Trade Inquiry Report (reprint). Allan Sutton Publishing, Gloucester; checked by Dawson, R. J. M. (1995). The 'unusual episode' data revisited. Journal of Statistics Education 3(3); copy from R's datasets package (Titanic). | R's datasets package (GPL-2 \| GPL-3). Published counts (facts). Not stored here: read from the installed R package, so it needs R. |
