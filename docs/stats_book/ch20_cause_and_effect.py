@@ -100,8 +100,10 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.compare_balanced_groups_of test_method="matching"',),
-        checklist=("AD02",),
+        keys=('table.compare_balanced_groups_of test_method="matching"',
+              'table.compare_balanced_groups_of test_method="matching on same values"',
+              "table.compare_balanced_groups_of match_exactly_on="),  # book gaps, batch E3: entry text follows with the chapter extensions
+        checklist=("AD02",),  # AD02 (exact matching) now covered: entry text follows with the chapter extensions
         title="Pairs that look alike: matching on the propensity score",
         question="Can I pair each trained man with an untrained man who looked just as likely to be trained, and "
                  "compare the pairs?",
@@ -134,8 +136,10 @@ ENTRIES = [
             "The balance table still shows columns more than 0.1 apart. Do not report the effect yet. Try "
             "match_within=0.2 (this chapter); the answer is then about the matched rows only, so say how many "
             "were left out.",
-            "You need partners that agree exactly in a column, such as the same sex. Exact matching is not in "
-            "simplydata yet; R MatchIt::matchit(exact = ...) does it (appendix, this chapter's part).",
+            "You need partners that agree exactly in a column, such as the same sex. Add match_exactly_on=[\"sex\"] "
+            "(R MatchIt exact =), or match every column exactly with test_method=\"matching on same values\"; "
+            "this chapter's entry on them is still to come, so for now sdata.help(\"compare_balanced_groups_of\") "
+            "explains both.",
             "A column that matters was not measured. Matching cannot pair on it, since allowing_for= holds only "
             "measured columns (this chapter).",
             "Chance decided the groups. Compare them directly with table.compare_averages_of (chapter 4).",

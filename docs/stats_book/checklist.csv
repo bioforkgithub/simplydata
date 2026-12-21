@@ -225,7 +225,7 @@ O14,Model diagnostics and comparison,k-fold cross-validation of a model,2,covere
 O15,Model diagnostics and comparison,Simulated (quantile) residuals for GLM / GLMM,3,gap,9,,R DHARMa,https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then DHARMa simulateResiduals()."
 O16,Model diagnostics and comparison,Overdispersion and separation checks,2,covered,10,,,,
 O17,Model diagnostics and comparison,Profile-likelihood CIs and likelihood-ratio tests,2,covered,9,,,,
-O18,Model diagnostics and comparison,Predicted values / marginal effects plots,2,partly,8,a chart of predictions and marginal effects,R ggeffects; R marginaleffects,https://strengejacke.github.io/ggeffects/reference/predict_response.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then ggeffects predict_response() and plot()."
+O18,Model diagnostics and comparison,Predicted values / marginal effects plots,2,covered,8,,,,
 O19,Model diagnostics and comparison,Outlier test (Bonferroni studentised),3,gap,9,,statsmodels outlier_test; R car outlierTest(),https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.outlier_test.html,"table.as_pandas(), fit the model in statsmodels, then statsmodels outlier_test()."
 O20,Model diagnostics and comparison,Added-variable and component-plus-residual plots,2,covered,9,,,,
 O21,Model diagnostics and comparison,Tests of linear hypotheses (such as two effects being equal),2,covered,9,,,,
@@ -277,7 +277,7 @@ R03,Diagnostic test accuracy,ROC curve and AUC with CI (DeLong),1,covered,13,,,,
 R04,Diagnostic test accuracy,Comparing two AUCs (DeLong test),2,covered,13,,,,
 R05,Diagnostic test accuracy,Optimal cut-off (Youden),2,covered,13,,,,
 R06,Diagnostic test accuracy,Precision-recall curve,3,gap,13,,R PRROC; scikit-learn precision_recall_curve,https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html,"table.as_pandas(), then scikit-learn precision_recall_curve() on that data frame."
-R07,Diagnostic test accuracy,Brier score and calibration plot,2,partly,13,for a column of predicted chances made outside simplydata's models,R rms val.prob(); scikit-learn brier_score_loss() and calibration_curve(),https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html,"table.as_pandas(), then scikit-learn calibration_curve() on that data frame."
+R07,Diagnostic test accuracy,Brier score and calibration plot,2,covered,13,,,,
 R08,Diagnostic test accuracy,Decision curve analysis (net benefit),3,gap,13,,R dcurves dca(),https://www.danieldsjoberg.com/dcurves/reference/dca.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then dcurves dca()."
 S01,Epidemiology,Risk ratio with CI (2 x 2),1,covered,6,,,,
 S02,Epidemiology,Odds ratio with CI (Woolf / exact) from a 2 x 2 table,1,covered,6,,,,
@@ -414,7 +414,7 @@ AC11,"Circular, compositional and spatial basics","Interpolation between scatter
 AC12,"Circular, compositional and spatial basics","Point patterns (Ripley's K, nearest-neighbour index)",3,gap,19,,R spatstat Kest(),https://cran.r-project.org/web/packages/spatstat.explore/refman/spatstat.explore.html#topic+Kest,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then spatstat Kest()."
 AC13,"Circular, compositional and spatial basics",Great-circle distances between coordinates,3,partly,19,great-circle distances as a result of their own (simplydata uses them inside Moran's I),R geosphere distHaversine(),https://cran.r-project.org/web/packages/geosphere/refman/geosphere.html#topic+distHaversine,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then geosphere distHaversine()."
 AD01,Causal inference basics,Propensity scores,2,covered,20,,,,
-AD02,Causal inference basics,"Matching (nearest neighbour, caliper, exact) with balance table",2,partly,20,exact matching,R MatchIt matchit(exact = ...),https://kosukeimai.github.io/MatchIt/reference/matchit.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then MatchIt matchit(exact = )."
+AD02,Causal inference basics,"Matching (nearest neighbour, caliper, exact) with balance table",2,covered,20,,,,
 AD03,Causal inference basics,Inverse probability weighting with robust SEs,2,covered,20,,,,
 AD04,Causal inference basics,Standardisation / g-computation of average effects,3,gap,20,,R marginaleffects avg_comparisons(),https://marginaleffects.com/man/r/comparisons.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then marginaleffects avg_comparisons()."
 AD05,Causal inference basics,Difference-in-differences,3,gap,20,,R did att_gt(); R fixest feols(),https://bcallaway11.github.io/did/reference/att_gt.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then did att_gt()."

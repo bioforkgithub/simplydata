@@ -440,8 +440,9 @@ ENTRIES = [
     ),
     Entry(
         keys=("table.add_predicted_column", "table.add_predicted_column for_new_rows=",
-              "table.find_model_averages_of over_range_of="),
-        checklist=("J07", "O18"),
+              "table.find_model_averages_of over_range_of=",
+              "table.find_model_averages_of with_picture="),  # book gaps, batch E3: entry text follows with the chapter extensions
+        checklist=("J07", "O18"),  # O18 (charts of predicted values and marginal effects) now covered: entry text follows with the chapter extensions
         title="What the model expects: predictions with confidence and prediction intervals",
         question="What value does the model expect for given values of the other columns, and how sure is it?",
         idea=(

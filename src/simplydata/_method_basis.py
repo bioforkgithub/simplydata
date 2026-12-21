@@ -291,6 +291,8 @@ REFERENCES: dict[str, Reference] = {
     "harrell1996": _ref("Harrell et al. 1996", "Harrell FE, Lee KL, Mark DB (1996). Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. Statistics in Medicine 15(4):361-387.", doi="10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4"),
     "therneau2000": _ref("Therneau & Grambsch 2000", "Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York.", doi="10.1007/978-1-4757-3294-8"),
     "hosmer1997": _ref("Hosmer et al. 1997", "Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980.", doi="10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O"),
+    "cox1958": _ref("Cox 1958", "Cox DR (1958). Two further applications of a model for binary regression. Biometrika 45(3/4):562-565.", doi="10.1093/biomet/45.3-4.562"),
+    "vergouwe2005": _ref("Vergouwe et al. 2005", "Vergouwe Y, Steyerberg EW, Eijkemans MJC, Habbema JDF (2005). Substantial effective sample sizes were required for external validation studies of predictive logistic regression models. Journal of Clinical Epidemiology 58(5):475-483.", doi="10.1016/j.jclinepi.2004.06.017"),
     "vancalster2019": _ref("Van Calster et al. 2019", "Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230.", doi="10.1186/s12916-019-1466-7"),
     "nagelkerke1991": _ref("Nagelkerke 1991", "Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692.", doi="10.1093/biomet/78.3.691"),
     "tjur2009": _ref("Tjur 2009", "Tjur T (2009). Coefficients of Determination in Logistic Regression Models—A New Proposal: The Coefficient of Discrimination. The American Statistician 63:366-372.", doi="10.1198/tast.2009.08210"),
@@ -593,6 +595,7 @@ REFERENCES: dict[str, Reference] = {
     "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34(28):3661-3679.", doi="10.1002/sim.6607"),
     "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23(19):2937-2960.", doi="10.1002/sim.1903"),
     "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21.", doi="10.1214/09-STS313"),
+    "iacus2012": _ref("Iacus et al. 2012", "Iacus SM, King G, Porro G (2012). Causal Inference without Balance Checking: Coarsened Exact Matching. Political Analysis 20(1):1-24.", doi="10.1093/pan/mpr013"),
     "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28.", doi="10.18637/jss.v042.i08"),
     "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334.", doi="10.1037/a0020761"),
     "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38.", doi="10.18637/jss.v059.i05"),
@@ -1540,6 +1543,32 @@ BASIS["table.compare_to_truth"] = _b(
      "leeflang2008"), "P1",
     "A truth column with no positives or no negatives is refused; a cut-off chosen on these data gets a note that "
     "it will look worse on new data; an AUC below 0.5 suggests positive_when=.")
+BASIS['table.compare_to_truth show="how true the chances are"'] = _b(
+    "For a column of chances made elsewhere: the Brier score and the Brier score of always predicting the share of "
+    "yes (R DescTools::BrierScore(), the same route check_model_of uses), the calibration intercept (statsmodels GLM "
+    "Binomial with offset logit(chance) and a constant, as R glm(y ~ 1 + offset(qlogis(p)), family = binomial)) and "
+    "the calibration slope (statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p))), with "
+    "Wald intervals, as R confint.default().",
+    "Leave out show= for the ROC analysis of the column as a score; check_model_of(outcome=\"yes or no\") for "
+    "simplydata's own model.",
+    "The Brier score (Brier 1950) measures how far the chances are from what happened; the calibration slope and "
+    "intercept (Cox 1958) say whether the chances are too extreme and too high or low overall, which Van Calster et "
+    "al. 2019 count among the checks every prediction model needs. The intercept is calibration in the large (the "
+    "offset model); R rms::val.prob()'s \"Intercept\" is the intercept of the slope model, another number. Fewer than "
+    "100 rows with and 100 without the outcome make the slope unsteady (Vergouwe et al. 2005).",
+    ("brier1950", "cox1958", "vancalster2019", "vergouwe2005"), "P2",
+    "Chances must lie from 0 to 1 (a percent column stops with \"Did you mean\" and add_column(divide_by=100)); "
+    "chances of exactly 0 or 1 leave the slope and intercept, with a note; a fit with no reliable answer (separation) "
+    "says the intercept and slope cannot be worked out; fewer than 100 rows with or without the outcome get a note; "
+    "without R, the Brier score is worked out with DescTools' formula and the printout says so.", "published")
+BASIS['table.compare_to_truth with_picture='] = _b(
+    "with_picture=True (with show=\"how true the chances are\") gives back the calibration picture: the share of yes in "
+    "the tenths of the chances (pandas qcut) against their average chance, with the diagonal, as check_model_of draws "
+    "it.",
+    "Leave out with_picture= for the table of measures.",
+    "Van Calster et al. 2019 advise a calibration picture beside the numbers; tenths are the usual groups, as R "
+    "performance::performance_hosmer() cuts them.",
+    ("vancalster2019",), "P5", "Needs show=\"how true the chances are\".", "convention")
 BASIS["sdata.compare_to_truth"] = _b(
     "The same measures as table.compare_to_truth, from counts; from sensitivity, specificity and prevalence "
     "alone, the arithmetic only, without intervals.",
@@ -2188,6 +2217,18 @@ BASIS["table.find_model_averages_of over_range_of="] = _b(
     "over_range_of= another column.",
     "50 points make a smooth line; a starting value, not a published rule.",
     ("emmeans",), "P5", "", "starting value")
+BASIS["table.find_model_averages_of with_picture="] = _b(
+    "with_picture=True gives back a chart of the numbers R emmeans gave instead of the table: with over_range_of=, "
+    "the line of model averages with its 95 % band (chart.draw_lines and chart.draw_band, one colour for each group "
+    "of for_each_group_in=); without it, one dot for each group with its 95 % interval (chart.draw_dots and "
+    "chart.draw_error_bars). The pairs are not drawn.",
+    "Leave out with_picture= for the table; draw it yourself with the chart words the printout names.",
+    "A picture of model predictions with their intervals shows what a model says more plainly than a table of "
+    "coefficients (Lenth's emmeans and its plots); the chart draws only what emmeans computed, so it adds no number "
+    "of its own.",
+    ("emmeans", "searle1980"), "P5",
+    "Refused with comparing= and within_each_group_in= (those give comparisons, not averages); predictions stay "
+    "inside the range of the data, as over_range_of= does.", "convention")
 BASIS["table.check_model_of"] = _b(
     "The four pictures of R plot(lm): residuals against fitted values, Q-Q, scale-location, leverage with Cook's "
     "distance contours at 0.5 and 1; Breusch-Pagan (Koenker's studentised form) and White's tests as notes; for "
@@ -3508,6 +3549,34 @@ BASIS['table.compare_balanced_groups_of test_method="matching"'] = _b(
     ("stuart2010", "ho2011", "abadie2022", "austin2011"), "P3",
     "effect_for= must name a group (matching gives the effect among one group; asked otherwise, it says to use "
     "weighting); rows left without a match are counted and named in a note.", "convention")
+BASIS['table.compare_balanced_groups_of test_method="matching on same values"'] = _b(
+    "Exact matching (R MatchIt::matchit(method = \"exact\")): one subclass for each combination of values of the "
+    "allowing_for= columns; rows with no row of the other group in their subclass leave, and the printout counts "
+    "them. The effect from lm() with the matching weights on MatchIt::match.data(), with HC3 robust standard errors "
+    "(sandwich::vcovHC), as the MatchIt vignette advises for exact matching, which makes no pairs; effect_for= "
+    "\"everyone\" (ATE) or a group (ATT). When rows of that population find no match, the effect is for the rows "
+    "that found a match (ATM) and the result says so.",
+    "test_method=\"matching\" with match_exactly_on= for exact matching on a few columns and the score on the rest; "
+    "test_method=\"weighting\".",
+    "Exact matching needs no propensity model and balances the matched columns perfectly (Stuart 2010; Iacus et al. "
+    "2012), but rows with no exact partner leave, which changes whom the effect is about (the MatchIt vignette). "
+    "Robust (HC3) errors are the vignette's advice for exact matching, which makes no pairs to cluster on; its "
+    "avg_comparisons() gives the same estimate and standard error with a z test, where simplydata gives the t test "
+    "of lmtest::coeftest.",
+    ("stuart2010", "iacus2012", "ho2011"), "P3",
+    "effect_for= must be given; refused with match_within= (no score) and show=\"propensity scores\"; a number "
+    "column with more than 10 values is refused with advice to cut it into groups; values written the same way "
+    "(1 and \"1\") are refused; no match at all stops with advice.", "published")
+BASIS['table.compare_balanced_groups_of match_exactly_on='] = _b(
+    "With test_method=\"matching\": nearest-neighbour matching on the propensity score only among rows with the same "
+    "values of the named columns (R MatchIt exact = ~ ...), standard errors clustered on the pairs, as for matching.",
+    "Leave it out to match on the score alone; test_method=\"matching on same values\" to match every column "
+    "exactly.",
+    "Exact matching on a few key columns and the score on the rest is a common combination (Stuart 2010; Ho et al. "
+    "2011), for example to keep pairs within a subgroup for a later look at that subgroup.",
+    ("stuart2010", "ho2011"), "P3",
+    "Only with test_method=\"matching\"; the columns must be in allowing_for=; rows left without a partner with the "
+    "same values are counted in a note.", "convention")
 BASIS['table.compare_risks show="attributable fractions"'] = _b(
     "The attributable fraction among the exposed and in the whole population from R epiR::epi.2by2(method = "
     "\"cohort.count\"), with the interval epiR gives for one table among the exposed (from the score interval of "
