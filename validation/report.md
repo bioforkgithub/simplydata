@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-21. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51679 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51681 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1021-aws (x86_64) |
+| system | Linux 7.0.0-1024-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252815417719 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735773761577 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774307266217 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193006170762 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877470141412 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215761549899 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208619800012 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549563909654 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246525735962 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252731538567 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736208220261 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277466487064 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192830826634 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877187447151 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215717603819 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208358237724 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549463056878 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246715220956 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -61567,9 +61567,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -62545,15 +62545,15 @@ Note: The statistics book's example (chapter 12): Greenhouse-Geisser's epsilon i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age standard error | R | 0.0271704465442799 | 0.0271704465444008 | relative 1e-06 | pass |
-| age degrees of freedom | R | 735.070148003954 | 735.070148004785 | relative 1e-06 | pass |
-| age p-value | R | 0.011290006123361 | 0.0112900061237027 | relative 1e-06 | pass |
-| group standard error | R | 0.432955462835334 | 0.43295546283544 | relative 1e-06 | pass |
-| group degrees of freedom | R | 940.23878940757 | 940.238789406727 | relative 1e-06 | pass |
-| group p-value | R | 7.33161187243708e-07 | 7.33161187263278e-07 | relative 1e-06 | pass |
-| age : group standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
-| age : group degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| age : group p-value | R | 3.2930190493626e-11 | 3.29301905012701e-11 | relative 1e-06 | pass |
+| age standard error | R | 0.0271704465442064 | 0.0271704465444195 | relative 1e-06 | pass |
+| age degrees of freedom | R | 735.070148003281 | 735.070148004824 | relative 1e-06 | pass |
+| age p-value | R | 0.0112900061231433 | 0.0112900061237491 | relative 1e-06 | pass |
+| group standard error | R | 0.432955462835287 | 0.432955462835468 | relative 1e-06 | pass |
+| group degrees of freedom | R | 940.238789407895 | 940.238789406532 | relative 1e-06 | pass |
+| group p-value | R | 7.33161187233452e-07 | 7.33161187267262e-07 | relative 1e-06 | pass |
+| age : group standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
+| age : group degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
+| age : group p-value | R | 3.29301904889867e-11 | 3.29301905024614e-11 | relative 1e-06 | pass |
 
 Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors differ from Satterthwaite's. The tolerance is that of the REML optimum (simplydata fits on its own model matrix).
 
@@ -62561,8 +62561,8 @@ Note: Unequal numbers of visits, so Kenward-Roger's df and standard errors diffe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| degrees of freedom | R | 731.955927647443 | 731.955927648188 | relative 1e-06 | pass |
-| standard error | R | 0.0338707280713856 | 0.0338707280715375 | relative 1e-06 | pass |
+| degrees of freedom | R | 731.955927646894 | 731.955927648227 | relative 1e-06 | pass |
+| standard error | R | 0.0338707280712924 | 0.0338707280715607 | relative 1e-06 | pass |
 
 Note: pbkrtest's own df for one effect and its adjusted covariance, without lmerTest.
 
@@ -62692,8 +62692,10 @@ Note: The statistics book's example (chapter 9). Income and education are both p
 | F | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.31304816266956 | 0.313048162669505 | relative 1e-09 | pass |
 | degrees of freedom 2 | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 11 | 11 | relative 1e-09 | pass |
 | p-value | the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with groups - 1 degrees of freedom | 0.587027284813932 | 0.587027284813965 | relative 1e-09 | pass |
+| F | R | 0.31304816266956 | 0.313048162669483 | relative 1e-09 | pass |
+| p-value with the rows less the effects | R | 0.57660798793422 | 0.576607987934268 | relative 1e-09 | pass |
 
-Note: The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158).
+Note: The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158), so its p-value is checked against the F distribution on 158 degrees of freedom.
 
 ### `table.check_model_of show="what each column adds"`
 
