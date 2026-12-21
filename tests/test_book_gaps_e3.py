@@ -712,15 +712,46 @@ def test_few_events_note_counts_the_rows_the_slope_uses(needs_r, capsys):
     assert "20 of the 85 rows the calibration slope uses have it" in out
 
 
-def test_chapter_20_points_to_help_that_explains_both_exact_ways():
+def test_chapter_20_points_to_the_entry_that_explains_both_exact_ways():
+    """The pointer in the matching entry was "still to come" until the book entry on exact matching was written
+    (statistics book, gaps E3): it now names the next entry, and that entry explains both ways."""
     import importlib
     import sys
     from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs"))
     chapter = importlib.import_module("stats_book.ch20_cause_and_effect")
-    lines = [line for e in chapter.ENTRIES for line in e.not_when if "match_exactly_on=" in line]
-    assert len(lines) == 1 and 'sdata.help("compare_balanced_groups_of")' in lines[0]
-    assert "(this chapter)." not in lines[0]
+    where = [(i, line) for i, e in enumerate(chapter.ENTRIES) for line in e.not_when if "match_exactly_on=" in line]
+    assert len(where) == 1 and "(next entry, this chapter)." in where[0][1]
+    following = chapter.ENTRIES[where[0][0] + 1]
+    assert set(following.keys) == {'table.compare_balanced_groups_of test_method="matching on same values"',
+                                   "table.compare_balanced_groups_of match_exactly_on="}
+    assert 'test_method="matching on same values"' in following.idea and "match_exactly_on=" in following.idea
     text = sdata.table({"a": [1]}).compare_balanced_groups_of.__doc__
     assert 'test_method="matching on same values"' in text and "match_exactly_on=" in text
+
+
+def test_balance_table_never_prints_minus_zero(needs_r, capsys):
+    """The statistics book, chapter 20: exact matching on groups made with add_group_column left differences of about
+    -1e-17 after matching, printed as -0.000. A difference that rounds to 0 is printed as 0.000."""
+    table = lalonde()
+    quiet(table.add_group_column, "earned in 1974", from_column="re74", cut_at=[1], names=["no", "yes"])
+    quiet(table.add_group_column, "earned in 1975", from_column="re75", cut_at=[1], names=["no", "yes"])
+    capsys.readouterr()
+    balance = table.compare_balanced_groups_of(
+        "re78", for_each_group_in="treat", allowing_for=["race", "married", "nodegree", "earned in 1974",
+                                                         "earned in 1975"],
+        test_method="matching on same values", effect_for="1", show="balance").as_pandas()
+    out = capsys.readouterr().out
+    assert len(balance) == 7 and (balance["difference after"].abs() < 1e-12).all()
+    assert (balance["difference after"] < 0).any()  # the case of the book: a tiny negative difference
+    rows = [line for line in out.splitlines() if line.startswith("  ") and line.rstrip().endswith("0.000")]
+    assert len(rows) == 7, out
+    assert "-0.000" not in out
+
+
+def test_a_difference_that_rounds_to_zero_is_printed_without_a_sign():
+    from simplydata.table.causal_words import _difference
+
+    assert _difference(-1e-17) == " 0.000" and _difference(-0.0004) == " 0.000" and _difference(0.0) == " 0.000"
+    assert _difference(-0.0006) == "-0.001" and _difference(0.0004) == " 0.000" and _difference(-1.762) == "-1.762"

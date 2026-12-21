@@ -5,6 +5,20 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps E3: chapter 8 gains "Drawing what the model expects" (the line and band of
+  model averages of birth weight by the mother's weight, one for smokers and one for non-smokers, R MASS birthwt, and
+  the forest plot of the average change in the chance of a low birth weight, explain(show="changes in chance") then
+  draw_forest_plot), chapter 13 gains "Are chances made elsewhere right" (the Brier score and the calibration
+  intercept and slope of chances for the 332 Pima women of MASS Pima.te from a model of the 200 women of Pima.tr, with
+  the calibration picture) and chapter 20 gains "Partners with the same values" (exact matching of the Titanic's first
+  and third class on sex and age, R datasets Titanic, with match_exactly_on= and the "rows that found a match (ATM)"
+  label explained). The pointers left by batch E3 in chapters 8, 13 and 20 now name these entries. Three new
+  reliability-study cases are the book's examples, each checked against R (emmeans and the average change in chance
+  worked out from the glm fit by its definition; DescTools and glm; MatchIt, sandwich and lmtest); new datasets
+  Pima.te and Titanic. New references Arel-Bundock et al. (2024) and the MatchIt guide "Estimating Effects After
+  Matching" (Greifer 2026); six glossary terms (change in chance, calibration intercept, calibration slope, exact
+  matching, coarsened exact matching, effect in the rows that found a match). Fixed: the balance table printed a
+  standardised difference of about -1e-17 as -0.000; it is now 0.000 (a regression test fails on the old code).
 - Book gaps, batch E3 (the statistics book's topic checklist): `find_model_averages_of(..., with_picture=True)` gives
   the chart of the model averages, a line with its 95 % band over `over_range_of=` (one for each group of
   `for_each_group_in=`) or a dot with its interval for each group, drawn from R emmeans' own numbers in emmeans'

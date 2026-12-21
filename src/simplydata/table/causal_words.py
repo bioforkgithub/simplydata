@@ -61,6 +61,14 @@ def _score(x) -> str:
     return _num(x)
 
 
+def _difference(x) -> str:
+    """A standardised difference of the balance table, to 3 decimals. A difference that rounds to 0 is printed as
+    0.000, never as -0.000 (the statistics book, chapter 20, found exact matching on groups made with
+    add_group_column printing -0.000 for a difference of about -1e-17)."""
+    text = f"{float(x):6.3f}"
+    return f"{0.0:6.3f}" if float(text) == 0 else text
+
+
 def _read_choice(step, option, value, choices, spellings=None):
     text = value.strip().lower() if isinstance(value, str) else value
     text = (spellings or {}).get(text, text)
@@ -282,7 +290,7 @@ class CausalWords:
               "guide, Austin 2009):")
         print(f"  {'column':<{width}}  before  after")
         for name, before, after in zip(rows_b, found["before"], found["after"]):
-            print(f"  {name:<{width}}  {before:6.3f}  {after:6.3f}")
+            print(f"  {name:<{width}}  {_difference(before)}  {_difference(after)}")
         left = [n for n, a in zip(rows_b, found["after"]) if abs(a) > GUIDE]
         if shown == "balance":
             return _rows_table(lambda d: self._new_table(nw.from_dict(d, backend=self._frame.implementation)),

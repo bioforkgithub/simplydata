@@ -440,9 +440,8 @@ ENTRIES = [
     ),
     Entry(
         keys=("table.add_predicted_column", "table.add_predicted_column for_new_rows=",
-              "table.find_model_averages_of over_range_of=",
-              "table.find_model_averages_of with_picture="),  # book gaps, batch E3: entry text follows with the chapter extensions
-        checklist=("J07", "O18"),  # O18 (charts of predicted values and marginal effects) now covered: entry text follows with the chapter extensions
+              "table.find_model_averages_of over_range_of="),
+        checklist=("J07",),
         title="What the model expects: predictions with confidence and prediction intervals",
         question="What value does the model expect for given values of the other columns, and how sure is it?",
         idea=(
@@ -479,7 +478,8 @@ ENTRIES = [
             "33.0 to "
             "38.3). At 6.57 hours it is 52.4 (95 % CI 50.9 to 54.0), and at 12.3 hours 68.6 (95 % CI 64.5 to 72.6). "
             "The interval is widest at the ends, far from the average hours. The output says how to draw the line "
-            "with its band. The second part adds three columns to each pupil. The first pupil has an expected mark "
+            "with its band; the next entry draws it. The second part adds three columns to each pupil. The first "
+            "pupil has an expected mark "
             "of 44.5. One new pupil like this one would score between 27.2 and 61.7, 95 times in 100. That is a wide "
             "range, because single pupils vary a lot around their average. In a report, write: \"For a pupil like "
             "pupil 1, the model expected 44.5 marks (95 % prediction interval for one new pupil 27.2 to 61.7).\""
@@ -497,6 +497,76 @@ ENTRIES = [
             "not.",
             "Both answers hold only for pupils like the ones in the data. Ask about 20 hours of study, far beyond "
             "the data, and the model still gives a number. Nothing in the data backs it.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E3: O18 (model-average charts)
+    Entry(
+        keys=("table.find_model_averages_of with_picture=",),
+        checklist=("O18",),
+        title="Drawing what the model expects: charts of model averages and of changes in chance",
+        question="How do I draw what my model expects, with its interval, for each group? And how much does a "
+                 "column change the chance of yes?",
+        idea=(
+            "Take 189 babies born in one hospital. A model explains each baby's weight from the mother's weight and "
+            "whether she smoked. The last entry gave the model averages along a number column as a table. "
+            "with_picture=True on find_model_averages_of draws them instead. With over_range_of=, it draws the line "
+            "of model averages. Around it lies a band: the 95 % confidence interval at each point. for_each_group_in= "
+            "gives one line and band for each group. Without over_range_of=, it draws one dot for each group, with "
+            "its interval as a bar. The numbers drawn are those of R emmeans, so the chart and the table agree. The "
+            "band is on the scale of the outcome, grams here. For a yes-or-no outcome it is on the scale of the "
+            "chance. Each line runs over the whole range of the number column. So check that each group has rows "
+            "along that range. A second picture asks how much a column changes the chance of yes. explain with "
+            "show=\"changes in chance\" works out that change for each row and averages it. This average change in "
+            "chance is what textbooks call the average marginal effect. draw_forest_plot then draws each change as a "
+            "dot with its interval, both as a share. It takes a bare pair of 95 % CI columns only if x is the one "
+            "column inside it on every row. So it never draws an interval round the wrong numbers."
+        ),
+        use_when=(
+            "You want to show what a model expects, with its interval, rather than give a table.",
+            "A number column runs along the bottom, with one line for each group.",
+            "Each group has rows across the whole range of that number column.",
+            "The outcome is yes or no, and you want to show how much each column changes the chance.",
+        ),
+        not_when=(
+            "You want the numbers themselves. Leave out with_picture= for the table (last entry, this chapter).",
+            "You want the gaps between pairs of groups. with_picture= draws averages, not pairs; leave it out, "
+            "and use comparing= for other comparisons (this chapter).",
+            "A group has no rows over part of the range. Its line there rests on the other groups. Keep only the "
+            "rows of the range all groups share with table.keep_rows_where (chapter 1).",
+            "The rows come in groups, such as pupils of one school. Add grouped_by= so the intervals allow for "
+            "it (chapter 12).",
+        ),
+        code=("case:table.find_model_averages_of|birthwt, as the book reads it from R: birth weight by the mother's "
+              "weight, one line for smokers and one for non-smokers, and the forest plot of the change in the "
+              "chance of a low birth weight, read back from the charts",),
+        reading=(
+            "The code reads the 189 births of \"birthwt\" from R. In smoke, 0 and 1 become \"no\" and \"yes\", a group "
+            "column. The model explains birth weight in grams from the mother's weight in pounds and smoke. At 80 "
+            "pounds, babies of mothers who did not smoke are expected to weigh 2840 grams (95 % CI 2626 to 3054). At "
+            "250 pounds it is 3560 (95 % CI 3142 to 3978). The model gives smoking one effect, so the smokers' line "
+            "lies 272 grams lower at every weight. The bands are widest at the heavy end: only 6 mothers weighed over "
+            "200 pounds. Mothers who did not smoke weighed 85 to 241 pounds. So the two ends of their line lie just "
+            "outside their data. The second picture is about a low birth weight. Babies of smokers had a chance 14.3 "
+            "percentage points higher, on average (95 % CI 0.741 to 27.9). Say smoking truly made no difference. Then "
+            "a change this big or bigger would turn up in about 4 studies of 100 (p = 0.039). The chart shows it as a "
+            "share, 0.143. Each extra pound of the mother changes the chance by -0.271 points. That dot sits near 0, "
+            "because a pound is a small step. In a report, write it like this. \"Babies of smokers had a 14.3 "
+            "percentage points higher chance of a low birth weight (95 % CI 0.741 to 27.9; p = 0.039).\""
+        ),
+        references=("emmeans", "searle1980", "arelbundock2024"),
+        terms=("change in chance",),
+        further=(
+            "A table of numbers is hard to take in at a glance. A picture of the same numbers is easier.",
+            "Here the picture shows two lines. One is for mothers who smoked, one for mothers who did not. Each "
+            "line shows the birth weight the model expects for each weight of the mother.",
+            "Around each line lies a shaded band. It shows how sure the model is. Where the band is narrow, the "
+            "model is sure. Where it is wide, it is less sure. Bands are often wide at the ends, where there are "
+            "few mothers.",
+            "The second picture is about a yes-or-no outcome: was the baby small? It shows how much each column "
+            "changes the chance of a small baby. A dot sits at the change, and a line shows its interval. A "
+            "dashed line marks no change at all.",
+            "A change in chance is easier to grasp than an odds ratio. Ten more in a hundred is plain to most "
+            "readers.",
         ),
     ),
     # ---------------------------------------------------------------- when the rows are not all alike

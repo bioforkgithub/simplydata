@@ -1,11 +1,24 @@
-The average of "marks" for each "school" and "breakfast", with the values that fit the data (95 % confidence interval): School A / no: 38.33 (32.08 to 44.58); School A / yes: 46.08 (37.96 to 54.2); School B / yes: 50.7 (44.69 to 56.71); School B / no: 51.6 (39.74 to 63.46); School C / yes: 37.71 (29.24 to 46.19); School C / no: 32.25 (23.89 to 40.61); School D / yes: 56.11 (49.15 to 63.08); School D / no: 57.17 (51.88 to 62.45) .... The column "marks" now holds the average of each group.
-Interval: t interval, as R t.test().
-Explaining "marks" from "breakfast" (24 rows). Each effect below holds the other columns fixed:
-  intercept: 46.3, the expected "marks" when every number column is 0 and every group column is at its baseline.
-  breakfast "yes" against "no": "marks" is 3.40 higher (95 % CI -2.12 to 8.93); about 21 of 100 studies would show this much if there were truly none (p = 0.215).
-Method: linear model by least squares, as R lm(marks ~ breakfast, weights = count).
-R squared = 0.069 (adjusted 0.027): the model explains about 7 % of the differences in "marks". The model as a whole (F = 1.63, df = 1 and 22): about 21 of 100 studies would show this much if none of the columns truly mattered (p = 0.215).
-How well it fits: AIC 162, BIC 166: smaller is better, but only to compare models of the same rows (compare_models).
-Method: AIC and BIC as R AIC(), BIC().
-Weights: each row counts as much as its value in "count" says (precision weights: a row with weight 2 counts like the average of 2 rows, so its variance is half as large, as R lm(..., weights = count) and glm(..., weights = count); not frequency weights).
-A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Loaded "birthwt" from the R package MASS: 189 rows, 11 columns (R utils::data(birthwt, package = "MASS")). Its row names are the first column, "row name".
+smoke is now text.
+Replaced 189 cells in smoke: "0" became "no" (115 cells), "1" became "yes" (74 cells).
+Model averages of "bwt" across "lwt" (50 values from 80.0 to 250; 189 rows), one line for each "smoke":
+  no:
+    lwt 80.0: average 2840 (95 % CI 2626 to 3054)
+    lwt 167: average 3208 (95 % CI 3031 to 3384)
+    lwt 250: average 3560 (95 % CI 3142 to 3978)
+  yes:
+    lwt 80.0: average 2568 (95 % CI 2340 to 2796)
+    lwt 167: average 2935 (95 % CI 2728 to 3143)
+    lwt 250: average 3288 (95 % CI 2851 to 3726)
+  (all 100 rows are in the table that comes back)
+Method: the model lm(bwt ~ lwt + smoke), then R emmeans::emmeans(m, ~ lwt | smoke, at = list(lwt = 50 evenly spaced values)).
+Gives back the chart (chart.draw_lines(x="lwt", y="model average", colour="smoke") and chart.draw_band(x="lwt", between=["95 % CI low", "95 % CI high"], colour="smoke") on its 100 rows of model averages); leave out with_picture= for the table.
+How much the chance that "low" is yes changes, on average over the 189 rows (average marginal effects):
+  one more "lwt": -0.271 percentage points (95 % CI -0.504 to -0.0380; p = 0.023)
+  "smoke" = yes instead of the first group: +14.3 percentage points (95 % CI 0.741 to 27.9; p = 0.039)
+Method: logistic regression (R glm(family = binomial)), then the change in the chance of yes for each row, averaged over the rows, as R marginaleffects avg_slopes() and statsmodels get_margeff(at="overall"); a group column changes from its first group; intervals and p-values by the delta method.
+Read 200 drawn points in 4 layers: 2 lines, 2 bands.
+Kept 100 of 200 rows where kind is "band". The table was changed (table.undo() takes it back).
+Read 10 drawn points in 5 layers: 1 group of dots, 2 sets of error bar caps, 1 line, 1 set of error bars.
+Kept 2 of 10 rows where kind is "error bar". The table was changed (table.undo() takes it back).
+{'non-smokers at 80 pounds, band low': 2626.1798211899254, 'non-smokers at 80 pounds, band high': 3053.9486204271784, 'smoking: change in chance': 0.14314543107645608, 'smoking: its standard error': 0.06925623221730527, 'smoking: interval high, drawn': 0.278885151927317}

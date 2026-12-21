@@ -413,17 +413,18 @@ Do you know your question, but not the name of the method? Find the question her
 \item Does each group differ from one chosen group, once other columns are held fixed? \textbf{Each group against one: model averages compared with a control}: \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:6})
 \item Do two group columns change the trimmed averages, or do two groups differ at the same value of a number column? \textbf{Two group columns, or a number column, on trimmed averages: Wilcox's two-way ANOVA and robust ANCOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:7})
 \item What value does the model expect for given values of the other columns, and how sure is it? \textbf{What the model expects: predictions with confidence and prediction intervals}: \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}, \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:8})
-\item How can rows that are more precise count more in a model? \textbf{Rows that count more: weighted least squares}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:9})
-\item How can the intervals of a model stay right when the spread is uneven or rows come in groups? \textbf{Intervals that ask less of the model: robust and cluster-robust errors}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:10})
-\item How can the intervals of a model allow for rows next to each other in time being alike? \textbf{Neighbours in time that are alike: Newey-West errors}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:11})
-\item How can a model describe a spread that differs between groups, or neighbours that are alike? \textbf{Modelling uneven spread and alike neighbours: generalised least squares}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:12})
-\item How can a model keep a few far-out rows from pulling its effects? \textbf{Lines that far-out rows cannot drag: robust regression}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:13})
-\item How does the top, the bottom or the middle of a column change with another column? \textbf{Lines for the top or bottom of the values: quantile regression}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:14})
-\item How can a column follow a smooth curve inside a model, without choosing its shape first? \textbf{Let the data choose the curve: generalised additive models}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:15})
-\item How can a number column bend inside a model, with the amount of bending chosen beforehand? \textbf{A curve with planned bends: natural splines}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:16})
-\item How do several outcome columns, taken together, change with the same columns? \textbf{Several outcomes at once: the multivariate linear model}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:17})
-\item How much of the gap between two groups comes from how they differ in other columns? \textbf{Splitting a gap between two groups: the Oaxaca-Blinder decomposition}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:18})
-\item How can a model use the rows with empty cells, without pretending to know what was in them? \textbf{Filling empty cells many times: multiple imputation}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 8, page \pageref{entry:ch08_regression:19})
+\item How do I draw what my model expects, with its interval, for each group? And how much does a column change the chance of yes? \textbf{Drawing what the model expects: charts of model averages and of changes in chance}: \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} (chapter 8, page \pageref{entry:ch08_regression:9})
+\item How can rows that are more precise count more in a model? \textbf{Rows that count more: weighted least squares}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:10})
+\item How can the intervals of a model stay right when the spread is uneven or rows come in groups? \textbf{Intervals that ask less of the model: robust and cluster-robust errors}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:11})
+\item How can the intervals of a model allow for rows next to each other in time being alike? \textbf{Neighbours in time that are alike: Newey-West errors}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:12})
+\item How can a model describe a spread that differs between groups, or neighbours that are alike? \textbf{Modelling uneven spread and alike neighbours: generalised least squares}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:13})
+\item How can a model keep a few far-out rows from pulling its effects? \textbf{Lines that far-out rows cannot drag: robust regression}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:14})
+\item How does the top, the bottom or the middle of a column change with another column? \textbf{Lines for the top or bottom of the values: quantile regression}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:15})
+\item How can a column follow a smooth curve inside a model, without choosing its shape first? \textbf{Let the data choose the curve: generalised additive models}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:16})
+\item How can a number column bend inside a model, with the amount of bending chosen beforehand? \textbf{A curve with planned bends: natural splines}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:17})
+\item How do several outcome columns, taken together, change with the same columns? \textbf{Several outcomes at once: the multivariate linear model}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:18})
+\item How much of the gap between two groups comes from how they differ in other columns? \textbf{Splitting a gap between two groups: the Oaxaca-Blinder decomposition}: \code{table.\allowbreak{}explain} (chapter 8, page \pageref{entry:ch08_regression:19})
+\item How can a model use the rows with empty cells, without pretending to know what was in them? \textbf{Filling empty cells many times: multiple imputation}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 8, page \pageref{entry:ch08_regression:20})
 \item Does my model keep the promises that its effects and p-values rest on? \textbf{Looking at the leftovers: residual pictures}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:1})
 \item Is the spread of the residuals the same everywhere, and are my columns too much alike? \textbf{The check as numbers: tests of equal spread and variance inflation factors}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:2})
 \item Does my model miss a bend in the link between the outcome and a column? \textbf{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:3})
@@ -499,7 +500,8 @@ Do you know your question, but not the name of the method? Find the question her
 \item A paper gives the four counts of a test. How much does a positive or a negative result change the chance of disease? \textbf{From four counts, and for another setting: likelihood ratios and the diagnostic odds ratio}: \code{sdata.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:7})
 \item CRP is a blood level, not a yes or no. How well does it pick out infected patients, and where should the cut-off be? \textbf{A test that gives a number: the ROC curve, the AUC and the best cut-off}: \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:8})
 \item How do I draw the ROC curves of two scores, and read off the best cut-off? \textbf{Drawing the ROC curve: found cases against false positives}: \code{draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:9})
-\item CRP and procalcitonin were measured in the same patients. Which one picks out infection better? \textbf{Which of two scores is better: comparing two AUCs with DeLong's test}: \code{table.\allowbreak{}compare\_\allowbreak{}accuracy}, \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:10})
+\item CRP and procalcitonin were measured in the same patients. Which one picks out infection better? \textbf{Which of two scores is better: comparing two AUCs with DeLong's test}: \code{table.\allowbreak{}compare\_\allowbreak{}accuracy} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:10})
+\item A model made on other women gives each of my women a chance of diabetes. Are these chances right for my women? \textbf{Are chances made elsewhere right: the Brier score and the calibration slope}: \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:11})
 \item I tested 2000 genes. Which of the small p-values can I trust? \textbf{Many tests at once: Holm, Bonferroni and the false discovery rate}: \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:1})
 \item Among thousands of tests, how many findings can I expect to be real, and how sure am I of each one? \textbf{How many of the tests are real: Storey's q-values and the local false discovery rate}: \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:2})
 \item I have only the p-values of several studies. Taken together, do they show that something is real? \textbf{One answer from several p-values: Fisher's and Stouffer's methods}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:3})
@@ -602,7 +604,8 @@ Do you know your question, but not the name of the method? Find the question her
 \item Using every day above 20 mm, how much rain falls in a day once in 10 years? \textbf{Peaks over a threshold: the generalised Pareto curve}: \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:12})
 \item Men chose for themselves whether to take the job training. Did it raise their earnings, or were they different to start with? \textbf{Making two groups alike by weighting: propensity scores and inverse probability weighting}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:1})
 \item Can I pair each trained man with an untrained man who looked just as likely to be trained, and compare the pairs? \textbf{Pairs that look alike: matching on the propensity score}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:2})
-\item A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job? \textbf{How a cause works: direct and indirect effects (mediation)}: \code{table.\allowbreak{}explain} (chapter 20, page \pageref{entry:ch20_cause_and_effect:3})
+\item Did first-class passengers of the Titanic survive more often than third-class passengers of the same sex and age? \textbf{Partners with the same values: exact matching}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:3})
+\item A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job? \textbf{How a cause works: direct and indirect effects (mediation)}: \code{table.\allowbreak{}explain} (chapter 20, page \pageref{entry:ch20_cause_and_effect:4})
 \item Given my data, where does the true average probably lie? \textbf{Where an average probably lies: the posterior and the credible interval}: \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:1})
 \item Do two groups differ on average? Can the data speak for no difference too? \textbf{Two averages, weighed both ways: the Bayes factor t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:2})
 \item Did the values change from before to after? Does my average differ from a number I chose beforehand? \textbf{Before and after, and one average against a number: the paired and one-sample Bayes factor}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 21, page \pageref{entry:ch21_bayesian:3})
@@ -5165,7 +5168,7 @@ table.show_first_rows(3)
 
 \printedoutput{output/ch08_regression/entry08.txt}
 
-\par\noindent\textbf{Reading the answer.} The first part uses a model of marks from hours and breakfast. It counts the two breakfast groups equally and moves along 50 values of hours. At 0.600 hours, the expected average is 35.6 marks (95 \% CI 33.0 to 38.3). At 6.57 hours it is 52.4 (95 \% CI 50.9 to 54.0), and at 12.3 hours 68.6 (95 \% CI 64.5 to 72.6). The interval is widest at the ends, far from the average hours. The output says how to draw the line with its band. The second part adds three columns to each pupil. The first pupil has an expected mark of 44.5. One new pupil like this one would score between 27.2 and 61.7, 95 times in 100. That is a wide range, because single pupils vary a lot around their average. In a report, write: \code{\textquotedbl{}For a pupil like pupil 1,\allowbreak{} the model expected 44.\allowbreak{}5 marks (95 \% prediction interval for one new pupil 27.\allowbreak{}2 to 61.\allowbreak{}7).\allowbreak{}\textquotedbl{}}
+\par\noindent\textbf{Reading the answer.} The first part uses a model of marks from hours and breakfast. It counts the two breakfast groups equally and moves along 50 values of hours. At 0.600 hours, the expected average is 35.6 marks (95 \% CI 33.0 to 38.3). At 6.57 hours it is 52.4 (95 \% CI 50.9 to 54.0), and at 12.3 hours 68.6 (95 \% CI 64.5 to 72.6). The interval is widest at the ends, far from the average hours. The output says how to draw the line with its band; the next entry draws it. The second part adds three columns to each pupil. The first pupil has an expected mark of 44.5. One new pupil like this one would score between 27.2 and 61.7, 95 times in 100. That is a wide range, because single pupils vary a lot around their average. In a report, write: \code{\textquotedbl{}For a pupil like pupil 1,\allowbreak{} the model expected 44.\allowbreak{}5 marks (95 \% prediction interval for one new pupil 27.\allowbreak{}2 to 61.\allowbreak{}7).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}: statsmodels \code{ols()}.fit(), \code{assign()}
 
@@ -5179,13 +5182,55 @@ table.show_first_rows(3)
 
 \par\noindent\textbf{Why simplydata chose this.} 50 evenly spaced values from the smallest to the largest; the other columns as emmeans holds them. 50 points make a smooth line; a starting value, not a published rule.
 
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of with\_\allowbreak{}picture=}: R emmeans::\code{emmeans()} \textperiodcentered{} matplotlib \code{plot()}, \code{fill\_\allowbreak{}between()}
-
-\par\noindent\textbf{Why simplydata chose this.} \code{with\_\allowbreak{}picture=True} gives back a chart of the numbers R emmeans gave instead of the table: with \code{over\_\allowbreak{}range\_\allowbreak{}of=}, the line of model averages with its 95 \% band (\code{chart.\allowbreak{}draw\_\allowbreak{}lines} and \code{chart.\allowbreak{}draw\_\allowbreak{}band}, one colour for each group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}); without it, one dot for each group with its 95 \% interval (\code{chart.\allowbreak{}draw\_\allowbreak{}dots} and \code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars}). The pairs are not drawn. A picture of model predictions with their intervals shows what a model says more plainly than a table of coefficients (Lenth's emmeans and its plots); the chart draws only what emmeans computed, so it adds no number of its own.
-
 \par\noindent\textbf{Sources.} Meeker WQ, Hahn GJ, Escobar LA (2017). Statistical Intervals: A Guide for Practitioners and Researchers (2nd ed.). Wiley. \url{https://doi.org/10.1002/9781118594841}; Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4. \url{https://CRAN.R-project.org/package=emmeans}
 
-\needspace{16\baselineskip}\section{Rows that count more: weighted least squares}\label{entry:ch08_regression:9}
+\needspace{16\baselineskip}\section{Drawing what the model expects: charts of model averages and of changes in chance}\label{entry:ch08_regression:9}
+
+\noindent\textbf{Your question.} How do I draw what my model expects, with its interval, for each group? And how much does a column change the chance of yes?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A table of numbers is hard to take in at a glance. A picture of the same numbers is easier.\par\smallskip\noindent Here the picture shows two lines. One is for mothers who smoked, one for mothers who did not. Each line shows the birth weight the model expects for each weight of the mother.\par\smallskip\noindent Around each line lies a shaded band. It shows how sure the model is. Where the band is narrow, the model is sure. Where it is wide, it is less sure. Bands are often wide at the ends, where there are few mothers.\par\smallskip\noindent The second picture is about a yes-or-no outcome: was the baby small? It shows how much each column changes the chance of a small baby. A dot sits at the change, and a line shows its interval. A dashed line marks no change at all.\par\smallskip\noindent A change in chance is easier to grasp than an odds ratio. Ten more in a hundred is plain to most readers.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Take 189 babies born in one hospital. A model explains each baby's weight from the mother's weight and whether she smoked. The last entry gave the model averages along a number column as a table. \code{with\_\allowbreak{}picture=True} on \code{find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of} draws them instead. With \code{over\_\allowbreak{}range\_\allowbreak{}of=}, it draws the line of model averages. Around it lies a band: the 95 \% confidence interval at each point. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} gives one line and band for each group. Without \code{over\_\allowbreak{}range\_\allowbreak{}of=}, it draws one dot for each group, with its interval as a bar. The numbers drawn are those of R emmeans, so the chart and the table agree. The band is on the scale of the outcome, grams here. For a yes-or-no outcome it is on the scale of the chance. Each line runs over the whole range of the number column. So check that each group has rows along that range. A second picture asks how much a column changes the chance of yes. explain with \code{show=\textquotedbl{}changes in chance\textquotedbl{}} works out that change for each row and averages it. This average change in chance is what textbooks call the average marginal effect. \code{draw\_\allowbreak{}forest\_\allowbreak{}plot} then draws each change as a dot with its interval, both as a share. It takes a bare pair of 95 \% CI columns only if x is the one column inside it on every row. So it never draws an interval round the wrong numbers.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show what a model expects, with its interval, rather than give a table.\item A number column runs along the bottom, with one line for each group.\item Each group has rows across the whole range of that number column.\item The outcome is yes or no, and you want to show how much each column changes the chance.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the numbers themselves. Leave out \code{with\_\allowbreak{}picture=} for the table (last entry, this chapter).\item You want the gaps between pairs of groups. \code{with\_\allowbreak{}picture=} draws averages, not pairs; leave it out, and use \code{comparing=} for other comparisons (this chapter).\item A group has no rows over part of the range. Its line there rests on the other groups. Keep only the rows of the range all groups share with \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where} (chapter 1).\item The rows come in groups, such as pupils of one school. Add \code{grouped\_\allowbreak{}by=} so the intervals allow for it (chapter 12).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("birthwt", from_r_package="MASS")
+table.turn_into_text("smoke").replace_values_in("smoke", {"0": "no", "1": "yes"})
+lines = table.find_model_averages_of("bwt", over_range_of="lwt", for_each_group_in="smoke", using=["lwt", "smoke"],
+                                     with_picture=True)
+lines.save("model_averages.pdf")
+changes = table.explain("low", using=["lwt", "smoke"], outcome="yes or no", show="changes in chance")
+forest = changes.start_chart().draw_forest_plot(x="change in chance", y="term")
+forest.save("changes_in_chance.pdf")
+band = lines.get_numbers_drawn().keep_rows_where("kind", is_equal_to="band")
+bars = forest.get_numbers_drawn().keep_rows_where("kind", is_equal_to="error bar")
+{"non-smokers at 80 pounds, band low": band.get_cell_at(row=0, column="low"),
+ "non-smokers at 80 pounds, band high": band.get_cell_at(row=0, column="high"),
+ "smoking: change in chance": changes.get_cell_at(row=1, column="change in chance"),
+ "smoking: its standard error": changes.get_cell_at(row=1, column="standard error"),
+ "smoking: interval high, drawn": bars.get_cell_at(row=1, column="high")}
+\end{lstlisting}
+
+\printedoutput{output/ch08_regression/entry09.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch08_regression_entry09_model_averages.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch08_regression_entry09_changes_in_chance.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The code reads the 189 births of \code{\textquotedbl{}birthwt\textquotedbl{}} from R. In smoke, 0 and 1 become \code{\textquotedbl{}no\textquotedbl{}} and \code{\textquotedbl{}yes\textquotedbl{}}, a group column. The model explains birth weight in grams from the mother's weight in pounds and smoke. At 80 pounds, babies of mothers who did not smoke are expected to weigh 2840 grams (95 \% CI 2626 to 3054). At 250 pounds it is 3560 (95 \% CI 3142 to 3978). The model gives smoking one effect, so the smokers' line lies 272 grams lower at every weight. The bands are widest at the heavy end: only 6 mothers weighed over 200 pounds. Mothers who did not smoke weighed 85 to 241 pounds. So the two ends of their line lie just outside their data. The second picture is about a low birth weight. Babies of smokers had a chance 14.3 percentage points higher, on average (95 \% CI 0.741 to 27.9). Say smoking truly made no difference. Then a change this big or bigger would turn up in about 4 studies of 100 (p = 0.039). The chart shows it as a share, 0.143. Each extra pound of the mother changes the chance by -0.271 points. That dot sits near 0, because a pound is a small step. In a report, write it like this. \code{\textquotedbl{}Babies of smokers had a 14.\allowbreak{}3 percentage points higher chance of a low birth weight (95 \% CI 0.\allowbreak{}741 to 27.\allowbreak{}9; p = 0.\allowbreak{}039).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}of with\_\allowbreak{}picture=}: R emmeans::\code{emmeans()} \textperiodcentered{} matplotlib \code{plot()}, \code{fill\_\allowbreak{}between()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{with\_\allowbreak{}picture=True} gives back a chart of the numbers R emmeans gave instead of the table: with \code{over\_\allowbreak{}range\_\allowbreak{}of=}, the line of model averages with its 95 \% band (\code{chart.\allowbreak{}draw\_\allowbreak{}lines} and \code{chart.\allowbreak{}draw\_\allowbreak{}band}, one colour for each group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}); without it, one dot for each group with its 95 \% interval (\code{chart.\allowbreak{}draw\_\allowbreak{}dots} and \code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars}). The pairs are not drawn. A picture of model predictions with their intervals shows what a model says more plainly than a table of coefficients (Lenth's emmeans and its plots); the chart draws only what emmeans computed, so it adds no number of its own. For a yes/no outcome, the average change in chance of each column (Arel-Bundock et al. 2024) is drawn the same way: \code{explain(show=\textquotedbl{}changes in chance\textquotedbl{})}, then \code{start\_\allowbreak{}chart()}.draw\_forest\_plot(\code{x=\textquotedbl{}change in chance\textquotedbl{}}, \code{y=\textquotedbl{}term\textquotedbl{}}).
+
+\par\noindent\textbf{Sources.} Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4. \url{https://CRAN.R-project.org/package=emmeans}; Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34:216-221. \url{https://doi.org/10.1080/00031305.1980.10483031}; Arel-Bundock V, Greifer N, Heiss A (2024). How to Interpret Statistical Models Using marginaleffects for R and Python. Journal of Statistical Software 111(9):1-32. \url{https://doi.org/10.18637/jss.v111.i09}
+
+\needspace{16\baselineskip}\section{Rows that count more: weighted least squares}\label{entry:ch08_regression:10}
 
 \noindent\textbf{Your question.} How can rows that are more precise count more in a model?
 
@@ -5205,7 +5250,7 @@ averages = table.find_average_of("marks", for_each_group_in=["school", "breakfas
 averages.explain("marks", using=["breakfast"], weights="count")
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry09.txt}
+\printedoutput{output/ch08_regression/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line lists the average mark of each school and breakfast group, with its interval. The column \code{\textquotedbl{}marks\textquotedbl{}} now holds these averages, and \code{\textquotedbl{}count\textquotedbl{}} the pupils behind each. The model explains the 24 averages from breakfast, each weighted by its count. Pupils who eat breakfast score 3.40 marks higher (95 \% CI -2.12 to 8.93). That is the same gap as from the 180 pupils one by one, because each average counts as much as its pupils. Say breakfast truly made no difference. Then a gap this big or bigger would turn up in about 22 studies of 100 (p = 0.215). So there is no clear sign of a gap here. The interval is wide because it rests on how far the 24 averages lie from the model. Those distances hold the big differences between schools. The weights line says that these are precision weights, as R \code{lm(weights = count)} uses them. In a report, write: \code{\textquotedbl{}Each group average was weighted by its number of pupils.\allowbreak{} Pupils who ate breakfast scored 3.\allowbreak{}40 marks more (95 \% CI -2.\allowbreak{}12 to 8.\allowbreak{}93,\allowbreak{} p = 0.\allowbreak{}22).\allowbreak{}\textquotedbl{}}
 
@@ -5215,7 +5260,7 @@ averages.explain("marks", using=["breakfast"], weights="count")
 
 \par\noindent\textbf{Sources.} Aitken AC (1936). On Least Squares and Linear Combination of Observations. Proceedings of the Royal Society of Edinburgh 55:42-48. \url{https://doi.org/10.1017/S0370164600014346}
 
-\needspace{16\baselineskip}\section{Intervals that ask less of the model: robust and cluster-robust errors}\label{entry:ch08_regression:10}
+\needspace{16\baselineskip}\section{Intervals that ask less of the model: robust and cluster-robust errors}\label{entry:ch08_regression:11}
 
 \noindent\textbf{Your question.} How can the intervals of a model stay right when the spread is uneven or rows come in groups?
 
@@ -5237,7 +5282,7 @@ table = sdata.get_example("growth")
 table.explain("forest", using=["population"], robust_errors=["country", "year"])
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry10.txt}
+\printedoutput{output/ch08_regression/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model is the one from the start of the chapter, with HC3 errors. The effects stay the same: hours 2.85, breakfast 2.85, green 3.15. Only the intervals move. Green against blue now runs from -0.0332 to 6.33 (p = 0.052). Class as a whole gets a robust test: F = 1.91, with 2 and 175 degrees of freedom (p = 0.151). The second model allows pupils of one school to be alike. Its tests use 11 degrees of freedom: 12 schools minus 1. Breakfast now runs from 0.185 to 5.52 (p = 0.038). If breakfast truly made no difference, a gap this big or bigger would turn up in about 4 studies of 100. The interval is about as wide as the plain one of the first entry. The schools differ a lot, but breakfast and class vary inside each school. So their errors come out smaller, and the 11 degrees of freedom widen the interval again. A note warns that 12 schools are too few for cluster-robust errors. The third model, of forest cover, allows for country and year at once. With only 4 countries this is far too few groups, so take it only as a pattern for the code. In a report, write: \code{\textquotedbl{}With HC3 robust errors,\allowbreak{} each hour of study went with 2.\allowbreak{}85 more marks (95 \% CI 2.\allowbreak{}32 to 3.\allowbreak{}38).\allowbreak{}\textquotedbl{}}
 
@@ -5251,7 +5296,7 @@ table.explain("forest", using=["population"], robust_errors=["country", "year"])
 
 \par\noindent\textbf{Sources.} White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838. \url{https://doi.org/10.2307/1912934}; Long JS, Ervin LH (2000). Using Heteroscedasticity Consistent Standard Errors in the Linear Regression Model. The American Statistician 54:217-224. \url{https://doi.org/10.1080/00031305.2000.10474549}; Cameron AC, Miller DL (2015). A Practitioner's Guide to Cluster-Robust Inference. Journal of Human Resources 50(2):317-372. \url{https://doi.org/10.3368/jhr.50.2.317}
 
-\needspace{16\baselineskip}\section{Neighbours in time that are alike: Newey-West errors}\label{entry:ch08_regression:11}
+\needspace{16\baselineskip}\section{Neighbours in time that are alike: Newey-West errors}\label{entry:ch08_regression:12}
 
 \noindent\textbf{Your question.} How can the intervals of a model allow for rows next to each other in time being alike?
 
@@ -5273,7 +5318,7 @@ table = sdata.get_example("shop")
 table.explain("sales", using=["customers"], robust_errors=["shop", "in time order"], rows_back=3)
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry11.txt}
+\printedoutput{output/ch08_regression/entry12.txt}
 
 \par\noindent\textbf{Reading the answer.} The code keeps the 90 days of the shop Northgate, in date order. It leaves out 7 days with empty cells. So 83 days remain. Each extra customer goes with 7.12 more in sales (95 \% CI 6.41 to 7.83). If customers truly made no difference, an effect this big or bigger would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). R squared is 0.873. The method line says the errors look up to 3 rows back, by Newey and West's rule. The next line reminds you to sort the table by time first. A note says that the 7 days left out leave gaps, so the days on either side count as neighbours. The second model uses both shops: 165 shop-days, sorted by shop and then by date. It looks 3 rows back within each shop. The effect is 7.44, with an interval from 7.06 to 7.82. A line says that these errors rest on long runs of days in each shop, here at least 82. In a report, write: \code{\textquotedbl{}Each extra customer went with 7.\allowbreak{}12 more in sales (95 \% CI 6.\allowbreak{}41 to 7.\allowbreak{}83; n = 83 days of one shop).\allowbreak{} The errors were Newey-West,\allowbreak{} 3 days back.\allowbreak{}\textquotedbl{}}
 
@@ -5287,7 +5332,7 @@ table.explain("sales", using=["customers"], robust_errors=["shop", "in time orde
 
 \par\noindent\textbf{Sources.} Newey WK, West KD (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica 55:703. \url{https://doi.org/10.2307/1913610}; Newey WK, West KD (1994). Automatic Lag Selection in Covariance Matrix Estimation. The Review of Economic Studies 61(4):631-653. \url{https://doi.org/10.2307/2297912}
 
-\needspace{16\baselineskip}\section{Modelling uneven spread and alike neighbours: generalised least squares}\label{entry:ch08_regression:12}
+\needspace{16\baselineskip}\section{Modelling uneven spread and alike neighbours: generalised least squares}\label{entry:ch08_regression:13}
 
 \noindent\textbf{Your question.} How can a model describe a spread that differs between groups, or neighbours that are alike?
 
@@ -5312,7 +5357,7 @@ result = table.explain("level", using=["year"], neighbours_alike_in_order_of="ye
 result.keep_rows_where("term", is_equal_to="year")
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry12.txt}
+\printedoutput{output/ch08_regression/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model explains marks from hours, with its own spread for each of the 12 schools. Each extra hour goes with 2.75 more marks (95 \% CI 2.31 to 3.20). Next come the spreads, each against School A. School C spreads 1.60 times as much, and School F 0.618 times. With these spreads the AIC is 1286, against 1296 without. The likelihood-ratio test gives chi-square = 31.8, with 11 degrees of freedom. Say the spread were truly the same in every school. Then a difference this big or bigger would turn up in about 8 studies of 10000 (p = 0.0008). The second part makes a small table: a made-up level, measured once a year for 40 years. It rises slowly, with runs of high and low years. The model lets neighbouring years be alike. Their correlation is 0.387 (95 \% CI 0.0283 to 0.657), and the AIC falls from 149 to 146. The likelihood-ratio test gives p = 0.019. The level rises by 0.0867 a year (95 \% CI 0.0309 to 0.142). In a report, write: \code{\textquotedbl{}Allowing each school its own spread,\allowbreak{} each hour of study went with 2.\allowbreak{}75 more marks (95 \% CI 2.\allowbreak{}31 to 3.\allowbreak{}20).\allowbreak{}\textquotedbl{}}
 
@@ -5326,7 +5371,7 @@ result.keep_rows_where("term", is_equal_to="year")
 
 \par\noindent\textbf{Sources.} Aitken AC (1936). On Least Squares and Linear Combination of Observations. Proceedings of the Royal Society of Edinburgh 55:42-48. \url{https://doi.org/10.1017/S0370164600014346}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
-\needspace{16\baselineskip}\section{Lines that far-out rows cannot drag: robust regression}\label{entry:ch08_regression:13}
+\needspace{16\baselineskip}\section{Lines that far-out rows cannot drag: robust regression}\label{entry:ch08_regression:14}
 
 \noindent\textbf{Your question.} How can a model keep a few far-out rows from pulling its effects?
 
@@ -5348,7 +5393,7 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours", "sleep"], giving_outliers_less_weight="MM")
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry13.txt}
+\printedoutput{output/ch08_regression/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} The first model uses the practice table \code{\textquotedbl{}marks\textquotedbl{}}. It keeps the 18 pupils of Maths and uses Huber's weights. Each extra hour goes with 6.01 more marks (95 \% CI 4.72 to 7.31, p \textless{} 0.0001). The scale line gives the typical distance of a pupil from the line: 6.47 marks. Huber's fit, like R's \code{rlm()}, gives no R squared, and the output says so. Two pupils got less weight: row 7 (weight 0.36) and row 5 (weight 0.86). The others kept full weight. The second model goes back to the school table, with the MM-estimator. 19 rows with empty cells were left out, so 161 remain. Each extra hour goes with 2.70 more marks (95 \% CI 2.16 to 3.24). Each extra hour of sleep goes with 2.66 more (95 \% CI 1.25 to 4.07). If sleep truly made no difference, an effect this big or bigger would turn up in about 2 studies of 10000 (p = 0.0002). With \code{\textquotedbl{}MM\textquotedbl{}}, every row gets a weight a little under 1, so look at the lowest: row 47 has 0.10. In a report, write: \code{\textquotedbl{}With MM-estimation,\allowbreak{} each hour of study went with 2.\allowbreak{}70 more marks (95 \% CI 2.\allowbreak{}16 to 3.\allowbreak{}24,\allowbreak{} n = 161).\allowbreak{}\textquotedbl{}}
 
@@ -5366,7 +5411,7 @@ table.explain("marks", using=["hours", "sleep"], giving_outliers_less_weight="MM
 
 \par\noindent\textbf{Sources.} Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101. \url{https://doi.org/10.1214/aoms/1177703732}; Yohai VJ (1987). High breakdown-point and high efficiency robust estimates for regression. The Annals of Statistics 15:642-656. \url{https://doi.org/10.1214/aos/1176350366}; Rousseeuw P, Yohai V (1984). Robust regression by means of S-estimators. In: Robust and Nonlinear Time Series Analysis. Springer, New York, 256-272. \url{https://doi.org/10.1007/978-1-4615-7821-5_15}
 
-\needspace{16\baselineskip}\section{Lines for the top or bottom of the values: quantile regression}\label{entry:ch08_regression:14}
+\needspace{16\baselineskip}\section{Lines for the top or bottom of the values: quantile regression}\label{entry:ch08_regression:15}
 
 \noindent\textbf{Your question.} How does the top, the bottom or the middle of a column change with another column?
 
@@ -5385,7 +5430,7 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours"], for_percentile=90)
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry14.txt}
+\printedoutput{output/ch08_regression/entry15.txt}
 
 \par\noindent\textbf{Reading the answer.} The code fits the 90th percentile line of marks from hours, for all 180 pupils of the school table. The first line says what a percentile line is. Each extra hour moves the line up by 3.03 marks (95 \% CI 2.08 to 3.98). Say hours truly made no difference at the top. Then a slope this big or bigger would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). So the top marks clearly rise with hours. With 180 rows, about 18 pupils lie above the line, enough for a firm answer. The method line names the R code, quantreg::\code{rq()} with tau = 0.9. It also says that simplydata asks for the \code{\textquotedbl{}nid\textquotedbl{}} intervals, which give a p-value for any number of rows. \code{for\_\allowbreak{}percentile=[10,\allowbreak{} 50,\allowbreak{} 90]} gives three lines at once. If their slopes differ, the spread of the marks changes with hours. In a report, write: \code{\textquotedbl{}At the 90th percentile of marks,\allowbreak{} each hour of study went with 3.\allowbreak{}03 more marks (95 \% CI 2.\allowbreak{}08 to 3.\allowbreak{}98,\allowbreak{} n = 180).\allowbreak{}\textquotedbl{}}
 
@@ -5395,7 +5440,7 @@ table.explain("marks", using=["hours"], for_percentile=90)
 
 \par\noindent\textbf{Sources.} Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46(1):33-50. \url{https://doi.org/10.2307/1913643}; Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68. \url{https://doi.org/10.1080/01621459.1992.10475175}
 
-\needspace{16\baselineskip}\section{Let the data choose the curve: generalised additive models}\label{entry:ch08_regression:15}
+\needspace{16\baselineskip}\section{Let the data choose the curve: generalised additive models}\label{entry:ch08_regression:16}
 
 \noindent\textbf{Your question.} How can a column follow a smooth curve inside a model, without choosing its shape first?
 
@@ -5414,7 +5459,7 @@ table = sdata.get_example("weather")
 table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry15.txt}
+\printedoutput{output/ch08_regression/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} The practice table \code{\textquotedbl{}weather\textquotedbl{}} has the temperature of each month in three cities: 36 rows. The month number goes round from 1 to 12. This small model leaves out the city. The curve has 2.65 effective degrees of freedom: more than a straight line, with a few gentle bends. Is the curve flat? F = 2.99. If month truly made no difference, a curve this far from flat would turn up in about 1 study in 10000 (p = 0.0001). The next line says how the ends join: at 0.5 and 12.5, one cycle of 12 apart. So December leads smoothly into January. The model explains 45.1 \% of the differences in temperature. Textbooks call this the deviance explained. The adjusted R squared is 0.406. Much of the rest is the gap between the cities, which a city column in \code{using=} would take up. In a report, write: \code{\textquotedbl{}Temperature followed a smooth yearly cycle (cyclic smooth of month,\allowbreak{} 2.\allowbreak{}65 effective degrees of freedom,\allowbreak{} F = 2.\allowbreak{}99,\allowbreak{} p = 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -5426,7 +5471,7 @@ table.explain("temperature", using=["month_number"], curve_for="month_number", r
 
 \par\noindent\textbf{Sources.} Hastie T, Tibshirani R (1986). Generalized Additive Models. Statistical Science 1(3):297-310. \url{https://doi.org/10.1214/ss/1177013604}; Wood SN (2011). Fast Stable Restricted Maximum Likelihood and Marginal Likelihood Estimation of Semiparametric Generalized Linear Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 73:3-36. \url{https://doi.org/10.1111/j.1467-9868.2010.00749.x}
 
-\needspace{16\baselineskip}\section{A curve with planned bends: natural splines}\label{entry:ch08_regression:16}
+\needspace{16\baselineskip}\section{A curve with planned bends: natural splines}\label{entry:ch08_regression:17}
 
 \noindent\textbf{Your question.} How can a number column bend inside a model, with the amount of bending chosen beforehand?
 
@@ -5445,7 +5490,7 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_knots=3)
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry16.txt}
+\printedoutput{output/ch08_regression/entry17.txt}
 
 \par\noindent\textbf{Reading the answer.} The model explains marks from breakfast and a curve for hours with 3 inner knots. Pupils who eat breakfast score 3.23 marks higher (95 \% CI 0.521 to 5.94), with hours held fixed. If breakfast truly made no difference, a gap this big or bigger would turn up in about 2 studies of 100 (p = 0.020). The curve for hours gets one test: is it flat? F = 28.0 with 4 and 174 degrees of freedom (p \textless{} 0.0001). The 4 degrees of freedom are the 3 inner knots plus 1. R squared is 0.405, and the adjusted R squared 0.388. The model with a straight line for hours, in the entry on standardised effects, had a slightly higher adjusted R squared. So the bends add nothing here. The method line names the R code, \code{lm()} with splines::\code{ns()}. In a report, write: \code{\textquotedbl{}With hours as a natural spline (3 inner knots),\allowbreak{} breakfast went with 3.\allowbreak{}23 more marks (95 \% CI 0.\allowbreak{}52 to 5.\allowbreak{}94,\allowbreak{} p = 0.\allowbreak{}020).\allowbreak{}\textquotedbl{}}
 
@@ -5455,7 +5500,7 @@ table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_kno
 
 \par\noindent\textbf{Sources.} Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19. \url{https://doi.org/10.1186/s12874-019-0666-3}; Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-19425-7}
 
-\needspace{16\baselineskip}\section{Several outcomes at once: the multivariate linear model}\label{entry:ch08_regression:17}
+\needspace{16\baselineskip}\section{Several outcomes at once: the multivariate linear model}\label{entry:ch08_regression:18}
 
 \noindent\textbf{Your question.} How do several outcome columns, taken together, change with the same columns?
 
@@ -5474,7 +5519,7 @@ table = sdata.get_example("school")
 table.explain(["marks", "hours"], using=["sleep", "class"])
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry17.txt}
+\printedoutput{output/ch08_regression/entry18.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line says that 19 rows with empty cells were left out, so 161 remain. Sleep gives Pillai's trace 0.0722 (approximate F = 6.07, with 2 and 156 degrees of freedom). If sleep truly went with neither outcome, a Pillai's trace this big or bigger would turn up in about 3 studies of 1000 (p = 0.003). Class gives 0.0485 (F = 1.95, with 4 and 314 degrees of freedom, p = 0.102). So there is no clear sign that class goes with the pair. That does not show that class has no link: the data cannot tell. The method line names the statsmodels code that does the work. The effects on each outcome are in the table that comes back, one row for each effect. In a report, write: \code{\textquotedbl{}Sleep went with marks and study hours taken together (Pillai's trace 0.\allowbreak{}072,\allowbreak{} approximate F = 6.\allowbreak{}07,\allowbreak{} df = 2 and 156,\allowbreak{} p = 0.\allowbreak{}003).\allowbreak{}\textquotedbl{}}
 
@@ -5484,7 +5529,7 @@ table.explain(["marks", "hours"], using=["sleep", "class"])
 
 \par\noindent\textbf{Sources.} Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121. \url{https://doi.org/10.1214/aoms/1177728599}
 
-\needspace{16\baselineskip}\section{Splitting a gap between two groups: the Oaxaca-Blinder decomposition}\label{entry:ch08_regression:18}
+\needspace{16\baselineskip}\section{Splitting a gap between two groups: the Oaxaca-Blinder decomposition}\label{entry:ch08_regression:19}
 
 \noindent\textbf{Your question.} How much of the gap between two groups comes from how they differ in other columns?
 
@@ -5503,7 +5548,7 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry18.txt}
+\printedoutput{output/ch08_regression/entry19.txt}
 
 \par\noindent\textbf{Reading the answer.} The note says that 19 rows with empty cells were left out, so 161 remain. Pupils who eat breakfast score 3.44 marks more on average. Of that gap, 0.206 marks is the explained part. Pupils who eat breakfast differ a little in hours and sleep, and that accounts for 0.206 marks. The other 3.24 marks are not explained: pupils with the same hours and sleep still score differently. So most of the gap is not explained by study and sleep. A bigger explained part would mean that more of the gap goes with the differences in hours and sleep. The method line names the statsmodels code. The table that comes back holds the three numbers. There are no intervals here, so the split is a description, not a test. In a report, write: \code{\textquotedbl{}Pupils with breakfast scored 3.\allowbreak{}44 marks more than pupils without.\allowbreak{} Of this gap,\allowbreak{} 0.\allowbreak{}21 marks were explained by study and sleep (two-fold Oaxaca-Blinder decomposition).\allowbreak{}\textquotedbl{}}
 
@@ -5513,7 +5558,7 @@ table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
 
 \par\noindent\textbf{Sources.} Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14(3):693-709. \url{https://doi.org/10.2307/2525981}; Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8(4):436-455. \url{https://doi.org/10.2307/144855}
 
-\needspace{16\baselineskip}\section{Filling empty cells many times: multiple imputation}\label{entry:ch08_regression:19}
+\needspace{16\baselineskip}\section{Filling empty cells many times: multiple imputation}\label{entry:ch08_regression:20}
 
 \noindent\textbf{Your question.} How can a model use the rows with empty cells, without pretending to know what was in them?
 
@@ -5534,7 +5579,7 @@ table = sdata.get_example("school")
 table.find_correlation_between("sleep", "marks", empty_cells="multiple imputation")
 \end{lstlisting}
 
-\printedoutput{output/ch08_regression/entry19.txt}
+\printedoutput{output/ch08_regression/entry20.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line says that 19 of the 180 rows had cells filled in. Each extra hour of study goes with 2.75 more marks (95 \% CI 2.23 to 3.27). Each extra hour of sleep goes with 2.18 more marks (95 \% CI 0.786 to 3.57). If sleep truly made no difference, an effect this big or bigger would turn up in about 2 studies of 1000 (p = 0.002). The method line names the seed, 1, so the same code gives the same numbers. On another computer the last digit can still differ a little. Up to 6 \% of the wobble of an effect, counted as a variance, comes from the differences between the filled-in tables. That is small, as only 19 rows had gaps. The second part is the correlation of sleep and marks, from all 180 rows. It is r = 0.250 (95 \% CI 0.0979 to 0.391, p = 0.001). In a report, write: \code{\textquotedbl{}Empty sleep values (19 of 180 pupils) were filled in 20 times by predictive mean matching.\allowbreak{} The results were pooled by Rubin's rules.\allowbreak{} With study hours held fixed,\allowbreak{} each hour of sleep went with 2.\allowbreak{}18 more marks (95 \% CI 0.\allowbreak{}79 to 3.\allowbreak{}57,\allowbreak{} p = 0.\allowbreak{}002).\allowbreak{}\textquotedbl{}}
 
@@ -8103,11 +8148,11 @@ drawn.keep_rows_where("kind", is_equal_to="dot")
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two blood tests are tried on the same patients. Each gets an area under its ROC curve. One area is larger. Is that test truly better, or was it luck?\par\smallskip\noindent The two areas come from the same people. A patient whom one test gets wrong is often hard for the other test too. So the two areas move together from sample to sample.\par\smallskip\noindent A fair comparison must allow for that. DeLong's test does. With the same people in both, even a smaller real gap can be found.\par\smallskip\noindent The area only measures how well a test puts sick people above well people. It does not say whether a predicted chance of 30 \% means 30 in 100.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Two scores measured in the same patients each have an AUC. \code{compare\_\allowbreak{}accuracy} tests whether the two AUCs differ. The same patients give both scores, so the two AUCs are linked. A patient who is hard to sort for one score is often hard for the other too. DeLong's test allows for this link. It gives the difference in AUC with its 95 \% interval, a z value and a p-value. It makes no assumption about the shape of the scores. Higher scores count as positive for both, and \code{positive\_\allowbreak{}when=\textquotedbl{}lower\textquotedbl{}} turns that round. A higher AUC means better sorting of patients. It does not mean better predicted chances. Say a model gives each patient a chance of infection. Two more questions then matter. Are the chances right, group by group? That is calibration. How far are the chances from what happened? The Brier score measures that. \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} gives both for a yes-or-no model (chapter 9). For a column of chances made elsewhere, \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} gives both with \code{show=\textquotedbl{}how true the chances are\textquotedbl{}}.
+\par\noindent\textbf{The idea.} Two scores measured in the same patients each have an AUC. \code{compare\_\allowbreak{}accuracy} tests whether the two AUCs differ. The same patients give both scores, so the two AUCs are linked. A patient who is hard to sort for one score is often hard for the other too. DeLong's test allows for this link. It gives the difference in AUC with its 95 \% interval, a z value and a p-value. It makes no assumption about the shape of the scores. Higher scores count as positive for both, and \code{positive\_\allowbreak{}when=\textquotedbl{}lower\textquotedbl{}} turns that round. A higher AUC means better sorting of patients. It does not mean better predicted chances. Say a model gives each patient a chance of infection. Two more questions then matter. Are the chances right, group by group? That is calibration. How far are the chances from what happened? The Brier score measures that. \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} gives both for a yes-or-no model (chapter 9). The next entry gives both for a column of chances made elsewhere.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two scores were measured on the same people, and the truth is known.\item You want to know whether one score separates the groups better than the other.\item You want the difference in AUC with its interval, not only two separate AUCs.\end{itemize}
 
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two scores come from different people. This test is for the same people. The unpaired DeLong test, R pROC \code{roc.\allowbreak{}test(paired = FALSE)}, is not in simplydata yet. Report each AUC with its interval from \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter). Overlapping intervals do not show that the AUCs are equal.\item One score is a model, and the other the same model plus one column. DeLong's test is then too cautious. Compare the two models with \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\item You want to know whether a model's predicted chances are right. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} for calibration and the Brier score (chapter 9).\item You want to see where one score beats the other. Draw both with \code{chart.\allowbreak{}draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} (this chapter).\end{itemize}
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two scores come from different people. This test is for the same people. The unpaired DeLong test, R pROC \code{roc.\allowbreak{}test(paired = FALSE)}, is not in simplydata yet. Report each AUC with its interval from \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter). Overlapping intervals do not show that the AUCs are equal.\item One score is a model, and the other the same model plus one column. DeLong's test is then too cautious. Compare the two models with \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\item You want to know whether predicted chances are right. Use \code{show=\textquotedbl{}how true the chances are\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (next entry, this chapter), or \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} for your own model (chapter 9).\item You want to see where one score beats the other. Draw both with \code{chart.\allowbreak{}draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} (this chapter).\end{itemize}
 
 \par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
 
@@ -8124,13 +8169,51 @@ table.compare_accuracy("crp", "procalcitonin", truth="infected")
 
 \par\noindent\textbf{Why simplydata chose this.} DeLong's test of two AUCs on the same people (pROC::\code{roc.\allowbreak{}test(method = \textquotedbl{}delong\textquotedbl{},\allowbreak{} paired = TRUE)}). DeLong's method compares correlated ROC curves without assuming a shape (DeLong, DeLong \& Clarke-Pearson 1988).
 
+\par\noindent\textbf{Sources.} DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44(3):837-845. \url{https://doi.org/10.2307/2531595}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+
+\needspace{16\baselineskip}\section{Are chances made elsewhere right: the Brier score and the calibration slope}\label{entry:ch13_agreement_and_diagnosis:11}
+
+\noindent\textbf{Your question.} A model made on other women gives each of my women a chance of diabetes. Are these chances right for my women?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A weather forecast says there is a 30 \% chance of rain. Is that forecast any good? One day cannot tell you. It rains, or it does not.\par\smallskip\noindent But take all the days given a 30 \% chance. If it rained on about 30 in 100 of them, the forecasts were right. That is calibration.\par\smallskip\noindent Chances can go wrong in two ways. They can all be too high, or all too low. Or they can be too bold: the high ones too high and the low ones too low.\par\smallskip\noindent The Brier score sums up how far the chances were from what happened, in one number. Smaller is better. On its own, it is hard to judge. So compare it with a dull forecast that gives everyone the same chance.\par\smallskip\noindent A model can work well where it was made and less well elsewhere. People and places differ. So check its chances on new people before you trust them there.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a model from another study gives each of 332 women a chance of diabetes. You know which women have it. Are the chances right? \code{compare\_\allowbreak{}to\_\allowbreak{}truth} with \code{show=\textquotedbl{}how true the chances are\textquotedbl{}} checks a column of chances from 0 to 1. Its other name is \code{show=\textquotedbl{}calibration\textquotedbl{}}. The answer has three parts. The Brier score is the average squared distance between each chance and what happened: 1 for yes, 0 for no. 0 is perfect. Beside it stands the Brier score of giving everyone the share of yes. R DescTools works out both, by the same route as \code{check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9). Then logistic regressions (chapter 10) of the truth on the log odds of the chances give two more numbers, as Cox proposed in 1958. The calibration intercept asks whether the chances are too high or too low overall. The calibration intercept is also called calibration in the large. 0 is right. Below 0, the chances are too high; above 0, too low. The calibration slope asks whether the chances spread too far. 1 is right. Below 1, they are too extreme: high chances too high, low ones too low. Above 1, they are too cautious. \code{with\_\allowbreak{}picture=True} draws the calibration picture instead (chapter 9). Chances of exactly 0 or 1 have no log odds. So they leave the intercept and slope, with a note. If the fits find no answer, a note says so, and the Brier score still holds.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The chances come from somewhere else: another study, a paper or another program.\item You know for each row what really happened, yes or no.\item There are at least about 100 rows with yes and 100 with no, as Vergouwe and colleagues advise, so the slope is steadier.\item You want to know whether the chances can be read as they stand, not only whether they sort the rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The chances come from your own model of the same rows. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of}, which also gives the Hosmer-Lemeshow test (chapter 9).\item The column holds percents, from 0 to 100. simplydata then stops; divide it by 100 first with \code{table.\allowbreak{}add\_\allowbreak{}column}, as the stop shows (this chapter).\item You only want to know how well a score sorts the rows. Use the AUC of \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} without \code{show=} (this chapter).\item There are fewer than about 100 rows with yes or with no. The slope and the picture are then unsteady; lean on the Brier score, leave out \code{with\_\allowbreak{}picture=}, and say so (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+training = sdata.get_example("Pima.tr", from_r_package="MASS")
+model = training.explain("type", using=["npreg", "glu", "bp", "skin", "bmi", "ped", "age"], outcome="yes or no")
+table = sdata.get_example("Pima.te", from_r_package="MASS")
+table.add_predicted_column("type", using=model, name="risk")
+result = table.compare_to_truth("risk", truth="type", show="how true the chances are")
+picture = table.compare_to_truth("risk", truth="type", show="how true the chances are", with_picture=True)
+picture.save("calibration.pdf")
+{"Brier score": result.get_cell_at(row=0, column="estimate"),
+ "Brier score of always predicting the share": result.get_cell_at(row=1, column="estimate"),
+ "calibration intercept": result.get_cell_at(row=2, column="estimate"),
+ "calibration slope": result.get_cell_at(row=3, column="estimate"),
+ "calibration slope low": result.get_cell_at(row=3, column="estimate 95 % CI low"),
+ "calibration slope high": result.get_cell_at(row=3, column="estimate 95 % CI high")}
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry11.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch13_agreement_and_diagnosis_entry11_calibration.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The code fits a model to the 200 women of \code{\textquotedbl{}Pima.\allowbreak{}tr\textquotedbl{}}, from R. It explains diabetes from seven measures, such as glucose and age. Then it gives each of the 332 women of \code{\textquotedbl{}Pima.\allowbreak{}te\textquotedbl{}} a chance of diabetes, in the column \code{\textquotedbl{}risk\textquotedbl{}}. The model never saw these women. Its own printout comes first; this entry reads only the check. The Brier score is 0.139. Giving every woman the share with diabetes, 0.328, would give 0.221. So the chances do much better than that dull guess. The calibration slope is 0.953 (95 \% CI 0.738 to 1.17). The interval includes 1, so the data cannot tell whether the chances are too extreme. The calibration intercept is -0.0646 (95 \% CI -0.355 to 0.225). There is no clear sign that the chances are too high or too low overall. There are 109 women with diabetes and 223 without, so no note about few rows appears. The second call prints the same lines and gives back the picture. Most of its ten dots lie close to the diagonal. In a report, write it like this. \code{\textquotedbl{}On 332 women the model had not seen,\allowbreak{} the Brier score was 0.\allowbreak{}139 (0.\allowbreak{}221 for one chance for all).\allowbreak{} The calibration slope was 0.\allowbreak{}953 (95 \% CI 0.\allowbreak{}738 to 1.\allowbreak{}17),\allowbreak{} and the intercept -0.\allowbreak{}0646 (95 \% CI -0.\allowbreak{}355 to 0.\allowbreak{}225).\allowbreak{}\textquotedbl{}}
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth show=\textquotedbl{}how true the chances are\textquotedbl{}}: R stats::\code{glm()}, stats::\code{predict()}, stats::\code{confint.\allowbreak{}default()}, stats::\code{coef()}
 
 \par\noindent\textbf{Why simplydata chose this.} For a column of chances made elsewhere: the Brier score and the Brier score of always predicting the share of yes (R DescTools::\code{BrierScore()}, the same route \code{check\_\allowbreak{}model\_\allowbreak{}of} uses), the calibration intercept (statsmodels GLM Binomial with offset \code{logit(chance)} and a constant, as R \code{glm(y \textasciitilde{} 1 + offset(qlogis(p)),\allowbreak{} family = binomial)}) and the calibration slope (statsmodels GLM Binomial of the truth on \code{logit(chance)}, as R \code{glm(y \textasciitilde{} qlogis(p))}), with Wald intervals, as R \code{confint.\allowbreak{}default()}. The Brier score (Brier 1950) measures how far the chances are from what happened; the calibration slope and intercept (Cox 1958) say whether the chances are too extreme and too high or low overall, which Van Calster et al. 2019 count among the checks every prediction model needs. The intercept is calibration in the large (the offset model); R rms::\code{val.\allowbreak{}prob()}'s \code{\textquotedbl{}Intercept\textquotedbl{}} is the intercept of the slope model, another number. Fewer than 100 rows with and 100 without the outcome make the slope unsteady (Vergouwe et al. 2005).
 
 \par\noindent\textbf{Why simplydata chose this.} \code{with\_\allowbreak{}picture=True} (with \code{show=\textquotedbl{}how true the chances are\textquotedbl{}}) gives back the calibration picture: the share of yes in the tenths of the chances (pandas qcut) against their average chance, with the diagonal, as \code{check\_\allowbreak{}model\_\allowbreak{}of} draws it. Van Calster et al. 2019 advise a calibration picture beside the numbers; tenths are the usual groups, as R performance::\code{performance\_\allowbreak{}hosmer()} cuts them.
 
-\par\noindent\textbf{Sources.} DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44(3):837-845. \url{https://doi.org/10.2307/2531595}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+\par\noindent\textbf{Sources.} Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}; Cox DR (1958). Two further applications of a model for binary regression. Biometrika 45(3/4):562-565. \url{https://doi.org/10.1093/biomet/45.3-4.562}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Vergouwe Y, Steyerberg EW, Eijkemans MJC, Habbema JDF (2005). Substantial effective sample sizes were required for external validation studies of predictive logistic regression models. Journal of Clinical Epidemiology 58(5):475-483. \url{https://doi.org/10.1016/j.jclinepi.2004.06.017}
 
 \setcounter{chapter}{13}
 
@@ -11711,7 +11794,7 @@ table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the effect among one group, such as the people who were treated.\item The other group has many more rows than the group you match, say three times as many. Then each row is more likely to find a close partner.\item You measured the columns that drive both who got the treatment and the outcome.\end{itemize}
 
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect for everyone. Use the default, \code{test\_\allowbreak{}method=\textquotedbl{}weighting\textquotedbl{}} (this chapter).\item The other group is smaller than the group you match. Rows are then left without a partner. Use weighting with \code{effect\_\allowbreak{}for=} instead (this chapter).\item The balance table still shows columns more than 0.1 apart. Do not report the effect yet. Try \code{match\_\allowbreak{}within=0.\allowbreak{}2} (this chapter); the answer is then about the matched rows only, so say how many were left out.\item You need partners that agree exactly in a column, such as the same sex. Add \code{match\_\allowbreak{}exactly\_\allowbreak{}on=[\textquotedbl{}sex\textquotedbl{}]} (R MatchIt exact =), or match every column exactly with \code{test\_\allowbreak{}method=\textquotedbl{}matching on same values\textquotedbl{}}; this chapter's entry on them is still to come, so for now \code{sdata.\allowbreak{}help(\textquotedbl{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of\textquotedbl{})} explains both.\item A column that matters was not measured. Matching cannot pair on it, since \code{allowing\_\allowbreak{}for=} holds only measured columns (this chapter).\item Chance decided the groups. Compare them directly with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\end{itemize}
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect for everyone. Use the default, \code{test\_\allowbreak{}method=\textquotedbl{}weighting\textquotedbl{}} (this chapter).\item The other group is smaller than the group you match. Rows are then left without a partner. Use weighting with \code{effect\_\allowbreak{}for=} instead (this chapter).\item The balance table still shows columns more than 0.1 apart. Do not report the effect yet. Try \code{match\_\allowbreak{}within=0.\allowbreak{}2} (this chapter); the answer is then about the matched rows only, so say how many were left out.\item You need partners that agree exactly in a column, such as the same sex. Add \code{match\_\allowbreak{}exactly\_\allowbreak{}on=[\textquotedbl{}sex\textquotedbl{}]}, or match every column exactly with \code{test\_\allowbreak{}method=\textquotedbl{}matching on same values\textquotedbl{}} (next entry, this chapter).\item A column that matters was not measured. Matching cannot pair on it, since \code{allowing\_\allowbreak{}for=} holds only measured columns (this chapter).\item Chance decided the groups. Compare them directly with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\end{itemize}
 
 \par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
 
@@ -11729,15 +11812,47 @@ table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for
 
 \par\noindent\textbf{Why simplydata chose this.} 1:1 nearest-neighbour matching on the propensity score without replacement (R MatchIt's default), the effect among the rows of the \code{effect\_\allowbreak{}for=} group (ATT) from \code{lm()} on the matched rows with standard errors clustered on the pairs (sandwich::vcovCL), as the MatchIt vignette recommends; the vignette also adjusts for the matched columns, which simplydata does not. Nearest-neighbour matching is one of the most common matching methods, and the easiest to understand (Stuart 2010). Standard errors clustered on the pairs are recommended after matching without replacement (Abadie \& Spiess 2022). A caliper of 0.2 standard deviations of the logit of the score removes most of the bias in simulations (Austin 2011); it is offered, not the default, because it changes the group the effect is about (unmatched rows leave).
 
+\par\noindent\textbf{Sources.} Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21. \url{https://doi.org/10.1214/09-STS313}; Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28(25):3083-3107. \url{https://doi.org/10.1002/sim.3697}; Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10(2):150-161. \url{https://doi.org/10.1002/pst.433}; Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995. \url{https://doi.org/10.1080/01621459.2020.1840383}
+
+\needspace{16\baselineskip}\section{Partners with the same values: exact matching}\label{entry:ch20_cause_and_effect:3}
+
+\noindent\textbf{Your question.} Did first-class passengers of the Titanic survive more often than third-class passengers of the same sex and age?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think again of the test of a running shoe. Matching on the score pairs runners who were equally likely to choose the shoe. Each pair is alike on the whole, but not in every detail.\par\smallskip\noindent Exact matching is stricter. A runner who chose the shoe is compared only with runners of the same sex, the same club and the same level. Nothing about those three can then explain a gap.\par\smallskip\noindent The cost is that some runners find nobody who fits. They drop out. The answer is then about the runners who stayed, not about everyone who chose the shoe.\par\smallskip\noindent Ages in years make exact partners rare. So put ages into a few bands first, such as under 25, 25 to 34, and 35 or more. Then runners in the same band count as alike in age.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} First-class passengers of the Titanic survived more often than third-class ones. But the two classes also differed in sex and age, which may matter for surviving too. In the last entry, partners had close propensity scores. Exact matching is stricter. Each first-class passenger is compared only with third-class passengers who share every value of \code{allowing\_\allowbreak{}for=}. \code{test\_\allowbreak{}method=\textquotedbl{}matching on same values\textquotedbl{}} does this, as R MatchIt does with method = \code{\textquotedbl{}exact\textquotedbl{}}. Rows with the same values form a set. A set with rows of only one group is left out. Inside a set, the other group's rows are weighted to count as much as the matched group's rows. So no propensity model is needed, and the matched columns end up exactly alike. The price is rows. Each extra column splits the rows into smaller sets, and more sets lack a partner. A number column with many values makes exact partners rare. So simplydata stops when a number column has more than 10 values. Cut it into a few groups first with \code{add\_\allowbreak{}group\_\allowbreak{}column}. This is coarsened exact matching. The wobble comes from robust (HC3) errors, as MatchIt's guide advises, since there are no pairs. When rows of the group you match find no partner, the answer is the effect in the rows that found a match. \code{match\_\allowbreak{}exactly\_\allowbreak{}on=} mixes the two ways. With \code{test\_\allowbreak{}method=\textquotedbl{}matching\textquotedbl{}}, it pairs rows on the score, but only within sets of the same values in the named columns.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The columns that drive both the group and the outcome have only a few values each, such as sex.\item The other group is large, so most rows find partners with the same values.\item You want the measured columns exactly alike, not only close on average.\item You need pairs inside a subgroup, such as one sex, for a later look at that subgroup: use \code{match\_\allowbreak{}exactly\_\allowbreak{}on=}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item A column that matters has many values, such as age in years. Cut it into groups with \code{table.\allowbreak{}add\_\allowbreak{}group\_\allowbreak{}column} (chapter 11), or match on the score with \code{test\_\allowbreak{}method=\textquotedbl{}matching\textquotedbl{}} (last entry, this chapter).\item Many rows of the group you match find no partner. The effect is then for few rows; use \code{test\_\allowbreak{}method=\textquotedbl{}weighting\textquotedbl{}} (this chapter).\item You need the effect for everyone, but rows of either group are left out. Use \code{test\_\allowbreak{}method=\textquotedbl{}weighting\textquotedbl{}} (this chapter).\item A column that matters was not measured. \code{allowing\_\allowbreak{}for=} holds only measured columns, so exact matching cannot make the groups alike in it (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("Titanic", from_r_package="datasets")
+table.repeat_each_row_by("Freq")
+table.keep_rows_where("Class", is_one_of=["1st", "3rd"])
+effect = table.compare_balanced_groups_of("Survived", for_each_group_in="Class", allowing_for=["Sex", "Age"],
+                                          test_method="matching on same values", effect_for="1st")
+{"estimate": effect.get_cell_at(row=0, column="estimate"),
+ "standard error": effect.get_cell_at(row=0, column="standard error"),
+ "p-value": effect.get_cell_at(row=0, column="p-value"),
+ "rows that found a match": effect.get_cell_at(row=0, column="rows that found a match")}
+\end{lstlisting}
+
+\printedoutput{output/ch20_cause_and_effect/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The code reads R's \code{\textquotedbl{}Titanic\textquotedbl{}}: counts of the 2201 people on board by class, sex, age and survival. \code{repeat\_\allowbreak{}each\_\allowbreak{}row\_\allowbreak{}by} makes one row per person. \code{keep\_\allowbreak{}rows\_\allowbreak{}where} keeps the 325 first-class and 706 third-class passengers. Age is only known as child or adult. Every passenger of both classes found a match. So the effect is for all first-class passengers: the effect among the treated. Before matching, first class held fewer men and fewer children. The balance table gives -0.339 and -0.694. After matching, both are 0.000. Survived is yes or no, so the effect is a difference in chance. First-class passengers had a chance of surviving 0.328 higher than third-class passengers of the same sex and age group (95 \% CI 0.261 to 0.394). Say class truly made no difference. Then a gap this big or bigger would turn up in fewer than 1 study in 10,000. But this is the effect of class only if nothing unmeasured drives both class and survival. The classes differed in other ways that the table does not hold. Had some first-class passengers found no partner, the column \code{\textquotedbl{}effect for\textquotedbl{}} would say \code{\textquotedbl{}rows that found a match (ATM)\textquotedbl{}}. In a report, write it like this. \code{\textquotedbl{}Exact matching on sex and age group kept all 325 first-class and 706 third-class passengers.\allowbreak{} First class went with a 0.\allowbreak{}328 higher chance of surviving (95 \% CI 0.\allowbreak{}261 to 0.\allowbreak{}394; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}matching on same values\textquotedbl{}}: R MatchIt::\code{matchit()}, MatchIt::\code{match.\allowbreak{}data()}, lmtest::\code{coeftest()}, sandwich::\code{vcovHC()}
 
 \par\noindent\textbf{Why simplydata chose this.} Exact matching (R MatchIt::\code{matchit(method = \textquotedbl{}exact\textquotedbl{})}): one subclass for each combination of values of the \code{allowing\_\allowbreak{}for=} columns; rows with no row of the other group in their subclass leave, and the printout counts them. The effect from \code{lm()} with the matching weights on MatchIt::\code{match.\allowbreak{}data()}, with HC3 robust standard errors (sandwich::vcovHC), as the MatchIt vignette advises for exact matching, which makes no pairs; \code{effect\_\allowbreak{}for=} \code{\textquotedbl{}everyone\textquotedbl{}} (ATE) or a group (ATT). When rows of that population find no match, the effect is for the rows that found a match (ATM) and the result says so. Exact matching needs no propensity model and balances the matched columns perfectly (Stuart 2010; Iacus et al. 2012), but rows with no exact partner leave, which changes whom the effect is about (the MatchIt vignette). Robust (HC3) errors are the vignette's advice for exact matching, which makes no pairs to cluster on; its \code{avg\_\allowbreak{}comparisons()} gives the same estimate and standard error with a z test, where simplydata gives the t test of lmtest::coeftest.
 
 \par\noindent\textbf{Why simplydata chose this.} With \code{test\_\allowbreak{}method=\textquotedbl{}matching\textquotedbl{}}: nearest-neighbour matching on the propensity score only among rows with the same values of the named columns (R MatchIt exact = \textasciitilde{} ...), standard errors clustered on the pairs, as for matching. Exact matching on a few key columns and the score on the rest is a common combination (Stuart 2010; Ho et al. 2011), for example to keep pairs within a subgroup for a later look at that subgroup.
 
-\par\noindent\textbf{Sources.} Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21. \url{https://doi.org/10.1214/09-STS313}; Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28(25):3083-3107. \url{https://doi.org/10.1002/sim.3697}; Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10(2):150-161. \url{https://doi.org/10.1002/pst.433}; Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995. \url{https://doi.org/10.1080/01621459.2020.1840383}
+\par\noindent\textbf{Sources.} Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21. \url{https://doi.org/10.1214/09-STS313}; Iacus SM, King G, Porro G (2012). Causal Inference without Balance Checking: Coarsened Exact Matching. Political Analysis 20(1):1-24. \url{https://doi.org/10.1093/pan/mpr013}; Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28. \url{https://doi.org/10.18637/jss.v042.i08}; Greifer N (2026). Estimating Effects After Matching. Vignette of the R package MatchIt, version 4.8.2. \url{https://cran.r-project.org/web/packages/MatchIt/vignettes/estimating-effects.html}
 
-\needspace{16\baselineskip}\section{How a cause works: direct and indirect effects (mediation)}\label{entry:ch20_cause_and_effect:3}
+\needspace{16\baselineskip}\section{How a cause works: direct and indirect effects (mediation)}\label{entry:ch20_cause_and_effect:4}
 
 \noindent\textbf{Your question.} A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job?
 
@@ -11756,7 +11871,7 @@ table = sdata.get_example("job_search")
 table.explain("depress2", using="treat", through="job_seek", allowing_for=["econ_hard", "sex", "age"])
 \end{lstlisting}
 
-\printedoutput{output/ch20_cause_and_effect/entry03.txt}
+\printedoutput{output/ch20_cause_and_effect/entry04.txt}
 
 \par\noindent\textbf{Reading the answer.} The table is made up, with 899 workers. Chance decided who was offered the workshop. Its description gives the effects built in: about 0.09 through confidence, and 0.04 directly. In these data \code{econ\_\allowbreak{}hard} drives both confidence and depression, so it is allowed for. Depression before the study drives only the later depression, so it can be left out. The indirect effect is -0.0942, with a 95 \% interval from -0.131 to -0.0600. So part of the effect seems to go through confidence. The direct effect is -0.0215, from -0.101 to 0.0460. That interval holds 0, so the data cannot tell whether the workshop also worked another way. The total effect is -0.116. The share through confidence is 0.826, up to 1.99. A share above 1 can happen when the direct effect points the other way, or when the total effect is close to 0. None of the 1000 simulations put the indirect effect on the other side of 0. So its p-value is too small for them to measure. The last lines list the assumptions. A clear indirect effect shows the path only if they hold. Chance decided the workshop, not the confidence. In a report, write it like this. \code{\textquotedbl{}The workshop's total effect on depression was -0.\allowbreak{}116 (95 \% interval -0.\allowbreak{}199 to -0.\allowbreak{}0393).\allowbreak{} If nothing unmeasured drives both confidence and depression,\allowbreak{} -0.\allowbreak{}0942 (-0.\allowbreak{}131 to -0.\allowbreak{}0600) went through job-search confidence.\allowbreak{}\textquotedbl{}}
 
@@ -12572,6 +12687,8 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[bounds test] A test of a long-run link between series, with one p-value if they are steady and one if they wander. Chapter 18.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
+\item[calibration intercept] A check of whether predicted chances are too high or too low overall. 0 is right; below 0 they are too high, above 0 too low. (textbook name: calibration in the large) Chapter 13.
+\item[calibration slope] A check of whether predicted chances spread too far. 1 is right; below 1 they are too extreme, above 1 too cautious. Chapter 13.
 \item[caliper] The largest gap allowed between the propensity scores of two partners in matching, in standard deviations of the log odds of the score. Chapter 20.
 \item[canonical correlation] The correlation between a weighted sum of one set of columns and a weighted sum of another, with the weights chosen to make it as large as it can be. Chapter 17.
 \item[canonical correspondence analysis] Redundancy analysis on the profiles of a table of counts, as in correspondence analysis. Chapter 17.
@@ -12588,6 +12705,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[chain] A run of draws from a posterior, each new draw starting from the last. (textbook name: Markov chain Monte Carlo) Chapter 21.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). In a Bayesian answer (chapter 21), it is how sure you may be, given the data, the model and the prior. (textbook name: probability) Chapter 2.
 \item[chance agreement] The share of rows on which raters would agree if each guessed, using each answer as often as they really do. Chapter 13.
+\item[change in chance] How much the chance of yes moves when a column changes, worked out for each row and averaged over the rows. It is given in percentage points. (textbook name: average marginal effect) Chapter 8.
 \item[change point] A place in a series where the level jumps to a new value. Chapter 18.
 \item[change-point penalty] The price each extra change point must pay. A larger penalty finds fewer points. Chapter 18.
 \item[chi-square] The number a chi-square test adds up: each squared gap between a count seen and a count expected, divided by the count expected. Chapter 3.
@@ -12601,6 +12719,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[cluster randomised trial] A trial in which whole clusters, such as classes or wards, get the treatment, not single people. Chapter 15.
 \item[cluster tree] A picture of hierarchical clustering: the height of each join is the distance at which two groups meet. (textbook name: dendrogram) Chapter 17.
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
+\item[coarsened exact matching] Exact matching after a number column is cut into a few groups, so that rows in the same group count as alike. Chapter 20.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
 \item[collider] A column that two other columns both change. Allowing for it can create a link between them that is not there. Chapter 20.
@@ -12674,6 +12793,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[drop-out] A person who leaves a study before the end, so that their outcome is not measured. Chapter 15.
 \item[effect among the treated] The average effect of a treatment among the people who had it. Textbooks call it the ATT. Chapter 20.
 \item[effect for everyone] The average effect of a treatment if everyone in the table had it, against if no one had. Textbooks call it the ATE. Chapter 20.
+\item[effect in the rows that found a match] The effect among the rows left after matching, when some rows found no partner. Textbooks call it the ATM. Chapter 20.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
 \item[effect size conversion] Turning a test result or an effect size into another effect size, such as t or d into a correlation r, so studies can be set side by side. Chapter 4.
 \item[effective degrees of freedom] How bendy a smooth curve is. A value of 1 is a straight line. Chapter 8.
@@ -12691,6 +12811,7 @@ These topics of statistics are not in simplydata yet. Each line names a package 
 \item[evenness] How equally the counts of a row are spread over its kinds. Chapter 17.
 \item[event] The thing whose time a survival study measures, such as a death or a first infection. Chapter 11.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
+\item[exact matching] Comparing each row only with rows of the other group that have the same value in every matched column. Chapter 20.
 \item[exchangeable] A working correlation in which every two rows of a group are equally alike. Chapter 12.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
 \item[expected events] The events a group would have if every group had the same risk at each moment. Chapter 11.

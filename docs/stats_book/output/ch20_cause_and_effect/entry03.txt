@@ -1,8 +1,16 @@
-How much of the effect of "treat" (1 against 0) on "depress2" goes through "job_seek", allowing for econ_hard, sex and age (899 rows):
-  indirect effect (through job_seek): -0.0942 (95 % interval -0.131 to -0.0600)
-  direct effect: -0.0215 (95 % interval -0.101 to 0.0460)
-  total effect: -0.116 (95 % interval -0.199 to -0.0393)
-  share through job_seek: 0.826 (95 % interval 0.445 to 1.99).
-None of the 1000 simulations put the indirect effect on the other side of 0, so its p-value is too small for 1000 simulations to measure; the interval above shows how far from 0 it is.
-These are effects of "treat" only if nothing that was not measured affects both "treat" and "job_seek", both "treat" and "depress2", or both "job_seek" and "depress2" (allowing_for= takes the measured ones into account), nothing that "treat" changes affects both "job_seek" and "depress2", "treat" came before "job_seek", and "job_seek" came before "depress2". A randomised "treat" makes the first two true, but not the two about what affects both "job_seek" and "depress2".
-Method: causal mediation analysis (Imai, Keele & Tingley 2010), statsmodels Mediation with 1000 quasi-Bayesian simulations (with_seed=1), as R mediation::mediate(sims = 1000): the mediator by least squares (R lm()), the outcome by least squares (R lm()); effects averaged over the two exposure levels, percentile intervals and simulation p-values. Not the Baron-Kenny steps.
+Loaded "Titanic" from the R package datasets: 32 rows, 5 columns (R utils::data(Titanic, package = "datasets")).
+Repeated 32 rows into 2,201 rows by "Freq".
+Note: The column "Freq" is left out: each row now stands for one. 8 rows with a count of 0 are left out.
+Kept 1031 of 2201 rows where Class is one of "1st", "3rd". The table was changed (table.undo() takes it back).
+Groups made alike in Sex and Age (matching on same values), then compared: "Survived" in "1st" against "3rd" (1031 rows: 325 and 706).
+325 of 325 rows of "Class" = 1st and 706 of 706 rows of "Class" = 3rd found a match with the same Sex and Age.
+Balance (standardised differences, positive: higher in "1st"; within 0.1 is the usual guide, Austin 2009):
+  column      before  after
+  Sex: Male   -0.339   0.000
+  Age: Child  -0.694   0.000
+Effect for those in "1st" (the effect among them, ATT): the chance of yes (a risk difference) is 0.328 higher in "1st" than in "3rd" (95 % CI 0.261 to 0.394), once the groups are made alike.
+"Survived" is yes or no: "Yes" counts as yes.
+If the groups, once made alike, truly did not differ, a difference this big or bigger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+This is the effect of "Class" only if nothing that was not measured affects both "Class" and "Survived" (the columns of allowing_for= are all that matter). Matching on same values needs no propensity model, but it can only compare rows that share all those values. Balancing cannot make up for a column that was not measured.
+Method: exact matching on the values of Sex and Age (R MatchIt::matchit(method = "exact", estimand = "ATT")): each row is matched only with rows of the other group that have the same values in all of them, with no propensity score; the effect from lm(y ~ t, weights = weights) on MatchIt::match.data() with robust standard errors (sandwich::vcovHC(type = "HC3"), lmtest::coeftest, t test); the MatchIt vignette "Estimating Effects After Matching" advises HC3 errors for exact matching, which makes no pairs (its marginaleffects::avg_comparisons() gives the same estimate and standard error, with a z test in place of the t test); balance from R cobalt::bal.tab(binary = "std"), so yes/no columns and the values of text columns are standardised too (the default of cobalt, binary = "raw", gives them as raw differences in proportion).
+{'estimate': 0.32756263628844906, 'standard error': 0.033957654961128486, 'p-value': 3.8752034688878685e-21, 'rows that found a match': 1031}

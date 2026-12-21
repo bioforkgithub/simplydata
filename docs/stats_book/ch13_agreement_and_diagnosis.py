@@ -552,9 +552,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.compare_accuracy", 'table.compare_to_truth show="how true the chances are"',
-              "table.compare_to_truth with_picture="),  # book gaps, batch E3: entry text follows with the chapter extensions
-        checklist=("R04", "R07"),  # R07 (Brier score and calibration) now covered: entry text follows with the chapter extensions
+        keys=("table.compare_accuracy",),
+        checklist=("R04",),
         title="Which of two scores is better: comparing two AUCs with DeLong's test",
         question="CRP and procalcitonin were measured in the same patients. Which one picks out infection better?",
         idea=(
@@ -566,9 +565,8 @@ ENTRIES = [
             "that round. A higher AUC means better sorting of patients. It does not mean better predicted chances. "
             "Say a model gives each patient a chance of infection. Two more questions then matter. Are the "
             "chances right, group by group? That is calibration. How far are the chances from what happened? The "
-            "Brier score measures that. table.check_model_of gives both for a yes-or-no model (chapter 9). For a "
-            "column of chances made elsewhere, table.compare_to_truth gives both with show=\"how true the chances "
-            "are\"."
+            "Brier score measures that. table.check_model_of gives both for a yes-or-no model (chapter 9). The "
+            "next entry gives both for a column of chances made elsewhere."
         ),
         use_when=(
             "Two scores were measured on the same people, and the truth is known.",
@@ -582,8 +580,9 @@ ENTRIES = [
             "equal.",
             "One score is a model, and the other the same model plus one column. DeLong's test is then too "
             "cautious. Compare the two models with table.compare_models (chapter 9).",
-            "You want to know whether a model's predicted chances are right. Use table.check_model_of for "
-            "calibration and the Brier score (chapter 9).",
+            "You want to know whether predicted chances are right. Use show=\"how true the chances are\" in "
+            "table.compare_to_truth (next entry, this chapter), or table.check_model_of for your own model "
+            "(chapter 9).",
             "You want to see where one score beats the other. Draw both with chart.draw_trade_off_curve (this "
             "chapter).",
         ),
@@ -611,6 +610,78 @@ ENTRIES = [
             "smaller real gap can be found.",
             "The area only measures how well a test puts sick people above well people. It does not say whether a "
             "predicted chance of 30 % means 30 in 100.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps, batch E3: R07 (chances made elsewhere)
+    Entry(
+        keys=('table.compare_to_truth show="how true the chances are"', "table.compare_to_truth with_picture="),
+        checklist=("R07",),
+        title="Are chances made elsewhere right: the Brier score and the calibration slope",
+        question="A model made on other women gives each of my women a chance of diabetes. Are these chances "
+                 "right for my women?",
+        idea=(
+            "Say a model from another study gives each of 332 women a chance of diabetes. You know which women have "
+            "it. Are the chances right? compare_to_truth with show=\"how true the chances are\" checks a column of "
+            "chances from 0 to 1. Its other name is show=\"calibration\". The answer has three parts. The Brier score "
+            "is the average squared distance between each chance and what happened: 1 for yes, 0 for no. 0 is "
+            "perfect. Beside it stands the Brier score of giving everyone the share of yes. R DescTools works out "
+            "both, by the same route as check_model_of (chapter 9). Then logistic regressions (chapter 10) of the "
+            "truth on the log odds of the chances give two more numbers, as Cox proposed in 1958. The calibration "
+            "intercept asks whether the chances are too high or too low overall. The calibration intercept is also "
+            "called calibration in the large. 0 is right. Below 0, the chances are too high; above 0, too low. The "
+            "calibration slope asks whether the chances spread too far. 1 is right. Below 1, they are too extreme: "
+            "high chances too high, low ones too low. Above 1, they are too cautious. with_picture=True draws the "
+            "calibration picture instead (chapter 9). Chances of exactly 0 or 1 have no log odds. So they leave the "
+            "intercept and slope, with a note. If the fits find no answer, a note says so, and the Brier score still "
+            "holds."
+        ),
+        use_when=(
+            "The chances come from somewhere else: another study, a paper or another program.",
+            "You know for each row what really happened, yes or no.",
+            "There are at least about 100 rows with yes and 100 with no, as Vergouwe and colleagues advise, so the "
+            "slope is steadier.",
+            "You want to know whether the chances can be read as they stand, not only whether they sort the rows.",
+        ),
+        not_when=(
+            "The chances come from your own model of the same rows. Use table.check_model_of, which also gives the "
+            "Hosmer-Lemeshow test (chapter 9).",
+            "The column holds percents, from 0 to 100. simplydata then stops; divide it by 100 first with "
+            "table.add_column, as the stop shows (this chapter).",
+            "You only want to know how well a score sorts the rows. Use the AUC of table.compare_to_truth without "
+            "show= (this chapter).",
+            "There are fewer than about 100 rows with yes or with no. The slope and the picture are then unsteady; "
+            "lean on the Brier score, leave out with_picture=, and say so (this chapter).",
+        ),
+        code=("case:table.compare_to_truth|Pima.te, as the book reads it from R: chances of diabetes for 332 women "
+              "from a model of 200 other women (Pima.tr), the Brier score and the calibration intercept and slope",),
+        reading=(
+            "The code fits a model to the 200 women of \"Pima.tr\", from R. It explains diabetes from seven measures, "
+            "such as glucose and age. Then it gives each of the 332 women of \"Pima.te\" a chance of diabetes, in the "
+            "column \"risk\". The model never saw these women. Its own printout comes first; this entry reads only the "
+            "check. The Brier score is 0.139. Giving every woman the share with diabetes, 0.328, would give 0.221. So "
+            "the chances do much better than that dull guess. The calibration slope is 0.953 (95 % CI 0.738 to 1.17). "
+            "The interval includes 1, so the data cannot tell whether the chances are too extreme. The calibration "
+            "intercept is -0.0646 (95 % CI -0.355 to 0.225). There is no clear sign that the chances are too high or "
+            "too low overall. There are 109 women with diabetes and 223 without, so no note about few rows appears. "
+            "The second call prints the same lines and gives back the picture. Most of its ten dots lie close to the "
+            "diagonal. In a report, write it like this. \"On 332 women the model had not seen, the Brier score was "
+            "0.139 (0.221 for one chance for all). The calibration slope was 0.953 (95 % CI 0.738 to 1.17), and the "
+            "intercept -0.0646 (95 % CI -0.355 to 0.225).\""
+        ),
+        references=("brier1950", "cox1958", "vancalster2019", "vergouwe2005"),
+        terms=("calibration intercept", "calibration slope"),
+        further=(
+            "A weather forecast says there is a 30 % chance of rain. Is that forecast any good? One day cannot "
+            "tell you. It rains, or it does not.",
+            "But take all the days given a 30 % chance. If it rained on about 30 in 100 of them, the forecasts "
+            "were right. That is calibration.",
+            "Chances can go wrong in two ways. They can all be too high, or all too low. Or they can be too bold: "
+            "the high ones too high and the low ones too low.",
+            "The Brier score sums up how far the chances were from what happened, in one number. Smaller is "
+            "better. On its own, it is hard to judge. So compare it with a dull forecast that gives everyone the "
+            "same chance.",
+            "A model can work well where it was made and less well elsewhere. People and places differ. So check "
+            "its chances on new people before you trust them there.",
         ),
     ),
 ]
