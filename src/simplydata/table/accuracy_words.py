@@ -290,7 +290,7 @@ def roc_engine(truth01, score, level, positive_when, score_name, truth_words, cu
 
 CHANCES = "how true the chances are"  # compare_to_truth(show=), book gaps, batch E3 (R07)
 CHANCE_OTHERS = {"calibration": CHANCES, "brier": CHANCES, "brier score": CHANCES}
-FEW_EVENTS = 100  # fewer rows with or without it than this: the slope and the picture are unsteady (Vergouwe 2005)
+FEW_EVENTS = 100  # fewer rows with or without it than this: every number of the check is unsteady (Vergouwe 2005)
 
 
 def _level_words(level) -> str:
@@ -402,8 +402,9 @@ def chance_engine(truth01, chances, level, name, truth_words, with_picture):
     if why is None and min(used_yes, used_no) < FEW_EVENTS:
         print(f"Note: {min(used_yes, used_no)} of the {len(yi)} rows the calibration slope uses "
               f"{'have it' if used_yes <= used_no else 'do not have it'}; with fewer than {FEW_EVENTS} rows that have "
-              f"it and {FEW_EVENTS} that do not, the calibration slope and picture are unsteady (Vergouwe et al. 2005 "
-              "advise at least 100 of each when a model is checked on new data).")
+              f"it and {FEW_EVENTS} that do not, every number of this check is unsteady, the Brier score too: report "
+              "them with their intervals and say the sample is small (Vergouwe et al. 2005 suggest at least 100 of "
+              "each when a model is checked on new data, so the check can find chances that are clearly off).")
     print(f"Method: {brier_words}; the calibration intercept (calibration in the large) from statsmodels GLM Binomial "
           "with offset logit(chance) and a constant only, as R glm(y ~ 1 + offset(qlogis(p)), family = binomial); the "
           "calibration slope from statsmodels GLM Binomial of the truth on logit(chance), as R glm(y ~ qlogis(p), "

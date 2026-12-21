@@ -261,24 +261,26 @@ def _cases(Case):
 BOOK_MODEL_AVERAGES = """
     table = sdata.get_example("birthwt", from_r_package="MASS")
     table.turn_into_text("smoke").replace_values_in("smoke", {"0": "no", "1": "yes"})
-    lines = table.find_model_averages_of("bwt", over_range_of="lwt", for_each_group_in="smoke", using=["lwt", "smoke"],
-                                         with_picture=True)
-    lines.save("model_averages.pdf")
     changes = table.explain("low", using=["lwt", "smoke"], outcome="yes or no", show="changes in chance")
     forest = changes.start_chart().draw_forest_plot(x="change in chance", y="term")
     forest.save("changes_in_chance.pdf")
+    table.keep_rows_where("lwt", is_between=[85, 241])
+    lines = table.find_model_averages_of("bwt", over_range_of="lwt", for_each_group_in="smoke", using=["lwt", "smoke"],
+                                         with_picture=True)
+    lines.save("model_averages.pdf")
     band = lines.get_numbers_drawn().keep_rows_where("kind", is_equal_to="band")
     bars = forest.get_numbers_drawn().keep_rows_where("kind", is_equal_to="error bar")
-    {"non-smokers at 80 pounds, band low": band.get_cell_at(row=0, column="low"),
-     "non-smokers at 80 pounds, band high": band.get_cell_at(row=0, column="high"),
+    {"non-smokers at 85 pounds, band low": band.get_cell_at(row=0, column="low"),
+     "non-smokers at 85 pounds, band high": band.get_cell_at(row=0, column="high"),
      "smoking: change in chance": changes.get_cell_at(row=1, column="change in chance"),
      "smoking: its standard error": changes.get_cell_at(row=1, column="standard error"),
      "smoking: interval high, drawn": bars.get_cell_at(row=1, column="high")}
 """
 BOOK_MODEL_AVERAGES_R = """
     d <- data.frame(bwt, lwt, low, smoke = factor(ifelse(smoke == 1, "yes", "no")))
-    e <- as.data.frame(emmeans::emmeans(lm(bwt ~ lwt + smoke, data = d), ~ lwt | smoke,
-                                        at = list(lwt = seq(min(d$lwt), max(d$lwt), length.out = 50))))
+    k <- d[d$lwt >= 85 & d$lwt <= 241, ]  # the range of the non-smokers' weights, inside the smokers' too
+    e <- as.data.frame(emmeans::emmeans(lm(bwt ~ lwt + smoke, data = k), ~ lwt | smoke,
+                                        at = list(lwt = seq(min(k$lwt), max(k$lwt), length.out = 50))))
     e <- e[e$smoke == "no", ]
     # the average change in chance from no to yes, and its delta-method interval, from the definition
     f <- glm(low ~ lwt + smoke, family = binomial, data = d)
@@ -286,7 +288,7 @@ BOOK_MODEL_AVERAGES_R = """
     p1 <- plogis(drop(x1 %*% coef(f))); p0 <- plogis(drop(x0 %*% coef(f)))
     g <- colMeans(p1 * (1 - p1) * x1 - p0 * (1 - p0) * x0)
     ame <- mean(p1 - p0); se <- sqrt(drop(g %*% vcov(f) %*% g)); z <- qnorm(0.975)
-    list(`non-smokers at 80 pounds, band low` = e$lower.CL[1], `non-smokers at 80 pounds, band high` = e$upper.CL[1],
+    list(`non-smokers at 85 pounds, band low` = e$lower.CL[1], `non-smokers at 85 pounds, band high` = e$upper.CL[1],
          `smoking: change in chance` = ame, `smoking: its standard error` = se,
          `smoking: interval high, drawn` = ame + z * se)
 """

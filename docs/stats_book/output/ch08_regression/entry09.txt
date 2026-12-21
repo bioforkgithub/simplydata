@@ -1,24 +1,25 @@
 Loaded "birthwt" from the R package MASS: 189 rows, 11 columns (R utils::data(birthwt, package = "MASS")). Its row names are the first column, "row name".
 smoke is now text.
 Replaced 189 cells in smoke: "0" became "no" (115 cells), "1" became "yes" (74 cells).
-Model averages of "bwt" across "lwt" (50 values from 80.0 to 250; 189 rows), one line for each "smoke":
-  no:
-    lwt 80.0: average 2840 (95 % CI 2626 to 3054)
-    lwt 167: average 3208 (95 % CI 3031 to 3384)
-    lwt 250: average 3560 (95 % CI 3142 to 3978)
-  yes:
-    lwt 80.0: average 2568 (95 % CI 2340 to 2796)
-    lwt 167: average 2935 (95 % CI 2728 to 3143)
-    lwt 250: average 3288 (95 % CI 2851 to 3726)
-  (all 100 rows are in the table that comes back)
-Method: the model lm(bwt ~ lwt + smoke), then R emmeans::emmeans(m, ~ lwt | smoke, at = list(lwt = 50 evenly spaced values)).
-Gives back the chart (chart.draw_lines(x="lwt", y="model average", colour="smoke") and chart.draw_band(x="lwt", between=["95 % CI low", "95 % CI high"], colour="smoke") on its 100 rows of model averages); leave out with_picture= for the table.
 How much the chance that "low" is yes changes, on average over the 189 rows (average marginal effects):
   one more "lwt": -0.271 percentage points (95 % CI -0.504 to -0.0380; p = 0.023)
   "smoke" = yes instead of the first group: +14.3 percentage points (95 % CI 0.741 to 27.9; p = 0.039)
 Method: logistic regression (R glm(family = binomial)), then the change in the chance of yes for each row, averaged over the rows, as R marginaleffects avg_slopes() and statsmodels get_margeff(at="overall"); a group column changes from its first group; intervals and p-values by the delta method.
+Kept 187 of 189 rows where lwt is between 85 and 241 (both included). The table was changed (table.undo() takes it back).
+Model averages of "bwt" across "lwt" (50 values from 85.0 to 241; 187 rows), one line for each "smoke":
+  no:
+    lwt 85.0: average 2867 (95 % CI 2658 to 3075)
+    lwt 165: average 3194 (95 % CI 3018 to 3371)
+    lwt 241: average 3509 (95 % CI 3099 to 3919)
+  yes:
+    lwt 85.0: average 2599 (95 % CI 2377 to 2821)
+    lwt 165: average 2927 (95 % CI 2715 to 3138)
+    lwt 241: average 3241 (95 % CI 2807 to 3676)
+  (all 100 rows are in the table that comes back)
+Method: the model lm(bwt ~ lwt + smoke), then R emmeans::emmeans(m, ~ lwt | smoke, at = list(lwt = 50 evenly spaced values)).
+Gives back the chart (chart.draw_lines(x="lwt", y="model average", colour="smoke") and chart.draw_band(x="lwt", between=["95 % CI low", "95 % CI high"], colour="smoke") on its 100 rows of model averages); leave out with_picture= for the table.
 Read 200 drawn points in 4 layers: 2 lines, 2 bands.
 Kept 100 of 200 rows where kind is "band". The table was changed (table.undo() takes it back).
 Read 10 drawn points in 5 layers: 1 group of dots, 2 sets of error bar caps, 1 line, 1 set of error bars.
 Kept 2 of 10 rows where kind is "error bar". The table was changed (table.undo() takes it back).
-{'non-smokers at 80 pounds, band low': 2626.1798211899268, 'non-smokers at 80 pounds, band high': 3053.948620427179, 'smoking: change in chance': 0.14314543107645647, 'smoking: its standard error': 0.06925623221730531, 'smoking: interval high, drawn': 0.27888515192731744}
+{'non-smokers at 85 pounds, band low': 2658.4926428160193, 'non-smokers at 85 pounds, band high': 3074.813740160677, 'smoking: change in chance': 0.14314543107645608, 'smoking: its standard error': 0.06925623221730527, 'smoking: interval high, drawn': 0.278885151927317}

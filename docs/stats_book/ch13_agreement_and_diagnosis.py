@@ -620,26 +620,26 @@ ENTRIES = [
         question="A model made on other women gives each of my women a chance of diabetes. Are these chances "
                  "right for my women?",
         idea=(
-            "Say a model from another study gives each of 332 women a chance of diabetes. You know which women have "
+            "Say a model made on other women gives each of 332 women a chance of diabetes. You know which women have "
             "it. Are the chances right? compare_to_truth with show=\"how true the chances are\" checks a column of "
             "chances from 0 to 1. Its other name is show=\"calibration\". The answer has three parts. The Brier score "
             "is the average squared distance between each chance and what happened: 1 for yes, 0 for no. 0 is "
-            "perfect. Beside it stands the Brier score of giving everyone the share of yes. R DescTools works out "
-            "both, by the same route as check_model_of (chapter 9). Then logistic regressions (chapter 10) of the "
-            "truth on the log odds of the chances give two more numbers, as Cox proposed in 1958. The calibration "
+            "perfect. Beside it stands the Brier score of giving every row the same chance, the share of yes in these "
+            "rows. R DescTools works out both, as check_model_of does (chapter 9). Then two logistic regressions "
+            "(chapter 10) of the truth on the log odds of the chances give two more numbers. The calibration "
             "intercept asks whether the chances are too high or too low overall. The calibration intercept is also "
             "called calibration in the large. 0 is right. Below 0, the chances are too high; above 0, too low. The "
-            "calibration slope asks whether the chances spread too far. 1 is right. Below 1, they are too extreme: "
-            "high chances too high, low ones too low. Above 1, they are too cautious. with_picture=True draws the "
-            "calibration picture instead (chapter 9). Chances of exactly 0 or 1 have no log odds. So they leave the "
-            "intercept and slope, with a note. If the fits find no answer, a note says so, and the Brier score still "
-            "holds."
+            "calibration slope, which Cox proposed in 1958, asks whether the chances spread too far. 1 is right. "
+            "Below 1, they are too extreme. Above 1, they are too cautious. with_picture=True draws the calibration "
+            "picture instead (chapter 9). Chances of exactly 0 or 1 have no log odds. So those rows are left out of "
+            "the intercept and slope, and a note says so. If those two fits fail, a note says so; the Brier score is "
+            "still given."
         ),
         use_when=(
             "The chances come from somewhere else: another study, a paper or another program.",
             "You know for each row what really happened, yes or no.",
-            "There are at least about 100 rows with yes and 100 with no, as Vergouwe and colleagues advise, so the "
-            "slope is steadier.",
+            "There are at least 100 rows with yes and 100 with no. Vergouwe and colleagues suggest this as a "
+            "minimum, so the check can find chances that are clearly off.",
             "You want to know whether the chances can be read as they stand, not only whether they sort the rows.",
         ),
         not_when=(
@@ -649,24 +649,26 @@ ENTRIES = [
             "table.add_column, as the stop shows (this chapter).",
             "You only want to know how well a score sorts the rows. Use the AUC of table.compare_to_truth without "
             "show= (this chapter).",
-            "There are fewer than about 100 rows with yes or with no. The slope and the picture are then unsteady; "
-            "lean on the Brier score, leave out with_picture=, and say so (this chapter).",
+            "There are fewer than about 100 rows with yes or with no. Every number of the check is then unsteady, "
+            "the Brier score too. Report all three with their intervals, read the with_picture= picture with care, "
+            "and say the sample is small (this chapter).",
         ),
         code=("case:table.compare_to_truth|Pima.te, as the book reads it from R: chances of diabetes for 332 women "
               "from a model of 200 other women (Pima.tr), the Brier score and the calibration intercept and slope",),
         reading=(
-            "The code fits a model to the 200 women of \"Pima.tr\", from R. It explains diabetes from seven measures, "
-            "such as glucose and age. Then it gives each of the 332 women of \"Pima.te\" a chance of diabetes, in the "
-            "column \"risk\". The model never saw these women. Its own printout comes first; this entry reads only the "
-            "check. The Brier score is 0.139. Giving every woman the share with diabetes, 0.328, would give 0.221. So "
-            "the chances do much better than that dull guess. The calibration slope is 0.953 (95 % CI 0.738 to 1.17). "
-            "The interval includes 1, so the data cannot tell whether the chances are too extreme. The calibration "
-            "intercept is -0.0646 (95 % CI -0.355 to 0.225). There is no clear sign that the chances are too high or "
-            "too low overall. There are 109 women with diabetes and 223 without, so no note about few rows appears. "
-            "The second call prints the same lines and gives back the picture. Most of its ten dots lie close to the "
-            "diagonal. In a report, write it like this. \"On 332 women the model had not seen, the Brier score was "
-            "0.139 (0.221 for one chance for all). The calibration slope was 0.953 (95 % CI 0.738 to 1.17), and the "
-            "intercept -0.0646 (95 % CI -0.355 to 0.225).\""
+            "The code fits a model to the 200 women of \"Pima.tr\". It uses seven measures, such as glucose and age. "
+            "Then it gives each of the 332 women of \"Pima.te\" a chance of diabetes, in the column \"risk\". The "
+            "model never saw these women. But both sets come from one study, split at random. So this is a fair test "
+            "on new women of the same group, not in another place or time. The Brier score is 0.139. Giving every "
+            "woman the share with diabetes among these 332, 0.328, would give 0.221. So the chances beat that dull "
+            "guess. The calibration slope is 0.953 (95 % CI 0.738 to 1.17). The interval includes 1, so the data "
+            "cannot tell whether the chances are too extreme. The calibration intercept is -0.0646 (95 % CI -0.355 to "
+            "0.225). There is no clear sign that they are too high or too low overall. There are 109 women with "
+            "diabetes and 223 without, so no note about few rows appears. The second call's picture has ten dots, "
+            "most close to the diagonal. In a report, write it like this. \"On 332 women the model had not seen, the "
+            "Brier score was 0.139. It was 0.221 if every woman got the same chance, the share of yes. The "
+            "calibration slope was 0.953 (95 % CI 0.738 to 1.17), and the intercept -0.0646 (95 % CI -0.355 to "
+            "0.225).\""
         ),
         references=("brier1950", "cox1958", "vancalster2019", "vergouwe2005"),
         terms=("calibration intercept", "calibration slope"),
@@ -677,11 +679,11 @@ ENTRIES = [
             "were right. That is calibration.",
             "Chances can go wrong in two ways. They can all be too high, or all too low. Or they can be too bold: "
             "the high ones too high and the low ones too low.",
-            "The Brier score sums up how far the chances were from what happened, in one number. Smaller is "
+            "The Brier score averages how far the chances were from what happened, in one number. Smaller is "
             "better. On its own, it is hard to judge. So compare it with a dull forecast that gives everyone the "
             "same chance.",
-            "A model can work well where it was made and less well elsewhere. People and places differ. So check "
-            "its chances on new people before you trust them there.",
+            "A model often looks better on the rows it was made from. So check its chances on rows it never saw. "
+            "New people of the same group are a fair test. People from another place or time are a harder one.",
         ),
     ),
 ]

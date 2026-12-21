@@ -508,18 +508,19 @@ ENTRIES = [
                  "column change the chance of yes?",
         idea=(
             "Take 189 babies born in one hospital. A model explains each baby's weight from the mother's weight and "
-            "whether she smoked. The last entry gave the model averages along a number column as a table. "
-            "with_picture=True on find_model_averages_of draws them instead. With over_range_of=, it draws the line "
-            "of model averages. Around it lies a band: the 95 % confidence interval at each point. for_each_group_in= "
-            "gives one line and band for each group. Without over_range_of=, it draws one dot for each group, with "
-            "its interval as a bar. The numbers drawn are those of R emmeans, so the chart and the table agree. The "
-            "band is on the scale of the outcome, grams here. For a yes-or-no outcome it is on the scale of the "
-            "chance. Each line runs over the whole range of the number column. So check that each group has rows "
-            "along that range. A second picture asks how much a column changes the chance of yes. explain with "
-            "show=\"changes in chance\" works out that change for each row and averages it. This average change in "
-            "chance is what textbooks call the average marginal effect. draw_forest_plot then draws each change as a "
-            "dot with its interval, both as a share. It takes a bare pair of 95 % CI columns only if x is the one "
-            "column inside it on every row. So it never draws an interval round the wrong numbers."
+            "whether she smoked. The last entry gave its model averages as a table. with_picture=True on "
+            "find_model_averages_of draws them. With over_range_of=, it draws the line of model averages. Around it "
+            "lies a confidence band (chapter 7). for_each_group_in= gives one line and band for each group. Without "
+            "over_range_of=, it draws a dot for each group, with an interval bar. R emmeans gives the numbers, so "
+            "chart and table agree. The band is on the scale of the outcome, grams here. For a yes-or-no outcome, it "
+            "is a chance. Each line runs over the whole range of the number column. So check that each group has rows "
+            "along that range. A second picture asks how much a column moves the chance of yes. explain with "
+            "show=\"changes in chance\" finds it for each row. For a group column, it is the chance in the group "
+            "minus that in the first group. For a number column, it is the change per one unit. Then it averages "
+            "them. This average change in chance is what textbooks call the average marginal effect. draw_forest_plot "
+            "draws each change as a dot with its interval, as a share. The interval columns are just \"95 % CI low\" "
+            "and \"95 % CI high\". draw_forest_plot uses them only when x lies between them on every row. So it will "
+            "not take another column's interval by mistake."
         ),
         use_when=(
             "You want to show what a model expects, with its interval, rather than give a table.",
@@ -529,10 +530,11 @@ ENTRIES = [
         ),
         not_when=(
             "You want the numbers themselves. Leave out with_picture= for the table (last entry, this chapter).",
-            "You want the gaps between pairs of groups. with_picture= draws averages, not pairs; leave it out, "
-            "and use comparing= for other comparisons (this chapter).",
+            "You want the gaps between groups, not the averages. Leave out with_picture=, and use comparing= (this "
+            "chapter).",
             "A group has no rows over part of the range. Its line there rests on the other groups. Keep only the "
-            "rows of the range all groups share with table.keep_rows_where (chapter 1).",
+            "rows of the range the groups share with table.keep_rows_where, as this entry's code does (this "
+            "chapter).",
             "The rows come in groups, such as pupils of one school. Add grouped_by= so the intervals allow for "
             "it (chapter 12).",
         ),
@@ -540,18 +542,19 @@ ENTRIES = [
               "weight, one line for smokers and one for non-smokers, and the forest plot of the change in the "
               "chance of a low birth weight, read back from the charts",),
         reading=(
-            "The code reads the 189 births of \"birthwt\" from R. In smoke, 0 and 1 become \"no\" and \"yes\", a group "
-            "column. The model explains birth weight in grams from the mother's weight in pounds and smoke. At 80 "
-            "pounds, babies of mothers who did not smoke are expected to weigh 2840 grams (95 % CI 2626 to 3054). At "
-            "250 pounds it is 3560 (95 % CI 3142 to 3978). The model gives smoking one effect, so the smokers' line "
-            "lies 272 grams lower at every weight. The bands are widest at the heavy end: only 6 mothers weighed over "
-            "200 pounds. Mothers who did not smoke weighed 85 to 241 pounds. So the two ends of their line lie just "
-            "outside their data. The second picture is about a low birth weight. Babies of smokers had a chance 14.3 "
-            "percentage points higher, on average (95 % CI 0.741 to 27.9). Say smoking truly made no difference. Then "
-            "a change this big or bigger would turn up in about 4 studies of 100 (p = 0.039). The chart shows it as a "
-            "share, 0.143. Each extra pound of the mother changes the chance by -0.271 points. That dot sits near 0, "
-            "because a pound is a small step. In a report, write it like this. \"Babies of smokers had a 14.3 "
-            "percentage points higher chance of a low birth weight (95 % CI 0.741 to 27.9; p = 0.039).\""
+            "The code reads \"birthwt\" from R. The first picture models birth weight in grams on the mother's weight "
+            "in pounds and smoke. keep_rows_where keeps the non-smokers' range, 85 to 241 pounds. That leaves 187 "
+            "births. Smokers there weigh 85 to 235 pounds. For non-smokers at 85 pounds, the model expects 2867 grams "
+            "(95 % CI 2658 to 3075). At 241 pounds, it is 3509 (95 % CI 3099 to 3919). The smokers' line lies 268 "
+            "grams lower. The second picture comes from a separate yes-or-no model of all 189 births. Its outcome, "
+            "low, is a birth weight under 2500 grams. Keep each mother's own weight. Her chance if she smoked, minus "
+            "her chance if not, averages 14.3 percentage points (95 % CI 0.741 to 27.9). Say smoking truly made no "
+            "difference. Then a change this big or bigger would turn up in about 4 studies of 100 (p = 0.039). The "
+            "plain gap is 15.3 points (30 of 74 against 29 of 115). Each extra pound went with a change in chance of "
+            "-0.271 percentage points (95 % CI -0.504 to -0.0380; p = 0.023). Its dot sits near 0: a pound is a small "
+            "step. In a report, write it like this. \"Allowing for the mother's weight, smoking went with a 14.3 "
+            "percentage points higher chance of a low birth weight. This is the average change in chance (95 % CI "
+            "0.741 to 27.9; p = 0.039).\""
         ),
         references=("emmeans", "searle1980", "arelbundock2024"),
         terms=("change in chance",),
@@ -594,7 +597,7 @@ ENTRIES = [
         ),
         not_when=(
             "Each row stands for many identical rows that you want counted one by one. Repeat the rows first with "
-            "table.repeat_each_row_by (chapter 1), and say so.",
+            "table.repeat_each_row_by (chapter 20), and say so.",
             "You do not know how precise the rows are, only that the spread changes. Use robust_errors=True "
             "(this chapter).",
             "The spread changes with a column in a way you want to estimate. Use spread_changes_with= (this "

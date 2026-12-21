@@ -318,6 +318,7 @@ QUOTED_ELSEWHERE = {
         15: {"3.5"},                        # a response typed in the code
         16: {"3.0"},                        # exp(b) - 1, the yearly growth in %
         18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
+    8: {9: {"15.3"}},                       # the plain gap in low birth weight, 30/74 - 29/115 (R)
     9: {15: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger

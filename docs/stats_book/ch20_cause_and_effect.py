@@ -181,20 +181,21 @@ ENTRIES = [
         question="Did first-class passengers of the Titanic survive more often than third-class passengers of the "
                  "same sex and age?",
         idea=(
-            "First-class passengers of the Titanic survived more often than third-class ones. But the two classes "
-            "also differed in sex and age, which may matter for surviving too. In the last entry, partners had close "
-            "propensity scores. Exact matching is stricter. Each first-class passenger is compared only with "
-            "third-class passengers who share every value of allowing_for=. test_method=\"matching on same values\" "
-            "does this, as R MatchIt does with method = \"exact\". Rows with the same values form a set. A set with "
-            "rows of only one group is left out. Inside a set, the other group's rows are weighted to count as much "
-            "as the matched group's rows. So no propensity model is needed, and the matched columns end up exactly "
-            "alike. The price is rows. Each extra column splits the rows into smaller sets, and more sets lack a "
-            "partner. A number column with many values makes exact partners rare. So simplydata stops when a number "
-            "column has more than 10 values. Cut it into a few groups first with add_group_column. This is coarsened "
-            "exact matching. The wobble comes from robust (HC3) errors, as MatchIt's guide advises, since there are "
-            "no pairs. When rows of the group you match find no partner, the answer is the effect in the rows that "
-            "found a match. match_exactly_on= mixes the two ways. With test_method=\"matching\", it pairs rows on the "
-            "score, but only within sets of the same values in the named columns."
+            "First-class passengers of the Titanic survived more often than third-class ones. But the classes "
+            "differed in sex and age, which matter too. Exact matching is stricter than matching on the score (last "
+            "entry). Each first-class passenger is compared only with third-class passengers who share every value of "
+            "allowing_for=. So no propensity model is needed. test_method=\"matching on same values\" does this, as R "
+            "MatchIt does with method = \"exact\". Rows with the same values form a set; a set with only one group is "
+            "left out. Inside a set, the other group's rows are weighted to count as much as the matched rows. So the "
+            "matched columns end up exactly alike. effect_for= says whose effect you want: a group, such as "
+            "effect_for=\"1st\" (the effect among the treated, ATT), or \"everyone\". If rows of that group find no "
+            "partner, the answer is the effect in the rows that found a match. The price is rows. Each extra column "
+            "splits the rows into smaller sets. More sets then lack a partner. So simplydata stops when a number "
+            "column has more than 10 different values. Cut it into groups first with add_group_column. This is "
+            "coarsened exact matching. The balance table then shows the groups, not the numbers. The wobble comes "
+            "from robust (HC3) errors, as MatchIt's guide advises, since there are no pairs. match_exactly_on= mixes "
+            "the two ways. With test_method=\"matching\", it pairs rows on the score, but only within sets of the "
+            "same values."
         ),
         use_when=(
             "The columns that drive both the group and the outcome have only a few values each, such as sex.",
@@ -207,8 +208,9 @@ ENTRIES = [
             "A column that matters has many values, such as age in years. Cut it into groups with "
             "table.add_group_column (chapter 11), or match on the score with test_method=\"matching\" (last entry, "
             "this chapter).",
-            "Many rows of the group you match find no partner. The effect is then for few rows; use "
-            "test_method=\"weighting\" (this chapter).",
+            "Many rows of the group you match find no partner. Use fewer columns in allowing_for=, cut number "
+            "columns into fewer groups, or match on the score with test_method=\"matching\" (last entry, this "
+            "chapter).",
             "You need the effect for everyone, but rows of either group are left out. Use test_method=\"weighting\" "
             "(this chapter).",
             "A column that matters was not measured. allowing_for= holds only measured columns, so exact matching "
@@ -217,20 +219,20 @@ ENTRIES = [
         code=("case:table.compare_balanced_groups_of|Titanic, as the book reads it from R: first against third class, "
               "exact matching on sex and age (child or adult) (MatchIt exact, HC3 errors)",),
         reading=(
-            "The code reads R's \"Titanic\": counts of the 2201 people on board by class, sex, age and survival. "
-            "repeat_each_row_by makes one row per person. keep_rows_where keeps the 325 first-class and 706 "
-            "third-class passengers. Age is only known as child or adult. Every passenger of both classes found a "
-            "match. So the effect is for all first-class passengers: the effect among the treated. Before matching, "
-            "first class held fewer men and fewer children. The balance table gives -0.339 and -0.694. After "
-            "matching, both are 0.000. Survived is yes or no, so the effect is a difference in chance. First-class "
-            "passengers had a chance of surviving 0.328 higher than third-class passengers of the same sex and age "
-            "group (95 % CI 0.261 to 0.394). Say class truly made no difference. Then a gap this big or bigger would "
-            "turn up in fewer than 1 study in 10,000. But this is the effect of class only if nothing unmeasured "
-            "drives both class and survival. The classes differed in other ways that the table does not hold. Had "
-            "some first-class passengers found no partner, the column \"effect for\" would say \"rows that found a match "
-            "(ATM)\". In a report, write it like this. \"Exact matching on sex and age group kept all 325 first-class "
-            "and 706 third-class passengers. First class went with a 0.328 higher chance of surviving (95 % CI 0.261 "
-            "to 0.394; p < 0.0001).\""
+            "The code reads R's \"Titanic\": counts of all 2201 people on board, crew included. repeat_each_row_by "
+            "makes one row per person. keep_rows_where keeps the 325 first-class and 706 third-class passengers. Age "
+            "is only child or adult. Every passenger found a match, so the effect is for all first-class passengers "
+            "(ATT). Before matching, first class held fewer men and fewer children: -0.339 and -0.694. The second "
+            "looks big because so few first-class passengers were children. After matching, both are 0.000. So the "
+            "classes hold the same share of men and of children. Adults may still differ in age. Survived is yes or "
+            "no, so the effect is a risk difference (chapter 6). First class had a chance of surviving 0.328 higher "
+            "than like third-class passengers (95 % CI 0.261 to 0.394). Say class truly made no difference. Then a "
+            "gap this big or bigger would turn up in fewer than 1 study in 10,000. These are all the passengers, not "
+            "a sample. The interval treats them as one draw of such a ship. Class is not one treatment, either: it "
+            "bundles fare, deck, language and more. Unmeasured differences may also drive survival. In a report, "
+            "write it like this. \"Exact matching on sex and age group kept all 325 first-class and 706 third-class "
+            "passengers. First class went with a 0.328 higher chance of surviving (95 % CI 0.261 to 0.394; p < "
+            "0.0001).\""
         ),
         references=("stuart2010", "iacus2012", "ho2011", "greifer2026"),
         terms=("exact matching", "coarsened exact matching", "effect in the rows that found a match"),
@@ -241,8 +243,8 @@ ENTRIES = [
             "the same club and the same level. Nothing about those three can then explain a gap.",
             "The cost is that some runners find nobody who fits. They drop out. The answer is then about the "
             "runners who stayed, not about everyone who chose the shoe.",
-            "Ages in years make exact partners rare. So put ages into a few bands first, such as under 25, 25 to "
-            "34, and 35 or more. Then runners in the same band count as alike in age.",
+            "Ages in years make exact partners rare. So put ages into a few groups first, such as under 25, 25 to "
+            "34, and 35 or more. Then runners in the same group count as alike in age.",
         ),
     ),
     # ---------------------------------------------------------------- how a cause works: mediation

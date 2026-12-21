@@ -19,6 +19,15 @@ names the new word; a renamed option keeps working for one release and prints a 
   Matching" (Greifer 2026); six glossary terms (change in chance, calibration intercept, calibration slope, exact
   matching, coarsened exact matching, effect in the rows that found a match). Fixed: the balance table printed a
   standardised difference of about -1e-17 as -0.000; it is now 0.000 (a regression test fails on the old code).
+  After the three checks: chapter 8's reading says what the 14.3 points are (each mother's chance if she smoked minus
+  if not, averaged over the 189 mothers; the plain gap is 15.3), that low means under 2500 g and comes from its own
+  yes-or-no model, and the line now keeps the non-smokers' range (85 to 241 lb), so no quoted point lies outside the
+  data; chapter 13 says Pima.te is a random split of one study, cites Vergouwe's 100 and 100 as a minimum to find
+  chances that are clearly off, and the few-events note of compare_to_truth now says every number is unsteady, the
+  Brier score too (a test fails on the old note); chapter 20 names effect_for=, says what a balance of 0.000 means
+  after coarse groups, and advises fewer or coarser columns when rows find no partner. Pointers to keep_rows_where
+  and repeat_each_row_by now name a chapter that has them; Searle et al. (1980) gains its issue, and emmeans is the
+  2.0.5 that CI installs.
 - Book gaps, batch E3 (the statistics book's topic checklist): `find_model_averages_of(..., with_picture=True)` gives
   the chart of the model averages, a line with its 95 % band over `over_range_of=` (one for each group of
   `for_each_group_in=`) or a dot with its interval for each group, drawn from R emmeans' own numbers in emmeans'

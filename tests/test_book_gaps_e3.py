@@ -341,6 +341,15 @@ def test_chances_note_few_events(needs_r, capsys):
     assert "29 of the 94 rows the calibration slope uses have it" in out and "unsteady" in out
 
 
+def test_the_few_events_note_does_not_send_the_reader_to_the_brier_score_alone(needs_r, capsys):
+    # fix round of PR #178: with few events the Brier score is unsteady too, so the note says to report every number
+    table, _ = birthwt_chances()
+    table.compare_to_truth("risk", truth="low", show="how true the chances are")
+    out = capsys.readouterr().out
+    assert "the Brier score too" in out and "report them with their intervals" in out
+    assert "say the sample is small" in out and "calibration slope and picture are unsteady" not in out
+
+
 def test_a_slope_printed_as_1_is_not_called_above_or_below_1(needs_r, capsys):
     # chances from a model of the same rows: the slope is 1 and the intercept 0, up to the last digit of the fit
     table = sdata.get_example("clinic")
