@@ -119,6 +119,14 @@ jobs:
           Rscript -e 'pkgs <- strsplit(Sys.getenv("PKGS"), ",")[[1]];
           missing <- setdiff(pkgs, rownames(installed.packages())); cat("installing:", missing, "\n");
           if (length(missing)) install.packages(missing); for (p in pkgs) library(p, character.only = TRUE)'
+      # Stan's draws for one seed depend on the build of rstanarm (its models are compiled into the binary), and
+      # Posit builds the same rstanarm version again when what it is compiled against changes. On Linux, the jobs
+      # whose printed outputs are compared with the committed ones, the Bayesian packages come from one dated build
+      # (the reasons and the date are in the script; the docs rebuild runs the same script).
+      - name: Pin the Bayesian packages to one build (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")" Rscript .github/actions/setup-simplydata/pin_bayesian_packages.R
       # qvalue (Storey's q-values, add_adjusted_p_value_column(method="storey")) is on Bioconductor, not CRAN; it
       # has no compiled code. update = FALSE leaves the CRAN packages above as they are. Between a new R release and
       # the Bioconductor release for it (each spring), BiocManager refuses the release; then the devel branch is used.

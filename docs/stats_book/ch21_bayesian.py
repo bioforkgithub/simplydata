@@ -383,17 +383,17 @@ ENTRIES = [
             "A caution first, which the printout does not give: the 180 pupils come from 12 schools. Pupils in one school are alike, so these rows are "
             "not independent. This model ignores that, and its intervals cannot be fully trusted. The next entry "
             "allows for the schools. Each line gives the median and the credible interval. Each 1 more hour goes "
-            "with 2.82 more marks, from 2.31 to 3.35. Pupils who ate breakfast score 3.21 marks higher, from 0.507 "
-            "to 5.88. The spread around the model, sigma, is 8.67. Then come the priors. The specified ones are "
+            "with 2.82 more marks, from 2.30 to 3.33. Pupils who ate breakfast score 3.18 marks higher, from 0.494 "
+            "to 5.84. The spread around the model, sigma, is 8.67. Then come the priors. The specified ones are "
             "rstanarm's defaults. The adjusted ones are scaled to the data, and they are the ones used. For "
             "example, the prior of hours is a normal curve of scale 11.39 around 0. The "
-            "convergence line comes next. R-hat is at most 1.002, below the guide. The chains have at least 4868 "
-            "effective draws in the middle, for the median, and 2199 in the tails, for the interval's ends. "
+            "convergence line comes next. R-hat is at most 1.005, below the guide. The chains have at least 4581 "
+            "effective draws in the middle, for the median, and 2605 in the tails, for the interval's ends. "
             "Effective draws can exceed the 4,000 real draws, as here. There "
             "are 0 divergent transitions. So nothing argues against the draws. The method line names the seed. The "
             "data are made up. For rows that are truly independent, a report would say this. \"Each hour of "
-            "study went with 2.82 more marks (95 % credible interval 2.31 to 3.35; rstanarm default priors; R-hat "
-            "1.002).\""
+            "study went with 2.82 more marks (95 % credible interval 2.30 to 3.33; rstanarm default priors; R-hat "
+            "1.005).\""
         ),
         references=("gelman2008prior", "vehtari2021", "kruschke2021"),
         terms=("chain", "draws", "R-hat", "effective draws", "divergent transition", "weakly informative prior"),
@@ -445,20 +445,20 @@ ENTRIES = [
         code=('underneath:table.explain test_method="bayesian", grouped_by=',),
         reading=(
             "The model has hours and breakfast, as in the last entry. It also gives each of the 12 "
-            "schools its own starting level. Each 1 more hour goes with 2.80 more marks, from 2.37 to 3.23. The "
+            "schools its own starting level. Each 1 more hour goes with 2.80 more marks, from 2.39 to 3.24. The "
             "middle is almost the same as in the last entry. The interval is narrower, though. Hours vary within "
             "each school, so taking out the school differences makes this effect sharper. For a column that is "
             "the same for a whole school, the interval would usually get wider. The spread around the model, sigma, "
-            "is now 6.85, not 8.67. Part of what looked like noise "
-            "was the difference between schools. The variance between the schools is 31.8, from 13.4 to 90.9. "
+            "is now 6.86, not 8.67. Part of what looked like noise "
+            "was the difference between schools. The variance between the schools is 32.4, from 13.3 to 92.2. "
             "That is in squared marks. Its square root, about 6 marks, is the spread of the school levels. The "
             "interval is wide, because 12 schools tell little about a spread. The convergence line covers all 17 "
-            "parameters. R-hat is at most 1.003, below the guide "
-            "of 1.01. There are at least 794 effective draws in the middle and 1582 in the tails, and 0 "
+            "parameters. R-hat is at most 1.004, below the guide "
+            "of 1.01. There are at least 871 effective draws in the middle and 1454 in the tails, and 0 "
             "divergent transitions. These numbers come from the Linux computer that builds this book. In a "
             "report, write it like this. \"Allowing for schools, each hour went with 2.80 more marks (95 % "
-            "credible interval 2.37 to 3.23). The model was fitted with rstanarm (4 chains; R-hat at most "
-            "1.003).\""
+            "credible interval 2.39 to 3.24). The model was fitted with rstanarm (4 chains; R-hat at most "
+            "1.004).\""
         ),
         references=("vehtari2021", "kruschke2021", "gelman2013"),
         terms=("variance between the groups",),
