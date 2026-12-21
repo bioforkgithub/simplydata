@@ -339,7 +339,9 @@ def test_in_a_notebook_the_page_is_shown_below_the_cell(monkeypatch):
             self.data = data
 
     display.HTML, display.display = HTML, shown.append
-    monkeypatch.setitem(sys.modules, "IPython", types.ModuleType("IPython"))
+    ipython = types.ModuleType("IPython")
+    ipython.version_info = (9, 0, 0)  # matplotlib reads it when it makes its first canvas in the process
+    monkeypatch.setitem(sys.modules, "IPython", ipython)
     monkeypatch.setitem(sys.modules, "IPython.display", display)
     chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
     with contextlib.redirect_stdout(io.StringIO()):
