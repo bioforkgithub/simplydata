@@ -1,26 +1,28 @@
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
-Checking the model of "marks" (161 rows) in four pictures, as R plot(lm(marks ~ hours + sleep)):
-  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
-  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
-  3. scale-location: a flat line means the spread is the same everywhere;
-  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
-Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
-Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
-  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 2.11, df = 2; about 35 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.348).
-  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 2.18, df = 5; about 82 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.824).
-  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
-Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
-  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) fewer than 1 in 1000 studies would show this much if all were fine (p = 0.0009).
-Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. If the table is sorted by group, a flag can mean the rows of a group are alike: use grouped_by= (or robust_errors=). The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
-Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
-How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.01 and "sleep" 1.01. Above 5 a column's effect is hard to tell apart from the others'.
-What the further checks ask:
-  Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
-  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows?
-  White's specification test (chi-square): is the model's form or spread wrong?
-  RESET test (F): does a straight line fit? (adds the squares and cubes of the fitted values)
-  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0)
-  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them)
-  Lagrange multiplier test of linearity (chi-square): does a straight line fit? (adds the squares of the columns)
-Gives back the 12 numbers of the check as a table (show="numbers"); leave out show= for the pictures.
-Kept 1 of 12 rows where check is "Breusch-Pagan test (chi-square)". The table was changed (table.undo() takes it back).
+Loaded "Prestige" from the R package carData: 102 rows, 7 columns (R utils::data(Prestige, package = "carData")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline. 4 empty cells (R's NA). Its row names are the first column, "row name".
+Explaining "prestige" from "income", "education" and "women" (102 rows). Each effect below holds the other columns fixed:
+  intercept: -6.79, the expected "prestige" when every number column is 0.
+  income: each 1 more "income" goes with 0.00131 more "prestige" (95 % CI 0.000762 to 0.00186); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  education: each 1 more "education" goes with 4.19 more "prestige" (95 % CI 3.42 to 4.96); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  women: each 1 more "women" goes with 0.00891 less "prestige" (95 % CI -0.0692 to 0.0514); about 77 of 100 studies would show this much if there were truly none (p = 0.770).
+Method: linear model by least squares, as R lm(prestige ~ income + education + women).
+R squared = 0.798 (adjusted 0.792): the model explains about 80 % of the differences in "prestige". The model as a whole (F = 129, df = 3 and 98): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 716, BIC 729: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Checking what each column adds to the model of "prestige" (102 rows), 3 added-variable pictures, one for each effect (a group column has one for each group but the first), as R car::avPlots(lm(prestige ~ income + education + women)):
+  each puts what is left of "prestige" once the other columns are taken out against what is left of the column once the other columns are taken out; the slope of the line is the column's effect in the model, the same number explain() gives. A line with a clear slope means the column adds to the others; a dot far from the rest pulls the effect (show_rows_that_pull_model lists such rows).
+Numbers from statsmodels plot_partregress (the leftovers of two least-squares fits, and its line).
+Checking for bends in each number column of the model of "prestige" (102 rows), 3 component-plus-residual pictures, one for each number column (group columns cannot bend), as R car::crPlots(lm(prestige ~ income + education + women)):
+  each puts the column's part of the prediction plus the residuals against the column, with the model's straight line (dashed) and a LOWESS line. A LOWESS line that bends away from the straight line says the column needs a curve, such as curve_for="income" on explain().
+Numbers from statsmodels plot_ccpr (the part is the column times its effect, not centred; R car centres it, so its dots sit higher or lower by a fixed amount, with the same shape and slope); the smooth line is LOWESS (statsmodels lowess); R crPlots() draws a loess line instead, so the smooth lines can differ a little.
+Explaining "prestige" from "income", "education" and "women" (102 rows), with a smooth curve for "income". Each effect below holds the other columns fixed:
+  intercept: 7.50, the average "prestige" on the curves (each smooth curve averages 0), with the other number columns at 0 and the group columns at their baseline.
+  education: each 1 more "education" goes with 3.48 more "prestige" (95 % CI 2.66 to 4.30); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  women: each 1 more "women" goes with 0.0673 more "prestige" (95 % CI 0.00149 to 0.133); about 5 of 100 studies would show this much if there were truly none (p = 0.045).
+  "income" as a smooth curve: 3.65 effective degrees of freedom (1 would be a straight line); is the curve flat? F = 11.2: fewer than 1 in 10,000 studies would show this much if the curve were truly flat (p < 0.0001).
+Method: generalised additive model, run in R: mgcv::gam(prestige ~ s(income) + education + women, family = gaussian, method = "REML") (thin plate regression splines, the smoothness chosen by REML). The other effects with t-tests and 95 % intervals, the curves with the approximate tests of R summary.gam().
+How well it fits: adjusted R squared 0.831, and 84.1 % of the deviance explained. AIC 698, BIC 720: smaller is better, but only to compare models of the same rows (compare_models).
+Method: adjusted R squared and deviance explained as R summary.gam(); AIC and BIC as R AIC(), BIC().
+Note: a curve's shape is best seen in a picture: chart.draw_dots(...) with chart.draw_smooth_line() shows it.
+A link does not show that one thing causes the other.
+{'income': 0.0013135604282513583, 'education': 4.1866372746429255, 'women': -0.008905156742473433}

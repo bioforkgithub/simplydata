@@ -89,9 +89,37 @@ DUNCAN_F = """
     {"F": r.get_cell_at(row=3, column="statistic"), "df 1": r.get_cell_at(row=3, column="degrees of freedom 1"),
      "df 2": r.get_cell_at(row=3, column="degrees of freedom 2"), "p-value": r.get_cell_at(row=3, column="p-value")}
 """
+DUNCAN_BY_HAND = """
+    import numpy as np
+    from scipy import stats
+    def f_test(d, rows):
+        x = np.column_stack([np.ones(len(d)), d["income"], d["education"]])
+        y = d["prestige"].to_numpy(dtype=float)
+        b = np.linalg.lstsq(x, y, rcond=None)[0]
+        df = len(y) - 3
+        s2 = ((y - x @ b) ** 2).sum() / df
+        r = np.atleast_2d(np.asarray(rows, dtype=float))
+        rb = r @ b
+        f = rb @ np.linalg.solve(r @ np.linalg.inv(x.T @ x) @ r.T, rb) / (len(r) * s2)
+        return f, stats.f.sf(f, len(r), df)
+    f, p = f_test(data, [0, 1, -1])
+    f2, p2 = f_test(data[~data["occupation"].isin(["minister", "conductor"])], [0, 1, -1])
+    {"F": f, "p-value": p, "F without minister and conductor": f2,
+     "p-value without minister and conductor": p2}
+"""
 DUNCAN_R = """
     m <- lm(prestige ~ income + education)
 """
+
+
+def _school_csv() -> str:
+    """The practice table school as shipped with simplydata, for R to read itself (forward slashes for R)."""
+    from importlib.resources import files
+
+    return str(files("simplydata.data") / "school.csv").replace("\\", "/")
+
+
+SCHOOL_CSV = _school_csv()
 
 
 def _join(*parts: str) -> str:
@@ -363,6 +391,109 @@ def _cases(Case):
              """), r_tolerance=1e-9,
              note="statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are "
                   "compared after centring."),
+        # ---------------------------------------------------------------- batch E2: the statistics book's examples
+        Case("table.explain", "Duncan, as the book reads it from R: are the effects of income and education the same "
+             "size, with and without the two occupations that pull the model most", "Duncan",
+             "real data", option="test_whether=",
+             ours="""
+                 table = sdata.get_example("Duncan", from_r_package="carData")
+                 same = table.explain("prestige", using=["income", "education"], test_whether="income = education")
+                 table.show_rows_that_pull_model("prestige", using=["income", "education"])
+                 table.remove_rows_where("row name", is_one_of=["minister", "conductor"])
+                 fewer = table.explain("prestige", using=["income", "education"], test_whether="income = education")
+                 {"F": same.get_cell_at(row=3, column="statistic"), "p-value": same.get_cell_at(row=3, column="p-value"),
+                  "F without minister and conductor": fewer.get_cell_at(row=3, column="statistic"),
+                  "p-value without minister and conductor": fewer.get_cell_at(row=3, column="p-value")}
+             """, ours_r=("carData",),
+             parent=DUNCAN_BY_HAND, parent_label="the F tests worked out in NumPy and SciPy from the least-squares fit: "
+                                                 "(Rb)' [R (X'X)^-1 R']^-1 (Rb) / (q s^2)", parent_tolerance=1e-9,
+             r="""
+                 m <- lm(prestige ~ income + education)
+                 h <- car::linearHypothesis(m, "income = education")
+                 keep <- !(occupation %in% c("minister", "conductor"))
+                 f <- car::linearHypothesis(lm(prestige ~ income + education, subset = keep), "income = education")
+                 list(F = h$F[2], `p-value` = h[["Pr(>F)"]][2],
+                      `F without minister and conductor` = f$F[2],
+                      `p-value without minister and conductor` = f[["Pr(>F)"]][2])
+             """, r_packages=("car",), r_tolerance=1e-9,
+             note="The statistics book's example (chapter 9). Income and education are both percentages of the men in "
+                  "an occupation, so an equal effect is a fair question. Fox and Weisberg refit the model without "
+                  "minister and conductor, the rows that pull it most; the book shows both fits."),
+        Case("table.explain", "school: does an hour of study go with as many more marks as an hour of sleep, with "
+             "errors that allow pupils of one school to be alike (the numbers the statistics book quotes, chapter 9)", "made-up", "made-up",
+             option="test_whether= with robust_errors=",
+             ours="""
+                 table = sdata.get_example("school")
+                 test = table.explain("marks", using=["hours", "sleep"], robust_errors="school",
+                                      test_whether="hours = sleep")
+                 f = test.get_cell_at(row=3, column="statistic")
+                 residual_df = sdata.distribution("F", degrees_of_freedom_1=1, degrees_of_freedom_2=161 - 3)
+                 {"F": f, "degrees of freedom 2": test.get_cell_at(row=3, column="degrees of freedom 2"),
+                  "p-value": test.get_cell_at(row=3, column="p-value"),
+                  "p-value with the rows less the effects": residual_df.find_chance_that_value(is_above=f)}
+             """,
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 import simplydata as sdata
+                 d = sdata.get_example("school").as_pandas().dropna(subset=["marks", "hours", "sleep"])
+                 x = np.column_stack([np.ones(len(d)), d["hours"], d["sleep"]])
+                 y = d["marks"].to_numpy(dtype=float)
+                 b = np.linalg.lstsq(x, y, rcond=None)[0]
+                 u = y - x @ b
+                 bread = np.linalg.inv(x.T @ x)
+                 school = d["school"].to_numpy()
+                 groups = sorted(set(school))
+                 n, k, g = len(y), x.shape[1], len(groups)
+                 meat = sum(np.outer(x[school == s].T @ u[school == s], x[school == s].T @ u[school == s])
+                            for s in groups)
+                 v = bread @ meat @ bread * g / (g - 1) * (n - 1) / (n - k)   # CR1, the cluster correction
+                 r = np.array([0.0, 1.0, -1.0])
+                 f = (r @ b) ** 2 / (r @ v @ r)
+                 {"F": f, "degrees of freedom 2": g - 1, "p-value": stats.f.sf(f, 1, g - 1)}
+             """, parent_label="the cluster-robust (CR1) F test worked out in NumPy and SciPy, against F with "
+                               "groups - 1 degrees of freedom", parent_tolerance=1e-9,
+             r=f"""
+                 d <- utils::read.csv("{SCHOOL_CSV}")
+                 m <- lm(marks ~ hours + sleep, data = d)
+                 h <- car::linearHypothesis(m, "hours = sleep", vcov. = sandwich::vcovCL(m, cluster = ~ school))
+                 list(F = h$F[2], `p-value with the rows less the effects` = h[["Pr(>F)"]][2])
+             """, r_packages=("car", "sandwich"), r_tolerance=1e-9,
+             note="The numbers the statistics book quotes (chapter 9) for a test with cluster-robust errors, on the made-up "
+                  "practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with "
+                  "sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158), so its p-value "
+                  "is checked against the F distribution on 158 degrees of freedom."),
+        Case("table.check_model_of", "Prestige, as the book reads it from R: the added-variable and "
+             "component-plus-residual pictures of prestige from income, education and women, and a curve for "
+             "income", "Prestige", "real data", option='show="bends in each column"',
+             ours="""
+                 table = sdata.get_example("Prestige", from_r_package="carData")
+                 straight = table.explain("prestige", using=["income", "education", "women"])
+                 adds = table.check_model_of("prestige", using=["income", "education", "women"],
+                                             show="what each column adds")
+                 adds.save("what_each_column_adds.png")
+                 bends = table.check_model_of("prestige", using=["income", "education", "women"],
+                                              show="bends in each column")
+                 bends.save("bends_in_each_column.png")
+                 table.explain("prestige", using=["income", "education", "women"], curve_for="income")
+                 {"income": straight.get_cell_at(row=1, column="estimate"),
+                  "education": straight.get_cell_at(row=2, column="estimate"),
+                  "women": straight.get_cell_at(row=3, column="estimate")}
+             """, ours_r=("carData", "mgcv"),
+             parent="""
+                 import numpy as np
+                 x = np.column_stack([np.ones(len(data)), data["income"], data["education"], data["women"]])
+                 b = np.linalg.lstsq(x, data["prestige"].to_numpy(dtype=float), rcond=None)[0]
+                 {"income": b[1], "education": b[2], "women": b[3]}
+             """, parent_label="the least-squares effects worked out in NumPy; each is the slope of its "
+                               "added-variable picture", parent_tolerance=1e-9,
+             r="""
+                 m <- lm(prestige ~ income + education + women)
+                 list(income = coef(m)[["income"]], education = coef(m)[["education"]], women = coef(m)[["women"]])
+             """, r_tolerance=1e-9,
+             note="The statistics book's example (chapter 9), Fox's own crPlots example, where income bends. The "
+                  "pictures' dots are checked against R in the two cases above; this case checks the effects each "
+                  "line's slope equals. The pictures are saved for the book."),
         Case("table.find_change_points_in", "the Nile, as the book reads it from R: Pettitt's test, the PELT search and "
              "the autocorrelation of each piece", "Nile", "real data", option='based_on="ranks"',
              ours="""

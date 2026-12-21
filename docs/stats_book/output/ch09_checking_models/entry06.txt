@@ -1,24 +1,32 @@
-Found 12 of 180 rows with a Cook's distance above 4 / 180 = 0.0222:
-  row 47: marks 68.0, hours 2.40, breakfast "yes": Cook's distance 0.0459, leverage 0.0151, studentised residual 3.06
-  row 14: marks 46.0, hours 9.90, breakfast "yes": Cook's distance 0.0446, leverage 0.0310, studentised residual -2.07
-  row 68: marks 82.0, hours 12.3, breakfast "yes": Cook's distance 0.0408, leverage 0.0582, studentised residual 1.41
-  row 40: marks 20.0, hours 3.20, breakfast "no": Cook's distance 0.0385, leverage 0.0183, studentised residual -2.53
-  row 51: marks 62.0, hours 3.10, breakfast "no": Cook's distance 0.0377, leverage 0.0186, studentised residual 2.48
-  row 60: marks 74.0, hours 9.70, breakfast "no": Cook's distance 0.0360, leverage 0.0365, studentised residual 1.70
-  row 34: marks 21.0, hours 2.60, breakfast "no": Cook's distance 0.0333, leverage 0.0206, studentised residual -2.20
-  row 38: marks 48.0, hours 9.60, breakfast "yes": Cook's distance 0.0284, leverage 0.0283, studentised residual -1.72
-  row 30: marks 37.0, hours 7.60, breakfast "yes": Cook's distance 0.0273, leverage 0.0149, studentised residual -2.35
-  row 90: marks 23.0, hours 1.80, breakfast "yes": Cook's distance 0.0264, leverage 0.0184, studentised residual -2.08
-  ... and 2 more rows above 0.0222.
-Leverage: how unusual a row's values in using= are (the average is 0.0167). Studentised residual: how far the row lies from the model, in standard errors (beyond 2 or 3 is unusual).
-Method: statsmodels OLSInfluence, as R cooks.distance(), hatvalues() and rstudent(). The row numbers count from 0 in the whole table, as in Python; remove a row only for a reason (a mistake in the data), and say so.
-Gives back a table of the 12 rows found, the biggest first.
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
-Every row of the model of "marks" (161 rows, 3 effects) with three more measures of how much it pulls the model:
-  pull on <effect> (DFBETAS): how far each effect would move without the row, in its standard errors; 17 rows are above the usual cut-off 2 / sqrt(161) = 0.158 for at least one effect;
-  pull on own prediction (DFFITS): how far the row's own predicted value would move without it; 9 rows are above 2 * sqrt(3 / 161) = 0.273;
-  pull on errors (covariance ratio): above 1 the row makes the standard errors smaller, below 1 bigger; 16 rows are further from 1 than 3 * 3 / 161 = 0.0559.
-Cut-offs are rules of thumb (Belsley, Kuh and Welsch 1980) that flag rows to look at, not rows to remove: remove a row only for a reason (a mistake in the data), and say so.
-Method: statsmodels OLSInfluence (dfbetas, dffits, cov_ratio), as R dfbetas(), dffits() and covratio(); Cook's distance, leverage and the studentised residual as without show=. The row numbers count from 0 in the whole table.
-Gives back a table of all 161 rows, in table order.
-Kept 4 columns: row, pull on hours, pull on own prediction, pull on errors.
+Kept 90 of 180 rows where shop is "Northgate". The table was changed (table.undo() takes it back).
+Note: 7 rows with an empty cell in "sales" or "customers" were skipped.
+Checking the model of "sales" (83 rows) in five pictures, as R plot(lm(sales ~ customers)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+  5. recursive CUSUM (rows in "date" order): the line should stay between the 95 % bounds when the effects stay the same over time (statsmodels recursive_olsresiduals).
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
+  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 13.9, df = 1; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0002).
+  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 15.0, df = 2; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0006).
+Further checks (rows in "date" order) that flag a problem (p below 0.05); show="numbers" gives all 12:
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows? about 5 of 100 studies would show this much if all were fine (p = 0.048).
+  White's specification test (chi-square): is the model's form or spread wrong? about 1 of 100 studies would show this much if all were fine (p = 0.006).
+  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them) about 2 of 100 studies would show this much if all were fine (p = 0.020).
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
+What the further checks ask:
+  Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
+  Breusch-Godfrey test (chi-square): are residuals up to 4 rows apart alike?
+  Lagrange multiplier test for autocorrelation (chi-square): the same question from the residuals' own 4 earlier values alone
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows?
+  ARCH test (chi-square): does the spread come in bursts over time?
+  White's specification test (chi-square): is the model's form or spread wrong?
+  RESET test (F): does a straight line fit? (adds the squares and cubes of the fitted values)
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0)
+  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them)
+  Lagrange multiplier test of linearity (chi-square): does a straight line fit? (adds the squares of the columns)
+  OLS-CUSUM test (sup |B|): do the effects stay the same over time?
+  Hansen's test (L): do the effects and the spread stay the same over time? (statsmodels gives no p-value; compare with Hansen's 1992 table for this many values)
+Gives back the 15 numbers of the check as a table (show="numbers"); leave out show= for the pictures.
+Kept 1 of 15 rows where check is "Breusch-Godfrey test (chi-square)". The table was changed (table.undo() takes it back).

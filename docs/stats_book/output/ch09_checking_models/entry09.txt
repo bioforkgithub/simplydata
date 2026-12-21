@@ -1,20 +1,32 @@
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
-Comparing two models of "marks" on the same 161 rows:
-  using= marks ~ hours: AIC = 1163, BIC = 1172 (3 values estimated)
-  against= marks ~ sleep: AIC = 1229, BIC = 1238 (3 values estimated)
-Lower AIC: the using= model (by 65.9).
-J test: does the against= model add to the using= model? (t = 3.12): about 2 of 1000 studies would show this much if the using= model were enough (p = 0.002).
-J test: does the using= model add to the against= model? (t = 9.72): fewer than 1 in 10,000 studies would show this much if the against= model were enough (p < 0.0001).
-Method: statsmodels compare_j, both ways, as R lmtest::jtest(). If both p-values are small, neither model is enough; if neither is, the data cannot choose between them.
-Method: both models fitted as lm(marks ~ hours) and the other; AIC and BIC as R AIC() and BIC().
-Kept 2 of 4 rows where statistic name is "t". The table was changed (table.undo() takes it back).
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
-Comparing two models of "marks" on the same 161 rows:
-  using= marks ~ hours: AIC = 1163, BIC = 1172 (3 values estimated)
-  against= marks ~ sleep: AIC = 1229, BIC = 1238 (3 values estimated)
-Lower AIC: the using= model (by 65.9).
-Cox test: does the against= model add to the using= model? (z = -9.31): fewer than 1 in 10,000 studies would show this much if the using= model were enough (p < 0.0001).
-Cox test: does the using= model add to the against= model? (z = -162): fewer than 1 in 10,000 studies would show this much if the against= model were enough (p < 0.0001).
-Method: statsmodels compare_cox, both ways, as R lmtest::coxtest(). If both p-values are small, neither model is enough; if neither is, the data cannot choose between them.
-Method: both models fitted as lm(marks ~ hours) and the other; AIC and BIC as R AIC() and BIC().
-Kept 2 of 4 rows where statistic name is "z". The table was changed (table.undo() takes it back).
+Loaded "Duncan" from the R package carData: 45 rows, 5 columns (R utils::data(Duncan, package = "carData")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline. Its row names are the first column, "row name".
+Explaining "prestige" from "income" and "education" (45 rows). Each effect below holds the other columns fixed:
+  intercept: -6.06, the expected "prestige" when every number column is 0.
+  income: each 1 more "income" goes with 0.599 more "prestige" (95 % CI 0.357 to 0.840); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  education: each 1 more "education" goes with 0.546 more "prestige" (95 % CI 0.348 to 0.744); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear model by least squares, as R lm(prestige ~ income + education).
+R squared = 0.828 (adjusted 0.820): the model explains about 83 % of the differences in "prestige". The model as a whole (F = 101, df = 2 and 42): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 366, BIC 373: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.
+Test of "income = education": F = 0.0682, df = 1 and 42. If "income = education" were truly so, a difference from it this big or bigger would turn up in about 80 of 100 studies like this one (p = 0.795). This does not show that "income = education" holds; the data cannot tell.
+Method: statsmodels OLS f_test("income = education"), an F test, as R car::linearHypothesis(m, "income = education").
+Found 3 of 45 rows with a Cook's distance above 4 / 45 = 0.0889:
+  row 5: prestige 87.0, income 21.0, education 84.0: Cook's distance 0.566, leverage 0.173, studentised residual 3.13
+  row 15: prestige 38.0, income 76.0, education 34.0: Cook's distance 0.224, leverage 0.195, studentised residual -1.70
+  row 8: prestige 52.0, income 67.0, education 87.0: Cook's distance 0.0990, leverage 0.0544, studentised residual -2.40
+Leverage: how unusual a row's values in using= are (the average is 0.0667). Studentised residual: how far the row lies from the model, in standard errors (beyond 2 or 3 is unusual).
+Method: statsmodels OLSInfluence, as R cooks.distance(), hatvalues() and rstudent(). The row numbers count from 0 in the whole table, as in Python; remove a row only for a reason (a mistake in the data), and say so.
+Gives back a table of the 3 rows found, the biggest first.
+Removed 2 of 45 rows where row name is one of "minister", "conductor". 43 rows left. The table was changed (table.undo() takes it back).
+Explaining "prestige" from "income" and "education" (43 rows). Each effect below holds the other columns fixed:
+  intercept: -6.41, the expected "prestige" when every number column is 0.
+  income: each 1 more "income" goes with 0.867 more "prestige" (95 % CI 0.621 to 1.11); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  education: each 1 more "education" goes with 0.332 more "prestige" (95 % CI 0.133 to 0.532); about 2 of 1000 studies would show this much if there were truly none (p = 0.002).
+Method: linear model by least squares, as R lm(prestige ~ income + education).
+R squared = 0.876 (adjusted 0.870): the model explains about 88 % of the differences in "prestige". The model as a whole (F = 141, df = 2 and 40): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 336, BIC 343: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.
+Test of "income = education": F = 6.51, df = 1 and 40. If "income = education" were truly so, a difference from it this big or bigger would turn up in about 1 of 100 studies like this one (p = 0.015).
+Method: statsmodels OLS f_test("income = education"), an F test, as R car::linearHypothesis(m, "income = education").
+{'F': 0.06823286005991161, 'p-value': 0.7952039941083394, 'F without minister and conductor': 6.512578743290906, 'p-value without minister and conductor': 0.014636230661197364}

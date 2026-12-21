@@ -1,19 +1,4 @@
-Loaded "swiss" from the R package datasets: 47 rows, 7 columns (R utils::data(swiss, package = "datasets")). Its row names are the first column, "row name".
-Choosing the columns that predict "Fertility" step by step, R stats::step(); 47 rows, 5 columns to choose from:
-  start: all columns, AIC = 190.69
-  step 1: took out "Examination", AIC = 189.86
-  no other step lowers the AIC, so the search stops here.
-  kept 4 of 5: "Agriculture", "Education", "Catholic" and "Infant.Mortality"; left out: "Examination"
-How: starting from the model with every column, each step takes out the column (or puts back one taken out before) that lowers the AIC most, and the search stops when no step lowers it; AIC as R step() counts it for a straight-line model (extractAIC: n log(RSS / n) + 2 k, which differs from AIC() by the same amount for every model of these rows, so the steps are the same).
-Warning: The p-values of the final model are too small, and its effects too far from 0, because the same data chose the columns (Whittingham et al. 2006; Harrell 2015). The lasso, the default (leave out test_method=), is the steadier choice.
-Method: R stats::step(lm(Fertility ~ Agriculture + Examination + Education + Catholic + Infant.Mortality), direction = "both") (k = 2, AIC), the same steps as MASS::stepAIC(); the effects and p-values are those of the final model (summary()).
-         step              term what happened         AIC   estimate  standard error       p-value   kept
-0       start       all columns           NaN  190.691346        NaN             NaN           NaN   None
-1      step 1       Examination     taken out  189.860622        NaN             NaN           NaN   None
-2  model left       (intercept)           NaN         NaN  62.101312        9.604886  8.491981e-08   None
-3  model left       Agriculture           NaN         NaN  -0.154617        0.068190  2.856968e-02   True
-4  model left       Examination           NaN         NaN        NaN             NaN           NaN  False
-5  model left         Education           NaN         NaN  -0.980264        0.148137  5.139985e-08   True
-6  model left          Catholic           NaN         NaN   0.124666        0.028894  9.503030e-05   True
-7  model left  Infant.Mortality           NaN         NaN   1.078442        0.381866  7.220378e-03   True
-{'AIC at the start': 190.69134631930945, 'AIC at the end': 189.86062194274263, 'Education': -0.9802638289535366, 'Infant.Mortality': 1.078442170117675}
+Checking the model of "marks" on rows it did not see (180 rows): the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by a model fitted to the other 9.
+  marks ~ hours: mean squared error 78.0 on the left-out rows (bias-corrected 77.9), 75.9 on the rows it was fitted to
+Mean squared error: the average squared distance between the value and the prediction; lower is better. A model that does much better on its own rows than on the left-out rows follows chance details of these rows (overfitting).
+Method: R boot::cv.glm(d, glm(..., family = gaussian), K = 10) after set.seed(1) for each model (the same split for every model): delta[1] is the error on the left-out rows, delta[2] that error adjusted for fitting to 9 parts of the rows instead of all (Davison & Hinkley 1997). cv.glm's own default leaves out one row at a time; simplydata sets K = 10.

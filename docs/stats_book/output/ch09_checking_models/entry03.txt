@@ -23,4 +23,4 @@ What the further checks ask:
   Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them)
   Lagrange multiplier test of linearity (chi-square): does a straight line fit? (adds the squares of the columns)
 Gives back the 12 numbers of the check as a table (show="numbers"); leave out show= for the pictures.
-Kept 1 of 12 rows where check is "Rainbow test (F)". The table was changed (table.undo() takes it back).
+Kept 1 of 12 rows where check is "Breusch-Pagan test (chi-square)". The table was changed (table.undo() takes it back).
