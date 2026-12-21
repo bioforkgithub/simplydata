@@ -10,17 +10,6 @@ Method: AIC and BIC as R AIC(), BIC().
 A link does not show that one thing causes the other.
 Test of "income = education": F = 0.0682, df = 1 and 42. If "income = education" were truly so, a difference from it this big or bigger would turn up in about 80 of 100 studies like this one (p = 0.795). This does not show that "income = education" holds; the data cannot tell.
 Method: statsmodels OLS f_test("income = education"), an F test, as R car::linearHypothesis(m, "income = education").
-Explaining "prestige" from "income" and "education" (45 rows). Each effect below holds the other columns fixed:
-  intercept: -6.06, the expected "prestige" when every number column is 0.
-  income: each 1 more "income" goes with 0.599 more "prestige" (95 % CI 0.357 to 0.840); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  education: each 1 more "education" goes with 0.546 more "prestige" (95 % CI 0.348 to 0.744); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: linear model by least squares, as R lm(prestige ~ income + education).
-R squared = 0.828 (adjusted 0.820): the model explains about 83 % of the differences in "prestige". The model as a whole (F = 101, df = 2 and 42): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
-How well it fits: AIC 366, BIC 373: smaller is better, but only to compare models of the same rows (compare_models).
-Method: AIC and BIC as R AIC(), BIC().
-A link does not show that one thing causes the other.
-Test of "income = 0" and "education = 0" together: F = 101, df = 2 and 42. If "income = 0" and "education = 0" were both truly so, a difference from them this big or bigger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
-Method: statsmodels OLS f_test(["income = 0", "education = 0"]), an F test, as R car::linearHypothesis(m, c("income = 0", "education = 0")).
 Found 3 of 45 rows with a Cook's distance above 4 / 45 = 0.0889:
   row 5: prestige 87.0, income 21.0, education 84.0: Cook's distance 0.566, leverage 0.173, studentised residual 3.13
   row 15: prestige 38.0, income 76.0, education 34.0: Cook's distance 0.224, leverage 0.195, studentised residual -1.70
@@ -36,5 +25,8 @@ Explaining "prestige" from "income" and "education" (43 rows). Each effect below
 Method: linear model by least squares, as R lm(prestige ~ income + education).
 R squared = 0.876 (adjusted 0.870): the model explains about 88 % of the differences in "prestige". The model as a whole (F = 141, df = 2 and 40): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: AIC 336, BIC 343: smaller is better, but only to compare models of the same rows (compare_models).
-
-... (20 more lines)
+Method: AIC and BIC as R AIC(), BIC().
+A link does not show that one thing causes the other.
+Test of "income = education": F = 6.51, df = 1 and 40. If "income = education" were truly so, a difference from it this big or bigger would turn up in about 1 of 100 studies like this one (p = 0.015).
+Method: statsmodels OLS f_test("income = education"), an F test, as R car::linearHypothesis(m, "income = education").
+{'F': 0.06823286005991161, 'p-value': 0.7952039941083394, 'F without minister and conductor': 6.512578743290906, 'p-value without minister and conductor': 0.014636230661197364}
