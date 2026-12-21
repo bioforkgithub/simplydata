@@ -75,6 +75,11 @@ runs:
         tryCatch(BiocManager::install("qvalue", update = FALSE, ask = FALSE), error = function(e)
         BiocManager::install("qvalue", version = "devel", update = FALSE, ask = FALSE)) };
         for (p in c(pkgs, "qvalue")) library(p, character.only = TRUE)'
+    # The Bayesian packages from one dated build, as in tests.yml (Stan's draws depend on rstanarm's build)
+    - if: inputs.r == 'true'
+      name: Pin the Bayesian packages to one build
+      shell: bash
+      run: CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")" Rscript "${{ github.action_path }}/pin_bayesian_packages.R"
     - if: inputs.r == 'true'
       name: Tell rpy2 where R is
       shell: bash

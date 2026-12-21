@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-21. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51715 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51662 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527819065743 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736488456413 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774014530503 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192985314921 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877300578826 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215866685416 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208366923183 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549659355097 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324674336191 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528484754894 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735547664543 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774146650479 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192992765249 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877281258394 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215904896615 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208566652661 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549758136007 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246674016457 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9071,9 +9071,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -62698,118 +62698,6 @@ Note: R car::avPlots() draws these residuals; the slope equals income's effect i
 
 Note: statsmodels plot_ccpr draws the part without centring and R car crPlots() centres it, so both are compared after centring.
 
-### `table.find_model_averages_of with_picture=`
-
-**lalonde: earnings in 1978 by age, allowing for race; the line of model averages and its 95 % band, read back from the chart (emmeans)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| average at age 16 | R | 6036.73129401429 | 6036.73129401429 | relative 1e-09 | pass |
-| average at the 25th age | R | 7377.33015890111 | 7377.33015890111 | relative 1e-09 | pass |
-| average at age 55 | R | 8773.78730982488 | 8773.78730982488 | relative 1e-09 | pass |
-| low at age 16 | R | 5072.34441025868 | 5072.34441025868 | relative 1e-09 | pass |
-| high at age 16 | R | 7001.11817776989 | 7001.11817776989 | relative 1e-09 | pass |
-| low at the 25th age | R | 6515.57392285913 | 6515.57392285913 | relative 1e-09 | pass |
-| high at the 25th age | R | 8239.08639494309 | 8239.08639494309 | relative 1e-09 | pass |
-| low at age 55 | R | 6945.40829208096 | 6945.40829208096 | relative 1e-09 | pass |
-| high at age 55 | R | 10602.1663275688 | 10602.1663275688 | relative 1e-09 | pass |
-
-Note: The chart draws emmeans' own numbers; the line and the edges of the band are read back from the drawn chart at the first, 25th and last of the 50 ages.
-
-**lalonde: earnings in 1978 by age with schooling held at its average; the line and band against R predict(interval = "confidence") (a second route)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| average at age 16 | R | 5688.25842441782 | 5688.25842441782 | relative 1e-09 | pass |
-| average at age 55 | R | 9479.31164189539 | 9479.31164189539 | relative 1e-09 | pass |
-| low at age 55 | R | 7741.99535573378 | 7741.99535573378 | relative 1e-09 | pass |
-| high at age 55 | R | 11216.627928057 | 11216.627928057 | relative 1e-09 | pass |
-
-Note: For a least-squares model of number columns only, emmeans at the average of the other column is the prediction of R predict(); this route does not call emmeans.
-
-**lalonde: the model average of earnings in 1978 for each race, allowing for age, drawn as dots with their 95 % intervals (emmeans)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| black average | R | 5771.81831002962 | 5771.81831002962 | relative 1e-09 | pass |
-| black low | R | 4835.97885144658 | 4835.97885144658 | relative 1e-09 | pass |
-| black high | R | 6707.65776861265 | 6707.65776861265 | relative 1e-09 | pass |
-| hispan average | R | 7208.21464236897 | 7208.21464236897 | relative 1e-09 | pass |
-| hispan low | R | 5493.2331708192 | 5493.2331708192 | relative 1e-09 | pass |
-| hispan high | R | 8923.19611391874 | 8923.19611391874 | relative 1e-09 | pass |
-| white average | R | 7522.59889285029 | 7522.59889285029 | relative 1e-09 | pass |
-| white low | R | 6677.63817554303 | 6677.63817554303 | relative 1e-09 | pass |
-| white high | R | 8367.55961015756 | 8367.55961015756 | relative 1e-09 | pass |
-
-### `table.compare_to_truth show="how true the chances are"`
-
-**birthwt: chances of a low birth weight from a model of the white mothers, checked on the other mothers: Brier score (DescTools), calibration intercept and slope (R glm)** (real data; data: birthwt)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| Brier score | R | 0.266428483267969 | 0.266428483267969 | relative 1e-08 | pass |
-| Brier score of always predicting the share | R | 0.237252861602497 | 0.237252861602497 | relative 1e-08 | pass |
-| calibration intercept | R | 1.27838456959847 | 1.27838456959847 | relative 1e-08 | pass |
-| calibration intercept low | R | 0.833967562075435 | 0.833967562075437 | relative 1e-08 | pass |
-| calibration intercept high | R | 1.72280157712151 | 1.72280157712151 | relative 1e-08 | pass |
-| calibration slope | R | 0.866382063884218 | 0.866382063884218 | relative 1e-08 | pass |
-| calibration slope low | R | 0.25968351621547 | 0.25968351621547 | relative 1e-08 | pass |
-| calibration slope high | R | 1.47308061155297 | 1.47308061155297 | relative 1e-08 | pass |
-
-Note: The chances are made outside the rows they are checked on (the white mothers' model, checked on the 93 other mothers), as chances from another study would be. The tolerance is that of the logistic fits.
-
-**birthwt: the same Brier score and calibration slope, from statsmodels' Logit and NumPy (a second route)** (real data; data: birthwt)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| Brier score | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.266428483267969 | 0.266428483267971 | relative 1e-06 | pass |
-| Brier score of always predicting the share | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.237252861602497 | 0.237252861602497 | relative 1e-06 | pass |
-| calibration slope | statsmodels Logit (not the GLM simplydata calls) and NumPy's mean of squared distances | 0.866382063884218 | 0.866382063885502 | relative 1e-06 | pass |
-
-### `table.compare_balanced_groups_of test_method="matching on same values"`
-
-**lalonde: the effect of job training on earnings in 1978 among the trained (ATT), matching on the same race, marriage and degree (MatchIt exact, HC3 errors)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| estimate | R | 1309.89721000308 | 1309.89721000308 | relative 1e-09 | pass |
-| standard error | R | 815.389715933811 | 815.389715933811 | relative 1e-09 | pass |
-| p-value | R | 0.108686995741213 | 0.108686995741213 | relative 1e-09 | pass |
-| 95 % CI low | R | -291.404083015209 | -291.404083015209 | relative 1e-09 | pass |
-| 95 % CI high | R | 2911.19850302136 | 2911.19850302136 | relative 1e-09 | pass |
-
-Note: Every man finds a partner with the same race, marriage and degree here; HC3 robust errors, as the MatchIt vignette advises for exact matching.
-
-**lalonde: the same matching for everyone (ATE)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| estimate | R | -4.22611556228643 | -4.22611556228643 | relative 1e-09 | pass |
-| standard error | R | 906.346010700516 | 906.346010700516 | relative 1e-09 | pass |
-| p-value | R | 0.996281152080669 | 0.996281152080669 | relative 1e-09 | pass |
-| 95 % CI low | R | -1784.15172720014 | -1784.15172720014 | relative 1e-09 | pass |
-| 95 % CI high | R | 1775.69949607557 | 1775.69949607557 | relative 1e-09 | pass |
-
-**lalonde: the ATT of exact matching as the difference of the weighted averages of the matched rows (a second route)** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| estimate | R | 1309.89721000308 | 1309.89721000308 | relative 1e-09 | pass |
-
-Note: The weighted least-squares slope of one 0/1 column is the difference of the two weighted averages.
-
-### `table.compare_balanced_groups_of match_exactly_on=`
-
-**lalonde: nearest-neighbour matching on the propensity score, only among men of the same race and marriage (MatchIt exact =), errors clustered on the pairs** (real data; data: lalonde)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| estimate | R | 1405.72018922414 | 1405.72018922414 | relative 1e-09 | pass |
-| standard error | R | 846.485512411107 | 846.485512411107 | relative 1e-09 | pass |
-| p-value | R | 0.0981454007337166 | 0.0981454007337166 | relative 1e-09 | pass |
-
-Note: 69 trained men find no partner left with the same race and marriage, and leave; the printout counts them.
-
 ## 2. The same underneath (the manual's boxes)
 
 Each box's library code is run next to the simplydata word and compared. Table words run on a pandas and on a Polars table.
@@ -65349,12 +65237,6 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.check_model_of show="what each column adds"` | statsmodels | polars | value | relative 1e-09 | pass |
 | `table.check_model_of show="bends in each column"` | statsmodels | pandas | value | relative 1e-09 | pass |
 | `table.check_model_of show="bends in each column"` | statsmodels | polars | value | relative 1e-09 | pass |
-| `table.find_model_averages_of with_picture=` | R + matplotlib | pandas | chart | relative 1e-09 | pass |
-| `table.find_model_averages_of with_picture=` | R + matplotlib | polars | chart | relative 1e-09 | pass |
-| `table.compare_to_truth show="how true the chances are"` | R + Python | pandas | result | relative 1e-08 | pass |
-| `table.compare_to_truth show="how true the chances are"` | R + Python | polars | result | relative 1e-08 | pass |
-| `table.compare_balanced_groups_of test_method="matching on same values"` | R + Python | pandas | result | relative 1e-09 | pass |
-| `table.compare_balanced_groups_of test_method="matching on same values"` | R + Python | polars | result | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -66836,11 +66718,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain test_whether=` (1): an F test of the equation for least squares (statsmodels f_test(), as R car::linearHypothesis()); for yes or no and counts a Wald chi-square test (wald_test(scalar=True)).
 - `table.check_model_of show="what each column adds"` (1): one added-variable picture for each effect (a group column gets one per group but the first, as R car::avPlots()), its line the slope statsmodels draws.
 - `table.check_model_of show="bends in each column"` (1): the column's part of the prediction plus the residuals, not centred, as statsmodels plot_ccpr() draws it (R car::crPlots() centres it: the same shape, shifted).
-- `table.find_model_averages_of with_picture=` (1): the model averages of emmeans at 50 evenly spaced values of hours, with the groups of breakfast counted equally, drawn as a line with its 95 % band.
-- `table.compare_to_truth show="how true the chances are"` (1): the calibration slope: the logistic regression of what happened on the log-odds of the chances (statsmodels GLM Binomial, as R glm()).
-- `table.compare_to_truth show="how true the chances are"` (2): Wald intervals, as R confint.default() (R's confint() of a glm gives profile intervals instead).
-- `table.compare_balanced_groups_of test_method="matching on same values"` (1): exact matching: one subclass for each combination of race, married and nodegree; rows with no partner in their subclass are left out.
-- `table.compare_balanced_groups_of test_method="matching on same values"` (2): HC3 robust standard errors, as the MatchIt vignette advises for exact matching (no pairs).
 
 ## Datasets
 

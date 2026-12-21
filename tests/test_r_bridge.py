@@ -125,3 +125,24 @@ def test_every_r_package_is_listed_and_installed_in_ci():
     workflow = (root / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
     missing = [p for p in R_PACKAGES if f'"{p}"' not in workflow]
     assert not missing, f"install these R packages in .github/workflows/tests.yml: {missing}"
+
+
+def test_the_bayesian_packages_come_from_one_build_on_linux_ci():
+    """Stan's draws for one seed depend on rstanarm's build, so the Linux test jobs and the docs rebuild (which
+    writes the outputs those jobs compare) install every heavy package from the same dated snapshot."""
+    import pathlib
+    import re
+
+    from conftest import R_PACKAGES_HEAVY
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    script = (root / ".github" / "actions" / "setup-simplydata" / "pin_bayesian_packages.R").read_text(encoding="utf-8")
+    assert re.search(r'^SNAPSHOT <- "\d{4}-\d{2}-\d{2}"$', script, re.M), "pin_bayesian_packages.R names no snapshot day"
+    pinned = re.search(r"^PINNED <- c\(([^)]*)\)$", script, re.M)
+    assert pinned, "pin_bayesian_packages.R names no packages"
+    missing = [p for p in R_PACKAGES_HEAVY if f'"{p}"' not in pinned.group(1)]
+    assert not missing, f"pin these in pin_bayesian_packages.R: {missing}"
+    workflow = (root / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    action = (root / ".github" / "actions" / "setup-simplydata" / "action.yml").read_text(encoding="utf-8")
+    assert ".github/actions/setup-simplydata/pin_bayesian_packages.R" in workflow, "tests.yml does not pin them"
+    assert "pin_bayesian_packages.R" in action, "the docs rebuild (setup-simplydata) does not pin them"
