@@ -337,12 +337,13 @@ def test_an_old_switch_stops_with_the_new_option(marks, given, said):
         sdata.table(marks).compare_averages_of("marks", for_each_group_in="class", **given)
 
 
-def test_old_hand_made_options_stop_with_the_new_name(marks):
+def test_old_hand_made_options_stop_with_the_new_name():
     """The old options a word reads itself (not through renamed=): first= and second=, y= and against=."""
+    two = sdata.table(sdata.get_example("marks")).keep_rows_where("class", is_one_of=["A", "B"])
     with pytest.raises(SimplydataTypeError, match=re.escape(
             'first= and second= are now the two columns, given first: table.compare_correlations("hours", "marks", '
             '...) (the old names stopped working in version 0.4.0).')):
-        sdata.table(marks).compare_correlations(first="hours", second="marks", for_each_group_in="class")
+        two.compare_correlations(first="hours", second="marks", for_each_group_in="class")
     sensor = pd.DataFrame({"time": range(30), "signal": [i % 5 for i in range(30)], "vibration": [i % 7 for i in range(30)]})
     for old, place in (("y", "first"), ("against", "second")):
         with pytest.raises(SimplydataTypeError, match=re.escape(
