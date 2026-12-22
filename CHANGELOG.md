@@ -5,6 +5,29 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, entries for book gaps E3: chapter 8 gains "Drawing what the model expects" (the line and band of
+  model averages of birth weight by the mother's weight, one for smokers and one for non-smokers, R MASS birthwt, and
+  the forest plot of the average change in the chance of a low birth weight, explain(show="changes in chance") then
+  draw_forest_plot), chapter 13 gains "Are chances made elsewhere right" (the Brier score and the calibration
+  intercept and slope of chances for the 332 Pima women of MASS Pima.te from a model of the 200 women of Pima.tr, with
+  the calibration picture) and chapter 20 gains "Partners with the same values" (exact matching of the Titanic's first
+  and third class on sex and age, R datasets Titanic, with match_exactly_on= and the "rows that found a match (ATM)"
+  label explained). The pointers left by batch E3 in chapters 8, 13 and 20 now name these entries. Three new
+  reliability-study cases are the book's examples, each checked against R (emmeans and the average change in chance
+  worked out from the glm fit by its definition; DescTools and glm; MatchIt, sandwich and lmtest); new datasets
+  Pima.te and Titanic. New references Arel-Bundock et al. (2024) and the MatchIt guide "Estimating Effects After
+  Matching" (Greifer 2026); six glossary terms (change in chance, calibration intercept, calibration slope, exact
+  matching, coarsened exact matching, effect in the rows that found a match). Fixed: the balance table printed a
+  standardised difference of about -1e-17 as -0.000; it is now 0.000 (a regression test fails on the old code).
+  After the three checks: chapter 8's reading says what the 14.3 points are (each mother's chance if she smoked minus
+  if not, averaged over the 189 mothers; the plain gap is 15.3), that low means under 2500 g and comes from its own
+  yes-or-no model, and the line now keeps the non-smokers' range (85 to 241 lb), so no quoted point lies outside the
+  data; chapter 13 says Pima.te is a random split of one study, cites Vergouwe's 100 and 100 as a minimum to find
+  chances that are clearly off, and the few-events note of compare_to_truth now says every number is unsteady, the
+  Brier score too (a test fails on the old note); chapter 20 names effect_for=, says what a balance of 0.000 means
+  after coarse groups, and advises fewer or coarser columns when rows find no partner. Pointers to keep_rows_where
+  and repeat_each_row_by now name a chapter that has them; Searle et al. (1980) gains its issue, and emmeans is the
+  2.0.5 that CI installs.
 - Statistics book, entries for book gaps E2: chapter 9 gains "One column at a time" (the added-variable and
   component-plus-residual pictures of `check_model_of(show=)` on Prestige, R carData, where income bends, with
   `curve_for="income"` as the fix) and "Are two effects the same size" (`explain(test_whether=)` on Duncan, Fox's own

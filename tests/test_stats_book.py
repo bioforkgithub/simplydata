@@ -318,6 +318,7 @@ QUOTED_ELSEWHERE = {
         15: {"3.5"},                        # a response typed in the code
         16: {"3.0"},                        # exp(b) - 1, the yearly growth in %
         18: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
+    8: {9: {"15.3"}},                       # the plain gap in low birth weight, 30/74 - 29/115 (R)
     9: {9: {"0.313", "0.587", "0.577"},     # the cluster-robust test of "hours = sleep" on the school table, and R's
                                             # p-value with 158 df: validation case "school: does an hour of study ..."
                                             # checks all three (NumPy, and R car with sandwich::vcovCL)
@@ -332,7 +333,7 @@ QUOTED_ELSEWHERE = {
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)
-    20: {3: {"0.09", "0.04"}},              # the effects built into job_search, from its description
+    20: {4: {"0.09", "0.04"}},              # the effects built into job_search, from its description
     21: {5: {"0.014"},                      # Pearson's p for the same two log columns (find_correlation_between
                                             # without test_method=, run 2026-12-18)
          7: {"8.67"}},                      # sigma of the model without the schools (entry 6)

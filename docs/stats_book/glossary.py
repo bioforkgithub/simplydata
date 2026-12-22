@@ -500,6 +500,10 @@ TERMS: dict[str, Term] = {
     "prediction interval": Term("A range where one new row with given values would fall, 95 times in 100; in a "
                                 "meta-analysis, where the true effect of a new study like these would lie. It is "
                                 "wider than the confidence interval of the average.", 8),
+    "change in chance": Term("How much the chance of yes moves when a column changes (from the first group, or "
+                             "per one unit of a number column), averaged over the rows. The table and the chart "
+                             "give it as a share, the printout in percentage points: 0.143 is 14.3 points.", 8,
+                             textbook="average marginal effect"),
     "weighted least squares": Term("Least squares in which some rows count more than others, by their weights.", 8),
     "precision weight": Term("A weight that says how precise a row is: a row with weight 2 counts like the average "
                              "of 2 rows, so its variance is half as large.", 8),
@@ -914,6 +918,11 @@ TERMS: dict[str, Term] = {
                            "the best.", 13),
     "DeLong's test": Term("A test of whether two AUCs from the same people differ, which allows for their being "
                           "linked.", 13),
+    "calibration intercept": Term("A number that says whether predicted chances are too high or too low overall. 0 "
+                                  "is right; below 0 they are too high, above 0 too low.", 13,
+                                  textbook="calibration in the large"),
+    "calibration slope": Term("A number that says whether predicted chances spread too far. 1 is right; below 1 they "
+                              "are too extreme, above 1 too cautious.", 13),
     # chapter 14: resampling, many tests at once, and equivalence
     "family-wise error rate": Term("The chance of even one false alarm among all the tests of a study.", 14),
     "false discovery rate": Term("The share of false alarms among the findings, on average over many studies.", 14),
@@ -1272,6 +1281,13 @@ TERMS: dict[str, Term] = {
                                      "call it the ATT.", 20),
     "caliper": Term("The largest gap allowed between the propensity scores of two partners in matching, in "
                     "standard deviations of the log odds of the score.", 20),
+    "exact matching": Term("Comparing each row only with rows of the other group that have the same value in every "
+                           "matched column.", 20),
+    "coarsened exact matching": Term("Exact matching after a number column is cut into a few groups, so that rows "
+                                     "in the same group count as alike.", 20),
+    "effect in the rows that found a match": Term("The effect among the rows left after matching, when some rows "
+                                                  "of the group the effect is about (for everyone, of either group) "
+                                                  "found no partner. MatchIt calls it the ATM.", 20),
     "mediator": Term("A column through which a treatment works, such as confidence between a workshop and "
                      "depression.", 20),
     "indirect effect": Term("The part of a treatment's effect that goes through a mediator.", 20),

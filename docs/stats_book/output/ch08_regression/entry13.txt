@@ -1,19 +1,17 @@
-Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
-Explaining "marks" from "hours" (18 rows). Each effect below holds the other columns fixed:
-  intercept: 30.2, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 6.01 more "marks" (95 % CI 4.72 to 7.31); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median absolute deviation), as R MASS::rlm(marks ~ hours) (statsmodels RLM): rows far from the model are given less weight, so a few outliers in the column explained pull the effects less. Standard errors by Huber's H1 formula; R's summary(rlm) uses a slightly different small-sample correction, so its standard errors differ in the third digit. Wald 95 % intervals and z-tests. It does not resist unusual values in the using= columns (leverage): table.show_rows_that_pull_model() finds those.
-Scale (the typical distance of a row from the model, by the median absolute deviation): 6.47.
-How well it fits: Huber's robust regression has no likelihood or R squared to compare (as R MASS::rlm()).
-Rows given less weight (2 of 18; 1 is full weight): row 7 (weight 0.36), row 5 (weight 0.86).
+Explaining "marks" from "hours" (180 rows, with the spread changing with "school"). Each effect below holds the other columns fixed:
+  intercept: 34.4, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.75 more "marks" (95 % CI 2.31 to 3.20); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Spread (standard deviation) of each "school" group against "School A": School B 0.652 times (95 % CI 0.392 to 1.08); School C 1.60 times (95 % CI 0.976 to 2.62); School D 1.32 times (95 % CI 0.776 to 2.24); School E 1.02 times (95 % CI 0.580 to 1.79); School F 0.618 times (95 % CI 0.376 to 1.02); School G 1.14 times (95 % CI 0.686 to 1.89); School H 0.844 times (95 % CI 0.505 to 1.41); School I 0.606 times (95 % CI 0.368 to 0.997); School J 0.683 times (95 % CI 0.415 to 1.12); School K 1.04 times (95 % CI 0.620 to 1.75); School L 0.879 times (95 % CI 0.510 to 1.52).
+Against the same model without this part: AIC 1286 against 1296 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 31.8, df = 11): fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0008).
+Method: generalised least squares, as R nlme::gls(marks ~ hours, weights = varIdent(form = ~ 1 | school), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects, so their REML fits can be compared).
 A link does not show that one thing causes the other.
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
-Explaining "marks" from "hours" and "sleep" (161 rows). Each effect below holds the other columns fixed:
-  intercept: 13.6, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.70 more "marks" (95 % CI 2.16 to 3.24); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  sleep: each 1 more "sleep" goes with 2.66 more "marks" (95 % CI 1.25 to 4.07); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0002).
-Method: robust regression by the MM-estimator (statsmodels RLMDetSMM: that S fit first, then an M-step with Tukey's biweight at 95 % efficiency, the scale kept from the S fit), as R robustbase::lmrob(marks ~ hours + sleep): rows far from the model are given less weight, and up to half of the rows may be outliers, in the column explained or in the using= columns. R lmrob finds its S start from random subsets, statsmodels from fixed ones, so the two agree to about 3 digits; R's standard errors come from another formula (a sandwich), statsmodels' from Huber's H1. Wald 95 % intervals and z-tests.
-Scale (the typical distance of a row from the model, the S-estimator's scale as statsmodels gives it): 7.63.
-How well it fits: robust regression has no likelihood to compare, and simplydata gives no R squared for it (R robustbase::lmrob() gives a robust R squared, which simplydata does not report).
-Rows given less weight (161 of 161; 1 is full weight): row 47 (weight 0.10), row 62 (weight 0.32), row 40 (weight 0.47), row 158 (weight 0.47), row 39 (weight 0.51), row 51 (weight 0.51), row 30 (weight 0.54), row 163 (weight 0.54), and 153 more.
+Kept 1 of 16 rows where term is "hours". The table was changed (table.undo() takes it back).
+Explaining "level" from "year" (40 rows, with neighbouring rows in "year" order alike). Each effect below holds the other columns fixed:
+  intercept: 10.6, the expected "level" when every number column is 0.
+  year: each 1 more "year" goes with 0.0867 more "level" (95 % CI 0.0309 to 0.142); about 3 of 1000 studies would show this much if there were truly none (p = 0.003).
+Neighbours: rows next to each other in "year" order have a correlation of 0.387 (95 % CI 0.0283 to 0.657); rows further apart are less alike (AR(1): the correlation to the power of the number of steps).
+Against the same model without this part: AIC 146 against 149 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 5.50, df = 1): about 2 of 100 studies would show this much if neighbouring rows were truly not alike (p = 0.019).
+Method: generalised least squares, as R nlme::gls(level ~ year, correlation = corAR1(form = ~ year), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects, so their REML fits can be compared).
+"year" is evenly spaced, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata would use corCAR1, which allows for the size of each gap.
 A link does not show that one thing causes the other.
+Kept 1 of 6 rows where term is "year". The table was changed (table.undo() takes it back).

@@ -102,6 +102,14 @@ TABLES = {
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),
+    # the statistics book's exact-matching example (book gaps, batch E3): the Titanic's counts (R datasets)
+    "titanic": ((), "d <- as.data.frame(datasets::Titanic); list(Class = as.character(d$Class), "
+                    "Sex = as.character(d$Sex), Age = as.character(d$Age), Survived = as.character(d$Survived), "
+                    "Freq = as.integer(d$Freq))"),
+    # the statistics book's calibration example (book gaps, batch E3): the test set of the Pima women (MASS)
+    "pima_te": (("MASS",), "d <- MASS::Pima.te; list(npreg = as.integer(d$npreg), glu = as.integer(d$glu), "
+                           "bp = as.integer(d$bp), skin = as.integer(d$skin), bmi = d$bmi, ped = d$ped, "
+                           "age = as.integer(d$age), type = as.character(d$type))"),
     # lme4 (GPL >= 2)
     "verbagg": (("lme4",), "d <- lme4::VerbAgg; list(anger = as.integer(d$Anger), gender = as.character(d$Gender), "
                            "item = as.character(d$item), id = as.integer(as.character(d$id)), "

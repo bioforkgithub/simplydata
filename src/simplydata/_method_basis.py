@@ -337,7 +337,8 @@ REFERENCES: dict[str, Reference] = {
     "mccullagh1980": _ref("McCullagh 1980", "McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42(2):109-127.", doi="10.1111/j.2517-6161.1980.tb01109.x"),
     "verhoef2007": _ref("Ver Hoef & Boveng 2007", "Ver Hoef JM, Boveng PL (2007). Quasi-poisson vs. negative binomial regression: how should we model overdispersed count data? Ecology 88(11):2766-2772.", doi="10.1890/07-0043.1"),
     "satterthwaite1946": _ref("Satterthwaite 1946", "Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114.", doi="10.2307/3002019"),
-    "searle1980": _ref("Searle et al. 1980", "Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34:216-221.", doi="10.1080/00031305.1980.10483031"),
+    "arelbundock2024": _ref("Arel-Bundock et al. 2024", "Arel-Bundock V, Greifer N, Heiss A (2024). How to Interpret Statistical Models Using marginaleffects for R and Python. Journal of Statistical Software 111(9):1-32.", doi="10.18637/jss.v111.i09"),
+    "searle1980": _ref("Searle et al. 1980", "Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34(4):216-221.", doi="10.1080/00031305.1980.10483031"),
     "mancl2001": _ref("Mancl & DeRouen 2001", "Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134.", doi="10.1111/j.0006-341X.2001.00126.x"),
     "hubbard2010": _ref("Hubbard et al. 2010", "Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21(4):467-474.", doi="10.1097/EDE.0b013e3181caeb90"),
     "mackinnon1985": _ref("MacKinnon & White 1985", "MacKinnon JG, White H (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. Journal of Econometrics 29:305-325.", doi="10.1016/0304-4076(85)90158-7"),
@@ -487,7 +488,7 @@ REFERENCES: dict[str, Reference] = {
     "lomb1976": _ref("Lomb 1976", "Lomb NR (1976). Least-squares frequency analysis of unequally spaced data. Astrophysics and Space Science 39(2):447-462.", doi="10.1007/BF00648343"),
     "scargle1982": _ref("Scargle 1982", "Scargle JD (1982). Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data. The Astrophysical Journal 263:835-853.", doi="10.1086/160554"),
     "chatfield1993": _ref("Chatfield 1993", "Chatfield C (1993). Calculating Interval Forecasts. Journal of Business & Economic Statistics 11(2):121-135.", doi="10.1080/07350015.1993.10509938"),
-    "emmeans": _ref("Lenth (emmeans)", "Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4.", url="https://CRAN.R-project.org/package=emmeans"),
+    "emmeans": _ref("Lenth (emmeans)", "Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.5.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
     "crawford2010": _ref("Crawford et al. 2010", "Crawford AV, Green SB, Levy R et al. (2010). Evaluation of Parallel Analysis Methods for Determining the Number of Factors. Educational and Psychological Measurement 70:885-901.", doi="10.1177/0013164410379332"),
     "lim2019": _ref("Lim & Jahng 2019", "Lim S, Jahng S (2019). Determining the number of factors using parallel analysis and its recent variants.. Psychological Methods 24:452-467.", doi="10.1037/met0000230"),
@@ -597,6 +598,7 @@ REFERENCES: dict[str, Reference] = {
     "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21.", doi="10.1214/09-STS313"),
     "iacus2012": _ref("Iacus et al. 2012", "Iacus SM, King G, Porro G (2012). Causal Inference without Balance Checking: Coarsened Exact Matching. Political Analysis 20(1):1-24.", doi="10.1093/pan/mpr013"),
     "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28.", doi="10.18637/jss.v042.i08"),
+    "greifer2026": _ref("Greifer (MatchIt guide)", "Greifer N (2026). Estimating Effects After Matching. Vignette of the R package MatchIt, version 4.8.2.", url="https://cran.r-project.org/web/packages/MatchIt/vignettes/estimating-effects.html"),
     "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334.", doi="10.1037/a0020761"),
     "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38.", doi="10.18637/jss.v059.i05"),
     "abadie2022": _ref("Abadie & Spiess 2022", "Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995.", doi="10.1080/01621459.2020.1840383"),
@@ -1554,11 +1556,13 @@ BASIS['table.compare_to_truth show="how true the chances are"'] = _b(
     "The Brier score (Brier 1950) measures how far the chances are from what happened; the calibration slope and "
     "intercept (Cox 1958) say whether the chances are too extreme and too high or low overall, which Van Calster et "
     "al. 2019 count among the checks every prediction model needs. The intercept is calibration in the large (the "
-    "offset model); R rms::val.prob()'s \"Intercept\" is the intercept of the slope model, another number. Fewer than "
-    "100 rows with and 100 without the outcome make the slope unsteady (Vergouwe et al. 2005).",
+    "offset model); R rms::val.prob()'s \"Intercept\" is the intercept of the slope model, another number. Vergouwe et "
+    "al. 2005 suggest at least 100 rows with and 100 without the outcome when a model is checked on new data, so the "
+    "check can find chances that are clearly off; with fewer, every number of the check is unsteady, the Brier score "
+    "too.",
     ("brier1950", "cox1958", "vancalster2019", "vergouwe2005"), "P2",
     "Chances must lie from 0 to 1 (a percent column stops with \"Did you mean\" and add_column(divide_by=100)); "
-    "chances of exactly 0 or 1 leave the slope and intercept, with a note; a fit with no reliable answer (separation) "
+    "rows with chances of exactly 0 or 1 are left out of the slope and intercept, with a note; a fit with no reliable answer (separation) "
     "says the intercept and slope cannot be worked out; fewer than 100 rows with or without the outcome get a note; "
     "without R, the Brier score is worked out with DescTools' formula and the printout says so.", "published")
 BASIS['table.compare_to_truth with_picture='] = _b(
@@ -2225,8 +2229,10 @@ BASIS["table.find_model_averages_of with_picture="] = _b(
     "Leave out with_picture= for the table; draw it yourself with the chart words the printout names.",
     "A picture of model predictions with their intervals shows what a model says more plainly than a table of "
     "coefficients (Lenth's emmeans and its plots); the chart draws only what emmeans computed, so it adds no number "
-    "of its own.",
-    ("emmeans", "searle1980"), "P5",
+    "of its own. For a yes/no outcome, the average change in chance of each column (Arel-Bundock et al. 2024) is "
+    "drawn the same way: explain(show=\"changes in chance\"), then draw_forest_plot(x=\"change in chance\", "
+    "y=\"term\") on start_chart().",
+    ("emmeans", "searle1980", "arelbundock2024"), "P5",
     "Refused with comparing= and within_each_group_in= (those give comparisons, not averages); predictions stay "
     "inside the range of the data, as over_range_of= does.", "convention")
 BASIS["table.check_model_of"] = _b(
@@ -3563,7 +3569,7 @@ BASIS['table.compare_balanced_groups_of test_method="matching on same values"'] 
     "Robust (HC3) errors are the vignette's advice for exact matching, which makes no pairs to cluster on; its "
     "avg_comparisons() gives the same estimate and standard error with a z test, where simplydata gives the t test "
     "of lmtest::coeftest.",
-    ("stuart2010", "iacus2012", "ho2011"), "P3",
+    ("stuart2010", "iacus2012", "ho2011", "greifer2026"), "P3",
     "effect_for= must be given; refused with match_within= (no score) and show=\"propensity scores\"; a number "
     "column with more than 10 values is refused with advice to cut it into groups; values written the same way "
     "(1 and \"1\") are refused; no match at all stops with advice.", "published")

@@ -2,11 +2,17 @@
 option and value. Each case runs the word and compares it with the parent package called directly in R (emmeans,
 DescTools, glm, MatchIt, sandwich, lmtest), never with simplydata's own code path; the second routes are R predict()
 for the chart of a model of numbers only, statsmodels' Logit and NumPy for the chances, and the weighted averages of
-the matched rows for exact matching.
+the matched rows for exact matching. The three cases of the statistics book ("as the book reads it from R") read their
+tables with sdata.get_example, as the book does, and are checked against R called directly: emmeans and the average
+change in chance worked out from the glm fit by its definition (chapter 8), DescTools and glm on Pima women's chances
+from a model of other women (chapter 13), and MatchIt, sandwich and lmtest on the Titanic's first and third class
+(chapter 20).
 
 The data: LaLonde's job-training men (R MatchIt lalonde: earnings by age and race for the chart; race, marriage and
 degree for exact matching) and the births of Hosmer and Lemeshow (R MASS birthwt: chances of a low birth weight from
-a model of the white mothers, checked on the other mothers). The GPL tables are read from the installed R packages
+a model of the white mothers, checked on the other mothers), and Smith et al.'s Pima women (R MASS Pima.te: the 332
+women of the test set, with chances from a model of the 200 women of Pima.tr) and the Titanic's passengers (R
+datasets Titanic). The GPL tables are read from the installed R packages
 (r_data.py), not stored.
 
 cases.py loads this file and calls add_to(), which adds the cases below to its own.
@@ -251,7 +257,146 @@ def _cases(Case):
     ]
 
 
+# ---------------------------------------------------------------- the statistics book's three examples
+BOOK_MODEL_AVERAGES = """
+    table = sdata.get_example("birthwt", from_r_package="MASS")
+    table.turn_into_text("smoke").replace_values_in("smoke", {"0": "no", "1": "yes"})
+    changes = table.explain("low", using=["lwt", "smoke"], outcome="yes or no", show="changes in chance")
+    forest = changes.start_chart().draw_forest_plot(x="change in chance", y="term")
+    forest.save("changes_in_chance.pdf")
+    table.keep_rows_where("lwt", is_between=[85, 241])
+    lines = table.find_model_averages_of("bwt", over_range_of="lwt", for_each_group_in="smoke", using=["lwt", "smoke"],
+                                         with_picture=True)
+    lines.save("model_averages.pdf")
+    band = lines.get_numbers_drawn().keep_rows_where("kind", is_equal_to="band")
+    bars = forest.get_numbers_drawn().keep_rows_where("kind", is_equal_to="error bar")
+    {"non-smokers at 85 pounds, band low": band.get_cell_at(row=0, column="low"),
+     "non-smokers at 85 pounds, band high": band.get_cell_at(row=0, column="high"),
+     "smoking: change in chance": changes.get_cell_at(row=1, column="change in chance"),
+     "smoking: its standard error": changes.get_cell_at(row=1, column="standard error"),
+     "smoking: interval high, drawn": bars.get_cell_at(row=1, column="high")}
+"""
+BOOK_MODEL_AVERAGES_R = """
+    d <- data.frame(bwt, lwt, low, smoke = factor(ifelse(smoke == 1, "yes", "no")))
+    k <- d[d$lwt >= 85 & d$lwt <= 241, ]  # the range of the non-smokers' weights, inside the smokers' too
+    e <- as.data.frame(emmeans::emmeans(lm(bwt ~ lwt + smoke, data = k), ~ lwt | smoke,
+                                        at = list(lwt = seq(min(k$lwt), max(k$lwt), length.out = 50))))
+    e <- e[e$smoke == "no", ]
+    # the average change in chance from no to yes, and its delta-method interval, from the definition
+    f <- glm(low ~ lwt + smoke, family = binomial, data = d)
+    x1 <- x0 <- model.matrix(f); x1[, "smokeyes"] <- 1; x0[, "smokeyes"] <- 0
+    p1 <- plogis(drop(x1 %*% coef(f))); p0 <- plogis(drop(x0 %*% coef(f)))
+    g <- colMeans(p1 * (1 - p1) * x1 - p0 * (1 - p0) * x0)
+    ame <- mean(p1 - p0); se <- sqrt(drop(g %*% vcov(f) %*% g)); z <- qnorm(0.975)
+    list(`non-smokers at 85 pounds, band low` = e$lower.CL[1], `non-smokers at 85 pounds, band high` = e$upper.CL[1],
+         `smoking: change in chance` = ame, `smoking: its standard error` = se,
+         `smoking: interval high, drawn` = ame + z * se)
+"""
+BOOK_CHANCES = """
+    training = sdata.get_example("Pima.tr", from_r_package="MASS")
+    model = training.explain("type", using=["npreg", "glu", "bp", "skin", "bmi", "ped", "age"], outcome="yes or no")
+    table = sdata.get_example("Pima.te", from_r_package="MASS")
+    table.add_predicted_column("type", using=model, name="risk")
+    result = table.compare_to_truth("risk", truth="type", show="how true the chances are")
+    picture = table.compare_to_truth("risk", truth="type", show="how true the chances are", with_picture=True)
+    picture.save("calibration.pdf")
+    {"Brier score": result.get_cell_at(row=0, column="estimate"),
+     "Brier score of always predicting the share": result.get_cell_at(row=1, column="estimate"),
+     "calibration intercept": result.get_cell_at(row=2, column="estimate"),
+     "calibration slope": result.get_cell_at(row=3, column="estimate"),
+     "calibration slope low": result.get_cell_at(row=3, column="estimate 95 % CI low"),
+     "calibration slope high": result.get_cell_at(row=3, column="estimate 95 % CI high")}
+"""
+BOOK_CHANCES_R = """
+    te <- data.frame(npreg, glu, bp, skin, bmi, ped, age, type)
+    f <- glm(type ~ npreg + glu + bp + skin + bmi + ped + age, family = binomial, data = MASS::Pima.tr)
+    p <- unname(predict(f, newdata = te, type = "response")); y <- as.integer(te$type == "Yes")
+    s <- glm(y ~ qlogis(p), family = binomial); i <- glm(y ~ 1 + offset(qlogis(p)), family = binomial)
+    cs <- confint.default(s)
+    list(`Brier score` = DescTools::BrierScore(y, p),
+         `Brier score of always predicting the share` = DescTools::BrierScore(y, rep(mean(y), length(y))),
+         `calibration intercept` = unname(coef(i)[1]), `calibration slope` = unname(coef(s)[2]),
+         `calibration slope low` = cs[2, 1], `calibration slope high` = cs[2, 2])
+"""
+BOOK_EXACT = """
+    table = sdata.get_example("Titanic", from_r_package="datasets")
+    table.repeat_each_row_by("Freq")
+    table.keep_rows_where("Class", is_one_of=["1st", "3rd"])
+    effect = table.compare_balanced_groups_of("Survived", for_each_group_in="Class", allowing_for=["Sex", "Age"],
+                                              test_method="matching on same values", effect_for="1st")
+    {"estimate": effect.get_cell_at(row=0, column="estimate"),
+     "standard error": effect.get_cell_at(row=0, column="standard error"),
+     "p-value": effect.get_cell_at(row=0, column="p-value"),
+     "rows that found a match": effect.get_cell_at(row=0, column="rows that found a match")}
+"""
+BOOK_EXACT_R = """
+    d <- data.frame(Class, Sex, Age, Survived)[rep(seq_along(Freq), Freq), ]
+    d <- d[d$Class %in% c("1st", "3rd"), ]
+    d$first <- as.integer(d$Class == "1st"); d$y <- as.integer(d$Survived == "Yes")
+    fit <- MatchIt::matchit(first ~ Sex + Age, data = d, method = "exact", estimand = "ATT")
+    md <- MatchIt::match.data(fit)
+    m <- lm(y ~ first, data = md, weights = weights)
+    co <- lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = "HC3"))
+    list(estimate = co["first", 1], `standard error` = co["first", 2], `p-value` = co["first", 4],
+         `rows that found a match` = nrow(md))
+"""
+
+
+def _book_cases(Case):
+    return [
+        Case("table.find_model_averages_of", "birthwt, as the book reads it from R: birth weight by the mother's "
+             "weight, one line for smokers and one for non-smokers, and the forest plot of the change in the chance of "
+             "a low birth weight, read back from the charts", "birthwt", "real data", option="with_picture=",
+             ours=BOOK_MODEL_AVERAGES, ours_r=("emmeans",), r=BOOK_MODEL_AVERAGES_R, r_packages=("emmeans",),
+             r_tolerance=1e-6,
+             note="The book's example (chapter 8). The band comes from emmeans; the change in chance and its delta-"
+                  "method interval are worked out in R from the glm fit by their definition (the mean of the two "
+                  "predicted chances' difference, and its gradient), not by the code simplydata calls (statsmodels "
+                  "get_margeff, whose gradient is numerical, hence the tolerance; the low end of the interval lies "
+                  "near 0, where a relative tolerance says little, so the standard error is compared instead)."),
+        Case("table.compare_to_truth", "Pima.te, as the book reads it from R: chances of diabetes for 332 women from a "
+             "model of 200 other women (Pima.tr), the Brier score and the calibration intercept and slope",
+             "Pima.te (MASS)", "real data", option='show="how true the chances are"', ours=BOOK_CHANCES,
+             ours_r=("DescTools",), r=BOOK_CHANCES_R, r_packages=("DescTools",), r_tolerance=1e-8,
+             note="The book's example (chapter 13): the chances come from a model fitted on other women, so they are "
+                  "checked on rows the model never saw. The tolerance is that of the logistic fits."),
+        Case("table.compare_balanced_groups_of", "Titanic, as the book reads it from R: first against third class, "
+             "exact matching on sex and age (child or adult) (MatchIt exact, HC3 errors)", "Titanic", "real data",
+             option='test_method="matching on same values"', ours=BOOK_EXACT,
+             ours_r=("MatchIt", "cobalt", "sandwich", "lmtest"), r=BOOK_EXACT_R,
+             r_packages=("MatchIt", "sandwich", "lmtest"), r_tolerance=1e-9,
+             note="The book's example (chapter 20): the counts become one row per person (repeat_each_row_by), and "
+                  "every passenger of either class finds a partner of the same sex and age group."),
+    ]
+
+
+def _datasets(Dataset):
+    return [
+        Dataset("Titanic", "titanic.csv",
+                "the 2201 people on board the Titanic (1912), counted by class (1st, 2nd, 3rd, crew), sex, age "
+                "(child or adult) and survival (32 counts)",
+                "British Board of Trade (1990). Report on the Loss of the 'Titanic' (S.S.). British Board of Trade "
+                "Inquiry Report (reprint). Allan Sutton Publishing, Gloucester; checked by Dawson, R. J. M. (1995). "
+                "The 'unusual episode' data revisited. Journal of Statistics Education 3(3); copy from R's datasets "
+                "package (Titanic).",
+                "R's datasets package (GPL-2 | GPL-3). Published counts (facts).",
+                "https://doi.org/10.1080/10691898.1995.11910499"),
+        Dataset("Pima.te (MASS)", "pima_te.csv",
+                "332 women of Pima Indian heritage, aged 21 or over, near Phoenix, Arizona: pregnancies, glucose, "
+                "blood pressure, skin fold, BMI, diabetes pedigree, age and diabetes by the WHO criteria (the test "
+                "set; the 200 women of Pima.tr are the training set)",
+                "Smith, J. W. et al. (1988). Using the ADAP learning algorithm to forecast the onset of diabetes "
+                "mellitus. Proceedings of the Symposium on Computer Applications in Medical Care, 261-265; as split by "
+                "Ripley, B. D. (1996). Pattern Recognition and Neural Networks. Cambridge University Press; shipped "
+                "with the R package MASS (Pima.te).",
+                "Published measurements (facts). GPL-2 | GPL-3 (MASS's copy).",
+                "https://cran.r-project.org/package=MASS"),
+    ]
+
+
 def add_to(namespace) -> None:
-    """Add the book-gaps batch E3 cases to cases.py (lalonde and birthwt are datasets of the study already; their
-    tables are read from the installed R packages by validation/r_data.py)."""
-    namespace["CASES"].extend(_cases(namespace["Case"]))
+    """Add the book-gaps batch E3 datasets and cases to cases.py (lalonde and birthwt are datasets of the study
+    already; Pima.te and Titanic are new; the tables are read from the installed R packages by validation/r_data.py)."""
+    for d in _datasets(namespace["Dataset"]):
+        namespace["DATASETS"][d.name] = d
+    namespace["CASES"].extend(_cases(namespace["Case"]) + _book_cases(namespace["Case"]))
