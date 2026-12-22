@@ -5,12 +5,15 @@ R 4.6.2, lme4 2.1.0, emmeans 2.0.4, MASS, nnet, betareg, pscl, lmtest. s <- read
 The R call is next to each value.
 """
 
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import table as make_table
 
 from test_s2_more_outcomes import ZEROS, graded_school
@@ -329,13 +332,15 @@ def test_robust_checks(school):
         school.explain("marks", using=["hours"], robust_errors="yes")
 
 
-def test_old_name_robust_still_works_with_a_note(school, capsys):
+def test_old_name_robust_stops_with_the_new_name(school, capsys):
     new = by_term(school.explain("marks", using=["hours", "breakfast"], robust_errors=True))
+    plain = by_term(school.explain("marks", using=["hours", "breakfast"]))
+    assert new["hours"]["standard error"] != plain["hours"]["standard error"]  # robust_errors=True changes them
     capsys.readouterr()
-    old = by_term(school.explain("marks", using=["hours", "breakfast"], robust=True))
-    out = capsys.readouterr().out
-    assert 'Note: "robust=" is now called "robust_errors=".' in out
-    assert old["hours"]["standard error"] == new["hours"]["standard error"]
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "robust= is now called robust_errors= (the old name stopped working in version 0.4.0).")):
+        school.explain("marks", using=["hours", "breakfast"], robust=True)
+    assert "Note:" not in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- grouped_by=[outer, inner] (groups inside groups)

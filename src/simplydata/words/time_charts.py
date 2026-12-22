@@ -13,7 +13,7 @@ from .._typing import _Same
 import numpy as np
 from matplotlib import rcParams
 
-from .._errors import SimplydataError, friendly, option_error, renamed_note
+from .._errors import SimplydataError, friendly, old_option_error, option_error
 from .._signals import ANGLE_SHOWS
 from ._helpers import check, check_thickness, check_transparency, colour_role, default_colour, palette_for, single_list
 
@@ -335,14 +335,10 @@ class TimeChartWords:
         """
         example = 'chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time")'
         columns = list(columns)
-        for old, place in (("y", 0), ("against", 1)):  # the spellings before 0.6 was released
+        for old, place in (("y", 0), ("against", 1)):  # the spellings before 0.6 was released (stopped in 0.4.0)
             if old in other_names:
-                renamed_note(f"{old}=", "the first column" if place == 0 else "the second column")
-                value = other_names.pop(old)
-                if len(columns) > place:
-                    raise SimplydataError(f"Give the {'first' if place == 0 else 'second'} column once ({old}= is "
-                                          f"its old name). For example, {example}.")
-                columns.insert(place, value)
+                raise old_option_error(f"{old}=", f"the {'first' if place == 0 else 'second'} column: {example}",
+                                       called=False)
         if other_names:
             raise option_error("draw_cross_correlation_bars", next(iter(other_names)), ["sorted_by", "rows_back"])
         if len(columns) != 2:

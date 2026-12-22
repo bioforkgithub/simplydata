@@ -7,12 +7,14 @@ F:/claude_work/scratch/simplydata/s1_c/c_ref.R.
 """
 
 import math
+import re
 
 import pandas as pd
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import table as make_table
 
 REL = 1e-9
@@ -123,11 +125,11 @@ def test_compare_risks_equivalence(engine, capsys):
         (-5.254009845539e-05 * 100, 0.2000525400985 * 100), rel=1e-6)
     assert eq["answer"] == "the data cannot tell"
     # R: twoprop_test(..., null = -0.15, alternative = "greater")$p.value
-    got = rows(t.compare_risks("infected", for_each_group_in="ward", same_within=15, sides=1, higher="ward B"))
+    got = rows(t.compare_risks("infected", for_each_group_in="ward", same_within=15, not_lower="ward B"))
     assert got["risk difference (percentage points), non-inferiority ward B"]["p-value"] == pytest.approx(
         1.978512496173e-05, rel=1e-8)
     # R: twoprop_test(..., null = 0.15, alternative = "less")$p.value
-    got = rows(t.compare_risks("infected", for_each_group_in="ward", same_within=15, sides=1, lower="ward B"))
+    got = rows(t.compare_risks("infected", for_each_group_in="ward", same_within=15, not_higher="ward B"))
     assert got["risk difference (percentage points), non-inferiority ward B"]["p-value"] == pytest.approx(
         0.2055398893617, rel=1e-9)
     assert "TOSTER::twoprop_test" in capsys.readouterr().out
@@ -184,7 +186,7 @@ def test_compare_rates_equivalence(engine, needs_r):
         (1.683090065535, 14.66588822402), rel=1e-9)
     assert eq["answer"] == "different"
     got = rows(t.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", same_within=2,
-                               sides=1, lower="ward B"))
+                               not_higher="ward B"))
     ni = got["rate ratio, non-inferiority ward B"]
     # R: poisson.test(c(16, 4), c(1600, 1803), r = 2, alternative = "less")$p.value; conf.int[2] (one-sided)
     assert ni["p-value"] == pytest.approx(0.9636853574692, rel=1e-9)
@@ -229,11 +231,14 @@ def test_rates_without_r_keep_python_part(engine, monkeypatch, capsys):
 def test_compare_risks_column_and_value(engine, capsys):
     t = make("trial", engine)
     new = rows(t.compare_risks(column="died", for_each_group_in="treatment", against="usual care", value="yes"))
-    old = rows(t.compare_risks(outcome="died", for_each_group_in="treatment", against="usual care", positive="yes"))
-    assert new["risk ratio new medicine"]["estimate"] == old["risk ratio new medicine"]["estimate"]
+    other = rows(t.compare_risks(column="died", for_each_group_in="treatment", against="usual care", positive="yes"))
+    assert new["risk ratio new medicine"]["estimate"] == other["risk ratio new medicine"]["estimate"]
     out = capsys.readouterr().out
     assert '"died" = "yes" (chosen with value=)' in out
-    assert '"outcome=" is now called "column="' in out and "positive= is value= in simplydata." in out
+    assert "positive= is value= in simplydata." in out  # a name from another tool still works, with a pointer
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "outcome= is now called column= (the old name stopped working in version 0.4.0).")):
+        t.compare_risks(outcome="died", for_each_group_in="treatment", against="usual care", value="yes")
 
 
 def test_clear_effect_and_nnt_more(engine, capsys):
@@ -271,11 +276,12 @@ def test_risk_not_lower_and_not_higher(engine, capsys):
     assert "the risk in new medicine is not higher than in usual care by more than 10 percentage points" in out
     # the margin and the side must be chosen beforehand; simplydata cannot know that they were (review of chapter 14)
     assert "one-sided, which must be chosen before seeing the data." in out and "as you asked" not in out
-    # the older spelling gives the same test, with a note
-    old = rows(t.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=10, sides=1,
-                               lower="new medicine"))
-    assert old["risk difference (percentage points), non-inferiority new medicine"]["p-value"] == ni["p-value"]
-    assert 'it is written not_higher="new medicine"' in capsys.readouterr().out
+    # the older spelling stopped working in version 0.4.0: it stops and gives the new one
+    with pytest.raises(SimplydataError, match=re.escape(
+            'sides=1, lower="new medicine" with same_within= is a non-inferiority test; it is now written '
+            'not_higher="new medicine" (the old way stopped working in version 0.4.0).')):
+        t.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=10, sides=1,
+                        lower="new medicine")
     with pytest.raises(SimplydataError, match="not_lower= is a non-inferiority test"):
         t.compare_risks("died", for_each_group_in="treatment", not_lower="new medicine")
 
@@ -294,9 +300,10 @@ def test_sdata_risks_names_and_not_lower(capsys):
     # R: TOSTER::twoprop_test(p1 = 20/60, p2 = 30/60, n1 = 60, n2 = 60, null = -0.05, alternative = "greater")
     assert ni["p-value"] == pytest.approx(0.9057569809663, rel=1e-9)
     assert ni["estimate one-sided 95 % CI low"] == pytest.approx(-31.25900336675, rel=1e-9)
-    old = rows(sdata.compare_risks(events=[20, 30], out_of=[60, 60], groups=["a", "b"], against="b"))
-    assert "risk ratio a" in old
-    assert '"groups=" is now called "names="' in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "groups= is now called names= (the old name stopped working in version 0.4.0).")):
+        sdata.compare_risks(events=[20, 30], out_of=[60, 60], groups=["a", "b"], against="b")
+    assert "risk ratio a" in rows(sdata.compare_risks(events=[20, 30], out_of=[60, 60], names=["a", "b"], against="b"))
     with pytest.raises(SimplydataError, match="names= needs a list"):
         sdata.compare_risks(events=[20, 30], out_of=[60, 60], names="a")
 

@@ -338,9 +338,9 @@ def choice_error(step: str, option: str, value, choices) -> SimplydataValueError
 
 
 # ---------------------------------------------------------------- old names
-# When an option gets a better name, the old one keeps working for one release.
-# The first time it is used in a session, one gentle line says what it is called now.
 # Old word names stopped working in version 0.3.0: they stop with the word to use now (old_word_error).
+# Old option names and old option values stopped working in version 0.4.0: they stop with the option or value to
+# use now (old_option_error).
 _NOTED: set = set()
 
 
@@ -348,18 +348,15 @@ def _quoted(name: str) -> str:
     return name if '"' in name else f'"{name}"'
 
 
-def renamed_note(old: str, new: str) -> None:
-    """Print, once per session, that an old word or option now has a new name.
+def old_option_error(old: str, new: str, called: bool = True) -> SimplydataTypeError:
+    """The error for an old option name (it stopped working in version 0.4.0): it names the option to use now.
 
-    The note is remembered for the pair (old, new): the same old name can stand for different new
-    words on different objects (table.chart is start_chart, dist.chart is draw_chart), and each
-    of them gets its own note.
+    old_option_error("method=", "test_method=") says "method= is now called test_method= (the old name stopped
+    working in version 0.4.0)."; with called=False the new part is a description ("y= is now the first column").
     """
-    if (old, new) in _NOTED:
-        return
-    _NOTED.add((old, new))
-    print(f"Note: {_quoted(old)} is now called {_quoted(new)}. "
-          "The old name will stop working in a later version.")
+    many = " and " in old
+    return SimplydataTypeError(f"{old} {'are' if many else 'is'} now {'called ' if called else ''}{new} "
+                               f"(the old name{'s' if many else ''} stopped working in version 0.4.0).")
 
 
 def old_word_error(name: str, old_words: dict, prefix: str = ".") -> MissingWordError | None:
@@ -432,30 +429,27 @@ def other_value_note(option: str, other, own) -> None:
     print(f'Note: {option}="{other}" is {option}="{own}" in simplydata.')
 
 
-_LEAVE_OUT = object()  # in a value map of renamed=: the old value means "leave the new option out"
-
-
 def _value_text(value) -> str:
     return f'"{value}"' if isinstance(value, str) else repr(value)
 
 
-def _renamed_value(old: str, new: tuple, value):
-    """The new option and its value for an old switch, with the note once: renamed={"bayesian":
-    ("test_method", {True: "bayesian", False: None})} turns bayesian=True into test_method="bayesian". An old
-    value that maps to None leaves the new option out (its default), so bayesian=False changes nothing."""
+def _old_switch_error(old: str, new: tuple, value) -> SimplydataError:
+    """The error for an old switch that is now one value of a new option (it stopped working in version 0.4.0):
+    renamed={"bayesian": ("test_method", {True: "bayesian", False: None})} stops bayesian=True with
+    test_method="bayesian". An old value that maps to None was the new option's default: bayesian=False stops with
+    "bayesian= is now called test_method=" (leave it out)."""
     name, values = new
     # the old values are switches: True or False (NumPy's too), nothing else
     value_key = bool(value) if type(value).__name__ in ("bool", "bool_") else None
     if value_key not in values:
         shown = " or ".join(f"{old}={_value_text(v)}" for v in values)
-        raise SimplydataError(f"{old}= is now {name}= (it takes {shown}); it got {old}={value!r}.\n"
-                              + "".join(f"Write {name}={_value_text(n)} for {old}={_value_text(o)}. "
-                                        for o, n in values.items() if n is not None).rstrip())
+        return SimplydataError(f"{old}= is now {name}= (it takes {shown}); it got {old}={value!r}.\n"
+                               + "".join(f"Write {name}={_value_text(n)} for {old}={_value_text(o)}. "
+                                         for o, n in values.items() if n is not None).rstrip())
     now = values[value_key]
-    if now is None:
-        return name, _LEAVE_OUT
-    renamed_note(f"{old}={_value_text(value_key)}", f"{name}={_value_text(now)}")
-    return name, now
+    if now is None:  # bayesian=False: the new option's default, so leave it out
+        return old_option_error(f"{old}=", f"{name}=")
+    return old_option_error(f"{old}={_value_text(value_key)}", f"{name}={_value_text(now)}")
 
 
 # Chart words whose colour= can be a column, so one colour per group (2026-11-23, new-user study): on them
@@ -875,10 +869,10 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
 
     * accepts both spellings (color/colour, gray/grey) for option names
     * turns unknown options into a friendly message with a suggestion
-    * renamed={"band": "confidence_band"}: an old option name still works, with a note once
+    * renamed={"band": "confidence_band"}: an old option name stops with the new name (since version 0.4.0)
     * renamed={"bayesian": ("test_method", {True: "bayesian", False: None})}: an old switch is now one value of
-      a new option; bayesian=True becomes test_method="bayesian" (with a note once) and bayesian=False is
-      left out (the new option's default)
+      a new option; bayesian=True stops with test_method="bayesian" and bayesian=False with test_method= (the
+      new option's default: leave it out)
     * others={"tp": "found"}: an option name from another tool or field works too, with a pointer
       once per session ("Note: tp= is found= in simplydata."), as alternative= is translated
     * pointers={"left_on": 'using={"name": "student"}'}: an option name from another tool that has no one-to-one
@@ -933,18 +927,11 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     if new in kwargs or new in fixed:
                         raise SimplydataTypeError(f"Give {new}= only once ({key}= is another name for it).")
                     key = new
-                if key in renamed and key not in params:
+                if key in renamed and key not in params:  # an old option name: it stopped working in 0.4.0
                     new = renamed[key]
                     if isinstance(new, tuple):  # the old option was a switch that is now one value of the new one
-                        new, value = _renamed_value(key, new, value)
-                        if value is _LEAVE_OUT:  # bayesian=False: the usual answer, the new option's default
-                            renamed_note(f"{key}=", f"{new}=")
-                            continue
-                    else:
-                        renamed_note(f"{key}=", f"{new}=")
-                    if new in kwargs or new in fixed:
-                        raise SimplydataTypeError(f"Give {new}= only once ({key}= is its old name).")
-                    key = new
+                        raise _old_switch_error(key, new, value)
+                    raise old_option_error(f"{key}=", f"{new}=")
                 elif key in others and key not in params:
                     new = others[key]
                     other_option_note(key, new)

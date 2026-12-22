@@ -359,7 +359,7 @@ class MoreNumberWords:
         numbers.take_sin(full_turn=360)
 
         full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
-        spelling degrees=True still works for one release."""
+        spelling degrees=True stopped working in version 0.4.0."""
         return self._trig(np.sin, full_turn)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
@@ -368,7 +368,7 @@ class MoreNumberWords:
         numbers.take_cos(full_turn=360)
 
         full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
-        spelling degrees=True still works for one release."""
+        spelling degrees=True stopped working in version 0.4.0."""
         return self._trig(np.cos, full_turn)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
@@ -377,7 +377,7 @@ class MoreNumberWords:
         numbers.take_tan(full_turn=360)
 
         At 90 degrees the tangent has no finite value; NumPy gives a very big number there. full_turn= is how big a
-        full turn of the numbers is, as on draw_polar; its old spelling degrees=True still works for one release.
+        full turn of the numbers is, as on draw_polar; its old spelling degrees=True stopped working in version 0.4.0.
         """
         return self._trig(np.tan, full_turn)
 

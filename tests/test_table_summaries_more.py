@@ -6,6 +6,7 @@ Every number is checked against plain pandas, NumPy, SciPy or R, on both engines
 """
 
 import math
+import re
 
 import numpy as np
 import pandas as pd
@@ -14,6 +15,7 @@ from scipy import stats
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.numbers import Numbers
 from simplydata.table import table as make_table
 from simplydata.table.stat_tests import _adjust_p
@@ -91,25 +93,26 @@ def test_tests_take_for_each(engine, marks, capsys):
     assert counts["p-value"][0] == pytest.approx(stats.chi2_contingency(observed).pvalue)
 
 
+BETWEEN_STOPPED = "between= is now called for_each_group_in= (the old name stopped working in version 0.4.0)."
+
+
 @pytest.mark.parametrize("word", ["compare_averages_of", "compare_each_pair_of"])
-def test_between_still_works_with_one_note(engine, marks, capsys, word):
+def test_between_stops_with_the_new_name(engine, marks, capsys, word):
     t = make(marks, engine)
-    old = getattr(t, word)("marks", between="test")._frame.to_pandas()
-    out = capsys.readouterr().out.splitlines()
-    assert out[0] == 'Note: "between=" is now called "for_each_group_in=". The old name will stop working in a later version.'
+    for _ in range(2):  # every time, not once per session
+        with pytest.raises(SimplydataTypeError, match=re.escape(BETWEEN_STOPPED)):
+            getattr(t, word)("marks", between="test")
     new = getattr(t, word)("marks", for_each_group_in="test")._frame.to_pandas()
+    assert len(new) > 0
     assert "is now called" not in capsys.readouterr().out
-    pd.testing.assert_frame_equal(old, new)
-    getattr(t, word)("marks", between="test")
-    assert "is now called" not in capsys.readouterr().out  # once per session
 
 
 def test_between_on_compare_counts_and_errors(engine, marks, capsys):
     data = marks.assign(result=np.where(marks["marks"] >= 60, "pass", "fail"))
     t = make(data, engine)
-    t.compare_counts_of("result", between="class")
-    assert '"between=" is now called "for_each_group_in="' in capsys.readouterr().out
-    with pytest.raises(SimplydataError, match="only once"):
+    with pytest.raises(SimplydataTypeError, match=re.escape(BETWEEN_STOPPED)):
+        t.compare_counts_of("result", between="class")
+    with pytest.raises(SimplydataTypeError, match=re.escape(BETWEEN_STOPPED)):
         t.compare_counts_of("result", between="class", for_each_group_in="class")
     with pytest.raises(SimplydataError, match="for_each_group_in= as a column name"):
         t.compare_averages_of("marks")

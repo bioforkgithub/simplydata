@@ -13,7 +13,7 @@ from .._typing import _Same
 
 import numpy as np
 
-from .._errors import SimplydataError, friendly, renamed_note
+from .._errors import SimplydataError, friendly, old_option_error
 from .stat_tests import _label, _num, _skipped_note
 from .summaries import _p_sentence
 
@@ -45,11 +45,9 @@ class CorrelationWords:
 
         step = "compare_correlations"
         example = 'table.compare_correlations("hours", "marks", for_each_group_in="class")'
-        if first is not None or second is not None:  # the earlier spelling first=, second=
-            renamed_note("first=, second=", 'compare_correlations("hours", "marks", ...)')
-            if columns:
-                raise SimplydataError(f"Give the columns once, without first= and second=.\nFor example, {example}")
-            columns = tuple(c for c in (first, second) if c is not None)
+        if first is not None or second is not None:  # the earlier spelling first=, second= (stopped in 0.4.0)
+            raise old_option_error("first= and second=", 'the two columns, given first: '
+                                   'table.compare_correlations("hours", "marks", ...)', called=False)
         if len(columns) != 2:
             raise SimplydataError(f"{step}() needs two columns and for_each_group_in=, or two pairs of columns.\nFor example, "
                                   f'{example}\nor table.compare_correlations(["hours", "marks"], ["height", "marks"])')

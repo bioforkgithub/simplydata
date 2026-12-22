@@ -3,11 +3,14 @@
 check_random_order (was compare_to_random_order), interval_by= on the percent words (was method=),
 names= on sdata.compare_averages (was groups=), not_lower= / not_higher= for non-inferiority (was
 sides=1, higher= with same_within=) and "reverse percentile bootstrap" (was "basic bootstrap"). The
-old option spellings still work, each with one note; the old word name compare_to_random_order stopped working
-in version 0.3.0 and stops with the new name. The conftest resets the notes before each test.
+old option names and the old value "basic bootstrap" stopped working in version 0.4.0 and stop with the new name.
+The old word name compare_to_random_order stopped working in version 0.3.0 and stops with the
+new name. The conftest resets the notes before each test.
 
 Reference values: R 4.6.2 (the R call is next to each number).
 """
+
+import re
 
 import numpy as np
 import pandas as pd
@@ -15,7 +18,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
-from simplydata._errors import MissingWordError
+from simplydata._errors import MissingWordError, SimplydataTypeError
 from simplydata.table import table as make_table
 from conftest import example_frame
 
@@ -66,13 +69,16 @@ def test_percent_interval_by_and_old_method(engine, capsys):
     # R: DescTools::BinomCI(78, 180, method = "wilson"): 0.363081784442 to 0.506370948614
     assert got["percent 95 % CI low"] == pytest.approx(36.3081784442, rel=1e-9)
     capsys.readouterr()
-    old = row(school.compare_percent_to("passed", value="yes", percent=50, method="wilson"))
-    assert old == got
-    assert notes(capsys.readouterr().out) == [f'Note: "method=" is now called "interval_by=". {NOTE_END}']
-    with pytest.raises(SimplydataError, match="only once"):
+    stopped = re.escape("method= is now called interval_by= (the old name stopped working in version 0.4.0).")
+    with pytest.raises(SimplydataTypeError, match=stopped):
+        school.compare_percent_to("passed", value="yes", percent=50, method="wilson")
+    with pytest.raises(SimplydataTypeError, match=stopped):
         school.compare_percent_to("passed", value="yes", percent=50, method="wilson", interval_by="wilson")
+    assert notes(capsys.readouterr().out) == []
     marks = make(example_frame("marks"), engine)
-    marks.find_percent_of_rows_where("marks", is_above=60, method="wilson")
+    with pytest.raises(SimplydataTypeError, match=stopped):
+        marks.find_percent_of_rows_where("marks", is_above=60, method="wilson")
+    marks.find_percent_of_rows_where("marks", is_above=60, interval_by="wilson")
     # R: DescTools::BinomCI(33, 54, method = "wilson"): 0.477882985382 to 0.729580661709
     assert "95 % CI 47.8 % to 73.0 %, Wilson score interval" in capsys.readouterr().out
 
@@ -88,9 +94,10 @@ def test_summary_names_and_old_groups(capsys):
     assert got["p-value"] == pytest.approx(0.0276731022463, rel=1e-9)
     assert got["what it compares"] == "the averages of A, B and C, from summary numbers"
     capsys.readouterr()
-    old = row(sdata.compare_averages(**SUMMARY, groups=["A", "B", "C"]))
-    assert old == got
-    assert notes(capsys.readouterr().out) == [f'Note: "groups=" is now called "names=". {NOTE_END}']
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "groups= is now called names= (the old name stopped working in version 0.4.0).")):
+        sdata.compare_averages(**SUMMARY, groups=["A", "B", "C"])
+    assert notes(capsys.readouterr().out) == []
     with pytest.raises(SimplydataError, match="needs a list of 3 names"):
         sdata.compare_averages(**SUMMARY, names=3)
     with pytest.raises(SimplydataError, match="3 different names"):
@@ -118,16 +125,15 @@ def test_not_lower_two_groups(groups, capsys):
     assert "a is not higher than b by more than 1" in capsys.readouterr().out
 
 
-def test_old_sides_higher_with_same_within(groups, capsys):
-    new = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, not_lower="b"))
-    capsys.readouterr()
-    old = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, higher="b"))
-    assert old == new
-    assert ('Note: sides=1, higher="b" with same_within= is a non-inferiority test; it is written not_lower="b".'
-            in capsys.readouterr().out)
-    old = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, lower="a"))
-    assert old["p-value"] == pytest.approx(0.9637320342953, rel=REL)
-    assert 'it is written not_higher="a"' in capsys.readouterr().out
+def test_old_sides_higher_with_same_within_stops_with_the_new_spelling(groups, capsys):
+    """simplydata 0.3.0 ran these with a note; since 0.4.0 they stop and give not_lower= or not_higher=."""
+    for given, old, new in (({"higher": "b"}, 'higher="b"', 'not_lower="b"'),
+                            ({"lower": "a"}, 'lower="a"', 'not_higher="a"')):
+        with pytest.raises(SimplydataError, match=re.escape(
+                f"sides=1, {old} with same_within= is a non-inferiority test; it is now written {new} (the old way "
+                "stopped working in version 0.4.0).")):
+            groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, **given)
+    assert "Note:" not in capsys.readouterr().out
 
 
 def test_not_lower_paired_and_one_sample(engine):
@@ -176,7 +182,9 @@ def test_reverse_percentile_bootstrap(engine, capsys):
     assert new["marks 95 % CI low"][0] == pytest.approx(2 * median - perc["marks 95 % CI high"][0])
     assert new["marks 95 % CI high"][0] == pytest.approx(2 * median - perc["marks 95 % CI low"][0])
     capsys.readouterr()
-    old = t.find_interval_of("marks", "median", test_method="basic bootstrap")._frame.to_pandas()
-    assert old.equals(new)
-    assert notes(capsys.readouterr().out) == [
-        f'Note: test_method="basic bootstrap" is now called test_method="reverse percentile bootstrap". {NOTE_END}']
+    for old in ("basic bootstrap", "basic"):  # the old values stopped working in version 0.4.0
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f'test_method="{old}" is now called test_method="reverse percentile bootstrap" (the old name stopped '
+                "working in version 0.4.0).")):
+            t.find_interval_of("marks", "median", test_method=old)
+    assert notes(capsys.readouterr().out) == []

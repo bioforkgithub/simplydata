@@ -1,9 +1,46 @@
 # Changes
 
-Each release lists what was added, changed or fixed. Since 0.3.0 an old word name stops with a message that
-names the new word; a renamed option keeps working for one release and prints a one-line note with its new name.
+Each release lists what was added, changed or fixed. A renamed word, option or option value keeps working for one
+release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
+names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
 ## Unreleased
+
+## 0.4.0 (2026-12-22)
+
+### Removed: old option names (2026-12-22)
+
+- The old option names stopped working. They were renamed in the talking-syntax, test_method= and reflex-names
+  rounds, and this file promised that a renamed option keeps working for one release; that release was 0.3.0.
+  They are the 443 renamed options that sdata.help() lists (80 different old names in 92 old -> new pairs, on 225
+  words: tables 107, charts 32, grids 27, sdata 24, numbers 21, systems 8, distributions 5, blocks 1), and the 8
+  that three words read themselves: first= and second= of compare_correlations, x_from=, x_to=, y_from= and y_to=
+  of add_zoom_box, and y= and against= of draw_cross_correlation_bars. None was renamed after 0.3.0.
+- An old option name now stops before the word runs, with a SimplydataTypeError that names the option to use, for
+  example: `method= is now called test_method= (the old name stopped working in version 0.4.0).` An old switch
+  names the new value: `bayesian=True is now called test_method="bayesian"`; bayesian=False names test_method=
+  (leave it out). The stop is the same when the new name is given too, and sdata.help("method=") still says what
+  each old option is called now.
+- Still working, on purpose: color= on draw_funnel_plot and draw_interaction_lines (color= is colour= on every word,
+  a spelling, not an old name).
+- The other old ways that had a note since 0.3.0 stop too, each naming what to write instead:
+  - old values of add_zoom_box's where=: "upper right", "upper left", "lower right" and "lower left" stop with
+    `where="upper left" is now called where="top left" (the old name stopped working in version 0.4.0).`;
+  - old values of find_interval_of's test_method=: "basic bootstrap" and "basic" stop with
+    test_method="reverse percentile bootstrap";
+  - options of the summary words given by place (D2): `find_average_of("marks", "class")` stops with
+    `table.find_average_of("marks", for_each_group_in="class")`, and a third value (every=, across= ...) is named
+    the same way; a number column second still stops with both readings;
+  - `sides=1, higher="B"` (or `lower=`) with `same_within=` stops with `not_lower="B"` (or `not_higher=`).
+  Tests (each fails on the code before this change): test_old_zoom_box_options, test_reverse_percentile_bootstrap,
+  test_old_sides_higher_with_same_within_stops_with_the_new_spelling, test_risk_not_lower_and_not_higher,
+  test_a_second_value_by_place_stops_and_names_the_option,
+  test_every_summary_word_stops_on_the_second_value_the_same_way and
+  test_three_values_in_the_old_places_stop_and_name_each_option.
+- tests/test_old_names.py::test_every_old_option_name_stops_with_the_new_name calls every word with each of its old
+  options and expects the stop with the new name; it fails on the code before this change (each call ran with a
+  note). The tests that expected the note now expect the stop with the new name, and use the new name for the
+  result.
 
 - The GitHub page and the statistics book's first page say what is true today. README: the statistics book has 21
   chapters and is free under CC BY 4.0; the exercise book is being written (chapters 1 to 4, tables, so far); the

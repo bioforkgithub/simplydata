@@ -2841,7 +2841,7 @@ def _old_names(word) -> list[tuple[str, str, str]]:
     """What an old name is called now: [(old, new, key of the new word), ...].
 
     Old words come from each object's _OLD_WORDS (they stopped working in version 0.3.0), old options from the
-    renamed= of @friendly (they still work for one release). sdata.show_all_words() never lists them.
+    renamed= of @friendly (they stopped working in version 0.4.0). sdata.show_all_words() never lists them.
     A prefix is honoured: "dist.chart" (or "distribution.chart") gives only distribution.draw_chart, and no
     options.
     """
@@ -2930,7 +2930,7 @@ def _old_name_lines(old, typed: str | None = None) -> tuple[list[str], list[str]
     if any("=" not in name for name, _, _ in old):
         lines.append("The old word names stopped working in version 0.3.0: write the new word.")
     if options:
-        lines.append("The old option names still work for now, but will stop working in a later version.")
+        lines.append("The old option names stopped working in version 0.4.0: write the new option.")
     return lines, list(dict.fromkeys(keys))
 
 

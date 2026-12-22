@@ -5,10 +5,13 @@ R 4.6.2, mgcv 1.9; s <- read.csv("school.csv"); s$y <- as.numeric(s$passed == "y
 each value.
 """
 
+import re
+
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import table as make_table
 from conftest import example_frame
 
@@ -107,12 +110,13 @@ def test_curve_for_counts_different_values_on_the_rows_used():
         make_table(frame).explain("marks", using=["z"], curve_for="z")
 
 
-def test_old_name_smooth_for_still_works_with_a_note(school, capsys, needs_r):
+def test_old_name_smooth_for_stops_with_the_new_name(school, capsys, needs_r):
     new = by_term(school.explain("marks", using=["hours", "breakfast"], curve_for="hours"))
+    assert "s(hours)" in new
     capsys.readouterr()
-    old = by_term(school.explain("marks", using=["hours", "breakfast"], smooth_for="hours"))
-    out = capsys.readouterr().out
-    assert 'Note: "smooth_for=" is now called "curve_for=".' in out
-    assert old["s(hours)"]["p-value"] == new["s(hours)"]["p-value"]
-    with pytest.raises(SimplydataError, match="only once"):
+    stopped = re.escape("smooth_for= is now called curve_for= (the old name stopped working in version 0.4.0).")
+    with pytest.raises(SimplydataTypeError, match=stopped):
+        school.explain("marks", using=["hours", "breakfast"], smooth_for="hours")
+    with pytest.raises(SimplydataTypeError, match=stopped):
         school.explain("marks", using=["hours"], smooth_for="hours", curve_for="hours")
+    assert "Note:" not in capsys.readouterr().out

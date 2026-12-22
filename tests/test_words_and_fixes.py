@@ -12,12 +12,14 @@ the published (NIST) or R value.
 
 import math
 from pathlib import Path
+import re
 
 import numpy as np
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from conftest import example_frame
 
 NIST = Path(__file__).resolve().parents[1] / "validation" / "data" / "nist"
@@ -118,11 +120,15 @@ def test_savitzky_golay_takes_of_degree(capsys):
     capsys.readouterr()
 
 
-def test_savitzky_golay_degree_is_an_old_name_with_a_note(capsys):
+def test_savitzky_golay_degree_is_an_old_name_that_stops(capsys):
     sensor = example_frame("sensor")
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "degree= is now called of_degree= (the old name stopped working in version 0.4.0).")):
+        sdata.table(sensor).add_smoothed_column("s", from_column="signal", test_method="savitzky-golay", window=11,
+                                                degree=2, sorted_by="time")
     sdata.table(sensor).add_smoothed_column("s", from_column="signal", test_method="savitzky-golay", window=11,
-                                            degree=2, sorted_by="time")
-    assert '"degree=" is now called "of_degree="' in capsys.readouterr().out
+                                            of_degree=2, sorted_by="time")
+    assert "is now called" not in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="of_degree= needs a whole number from 0 to 6"):
         sdata.number_list(sensor["signal"].tolist()).smooth(test_method="savitzky-golay", window=7, of_degree=7)
 

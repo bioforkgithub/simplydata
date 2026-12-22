@@ -14,7 +14,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
-from simplydata._errors import MissingWordError
+from simplydata._errors import MissingWordError, SimplydataTypeError
 
 ENGINES = [False, True]
 
@@ -25,6 +25,11 @@ def _school(fast):
 
 def _frame(table):
     return table.as_pandas() if hasattr(table, "as_pandas") else table
+
+
+def _option_stopped(old, new):
+    """The message of an old option name (it stopped working in version 0.4.0), as a pattern for match=."""
+    return re.escape(f"{old}= is now called {new}= (the old name stopped working in version 0.4.0).")
 
 
 def _stopped(old, new):
@@ -143,12 +148,16 @@ def test_4_animate_build_up_keeps_the_earlier_frames():
     assert sizes == sorted(sizes) and sizes[-1] == len(marks.as_pandas())
 
 
-def test_4_animate_keep_still_works_with_a_note(capsys):
+def test_4_animate_keep_stops_with_the_new_name(capsys):
     marks = sdata.get_example("marks")
-    old = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", keep=True)
+    with pytest.raises(SimplydataTypeError, match=_option_stopped("keep", "build_up")):
+        sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", keep=True)
     new = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", build_up=True)
-    assert [len(t) for _, t in old._frames()] == [len(t) for _, t in new._frames()]
-    assert "build_up" in capsys.readouterr().out
+    each = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject")
+    sizes = [len(t) for _, t in each._frames()]
+    assert len(sizes) > 1  # build_up=True keeps the values before each picture, as keep=True did
+    assert [len(t) for _, t in new._frames()] == [sum(sizes[:i + 1]) for i in range(len(sizes))]
+    assert "Note:" not in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- 5. how_many= for every "how many rows"
@@ -163,9 +172,8 @@ def test_5_how_many_on_every_rows_word(word, extra, fast, capsys):
     assert len(_frame(got)) == 3
     capsys.readouterr()
     old = "rows" if word.startswith("show") else "n"
-    again = getattr(_school(fast), word)(**{old: 3}, **extra)  # the old name still works, with a note
-    assert _frame(again).equals(_frame(got))
-    assert "how_many" in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=_option_stopped(old, "how_many")):  # the old name stops (0.4.0)
+        getattr(_school(fast), word)(**{old: 3}, **extra)
 
 
 @pytest.mark.parametrize("word", ["show_first_rows", "show_last_rows"])
@@ -420,14 +428,14 @@ def test_13_turn_into_ranks_is_pandas_rank(when_tied, method, capsys):
 
 
 # ---------------------------------------------------------------- 14. find_middle_range(interval=)
-def test_14_find_middle_range_takes_interval_and_still_percent(capsys):
+def test_14_find_middle_range_takes_interval_and_old_percent_stops(capsys):
     from scipy import stats
 
     distribution = sdata.distribution("normal", average=50, standard_deviation=10)
     got = distribution.find_middle_range(interval=90).as_numpy()
     assert got.tolist() == pytest.approx([stats.norm.ppf(0.05, 50, 10), stats.norm.isf(0.05, 50, 10)], rel=1e-12)
-    old = distribution.find_middle_range(percent=90).as_numpy()
-    assert old.tolist() == got.tolist() and "interval" in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=_option_stopped("percent", "interval")):
+        distribution.find_middle_range(percent=90)
 
 
 # ---------------------------------------------------------------- 15. system words start with a verb
@@ -475,14 +483,13 @@ def test_16_check_random_order_is_the_runs_test_and_the_old_name_stops(fast, cap
 
 
 # ---------------------------------------------------------------- 18. use_colour_scale(log_scale=)
-def test_18_use_colour_scale_takes_log_scale_and_still_log(capsys):
+def test_18_use_colour_scale_takes_log_scale_and_old_log_stops(capsys):
     from matplotlib.colors import LogNorm
 
     chart = _heatmap().use_colour_scale("viridis", log_scale=True)
     assert any(isinstance(getattr(a, "norm", None), LogNorm) for a in chart._render().axes[0].get_children())
-    old = _heatmap().use_colour_scale("viridis", log=True)
-    assert any(isinstance(getattr(a, "norm", None), LogNorm) for a in old._render().axes[0].get_children())
-    assert "log_scale" in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=_option_stopped("log", "log_scale")):
+        _heatmap().use_colour_scale("viridis", log=True)
 
 
 # ---------------------------------------------------------------- 17. full_turn= for every angle option
@@ -496,9 +503,9 @@ def test_17_take_trig_takes_full_turn_defaults_unchanged(word, func, capsys):
     assert hours.tolist() == pytest.approx(func(np.array([0.0, 6, 12]) * 2 * np.pi / 24).tolist(), abs=1e-12)
     plain = getattr(sdata.number_list(values), word)().as_numpy()  # radians, as NumPy, as before
     assert plain.tolist() == pytest.approx(func(np.array(values)).tolist(), rel=1e-12)
-    capsys.readouterr()
-    old = getattr(sdata.number_list(values), word)(degrees=True).as_numpy()
-    assert old.tolist() == got.tolist() and "full_turn" in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            'degrees=True is now called full_turn="degrees" (the old name stopped working in version 0.4.0).')):
+        getattr(sdata.number_list(values), word)(degrees=True)
 
 
 def test_17_find_angles_to_takes_full_turn(capsys):
@@ -511,8 +518,9 @@ def test_17_find_angles_to_takes_full_turn(capsys):
         np.degrees(want).tolist())  # degrees, as before
     got = sdata.number_grid(a).find_angles_to(sdata.number_grid(c), full_turn="radians").as_numpy()
     assert got.tolist() == pytest.approx(want.tolist())
-    old = sdata.number_grid(a).find_angles_to(sdata.number_grid(c), in_radians=True).as_numpy()
-    assert old.tolist() == got.tolist()
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            'in_radians=True is now called full_turn="radians" (the old name stopped working in version 0.4.0).')):
+        sdata.number_grid(a).find_angles_to(sdata.number_grid(c), in_radians=True)
 
 
 # ---------------------------------------------------------------- 19. the two ways back from a transform

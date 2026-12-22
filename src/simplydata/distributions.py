@@ -1432,7 +1432,7 @@ class Distribution:
         lower.tail = FALSE)))
         The top end is the value with (100 - interval) / 2 % above it (SciPy isf), so it keeps its digits near 100 %.
         interval= is the level, as everywhere in simplydata (find_middle_range(interval=90)); its old name percent=
-        still works for one release.
+        stopped working in version 0.4.0.
         """
         example = "distribution.find_middle_range(95)"
         percent = interval

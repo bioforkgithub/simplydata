@@ -7,6 +7,7 @@ use_font_size, per_row= on the legend words and formula= on add_second_y. Each i
 matplotlib, seaborn or pandas doing the same, reading what was drawn."""
 
 import io
+import re
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,6 +16,7 @@ import seaborn as sns
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from conftest import example_frame
 
 
@@ -60,9 +62,11 @@ def test_histogram_with_y_refuses_the_one_way_options():
 def test_histogram_outline_is_the_new_name_of_steps(capsys):
     marks = example_frame("marks")
     new = axes_of(sdata.chart(marks).draw_histogram(x="marks", drawn_as="outline"))
-    old = axes_of(sdata.chart(marks).draw_histogram(x="marks", steps=True))
-    assert "drawn_as=" in capsys.readouterr().out
-    assert np.allclose(new.lines[0].get_xydata(), old.lines[0].get_xydata())
+    assert len(new.lines) == 1 and not new.patches  # one outline, no bars
+    with pytest.raises(SimplydataTypeError, match=re.escape(  # the old switch stopped working in version 0.4.0
+            'steps=True is now called drawn_as="outline" (the old name stopped working in version 0.4.0).')):
+        sdata.chart(marks).draw_histogram(x="marks", steps=True)
+    assert "Note" not in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="drawn_as"):
         sdata.chart(marks).draw_histogram(x="marks", drawn_as="steps")
 

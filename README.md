@@ -650,7 +650,7 @@ The design follows what the research on learning and on programming languages sa
   `chart.write_title_on_top(...)`, `chart.draw_line_at_y(50)`.
 - **What + where.** A few place words repeat everywhere: `top`, `bottom`, `x`, `y`, `at`, `between`.
 - **Old names point to the new word.** The old name of a renamed word stops with one line that says what it
-  is called now (it stopped working in version 0.3.0); a renamed option still works for one release, with a note.
+  is called now (it stopped working in version 0.3.0); so does the old name of a renamed option (since version 0.4.0).
 - **Guess a word from its sibling.** `keep_rows_where` and `keep_first_rows`, `show_first_rows`;
   `find_average_of` and `show="average"`; `label_x` and `label_colour_bar`.
 - **The word names the idea.** `error="standard error"`, `fit_line(with_confidence_band=True)`,
