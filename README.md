@@ -30,9 +30,9 @@ If you know Python, you know simplydata: it follows [the Zen of Python](https://
 | **[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)** | every default, with the guideline or study behind it |
 | **[simplydata follows the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)** | why simplydata feels like Python: the Zen of Python, the Python habits that work, and the two places where it chooses differently |
 | **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | the words checked against the package underneath, against R where R has the method, and against published answers on real data |
-| **[Statistics with simplydata (PDF)](https://bioforkgithub.github.io/simplydata/stats_book/statistics_book.pdf)** | a book being written: what each statistics method does, when to use it, how to read the answer, and the simplydata code; its first page says how many of its 21 chapters are written |
+| **[Statistics with simplydata (PDF)](https://bioforkgithub.github.io/simplydata/stats_book/statistics_book.pdf)** | a book of 21 chapters: what each statistics method does, when to use it and when not to, how to read the answer, and the simplydata code; free under CC BY 4.0 |
 | **[Understanding the packages underneath (PDF)](https://bioforkgithub.github.io/simplydata/book/understanding_packages.pdf)** | one short program for each library underneath simplydata, in that library's own Python or R code; the programs are also in [programs/](https://github.com/bioforkgithub/simplydata/tree/main/programs) as .py files and notebooks |
-| **[Exercise book](https://github.com/bioforkgithub/simplydata/blob/main/docs/exercises/exercise_book.md)** | practice questions for each chapter at three levels, with the answers in notebooks |
+| **[Exercise book](https://github.com/bioforkgithub/simplydata/blob/main/docs/exercises/exercise_book.md)** | being written: practice questions at three levels, with the answers in notebooks; chapters 1 to 4 (tables) so far |
 
 They are made from the code, or checked against it by the tests, so they match the newest version on GitHub. The PDF links open on phones too.
 
@@ -96,13 +96,13 @@ What it prints:
 
 ```text
    name class  subject  hours  marks  height
-1  Asha     A    Maths    6.3     61     144
-2  Asha     A  Science    3.8     66     144
-3  Asha     A  English    7.6     77     144
-4   Ben     A    Maths    6.4     73     152
-5   Ben     A  Science    9.2     98     152
-Kept 18 of 54 rows.
-Kept 12 of 18 rows.
+0  Asha     A    Maths    6.3     61     144
+1  Asha     A  Science    3.8     66     144
+2  Asha     A  English    7.6     77     144
+3   Ben     A    Maths    6.4     73     152
+4   Ben     A  Science    9.2     98     152
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Kept 12 of 18 rows where class is one of "A", "B". The table was changed (table.undo() takes it back).
 The average "marks" is 68.3 in A and 65.7 in B: A is 2.67 higher (95 % CI of the difference -19.7 to 25.0).
 If there were truly no difference, a difference this big or bigger would turn up in about 79 of 100 studies like this one (p = 0.791). This does not show that there is no difference.
 Test: Welch's t-test (t = 0.274, df = 8.20), the usual test for two averages; it does not assume both groups have the same spread.
@@ -191,8 +191,8 @@ simplydata also prints each answer as a sentence and names the method it used.
 > work, and their numbers are compared with the packages underneath and with R as described
 > [below](#can-i-trust-it), but not every word is compared yet and the word list may still change (an old word name
 > stops with a one-line message that gives its new name). Read each printout, and check an important result before
-> you publish it. Coming soon: circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge
-> package.
+> you publish it. Coming next: an exercise book (being written), a maths book, then circular (Circos-style) plots,
+> geographic maps, networks and images, and a conda-forge package.
 
 ## Ask: this repository is here to help everyone
 

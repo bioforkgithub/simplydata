@@ -426,12 +426,18 @@ def test_the_book_says_how_far_it_is_from_plan_py(monkeypatch):
     """The title page and the start of "How to read this book" say which chapters are written, counted from plan.py."""
     built = [c.number for c in plan.CHAPTERS if c.built]
     note = make_stats_book.progress_note()
-    assert note.endswith("New chapters are added one at a time.")
-    assert f"of {len(plan.CHAPTERS)}" in note
-    if built == list(range(1, len(built) + 1)) and len(built) > 1:
+    if len(built) == len(plan.CHAPTERS):
+        assert note == (f"All {len(plan.CHAPTERS)} chapters are written. New methods are added to their chapters as "
+                        "simplydata gains them."), note
+    else:
+        assert note.endswith("New chapters are added one at a time.")
+        assert f"of {len(plan.CHAPTERS)}" in note
+    if built == list(range(1, len(built) + 1)) and 1 < len(built) < len(plan.CHAPTERS):
         assert note.startswith(f"Chapters 1–{len(built)} of {len(plan.CHAPTERS)} are written."), note
     tex = make_stats_book.make()
     assert tex.count(make_stats_book.esc(note)) == 2, "the note is on the title page and in 'How to read this book'"
+    if len(built) == len(plan.CHAPTERS):
+        assert "New chapters are added one at a time" not in tex and "The chapters come one at a time" not in tex
     # the other forms: one chapter, chapters in a row, chapters not in a row, none
     total = len(plan.CHAPTERS)
     for numbers, start in (([1], f"Chapter 1 of {total} is written."),
@@ -441,6 +447,11 @@ def test_the_book_says_how_far_it_is_from_plan_py(monkeypatch):
         chapters = [c._replace(built=c.number in numbers) for c in plan.CHAPTERS]
         monkeypatch.setattr(plan, "CHAPTERS", chapters)
         assert make_stats_book.progress_note().startswith(start), make_stats_book.progress_note()
+        assert make_stats_book.progress_note().endswith("New chapters are added one at a time.")
+    # every chapter written: the note says so, and no longer that chapters are added one at a time
+    monkeypatch.setattr(plan, "CHAPTERS", [c._replace(built=True) for c in chapters])
+    assert make_stats_book.progress_note() == (f"All {total} chapters are written. New methods are added to their "
+                                               "chapters as simplydata gains them.")
 
 
 def test_stats_book_tex_is_up_to_date():
