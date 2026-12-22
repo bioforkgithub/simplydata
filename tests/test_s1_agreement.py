@@ -5,12 +5,14 @@ table clinic. Script: F:/claude_work/scratch/simplydata/s1_d/d_ref.R.
 """
 
 import math
+import re
 
 import numpy as np
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import table as make_table
 from conftest import example_frame
 
@@ -194,9 +196,12 @@ def test_fleiss_without_r_keeps_kappa(engine, monkeypatch, capsys):
 def test_old_and_other_names_of_near_misses(engine, capsys):
     t = make(engine)
     new = row(t.find_agreement_between("nurse_rating", "doctor_rating", near_misses="linear", in_order=ORDER))
-    for option in ("weights", "weight", "wt"):
-        old = row(t.find_agreement_between("nurse_rating", "doctor_rating", in_order=ORDER, **{option: "linear"}))
-        assert old["estimate"] == new["estimate"]
+    with pytest.raises(SimplydataTypeError, match=re.escape(  # the old name stopped working in version 0.4.0
+            "weights= is now called near_misses= (the old name stopped working in version 0.4.0).")):
+        t.find_agreement_between("nurse_rating", "doctor_rating", in_order=ORDER, weights="linear")
+    for option in ("weight", "wt"):  # names from other tools still work, with a pointer
+        other = row(t.find_agreement_between("nurse_rating", "doctor_rating", in_order=ORDER, **{option: "linear"}))
+        assert other["estimate"] == new["estimate"]
     out = capsys.readouterr().out
-    assert '"weights=" is now called "near_misses="' in out
+    assert "is now called" not in out
     assert "Note: weight= is near_misses= in simplydata." in out and "Note: wt= is near_misses=" in out

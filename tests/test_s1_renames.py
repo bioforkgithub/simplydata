@@ -3,11 +3,14 @@
 check_random_order (was compare_to_random_order), interval_by= on the percent words (was method=),
 names= on sdata.compare_averages (was groups=), not_lower= / not_higher= for non-inferiority (was
 sides=1, higher= with same_within=) and "reverse percentile bootstrap" (was "basic bootstrap"). The
-old option spellings still work, each with one note; the old word name compare_to_random_order stopped working
-in version 0.3.0 and stops with the new name. The conftest resets the notes before each test.
+old option names stopped working in version 0.4.0 and stop with the new name; the old value "basic bootstrap" still
+works, with one note. The old word name compare_to_random_order stopped working in version 0.3.0 and stops with the
+new name. The conftest resets the notes before each test.
 
 Reference values: R 4.6.2 (the R call is next to each number).
 """
+
+import re
 
 import numpy as np
 import pandas as pd
@@ -15,7 +18,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
-from simplydata._errors import MissingWordError
+from simplydata._errors import MissingWordError, SimplydataTypeError
 from simplydata.table import table as make_table
 from conftest import example_frame
 
@@ -66,13 +69,16 @@ def test_percent_interval_by_and_old_method(engine, capsys):
     # R: DescTools::BinomCI(78, 180, method = "wilson"): 0.363081784442 to 0.506370948614
     assert got["percent 95 % CI low"] == pytest.approx(36.3081784442, rel=1e-9)
     capsys.readouterr()
-    old = row(school.compare_percent_to("passed", value="yes", percent=50, method="wilson"))
-    assert old == got
-    assert notes(capsys.readouterr().out) == [f'Note: "method=" is now called "interval_by=". {NOTE_END}']
-    with pytest.raises(SimplydataError, match="only once"):
+    stopped = re.escape("method= is now called interval_by= (the old name stopped working in version 0.4.0).")
+    with pytest.raises(SimplydataTypeError, match=stopped):
+        school.compare_percent_to("passed", value="yes", percent=50, method="wilson")
+    with pytest.raises(SimplydataTypeError, match=stopped):
         school.compare_percent_to("passed", value="yes", percent=50, method="wilson", interval_by="wilson")
+    assert notes(capsys.readouterr().out) == []
     marks = make(example_frame("marks"), engine)
-    marks.find_percent_of_rows_where("marks", is_above=60, method="wilson")
+    with pytest.raises(SimplydataTypeError, match=stopped):
+        marks.find_percent_of_rows_where("marks", is_above=60, method="wilson")
+    marks.find_percent_of_rows_where("marks", is_above=60, interval_by="wilson")
     # R: DescTools::BinomCI(33, 54, method = "wilson"): 0.477882985382 to 0.729580661709
     assert "95 % CI 47.8 % to 73.0 %, Wilson score interval" in capsys.readouterr().out
 
@@ -88,9 +94,10 @@ def test_summary_names_and_old_groups(capsys):
     assert got["p-value"] == pytest.approx(0.0276731022463, rel=1e-9)
     assert got["what it compares"] == "the averages of A, B and C, from summary numbers"
     capsys.readouterr()
-    old = row(sdata.compare_averages(**SUMMARY, groups=["A", "B", "C"]))
-    assert old == got
-    assert notes(capsys.readouterr().out) == [f'Note: "groups=" is now called "names=". {NOTE_END}']
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "groups= is now called names= (the old name stopped working in version 0.4.0).")):
+        sdata.compare_averages(**SUMMARY, groups=["A", "B", "C"])
+    assert notes(capsys.readouterr().out) == []
     with pytest.raises(SimplydataError, match="needs a list of 3 names"):
         sdata.compare_averages(**SUMMARY, names=3)
     with pytest.raises(SimplydataError, match="3 different names"):

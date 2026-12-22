@@ -6,11 +6,14 @@ and R BlandAltmanLeh::bland.altman.stats(device_a, device_b) (average difference
 and 7.328581268977). Scripts: F:/claude_work/scratch/simplydata/s1_c/acc_ref.R and s1_d/d_ref.R.
 """
 
+import re
+
 import numpy as np
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 
 
 @pytest.fixture
@@ -93,9 +96,12 @@ def test_chart_errors(clinic):
 
 def test_difference_dots_old_names(clinic, needs_r, capsys):
     chart = clinic.start_chart()
-    chart.draw_difference_dots(x="device_a", y="device_b")
+    chart.draw_difference_dots(first="device_a", second="device_b")
     assert chart._render().axes[0].get_ylabel() == "device_a minus device_b"
-    assert '"x=" is now called "first="' in capsys.readouterr().out
+    for old, new in (("x", "first"), ("y", "second")):  # the old names stopped working in version 0.4.0
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f"{old}= is now called {new}= (the old name stopped working in version 0.4.0).")):
+            clinic.start_chart().draw_difference_dots(**{old: "device_a"})
 
 
 def test_forest_plot_log_scale_and_line_at(capsys):
@@ -108,9 +114,11 @@ def test_forest_plot_log_scale_and_line_at(capsys):
     assert ax.get_xscale() == "linear"
     assert "(the line: 1.25)" in ax.get_xlabel()
     chart = risks.start_chart()
-    chart.draw_forest_plot(x="estimate", y="measure", ratios=True)
+    chart.draw_forest_plot(x="estimate", y="measure", log_scale=True)
     assert chart._render().axes[0].get_xscale() == "log"
-    assert '"ratios=" is now called "log_scale="' in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "ratios= is now called log_scale= (the old name stopped working in version 0.4.0).")):
+        risks.start_chart().draw_forest_plot(x="estimate", y="measure", ratios=True)
 
 
 def test_forest_plot_says_which_level_it_drew(capsys):

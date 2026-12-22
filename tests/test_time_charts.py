@@ -7,6 +7,8 @@ pieces of 100 readings, periodic Hann weights, each piece's mean removed, |fft|^
 doubled except at 0 and the top frequency.
 """
 
+import re
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -14,6 +16,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from conftest import example_frame
 
 matplotlib.use("Agg")
@@ -48,9 +51,11 @@ def test_autocorrelation_bars_equal_autocorrelation_of(capsys):
     assert heights == pytest.approx(table["correlation"].tolist(), rel=1e-12)
     assert len(heights) == 24
     assert "Ljung-Box" in capsys.readouterr().out
-    # the spellings before the name review (x=, y=) still work
-    old = sdata.chart(data).draw_autocorrelation_bars(x="month", y="visitors", rows_back=24)._render().axes[0]
-    assert [s[1, 1] for s in old.collections[0].get_segments()] == pytest.approx(heights, rel=1e-12)
+    # the spellings before the name review (x=, y=) stopped working in version 0.4.0: they stop with the new name
+    for old, new in (("x", "sorted_by"), ("y", "column")):
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f"{old}= is now called {new}= (the old name stopped working in version 0.4.0).")):
+            sdata.chart(data).draw_autocorrelation_bars(**{old: "month"}, rows_back=24)
 
 
 def test_cross_correlation_bars_equal_correlation_between():
@@ -62,9 +67,9 @@ def test_cross_correlation_bars_equal_correlation_between():
     value = [c for c in table.columns if table[c].dtype.kind == "f" and not c.startswith("shift")
              and "band" not in c][0]
     assert heights == pytest.approx(table[value].tolist(), rel=1e-12)
-    old = sdata.chart(data).draw_cross_correlation_bars(x="time", y="signal", against="vibration",
-                                                   rows_back=10)._render().axes[0]
-    assert [s[1, 1] for s in old.collections[0].get_segments()] == pytest.approx(heights, rel=1e-12)
+    with pytest.raises(SimplydataTypeError, match=re.escape(  # the spelling before the name review
+            "x= is now called sorted_by= (the old name stopped working in version 0.4.0).")):
+        sdata.chart(data).draw_cross_correlation_bars(x="time", y="signal", against="vibration", rows_back=10)
     with pytest.raises(SimplydataError, match="needs two columns"):
         sdata.chart(data).draw_cross_correlation_bars("signal", sorted_by="time")
     with pytest.raises(SimplydataError, match="no option called"):
@@ -81,7 +86,7 @@ def test_lag_dots():
     assert len(ax.collections[1].get_offsets()) == len(v) - 12
     assert ax.collections[0].get_alpha() == pytest.approx(0.5)
     with pytest.raises(SimplydataError, match="whole numbers"):
-        sdata.chart(data).draw_lag_dots(y="visitors", rows_back=0)
+        sdata.chart(data).draw_lag_dots("visitors", rows_back=0)
     with pytest.raises(SimplydataError, match="transparency=1"):
         sdata.chart(data).draw_lag_dots("visitors", transparency=1)
 

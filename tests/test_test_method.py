@@ -2,12 +2,13 @@
 
 test=, method=, rule= and methods= became test_method=, and bayesian=True became test_method="bayesian". The
 planning words' test= (the word whose study is planned) became for_test=, and explain's test_type= became
-table_of_tests=. The old names still work for one release, with a note once per session, and give the same
-result; giving an old name and its new name together is refused.
+table_of_tests=. The old names stopped working in version 0.4.0: each stops with the name to use now, also when
+its new name is given too.
 """
 
 import importlib
 import inspect
+import re
 
 import numpy as np
 import pandas as pd
@@ -15,11 +16,10 @@ import pytest
 
 import simplydata as sdata
 from simplydata import learn
-from simplydata._errors import SimplydataError
+from simplydata._errors import SimplydataError, SimplydataTypeError
 from simplydata.table import bayes_words
 from conftest import example_frame
 
-NOTE_END = "The old name will stop working in a later version."
 OLD_METHOD_NAMES = ("method", "test", "rule", "methods", "bayesian", "test_type")
 
 # the words that take test_method= (test_method_mapping.csv of the plan, 58 words)
@@ -46,9 +46,9 @@ BAYESIAN_WORDS = ["table.compare_averages_of", "table.compare_before_and_after",
                   "table.compare_counts_of", "table.find_correlation_between", "table.explain", "table.check_model_of"]
 
 
-def note(old, new):
-    quoted = lambda name: name if '"' in name else f'"{name}"'  # noqa: E731
-    return f"Note: {quoted(old)} is now called {quoted(new)}. {NOTE_END}"
+def stopped(old, new):
+    """The message of an old option name (it stopped working in version 0.4.0), as a pattern for match=."""
+    return re.escape(f"{old} is now called {new} (the old name stopped working in version 0.4.0).")
 
 
 def notes(out):
@@ -79,50 +79,50 @@ def test_the_planning_words_and_explain_keep_their_other_choices_apart():
     assert {"table_of_tests", "test_method"} <= set(options_of(learn._function("table.explain")))
 
 
-# ---------------------------------------------------------------- old names: one note, the same result
-def test_old_test_name_gives_the_same_result_with_one_note(marks, capsys):
+# ---------------------------------------------------------------- old names: they stop with the new name
+def test_old_test_name_stops_with_the_new_name(marks, capsys):
     table = sdata.table(marks)
     new = table.compare_averages_of("marks", for_each_group_in="class", test_method="student").as_pandas()
+    assert len(new) == 1
     capsys.readouterr()
-    old = table.compare_averages_of("marks", for_each_group_in="class", test="student").as_pandas()
-    table.compare_averages_of("marks", for_each_group_in="class", test="student")
-    pd.testing.assert_frame_equal(old, new)
-    assert notes(capsys.readouterr().out) == [note("test=", "test_method=")]
+    for _ in range(2):  # every time, not once per session
+        with pytest.raises(SimplydataTypeError, match=stopped("test=", "test_method=")):
+            table.compare_averages_of("marks", for_each_group_in="class", test="student")
+    assert notes(capsys.readouterr().out) == []
 
 
 @pytest.mark.parametrize("call, old", [
     (lambda t, **o: t.find_percentile_of("marks", 25, **o), {"method": 6}),
     (lambda t, **o: t.remove_rows_with_outliers("marks", **o), {"rule": "3 IQR"}),
 ])
-def test_old_method_and_rule_give_the_same_result(marks, capsys, call, old):
+def test_old_method_and_rule_stop_with_the_new_name(marks, capsys, call, old):
     (name, value), = old.items()
-    new = call(sdata.table(marks), test_method=value)
+    assert call(sdata.table(marks), test_method=value) is not None
     capsys.readouterr()
-    got = call(sdata.table(marks), **old)
-    if hasattr(new, "as_pandas"):
-        pd.testing.assert_frame_equal(got.as_pandas(), new.as_pandas())
-    else:
-        assert got == new
-    assert notes(capsys.readouterr().out) == [note(f"{name}=", "test_method=")]
+    with pytest.raises(SimplydataTypeError, match=stopped(f"{name}=", "test_method=")):
+        call(sdata.table(marks), **old)
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_old_method_on_adjusted_p_values(capsys):
     table = sdata.table(pd.DataFrame({"p-value": [0.01, 0.02, 0.03, 0.2]}))
     new = table.add_adjusted_p_value_column("p", test_method="bonferroni").as_pandas()
+    assert new.iloc[:, -1].tolist() == pytest.approx([0.04, 0.08, 0.12, 0.8])
     capsys.readouterr()
-    old = sdata.table(pd.DataFrame({"p-value": [0.01, 0.02, 0.03, 0.2]})).add_adjusted_p_value_column(
-        "p", method="bonferroni").as_pandas()
-    pd.testing.assert_frame_equal(old, new)
-    assert notes(capsys.readouterr().out) == [note("method=", "test_method=")]
+    with pytest.raises(SimplydataTypeError, match=stopped("method=", "test_method=")):
+        sdata.table(pd.DataFrame({"p-value": [0.01, 0.02, 0.03, 0.2]})).add_adjusted_p_value_column(
+            "p", method="bonferroni")
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_old_method_on_numbers(capsys):
     values = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
     new = sdata.number_list(values).smooth(test_method="median", window=3).as_numpy()
+    assert new[1] == 3  # the median of 3, 1, 4
     capsys.readouterr()
-    old = sdata.number_list(values).smooth(method="median", window=3).as_numpy()
-    assert np.array_equal(old, new, equal_nan=True)
-    assert notes(capsys.readouterr().out) == [note("method=", "test_method=")]
+    with pytest.raises(SimplydataTypeError, match=stopped("method=", "test_method=")):
+        sdata.number_list(values).smooth(method="median", window=3)
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_old_methods_on_compare_forecasts_for(capsys):
@@ -130,15 +130,17 @@ def test_old_methods_on_compare_forecasts_for(capsys):
     chosen = ["last value", "average"]
     options = dict(sorted_by="month", repeats_every="year", for_each_group_in="museum")
     new = sdata.table(visitors).compare_forecasts_for("visitors", test_method=chosen, **options).as_pandas()
+    assert len(new) > 0
     capsys.readouterr()
-    old = sdata.table(visitors).compare_forecasts_for("visitors", methods=chosen, **options).as_pandas()
-    pd.testing.assert_frame_equal(old, new)
-    assert notes(capsys.readouterr().out) == [note("methods=", "test_method=")]
+    with pytest.raises(SimplydataTypeError, match=stopped("methods=", "test_method=")):
+        sdata.table(visitors).compare_forecasts_for("visitors", methods=chosen, **options)
+    assert notes(capsys.readouterr().out) == []
 
 
 @pytest.mark.parametrize("old", [{"test": "student"}, {"bayesian": True}])
-def test_an_old_name_and_its_new_name_together_are_refused(marks, old):
-    with pytest.raises(SimplydataError, match="Give test_method= only once"):
+def test_an_old_name_and_its_new_name_together_stop_with_the_new_name(marks, old):
+    said = ("test=", "test_method=") if "test" in old else ("bayesian=True", 'test_method="bayesian"')
+    with pytest.raises(SimplydataTypeError, match=stopped(*said)):
         sdata.table(marks).compare_averages_of("marks", for_each_group_in="class", test_method="welch", **old)
 
 
@@ -152,29 +154,24 @@ def bayes_route(monkeypatch):
     return seen
 
 
-def test_bayesian_true_is_translated(marks, capsys, bayes_route):
+def test_bayesian_true_stops_with_test_method_bayesian(marks, capsys, bayes_route):
     two = sdata.table(marks)  # classes A and B
     assert two.compare_averages_of("marks", for_each_group_in="class", test_method="bayesian") == "the Bayesian answer"
     assert notes(capsys.readouterr().out) == []
-    assert two.compare_averages_of("marks", for_each_group_in="class", bayesian=True,
-                                   prior_width="wide") == "the Bayesian answer"
-    assert notes(capsys.readouterr().out) == ['Note: "bayesian=True" is now called test_method="bayesian". '
-                                              + NOTE_END]
-    assert bayes_route == [("two groups", "marks", "class", "medium", 1), ("two groups", "marks", "class", "wide", 1)]
+    for true in (True, np.True_):
+        with pytest.raises(SimplydataTypeError, match=stopped("bayesian=True", 'test_method="bayesian"')):
+            two.compare_averages_of("marks", for_each_group_in="class", bayesian=true, prior_width="wide")
+    assert notes(capsys.readouterr().out) == []
+    assert bayes_route == [("two groups", "marks", "class", "medium", 1)]  # the old name never ran
 
 
-def test_bayesian_false_is_the_usual_test(marks, capsys, bayes_route):
+def test_bayesian_false_stops_with_test_method(marks, capsys, bayes_route):
     table = sdata.table(marks)
-    new = table.compare_averages_of("marks", for_each_group_in="class").as_pandas()
-    capsys.readouterr()
     for false in (False, np.False_):
-        old = table.compare_averages_of("marks", for_each_group_in="class", bayesian=false).as_pandas()
-        pd.testing.assert_frame_equal(old, new)
-    # bayesian=False beside the method it leaves alone is not a clash
-    student = table.compare_averages_of("marks", for_each_group_in="class", test_method="student").as_pandas()
-    both = table.compare_averages_of("marks", for_each_group_in="class", test_method="student",
-                                     bayesian=False).as_pandas()
-    pd.testing.assert_frame_equal(student, both)
+        with pytest.raises(SimplydataTypeError, match=stopped("bayesian=", "test_method=")):
+            table.compare_averages_of("marks", for_each_group_in="class", bayesian=false)
+        with pytest.raises(SimplydataTypeError, match=stopped("bayesian=", "test_method=")):
+            table.compare_averages_of("marks", for_each_group_in="class", test_method="student", bayesian=false)
     assert bayes_route == []
 
 
@@ -225,10 +222,11 @@ def test_help_explains_test_method(capsys):
 # ---------------------------------------------------------------- the two other renames
 def test_planning_test_is_now_for_test(capsys):
     new = sdata.find_how_many_needed(for_test="compare_averages", effect_size=0.5).as_pandas()
+    assert len(new) == 1
     capsys.readouterr()
-    old = sdata.find_how_many_needed(test="compare_averages", effect_size=0.5).as_pandas()
-    pd.testing.assert_frame_equal(old, new)
-    assert notes(capsys.readouterr().out) == [note("test=", "for_test=")]
+    with pytest.raises(SimplydataTypeError, match=stopped("test=", "for_test=")):
+        sdata.find_how_many_needed(test="compare_averages", effect_size=0.5)
+    assert notes(capsys.readouterr().out) == []
     sdata.help("test=")
     out = capsys.readouterr().out
     assert '"test=" is now called "test_method=" in table.compare_averages_of()' in out
@@ -238,10 +236,11 @@ def test_planning_test_is_now_for_test(capsys):
 def test_explain_test_type_is_now_table_of_tests(capsys):
     school = sdata.table(sdata.get_example("school"))
     new = school.explain("marks", using=["hours", "breakfast"], table_of_tests="type 2").as_pandas()
+    assert len(new) > 0
     capsys.readouterr()
-    old = school.explain("marks", using=["hours", "breakfast"], test_type="type 2").as_pandas()
-    pd.testing.assert_frame_equal(old, new)
-    assert notes(capsys.readouterr().out) == [note("test_type=", "table_of_tests=")]
+    with pytest.raises(SimplydataTypeError, match=stopped("test_type=", "table_of_tests=")):
+        school.explain("marks", using=["hours", "breakfast"], test_type="type 2")
+    assert notes(capsys.readouterr().out) == []
 
 
 # ---------------------------------------------------------------- the values
@@ -289,9 +288,11 @@ def test_fm_points_to_test_method(capsys):
     assert func._other_options["fm"] == "test_method"
 
 
-def test_bayesian_false_beside_test_method_gives_the_note(marks, capsys):
-    sdata.table(marks).compare_averages_of("marks", for_each_group_in="class", test_method="student", bayesian=False)
-    assert notes(capsys.readouterr().out) == [note("bayesian=", "test_method=")]
+def test_bayesian_false_beside_test_method_stops_with_the_new_name(marks, capsys):
+    with pytest.raises(SimplydataTypeError, match=stopped("bayesian=", "test_method=")):
+        sdata.table(marks).compare_averages_of("marks", for_each_group_in="class", test_method="student",
+                                               bayesian=False)
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_percentile_rule_number_as_text(marks):

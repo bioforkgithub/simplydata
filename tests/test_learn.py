@@ -521,8 +521,7 @@ def _calls_in(latex):
 
 def test_hand_written_manual_text_uses_current_words_and_options():
     """The ideas chapters and the introduction are typed by hand: their words and options must
-    be today's names (an old option still works for one release and an old word name stops, but the manual
-    teaches the new one)."""
+    be today's names (an old word or option name stops with the new name, and the manual teaches the new one)."""
     texts = [(ROOT / "docs" / "manual" / "ideas.tex").read_text(encoding="utf-8"),
              _make_manual().GETTING_STARTED]
     keys = learn._all_keys()
@@ -715,7 +714,8 @@ def test_help_for_an_old_option_points_to_the_new_one(old, new, where, capsys):
         option = old if old.endswith("=") else f"{old}="
         line = next(x for x in out.splitlines() if x.startswith(f'"{option}" is now called "{new}" in '))
         assert where in line or line.endswith(" more.")  # an old option of many words lists the first few
-        assert "The old option names still work for now, but will stop working in a later version." in out
+        assert "The old option names stopped working in version 0.4.0: write the new option." in out
+        assert "still work" not in out  # an old option name never runs
 
 
 def test_old_names_are_not_listed(capsys):

@@ -1,6 +1,6 @@
 """The talking-syntax renames (2026-11-16): every old word stopped working in version 0.3.0 and stops with the
-word to use now; every old option still works for one release and prints its note once per session. Neither is
-ever listed among the words.
+word to use now; every old option stopped working in version 0.4.0 and stops with the option to use now. Neither
+is ever listed among the words.
 
 The lists below are the renames themselves (CHANGELOG, Unreleased), written out so that a rename that is
 lost or undone shows up here.
@@ -9,15 +9,12 @@ lost or undone shows up here.
 import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 
 import simplydata as sdata
 from simplydata import learn
-from simplydata._errors import MissingWordError
-
-NOTE_END = "The old name will stop working in a later version."
+from simplydata._errors import MissingWordError, SimplydataTypeError
 
 CHART = {
     "bars": "draw_bars", "lines": "draw_lines", "dots": "draw_dots", "area": "draw_area",
@@ -115,8 +112,9 @@ def notes(out):
     return [line for line in out.splitlines() if line.startswith("Note:")]
 
 
-def note(old, new):
-    return f'Note: "{old}" is now called "{new}". {NOTE_END}'
+def option_stopped(old, new):
+    """The message of an old option name (it stopped working in version 0.4.0), as a pattern for match=."""
+    return re.escape(f"{old} is now called {new} (the old name stopped working in version 0.4.0).")
 
 
 def stopped(old, new, prefix="."):
@@ -237,29 +235,36 @@ OPTIONS = [
 
 
 @pytest.mark.parametrize("call, old, new", OPTIONS)
-def test_old_option_works_with_a_note_once(call, old, new, marks, capsys):
-    call(sdata.table(marks))
-    call(sdata.table(marks))
-    assert notes(capsys.readouterr().out).count(note(old, new)) == 1
+def test_old_option_stops_with_the_new_name_every_time(call, old, new, marks, capsys):
+    table = sdata.table(marks)
+    for _ in range(2):
+        with pytest.raises(SimplydataTypeError, match=option_stopped(old, new)):
+            call(table)
+    assert table.as_pandas().equals(sdata.table(marks).as_pandas())  # nothing changed
+    assert notes(capsys.readouterr().out) == []
 
 
-def test_old_and_new_conditions_give_the_same_rows(marks):
-    a = sdata.table(marks).keep_rows_where("marks", above=50).as_pandas()
-    b = sdata.table(marks).keep_rows_where("marks", is_above=50).as_pandas()
-    pd.testing.assert_frame_equal(a, b)
-    old = sdata.number_list([1, 5, 9]).keep_each_number_that(between=[2, 9]).as_numpy()  # the old option
-    assert np.array_equal(old, sdata.number_list([1, 5, 9]).keep_each_number_that(is_between=[2, 9]).as_numpy())
+def test_old_conditions_stop_and_the_new_ones_keep_the_rows(marks):
+    a = sdata.table(marks).keep_rows_where("marks", is_above=50).as_pandas()
+    assert len(a) == (marks["marks"] > 50).sum()
+    with pytest.raises(SimplydataTypeError, match=option_stopped("between=", "is_between=")):
+        sdata.number_list([1, 5, 9]).keep_each_number_that(between=[2, 9])  # the old option
+    assert sdata.number_list([1, 5, 9]).keep_each_number_that(is_between=[2, 9]).as_numpy().tolist() == [5, 9]
 
 
 def test_old_chart_options(marks, capsys):
-    chart = sdata.chart(marks).draw_lines(x="test", y="marks", dots=True).draw_line_at_y(50, label="pass")
-    chart.draw_histogram(x="marks", bins=5)
-    sdata.chart(marks).draw_dots(x="height", y="marks").write_note("top", x=150, y=90, arrow=True)._render()
-    out = capsys.readouterr().out
-    for old, new in (("dots=", "with_dots="), ("label=", "labelled="), ("bins=", "with_bins="),
-                     ("arrow=", "with_arrow=")):
-        assert note(old, new) in out
+    for old, new, call in (
+            ("dots=", "with_dots=", lambda: sdata.chart(marks).draw_lines(x="test", y="marks", dots=True)),
+            ("label=", "labelled=", lambda: sdata.chart(marks).draw_dots(x="height", y="marks").draw_line_at_y(
+                50, label="pass")),
+            ("bins=", "with_bins=", lambda: sdata.chart(marks).draw_histogram(x="marks", bins=5)),
+            ("arrow=", "with_arrow=", lambda: sdata.chart(marks).draw_dots(x="height", y="marks").write_note(
+                "top", x=150, y=90, arrow=True))):
+        with pytest.raises(SimplydataTypeError, match=option_stopped(old, new)):
+            call()
+    chart = sdata.chart(marks).draw_lines(x="test", y="marks", with_dots=True)
     assert chart._steps[0].kwargs["dots"] is True  # the inner names are unchanged
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_labeled_is_the_same_as_labelled(marks, capsys):
@@ -271,11 +276,12 @@ def test_labeled_is_the_same_as_labelled(marks, capsys):
 
 def test_cut_off_options_say_chance(capsys):
     dist = sdata.distribution("normal", average=50, standard_deviation=10)
-    new = dist.find_cut_off(with_chance_above=0.025)
-    assert dist.find_cut_off(above=0.025) == pytest.approx(new)
-    assert dist.find_cut_off(with_chance_below=0.05) == pytest.approx(dist.find_cut_off(below=0.05))
-    out = capsys.readouterr().out
-    assert note("above=", "with_chance_above=") in out and note("below=", "with_chance_below=") in out
+    assert dist.find_cut_off(with_chance_above=0.025) == pytest.approx(50 + 10 * 1.959963984540054, rel=1e-12)
+    assert dist.find_cut_off(with_chance_below=0.05) == pytest.approx(50 - 10 * 1.6448536269514722, rel=1e-12)
+    for old, new in (("above=", "with_chance_above="), ("below=", "with_chance_below=")):
+        with pytest.raises(SimplydataTypeError, match=option_stopped(old, new)):
+            dist.find_cut_off(**{old[:-1]: 0.025})
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_kept_options_keep_their_old_meaning(marks):
@@ -395,15 +401,13 @@ def test_same_old_name_on_two_objects_names_the_word_of_each(marks, capsys):
                             (table, "spectrum_of", "find_spectrum_of")):
         with pytest.raises(MissingWordError, match=stopped(old, new)):
             getattr(thing, old)
-    table.keep_rows_where("marks", above=50)
-    dist.find_cut_off(above=0.05)
-    table.compare_averages_of("marks", between="class")
-    table.keep_rows_where("marks", between=[40, 60])
-    said = notes(capsys.readouterr().out)
-    for old, new in (("above=", "is_above="), ("above=", "with_chance_above="), ("between=", "for_each_group_in="),
-                     ("between=", "is_between=")):
-        assert said.count(note(old, new)) == 1, (old, new)
-    assert len([n for n in said if "is now called" in n]) == 4  # the old options still work, with a note
+    for old, new, call in (("above=", "is_above=", lambda: table.keep_rows_where("marks", above=50)),
+                           ("above=", "with_chance_above=", lambda: dist.find_cut_off(above=0.05)),
+                           ("between=", "for_each_group_in=", lambda: table.compare_averages_of("marks", between="class")),
+                           ("between=", "is_between=", lambda: table.keep_rows_where("marks", between=[40, 60]))):
+        with pytest.raises(SimplydataTypeError, match=option_stopped(old, new)):  # the new option of each word
+            call()
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_grid_summaries_take_in_each(capsys):
@@ -411,8 +415,9 @@ def test_grid_summaries_take_in_each(capsys):
     assert grid.find_total(in_each="row").as_numpy().tolist() == [3, 7]
     assert grid.find_average(in_each="column").as_numpy().tolist() == [2, 3]
     assert grid.find_percentile(50, in_each="row").as_numpy().tolist() == [1.5, 3.5]
-    assert grid.find_total(for_each="row").as_numpy().tolist() == [3, 7]  # the old spelling, with a note
-    assert notes(capsys.readouterr().out) == [note("for_each=", "in_each=")]
+    with pytest.raises(SimplydataTypeError, match=option_stopped("for_each=", "in_each=")):  # the old spelling
+        grid.find_total(for_each="row")
+    assert notes(capsys.readouterr().out) == []
     with pytest.raises(sdata.SimplydataError, match='find_total\\(\\) does not know in_each="rows"'):
         grid.find_total(in_each="rows")
 

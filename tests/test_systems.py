@@ -8,11 +8,14 @@ results, the examples on MATLAB's stepinfo and margin pages, and margins worked 
 formula allows.
 """
 
+import re
+
 import numpy as np
 import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 
 
 def frame(table):
@@ -143,9 +146,10 @@ def test_impulse_and_response_to_match_r(s1, capsys):
         s1.find_response_to([1, 2, 3])
     with pytest.raises(SimplydataError, match="one time point per input"):
         s1.find_response_to([1, 2, 3], time_points=[0, 1])
-    # the spelling before the name review still works, with a note
-    old = frame(s1.find_impulse_response(times=np.arange(0, 6.0001, 0.03)))
-    assert old["output"].to_numpy()[1] == pytest.approx(0.0290959011308254, rel=1e-8)
+    # the spelling before the name review stopped working in version 0.4.0: it stops with the new name
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            "times= is now called time_points= (the old name stopped working in version 0.4.0).")):
+        s1.find_impulse_response(times=np.arange(0, 6.0001, 0.03))
 
 
 def test_frequency_response_matches_r(s1, capsys, needs_control):
@@ -160,9 +164,14 @@ def test_frequency_response_matches_r(s1, capsys, needs_control):
     cycles = frame(s1.find_frequency_response(between=[0.1 / (2 * np.pi), 10 / (2 * np.pi)], how_many=3,
                                          unit="cycles per second"))
     assert cycles["gain (decibels)"].tolist() == pytest.approx(got["gain (decibels)"].tolist(), rel=1e-10)
-    # the spellings before the name review (steps=, units=, "hertz") still work
-    hertz = frame(s1.find_frequency_response(between=[0.1 / (2 * np.pi), 10 / (2 * np.pi)], steps=3, units="hertz"))
+    # the value "hertz" still works; the option names before the name review (steps=, units=) stopped working in
+    # version 0.4.0 and stop with the new name
+    hertz = frame(s1.find_frequency_response(between=[0.1 / (2 * np.pi), 10 / (2 * np.pi)], how_many=3, unit="hertz"))
     assert hertz["gain (decibels)"].tolist() == pytest.approx(got["gain (decibels)"].tolist(), rel=1e-10)
+    for old, new, value in (("steps", "how_many", 3), ("units", "unit", "hertz")):
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f"{old}= is now called {new}= (the old name stopped working in version 0.4.0).")):
+            s1.find_frequency_response(between=[0.1, 10], **{old: value})
 
 
 def test_margins_match_r(capsys, needs_control):
@@ -229,7 +238,9 @@ def test_joining_systems_matches_r(s1, capsys):
     assert s1.add_feedback(sign="positive")._den == pytest.approx([1, 2, 4])
     assert s1.add_feedback(2)._den == pytest.approx([1, 2, 7])
     assert s1.add_feedback(through=2)._den == pytest.approx([1, 2, 7])
-    assert s1.add_feedback(other=2)._den == pytest.approx([1, 2, 7])  # the spelling before the name review
+    with pytest.raises(SimplydataTypeError, match=re.escape(  # the spelling before the name review
+            "other= is now called through= (the old name stopped working in version 0.4.0).")):
+        s1.add_feedback(other=2)
     assert "Side by side, outputs added (in parallel)" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="same kind"):
         s1.feed_into(s1.turn_into_steps(time_step=0.1))
