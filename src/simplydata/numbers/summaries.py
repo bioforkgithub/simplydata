@@ -356,6 +356,7 @@ class SummaryWords(SummaryCore):
         """
         import pandas as pd
 
+        from .._result_pointers import ResultNumber
         from ..table import Table
         from ._base import to_array
 
@@ -369,7 +370,11 @@ class SummaryWords(SummaryCore):
             raise SimplydataError(f"find_correlation_with() pairs the numbers by position, so both need the same "
                                   f"length; these have {x.size} and {y.size}.")
         pair = Table(pd.DataFrame({"numbers": x, "other numbers": y}))
-        return pair.find_correlation_between("numbers", "other numbers", test_method=test_method, show=show)
+        found = pair.find_correlation_between("numbers", "other numbers", test_method=test_method, show=show)
+        if not isinstance(found, ResultNumber):
+            return found
+        method_part = "" if test_method == "pearson" else f', test_method="{test_method}"'
+        return ResultNumber(found, f"numbers.find_correlation_with(other_numbers{method_part})")
 
     @friendly
     def find_interval(self, summary="average", interval=95, test_method="bootstrap", resamples=9999, with_seed=1):

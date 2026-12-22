@@ -6,6 +6,30 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: a column of the table before, asked for in a new table (chain sweep, 2026-12-22)
+
+- `table.explain(...)`, `show_rows_that_pull_model(...)`, `compare_percent_to(...)` and the other words that give back a
+  new table, followed by a word that asks for a column of the table before, stopped with only "Column "marks" not
+  found" and the columns there are. The stop now also says that the column is still in the table you started from, and
+  to start the step from there: `table.check_model_of(...)`.
+
+### Fixed: chains of the words added since 4 December (chain sweep, 2026-12-22)
+
+No new word, option, value or result-column name. Tests: tests/test_chains_new_words.py.
+
+- `draw_share_tiles` and `draw_shared_circles` drew a wrong picture without a word when joined to another drawing or a
+  scale of numbers: dots landed on the tiles at places that mean nothing, `use_log_scale_y()` left out the tiles at the
+  bottom, and circles on a log scale gave an empty page. They now stop at the word, in either order, as a pie does,
+  with the chain that puts the two charts side by side. Titles, borders and one chart for each group still go with them.
+- A word straight after `find_correlation_between(...)` or `numbers.find_correlation_with(...)`, which give back one
+  number, stopped with a plain `AttributeError: sort_by`. It now says that the chain ends at a number and shows the order
+  that works: `table.sort_by(...).find_correlation_between("hours", "marks")`, or show="result table" to go on from a
+  table. The number itself behaves as before. After `numbers.find_correlation_with(...)` the advice for `.pvalue` names
+  that word (it named a table the user never made).
+- A word straight after `grid.break_down(...)`, which gives several parts, says to take one part first.
+- `chart.save("small.svg", marks_as_picture=True)` with marks matplotlib cannot store as a picture (the swarm of
+  `draw_all_dots`, 3D dots, a line with a slope) says so in one note instead of matplotlib's own warning for each mark.
+
 ## 0.4.0 (2026-12-22)
 
 ### Removed: old option names (2026-12-22)

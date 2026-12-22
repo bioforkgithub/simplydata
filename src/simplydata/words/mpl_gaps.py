@@ -236,14 +236,22 @@ def styled(ctx, draw, part, style, **kwargs):
 def marks_as_picture(fig):
     """save(marks_as_picture=True): the drawn marks of every chart (dots, lines, bars, shapes, cells) stored as a
     picture inside a .pdf, .svg or .eps file (matplotlib Artist.set_rasterized(True)); text, axes and legends stay
-    as text and lines."""
-    figures = [fig]
+    as text and lines. Marks matplotlib cannot store so (the swarm of draw_all_dots, 3D dots, a line with a slope)
+    stay marks, and a note says so in place of matplotlib's own warning for each."""
+    figures, left = [fig], False
     while figures:
         current = figures.pop()
         figures.extend(getattr(current, "subfigs", []))
         for ax in current.axes:
             for artist in list(ax.collections) + list(ax.lines) + list(ax.patches) + list(ax.images):
-                artist.set_rasterized(True)
+                if getattr(artist.draw, "_supports_rasterization", False):  # as set_rasterized checks it
+                    artist.set_rasterized(True)
+                else:
+                    left = True
+    if left:
+        print("Note: matplotlib cannot store some of these marks as a picture (a swarm of dots, 3D dots, a line with "
+              "a slope), so they stay marks and the file may not get smaller. A .png file is a picture throughout: "
+              'chart.save("chart.png").')
 
 
 def page_border(fig, settings):

@@ -738,6 +738,16 @@ def _removed_by_earlier_step(exc, table) -> None:
         after = columns
 
 
+def _in_the_table_before(exc, table, word) -> None:
+    """A column not found in a new table that a word gave back (table.explain("marks", ...).sort_by("hours")), when the
+    table it came from has it: the stop says so, unless it has other advice already (chain sweep 2026-12-22)."""
+    said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else ""
+    found = re.match(r'Column "(.+?)" not found\.\nColumns you have: [^\n]*$', said)
+    if found and found.group(1) in getattr(table, "__dict__", {}).get("_columns_before", ()):
+        exc.args = (said + f'\nThis is a new table that an earlier word gave back; "{found.group(1)}" is still in the '
+                    f"table you started from. Start this step from that table:  table.{word}(...)", *exc.args[1:])
+
+
 _CALLS = threading.local()  # how deep inside words a call is: only the outermost word is checked by the survey guard
 
 
@@ -1014,6 +1024,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
             if said is not None and outer and args:  # an earlier step of the same statement changed the table
                 _add_undo_reminder(exc, args[0])
                 _removed_by_earlier_step(exc, args[0])
+                _in_the_table_before(exc, args[0], func.__name__)
             raise
         except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError) as exc:
             # a Python error from empty numbers (a list or grid left empty by an earlier step) or from yes/no values:

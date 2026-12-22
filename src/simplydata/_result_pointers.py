@@ -67,9 +67,10 @@ def _columns_for(kind: str, columns: list[str]) -> list[str]:
 class ResultNumber(float):
     """D7 (approved by Manish 2026-11-30): a word that gives back a plain number where SciPy gives a result object
     (r = table.find_correlation_between("hours", "marks"), as SciPy pearsonr) still gives a plain number: it adds,
-    rounds and prints as one. Only the SciPy habits stop kindly: unpacking it (r, p = ...) and reading .statistic
-    or .pvalue point to show="result table", which gives every number of the result as one row. It pickles and
-    copies as a plain float."""
+    rounds and prints as one. The SciPy habits stop kindly: unpacking it (r, p = ...) and reading .statistic
+    or .pvalue point to show="result table", which gives every number of the result as one row. So does a next
+    word (....sort_by("hours")): the chain ends at a number, and the stop shows the order that works (chain sweep
+    2026-12-22). It pickles and copies as a plain float."""
 
     def __new__(cls, value, call: str):
         number = super().__new__(cls, value)
@@ -88,13 +89,34 @@ class ResultNumber(float):
 
     def __getattr__(self, name):
         kind = _NAMES.get(name)
-        if name.startswith("_") or kind not in ("effect", "p", "statistic", "ci", "df", "se"):
+        if name.startswith("_"):
             raise AttributeError(name)
+        if kind not in ("effect", "p", "statistic", "ci", "df", "se"):
+            raise self._chain_ends_here(name)
         column = "r" if kind in ("effect", "statistic") else "p-value"
         raise MissingWordError(f"simplydata has no step called .{name}(): the word gave back one number (r = "
                                f"{float(self):.4g}), not a SciPy result.\nshow=\"result table\" gives r, its interval "
                                f"and the p-value as one row:\n  result = {self._call[:-1]}, show=\"result table\")\n"
                                f"  result.get_column(\"{column}\")")
+
+    def _chain_ends_here(self, name: str) -> MissingWordError:
+        """The stop for a word written after this number, with the order of the words that works."""
+        import inspect
+
+        from .numbers.numbers import Numbers
+        from .table import Table
+
+        start, rest = self._call.split(".", 1)  # table.find_correlation_between(...) or numbers.find_correlation_with(...)
+        said = (f"simplydata has no step called .{name}() here: the word before it gave back one number (r = "
+                f"{float(self):.4g}), and the chain ends at a number.")
+        word = getattr(Numbers if start == "numbers" else Table, name, None)
+        if callable(word):
+            if "_Same" in str(inspect.signature(word).return_annotation):  # a word that changes the table, then goes on
+                said += f"\nWrite .{name}() before it:\n  {start}.{name}(...).{rest}"
+            else:
+                said += f"\nStart that step from the {start} again:\n  {start}.{name}(...)"
+        return MissingWordError(f'{said}\nshow="result table" gives r, its interval and the p-value as a table, and a '
+                                f'chain can go on from a table:\n  {self._call[:-1]}, show="result table")')
 
 
 def result_attribute_error(columns, name: str) -> MissingWordError | None:

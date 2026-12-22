@@ -15,7 +15,7 @@ import warnings
 
 import numpy as np
 
-from .._errors import SimplydataError, choice_error, friendly
+from .._errors import MissingWordError, SimplydataError, choice_error, friendly
 from .._time_limit import one_deadline
 from ._base import amount, is_number, say
 from .numbers_3 import _no_empty
@@ -285,6 +285,19 @@ class _Parts(dict):
 
     def __iter__(self):
         return iter(self.values())
+
+    def __getattr__(self, name):
+        """A word straight after break_down() (chain sweep 2026-12-22): take one part first. Still an AttributeError,
+        so hasattr(), copy and pickle work as on any dict."""
+        if name.startswith("_") or not self:
+            raise AttributeError(name)
+        parts = ", ".join(f'"{part}"' for part in self.keys())
+        one, value = next(iter(self.items()))
+        said = f"simplydata has no step called .{name}() here: .break_down() gave back {len(self)} parts ({parts})."
+        if callable(getattr(type(value), name, None)):
+            said += f'\nTake one part first:\n  parts = grid.break_down(...)\n  parts["{one}"].{name}(...)'
+        raise MissingWordError(said)
+
 
 class SolvingWords:
     @friendly
