@@ -175,7 +175,7 @@ def test_correlation_and_counts(needs_bayesfactor, capsys):
     (lambda t: t.compare_average_to("extra", 1, with_seed=3), "leave it out"),
     (lambda t: t.find_correlation_between("extra", "ID", "extra", test_method="bayesian"), "two different columns"),
     (lambda t: t.compare_counts_of("group", for_each_group_in="ID", bayesian=True, test_method="fisher"),
-     "Give test_method= only once (bayesian= is its old name)"),
+     'bayesian=True is now called test_method="bayesian" (the old name stopped working in version 0.4.0).'),
 ])
 def test_wrong_bayesian_calls_are_explained(call, message):
     t = sdata.table(r_table("sleep.csv").assign(group=lambda d: d["group"].astype(str)))
