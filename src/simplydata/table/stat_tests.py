@@ -59,8 +59,8 @@ note says how to add it.
   Benjamini-Yekutieli, exactly as R p.adjust(); empty p-values stay empty and are not
   counted. test_method="storey" (Storey's q-values) and "local fdr" come from R qvalue
   (table/small_r.py).
-* The groups column is for_each_group_in= in every test (between= was its old name and still works
-  for one release, with a note).
+* The groups column is for_each_group_in= in every test (between= was its old name; it stopped
+  working in version 0.4.0).
 * fit_line, fit_curve and fit_formula: see fitting.py (R lm() and nls()).
 
 Assumption checks are notes, never silent switches. For tests on averages, each group with

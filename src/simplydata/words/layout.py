@@ -24,7 +24,7 @@ from matplotlib.gridspec import GridSpec
 from .. import _style
 from .._core import PHASES, BaseChart, Context, chart_notes
 from .._data import is_listlike
-from .._errors import SimplydataError, column_error, friendly, option_error, renamed_note
+from .._errors import SimplydataError, column_error, friendly, old_option_error, option_error, renamed_note
 from .look import LookWords
 from .read_back import ReadBackWords
 from .web_words import WebWords
@@ -331,10 +331,7 @@ class LayoutWords:
             low, high = old.get(f"{axis}_from"), old.get(f"{axis}_to")
             if low is None and high is None:
                 continue
-            renamed_note(f"{axis}_from= and {axis}_to=", f"{axis}_between=")
-            if spans[axis] is not None:
-                raise SimplydataError(f"Give {axis}_between= only ({axis}_from= and {axis}_to= are its old names).")
-            spans[axis] = [low, high]
+            raise old_option_error(f"{axis}_from= and {axis}_to=", f"{axis}_between=")
         if isinstance(where, str) and where.strip().lower() in _OLD_PLACES:
             new = _OLD_PLACES[where.strip().lower()]
             renamed_note(f'where="{where}"', f'where="{new}"')
@@ -366,8 +363,8 @@ class LayoutWords:
         chart = sdata.chart(sdata.get_example("growth"))
         chart.animate(over="year")
         chart.save("growth.gif")
-        build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= still
-        works for one release).
+        build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= stopped
+        working in version 0.4.0).
         chart.save("growth.mp4") saves a video instead (matplotlib FFMpegWriter; it needs the ffmpeg program, for
         example conda install ffmpeg), and chart.save("growth.html") a web page with a play button.
         """

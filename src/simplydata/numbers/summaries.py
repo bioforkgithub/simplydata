@@ -4,7 +4,7 @@ Naming: the same words as tables, without "_of". A table needs to be told which 
 (table.find_average_of("marks")); numbers are already one set, so there is nothing to name:
 numbers.find_average(). Grids take in_each="row" or in_each="column" (tables take
 for_each_group_in="class"), and then give back one answer per row or column as new numbers.
-The old spelling for_each="row" still works for one release, with a note.
+The old spelling for_each="row" stopped working in version 0.4.0: it stops and names in_each=.
 
 Rules (the same as tables, see table/summaries.py):
 

@@ -1,6 +1,6 @@
 # simplydata — design plan
 
-*Status: version 0.3.0 released (old word names stop with the name of the new word, the Colab first steps, the start of the statistics book); the statistics book is being written.*
+*Status: version 0.4.0 released (the statistics book with all 21 chapters, the book-gap batches A to E, old option names stop with the name of the new option); the exercise book is being written.*
 
 *This is the design plan, written as simplydata was built. Where a detail here differs from the code, the
 README and the documents made from the code are right.*
@@ -53,7 +53,7 @@ grammar.
 | Spelling | Both `colour` and `color`, `grey` and `gray` |
 | Errors | Friendly message, "did you mean …?", list of columns, link to request a missing word on GitHub |
 | Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(37)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
-| Renaming | A renamed option keeps working for one release and prints one line, once per session (`Note: "old" is now called "new".`); since version 0.3.0 an old word name stops with one line that names the new word. Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
+| Renaming | A renamed word or option keeps working for one release and prints one line, once per session (`Note: "old" is now called "new".`); then it stops with one line that names the new one (old word names since version 0.3.0, old option names since version 0.4.0). Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
 
 ## 4. Grammar rules
 
@@ -250,7 +250,7 @@ statistics are checked against SciPy, seaborn and R on reference data.
 ## 8. Releases
 
 The stages in which simplydata was planned. They are not the release numbers on PyPI: the releases and what each
-holds are in `CHANGELOG.md` (0.1.0, 0.2.0 and 0.3.0 so far).
+holds are in `CHANGELOG.md` (0.1.0, 0.2.0, 0.3.0 and 0.4.0 so far).
 
 | Stage | Content |
 |---|---|

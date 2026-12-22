@@ -14,7 +14,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
-from simplydata._errors import MissingWordError
+from simplydata._errors import MissingWordError, SimplydataTypeError
 
 ENGINES = [False, True]
 
@@ -25,6 +25,11 @@ def _school(fast):
 
 def _frame(table):
     return table.as_pandas() if hasattr(table, "as_pandas") else table
+
+
+def _option_stopped(old, new):
+    """The message of an old option name (it stopped working in version 0.4.0), as a pattern for match=."""
+    return re.escape(f"{old}= is now called {new}= (the old name stopped working in version 0.4.0).")
 
 
 def _stopped(old, new):
@@ -143,12 +148,16 @@ def test_4_animate_build_up_keeps_the_earlier_frames():
     assert sizes == sorted(sizes) and sizes[-1] == len(marks.as_pandas())
 
 
-def test_4_animate_keep_still_works_with_a_note(capsys):
+def test_4_animate_keep_stops_with_the_new_name(capsys):
     marks = sdata.get_example("marks")
-    old = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", keep=True)
+    with pytest.raises(SimplydataTypeError, match=_option_stopped("keep", "build_up")):
+        sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", keep=True)
     new = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject", build_up=True)
-    assert [len(t) for _, t in old._frames()] == [len(t) for _, t in new._frames()]
-    assert "build_up" in capsys.readouterr().out
+    each = sdata.chart(marks).draw_dots(x="hours", y="marks").animate(over="subject")
+    sizes = [len(t) for _, t in each._frames()]
+    assert len(sizes) > 1  # build_up=True keeps the values before each picture, as keep=True did
+    assert [len(t) for _, t in new._frames()] == [sum(sizes[:i + 1]) for i in range(len(sizes))]
+    assert "Note:" not in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- 5. how_many= for every "how many rows"
@@ -163,9 +172,8 @@ def test_5_how_many_on_every_rows_word(word, extra, fast, capsys):
     assert len(_frame(got)) == 3
     capsys.readouterr()
     old = "rows" if word.startswith("show") else "n"
-    again = getattr(_school(fast), word)(**{old: 3}, **extra)  # the old name still works, with a note
-    assert _frame(again).equals(_frame(got))
-    assert "how_many" in capsys.readouterr().out
+    with pytest.raises(SimplydataTypeError, match=_option_stopped(old, "how_many")):  # the old name stops (0.4.0)
+        getattr(_school(fast), word)(**{old: 3}, **extra)
 
 
 @pytest.mark.parametrize("word", ["show_first_rows", "show_last_rows"])

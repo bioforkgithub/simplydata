@@ -1,5 +1,6 @@
-"""Old word names stopped working in version 0.3.0: they stop with the word to use now. Old options keep
-working for one release, with one gentle note the first time they are used.
+"""Old word names stopped working in version 0.3.0: they stop with the word to use now. Old option names stopped
+working in version 0.4.0: they stop with the option to use now. A renamed option value (where="upper left") still
+works, with one gentle note the first time it is used.
 
 The conftest resets the notes before each test, so each test starts like a new session.
 """
@@ -12,7 +13,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
-from simplydata._errors import MissingWordError
+from simplydata._errors import MissingWordError, SimplydataTypeError
 
 NOTE_END = "The old name will stop working in a later version."
 
@@ -24,6 +25,12 @@ def note(old, new):
 def stopped(old, new):
     """The message of an old word name, as a pattern for pytest.raises(match=)."""
     return re.escape(f".{old}() is now called .{new}() (the old name stopped working in version 0.3.0).")
+
+
+def option_stopped(old, new, many=False):
+    """The message of an old option name (it stopped working in version 0.4.0), as a pattern for match=."""
+    return re.escape(f"{old} {'are' if many else 'is'} now called {new} "
+                     f"(the old name{'s' if many else ''} stopped working in version 0.4.0).")
 
 
 @pytest.fixture
@@ -102,45 +109,60 @@ def test_old_chart_words_stop_with_the_new_name(marks, capsys):
     assert [s.name for s in chart._steps][-1] == "all_dots"
     c = sdata.chart(marks).draw_heatmap(x="test", y="name", value="marks").label_colour_bar("Marks")
     assert c._render()  # draws
-    one = sdata.chart(marks).draw_dots(x="height", y="marks").draw_one_chart_for_each_group_in(row="class",
-                                                                                               column="test")
+    one = sdata.chart(marks).draw_dots(x="height", y="marks").draw_one_chart_for_each_group_in(down="class",
+                                                                                               across="test")
     assert len(one._render().axes) == 2 * 3
-    assert notes(capsys.readouterr().out) == [note('"row="', '"down="'), note('"column="', '"across="')]  # options
+    for old, new in (("row", "down"), ("column", "across")):  # the old options stop with the new name (0.4.0)
+        with pytest.raises(SimplydataTypeError, match=option_stopped(f"{old}=", f"{new}=")):
+            sdata.chart(marks).draw_dots(x="height", y="marks").draw_one_chart_for_each_group_in(**{old: "class"})
+    assert notes(capsys.readouterr().out) == []
     plt.close("all")
 
 
-def test_old_options_work_with_a_note(marks, tmp_path, capsys):
-    sdata.chart(marks).draw_dots(x="height", y="marks").fit_line(band=True)._render()
+def test_old_options_stop_with_the_new_name(marks, tmp_path, capsys):
+    """simplydata 0.3.0 ran each of these calls with a note; since 0.4.0 each stops and names the new option."""
+    with pytest.raises(SimplydataTypeError, match=option_stopped("band=", "with_confidence_band=")):
+        sdata.chart(marks).draw_dots(x="height", y="marks").fit_line(band=True)
     weather = pd.DataFrame({"month": ["Jan", "Feb", "Mar"], "temp": [2, 4, 8], "rain": [50, 40, 30]})
-    second = sdata.chart(weather).draw_lines(x="month", y="temp").add_second_y("rain", chart="bars")
-    assert second._steps[-1].kwargs["drawn_as"] == "bars"
+    with pytest.raises(SimplydataTypeError, match=option_stopped("chart=", "drawn_as=")):
+        sdata.chart(weather).draw_lines(x="month", y="temp").add_second_y("rain", chart="bars")
     a = sdata.chart(marks).draw_bars(x="name", y="marks")
-    assert sdata.put_in_rows_and_columns(a, a, a, columns=3)._columns == 3
-    assert sdata.chart(marks).draw_bars(x="name", y="marks").draw_one_chart_for_each_group_in("class", columns=1)._settings["split"]["columns"] == 1
+    with pytest.raises(SimplydataTypeError, match=option_stopped("columns=", "per_row=")):
+        sdata.put_in_rows_and_columns(a, a, a, columns=3)
+    with pytest.raises(SimplydataTypeError, match=option_stopped("columns=", "per_row=")):
+        sdata.chart(marks).draw_bars(x="name", y="marks").draw_one_chart_for_each_group_in("class", columns=1)
     marks.to_csv(tmp_path / "m.csv", index=False)
+    with pytest.raises(SimplydataTypeError, match=option_stopped("big_data=", "fast=")):
+        sdata.table(tmp_path / "m.csv", big_data=True)
+    with pytest.raises(SimplydataTypeError, match=option_stopped("big_data=", "fast=")):
+        sdata.chart(tmp_path / "m.csv", big_data=True)
+    assert notes(capsys.readouterr().out) == []  # no note: the old names stop
+    # the new names do the same jobs
+    second = sdata.chart(weather).draw_lines(x="month", y="temp").add_second_y("rain", drawn_as="bars")
+    assert second._steps[-1].kwargs["drawn_as"] == "bars"
+    assert sdata.put_in_rows_and_columns(a, a, a, per_row=3)._columns == 3
+    assert sdata.chart(marks).draw_bars(x="name", y="marks").draw_one_chart_for_each_group_in("class", per_row=1)._settings["split"]["columns"] == 1
     pytest.importorskip("polars")
-    assert sdata.table(tmp_path / "m.csv", big_data=True)._engine == "Polars"
-    sdata.chart(tmp_path / "m.csv", big_data=True)
-    out = notes(capsys.readouterr().out)
-    assert out == [note('"band="', '"with_confidence_band="'), note('"chart="', '"drawn_as="'),
-                   note('"columns="', '"per_row="'), note('"big_data="', '"fast="')]
+    assert sdata.table(tmp_path / "m.csv", fast=True)._engine == "Polars"
     plt.close("all")
 
 
-def test_old_and_new_option_together_is_explained(marks):
-    with pytest.raises(SimplydataError, match="only once"):
+def test_old_and_new_option_together_stops_with_the_new_name(marks):
+    with pytest.raises(SimplydataTypeError, match=option_stopped("band=", "with_confidence_band=")):
         sdata.chart(marks).draw_dots(x="height", y="marks").fit_line(band=True, with_confidence_band=True)
 
 
 def test_old_zoom_box_options(marks, capsys):
-    chart = sdata.chart(marks).draw_dots(x="height", y="marks").add_zoom_box(x_from=140, x_to=160, y_from=40, y_to=80,
-                                                                where="upper left")
+    base = sdata.chart(marks).draw_dots(x="height", y="marks")
+    with pytest.raises(SimplydataTypeError, match=option_stopped("x_from= and x_to=", "x_between=", many=True)):
+        base.add_zoom_box(x_from=140, x_to=160, y_from=40, y_to=80)
+    with pytest.raises(SimplydataTypeError, match=option_stopped("y_from= and y_to=", "y_between=", many=True)):
+        base.add_zoom_box(x_between=[140, 160], y_from=40, y_to=80)
+    chart = base.add_zoom_box(x_between=[140, 160], y_between=[40, 80], where="upper left")
     step = chart._steps[-1]
     assert step.kwargs["x_between"] == (140, 160) and step.kwargs["y_between"] == (40, 80)
-    assert step.kwargs["where"] == "top left"
-    assert notes(capsys.readouterr().out) == [
-        note('"x_from= and x_to="', '"x_between="'), note('"y_from= and y_to="', '"y_between="'),
-        note('where="upper left"', 'where="top left"')]
+    assert step.kwargs["where"] == "top left"  # an old value of where= still works, with its note
+    assert notes(capsys.readouterr().out) == [note('where="upper left"', 'where="top left"')]
     chart._render()
     plt.close("all")
 
@@ -255,3 +277,76 @@ def test_every_old_word_name_shows_no_python_guess_of_its_own(kind, old, new, ma
     shown = "".join(traceback.format_exception(type(stop.value), stop.value, stop.value.__traceback__))
     assert "(the old name stopped working in version 0.3.0)." in shown
     assert "Did you mean" not in shown and ".." not in shown.splitlines()[-1]
+
+
+# ---------------------------------------------------------------- old option names (stopped in version 0.4.0)
+def _every_old_option():
+    """(word, function, old option, new option) for every renamed= of @friendly, as sdata.help() lists them. An old
+    name that the spelling rule turns into an option of the word (color= is colour=) is no old name: it works."""
+    import inspect
+
+    from simplydata import learn
+    from simplydata._errors import SPELLINGS
+
+    found = []
+    for key, func in learn._words_with_options():
+        renamed = getattr(func, "_renamed_options", None) or {}
+        params = inspect.signature(func).parameters if renamed else {}
+        for old, new in renamed.items():
+            if SPELLINGS.get(old) in params:
+                continue
+            found.append((key, func, old, new))
+    return found
+
+
+def test_every_old_option_name_stops_with_the_new_name(capsys):
+    """simplydata 0.3.0 ran every one of these with a note ("method=" is now called "test_method="); since 0.4.0
+    each stops before the word runs, with the option to use now."""
+    import inspect
+
+    every = _every_old_option()
+    assert len(every) > 400  # the 445 renamed options of 0.3.0, less the 2 color= that are a spelling
+    wrong = []
+    for key, func, old, new in every:
+        if isinstance(new, tuple):  # an old switch: bayesian=True is now test_method="bayesian"
+            name, values = new
+            said = f'{old}=True is now called {name}="{values[True]}"'
+            given = True
+        else:
+            said, given = f"{old}= is now called {new}=", 1
+        args = (object(),) if "self" in inspect.signature(func).parameters else ()  # it stops before self is used
+        try:
+            func(*args, **{old: given})
+        except SimplydataTypeError as stop:
+            if str(stop).splitlines()[0] != f"{said} (the old name stopped working in version 0.4.0).":
+                wrong.append((key, old, str(stop)))
+        except Exception as other:  # noqa: BLE001 - any other stop is wrong too
+            wrong.append((key, old, f"{type(other).__name__}: {other}"))
+        else:
+            wrong.append((key, old, "it ran"))
+    assert wrong == []
+    assert notes(capsys.readouterr().out) == []  # no note: the old names stop
+
+
+@pytest.mark.parametrize("given, said", [
+    ({"bayesian": True}, 'bayesian=True is now called test_method="bayesian"'),
+    ({"bayesian": False}, "bayesian= is now called test_method="),
+])
+def test_an_old_switch_stops_with_the_new_option(marks, given, said):
+    with pytest.raises(SimplydataTypeError, match=re.escape(f"{said} (the old name stopped working in version 0.4.0).")):
+        sdata.table(marks).compare_averages_of("marks", for_each_group_in="class", **given)
+
+
+def test_old_hand_made_options_stop_with_the_new_name(marks):
+    """The old options a word reads itself (not through renamed=): first= and second=, y= and against=."""
+    with pytest.raises(SimplydataTypeError, match=re.escape(
+            'first= and second= are now the two columns, given first: table.compare_correlations("hours", "marks", '
+            '...) (the old names stopped working in version 0.4.0).')):
+        sdata.table(marks).compare_correlations(first="hours", second="marks", for_each_group_in="class")
+    sensor = pd.DataFrame({"time": range(30), "signal": [i % 5 for i in range(30)], "vibration": [i % 7 for i in range(30)]})
+    for old, place in (("y", "first"), ("against", "second")):
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f"{old}= is now the {place} column: chart.draw_cross_correlation_bars(\"signal\", \"vibration\", "
+                'sorted_by="time") (the old name stopped working in version 0.4.0).')):
+            sdata.chart(sensor).draw_cross_correlation_bars(sorted_by="time", **{old: "signal"})
+    plt.close("all")

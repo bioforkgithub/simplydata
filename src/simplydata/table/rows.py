@@ -85,7 +85,7 @@ def _ordinal(n: int) -> str:
 
 
 def _is(key: str) -> str:
-    """The condition option as it is written now: above -> is_above (the old names still work)."""
+    """The condition option as it is written now: above -> is_above (the old names stop with the new name)."""
     return key if key.startswith("is_") or key in ("contains", "starts_with", "ends_with", "matches_pattern") \
         else f"is_{key}"
 

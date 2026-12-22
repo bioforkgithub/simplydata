@@ -319,7 +319,7 @@ class MatrixWords:
         Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the
         two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the
         angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=; its old
-        spelling in_radians=True still works for one release), one for each column of the grid with
+        spelling in_radians=True stopped working in version 0.4.0), one for each column of the grid with
         fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
         (its biggest angle). Nothing changes in the grid.
         """
