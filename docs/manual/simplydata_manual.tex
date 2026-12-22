@@ -231,7 +231,7 @@ chart.save("marks.png")
 \end{lstlisting}
 \vfill
 {\sffamily
-\textbf{Version 0.3.0}\\[0.3em]
+\textbf{Version 0.4.0}\\[0.3em]
 Open source (MIT licence): \url{https://github.com/bioforkgithub/simplydata}\\[0.3em]
 Made from the code by \code{docs/make\_manual.py}; every example in it was run to make its chart.\par}
 \end{titlepage}
@@ -13704,7 +13704,7 @@ A moving chart with one picture for each value of a column.
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}growth\textquotedbl{}))}\\{}
 \codeline{chart.animate(over=\textquotedbl{}year\textquotedbl{})}\\{}
 \codeline{chart.save(\textquotedbl{}growth.gif\textquotedbl{})}\\{}
-\code{build\_\allowbreak{}up=True} builds the chart up: each picture also keeps the values before it (its old name \code{keep=} still works for one release).\\{}
+\code{build\_\allowbreak{}up=True} builds the chart up: each picture also keeps the values before it (its old name \code{keep=} stopped working in version 0.4.0).\\{}
 \codeline{chart.save(\textquotedbl{}growth.mp4\textquotedbl{}) saves a video instead (matplotlib FFMpegWriter; it needs the ffmpeg program, for}\\{}
 example conda install ffmpeg), and \code{chart.\allowbreak{}save(\textquotedbl{}growth.\allowbreak{}html\textquotedbl{})} a web page with a play button.
 
@@ -22053,7 +22053,7 @@ The average (mean) of a column; empty cells are skipped.
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.find\_average\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{})}\\{}
-The options after the column are written with their names. \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{})} still works for one release, with a note; with a number column second, \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}hours\textquotedbl{})}, it stops and shows both readings (the average of each column, or of marks for each hours value). \code{across=} gives a cross table, one column per subject:\\{}
+The options after the column are written with their names. \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{})} stops and shows how to write it by name (since version 0.4.0); with a number column second, \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}hours\textquotedbl{})}, it stops and shows both readings (the average of each column, or of marks for each hours value). \code{across=} gives a cross table, one column per subject:\\{}
 \codeline{table.find\_average\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{}, across=\textquotedbl{}subject\textquotedbl{})}\\{}
 \code{every=} groups a date column in \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} into \code{\textquotedbl{}hour\textquotedbl{}}, \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}week\textquotedbl{}}, \code{\textquotedbl{}month\textquotedbl{}}, \code{\textquotedbl{}quarter\textquotedbl{}} or \code{\textquotedbl{}year\textquotedbl{}} periods (a date with a time zone on its own clock, read by Polars on both engines: local clock times before 1970 follow the main world time-zone data (IANA), the same on every computer):\\{}
 \codeline{table.turn\_into\_dates(\textquotedbl{}year\textquotedbl{})}\\{}
@@ -31930,7 +31930,7 @@ dist.isf(1e-9)                  # (1)
 The range that holds the middle interval \% of the distribution, as Numbers [low, high].
 
 \codeline{distribution.find\_middle\_range(95)}\enspace (R c(\code{qnorm(0.\allowbreak{}025,\allowbreak{} mean = 50,\allowbreak{} sd = 10)}, qnorm(0.025, mean = 50, sd = 10,\\{}
-lower.tail = FALSE))) The top end is the value with (100 - interval) / 2 \% above it (SciPy isf), so it keeps its digits near 100 \%. \code{interval=} is the level, as everywhere in simplydata (\code{find\_\allowbreak{}middle\_\allowbreak{}range(interval=90)}); its old name \code{percent=} still works for one release.
+lower.tail = FALSE))) The top end is the value with (100 - interval) / 2 \% above it (SciPy isf), so it keeps its digits near 100 \%. \code{interval=} is the level, as everywhere in simplydata (\code{find\_\allowbreak{}middle\_\allowbreak{}range(interval=90)}); its old name \code{percent=} stopped working in version 0.4.0.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -46626,7 +46626,7 @@ linalg.orthogonal_procrustes(a, b)[0]
 \wordentry{grid.find\_angles\_to()}{word:grid.find-angles-to}
 The angles between the directions of this grid's columns and another grid's. \code{grid.\allowbreak{}find\_\allowbreak{}angles\_\allowbreak{}to(other\_\allowbreak{}grid)}
 
-Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the angles in degrees, biggest first (\code{full\_\allowbreak{}turn=\textquotedbl{}radians\textquotedbl{}} for radians, as \code{draw\_\allowbreak{}polar}'s \code{full\_\allowbreak{}turn=}; its old spelling \code{in\_\allowbreak{}radians=True} still works for one release), one for each column of the grid with fewer columns. Both grids need the same number of rows. SciPy linalg.subspace\_angles, as MATLAB subspace (its biggest angle). Nothing changes in the grid.
+Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the angles in degrees, biggest first (\code{full\_\allowbreak{}turn=\textquotedbl{}radians\textquotedbl{}} for radians, as \code{draw\_\allowbreak{}polar}'s \code{full\_\allowbreak{}turn=}; its old spelling \code{in\_\allowbreak{}radians=True} stopped working in version 0.4.0), one for each column of the grid with fewer columns. Both grids need the same number of rows. SciPy linalg.subspace\_angles, as MATLAB subspace (its biggest angle). Nothing changes in the grid.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -48958,7 +48958,7 @@ print(table.find_memory_used())
 The sine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.\\{}
 \codeline{numbers.take\_sin(full\_turn=360)}
 
-\code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}: 24 for hours, 12 for months. Its old spelling \code{degrees=True} still works for one release.
+\code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}: 24 for hours, 12 for months. Its old spelling \code{degrees=True} stopped working in version 0.4.0.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -48991,7 +48991,7 @@ np.sin(np.deg2rad(values))           # (1)
 The cosine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.\\{}
 \codeline{numbers.take\_cos(full\_turn=360)}
 
-\code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}: 24 for hours, 12 for months. Its old spelling \code{degrees=True} still works for one release.
+\code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}: 24 for hours, 12 for months. Its old spelling \code{degrees=True} stopped working in version 0.4.0.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -49021,7 +49021,7 @@ np.cos(np.deg2rad(values))
 The tangent of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.\\{}
 \codeline{numbers.take\_tan(full\_turn=360)}
 
-At 90 degrees the tangent has no finite value; NumPy gives a very big number there. \code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}; its old spelling \code{degrees=True} still works for one release.
+At 90 degrees the tangent has no finite value; NumPy gives a very big number there. \code{full\_\allowbreak{}turn=} is how big a full turn of the numbers is, as on \code{draw\_\allowbreak{}polar}; its old spelling \code{degrees=True} stopped working in version 0.4.0.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
