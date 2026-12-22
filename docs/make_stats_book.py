@@ -181,9 +181,12 @@ def _built() -> list[plan.Chapter]:
 
 def progress_note() -> str:
     """How far the book is, from plan.py: "Chapters 1–2 of 21 are written. New chapters are added one at a time."
-    Built chapters in a row from 1 are given as a range; otherwise each is named."""
+    Built chapters in a row from 1 are given as a range; otherwise each is named. When every chapter is written:
+    "All 21 chapters are written. New methods are added to their chapters as simplydata gains them." """
     numbers = [c.number for c in _built()]
     total = len(plan.CHAPTERS)
+    if numbers and len(numbers) == total:
+        return f"All {total} chapters are written. New methods are added to their chapters as simplydata gains them."
     if not numbers:
         written = f"No chapter of the {total} is written yet"
     elif len(numbers) == 1:
@@ -249,7 +252,9 @@ def _front_matter() -> str:
     lines += [rich(p) for p in plan.FRONT["how"]]
     lines += [r"\unsection{What is in this edition}{start:edition}",
               rich(f"The book has {len(plan.CHAPTERS)} chapters, in the order of a statistics course. Together they "
-                   f"explain {_count_line(methods)}. " + edition + "The chapters come one at a time, in this order:"),
+                   f"explain {_count_line(methods)}. " + edition
+                   + ("The chapters, in this order:" if len(built) == len(plan.CHAPTERS)
+                      else "The chapters come one at a time, in this order:")),
               _chapter_table(),
               rich(f"The appendix “Not in simplydata yet” lists {len(missing)} more topics. Each line names a "
                    f"package that does it today."),

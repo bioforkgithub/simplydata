@@ -274,13 +274,13 @@ simple words, and plain words are added only where the package's own syntax is h
 
 | Step | Packages | Content | Status |
 |---|---|---|---|
-| 1 | Statistics | Importance 1 and 2 (Statistics I to III above) | built; the statistics book that explains it is being written |
+| 1 | Statistics | Importance 1 and 2 (Statistics I to III above) | built; the statistics book that explains it has 21 chapters |
 | 2 | pandas, Polars, DuckDB | The remaining table and data-handling tasks; SQL queries on tables and files (DuckDB) | built |
 | 3 | matplotlib, seaborn, plotly, GeoPandas + Cartopy | Charts II (page layouts, insets, polar and 3D, colour maps); interactive charts with the same chart words (plotly); maps and geographic data (GeoPandas, Cartopy) | built, except geographic maps (coming soon) |
 | 4 | NumPy, SciPy, xarray + netCDF, SymPy | The remaining array and maths tasks: integration, differential equations, linear algebra; labelled multi-dimensional data such as ocean and climate grids (xarray, netCDF); exact and symbolic maths (SymPy) | built |
 | 5 | NetworkX, scikit-image | Networks (shortest paths, connected parts) and images (filters, labelling, measuring shapes) | coming soon |
 
-Also coming soon: circular (Circos-style) plots, and a conda-forge package.
+Coming next: an exercise book (being written), a maths book, then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge package.
 
 Goal: every important task in pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn, and in the optional extras above, has a simple simplydata word. Cells hold
 one value each (lists inside cells are split into rows instead). Machine learning, deep learning and language models

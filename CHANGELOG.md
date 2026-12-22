@@ -5,6 +5,15 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- The GitHub page and the statistics book's first page say what is true today. README: the statistics book has 21
+  chapters and is free under CC BY 4.0; the exercise book is being written (chapters 1 to 4, tables, so far); the
+  quick start shows its real printout (rows numbered from 0, and the longer "Kept ... rows where ..." lines), and a new
+  test, tests/test_readme_quick_start.py, runs the quick start and fails when its printout and the README differ.
+  One list of what comes next on the README, docs/what_simplydata_handles.md and PLAN.md: an exercise book (being
+  written), a maths book, then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge
+  package. The book's first page says "All 21 chapters are written. New methods are added to their chapters as
+  simplydata gains them." instead of "New chapters are added one at a time." (tests/test_stats_book.py pins it).
+
 - Statistics book, entries for book gaps E3: chapter 8 gains "Drawing what the model expects" (the line and band of
   model averages of birth weight by the mother's weight, one for smokers and one for non-smokers, R MASS birthwt, and
   the forest plot of the average change in the chance of a low birth weight, explain(show="changes in chance") then
