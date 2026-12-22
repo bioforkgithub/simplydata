@@ -49,7 +49,7 @@ import narwhals as nw
 import numpy as np
 
 from .. import _zone_clock
-from .._errors import _NOTED, SimplydataError, choice_error, friendly
+from .._errors import SimplydataError, choice_error, friendly
 from .._errors import SimplydataTypeError
 from .._memory_guard import keep_fewer, need_memory
 from .._stats import _plain_name
@@ -1706,11 +1706,10 @@ class SummaryWords:
             raise SimplydataError("A jackknife interval is not offered: no established package gives one (R "
                                   "bootstrap::jackknife() gives only the standard error and the bias). Use "
                                   'test_method="bootstrap".')
-        if test_method in OLD_BOOTSTRAP_KINDS:
-            from .._errors import renamed_note
+        if test_method in OLD_BOOTSTRAP_KINDS:  # an old value: it stopped working in version 0.4.0
+            from .._errors import old_option_error
 
-            renamed_note(f'test_method="{test_method}"', f'test_method="{OLD_BOOTSTRAP_KINDS[test_method]}"')
-            test_method = OLD_BOOTSTRAP_KINDS[test_method]
+            raise old_option_error(f'test_method="{test_method}"', f'test_method="{OLD_BOOTSTRAP_KINDS[test_method]}"')
         if test_method == "bayesian":
             return self._bayesian_interval(step, column, summary, for_each_group_in, level, example)
         self._check_choice(step, "test_method", test_method, tuple(BOOTSTRAP_KINDS) + ("bayesian",))
@@ -1788,9 +1787,9 @@ class SummaryWords:
         """for_each_group_in= of a summary word given by place, the old way: find_average_of("marks", "class").
 
         Owner's decision D2 (2026-11-30): the options after the column are named, so a second value in brackets is
-        never read silently. For one release the old way still works with a note that names the option; when the
-        second value is a number column it may mean "two columns", so the word stops and shows both readings
-        (rule 3: no silent wrong answers)."""
+        never read silently. The old way worked for one release with a note; since version 0.4.0 it stops and names
+        the option. When the second value is a number column it may mean "two columns", so the stop shows both
+        readings (rule 3: no silent wrong answers)."""
         if not extra:
             return for_each_group_in
         shown = ", ".join(repr(v) for v in extra)
@@ -1819,13 +1818,9 @@ class SummaryWords:
                 f"simplydata does not choose:\n"
                 f"  the {result} of each column:  {each}\n"
                 f"  the {result} of {first} for each value of {said}:  table.{step}({first}, {extra_name}={said})")
-        key = ("second value", step)
-        if key not in _NOTED:
-            _NOTED.add(key)
-            print(f"Note: the second value is read as {extra_name}={said}; write it by name: "
-                  f"table.{step}({first}, {extra_name}={said}). Without the name it will stop working in a later "
-                  "version.")
-        return value
+        raise SimplydataError(f".{step}() takes the column first; the other options go by name: "
+                              f"table.{step}({first}, {extra_name}={said}) (a value given by place stopped working "
+                              "in version 0.4.0).")
 
     def _plain_columns(self, step: str, column, extra: tuple, for_each_group_in, across=None, every_column=False):
         """D9 and the real-chains replay (approved by Manish 2026-11-30): several columns written one after the other,
@@ -1846,10 +1841,11 @@ class SummaryWords:
         return names, ()
 
     def _old_places(self, step: str, column, extra: tuple, **options):
-        """The options of a summary word given by place, the old way, for one release (D2): the second value is
-        for_each_group_in= (_second_value), and a third or later value is the option that stood in that place
-        before the options were named (every=, across=, ...), each said in a note. options are the word's options
-        in their old order, as given by name; gives back their values in that order."""
+        """The options of a summary word given by place, the old way (D2): it worked for one release with a note and
+        stopped in version 0.4.0. The second value was for_each_group_in= (_second_value), and a third or later
+        value the option that stood in that place before the options were named (every=, across=, ...); the stop
+        names each one. options are the word's options in their old order, as given by name; gives back their
+        values in that order (only when nothing was given by place)."""
         names = list(options)
         values = dict(options)
         if len(extra) > len(names):
@@ -1866,19 +1862,12 @@ class SummaryWords:
                 raise SimplydataError(f".{step}() got {name}= given twice: by place ({value!r}) and by name "
                                       f"({values[name]!r}). Give it once, by name: {name}={values[name]!r}.")
             values[name] = later[name] = value
-        values[names[0]] = self._second_value(step, column, extra[:1], values[names[0]])
         if later:
             said = ", ".join(f"{name}={_quoted(value)}" for name, value in later.items())
             call = ", ".join([_quoted(column), f"{names[0]}={_quoted(extra[0])}", said])
-            key = ("later values", step)
-            if key not in _NOTED:
-                _NOTED.add(key)
-                if len(later) == 1:
-                    print(f"Note: the third value is read as {said}; write it by name: table.{step}({call}). "
-                          "Without the name it will stop working in a later version.")
-                else:
-                    print(f"Note: the values after the second are read as {said}; write them by name: "
-                          f"table.{step}({call}). Without the names they will stop working in a later version.")
+            raise SimplydataError(f".{step}() takes the column first; the other options go by name: "
+                                  f"table.{step}({call}) (values given by place stopped working in version 0.4.0).")
+        values[names[0]] = self._second_value(step, column, extra[:1], values[names[0]])
         return tuple(values[name] for name in names)
 
     # ------------------------------------------------------------------ number words
@@ -1889,9 +1878,10 @@ class SummaryWords:
 
         table = sdata.get_example("marks")
         table.find_average_of("marks", for_each_group_in="class")
-        The options after the column are written with their names. find_average_of("marks", "class") still works
-        for one release, with a note; with a number column second, find_average_of("marks", "hours"), it stops and
-        shows both readings (the average of each column, or of marks for each hours value).
+        The options after the column are written with their names. find_average_of("marks", "class") stops and
+        shows how to write it by name (since version 0.4.0); with a number column second,
+        find_average_of("marks", "hours"), it stops and shows both readings (the average of each column, or of marks
+        for each hours value).
         across= gives a cross table, one column per subject:
         table.find_average_of("marks", for_each_group_in="class", across="subject")
         every= groups a date column in for_each_group_in= into "hour", "day", "week", "month",

@@ -4,6 +4,7 @@ pandas, Polars, matplotlib and seaborn user guides. Each test here fails on 2b04
 from __future__ import annotations
 
 import dataclasses
+import re
 import sys
 import datetime as dt
 from collections import namedtuple
@@ -136,15 +137,17 @@ def test_two_other_names_of_the_table_print_nothing(capsys):
 
 
 # ---------------------------------------------------------------- D2: options after the column are named
-def test_a_second_value_is_read_as_the_group_with_a_note(capsys):
+def test_a_second_value_by_place_stops_and_names_the_option(capsys):
+    """simplydata 0.3.0 read find_average_of("marks", "class") as for_each_group_in="class", with a note; since
+    0.4.0 it stops and says how to write it by name."""
     table = marks_table()
-    found = table.find_average_of("marks", "class")
-    out = capsys.readouterr().out
-    assert out.startswith('Note: the second value is read as for_each_group_in="class"; write it by name: '
-                          'table.find_average_of("marks", for_each_group_in="class"). Without the name it will stop '
-                          "working in a later version.\n")
-    expected = table.find_average_of("marks", for_each_group_in="class")
-    assert found.as_list() == expected.as_list()
+    with pytest.raises(SimplydataError) as found:
+        table.find_average_of("marks", "class")
+    assert str(found.value) == ('.find_average_of() takes the column first; the other options go by name: '
+                                'table.find_average_of("marks", for_each_group_in="class") (a value given by place '
+                                "stopped working in version 0.4.0).")
+    assert "Note" not in capsys.readouterr().out
+    assert len(table.find_average_of("marks", for_each_group_in="class").as_list()) == 3
 
 
 def test_a_number_column_as_second_value_stops_with_both_readings():
@@ -159,10 +162,12 @@ def test_a_number_column_as_second_value_stops_with_both_readings():
 
 @pytest.mark.parametrize("word", ["find_median_of", "find_total_of", "find_smallest_of", "find_biggest_of",
                                   "find_standard_deviation_of", "find_most_common_of", "count_different_values_in"])
-def test_every_summary_word_reads_the_second_value_the_same_way(word, capsys):
+def test_every_summary_word_stops_on_the_second_value_the_same_way(word, capsys):
     table = marks_table()
-    getattr(table, word)("marks", "class")
-    assert f'read as for_each_group_in="class"' in capsys.readouterr().out
+    with pytest.raises(SimplydataError, match=re.escape(f'table.{word}("marks", for_each_group_in="class") (a value '
+                                                        "given by place stopped working in version 0.4.0).")):
+        getattr(table, word)("marks", "class")
+    assert "Note" not in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="can be read two ways"):
         getattr(table, word)("marks", "hours")
 
@@ -374,6 +379,7 @@ import functools
 import io
 
 from simplydata import _errors
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import _row_sentences
 from simplydata.table._row_sentences import why_no_row, written_reading
 
@@ -599,15 +605,16 @@ def test_no_same_table_note_for_undo(capsys):
     assert earlier is table
 
 
-# ---------------------------------------------------------------- D2: the old places still work for one release
-def test_three_values_in_the_old_places_still_work_with_a_note(capsys):
+# ---------------------------------------------------------------- D2: the old places stopped working in version 0.4.0
+def test_three_values_in_the_old_places_stop_and_name_each_option(capsys):
     shop = sdata.table(sdata.get_example("shop"))
-    found = shop.find_average_of("sales", "date", "month")
-    out = capsys.readouterr().out
-    assert ('Note: the third value is read as every="month"; write it by name: table.find_average_of("sales", '
-            'for_each_group_in="date", every="month"). Without the name it will stop working in a later version.'
-            ) in out
-    assert found.as_list() == shop.find_average_of("sales", for_each_group_in="date", every="month").as_list()
+    with pytest.raises(SimplydataError) as found:
+        shop.find_average_of("sales", "date", "month")
+    assert str(found.value) == ('.find_average_of() takes the column first; the other options go by name: '
+                                'table.find_average_of("sales", for_each_group_in="date", every="month") (values given '
+                                "by place stopped working in version 0.4.0).")
+    assert "Note" not in capsys.readouterr().out
+    assert len(shop.find_average_of("sales", for_each_group_in="date", every="month").as_list()) > 0
     with pytest.raises(SimplydataError, match="given twice"):
         shop.find_average_of("sales", "date", "month", every="week")
 

@@ -24,7 +24,7 @@ from matplotlib.gridspec import GridSpec
 from .. import _style
 from .._core import PHASES, BaseChart, Context, chart_notes
 from .._data import is_listlike
-from .._errors import SimplydataError, column_error, friendly, old_option_error, option_error, renamed_note
+from .._errors import SimplydataError, column_error, friendly, old_option_error, option_error
 from .look import LookWords
 from .read_back import ReadBackWords
 from .web_words import WebWords
@@ -36,7 +36,7 @@ _ZOOM_PLACES = {
     "bottom right": [0.58, 0.05, 0.39, 0.4],
     "bottom left": [0.03, 0.05, 0.39, 0.4],
 }
-# Old place names (matplotlib's words), still understood for one release.
+# Old place names (matplotlib's words): they stopped working in version 0.4.0 and stop with the new name.
 _OLD_PLACES = {"upper right": "top right", "upper left": "top left",
                "lower right": "bottom right", "lower left": "bottom left"}
 # Steps that must not be drawn again inside a zoom box.
@@ -333,9 +333,7 @@ class LayoutWords:
                 continue
             raise old_option_error(f"{axis}_from= and {axis}_to=", f"{axis}_between=")
         if isinstance(where, str) and where.strip().lower() in _OLD_PLACES:
-            new = _OLD_PLACES[where.strip().lower()]
-            renamed_note(f'where="{where}"', f'where="{new}"')
-            where = new
+            raise old_option_error(f'where="{where}"', f'where="{_OLD_PLACES[where.strip().lower()]}"')
         self._check_choice("add_zoom_box", "where", where, list(_ZOOM_PLACES))
         for axis, span in spans.items():
             name = f"{axis}_between"

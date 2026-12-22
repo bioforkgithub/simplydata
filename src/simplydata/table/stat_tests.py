@@ -365,13 +365,13 @@ def _non_inferiority(step, same_within, sides, higher, lower, not_lower, not_hig
     not_lower="B" is the one-sided test that B is not lower than the other side by more than the margin
     (the math of sides=1, higher="B"); not_higher="B" that B is not higher by more than the margin (the math
     of sides=1, lower="B"), for outcomes where lower is better, such as pain. The older spelling sides=1,
-    higher="B" (or lower=) with same_within= still works, and a note gives the new one."""
+    higher="B" (or lower=) with same_within= stopped working in version 0.4.0: it stops and gives the new one."""
     if not_lower is None and not_higher is None:
         if same_within is not None and sides == 1 and (higher is None) != (lower is None):
             old, new = (f'higher="{higher}"', f'not_lower="{higher}"') if higher is not None else \
                 (f'lower="{lower}"', f'not_higher="{lower}"')
-            print(f"Note: sides=1, {old} with same_within= is a non-inferiority test; it is written {new}.")
-            return sides, higher, lower, (None if higher is not None else "not_higher")
+            raise SimplydataError(f"sides=1, {old} with same_within= is a non-inferiority test; it is now written "
+                                  f"{new} (the old way stopped working in version 0.4.0).")
         return sides, higher, lower, None
     if not_lower is not None and not_higher is not None:
         raise SimplydataError(f"{step}() was given both not_lower= and not_higher=; give one of them.\n"

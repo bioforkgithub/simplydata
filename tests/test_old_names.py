@@ -1,6 +1,6 @@
 """Old word names stopped working in version 0.3.0: they stop with the word to use now. Old option names stopped
-working in version 0.4.0: they stop with the option to use now. A renamed option value (where="upper left") still
-works, with one gentle note the first time it is used.
+working in version 0.4.0: they stop with the option to use now, and so do the old option values (where="upper
+left" is now where="top left").
 
 The conftest resets the notes before each test, so each test starts like a new session.
 """
@@ -16,10 +16,6 @@ from simplydata import SimplydataError
 from simplydata._errors import MissingWordError, SimplydataTypeError
 
 NOTE_END = "The old name will stop working in a later version."
-
-
-def note(old, new):
-    return f"Note: {old} is now called {new}. {NOTE_END}"
 
 
 def stopped(old, new):
@@ -158,11 +154,16 @@ def test_old_zoom_box_options(marks, capsys):
         base.add_zoom_box(x_from=140, x_to=160, y_from=40, y_to=80)
     with pytest.raises(SimplydataTypeError, match=option_stopped("y_from= and y_to=", "y_between=", many=True)):
         base.add_zoom_box(x_between=[140, 160], y_from=40, y_to=80)
-    chart = base.add_zoom_box(x_between=[140, 160], y_between=[40, 80], where="upper left")
+    for old, new in (("upper left", "top left"), ("upper right", "top right"), ("lower left", "bottom left"),
+                     ("lower right", "bottom right")):  # the old values of where= stopped working in version 0.4.0
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f'where="{old}" is now called where="{new}" (the old name stopped working in version 0.4.0).')):
+            base.add_zoom_box(x_between=[140, 160], y_between=[40, 80], where=old)
+    chart = base.add_zoom_box(x_between=[140, 160], y_between=[40, 80], where="top left")
     step = chart._steps[-1]
     assert step.kwargs["x_between"] == (140, 160) and step.kwargs["y_between"] == (40, 80)
-    assert step.kwargs["where"] == "top left"  # an old value of where= still works, with its note
-    assert notes(capsys.readouterr().out) == [note('where="upper left"', 'where="top left"')]
+    assert step.kwargs["where"] == "top left"
+    assert notes(capsys.readouterr().out) == []
     chart._render()
     plt.close("all")
 

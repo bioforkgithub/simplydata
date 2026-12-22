@@ -339,27 +339,13 @@ def choice_error(step: str, option: str, value, choices) -> SimplydataValueError
 
 # ---------------------------------------------------------------- old names
 # Old word names stopped working in version 0.3.0: they stop with the word to use now (old_word_error).
-# Old option names stopped working in version 0.4.0: they stop with the option to use now (old_option_error).
-# A renamed option value (where="upper right") still works, with one line once per session (renamed_note).
+# Old option names and old option values stopped working in version 0.4.0: they stop with the option or value to
+# use now (old_option_error).
 _NOTED: set = set()
 
 
 def _quoted(name: str) -> str:
     return name if '"' in name else f'"{name}"'
-
-
-def renamed_note(old: str, new: str) -> None:
-    """Print, once per session, that an old word or option now has a new name.
-
-    The note is remembered for the pair (old, new): the same old name can stand for different new
-    words on different objects (table.chart is start_chart, dist.chart is draw_chart), and each
-    of them gets its own note.
-    """
-    if (old, new) in _NOTED:
-        return
-    _NOTED.add((old, new))
-    print(f"Note: {_quoted(old)} is now called {_quoted(new)}. "
-          "The old name will stop working in a later version.")
 
 
 def old_option_error(old: str, new: str, called: bool = True) -> SimplydataTypeError:

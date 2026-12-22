@@ -3,8 +3,8 @@
 check_random_order (was compare_to_random_order), interval_by= on the percent words (was method=),
 names= on sdata.compare_averages (was groups=), not_lower= / not_higher= for non-inferiority (was
 sides=1, higher= with same_within=) and "reverse percentile bootstrap" (was "basic bootstrap"). The
-old option names stopped working in version 0.4.0 and stop with the new name; the old value "basic bootstrap" still
-works, with one note. The old word name compare_to_random_order stopped working in version 0.3.0 and stops with the
+old option names and the old value "basic bootstrap" stopped working in version 0.4.0 and stop with the new name.
+The old word name compare_to_random_order stopped working in version 0.3.0 and stops with the
 new name. The conftest resets the notes before each test.
 
 Reference values: R 4.6.2 (the R call is next to each number).
@@ -125,16 +125,15 @@ def test_not_lower_two_groups(groups, capsys):
     assert "a is not higher than b by more than 1" in capsys.readouterr().out
 
 
-def test_old_sides_higher_with_same_within(groups, capsys):
-    new = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, not_lower="b"))
-    capsys.readouterr()
-    old = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, higher="b"))
-    assert old == new
-    assert ('Note: sides=1, higher="b" with same_within= is a non-inferiority test; it is written not_lower="b".'
-            in capsys.readouterr().out)
-    old = row(groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, lower="a"))
-    assert old["p-value"] == pytest.approx(0.9637320342953, rel=REL)
-    assert 'it is written not_higher="a"' in capsys.readouterr().out
+def test_old_sides_higher_with_same_within_stops_with_the_new_spelling(groups, capsys):
+    """simplydata 0.3.0 ran these with a note; since 0.4.0 they stop and give not_lower= or not_higher=."""
+    for given, old, new in (({"higher": "b"}, 'higher="b"', 'not_lower="b"'),
+                            ({"lower": "a"}, 'lower="a"', 'not_higher="a"')):
+        with pytest.raises(SimplydataError, match=re.escape(
+                f"sides=1, {old} with same_within= is a non-inferiority test; it is now written {new} (the old way "
+                "stopped working in version 0.4.0).")):
+            groups.compare_averages_of("v", for_each_group_in="g", same_within=1, sides=1, **given)
+    assert "Note:" not in capsys.readouterr().out
 
 
 def test_not_lower_paired_and_one_sample(engine):
@@ -183,7 +182,9 @@ def test_reverse_percentile_bootstrap(engine, capsys):
     assert new["marks 95 % CI low"][0] == pytest.approx(2 * median - perc["marks 95 % CI high"][0])
     assert new["marks 95 % CI high"][0] == pytest.approx(2 * median - perc["marks 95 % CI low"][0])
     capsys.readouterr()
-    old = t.find_interval_of("marks", "median", test_method="basic bootstrap")._frame.to_pandas()
-    assert old.equals(new)
-    assert notes(capsys.readouterr().out) == [
-        f'Note: test_method="basic bootstrap" is now called test_method="reverse percentile bootstrap". {NOTE_END}']
+    for old in ("basic bootstrap", "basic"):  # the old values stopped working in version 0.4.0
+        with pytest.raises(SimplydataTypeError, match=re.escape(
+                f'test_method="{old}" is now called test_method="reverse percentile bootstrap" (the old name stopped '
+                "working in version 0.4.0).")):
+            t.find_interval_of("marks", "median", test_method=old)
+    assert notes(capsys.readouterr().out) == []
