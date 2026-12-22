@@ -224,7 +224,7 @@ numbers.keep_each_number_that(is_above=10)  # words change the numbers you have 
 numbers.undo()                              # ... and can be taken back
 numbers.find_average()
 grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-grid.find_total(for_each="row")
+grid.find_total(in_each="row")
 ```
 
 ### Choosing parts

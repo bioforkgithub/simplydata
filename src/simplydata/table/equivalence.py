@@ -6,7 +6,7 @@ simplydata only prepares the data and words the answer; every number comes from 
   statsmodels' own default is the pooled test), with the 90 % interval from SciPy ttest_ind;
 * matched rows: statsmodels ttost_paired, interval from SciPy ttest_rel;
 * one column against a value: statsmodels DescrStatsW.ttost_mean, interval from ttest_1samp;
-* non-inferiority (same_within= with sides=1, higher=): one one-sided test against the margin,
+* non-inferiority (same_within= with not_lower= or not_higher=): one one-sided test against the margin,
   statsmodels CompareMeans.ttest_ind(value=-margin, alternative="larger"), as R
   TOSTER::t_TOST(hypothesis = "MET") or t.test(mu = -margin, alternative = "greater").
 
