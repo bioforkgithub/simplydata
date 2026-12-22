@@ -19,6 +19,7 @@ import pytest
 import simplydata as sdata
 from conftest import r_table
 from simplydata import SimplydataError
+from simplydata._errors import SimplydataTypeError
 from simplydata.table import bayes_r, bayes_words
 from conftest import example_frame
 
@@ -182,9 +183,12 @@ def test_wrong_bayesian_calls_are_explained(call, message):
         call(t)
 
 
-def test_numpy_false_keeps_the_usual_test(capsys):
+def test_numpy_false_stops_with_the_new_name(capsys):
     t = sdata.table(pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0, 2.5, 3.5], "g": list("aaabbb")}))
-    r = t.compare_averages_of("x", for_each_group_in="g", bayesian=np.False_).as_pandas()
+    with pytest.raises(SimplydataTypeError, match=re.escape(  # the old switch stopped working in version 0.4.0
+            "bayesian= is now called test_method= (the old name stopped working in version 0.4.0).")):
+        t.compare_averages_of("x", for_each_group_in="g", bayesian=np.False_)
+    r = t.compare_averages_of("x", for_each_group_in="g").as_pandas()
     assert "p-value" in r.columns and "Bayes factor" not in r.columns
 
 

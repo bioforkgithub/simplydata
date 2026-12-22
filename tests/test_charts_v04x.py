@@ -310,7 +310,7 @@ THICK = [
      lambda ax: ax.lines[0]),
     ("qq_dots", lambda c: c.draw_qq_dots("marks", thickness=4), lambda ax: ax.lines[0]),
     ("boxes", lambda c: c.draw_boxes(x="class", y="marks", thickness=4), lambda ax: ax.patches[0]),
-    ("histogram steps", lambda c: c.draw_histogram(x="marks", steps=True, thickness=4),
+    ("histogram steps", lambda c: c.draw_histogram(x="marks", drawn_as="outline", thickness=4),
      lambda ax: (ax.patches or ax.lines)[0]),
 ]
 
@@ -519,7 +519,7 @@ def test_histogram_cumulative_bin_width_and_steps(marks):
     assert ctx.ax.get_ylabel() == "cumulative count"
     ctx = draw(sdata.chart(marks).draw_histogram(x="marks", bin_width=5))
     assert np.allclose([p.get_width() for p in ctx.ax.patches], 5)
-    ctx = draw(sdata.chart(marks).draw_histogram(x="marks", steps=True))
+    ctx = draw(sdata.chart(marks).draw_histogram(x="marks", drawn_as="outline"))
     outline = (ctx.ax.patches or ctx.ax.lines)[0]
     assert len(ctx.ax.patches) <= 1  # one step outline, not ten bars
     assert not getattr(outline, "get_fill", lambda: False)()

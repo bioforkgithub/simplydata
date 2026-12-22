@@ -889,13 +889,13 @@ def _two_heatmaps(first, second, **options):
 
 
 def test_one_colour_bar_refuses_two_log_scales_that_start_apart(small):
-    """log="both signs" chose the start of the log part from each chart's numbers; with one shared bar the same
+    """log_scale="both signs" chose the start of the log part from each chart's numbers; with one shared bar the same
     colour meant other numbers on each chart."""
     big = small.assign(height=small["height"] * 1000)
     tiny = small.assign(height=small["height"] * 0.01 + 0.0001)
     with pytest.raises(SimplydataError, match="log_from="):
-        sdata.put_side_by_side(*_two_heatmaps(big, tiny, log="both signs"), with_one_colour_bar=True).as_matplotlib()
-    page = sdata.put_side_by_side(*_two_heatmaps(big, tiny, log="both signs", log_from=1), with_one_colour_bar=True)
+        sdata.put_side_by_side(*_two_heatmaps(big, tiny, log_scale="both signs"), with_one_colour_bar=True).as_matplotlib()
+    page = sdata.put_side_by_side(*_two_heatmaps(big, tiny, log_scale="both signs", log_from=1), with_one_colour_bar=True)
     fig = page.as_matplotlib()
     norms = [c.norm for ax in fig.axes if getattr(ax, "_colorbar", None) is None
              for c in ax.collections if isinstance(c, QuadMesh)]

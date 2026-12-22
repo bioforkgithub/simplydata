@@ -514,7 +514,7 @@ def test_review5_new_c_a_value_at_one_scan_point_only_is_refused_not_printed(ste
 
 def test_review5_a_local_search_that_ends_where_the_formula_has_no_value_says_so():
     with pytest.raises(SimplydataError) as info:  # SLSQP steps from x = 1 to a negative x, where sqrt has no value
-        find_where_smallest("x + sqrt(x) + y**2", start={"x": 1, "y": 1}, method="slsqp")
+        find_where_smallest("x + sqrt(x) + y**2", start={"x": 1, "y": 1}, test_method="slsqp")
     said = str(info.value)  # 4c306e1: "the search found no place where the formula has a value", untrue at x = 1
     assert "searching from x = 1, y = 1, where the formula has a value, the search ended at x = " in said
     assert "where it has none" in said and "found no place" not in said

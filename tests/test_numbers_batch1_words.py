@@ -68,10 +68,10 @@ def test_trigonometry_radians_and_degrees(word, func):
     getattr(radians, word)()
     np.testing.assert_allclose(radians.as_numpy(), func(ANGLES), rtol=1e-14, atol=1e-15)
     degrees = sdata.number_list(ANGLES.tolist())
-    getattr(degrees, word)(degrees=True)
+    getattr(degrees, word)(full_turn="degrees")
     np.testing.assert_allclose(degrees.as_numpy(), func(np.deg2rad(ANGLES)), rtol=1e-14, atol=1e-15)
     block = sdata.number_block(BLOCK)
-    getattr(block, word)(degrees=True)
+    getattr(block, word)(full_turn="degrees")
     np.testing.assert_allclose(block.as_numpy(), func(np.deg2rad(BLOCK)), rtol=1e-14)
 
 
