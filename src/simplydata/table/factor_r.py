@@ -33,6 +33,9 @@ if (how_many == 0) {
   # its warnings are about fits to simulated data, not the learner's: they are not passed on
   pa <- tryCatch(suppressWarnings(psych::fa.parallel(x, fm = fm, fa = "fa", plot = FALSE)),
                  finally = options(cores))
+  # the worker processes left R's own random numbers where they were, so the rotation started from the seed; one core
+  # moves them on: start from the seed again, and the loadings stay those of R. Windows has no worker processes.
+  if (.Platform$OS.type != "windows") set.seed(seed)
   suggested <- as.numeric(pa$nfact)
   k <- suggested
 }
