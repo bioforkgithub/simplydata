@@ -74,6 +74,9 @@ LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks", "dr
                     "draw_spectrum_over_time": "draw_spectrum_over_time"})
 LAYER_KINDS["draw_share_tiles"] = "share_tiles"  # book gaps, batch A (F11): the mosaic plot
 LAYER_KINDS["draw_shared_circles"] = "shared_circles"  # book gaps, batch B (S2): the Venn diagram
+# drawings whose places on the page are not the numbers of a column, as a pie's are not (Chart._own_places_check)
+OWN_PLACES = {"draw_share_tiles": "tiles placed by their share of the rows",
+              "draw_shared_circles": "circles placed by the values they share"}
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
@@ -569,6 +572,7 @@ class BaseChart:
             self._layer_check(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         if PHASES[phase] == PHASES["draw"] and scope == "axes":
             self._pie_alone_check(name, kwargs)
+        self._own_places_check(name, phase, kwargs, scope)
         self._remember_for_undo(self._public_name(name))
         self._steps.append(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         self._cache = None
@@ -596,6 +600,41 @@ class BaseChart:
             "Draw the pie on a chart of its own, and put the two charts side by side to show them together:\n"
             f"    pie = sdata.chart(table).draw_pie({given})\n"
             "    sdata.put_side_by_side(chart, pie)")
+
+    def _own_places_check(self, name: str, phase: str, kwargs: dict, scope: str) -> None:
+        """Share tiles and shared circles are not placed by the numbers of a column, so another drawing on the same
+        chart lands on them at places that mean nothing, and a log scale leaves tiles out or gives an empty page,
+        both in silence (chain sweep 2026-12-22). Stop at the word, in either order, as a pie does."""
+        steps = [(s.name, s.kwargs) for s in self._steps if s.phase == PHASES["draw"] and s.scope == "axes"]
+        scales = [s.name for s in self._steps]
+        if PHASES[phase] == PHASES["draw"] and scope == "axes":
+            steps.append((name, kwargs))
+        else:
+            scales.append(name)
+        own = next(((n, k) for n, k in steps if n in OWN_PLACES), None)
+        if own is None:
+            return
+        word, given = own
+        what = f".{word}() draws {OWN_PLACES[word]}, not by the numbers of a column"
+        scale = next((n for n in scales if n in ("log_scale_x", "log_scale_y", "scale_x", "scale_y")), None)
+        if scale is not None:
+            scale = f"use_{scale}"
+            raise SimplydataError(
+                f"{what}, so .{scale}() cannot share one chart with it.\n"
+                f"Leave out .{scale}() here, and draw the numbers on that scale on a chart of their own:\n"
+                "    other = sdata.chart(table)\n"
+                f"    other.draw_dots(...).{scale}(...)")
+        if len(steps) == 1:
+            return
+        others = list(dict.fromkeys(f".{self._public_name(n)}()" for n, _ in steps if n != word))
+        clash = (f"it cannot share one chart with {', '.join(others)}" if others
+                 else f"a second .{word}() on the same chart would be drawn over the first")
+        call = ", ".join(f'{k}="{given[k]}"' for k in ("x", "column", "colour") if isinstance(given.get(k), str))
+        raise SimplydataError(
+            f"{what}, so {clash}.\nDraw it on a chart of its own, and put the two charts side by side to show them "
+            "together:\n"
+            f"    other = sdata.chart(table).{word}({call})\n"
+            "    sdata.put_side_by_side(chart, other)")
 
     def _replace(self, name: str, phase: str, func: Callable, scope: str = "axes", **kwargs):
         """Like _add, but a step with this name replaces an earlier one (e.g. write_title_on_top)."""

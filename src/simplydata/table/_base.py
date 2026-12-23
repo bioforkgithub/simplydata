@@ -381,8 +381,11 @@ class BaseTable:
             return ""
 
     def _new_table(self, frame):
-        """A new table (for summaries), using the same engine."""
-        return type(self)(_frame=frame)
+        """A new table (for summaries), using the same engine. It remembers the names of the columns it came from, so
+        that a later word asking for one of them can say where it is (_errors._in_the_table_before)."""
+        new = type(self)(_frame=frame)
+        object.__setattr__(new, "_columns_before", (*self._columns, *self.__dict__.get("_columns_before", ())))
+        return new
 
     @property
     def _engine(self) -> str:
