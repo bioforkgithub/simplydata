@@ -1,0 +1,52 @@
+# Only on the branch chain-check, never merged: joins words of simplydata into chains and records what happens.
+# A small trial runs first; then the parts, at most 4 at a time, so the tests of other branches keep their machines.
+name: chain check
+on:
+  push:
+    branches: [chain-check]
+permissions:
+  contents: read
+concurrency:
+  group: chain-check
+  cancel-in-progress: true
+env:
+  MPLBACKEND: Agg
+  PYTHONIOENCODING: utf-8
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-simplydata
+        with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
+      - run: python chain_check/drive.py 1 16 80
+      - run: |
+          cat results/*.jsonl > all.jsonl; python chain_check/judge.py all.jsonl 8
+          python - <<'PY'
+          import json
+          rows = [json.loads(line) for line in open("all.jsonl", encoding="utf-8")]
+          bad = [r for r in rows if r["res"] in ("RMISS", "DIED", "HARNESS")]
+          through_r = sum(r["R"] and r["res"] == "OK" for r in rows)
+          print(len(rows), "chains;", through_r, "through R ran to the end;", len(bad), "could not be tried")
+          assert through_r and len(bad) <= len(rows) // 10, bad[:3]
+          PY
+  part:
+    needs: trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-simplydata
+        with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
+      - run: python chain_check/drive.py ${{ matrix.part }} 16
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chains-${{ matrix.part }}
+          path: results/
