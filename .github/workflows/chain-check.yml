@@ -22,25 +22,6 @@ jobs:
         with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
       - run: |
           cp chain_check/fix/test_chains_new_words.py tests/
-          echo "=== OLD CODE"; python -m pytest -q tests/test_chains_new_words.py -k "same_seed" | tail -5 || true
           cp chain_check/fix/factor_r.py src/simplydata/table/
-          echo "=== FIXED CODE"; python -m pytest -q tests/test_chains_new_words.py tests/*factor* -k "same_seed or factor" | tail -5
+          python -m pytest -q tests/test_chains_new_words.py tests/test_underneath.py tests/test_validation.py tests/*factor* -k "same_seed or factor"
         env: {SIMPLYDATA_REQUIRE_R: "1"}
-  repeat:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        part: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-simplydata
-        with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
-      - run: mkdir -p results w && cd w && python ../chain_check/repeat.py ${{ matrix.part }} 4 ../results/repeat_${{ matrix.part }}.jsonl
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: chains-repeat-${{ matrix.part }}
-          path: results/
