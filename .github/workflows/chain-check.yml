@@ -1,5 +1,5 @@
 # Only on the branch chain-check, never merged: joins words of simplydata into chains and records what happens.
-# A small trial runs first; then the parts, at most 4 at a time, so the tests of other branches keep their machines.
+# A small trial runs first; then the parts, at most 3 at a time, so the tests of other branches keep their machines.
 name: chain check
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-simplydata
         with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
-      - run: python chain_check/drive.py 1 16 80
+      - run: SPECS=trial.jsonl python chain_check/drive.py 1 1
       - run: |
           cat results/*.jsonl > all.jsonl; python chain_check/judge.py all.jsonl 8
           python - <<'PY'
@@ -31,20 +31,31 @@ jobs:
           print(len(rows), "chains;", through_r, "through R ran to the end;", len(bad), "could not be tried")
           assert through_r and len(bad) <= len(rows) // 10, bad[:3]
           PY
+      - name: Each word alone, with R and with R switched off (which words use R?)
+        run: |
+          mkdir with_r without_r
+          (cd with_r && SPECS=solo.jsonl python ../chain_check/drive.py 1 1)
+          (cd without_r && SIMPLYDATA_NO_R=1 SPECS=solo.jsonl python ../chain_check/drive.py 1 1)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: words-alone
+          path: |
+            with_r/results/
+            without_r/results/
   part:
     needs: trial
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 3
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-simplydata
         with: {r: "true", extras: "test,r,systems,files,sql,web,xarray,exact,venn"}
-      - run: python chain_check/drive.py ${{ matrix.part }} 16
+      - run: python chain_check/drive.py ${{ matrix.part }} 6
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 part, parts = int(sys.argv[1]), int(sys.argv[2])
-rows = [json.loads(line) for line in open(os.path.join(HERE, "specs.jsonl"), encoding="utf-8")][part - 1::parts]
+rows = [json.loads(line) for line in open(os.path.join(HERE, os.environ.get("SPECS", "specs.jsonl")), encoding="utf-8")][part - 1::parts]
 rows = rows[: int(sys.argv[3])] if len(sys.argv) > 3 else rows
 os.makedirs("results", exist_ok=True)
 
