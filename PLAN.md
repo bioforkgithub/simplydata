@@ -1,6 +1,6 @@
 # simplydata — design plan
 
-*Status: version 0.4.0 released (the statistics book with all 21 chapters, the book-gap batches A to E, old option names stop with the name of the new option); the exercise book is being written.*
+*Status: version 0.4.1 released (chains of the new words work or stop with advice; in 0.4.0: the statistics book with all 21 chapters, the book-gap batches A to E, old option names stop with the name of the new option); the exercise book is being written.*
 
 *This is the design plan, written as simplydata was built. Where a detail here differs from the code, the
 README and the documents made from the code are right.*
@@ -250,7 +250,7 @@ statistics are checked against SciPy, seaborn and R on reference data.
 ## 8. Releases
 
 The stages in which simplydata was planned. They are not the release numbers on PyPI: the releases and what each
-holds are in `CHANGELOG.md` (0.1.0, 0.2.0, 0.3.0 and 0.4.0 so far).
+holds are in `CHANGELOG.md` (0.1.0, 0.2.0, 0.3.0, 0.4.0 and 0.4.1 so far).
 
 | Stage | Content |
 |---|---|
