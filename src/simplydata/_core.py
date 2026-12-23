@@ -359,6 +359,13 @@ class BaseChart:
         self._cache: Figure | None = None
         self._history: list = []  # chart.undo(): the steps and settings before each word
 
+    def _crash_stop(self, word: str, error=None) -> str | None:
+        """The friendly stop for a chart word that broke with a Python error on a table with no rows, or None (the
+        same as a table's own: table/_base.py, _errors.friendly)."""
+        if self._data is None or len(self._data):
+            return None
+        return f"The table has no rows, so .{word}() has nothing to draw."
+
     @staticmethod
     def _first_settings() -> dict:
         """The settings of a new chart (and of chart.start_again())."""
@@ -681,6 +688,9 @@ class BaseChart:
                     exc.args = (public_words(exc.args[0]), *exc.args[1:])
                 raise
             except Exception as exc:  # turn library errors into a plain message
+                no_rows = self._crash_stop(self._public_name(step.name), exc)
+                if no_rows is not None:
+                    raise SimplydataError(no_rows) from None
                 raise SimplydataError(
                     f"Something went wrong while drawing .{self._public_name(step.name)}():\n{exc}"
                 ) from exc
@@ -868,6 +878,8 @@ class BaseChart:
         ctx = None
         if by is not None:
             groups = self._panel_groups(by)
+            if not groups and not len(data):
+                raise SimplydataError(self._crash_stop("draw_one_chart_for_each_group_in"))
             ncols = split.get("columns") or min(len(groups), 3)
             nrows = math.ceil(len(groups) / ncols)
             grid = fig.subplots(nrows, ncols, squeeze=False, subplot_kw={"projection": self._settings["projection"]}, **share)

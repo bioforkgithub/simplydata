@@ -27,8 +27,12 @@ k <- how_many
 suggested <- NA_real_
 set.seed(seed)  # parallel analysis simulates data, and the oblimin rotation starts from random numbers too
 if (how_many == 0) {
+  # psych simulates through parallel::mclapply(), whose worker processes (Linux, Mac) do not follow set.seed():
+  # one core, as on Windows, so the same seed gives the same number of factors
+  cores <- options(mc.cores = 1L)
   # its warnings are about fits to simulated data, not the learner's: they are not passed on
-  pa <- suppressWarnings(psych::fa.parallel(x, fm = fm, fa = "fa", plot = FALSE))
+  pa <- tryCatch(suppressWarnings(psych::fa.parallel(x, fm = fm, fa = "fa", plot = FALSE)),
+                 finally = options(cores))
   suggested <- as.numeric(pa$nfact)
   k <- suggested
 }

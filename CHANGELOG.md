@@ -4,6 +4,25 @@ Each release lists what was added, changed or fixed. A renamed word, option or o
 release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
 names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
+## Unreleased
+
+### Fixed: found by joining the words on GitHub (chain sweep, 2026-12-23)
+
+No new word, option, value or result-column name. Tests: tests/test_chains_new_words.py, parts 6 to 8.
+
+- `find_hidden_factors_behind(...)` could give another number of factors from one run to the next on Linux and Mac, in
+  spite of `with_seed=`: psych's parallel analysis simulated its random data in worker processes that do not follow R's
+  `set.seed()`. It now runs on one core, as it always did on Windows, so the same seed gives the same answer.
+- `find_change_points_in(...)` with a `sorted_by=` column that is not in the table stopped with a plain `KeyError`. It
+  now says which column is missing and which there are.
+- A table with no rows left: `compare_forecasts_for`, `add_smoothed_column`, `draw_spectrum`, `draw_spectrum_over_time`,
+  `draw_cross_correlation_bars` and `draw_one_chart_for_each_group_in` stopped with a plain Python error;
+  `find_trend_of` and `find_rate_of` gave back a table with no columns, and `add_trend_and_season` printed
+  "Method: None". They now say that the table has no rows.
+- `compare_correlations(...)` of two pairs of columns needs at least 4 rows, and says so. One row gave a plain
+  `ValueError`, three rows "values from nan to nan".
+- `draw_density` of one value only, and `make_one_table_for_each_group_in` of no rows, no longer print "None".
+
 ## 0.4.1 (2026-12-23)
 
 ### Fixed: a column of the table before, asked for in a new table (chain sweep, 2026-12-22)

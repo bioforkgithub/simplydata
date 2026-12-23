@@ -928,6 +928,8 @@ class RiskWords:
                                                             standard_population, per, level))
         counts, _ = self._rate_counts(step, events, time, for_each_group_in, example)
         rows, listed = rate_rows(counts, level, per, time)
+        if not rows:
+            raise SimplydataError(self._crash_stop(step, None) or f"{step}() found no rows to work out a rate from.")
         print(f'"{events}" per {per:g} "{time}": {listed}.')
         print("Method: exact Poisson intervals (statsmodels confint_poisson, as R poisson.test()).")
         return self._many_rows_table(rows)

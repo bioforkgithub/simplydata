@@ -1026,7 +1026,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                 _removed_by_earlier_step(exc, args[0])
                 _in_the_table_before(exc, args[0], func.__name__)
             raise
-        except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError) as exc:
+        except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError, AttributeError) as exc:
             # a Python error from empty numbers (a list or grid left empty by an earlier step) or from yes/no values:
             # say so plainly (numbers/_base.py _crash_stop)
             stop = getattr(type(args[0]), "_crash_stop", None) if outer and args else None

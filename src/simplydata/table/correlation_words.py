@@ -110,6 +110,9 @@ class CorrelationWords:
         frame = self._number_frame(step, names)
         kept = frame.select(*names).drop_nulls()
         _skipped_note(len(frame) - len(kept), names)
+        if len(kept) < 4:  # Steiger's z divides by the square root of n - 3
+            raise SimplydataError(f"{step}() needs at least 4 rows with a number in {j}, {k} and {h}; there "
+                                  f"{'is' if len(kept) == 1 else 'are'} {len(kept)}.")
         vj, vk, vh = (kept[c].to_numpy().astype(float) for c in names)
         rjk, rjh, rkh = _r(vj, vk), _r(vj, vh), _r(vk, vh)
         n = len(vj)
