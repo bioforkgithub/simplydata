@@ -20,6 +20,8 @@ venv/
 !docs/stats_book/**/*.pdf
 # the cheat sheet (docs/make_cheat_sheet.py)
 !docs/simplydata_cheat_sheet.pdf
+# the chaining book (docs/make_chaining_book.py)
+!docs/chaining/*.pdf
 
 # Private notes, never pushed
 PLAN_PRIVATE.md
