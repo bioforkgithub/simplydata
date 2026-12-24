@@ -4,6 +4,16 @@ Each release lists what was added, changed or fixed. A renamed word, option or o
 release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
 names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
+## Unreleased
+
+### Fixed: packages named that did no work (2026-12-24)
+
+- `sdata.show_packages_used()` and the short list at the end of a script named packages that the words had not called:
+  a plain total asked its reader to cite statsmodels (only `weights=` uses it there), a plain median SciPy, and
+  `table.undo()` python-docx and openpyxl. The lists of 33 words are now shorter. An option that does call a package
+  still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
+  Tests: tests/test_cite.py.
+
 ## 0.4.2 (2026-12-24)
 
 ### Fixed: found by joining the words on GitHub (chain sweep, 2026-12-23)
