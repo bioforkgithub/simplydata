@@ -14,6 +14,13 @@ names stopped in 0.3.0; old option names, old option values and options given by
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
 
+### Changed: the long note on undo() and make_copy() is said once (2026-12-24)
+
+- When a chain drops rows, the long note on how to go back is said the first time in a session; later chains get the
+  short one: "The table was changed (table.undo() takes it back)."
+- A chain that begins with `make_copy()` gets no such note: the original is kept already. Tests:
+  tests/test_undo_note_once.py.
+
 ### Fixed: small heatmaps could show another row's name (2026-12-24)
 
 - `chart.draw_heatmap()` with `.draw_one_chart_for_each_group_in()`: when the groups listed their names in a different

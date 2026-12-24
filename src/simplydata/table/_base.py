@@ -459,7 +459,11 @@ class BaseTable:
         A plain backup = table gives the same table a second name, not a copy (pandas df.copy(), Polars
         df.clone(), R copies on change).
         """
-        return self.__copy__()
+        from ._same_line import line_run
+
+        copied = self.__copy__()
+        line_run(copied)["said"] = True  # the steps of this line change the copy only: no reminder how to keep the
+        return copied  # original (_row_sentences.changed_hint); a later line on the copy gets it again
 
     def __copy__(self):
         """copy.copy(table) and copy.deepcopy(table) give the same independent copy as table.make_copy()."""
