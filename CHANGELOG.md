@@ -4,7 +4,7 @@ Each release lists what was added, changed or fixed. A renamed word, option or o
 release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
 names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
-## Unreleased
+## 0.4.2 (2026-12-24)
 
 ### Fixed: found by joining the words on GitHub (chain sweep, 2026-12-23)
 
