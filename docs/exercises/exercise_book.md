@@ -313,3 +313,79 @@ Do pupils who eat breakfast get better marks? Find the average mark with and wit
 **Data:** `sdata.get_example("school")`
 
 **Hint:** An average for each group; for two groups at once, give both column names in a list.
+
+## Chapter 5. Different chart types
+
+With Lesson 4 of the manual. Answers: [answers/chapter_05_different_chart_types.ipynb](answers/chapter_05_different_chart_types.ipynb)
+
+### 5.1 Starter
+
+How are the marks of the pupils spread out? Draw a histogram of the marks.
+
+**Data:** `sdata.get_example("school")`
+
+### 5.2 Starter
+
+Compare the marks in the three classes with box plots: one box for each class.
+
+**Data:** `sdata.get_example("school")`
+
+### 5.3 Starter
+
+How many pupils were absent for 0 days, for 1 day, for 2 days, and so on? Draw a bar for each number of days absent, as high as its number of rows.
+
+**Data:** `sdata.get_example("school")`
+
+### 5.4 Starter
+
+Draw the marks in each subject as dots, with every pupil's mark to be seen and no dot hiding another.
+
+**Data:** `sdata.get_example("marks")`
+
+### 5.5 Middle
+
+Which fruit makes up the biggest share of all the fruit sold? Find the total for each fruit, and draw the totals as a pie chart with a title.
+
+**Data:** `sdata.get_example("fruit")`
+
+**Hint:** Find a total for each group, start a chart from the new table, then give the pie its labels and its values.
+
+### 5.6 Middle
+
+When is each city warm, and when is it cold? Draw a heatmap with the months along the bottom, one row for each city, and the temperature written in each square.
+
+**Data:** `sdata.get_example("weather")`
+
+**Hint:** A heatmap needs three columns: one for x, one for y, and one for the colour.
+
+### 5.7 Middle
+
+Do pupils who pass sleep longer than pupils who do not? Leave out the rows with an empty sleep cell, draw a violin for each group, and name both axes in plain words.
+
+**Data:** `sdata.get_example("school")`
+
+**Hint:** Clean the table first, then draw the violins, then name the axes.
+
+### 5.8 Middle
+
+How does the rain in Sunnyvale change through the year? Keep only that city, draw its rain as an area, and write under the chart where the numbers come from.
+
+**Data:** `sdata.get_example("weather")`
+
+**Hint:** Keep the rows of one city; an area is a line with the space under it coloured in.
+
+### 5.9 Challenge
+
+In which subject do the marks lie highest? Draw a smooth curve of the marks for each subject, all on one chart, and add a dashed line at the pass mark, 50, with its name on it. Then get the chart to say in words what it shows.
+
+**Data:** `sdata.get_example("marks")`
+
+**Hint:** A density curve is a smooth histogram; colour it by subject. Give the chart a name, so that you can ask it for its words and still show it.
+
+### 5.10 Challenge
+
+Which city is the windiest, and where does its strongest wind come from? Find the average wind speed of each city, then draw the windiest city on a round chart: the wind's direction as the angle, its speed as the distance from the middle. Save the chart as a PNG file.
+
+**Data:** `sdata.get_example("weather")`
+
+**Hint:** Sort the averages to find the city. Then keep its rows and draw a polar chart.

@@ -327,6 +327,118 @@ CHAPTERS = [
              'averages.start_chart().draw_bars(x="school", y="marks", colour="breakfast")'),
         ],
     ),
+    (
+        "chapter_05_different_chart_types",
+        "Different chart types",
+        4,
+        [
+            ("starter",
+             "How are the marks of the pupils spread out? Draw a histogram of the marks.",
+             'sdata.get_example("school")',
+             None,
+             'sdata.get_example("school").start_chart().draw_histogram(x="marks")'),
+            ("starter",
+             "Compare the marks in the three classes with box plots: one box for each class.",
+             'sdata.get_example("school")',
+             None,
+             'sdata.get_example("school").start_chart().draw_boxes(x="class", y="marks")'),
+            ("starter",
+             "How many pupils were absent for 0 days, for 1 day, for 2 days, and so on? Draw a bar for each number"
+             " of days absent, as high as its number of rows.",
+             'sdata.get_example("school")',
+             None,
+             'sdata.get_example("school").start_chart().draw_count_bars(x="days_absent")'),
+            ("starter",
+             "Draw the marks in each subject as dots, with every pupil's mark to be seen and no dot hiding "
+             "another.",
+             'sdata.get_example("marks")',
+             None,
+             'sdata.get_example("marks").start_chart().draw_all_dots(x="subject", y="marks")'),
+            ("middle",
+             "Which fruit makes up the biggest share of all the fruit sold? Find the total for each fruit, and "
+             "draw the totals as a pie chart with a title.",
+             'sdata.get_example("fruit")',
+             "Find a total for each group, start a chart from the new table, then give the pie its labels and its "
+             "values.",
+             "(\n"
+             '    sdata.get_example("fruit")\n'
+             '    .find_total_of("count", for_each_group_in="fruit")\n'
+             "    .start_chart()\n"
+             '    .draw_pie(labels="fruit", values="count")\n'
+             '    .write_title_on_top("Fruit sold in both shops")\n'
+             ")"),
+            ("middle",
+             "When is each city warm, and when is it cold? Draw a heatmap with the months along the bottom, one "
+             "row for each city, and the temperature written in each square.",
+             'sdata.get_example("weather")',
+             "A heatmap needs three columns: one for x, one for y, and one for the colour.",
+             "(\n"
+             '    sdata.get_example("weather")\n'
+             "    .start_chart()\n"
+             '    .draw_heatmap(x="month", y="city", value="temperature", with_numbers=True)\n'
+             '    .write_title_on_top("Temperature through the year")\n'
+             ")"),
+            ("middle",
+             "Do pupils who pass sleep longer than pupils who do not? Leave out the rows with an empty sleep cell,"
+             " draw a violin for each group, and name both axes in plain words.",
+             'sdata.get_example("school")',
+             "Clean the table first, then draw the violins, then name the axes.",
+             "(\n"
+             '    sdata.get_example("school")\n'
+             '    .remove_rows_with_empty_cells_in("sleep")\n'
+             "    .start_chart()\n"
+             '    .draw_violins(x="passed", y="sleep")\n'
+             '    .label_x("Passed the test")\n'
+             '    .label_y("Hours of sleep")\n'
+             ")"),
+            ("middle",
+             "How does the rain in Sunnyvale change through the year? Keep only that city, draw its rain as an "
+             "area, and write under the chart where the numbers come from.",
+             'sdata.get_example("weather")',
+             "Keep the rows of one city; an area is a line with the space under it coloured in.",
+             "(\n"
+             '    sdata.get_example("weather")\n'
+             '    .keep_rows_where("city", is_equal_to="Sunnyvale")\n'
+             "    .start_chart()\n"
+             '    .draw_area(x="month", y="rain")\n'
+             '    .write_title_on_top("Rain in Sunnyvale")\n'
+             '    .write_caption_at_bottom("Made-up practice data from simplydata")\n'
+             ")"),
+            ("challenge",
+             "In which subject do the marks lie highest? Draw a smooth curve of the marks for each subject, all on"
+             " one chart, and add a dashed line at the pass mark, 50, with its name on it. Then get the chart to "
+             "say in words what it shows.",
+             'sdata.get_example("marks")',
+             "A density curve is a smooth histogram; colour it by subject. Give the chart a name, so that you can "
+             "ask it for its words and still show it.",
+             "curves = (\n"
+             '    sdata.get_example("marks")\n'
+             "    .start_chart()\n"
+             '    .draw_density(x="marks", colour="subject")\n'
+             '    .draw_line_at_x(50, labelled="pass mark")\n'
+             '    .write_title_on_top("Marks in each subject")\n'
+             ")\n"
+             "curves.say_what_it_shows()\n"
+             "curves"),
+            ("challenge",
+             "Which city is the windiest, and where does its strongest wind come from? Find the average wind speed"
+             " of each city, then draw the windiest city on a round chart: the wind's direction as the angle, its "
+             "speed as the distance from the middle. Save the chart as a PNG file.",
+             'sdata.get_example("weather")',
+             "Sort the averages to find the city. Then keep its rows and draw a polar chart.",
+             'weather = sdata.get_example("weather")\n'
+             'averages = weather.find_average_of("wind_speed", for_each_group_in="city")\n'
+             'averages.sort_by("wind_speed", biggest_first=True).show()\n'
+             "(\n"
+             "    weather\n"
+             '    .keep_rows_where("city", is_equal_to="Rainbridge")\n'
+             "    .start_chart()\n"
+             '    .draw_polar(angle="wind_direction", distance="wind_speed")\n'
+             '    .write_title_on_top("Wind in Rainbridge")\n'
+             '    .save("wind.png")\n'
+             ")"),
+        ],
+    ),
 ]
 
 LEVEL_NAMES = {"starter": "Starter", "middle": "Middle", "challenge": "Challenge"}
