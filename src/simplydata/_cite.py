@@ -12,7 +12,7 @@ How a package is known to have done work:
 - a table word also remembers what holds the table (pandas or Polars, through narwhals).
 - r_call() (simplydata/_r.py) remembers R, its packages and rpy2 after R has answered.
 - only when the list is shown are the keys turned into packages: the libraries the word's UNDERNEATH entry
-  imports, the libraries the word's own code imports or names, else the imports of the file it is written in.
+  imports, else what CALLED_BY says, else the libraries the word's own code imports or names.
 
 The references come from the packages themselves (simplydata never makes one up): R's utils::citation() and
 packageVersion() for R and its packages, _citations.py for Python packages (each package's own request), and
@@ -59,11 +59,26 @@ R_BASE = {"base", "stats", "utils", "methods", "graphics", "grDevices", "splines
 # Words that only teach or help: simplydata's own, nothing underneath
 OWN_WORDS = {"sdata.help", "sdata.show_all_words", "sdata.show_lesson", "sdata.start_30_days", "sdata.show_today",
              "sdata.show_day", "sdata.show_answers", "sdata.go_to_next_day", "sdata.show_packages_used",
-             "sdata.use_memory_up_to", "sdata.hide_answer_lines"}
+             "sdata.use_memory_up_to", "sdata.hide_answer_lines", "sdata.hide_stretching_notes",
+             "sdata.show_stretching_notes"}
 # What every word of a kind uses (tables: narwhals, and pandas or Polars, found when the word runs)
 KIND_PACKAGES = {"chart": ("matplotlib",), "table": ("narwhals",), "numbers": ("numpy",), "grid": ("numpy",),
-                 "block": ("numpy",)}
-WORD_PACKAGES = {"sdata.chart": ("matplotlib",), "sdata.table": ("narwhals",)}
+                 "block": ("numpy",), "dist": ("scipy",), "formula": ("sympy",)}
+WORD_PACKAGES = {"sdata.chart": ("matplotlib",), "sdata.table": ("narwhals",), "sdata.use_colours": ("matplotlib",)}
+# Words whose code also names packages for a path of its own (weights=, a survey design): what the word itself calls,
+# and what each option adds (measured 2026-12-24 by running the words). An option's UNDERNEATH entry still adds its own.
+CALLED_BY = {
+    "table.find_total_of": ((), {"weights": ("numpy", "statsmodels")}),
+    "table.find_median_of": ((), {"interval": ("numpy", "scipy")}),
+    "table.find_percentile_of": ((), {"interval": ("numpy", "scipy")}),
+    "table.count_rows": ((), {}),
+    "table.count_each": ((), {}),
+    "table.find_percent_of_rows_where": (("scipy",), {"interval_by": ("statsmodels",)}),
+    "table.compare_shape_to": (("numpy", "scipy"), {}),
+    "table.compare_rates": (("numpy", "statsmodels"), {}),
+    "nums.find_summary": (("numpy",), {}),
+    "show_when_pointing": (("matplotlib",), {}),
+}
 # What holds a table is found when the word runs, never from the code (a word's code names both)
 HOLDERS = ("pandas", "polars")
 
@@ -301,9 +316,8 @@ def _owner(key: str):
 
 @functools.lru_cache(maxsize=None)
 def packages_of_word(key: str, options=()) -> tuple[str, ...]:
-    """The Python packages behind a word. From its UNDERNEATH entry when it has one; else from its own code and
-    the simplydata helpers it calls, or the imports of the file it is written in. With the entries of the
-    options given. Always with what every word of its kind uses. What holds a table (pandas or Polars) and R are
+    """The Python packages behind a word. From its UNDERNEATH entry when it has one; else from CALLED_BY, or from its
+    own code and the simplydata helpers it calls. With the entries of the options given. Always with what every word of its kind uses. What holds a table (pandas or Polars) and R are
     found when the word runs, not here."""
     from . import learn
 
@@ -311,12 +325,13 @@ def packages_of_word(key: str, options=()) -> tuple[str, ...]:
         return ()
     table_word = key.startswith("table.") or key == "sdata.table"
     found, own_entry = _underneath_packages(key, options)
-    func = None if own_entry and found else _word_function(key)  # an entry that names no Python package (R, or nothing) falls back to the code
-    if func is not None:
-        code = _function_packages(func, _owner(key))
-        if not code - set(HOLDERS if table_word else ()):
-            code |= set(_module_imports(func.__module__).values()) & set(WORK_PACKAGES)
-        found |= code
+    if key in CALLED_BY:
+        plain, added = CALLED_BY[key]
+        found |= set(plain).union(*(added.get(option, ()) for option in options))
+    elif not (own_entry and found):  # an entry that names no Python package (R, or nothing) falls back to the code
+        func = _word_function(key)
+        if func is not None:
+            found |= _function_packages(func, _owner(key))
     found |= set(WORD_PACKAGES.get(key, ())) | set(KIND_PACKAGES.get(learn._kind(key), ()))
     if table_word:
         found -= set(HOLDERS)

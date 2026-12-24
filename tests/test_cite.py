@@ -120,6 +120,58 @@ def test_an_option_entry_written_with_its_value_is_found_by_the_option_name():
     assert entry.word == "table.explain"
 
 
+# Found 2026-12-24: the list named packages from code that never ran (the path of weights=, of a survey design, or
+# every import of the file a word is written in), so a plain total asked its reader to cite statsmodels.
+@pytest.mark.parametrize("key, not_used", [
+    ("table.find_total_of", {"numpy", "scipy", "statsmodels"}),
+    ("table.find_median_of", {"numpy", "scipy", "statsmodels"}),
+    ("table.find_percentile_of", {"numpy", "scipy", "statsmodels"}),
+    ("table.count_rows", {"numpy", "scipy", "statsmodels"}),
+    ("table.count_each", {"numpy", "scipy", "statsmodels"}),
+    ("table.find_percent_of_rows_where", {"statsmodels"}),
+    ("table.compare_shape_to", {"statsmodels"}),
+    ("table.compare_rates", {"scipy"}),
+    ("table.undo", {"numpy", "openpyxl", "docx"}),
+    ("table.show_steps", {"numpy", "openpyxl", "docx"}),
+    ("nums.undo", {"pandas", "scipy", "matplotlib"}),
+    ("nums.show_steps", {"pandas", "scipy", "matplotlib"}),
+    ("nums.find_summary", {"pandas"}),
+    ("dist.show_parameters", {"pandas", "narwhals", "statsmodels"}),
+    ("show_when_pointing", {"pandas", "numpy"}),
+])
+def test_a_plain_word_names_no_package_it_does_not_call(key, not_used):
+    assert not set(_cite.packages_of_word(key)) & not_used
+
+
+@pytest.mark.parametrize("key, option, used", [
+    ("table.find_total_of", "weights", {"numpy", "statsmodels"}),
+    ("table.find_median_of", "interval", {"scipy"}),
+    ("table.find_median_of", "weights", {"numpy"}),
+    ("table.find_percentile_of", "interval", {"scipy"}),
+    ("table.find_percentile_of", "test_method", {"numpy"}),
+    ("table.count_each", "interval", {"statsmodels"}),
+    ("table.find_percent_of_rows_where", "interval_by", {"scipy", "statsmodels"}),
+    ("table.compare_shape_to", "test_method", {"scipy", "statsmodels"}),
+    ("table.compare_rates", "test_method", {"scipy", "statsmodels"}),
+])
+def test_an_option_that_calls_a_package_names_it(key, option, used):
+    assert used <= set(_cite.packages_of_word(key, (option,)))
+
+
+def test_a_total_in_order_names_only_what_holds_the_table(capsys):
+    table = sdata.table(sdata.get_example("fruit"))
+    _cite._USED_WORDS.clear()
+    _cite._USED_PYTHON.clear()
+    table.find_total_of("count", for_each_group_in="shop").sort_by("count")
+    assert set(_names()) == {"simplydata", "pandas", "narwhals"}
+
+
+def test_turning_notes_off_asks_for_no_reference():
+    sdata.hide_stretching_notes()
+    sdata.show_stretching_notes()
+    assert _names() == ["simplydata"]
+
+
 def test_every_wrapped_word_can_be_pickled():
     import pickle
 
