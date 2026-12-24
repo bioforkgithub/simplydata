@@ -439,6 +439,129 @@ CHAPTERS = [
              ")"),
         ],
     ),
+    (
+        "chapter_06_averages_error_bars_and_fit_lines",
+        "Statistics: averages, error bars and fit lines",
+        5,
+        [
+            ("starter",
+             "What is the median mark in each subject? Draw a bar for each subject, as high as its median.",
+             'sdata.get_example("marks")',
+             None,
+             'sdata.get_example("marks").start_chart().draw_bars(x="subject", y="marks", show="median")'),
+            ("starter",
+             "Is there an interaction between class and breakfast: does the difference breakfast makes change from"
+             " class to class? Draw the interaction lines for the marks.",
+             'sdata.get_example("school")',
+             None,
+             'sdata.get_example("school").start_chart()'
+             '.draw_interaction_lines(x="class", y="marks", colour="breakfast")'),
+            ("starter",
+             "Do the hours of sleep follow a normal (bell) curve? Draw the dots that lie on a straight line when "
+             "they do.",
+             'sdata.get_example("school")',
+             None,
+             'sdata.get_example("school").start_chart().draw_qq_dots("sleep")'),
+            ("starter",
+             "What share of the days had 80 customers or fewer? Draw, for each shop, the line that climbs from 0 "
+             "to 1.",
+             'sdata.get_example("shop")',
+             None,
+             'sdata.get_example("shop").start_chart().draw_cumulative_share(x="customers", colour="shop")'),
+            ("middle",
+             "How sure are we of the average mark in each subject? Draw the averages as bars, with the 95 % "
+             "confidence interval as error bars, and write each average on its bar.",
+             'sdata.get_example("marks")',
+             "The bars can draw their own error bars; one more word writes the numbers.",
+             "(\n"
+             '    sdata.get_example("marks")\n'
+             "    .start_chart()\n"
+             '    .draw_bars(x="subject", y="marks", error="confidence interval")\n'
+             "    .write_numbers_on_bars()\n"
+             '    .write_title_on_top("Average mark, with 95 % confidence intervals")\n'
+             ")"),
+            ("middle",
+             "Do more hours of study go with higher marks in the school? Draw a dot for each pupil, add the "
+             "straight line that fits best with its confidence band, and write its equation on the chart.",
+             'sdata.get_example("school")',
+             "First the dots, then the line; the band and the equation are options of the line.",
+             "(\n"
+             '    sdata.get_example("school")\n'
+             "    .start_chart()\n"
+             '    .draw_dots(x="hours", y="marks", transparency=0.5)\n'
+             "    .fit_line(with_confidence_band=True, show_equation=True)\n"
+             '    .label_x("Hours of study")\n'
+             ")"),
+            ("middle",
+             "The temperature in Frostby goes up and comes down again, so a straight line can't follow it. Fit a "
+             "curve with one bend, and shade the months from June to August.",
+             'sdata.get_example("weather")',
+             "Use the number of the month for x, so that a curve can be fitted.",
+             "(\n"
+             '    sdata.get_example("weather")\n'
+             '    .keep_rows_where("city", is_equal_to="Frostby")\n'
+             "    .start_chart()\n"
+             '    .draw_dots(x="month_number", y="temperature")\n'
+             "    .fit_curve(of_degree=2, show_equation=True)\n"
+             "    .shade_between_x(6, 8)\n"
+             ")"),
+            ("middle",
+             "How do hours and marks go together, and how is each of them spread out? Draw the dots, let a smooth "
+             "line follow them, and put a small histogram along the top and the right.",
+             'sdata.get_example("school")',
+             "A smooth line follows the dots freely; the small histograms are added last.",
+             "(\n"
+             '    sdata.get_example("school")\n'
+             "    .start_chart()\n"
+             '    .draw_dots(x="hours", y="marks")\n'
+             "    .draw_smooth_line()\n"
+             "    .draw_side_histograms()\n"
+             ")"),
+            ("challenge",
+             "How does the average temperature of the three cities change through the year, and how far apart are "
+             "the cities? Draw the average of each month as a line with dots, add the standard deviation as error "
+             "bars, mark the freezing point, and give the chart a title and a small title that says what the error"
+             " bars are. Then make a table of where each error bar begins and ends.",
+             'sdata.get_example("weather")',
+             "A line shows the average by itself when a month has several rows. A finished chart can give back the"
+             " numbers it drew as a table, and the chain goes on from there.",
+             "year = (\n"
+             '    sdata.get_example("weather")\n'
+             "    .start_chart()\n"
+             '    .draw_lines(x="month", y="temperature", with_dots=True)\n'
+             '    .draw_error_bars("standard deviation")\n'
+             '    .draw_line_at_y(0, labelled="freezing point")\n'
+             '    .write_title_on_top("Average temperature of three cities")\n'
+             '    .write_small_title_under_title("Error bars: standard deviation between the cities")\n'
+             ")\n"
+             "(\n"
+             "    year\n"
+             "    .get_numbers_drawn()\n"
+             '    .keep_rows_where("kind", is_equal_to="error bar")\n'
+             '    .keep_columns("x", "low", "high")\n'
+             "    .show()\n"
+             ")\n"
+             "year"),
+            ("challenge",
+             "Do the marks follow a normal curve? Find their average and their standard deviation, draw a "
+             "histogram of the marks, and draw the normal curve with that average and that standard deviation over"
+             " it.",
+             'sdata.get_example("school")',
+             "Find the two numbers first and give them names. Then make a normal distribution from them, and draw "
+             "it as a curve over the histogram.",
+             'school = sdata.get_example("school")\n'
+             'average = school.find_average_of("marks")\n'
+             'spread = school.find_standard_deviation_of("marks")\n'
+             'bell = sdata.distribution("normal", average=average, standard_deviation=spread)\n'
+             "(\n"
+             "    school\n"
+             "    .start_chart()\n"
+             '    .draw_histogram(x="marks")\n'
+             '    .draw_curve(bell, labelled="normal curve")\n'
+             '    .write_title_on_top("Marks, and the normal curve that fits them")\n'
+             ")"),
+        ],
+    ),
 ]
 
 LEVEL_NAMES = {"starter": "Starter", "middle": "Middle", "challenge": "Challenge"}

@@ -33,7 +33,7 @@ If you know Python, you know simplydata: it follows [the Zen of Python](https://
 | **[Statistics with simplydata (PDF)](https://bioforkgithub.github.io/simplydata/stats_book/statistics_book.pdf)** | a book of 21 chapters: what each statistics method does, when to use it and when not to, how to read the answer, and the simplydata code; free under CC BY 4.0 |
 | **[Chaining commands (PDF)](https://bioforkgithub.github.io/simplydata/chaining/chaining_commands.pdf)** | 24 chains, each with its result and how to read it: from a messy table to a statistical test to a finished chart in one go, up to 15 words long; also as a [notebook](https://github.com/bioforkgithub/simplydata/blob/main/docs/chaining/chaining_commands.ipynb) you can run |
 | **[Understanding the packages underneath (PDF)](https://bioforkgithub.github.io/simplydata/book/understanding_packages.pdf)** | one short program for each library underneath simplydata, in that library's own Python or R code; the programs are also in [programs/](https://github.com/bioforkgithub/simplydata/tree/main/programs) as .py files and notebooks |
-| **[Exercise book](https://github.com/bioforkgithub/simplydata/blob/main/docs/exercises/exercise_book.md)** | being written: practice questions at three levels, with the answers in notebooks; chapters 1 to 5 (tables and chart types) so far |
+| **[Exercise book](https://github.com/bioforkgithub/simplydata/blob/main/docs/exercises/exercise_book.md)** | being written: practice questions at three levels, with the answers in notebooks; chapters 1 to 6 (tables, chart types and averages) so far |
 
 They are made from the code, or checked against it by the tests, so they match the newest version on GitHub. The PDF links open on phones too.
 

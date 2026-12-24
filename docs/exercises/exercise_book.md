@@ -389,3 +389,79 @@ Which city is the windiest, and where does its strongest wind come from? Find th
 **Data:** `sdata.get_example("weather")`
 
 **Hint:** Sort the averages to find the city. Then keep its rows and draw a polar chart.
+
+## Chapter 6. Statistics: averages, error bars and fit lines
+
+With Lesson 5 of the manual. Answers: [answers/chapter_06_averages_error_bars_and_fit_lines.ipynb](answers/chapter_06_averages_error_bars_and_fit_lines.ipynb)
+
+### 6.1 Starter
+
+What is the median mark in each subject? Draw a bar for each subject, as high as its median.
+
+**Data:** `sdata.get_example("marks")`
+
+### 6.2 Starter
+
+Is there an interaction between class and breakfast: does the difference breakfast makes change from class to class? Draw the interaction lines for the marks.
+
+**Data:** `sdata.get_example("school")`
+
+### 6.3 Starter
+
+Do the hours of sleep follow a normal (bell) curve? Draw the dots that lie on a straight line when they do.
+
+**Data:** `sdata.get_example("school")`
+
+### 6.4 Starter
+
+What share of the days had 80 customers or fewer? Draw, for each shop, the line that climbs from 0 to 1.
+
+**Data:** `sdata.get_example("shop")`
+
+### 6.5 Middle
+
+How sure are we of the average mark in each subject? Draw the averages as bars, with the 95 % confidence interval as error bars, and write each average on its bar.
+
+**Data:** `sdata.get_example("marks")`
+
+**Hint:** The bars can draw their own error bars; one more word writes the numbers.
+
+### 6.6 Middle
+
+Do more hours of study go with higher marks in the school? Draw a dot for each pupil, add the straight line that fits best with its confidence band, and write its equation on the chart.
+
+**Data:** `sdata.get_example("school")`
+
+**Hint:** First the dots, then the line; the band and the equation are options of the line.
+
+### 6.7 Middle
+
+The temperature in Frostby goes up and comes down again, so a straight line can't follow it. Fit a curve with one bend, and shade the months from June to August.
+
+**Data:** `sdata.get_example("weather")`
+
+**Hint:** Use the number of the month for x, so that a curve can be fitted.
+
+### 6.8 Middle
+
+How do hours and marks go together, and how is each of them spread out? Draw the dots, let a smooth line follow them, and put a small histogram along the top and the right.
+
+**Data:** `sdata.get_example("school")`
+
+**Hint:** A smooth line follows the dots freely; the small histograms are added last.
+
+### 6.9 Challenge
+
+How does the average temperature of the three cities change through the year, and how far apart are the cities? Draw the average of each month as a line with dots, add the standard deviation as error bars, mark the freezing point, and give the chart a title and a small title that says what the error bars are. Then make a table of where each error bar begins and ends.
+
+**Data:** `sdata.get_example("weather")`
+
+**Hint:** A line shows the average by itself when a month has several rows. A finished chart can give back the numbers it drew as a table, and the chain goes on from there.
+
+### 6.10 Challenge
+
+Do the marks follow a normal curve? Find their average and their standard deviation, draw a histogram of the marks, and draw the normal curve with that average and that standard deviation over it.
+
+**Data:** `sdata.get_example("school")`
+
+**Hint:** Find the two numbers first and give them names. Then make a normal distribution from them, and draw it as a curve over the histogram.
