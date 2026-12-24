@@ -14,6 +14,12 @@ names stopped in 0.3.0; old option names, old option values and options given by
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
 
+### Fixed: ready for SciPy 2.0 (2026-12-24)
+
+- `table.compare_shapes_of()` with three or more groups used an option of SciPy that SciPy 2.0 takes away. It now uses
+  the option that replaced it; the results are the same. simplydata still asks for a SciPy below 2.0 until all tests
+  pass on it (issue #177). Tests: tests/test_full_stats.py.
+
 ## 0.4.2 (2026-12-24)
 
 ### Fixed: found by joining the words on GitHub (chain sweep, 2026-12-23)
