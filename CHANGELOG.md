@@ -14,6 +14,17 @@ names stopped in 0.3.0; old option names, old option values and options given by
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
 
+### Fixed: small heatmaps could show another row's name (2026-12-24)
+
+- `chart.draw_heatmap()` with `.draw_one_chart_for_each_group_in()`: when the groups listed their names in a different
+  order, or some names were missing, the numbers and colours of one small chart stood beside the names of another, with
+  no warning. **Please draw such charts again.** Every small chart now has the rows and columns of the whole table, in
+  the same order; a square with no number stays empty. `drawn_as="squares by size"` and `in_rings=True` too.
+- Small heatmaps that cannot share one set of names (`cluster=True`, or a heatmap of all columns whose charts have
+  different rows) now stop and say to add `same_x=False` or `same_y=False`.
+- `chart.order_y()` was ignored on a heatmap with empty squares when the x-axis had an order of its own, such as days.
+  Tests: tests/test_heatmap_names.py.
+
 ### Fixed: ready for SciPy 2.0 (2026-12-24)
 
 - `table.compare_shapes_of()` with three or more groups used an option of SciPy that SciPy 2.0 takes away. It now uses
