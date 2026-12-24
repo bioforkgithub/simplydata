@@ -239,3 +239,92 @@ def test_filter_then_exact_matching_then_a_column(fast, needs_r):
     direct = quiet(quiet(example("job_training").keep_rows_where, "age < 40").compare_balanced_groups_of, "re78",
                    **options)
     assert list(found.get_column("estimate")) == pytest.approx(list(direct.get_column("estimate")), rel=1e-12)
+
+
+# ---------------------------------------------------------------- 6. a sorted_by= column that is not in the table
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("based_on", ["averages", "ranks"])
+@pytest.mark.parametrize("first, missing", [
+    (lambda t: t.remove_columns("date"), "date"),
+    (lambda t: t.find_average_of("nitrate", for_each_group_in="station"), "date"),
+    (lambda t: t, "dates"),  # a slip of the keyboard, with no chain at all
+], ids=["removed", "new table", "misspelt"])
+def test_change_points_sorted_by_a_column_that_is_gone(first, missing, based_on, fast):
+    # found by the chain sweep of 2026-12-23 on 0.4.1: a plain KeyError (pandas) or ColumnNotFoundError (Polars)
+    table = quiet(first, example("river", fast))
+    column = "nitrate" if "nitrate" in table.as_pandas().columns else table.as_pandas().columns[-1]
+    with pytest.raises(SimplydataError) as stop:
+        quiet(table.find_change_points_in, column, sorted_by=missing, for_each_group_in="station", based_on=based_on)
+    assert str(stop.value).startswith(f'Column "{missing}" not found.\n')
+
+
+# ---------------------------------------------------------------- 7. the same seed, the same number of factors
+def test_hidden_factors_repeat_with_the_same_seed(needs_r):
+    # found by the chain sweep of 2026-12-23 on 0.4.1: on Linux and Mac, psych's parallel analysis simulated in worker
+    # processes that do not follow set.seed(), so ten rows gave 1 factor in one run and 2 in the next
+    table = quiet(example("ability_tests").keep_rows_by_position, 10, to=20)
+    columns = [f"x{i}" for i in range(1, 10)]
+    runs = [quiet(table.find_hidden_factors_behind, columns, with_seed=1).as_pandas() for _ in range(12)]
+    for again in runs[1:]:
+        pd.testing.assert_frame_equal(again, runs[0], check_exact=True)
+
+
+# ---------------------------------------------------------------- 8. a table with no rows left, or too few
+def no_rows(name, fast):
+    return sdata.table(sdata.get_example(name).as_pandas().iloc[:0], fast=fast)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("name, word, step", [
+    ("sensor", "add_smoothed_column", lambda t: t.add_smoothed_column(
+        "smooth", from_column="signal", test_method="savitzky-golay", window=11, sorted_by="time")),
+    ("visitors", "compare_forecasts_for", lambda t: t.compare_forecasts_for(
+        "visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")),
+    ("visitors", "add_trend_and_season", lambda t: t.add_trend_and_season(
+        "visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")),
+    ("visitors", "find_trend_of", lambda t: t.find_trend_of(
+        "visitors", sorted_by="month", for_each_group_in="museum")),
+    ("clinic", "find_rate_of", lambda t: t.find_rate_of(
+        "infections", time="patient_days", for_each_group_in="ward")),
+    ("sensor", "draw_spectrum", lambda t: t.start_chart().draw_spectrum("signal", sorted_by="time")),
+    ("sensor", "draw_spectrum", lambda t: t.start_chart().draw_spectrum(
+        "signal", "vibration", sorted_by="time", show="coherence")),
+    ("sensor", "draw_spectrum_over_time", lambda t: t.start_chart().draw_spectrum_over_time(
+        "signal", sorted_by="time", window=100)),
+    ("sensor", "draw_cross_correlation_bars", lambda t: t.start_chart().draw_cross_correlation_bars(
+        "signal", "vibration", sorted_by="time", rows_back=20)),
+])
+def test_a_table_with_no_rows_stops_with_that_advice(name, word, step, fast):
+    # found by the chain sweep of 2026-12-23 on 0.4.1: plain Python errors, an answer with no columns, or
+    # "Method: None, as R None"
+    table = no_rows(name, fast)
+    assert len(table) == 0
+    with pytest.raises(SimplydataError) as stop:
+        quiet(step, table)
+    assert str(stop.value).startswith("The table has no rows")
+    assert f".{word}() has nothing to" in str(stop.value)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_one_chart_for_each_group_of_no_rows(fast, tmp_path):
+    chart = no_rows("marks", fast).start_chart()
+    with pytest.raises(SimplydataError, match="The table has no rows"):
+        quiet(lambda: chart.draw_one_chart_for_each_group_in("class", per_row=3).save(tmp_path / "a.png"))
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("rows", [1, 3])
+def test_two_correlations_need_four_rows(rows, fast):
+    # one row: a plain ValueError of SciPy; three rows: "values from nan to nan fit the data"
+    table = quiet(example("marks", fast).show_first_rows, rows)
+    with pytest.raises(SimplydataError, match="at least 4 rows"):
+        quiet(table.compare_correlations, ["hours", "marks"], ["height", "marks"])
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_no_none_in_what_is_said_about_few_rows(fast, capsys, tmp_path):
+    assert no_rows("river", fast).make_one_table_for_each_group_in("station") == {}
+    quiet(example("marks", fast).show_first_rows, 1).start_chart().draw_density(x="marks").save(tmp_path / "a.png")
+    said = capsys.readouterr().out
+    assert "None" not in said
+    assert '0 tables: the table has no rows' in said and '"marks" has one value only' in said

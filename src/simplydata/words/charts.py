@@ -1467,7 +1467,9 @@ def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None, fil
     flat = [str(g) for g, rows in _groups(table, n["colour"])
             if pd.to_numeric(rows[n["x"]], errors="coerce").dropna().nunique() < 2]
     kw["warn_singular"] = False
-    if flat:
+    if flat and n["colour"] is None:
+        print(f'Note: "{n["x"]}" has one value only (or the same value every time), so no density curve can be drawn.')
+    elif flat:
         shown = ", ".join(flat[:6]) + (" ..." if len(flat) > 6 else "")
         print(f"Note: {len(flat)} group{'s have' if len(flat) != 1 else ' has'} one value only (or the same value "
               f"every time), so no density curve can be drawn for {'them' if len(flat) != 1 else 'it'}: {shown}.")

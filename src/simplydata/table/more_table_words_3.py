@@ -465,6 +465,9 @@ class MoreTableWordsThree:
                 parts[key] = part.reset_index(drop=True)
         tables = {key: self._new_table(nw.from_native(part, eager_only=True)) for key, part in parts.items()}
         what = " and ".join(map(str, names))
+        if not tables:
+            print(f"0 tables: the table has no rows, so {what} has no groups.")
+            return tables
         listed = [f"{key} ({_rows(len(t))})" for key, t in list(tables.items())[:10]]
         more = f" ... and {len(tables) - 10} more" if len(tables) > 10 else ""
         first = next(iter(tables), None)

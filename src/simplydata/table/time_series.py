@@ -502,6 +502,8 @@ class TimeSeriesWords:
             raise SimplydataValueError(f'"{column}" is already a column, the one split into a trend and a season; give other '
                                        "names with names=[...].")
         series = series_of(self, column, sorted_by, for_each_group_in, step_name, example)
+        if not series:
+            raise SimplydataError(self._crash_stop(step_name, None))
         n_rows = len(self._frame)
         filled = {name: np.full(n_rows, np.nan) for name in names}
         how = call = None
@@ -566,6 +568,8 @@ class TimeSeriesWords:
         example = 'table.find_trend_of("visitors", sorted_by="month")'
         self._need_name(step_name, "the column", column, example)
         series = series_of(self, column, sorted_by, for_each_group_in, step_name, example)
+        if not series:
+            raise SimplydataError(self._crash_stop(step_name, None))
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
         per_year = {"months": 12, "quarters": 4, "days": 365.25}
         rows, missing_note, period, correlated = [], None, None, []

@@ -556,9 +556,10 @@ class ForecastWords:
             raise SimplydataError('Pettitt\'s test (based_on="ranks") looks for one shift in level, not in the spread: '
                                   'leave out change=, or leave out based_on= for change="average and spread" (PELT).')
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
+        series = series_of(self, column, sorted_by, for_each_group_in, step_name, example)  # checks sorted_by= too
         raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
         rows = []
-        for one in series_of(self, column, sorted_by, for_each_group_in, step_name, example):
+        for one in series:
             need_filled(one, column, step_name, sorted_by)
             if len(one.values) < 4:
                 raise SimplydataError(f"{step_name}() needs at least 4 readings; there are {len(one.values)}.")
