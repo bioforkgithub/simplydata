@@ -2303,11 +2303,20 @@ def solve_exactly(texts: list, known, fast: bool, for_letter=None, letters_are=N
                               f"which to find with for_letter= (the others stay letters).\nFor example:  {example}")
     by_name = {str(s): s for eq in equations for s in eq.free_symbols}
     symbols_found = [by_name[n] for n in find]
-    found = _guarded(sp.solve, equations, symbols_found, dict=True, what="SymPy solve", hint=EXACTLY_HINT)
     joined = " and ".join(shown)
+    try:
+        found = _guarded(sp.solve, equations, symbols_found, dict=True, what="SymPy solve", hint=EXACTLY_HINT)
+    except NotImplementedError:  # SymPy's own error: cos(x) = x
+        raise SimplydataError(f"SymPy knows no exact way to solve {joined}. Leave out exactly=True: sdata.solve then "
+                              "looks for decimal solutions.") from None
     if not found:
-        print(f"{joined} has no solution SymPy can write down exactly (SymPy solve). Without exactly=True, "
-              "sdata.solve looks for decimal solutions.")
+        if _surely_no_solution(sp, equations, symbols_found):
+            print(f"{joined}: there is no solution. "
+                  + ("The equations contradict each other" if len(equations) > 1 else "No number fits the equation")
+                  + " (SymPy solve, exact; checked with SymPy groebner).")
+        else:
+            print(f"SymPy found no solution of {joined} that it can write down exactly (SymPy solve). Without "
+                  "exactly=True, sdata.solve looks for decimal solutions.")
         return _result_rows([{**{n: math.nan for n in find}, "method": "SymPy solve (exact)"}], fast)
     rows, said = [], []
     with_letters, any_number = False, set()
@@ -2472,6 +2481,19 @@ def _keep_repeating(sp, rule, said, period, x, whole):
                           "instead (with = and exactly=True, which gives the whole repeating set), and read the ranges "
                           "between those points, or keep the letter to a range of finite length with more rules (such "
                           'as "x > 0" and "x < 10").')
+
+
+def _surely_no_solution(sp, equations, symbols) -> bool:
+    """True only when it is proved that nothing fits, not even complex numbers: the Groebner basis of polynomial
+    equations is 1 (Hilbert's Nullstellensatz). False means not proved."""
+    sides = [sp.expand(eq.lhs - eq.rhs) for eq in equations]
+    if any(side.free_symbols - set(symbols) or not side.is_polynomial(*symbols) for side in sides):
+        return False
+    try:
+        basis = _guarded(sp.groebner, sides, *symbols, what="SymPy groebner", hint=EXACTLY_HINT)
+    except (SimplydataError, NotImplementedError, sp.PolynomialError):  # too long or not possible: not proved
+        return False
+    return list(basis.exprs) == [sp.S.One]
 
 
 def _completeness(sp, equations, symbols, listed: int) -> str:

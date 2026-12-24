@@ -14,6 +14,14 @@ names stopped in 0.3.0; old option names, old option values and options given by
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
 
+### Fixed: `sdata.solve()` tells "no solution" from "endless solutions" (2026-12-24)
+
+- Two equations that contradict each other (parallel lines) and two that say the same thing gave one and the same error.
+  Each now has its own sentence.
+- `exactly=True` said "no solution SymPy can write down exactly" where there is no solution at all; it now says so, and
+  only where it is proved (SymPy groebner). An equation SymPy cannot solve exactly, such as `cos(x) = x`, stops with
+  advice, not with SymPy's own error. Tests: tests/test_no_solution_messages.py.
+
 ### Changed: the long note on undo() and make_copy() is said once (2026-12-24)
 
 - When a chain drops rows, the long note on how to go back is said the first time in a session; later chains get the

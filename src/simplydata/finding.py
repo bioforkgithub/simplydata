@@ -1484,8 +1484,14 @@ def _solve_system(texts, names, formulas, limits, start, method, fast):
         matrix = np.array([[parts.get(n, 0.0) for n in names] for parts, _ in linear])
         right = np.array([-constant for _, constant in linear])
         if np.linalg.matrix_rank(matrix) < len(names):
-            raise SimplydataError("These equations do not pin down one answer: some say the same thing, or "
-                                  "contradict each other. Check them, or drop one name with known={...}.")
+            biggest = float(np.max(np.abs(right))) or 1.0  # the right sides on the scale of 1, for the rank
+            with_right = np.column_stack([matrix, right / biggest])
+            if np.linalg.matrix_rank(with_right) > np.linalg.matrix_rank(matrix):  # Rouche-Capelli
+                raise SimplydataError("These equations do not pin down one answer: they contradict each other, so there "
+                                      "is no solution (as two parallel lines never meet). Check them for a slip.")
+            raise SimplydataError("These equations do not pin down one answer: some say the same thing, so there are "
+                                  "endless solutions. Add an equation that says something new, or fix one name with "
+                                  "known={...}. With exactly=True the endless solutions are shown as a rule.")
         place = np.linalg.solve(matrix, right)
         print(f"{_list_words(texts)} when {_places(names, place)}.")
         print("Method: the equations are straight-line (linear), so they were solved exactly (Gaussian "
