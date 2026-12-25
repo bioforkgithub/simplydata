@@ -96,6 +96,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - Exact answers read plainly: 0.1 and 2.0, where 0.100000000000000 and 2.00000000000000 were written, and no
   "12 (about 12)" or "12 as a decimal: 12".
 - `table.show(with_decimals=2)` says so when a number that is not 0 is too small and is shown as 0.
+- Advice where it was missing: `solve()` of two equations without a start names `exactly=True`;
+  `find_path_over_time()` says where it stopped and how to stop before a tank is empty; `find_where_undefined()` says
+  what a root or a log needs; `change_unit_in()` says that a whole number is too big for the column.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

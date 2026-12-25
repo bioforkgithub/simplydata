@@ -177,6 +177,21 @@ def _turning_kind(sp, expr, x, point) -> str:
     return "cannot tell"
 
 
+def _rules_of_roots(sp, expr, x) -> list:
+    """What must hold for the roots and logs of a formula in one letter to be real: "6 - 2*x >= 0" for
+    sqrt(6 - 2*x), "x - 2 > 0" for log(x - 2). An inside that SymPy knows to be never below 0 needs nothing."""
+    from ._formula import formula_text
+
+    if expr.free_symbols != {x}:
+        return []
+    inside = {(p.base, ">=" if p.exp.is_positive else ">") for p in expr.atoms(sp.Pow)
+              if p.exp.is_Rational and p.exp.q % 2 == 0}
+    inside |= {(f.args[0], ">") for f in expr.atoms(sp.log)}
+    real = {x: sp.Dummy("x", real=True)}
+    return sorted(f"{formula_text(part)} {sign} 0" for part, sign in inside if part.has(x)
+                  and not (part.xreplace(real).is_positive or sign == ">=" and part.xreplace(real).is_nonnegative))
+
+
 def _points_table(sp, points, what: str, fast: bool, value_of=None, kind_of=None):
     """A finite set of points as a table: at, at exactly (and the value there, and the kind of point)."""
     from ._formula import _result_rows, _show, float_of
@@ -575,7 +590,11 @@ class _CalculusWords:
         x = self._letter("find_where_undefined", for_letter, 'find_where_undefined(for_letter="x")')
         ends = _range(sp, between, "between=", "formula.find_where_undefined(between=[0, 7])")
         found = _guarded(sp.singularities, self._expr, x, _domain(sp, ends), what="SymPy singularities")
-        return self._point_set(sp, found, x, ends, "points where it is undefined", "singularities", fast)
+        table = self._point_set(sp, found, x, ends, "points where it is undefined", "singularities", fast)
+        for rule in _rules_of_roots(sp, self._expr, x):
+            print(f'Note: these are single points only. The formula also needs {rule}: sdata.solve("{rule}", '
+                  "exactly=True) says where that holds.")
+        return table
 
     def _point_set(self, sp, found, x, ends, what: str, function_name: str, fast: bool, with_value: bool = False):
         from ._errors import SimplydataError

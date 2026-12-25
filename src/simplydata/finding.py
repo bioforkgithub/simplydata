@@ -289,6 +289,7 @@ def _starts(step, names, start, limits, needed: bool, example):
         raise SimplydataError(
             f"{step}() needs a start value for {_list_words(missing)} (or a range with two ends in between=), "
             f"for example {example}."
+            + (" Or add exactly=True for the exact solutions (SymPy), which needs no start." if step == "solve" else "")
         )
     return out
 

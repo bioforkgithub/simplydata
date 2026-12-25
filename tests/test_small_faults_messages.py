@@ -99,3 +99,42 @@ def test_small_numbers_shown_as_zero_are_named(capsys, rows, engine):
     assert "shown as 0" not in said_by(capsys, lambda: table.show(rows=rows))
     whole = sdata.table({"mass": [0.0, 1.5]}, fast=engine == "polars")
     assert "shown as 0" not in said_by(capsys, lambda: whole.show(with_decimals=1))
+
+
+# ---- advice that points the right way
+def test_equations_without_a_start_are_told_of_exactly():
+    with pytest.raises(sdata.SimplydataError, match="exactly=True") as info:
+        sdata.solve(["x**2 + y**2 = 25", "x + y = 7"])
+    assert "needs a start value for x and y" in str(info.value)
+    assert sdata.solve(["x**2 + y**2 = 25", "x + y = 7"], exactly=True).count_rows() == 2  # the advice works
+
+
+def test_a_tank_that_empties_is_told_how_to_stop():
+    tank = dict(at_start={"h": 0.8}, between=[0, 2000])
+    with pytest.raises(sdata.SimplydataError, match=r"stopped early at t = 10\d\d") as info:
+        sdata.find_path_over_time("dh/dt = -0.0001/0.25*sqrt(2*9.8*h)", stop_when="h <= 0", **tank)
+    assert 'stop_when="h <= 0.001"' in str(info.value)
+    path = sdata.find_path_over_time("dh/dt = -0.0001/0.25*sqrt(2*9.8*h)", stop_when="h <= 0.001", **tank)
+    assert path.get_column("h")[-1] == pytest.approx(0.001)
+
+
+@pytest.mark.parametrize("text, rule", [("sqrt(6 - 2*x)/(x + 1)", "6 - 2*x >= 0"), ("1/sqrt(x - 1)", "x - 1 > 0"),
+                                        ("log(x - 2)", "x - 2 > 0")])
+def test_where_undefined_says_what_a_root_or_a_log_needs(capsys, text, rule):
+    out = said_by(capsys, sdata.formula(text).find_where_undefined)
+    assert f'The formula also needs {rule}: sdata.solve("{rule}", exactly=True)' in out
+    assert sdata.solve(rule, exactly=True).count_rows() == 1  # the advice works
+
+
+@pytest.mark.parametrize("text", ["1/(x**2 - 1)", "sqrt(x**2 + 1)/x", "(x - 1)**(1/3)", "log(x**2 + 1)"])
+def test_where_undefined_without_a_need_says_nothing_more(capsys, text):
+    assert "also needs" not in said_by(capsys, sdata.formula(text).find_where_undefined)
+
+
+def test_a_whole_number_too_big_for_a_column_is_named():
+    table = sdata.table({"mass": [5972 * 10 ** 21 + 1, 7]})
+    with pytest.raises(sdata.SimplydataError, match="too big for a column of whole numbers") as info:
+        table.change_unit_in("mass", to="g", recorded_in="kg")
+    assert 'table.turn_into_numbers("mass")' in str(info.value)
+    table.turn_into_numbers("mass").change_unit_in("mass", to="g", recorded_in="kg")  # the advice works
+    assert table.get_column("mass")[1] == 7000

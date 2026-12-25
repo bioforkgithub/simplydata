@@ -603,8 +603,10 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
         found = integrate.solve_ivp(change, (t0, t1), start, method=PATH_SCIPY[key], t_eval=times, events=events,
                                     rtol=RTOL, atol=ATOL)
     if found.status < 0:
-        raise SimplydataError(f"The solver stopped early: {found.message} Try test_method=\"stiff\", or a shorter "
-                              "between=.")
+        reached = f" at {time} = {found.t[-1]:.6g}" if len(found.t) else ""
+        raise SimplydataError(f"The solver stopped early{reached}: {found.message} If a quantity runs out there (a "
+                              f"tank that is empty), stop a little above 0: stop_when=\"{names[0]} <= 0.001\". Or try "
+                              "test_method=\"stiff\", or a shorter between=.")
     import pandas as pd
 
     from .table import Table
