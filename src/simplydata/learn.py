@@ -546,6 +546,33 @@ EXTRA_NOTES = {
         'the same as the formula. At x = 0.5 the sum above gives 1.6484 and exp(0.5) is 1.6487. Further away it '
         'gets worse; a higher up_to_power= helps.'
     ),
+    "f.make_simpler": (
+        'Try it without by= first: SymPy then looks for a short form itself. by= asks for one kind of step only. The '
+        'everyday ones are "common factors" ((x**2 - 1)/(x - 1) becomes x + 1), "fractions" (1/x + 1/y becomes one '
+        'fraction), "powers" (x**a * x**b becomes x**(a + b)), "trig functions" (sin(x)**2 + cos(x)**2 becomes 1), '
+        '"roots in the bottom" (1/(1 + sqrt(2)) becomes sqrt(2) - 1) and "decimals as fractions" (0.25*x becomes x/4). '
+        'The others are for functions that only specialists use.'
+    ),
+    "f.find_fact": (
+        'The best known one is "discriminant". For a formula with x**2 it says how many ordinary numbers make the '
+        'formula 0: above 0 there are two (x**2 - 3*x + 1 gives 5), at 0 there is one (x**2 - 2*x + 1), and below 0 '
+        'there is none (x**2 + 1 gives -4). "coefficients" gives the numbers in front of the powers: 3, 5 and 0 for '
+        '3*x**2 + 5*x. The other names are for people who study algebra further.'
+    ),
+    "f.find_repeated_parts": (
+        'This saves work when a long formula is worked out many times. In (x + 1)**2 + sin(x + 1) the part x + 1 comes '
+        'twice; with x0 = x + 1 it is worked out once and used twice.'
+    ),
+    "f.find_fourier_series": (
+        'Any shape that repeats, such as the sound of one note, can be built by adding up smooth waves. This word '
+        'finds which waves and how big each one is. More waves come closer: at x = 1 the formula x is 1, three waves '
+        'give 0.868 and thirty give 1.029.'
+    ),
+    "f.take_transform": (
+        'A transform writes the same thing with another letter, in a form that is easier to work with. The Laplace '
+        'transform turns an equation with slopes into one with only times and divide; the Fourier transform says '
+        'how much of each frequency is in a signal. "inverse laplace" and "inverse fourier" go back.'
+    ),
     "f.find_roots": (
         'A root is a value that makes the formula 0: where its curve meets the line y = 0. For x**2 - 9 the roots '
         'are -3 and 3.'
@@ -574,6 +601,42 @@ EXTRA_NOTES = {
         'Most directions are turned when a grid multiplies them. A few special ones keep their line and only become '
         'longer or shorter: the eigenvalue says how many times. [[2, 1], [1, 2]] makes the direction [1, 1] '
         '3 times as long, so 3 is an eigenvalue.'
+    ),
+    "grid.find_rank": (
+        'The rank counts the rows that say something new. In [[1, 2], [2, 4]] the second row is 2 times the first, so '
+        'it adds nothing and the rank is 1. If the rows are equations, the rank is how many different equations you '
+        'really have.'
+    ),
+    "grid.find_null_space": (
+        'For [[1, 2], [2, 4]] the numbers x = [2, -1] give 0 in both rows: 1*2 + 2*(-1) = 0 and 2*2 + 4*(-1) = 0. You '
+        'can add such an x to any answer of grid times x = b and it still fits. So when there is one, the equation '
+        'never has exactly one answer.'
+    ),
+    "grid.find_column_space": (
+        'These are the answers that grid times x can give, whatever x you choose. For [[1, 2], [2, 4]] the second '
+        'number of the answer is always 2 times the first: x = [5, 7] gives [19, 38]. So grid times x = [3, 6] can be '
+        'solved, and grid times x = [3, 7] cannot.'
+    ),
+    "grid.break_down": (
+        'A number can be written as a product, 12 = 3 * 4, and so can a grid. The parts are simpler than the grid '
+        'and show what it does. "svd" says how much the grid stretches and along which directions; it is used to find '
+        'the main patterns in data. "lu" and "cholesky" are used to solve many equations fast, and "qr" to fit '
+        'lines. The others are for specialists.'
+    ),
+    "grid.find_condition_number": (
+        'It warns you when a tiny change in what you know makes a big change in the answer. For [[1, 1], [1, 1.001]] '
+        'the condition number is about 4000: grid.solve_for([2, 2.001]) gives 1 and 1, but '
+        'grid.solve_for([2, 2.002]) gives 0 and 2. For [[1, 0], [0, 1]] it is 1, the best there is.'
+    ),
+    "grid.take_matrix_exp": (
+        'Use it for things that flow into each other all the time. Say every hour water runs from tank A to tank B at '
+        'a rate of 0.1 of what is in A: the grid is [[-0.1, 0], [0.1, 0]]. Its matrix exponential, '
+        '[[0.905, 0], [0.095, 1]], says that after one hour 90.5 % of the water of A is still there and 9.5 % is in B.'
+    ),
+    "sdata.solve_matrix_equation": (
+        'With grids of one number it is an everyday equation: "sylvester" with a = 2, b = 3 and q = 10 is '
+        '2*X + X*3 = 10, so X is 2. With bigger grids X is a whole grid. Engineers use it to steer machines and to '
+        'see whether they stay steady. For the usual question, grid times x = b, use grid.solve_for().'
     ),
     "nums.check_if_prime": (
         'A prime number is a whole number above 1 that only 1 and itself divide: 2, 3, 5, 7, 11 ... 9 is not prime, '
