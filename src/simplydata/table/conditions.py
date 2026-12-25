@@ -463,6 +463,10 @@ class _ConditionReader(_FormulaReader):
             raise _condition_error("A condition needs a column in it, like marks > 50.")
         sign = _SIGNS[type(op)]
         if sign not in ("==", "!=") and left.kind not in ("number", "date"):
+            if left.column:
+                from ..numbers._base import stop_if_too_big
+
+                stop_if_too_big(left.column, self.frame[left.column].to_list())
             raise _condition_error(
                 f'{sign} compares numbers or dates, but "{left.label}" is a {left.kind} column. '
                 f"For text use == or !=, or keep_rows_where(\"{left.label}\", starts_with=\"A\")."
@@ -519,6 +523,10 @@ class _ConditionReader(_FormulaReader):
             raise _condition_error(
                 f"\"{label}\" is a date column, so write the date in quotes as year-month-day: {label} {sign} '2026-03-15'."
             )
+        if side.column:
+            from ..numbers._base import stop_if_too_big
+
+            stop_if_too_big(side.column, self.frame[side.column].to_list())
         raise _condition_error(
             f'"{label}" holds a mix of things. Turn it into text first with table.turn_into_text("{label}").'
         )

@@ -409,7 +409,7 @@ class MoreTableWords2:
         Other names: convert units, set_units, convert_temperature.
         """
         from .. import _unit_change
-        from ..numbers._base import _beyond_int64
+        from ..numbers._base import stop_if_too_big
 
         step = "change_unit_in"
         example = _example(f'table.{step}("temperature", to="fahrenheit", recorded_in="celsius")', "weather")
@@ -418,11 +418,7 @@ class MoreTableWords2:
         self._need_columns(column)
         dtype = self._frame.schema[column]
         if not dtype.is_numeric() or dtype == nw.Boolean:
-            big = _beyond_int64(self._frame[column].to_list()) if dtype == nw.Object else None
-            if big is not None:  # pandas keeps such a column as Python's own whole numbers
-                raise SimplydataError(f'"{column}" holds a whole number too big for a column of whole numbers '
-                                      f'({float(big):.4g}; they go up to about 9.2e18). table.turn_into_numbers('
-                                      f'"{column}") makes the column decimals (about 16 digits are kept).')
+            stop_if_too_big(column, self._frame[column].to_list())
             raise SimplydataError(f'.{step}() changes numbers, and "{column}" holds no numbers.' + example)
         if to is None or recorded_in is None:
             raise SimplydataError(f".{step}() needs to= (the unit the numbers should be in) and recorded_in= (the "

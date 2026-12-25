@@ -1280,6 +1280,9 @@ class SummaryWords:
             elif dtype.is_temporal():
                 what = "dates or times"
             else:
+                from ..numbers._base import stop_if_too_big
+
+                stop_if_too_big(name, self._frame[name].to_list())
                 what = "no numbers"
             numbers = [c for c, d in schema.items() if d.is_numeric()]
             hint = f"Columns with numbers: {', '.join(numbers)}" if numbers else "This table has no columns of numbers."

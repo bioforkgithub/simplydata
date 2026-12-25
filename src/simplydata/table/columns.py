@@ -1156,6 +1156,9 @@ class ColumnWords:
         for name in names:
             dtype = self._frame.schema[name]
             if not dtype.is_numeric():
+                from ..numbers._base import stop_if_too_big
+
+                stop_if_too_big(name, self._frame[name].to_list())
                 numbers = [c for c, d in self._frame.schema.items() if d.is_numeric()]
                 kind = "text" if dtype == nw.String else "values that are not numbers"
                 raise SimplydataError(

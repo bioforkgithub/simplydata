@@ -996,6 +996,9 @@ def _check_numbers(data, word, **roles):
     """Columns that must hold numbers: say so on the user's line, not while drawing."""
     for role, value in roles.items():
         if isinstance(value, str) and value in data.columns and not _is_number_column(data[value]):
+            from ..numbers._base import stop_if_too_big
+
+            stop_if_too_big(value, data[value])
             raise SimplydataError(
                 f'.{word}() needs numbers for {role}=, but column "{value}" holds words or other things.\n'
                 "Pick a column with numbers in it."

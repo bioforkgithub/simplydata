@@ -101,6 +101,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   what a root or a log needs; `change_unit_in()` says that a whole number is too big for the column.
 - `chart.write_note()` at a place outside the axes says that the note cannot be seen.
 - `sdata.list_ways_to_choose()` and `sdata.list_ways_to_order()` take a `range(...)` wherever they take a list.
+- A column with a whole number too big for it says so, and how to go on, in every summary, `add_column()`, the charts of
+  numbers and `keep_rows_where()` too, where they said that the column has no numbers.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

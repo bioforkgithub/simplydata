@@ -131,6 +131,35 @@ def test_where_undefined_without_a_need_says_nothing_more(capsys, text):
     assert "also needs" not in said_by(capsys, sdata.formula(text).find_where_undefined)
 
 
+TOO_BIG = {
+    "find_average_of": lambda t: t.find_average_of("mass"),
+    "find_summary_of": lambda t: t.find_summary_of("mass"),
+    "add_column": lambda t: t.add_column("twice", "mass * 2"),
+    "draw_histogram": lambda t: sdata.chart(t).draw_histogram(x="mass"),
+    "keep_rows_where": lambda t: t.keep_rows_where("mass", is_above=8),
+    "keep_rows_where, between": lambda t: t.keep_rows_where("mass", is_between=[1, 9]),
+    "keep_rows_where, written": lambda t: t.keep_rows_where("mass > 8"),
+    "keep_rows_where, written equal": lambda t: t.keep_rows_where("mass == 7"),
+}
+
+
+@pytest.mark.parametrize("word", TOO_BIG)
+def test_words_name_a_whole_number_too_big_for_its_column(word):
+    table = sdata.table({"mass": [5972 * 10 ** 21 + 1, 7, None]})
+    with pytest.raises(sdata.SimplydataError, match="too big for a column of whole numbers") as info:
+        TOO_BIG[word](table)
+    assert 'table.turn_into_numbers("mass")' in str(info.value)
+    TOO_BIG[word](table.turn_into_numbers("mass"))  # the advice works
+
+
+@pytest.mark.parametrize("word", TOO_BIG)
+def test_a_column_of_mixed_things_keeps_its_own_message(word):
+    table = sdata.table({"mass": [5972 * 10 ** 21 + 1, "heavy"]})  # turn_into_numbers() could not read "heavy"
+    with pytest.raises(sdata.SimplydataError) as info:
+        TOO_BIG[word](table)
+    assert "too big" not in str(info.value)
+
+
 def test_a_whole_number_too_big_for_a_column_is_named():
     table = sdata.table({"mass": [5972 * 10 ** 21 + 1, 7]})
     with pytest.raises(sdata.SimplydataError, match="too big for a column of whole numbers") as info:

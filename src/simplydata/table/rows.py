@@ -709,6 +709,9 @@ class RowWords:
             return cond.fill_null(False) & ~empty, words
 
         if (option in COMPARE or option == "between") and kind not in ("number", "date"):
+            from ..numbers._base import stop_if_too_big
+
+            stop_if_too_big(column, self._frame[column].to_list())
             raise SimplydataError(
                 f'{_is(option)}= compares numbers or dates, but "{column}" is a {kind} column. '
                 f"For text use is_equal_to=, is_one_of=, contains=, starts_with= or ends_with=."
