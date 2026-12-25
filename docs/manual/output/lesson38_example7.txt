@@ -1,0 +1,2 @@
+The formula -5*t**2 + 20*t, with the letter t.
+Added the column "metres"; the table now has 2 columns.

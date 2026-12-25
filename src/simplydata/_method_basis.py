@@ -678,7 +678,7 @@ BASIS: dict[str, Basis] = {}
 # Memory batch 3: the limit of the R words that work on all pairs of rows (the 2 GB of one word, at R's own working
 # memory per pair, measured; community_r.R_BYTES_PER_PAIR)
 _R_MEMORY = ("R's working memory is checked before R starts ({what}, {per_pair} bytes a pair of rows): above about "
-             "{rows} rows (2 GB a word, the same on every computer; simplydata's own limit, memory batch 3) it is "
+             "{rows} rows (2 GB a word, the same on every computer; simplydata's own limit) it is "
              "refused with a sentence that names the size and suggests table.keep_random_rows(...).")
 
 # ---- Charts
@@ -1829,7 +1829,7 @@ BASIS["table.explain"] = _b(
     "columns are compared with their first level in sorted order. The outcome family is never switched by "
     "itself. The estimates come from statsmodels' QR fit; their standard errors come from the QR factor as R's "
     "summary.lm() takes them, with chol2inv() (R's own method, done here with NumPy's QR and LAPACK's dpotri, the "
-    "routine chol2inv calls; approved by Manish 2026-11-22), because statsmodels' inv(R'R) loses digits on "
+    "routine chol2inv calls), because statsmodels' inv(R'R) loses digits on "
     "nearly collinear columns (NIST Longley).",
     "outcome= (yes or no, counts, positive numbers, ordered groups, shares ...), grouped_by=, effects=, "
     "robust_errors=, table_of_tests=, interval_by=, p_value_by= and the other options below.",
@@ -2034,7 +2034,7 @@ BASIS["table.explain show=\"how well it fits\""] = _b(
     "them under summary() (as R broom::glance()); AIC and BIC as R AIC() and BIC().",
     "Leave show= out for the effects, one row per term (statsmodels params, R broom::tidy()).",
     "The effects and the measures of the whole model are different kinds of numbers; kept in one table, a chain "
-    "that sorts or picks effects mixes them (the owner's decision of 2026-12-01). Akaike 1974 and Burnham & "
+    "that sorts or picks effects mixes them. Akaike 1974 and Burnham & "
     "Anderson 2002 on reading AIC.",
     ("akaike1974", "burnham2002"), "P2", "A model kind with no fit measures is refused, saying so.", "convention")
 BASIS["table.explain interval_by=\"bootstrap\""] = _b(
@@ -2368,7 +2368,7 @@ BASIS["table.add_clusters"] = _b(
     "Fewer different rows than clusters are refused; tied heights in hierarchical clustering get a note. The "
     "silhouette width (R cluster::silhouette, 48 bytes a pair of rows) is an extra figure: above about 9,100 rows it "
     "is left out with a note and the clusters stay the same; show=\"silhouette\" is then refused before R starts. "
-    "The limit is simplydata's own choice (memory batch 3).",
+    "The limit is simplydata's own choice.",
     "starting value")
 BASIS["table.find_distances_between_rows"] = _b(
     "Bray-Curtis dissimilarity (vegan::vegdist's default), on the values as given.",
@@ -3171,7 +3171,7 @@ BASIS['table.compare_profiles_of show="contributions"'] = _b(
     "given because vegan gives them by default and permutations= must never be dropped without a word.",
     ("warton2012",), "P2", "R's working memory is checked before R starts: vegan::simper keeps each column's "
     "contribution for each pair of rows from two different groups, 256 bytes a pair plus 48 bytes a pair and column; "
-    "above 2 GB a word (simplydata's own limit, memory batch 3) it is refused with a sentence that suggests fewer "
+    "above 2 GB a word (simplydata's own limit) it is refused with a sentence that suggests fewer "
     "rows from each group or fewer columns.")
 BASIS['table.compare_profiles_of measure="aitchison"'] = _b(
     "Zeros replaced (GBM, no column deleted), then the Aitchison distance.",
@@ -3188,7 +3188,7 @@ BASIS["table.add_clusters how_many=\"automatic\""] = _b(
     "Ward's method assumes straight-line distances (Ward 1963).",
     ("rousseeuw1987", "kaufman1990", "milligan1985", "ward1963"), "P5", "Fewer than 4 rows are refused. Above about "
     "9,100 rows (the silhouette widths, 48 bytes a pair of rows in R) it is refused before R starts, with a sentence "
-    "that suggests how_many= a number or fewer rows (memory batch 3, simplydata's own limit).",
+    "that suggests how_many= a number or fewer rows (simplydata's own limit).",
     "starting value")
 BASIS["table.add_clusters measure="] = _b(
     "The counts as they are (no rescaling) for Bray-Curtis distances, with average linkage (Ward is refused with "
@@ -3350,7 +3350,7 @@ BASIS["table.find_autocorrelation_of x="] = _b(
     "Two rows at one place refused, with the line that averages them; fewer than 10 places noted; longitude and "
     "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours "
     "R keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 "
-    "places (2 GB a word, simplydata's own limit, memory batch 3) it is refused before R starts, with a sentence "
+    "places (2 GB a word, simplydata's own limit) it is refused before R starts, with a sentence "
     "that suggests fewer places or nearest=8; it never switches to nearest= by itself, because other weights give "
     "another Moran's I.", "starting value")
 BASIS["table.find_autocorrelation_of nearest="] = _b(
@@ -3431,7 +3431,7 @@ BASIS['table.fit_distribution_to distribution="generalised pareto"'] = _b(
 
 # ---- Small additions (S3c-4)
 BASIS["table.find_percentile_of weights="] = _b(
-    "One rule for every weight, whole or decimal (owner's decision 2026-12-02): the weighted inverted CDF, NumPy "
+    "One rule for every weight, whole or decimal: the weighted inverted CDF, NumPy "
     "percentile(weights=, method=\"inverted_cdf\"), as R survey::svyquantile(qrule = \"math\"); weights of 2 and 2.0001 "
     "give nearly the same answer.",
     "weight_kind=\"frequency\": each row counts as often as its whole-number weight, the rows repeated and the usual "
@@ -3915,7 +3915,7 @@ BASIS["table.sort_by"] = _b(
 BASIS["table.keep_rows_by_position"] = _b(
     "Positions counted from 0, as in Python; a run with to= keeps both ends; -1 is the last row.",
     "step= for every n-th row, a list for chosen rows, to=\"last\".",
-    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). A run keeps both ends because \"rows 10 to 20\" means both, and to=\"last\" "
+    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet. A run keeps both ends because \"rows 10 to 20\" means both, and to=\"last\" "
     "goes to the end.", (),
     "P5", "", "convention")
 BASIS["table.fill_empty_cells_in"] = _b(
@@ -4725,7 +4725,7 @@ BASIS["nums.show_last_numbers"] = _b(
 BASIS["nums.get_number_at"] = _b(
     "Positions count from 0, as in Python; -1 and \"last\" are the last number.",
     "numbers[0], numbers[-1] and numbers[1:3] work as on a Python list.",
-    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5",
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet.", (), "P5",
     "A position outside -count to count - 1 stops with an IndexError that gives the count.", "convention")
 BASIS["nums.count"] = _b(
     "How many places there are, empty values included.",
@@ -4777,7 +4777,7 @@ BASIS["nums.remove_duplicate_numbers"] = _b(
     "P3", "", "convention")
 BASIS["nums.keep_numbers_by_position"] = _b(
     "Positions count from 0, as in Python, and a run with to= keeps both ends.", "to=, step= or a list of positions.",
-    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). A run keeps both ends because people say \"2 to 4\" for three numbers.", (), "P5",
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet. A run keeps both ends because people say \"2 to 4\" for three numbers.", (), "P5",
     "Positions outside the list stop with a message; to= past the end is cut, with a note.", "convention")
 BASIS["nums.remove_numbers_by_position"] = _b(
     "Positions count from 0, as in Python, and both ends of a run go.", "to=, step=, a list of positions or \"last\".",
@@ -4832,7 +4832,7 @@ BASIS["grid.show_last_rows"] = _b(
 BASIS["grid.get_number_at"] = _b(
     "Rows and columns count from 0, as in Python and NumPy; -1 and \"last\" are the last one.",
     "grid[0, 1] works as NumPy's indexing.",
-    "As numbers.get_number_at: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5",
+    "As numbers.get_number_at: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet.", (), "P5",
     "A row or column outside the grid stops with a message.", "convention")
 BASIS["grid.get_row"] = _b(
     "Rows count from 0, as in Python; the row comes back as new numbers (a copy).", "-1 or \"last\" for the bottom row.",
@@ -4905,7 +4905,7 @@ BASIS["table.get_row"] = _b(
 BASIS["table.get_cell_at"] = _b(
     "Rows counted from 0, as in Python, the column by name; an empty cell gives None with a note.",
     "row=\"last\".",
-    "Data handling: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
+    "Data handling: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet.", (), "P5", "", "convention")
 BASIS["table.get_cell_where"] = _b(
     "Exactly one row must meet the condition; an empty cell gives None with a note.",
     "keep_rows_where(...).get_column(...) for all the rows that meet it.",
@@ -4915,7 +4915,7 @@ BASIS["table.get_cell_where"] = _b(
 BASIS["table.keep_columns_by_position"] = _b(
     "Columns counted from 0 at the left, as in Python; a run keeps both ends.",
     "\"last\", step=, a list of positions.",
-    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). \"columns 0 to 2\" means three columns.", (), "P5",
+    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet. \"columns 0 to 2\" means three columns.", (), "P5",
     "simplydata names the columns it kept.", "convention")
 BASIS["table.remove_columns_by_position"] = _b(
     "Columns counted from 0 at the left, both ends of a run removed.",
@@ -5201,7 +5201,7 @@ BASIS["table.add_row_number_column"] = _b(
     "Numbers start at 0, as Python's enumerate and table.show() count, in the order of sorted_by=, while the rows "
     "keep their place (pandas cumcount(), Polars int_range(0, len).over()).",
     "for_each_group_in= to start again in each group.",
-    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet.", (), "P5", "", "convention")
 BASIS["table.keep_groups_where"] = _b(
     "Whole groups stay or go, in their places; empty cells are left out of each summary; a group whose summary "
     "cannot be worked out is left out (pandas groupby().filter(), Polars filter(... .over())).",
@@ -5288,7 +5288,7 @@ BASIS["table.spread_into_yes_no_columns"] = _b(
     "count_rows name them (pandas get_dummies, Polars to_dummies).",
     "separator= for cells that hold several values (pandas str.get_dummies).",
     "Data preparation: pandas names the column of empty cells \"nan\" and Polars \"null\"; one plain name on both "
-    "engines keeps the same table on both (approved by Manish 2026-11-25).", (), "P5",
+    "engines keeps the same table on both.", (), "P5",
     "Text columns only; a column that holds the value \"(empty)\" next to empty cells is refused, with the "
     "fill_empty_cells_in line that fixes it; a new name that already exists is refused.", "convention")
 BASIS["table.add_column counted_in="] = _b(
@@ -5540,19 +5540,19 @@ BASIS["nums.check_if_all_numbers"] = _b(
 BASIS["nums.take_sin"] = _b(
     "Angles in radians, as NumPy; full_turn=360 (or \"degrees\") for degrees.",
     "full_turn=360, or 24 for hours; change_angles_to(\"degrees\") or (\"radians\") to change the numbers themselves.",
-    "Radians keep the printed NumPy line exactly the same as the word (owner decision 2026-11-25); the sentence "
+    "Radians keep the printed NumPy line exactly the same as the word; the sentence "
     "says which unit was used every time.", (), "P3", "full_turn= is a number above 0, \"degrees\" or "
     "\"radians\".", "convention")
 BASIS["nums.find_where_biggest"] = _b(
     "The position counted from 0, NumPy's own index; empty values skipped (np.nanargmax); on a tie, the first.",
     "over= for one position along a direction of a grid or block.",
-    "Positions count from 0 everywhere in simplydata, as in Python and NumPy (owner's decision 2026-12-01), so "
+    "Positions count from 0 everywhere in simplydata, as in Python and NumPy, so "
     "numbers[position] is the number found.", (), "P5", "All-empty numbers are refused.", "convention")
 BASIS["block.find_average"] = _b(
     "over= names the directions that go and in_each= the ones kept; empty values are skipped (np.nanmean).",
     "over=[...] for several; no option for one number for the whole block.",
     "Named directions remove NumPy's axis numbers and keepdims=True: the result keeps its names and lines up with "
-    "the block by name (NumPy brief D4, approved 2026-11-15).", (), "P5", "Unknown names are refused with the names "
+    "the block by name.", (), "P5", "Unknown names are refused with the names "
     "the block has.", "starting value")
 BASIS["block.keep_where"] = _b(
     "The range is taken in either order, and turned round when the labels run downward (xarray sel).",
@@ -5564,7 +5564,7 @@ BASIS["block.change_shape_to"] = _b(
     "The numbers are read row by row (NumPy's C order), and one_row_per= must be the first direction.",
     "move_direction() first, to put another direction first; fill=\"repeat\" for a new size (np.resize).",
     "NumPy's own order, so the result equals reshape; a reshape that would mix directions is refused instead of "
-    "scrambling them silently (NumPy brief D5).", (), "P4", "The sizes must multiply to the count of numbers.",
+    "scrambling them silently.", (), "P4", "The sizes must multiply to the count of numbers.",
     "convention")
 
 # ---- NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
@@ -5701,7 +5701,7 @@ BASIS["nums.make_random_picks"] = _b(
     "Each pick is put back (putting_back=True), each number equally likely; with_chances= must add up to 1.",
     "putting_back=False; with_chances=[...]; with_seed= to repeat the picks.",
     "Putting back is NumPy's choice default and what a bootstrap sample needs. Chances that do not add up to 1 are "
-    "refused rather than divided by their total, so no weight is changed silently (decision 5).", (), "P3",
+    "refused rather than divided by their total, so no weight is changed silently.", (), "P3",
     "Without putting back, at most as many picks as numbers.", "convention")
 BASIS["nums.turn_into_log_odds"] = _b(
     "0, 1 and numbers outside 0 to 1 become empty, with a note.",
@@ -7649,7 +7649,7 @@ BASIS["sdata.use_memory_up_to"] = _b(
 # Memory batch 2: the Python words that work on all pairs of rows check their working memory before they start
 # (bytes measured for each word; the 2 GB of one word, sdata.use_memory_up_to), and two plain limits on time
 _PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, the same "
-              "on every computer; simplydata's own limit, memory batch 2) it is refused with a sentence that names "
+              "on every computer; simplydata's own limit) it is refused with a sentence that names "
               "the size and the way out{way}. Below that the answers are the same as before.")
 _PY_MEMORY_CHECKS = {
     "table.find_distances_between_rows": dict(what="the square table, about 24 bytes a cell, 80 for Yule",
@@ -7671,8 +7671,8 @@ _PY_MEMORY_CHECKS = {
                                 size="7,400 readings", way=", such as averages for each month"),
     "table.join_with": dict(what="keep=\"every combination\" makes every pair of rows, 24 bytes a cell",
                             size="83 million cells", way=""),
-    "table.join_with where=": dict(what="every pair of rows with the columns of both tables, 24 bytes a cell; "
-                                   "before memory batch 2 a count of 20 million pairs", size="83 million cells",
+    "table.join_with where=": dict(what="every pair of rows with the columns of both tables, 24 bytes a cell",
+                                   size="83 million cells",
                                    way=", such as using= and then keep_rows_where"),
     "table.add_missing_combinations_of": dict(what="the unique values of each column multiplied first, 48 bytes a "
                                               "cell of the new rows", size="42 million cells", way=""),
@@ -7705,14 +7705,13 @@ _entry = BASIS["table.fit_line test_method=\"passing-bablok\""]
 BASIS["table.fit_line test_method=\"passing-bablok\""] = dataclasses.replace(_entry, checks=(
     _entry.checks.rstrip() + " At most 10,000 rows: Passing-Bablok works on the slope between every two rows in R "
     "(mcr), about 50 million slopes at 10,000 rows, and R has no memory limit of its own inside Python; above that a "
-    "sentence suggests keep_random_rows(10000, with_seed=1) or test_method=\"deming\" (simplydata's own limit, "
-    "memory batch 2).").strip())
+    "sentence suggests keep_random_rows(10000, with_seed=1) or test_method=\"deming\" (simplydata's own limit).").strip())
 _entry = BASIS["table.find_values_at"]
 BASIS["table.find_values_at"] = dataclasses.replace(_entry, checks=(
     _entry.checks.rstrip() + " joined_by=\"smooth surface\" takes at most 5,000 known points: it solves one dense "
     "system of (points + 3) x (points + 3) numbers, whose time grows with the cube of the points (about 10 seconds at "
-    "4,000 on a laptop); above that a sentence suggests joined_by=\"straight lines\" (simplydata's own limit, memory "
-    "batch 2).").strip())
+    "4,000 on a laptop); above that a sentence suggests joined_by=\"straight lines\" (simplydata's own "
+    "limit).").strip())
 
 # ---------------------------------------------------------------- matplotlib gallery, batches 1-2 (names approved by
 # Manish 2026-11-29): the colour scale and the colour bar, contours, hill shading, lines and bands, the hat graph,

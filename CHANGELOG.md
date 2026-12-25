@@ -19,6 +19,32 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.find_sum_of_series("1/((n-5)**2)", between=[1, "infinity"])` gave 1.5e+287; it stops and names the term without a
   value.
 
+### Added: the manual explains the maths (2026-12-25)
+
+- A new chapter of the manual, "The maths functions: a complete list", names every maths function a formula and
+  `numbers.take_function()` know: what it gives, its options, how a formula writes it, its other names and where it
+  works. The everyday ones come first. It is made from the table in the code, so it cannot go out of date. Tests:
+  tests/test_manual_maths_list.py.
+- Lesson 38, "Exact maths, step by step": formulas with letters, equations, exact answers against decimals, angles in
+  degrees, and what a slope and an area under a curve tell you (`sdata.show_lesson(38)`; needs `simplydata[exact]`).
+- The help of `sdata.formula()`, `sdata.solve()`, `numbers.take_function()` and 13 other maths words says in plain words
+  what the idea means, such as a slope, a limit, a prime number or an inverse. 12 more got such a note: `grid.find_rank()`,
+  `grid.find_null_space()`, `grid.find_column_space()`, `grid.break_down()`, `grid.find_condition_number()`,
+  `grid.take_matrix_exp()`, `sdata.solve_matrix_equation()`, `formula.find_fact()`, `formula.find_repeated_parts()`,
+  `formula.make_simpler()`, `formula.find_fourier_series()` and `formula.take_transform()`.
+
+### Fixed: function names in formulas, and the help (2026-12-25)
+
+- `arcsin`, `arccos`, `arctan` and `arctan2` (also `asin`, `acos`, `atan`, `atan2`) now work in `table.add_column()`,
+  as they already did in curves and exact formulas (NumPy). Before, they were refused with the wrong advice.
+- `round(x)` and `round(x, 1)` work in the formulas of curves, fits and searches (NumPy round, as in `add_column`), and
+  `log10(x)` and `log1p(x)` in `sdata.formula()` (SymPy log). `sdata.formula("cbrt(x)")` stays refused, because NumPy
+  and SymPy give different cube roots below 0; the message now says how to write each.
+- A long name that a formula does not know, such as `inverse_sine(x)`, is answered with the name to write (`arcsin`).
+  The help of `numbers.take_function()` no longer promises that every name works in a formula.
+- A formula without letters says "with no letters". Notes meant for the makers of simplydata are gone from the help, the
+  messages and the documents. Tests: tests/test_formula_names.py and tests/test_no_private_notes.py.
+
 ### Fixed: how some answers are shown and worded (2026-12-25)
 
 - `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every

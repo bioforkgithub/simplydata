@@ -52,7 +52,7 @@ DECISIONS = [
      "an internal of SymPy's lambdify",
      'DeferredVector'),
     ('LEAVE', 'sympy',
-     'G11 (approved): tensors and indexed arrays stay in SymPy',
+     'tensors and indexed arrays stay in SymPy',
      'DenseNDimArray Idx ImmutableDenseNDimArray ImmutableSparseNDimArray Indexed IndexedBase '
      'MutableDenseNDimArray MutableSparseNDimArray NDimArray SparseNDimArray derive_by_array '
      'get_contraction_structure get_indices permutedims shape tensorcontraction tensordiagonal tensorproduct'),
@@ -94,7 +94,7 @@ DECISIONS = [
      'pandas object settings (flags, attributes, sparse values, memory size): not a data job',
      'attrs flags set_flags sparse nbytes Flags'),
     ('LEAVE', 'groups',
-     'G12 (approved): simplydata has no pipe; words chain one after the other',
+     'simplydata has no pipe; words chain one after the other',
      'pipe'),
     ('LEAVE', 'table',
      'hash values are not stable across Polars versions, so not safe as IDs; table.show_duplicate_rows() finds '
@@ -111,7 +111,7 @@ DECISIONS = [
      'prints Polars code that rebuilds the object',
      'to_init_repr'),
     ('LEAVE', 'table',
-     'G12 (approved): simplydata keeps one value in each cell (packing columns into one record column is Polars '
+     'simplydata keeps one value in each cell (packing columns into one record column is Polars '
      'plumbing)',
      'to_struct'),
     ('LEAVE', 'table',
@@ -232,13 +232,13 @@ DECISIONS = [
      "an attribute of pandas' window object (the settings it was made with), not a step",
      'exclusions method ndim obj'),
     ('LEAVE', 'rolling',
-     'G12 (approved): simplydata has no pipe; words chain one after the other',
+     'simplydata has no pipe; words chain one after the other',
      'pipe'),
     ('LEAVE', 'expanding',
      "an attribute of pandas' window object (the settings it was made with), not a step",
      'center closed exclusions method ndim obj on step win_type window'),
     ('LEAVE', 'expanding',
-     'G12 (approved): simplydata has no pipe; words chain one after the other',
+     'simplydata has no pipe; words chain one after the other',
      'pipe'),
     ('LEAVE', 'ewm',
      "an attribute of pandas' window object (the settings it was made with), not a step",
@@ -254,7 +254,7 @@ DECISIONS = [
      'the rows of one period are table.keep_rows_where("date", is_between=[...])',
      'get_group'),
     ('LEAVE', 'resample',
-     'G12 (approved): simplydata has no pipe; words chain one after the other',
+     'simplydata has no pipe; words chain one after the other',
      'pipe'),
     ('LEAVE', 'numpy',
      'storage types and units of dates and numbers: simplydata chooses them itself',

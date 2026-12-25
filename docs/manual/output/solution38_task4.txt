@@ -1,0 +1,4 @@
+The formula 5*sin(pi*angle/180), with the letter angle.
+5*sin(pi*angle/180) at angle = 10: 0.8682408883   (SymPy subs and evalf)
+5*sine_of_degrees(angle) = 1 between 0 and 90 when angle = 11.537.
+Method: Brent's method, as R uniroot(); every sign change on 1000 steps across the range was searched, so all solutions that cross were found (one where the curve only touches, like x**2 = 0, can be missed).

@@ -44,13 +44,14 @@ FORMULA_EXAMPLE = 'formula = sdata.formula("(x + 2)**2 - 4")'
 FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1), "sin": (1, 1), "cos": (1, 1),
              "tan": (1, 1), "arcsin": (1, 1), "arccos": (1, 1), "arctan": (1, 1), "arctan2": (2, 2), "erf": (1, 1),
              "erfc": (1, 1), "gamma": (1, 1), "lgamma": (1, 1), "digamma": (1, 1), "beta": (2, 2),
-             "besselJ": (2, 2), "sinc": (1, 1)}
+             "besselJ": (2, 2), "sinc": (1, 1), "log10": (1, 1), "log1p": (1, 1)}
 SPELLINGS = {"atan": "arctan", "asin": "arcsin", "acos": "arccos", "atan2": "arctan2"}
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, library name or SymPy name (bessel_j(1, x), erfinv(x), besseli(1, x)),
 # from the one name table (_maths_functions.py). SymPy's own function where it has one; else a SymPy
 # implemented_function worked out by SciPy. Without brackets these names stay letters (y0, k1, agm ...).
-from ._maths_functions import FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES  # noqa: E402
+from ._maths_functions import (FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES,  # noqa: E402
+                              formula_hint as _formula_hint)
 
 TABLE_FUNCTIONS = tuple(name for name in _TABLE_SIZES if name not in FUNCTIONS and name not in SPELLINGS)
 FUNCTIONS.update({name: _TABLE_SIZES[name] for name in TABLE_FUNCTIONS})
@@ -170,7 +171,7 @@ def _formula_error(problem: str) -> SimplydataValueError:
     return SimplydataValueError(
         f"{problem}\nA formula uses numbers, letters (x, y, rate), + - * / and ** (or ^) for a power, brackets, pi, "
         "and the functions exp log sqrt abs sin cos tan arcsin arccos arctan arctan2 erf erfc gamma lgamma digamma "
-        "beta besselJ sinc, and the maths functions of numbers.take_function by formula name "
+        "beta besselJ sinc log10 log1p, and most maths functions of numbers.take_function by formula name "
         "(bessel_j(1, x), erfinv(x); sdata.help(\"take_function\") lists them)."
         f"\nFor example:  {FORMULA_EXAMPLE}")
 
@@ -432,7 +433,10 @@ def _check_node(node, text: str, letters: list, functions: set, inner=None):
         name = SPELLINGS.get(node.func.id, node.func.id)
         if name not in FUNCTIONS:
             close = suggest(name, list(FUNCTIONS), n=1)
-            hint = f" Did you mean {close[0]}()?" if close else ""
+            hint = _formula_hint(name, FUNCTIONS) or (f" Did you mean {close[0]}()?" if close else "")
+            if name in ("cbrt", "cube_root"):  # NumPy cbrt(-8) is -2, SymPy cbrt(-8) a complex number: the reader chooses
+                hint = (" For the cube root write x**(1/3) where x is never below 0, or sign(x)*abs(x)**(1/3), which "
+                        "also gives -2 for -8.")
             raise _formula_error(f"{node.func.id}() is not a function a formula knows.{hint}")
         if node.keywords:
             raise _formula_error(f"{node.func.id}() takes its values without names, for example {name}(x).")
@@ -470,6 +474,7 @@ def _sympy_functions(sp) -> dict:
             "arccos": sp.acos, "arctan": sp.atan, "arctan2": sp.atan2, "erf": sp.erf, "erfc": sp.erfc,
             "gamma": sp.gamma, "lgamma": sp.loggamma, "digamma": sp.digamma, "beta": sp.beta,
             "besselJ": lambda x, nu: sp.besselj(nu, x), "sinc": lambda x: sp.sinc(sp.pi * x),
+            "log10": lambda x: sp.log(x, 10), "log1p": lambda x: sp.log(1 + x),
             **_table_functions(True), **_formula_names.sympy_functions(True)}
 
 
@@ -494,6 +499,8 @@ def _unevaluated_functions(sp) -> dict:
               "beta": sp.beta}.items()}
     named["log"] = lambda x, base=None, **_: (sp.log(x, evaluate=False) if base is None
                                                else sp.log(x, base, evaluate=False))
+    named["log10"] = lambda x, **_: sp.log(x, 10, evaluate=False)
+    named["log1p"] = lambda x, **_: sp.log(sp.Add(1, x, evaluate=False), evaluate=False)
     named["besselJ"] = lambda x, nu, **_: sp.besselj(nu, x, evaluate=False)
     named["sinc"] = lambda x, **_: sp.sinc(sp.Mul(sp.pi, x, evaluate=False), evaluate=False)
     named.update(_table_functions(False))
@@ -1647,7 +1654,7 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     @friendly
     def redo(self):
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). formula.redo()
+        """Put back the step the last undo() took back. formula.redo()
 
         As in every editor: formula.undo() then formula.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -2166,8 +2173,8 @@ def formula(text=None, letters_are=None) -> Formula:
     expr = parse(text, "sdata.formula()", symbols=symbols)
     made = Formula(expr)
     letters = made._letters()
-    print(f"The formula {_show(expr)}, with the letter{'s' if len(letters) != 1 else ''} "
-          f"{_said_letters(expr.free_symbols) if letters else '(none)'}.")
+    said = f"the letter{'s' if len(letters) != 1 else ''} {_said_letters(expr.free_symbols)}" if letters else "no letters"
+    print(f"The formula {_show(expr)}, with {said}.")
     _constant_letters_note(letters)
     return made
 

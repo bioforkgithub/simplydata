@@ -112,7 +112,7 @@ def log_spaced(start, to, how_many) -> np.ndarray:
 
 
 class NumPyListWords:
-    """The NumPy words of plan section 2.4 on a list of numbers."""
+    """More NumPy words of a list of numbers."""
 
     @friendly
     def find_product(self):
@@ -171,7 +171,7 @@ class NumPyListWords:
         """Each number becomes its z-score: how many standard deviations it lies above the average.
         numbers.turn_into_z_scores()
 
-        The numbers version of table.add_z_score_column (reflex names #13, approved by Manish 2026-12-02): SciPy
+        The numbers version of table.add_z_score_column: SciPy
         stats.zscore(ddof=1), as R scale(). Empty values stay empty. Undo with numbers.undo().
         """
         from scipy import stats
@@ -190,7 +190,7 @@ class NumPyListWords:
     def turn_into_ranks(self: _Same, biggest_first=True, when_tied="share the best place") -> _Same:
         """Each number becomes its place, where 1 is the best. numbers.turn_into_ranks()
 
-        The numbers version of table.add_rank_column (reflex names #13, approved by Manish 2026-12-02), with its
+        The numbers version of table.add_rank_column, with its
         options: the biggest number gets place 1 (biggest_first=False gives 1 to the smallest); when_tied= says what
         numbers that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
         "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). pandas Series.rank(method="min" / "average" /
@@ -484,7 +484,7 @@ class NumPyListWords:
 
 
 class NumPySharedWords:
-    """The NumPy words of plan section 2.4 that numbers and grids share: positions and size."""
+    """More NumPy words that numbers and grids share: positions and size."""
 
     @friendly
     def find_positions_where(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,

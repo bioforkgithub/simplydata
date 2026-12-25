@@ -225,7 +225,7 @@ class MatrixWords:
         "hermitian" (an absolute tolerance, such as within=1e-12); without it they must be exactly equal, as
         SciPy. R isSymmetric() and MATLAB issymmetric, bandwidth.
 
-        Batch 29 (SymPy's kinds of matrix): "positive definite", "positive semidefinite", "negative definite",
+        SymPy's kinds of matrix: "positive definite", "positive semidefinite", "negative definite",
         "negative semidefinite" and "mixed signs" (indefinite: the signs that x times grid times x can take) come from
         the eigenvalues of the symmetric part of the grid ((grid + its transpose) / 2, as SymPy defines them; SciPy
         linalg.eigvalsh), and an eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0

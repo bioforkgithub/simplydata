@@ -1069,7 +1069,7 @@ def test_every_hand_over_decision_is_in_its_list_and_says_why():
     ("np.ma.MaskedArray", "on purpose: simplydata keeps an empty cell"),
     ("pl.GPUEngine", "on purpose: Polars engines"),
     ("pd.read_pickle", "on purpose: pickle files can run code"),
-    ("sympy.Idx", "on purpose: G11"),
+    ("sympy.Idx", "on purpose: tensors and indexed arrays stay in SymPy"),
     ("scipy.sparse.csr_matrix", "coming with the networks phase"),
     ("scipy.sparse.linalg.cg", "coming with the networks phase"),
     ("sympy.Matrix.connected_components", "coming with the networks phase"),

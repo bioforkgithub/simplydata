@@ -52,7 +52,7 @@ grammar.
 | Saving | `chart.save("x.png")` or `chart.save("x.pdf")`, format from the file name |
 | Spelling | Both `colour` and `color`, `grey` and `gray` |
 | Errors | Friendly message, "did you mean …?", list of columns, link to request a missing word on GitHub |
-| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(37)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
+| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(38)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
 | Renaming | A renamed word or option keeps working for one release and prints one line, once per session (`Note: "old" is now called "new".`); then it stops with one line that names the new one (old word names since version 0.3.0; old option names, old option values and options given by place since version 0.4.0). Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
 
 ## 4. Grammar rules
@@ -209,7 +209,7 @@ chart.save("marks.png")
 ### 5.8 Help and learning
 | Word | Example |
 |---|---|
-| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(37)` |
+| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(38)` |
 | `sdata.help` | `sdata.help("draw_bars")` |
 | `sdata.show_all_words` | `sdata.show_all_words()` prints the whole list |
 

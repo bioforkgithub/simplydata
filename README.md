@@ -320,8 +320,8 @@ import simplydata as sdata
 sdata.show_lesson(1)
 ```
 
-There are thirty-seven short lessons, from your first chart and table to models, survival, meta-analysis and
-Bayesian answers; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
+There are thirty-eight short lessons, from your first chart and table to models, survival, meta-analysis,
+Bayesian answers and exact maths; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
 an example you can run, says what every line does, explains the idea behind it (average or median, standard
 deviation or standard error, p-values) and ends with a small task to try yourself.
 
@@ -363,7 +363,7 @@ the manual for each lesson and word, and the answers at the back.
 ### Manual
 
 **[The simplydata manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf)** has everything in one book:
-all thirty-seven lessons with the real charts and output they make, every word explained (its options,
+all thirty-eight lessons with the real charts and output they make, every word explained (its options,
 an example you can run and the library that does the work underneath), the data science ideas
 behind the numbers (average or median, standard deviation or standard error, confidence intervals,
 p-values, effect sizes, and which statistical test to use when), and a worked solution for every

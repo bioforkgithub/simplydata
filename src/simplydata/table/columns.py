@@ -62,7 +62,9 @@ FORMULA_HELP = (
     "  log10(x)  log1p(x)         log to base 10, and log(1 + x) for x near 0 (as NumPy)\n"
     "  floor(x)  ceil(x)          round down, round up to a whole number\n"
     "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  arcsin(x)  arccos(x)       the angle (in radians) whose sine or cosine is x; arctan(x) too\n"
+    "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
@@ -84,22 +86,25 @@ FUNCTIONS = {"round": (1, 2), "abs": (1, 1), "sqrt": (1, 1), "log": (1, 2), "exp
              "lgamma": (1, 1), "digamma": (1, 1), "beta": (2, 2), "besselJ": (2, 2), "sinc": (1, 1),
              # families for 100 %, batches 1-2 (approved by Manish 2026-11-28): NumPy log10, log1p, sign, cbrt,
              # floor and ceil (Polars log10, log1p, sign, cbrt, floor, ceil)
-             "log10": (1, 1), "log1p": (1, 1), "sign": (1, 1), "cbrt": (1, 1), "floor": (1, 1), "ceil": (1, 1)}
+             "log10": (1, 1), "log1p": (1, 1), "sign": (1, 1), "cbrt": (1, 1), "floor": (1, 1), "ceil": (1, 1),
+             # the inverse trigonometric functions are NumPy's own (NIST Roszman1 needs arctan); R's names work too
+             "arcsin": (1, 1), "arccos": (1, 1), "arctan": (1, 1), "arctan2": (2, 2)}
 # functions worked out with SciPy / NumPy on the numbers themselves (narwhals has no word for them)
 SPECIAL_FUNCTIONS = ("tan", "erf", "erfc", "gamma", "lgamma", "digamma", "beta", "besselJ", "sinc",
-                     "log10", "log1p", "sign", "cbrt", "floor", "ceil")
+                     "log10", "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos", "arctan", "arctan2")
 # working days in formulas (families for 100 %, batches 1-2): add_working_days(sent, 10) is Polars
 # dt.add_business_days(10, roll="forward") (NumPy busday_offset(roll="forward")); count_working_days(start, end) is
 # Polars business_day_count (NumPy busday_count): Monday to Friday, the end date not counted
 DATE_FUNCTIONS = {"add_working_days": 2, "count_working_days": 2}
 # real-chains names (approved by Manish 2026-11-30): make_date(year, month, day) is Polars pl.date(y, m, d) (R lubridate
 # make_date, pandas to_datetime(df[["year", "month", "day"]])), worked out by Polars on both engines
-FUNCTION_SPELLINGS = {"besselj": "besselJ"}  # both spellings work
+FUNCTION_SPELLINGS = {"besselj": "besselJ",  # both spellings work
+                      "asin": "arcsin", "acos": "arccos", "atan": "arctan", "atan2": "arctan2"}
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, its library name or SymPy's name (bessel_j(1, x), erfinv(x), Ei(x)),
 # from the one name table (_maths_functions.py), worked out by SciPy or NumPy on the numbers. Without brackets
 # these names stay column names and values to find, as before (y0, k1, agm ...).
-from .._maths_functions import FORMULA_SIZES as _TABLE_SIZES  # noqa: E402
+from .._maths_functions import FORMULA_SIZES as _TABLE_SIZES, formula_hint  # noqa: E402
 
 TABLE_FUNCTIONS = tuple(name for name in _TABLE_SIZES if name not in FUNCTIONS)
 FUNCTIONS.update({name: _TABLE_SIZES[name] for name in TABLE_FUNCTIONS})
@@ -215,8 +220,8 @@ def special_function(name: str, *values):
             return special.jv(values[1], values[0])
         if name == "sinc":
             return np.sinc(values[0])
-        if name in ("log10", "log1p", "sign", "cbrt", "floor", "ceil"):
-            return getattr(np, name)(values[0])  # NumPy log10, log1p, sign, cbrt, floor, ceil
+        if name in ("log10", "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos", "arctan", "arctan2"):
+            return getattr(np, name)(*values)  # NumPy's functions of the same names
         if name in TABLE_FUNCTIONS:  # the maths family (families for 100 %, batches 7-9)
             from .._maths_functions import formula_value
 
@@ -460,7 +465,7 @@ class _FormulaReader:
                 hint = f" In simplydata it is called {OTHER_TOOL_NAMES[name]}()."
             else:
                 guess = suggest(name, [*FUNCTIONS, *SUMMARY_WORDS], n=1)
-                hint = f" Did you mean {guess[0]}()?" if guess else ""
+                hint = formula_hint(name, FUNCTIONS) or (f" Did you mean {guess[0]}()?" if guess else "")
             raise self._error(f'"{name}()" is not allowed in a {self._what()}.{hint}')
         name = node.func.id
         if node.keywords or any(isinstance(a, ast.Starred) for a in node.args):

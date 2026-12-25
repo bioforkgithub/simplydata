@@ -1,0 +1,6 @@
+The formula 4*sin(pi*angle/180), with the letter angle.
+4*sin(pi*angle/180) at angle = 60: 3.464101615   (SymPy subs and evalf)
+4*sin(pi*angle/180) at 4 values (SymPy lambdify, worked out by NumPy and SciPy).
+[2.        , 2.82842712, 3.46410162, 3.86370331]
+4*sine_of_degrees(angle) = 3 between 0 and 90 when angle = 48.5904.
+Method: Brent's method, as R uniroot(); every sign change on 1000 steps across the range was searched, so all solutions that cross were found (one where the curve only touches, like x**2 = 0, can be missed).

@@ -116,7 +116,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -1716,7 +1716,7 @@ class FileBlock(NumberBlock):
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.

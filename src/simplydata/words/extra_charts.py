@@ -526,7 +526,7 @@ def _draw_bars_3d(ctx, x, y, z, colour, transparency=None):
 
 # ====================================================================== the words
 class ExtraChartWords:
-    """Chart words of the charts phase, batch 3."""
+    """More chart words."""
 
     # -------------------------------------------------------------- axes
     @friendly

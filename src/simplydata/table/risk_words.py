@@ -955,7 +955,7 @@ class RiskWords:
         rates per 1000 units of time, as per=): observed / expected, the standardised ratio (SMR) of each
         group (for_each_group_in= is optional here) with its exact Poisson interval (R
         epiR::epi.indirectadj(); p-value from R poisson.test()).
-        test_method="e-test" (families for 100 %, 2 groups): Krishnamoorthy and Thomson's E-test of two Poisson
+        test_method="e-test" (2 groups): Krishnamoorthy and Thomson's E-test of two Poisson
         rates (SciPy poisson_means_test), often more powerful than the exact conditional test; gives back one row.
         """
         step = "compare_rates"

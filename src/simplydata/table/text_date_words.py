@@ -76,7 +76,7 @@ def _example(code: str, practice: str) -> str:
 
 
 class TextDateWords:
-    """The table words of batch 31 (T1, T2, T3, T6)."""
+    """More words of a table for text and dates."""
 
     # ================================================================== T1: text filled to a length
     @friendly(others={"width": "to_length", "fillchar": "with_character", "fill_char": "with_character",

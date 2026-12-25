@@ -112,7 +112,7 @@ class ExactGrid(ExactGridSteps):
 
     Words: count_rows, count_columns, find_shape, swap_rows_and_columns, find_determinant, take_inverse,
     find_eigenvalues, find_null_space, solve_for, find_permanent, make_columns_orthogonal, find_value_at,
-    show_as_latex, as_sympy, undo; and (batch 29) find_staircase_form, do_row_step, do_column_step, find_fact,
+    show_as_latex, as_sympy, undo, find_staircase_form, do_row_step, do_column_step, find_fact,
     check_if_grid_is, break_down, add_rows, add_columns, keep_rows_by_position, remove_rows_by_position,
     keep_columns_by_position, remove_columns_by_position, replace_part, rotate, add, multiply_as_matrix_by,
     check_if_same_as and take_matrix_function. They work as on a grid of numbers, and every answer is exact.
@@ -207,7 +207,7 @@ class ExactGrid(ExactGridSteps):
 
     @friendly
     def redo(self):
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). grid.redo()
+        """Put back the step the last undo() took back. grid.redo()
 
         As in every editor: grid.undo() then grid.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -377,7 +377,7 @@ def _gram_schmidt(matrix, of_length_1: bool):
 
 
 class GridWords26:
-    """Batch 26 words of a grid of numbers: the permanent and orthogonal columns, from SymPy."""
+    """Words of a grid of numbers: the permanent and orthogonal columns, from SymPy."""
 
     @friendly
     def find_permanent(self, exactly=False):

@@ -34,12 +34,17 @@ MATHS_HELP = (
     "  exp(x)  log(x)  log(x, 10) e to the power x, natural log, log to base 10\n"
     "  sqrt(x)  abs(x)            square root, size without the minus sign\n"
     "  sin(x)  cos(x)  tan(x)     sine, cosine, tangent (x in radians)\n"
+    "  arctan(x)  arcsin(x)       the angle (in radians) whose tangent or sine is x; arccos(x) too\n"
+    "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi\n"
+    "  log10(x)  log1p(x)         log to base 10, and log(1 + x) for x near 0 (as NumPy)\n"
+    "  floor(x)  ceil(x)          round down, round up; round(x) or round(x, 1) to the nearest\n"
+    "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
     "  erf(x)  erfc(x)            error function, and 1 - erf(x)\n"
     "  gamma(x)  lgamma(x)        gamma function, and the log of its size (as R)\n"
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
     "  besselJ(x, nu)             Bessel function of the first kind, order nu (as R)\n"
     "  sinc(x)                    sin(pi x) / (pi x), and 1 at x = 0 (as NumPy sinc)\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     'Example: sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])'
 )

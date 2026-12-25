@@ -2,7 +2,7 @@
 
 The full lists behind the short summary in the [README](../README.md#what-simplydata-handles): how much
 simplydata reduces the problem, every package it runs, what you can do task by task and field by field, the
-thirty-seven lessons, and short examples by area. Tests (tests/test_readme_handles.py) check that the package
+thirty-eight lessons, and short examples by area. Tests (tests/test_readme_handles.py) check that the package
 tables and the counts here match the code.
 
 ## How much simplydata reduces the problem
@@ -158,7 +158,7 @@ R users, not packages simplydata needs.
 
 ## The lessons, one by one
 
-There are thirty-seven short lessons. Lessons 1 to 8 teach charts, from your first chart to
+There are thirty-eight short lessons. Lessons 1 to 8 teach charts, from your first chart to
 animations. Lessons 9 to 12 teach tables: looking at your data, choosing rows and columns,
 cleaning it, and summing it up. Lesson 13 teaches numbers (lists and grids of numbers), and
 lesson 14 the statistical tests: is a difference real, and how big is it? Lesson 15 puts it
@@ -187,7 +187,8 @@ workshop's effect on depression went through job-search confidence (mediation). 
 wards, a credible interval for a change in pain, and a Bayesian model with its prior and its
 predictive check. Lesson 37 tidies a messy file from a fjord cruise: IDs read as text, empty rows and
 repeats removed, column names cleaned, samples matched to lab results and stations, and work group by
-group. Each
+group. Lesson 38 is exact maths step by step (with the extra `simplydata[exact]`): formulas with letters,
+equations, exact answers against decimals, angles in degrees, and what a slope and an area mean. Each
 lesson has an example you can run, says what every line does, explains the idea behind it
 (average or median, standard deviation or standard error, p-values) and ends with a small task
 to try yourself.
