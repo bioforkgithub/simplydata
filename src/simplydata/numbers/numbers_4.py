@@ -128,10 +128,10 @@ class GridWords4:
                   f"determinant is {sign_said}   (NumPy linalg.slogdet)")
             return logged
         if exactly:
-            from .._formula import Formula, _show
+            from .._formula import Formula, _show, about_words
 
             found, about = _exact_determinant(values)
-            print(f"The determinant of the {n} x {n} grid, exactly: {_show(found)} (about {about:.10g})   (SymPy det, "
+            print(f"The determinant of the {n} x {n} grid, exactly: {_show(found)}{about_words(found, about)}   (SymPy det, "
                   "exact)")
             return Formula(found)
         found = float(linalg.det(values))

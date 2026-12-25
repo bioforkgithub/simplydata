@@ -330,11 +330,11 @@ def _exact_floats(sp, expr):
 
 def _about(sp, found) -> str:
     """" (about 1.234)" for an exact real number, worked out under the time limit; "" otherwise."""
-    from ._formula import EXACTLY_HINT, float_of
+    from ._formula import EXACTLY_HINT, about_words, float_of
 
     if found.free_symbols or not found.is_real:
         return ""
-    return f" (about {float_of(found, 'SymPy N', EXACTLY_HINT):.10g})"
+    return about_words(found, float_of(found, 'SymPy N', EXACTLY_HINT))
 
 
 def _area_exactly(formula, text, name, low, high, known):
@@ -888,7 +888,7 @@ def find_sum_of_series(formula=None, between=None, for_letter=None, known=None):
     known= fixes others. As SymPy summation(); MATLAB symsum. Gives a formula (or a number when only the decimal is
     known).
     """
-    from ._formula import Formula, _guarded, _show as show, float_of, need_sympy, parse
+    from ._formula import Formula, _guarded, _show as show, about_words, float_of, need_sympy, parse
 
     sp = need_sympy("sdata.find_sum_of_series()")
     example = 'sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])'
@@ -958,7 +958,8 @@ def find_sum_of_series(formula=None, between=None, for_letter=None, known=None):
             raise SimplydataError(f"{said}: SymPy found no exact formula. Give the other letters numbers with known= "
                                   "for a decimal.")
         return _settled_decimal(sp, term, k, low, high, said)
-    about = f" (about {float_of(found, 'SymPy N', SUM_HINT):.10g})" if not found.free_symbols and found.is_real else ""
+    about = (about_words(found, float_of(found, 'SymPy N', SUM_HINT)) if not found.free_symbols and found.is_real
+             else "")
     print(f"{said}: {show(found)}{about}   (SymPy summation)")
     return Formula(found)
 
@@ -984,7 +985,7 @@ def _long_sum(sp, term, k, low, high, said: str):
     """A finite sum of more than MAX_SUM_TERMS terms: SymPy's formula of the sum up to a letter, never term by term.
     A polynomial formula is worked out exactly; any other (harmonic numbers, zeta) only as a decimal, with the end
     put in as a decimal number, since its exact fraction would have millions of digits."""
-    from ._formula import Formula, _guarded, _show as show, float_of
+    from ._formula import Formula, _guarded, _show as show, about_words, float_of
 
     last = sp.Dummy("last", integer=True)
     general = _guarded(sp.summation, term, (k, low, last), what="SymPy summation", hint=SUM_HINT)
@@ -994,7 +995,7 @@ def _long_sum(sp, term, k, low, high, said: str):
                               "sdata.number_list(...) then find_total().")
     if general.is_polynomial(last):
         found = _guarded(general.subs, last, high, what="SymPy subs", hint=SUM_HINT)
-        about = f" (about {float_of(found, 'SymPy N', SUM_HINT):.10g})" if found.is_real else ""
+        about = about_words(found, float_of(found, 'SymPy N', SUM_HINT)) if found.is_real else ""
         print(f"{said}: {show(found)}{about}   (SymPy summation, the formula of the sum up to {k} = {high})")
         return Formula(found)
     decimal = _guarded(general.subs, last, sp.Float(int(high), 30), what="SymPy subs", hint=SUM_HINT)

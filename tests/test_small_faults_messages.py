@@ -63,3 +63,27 @@ def test_a_summary_of_groups_speaks_of_the_new_table(capsys, columns, words):
     out = said_by(capsys, lambda: table.find_total_of(columns, for_each_group_in="g"))
     assert words in out and "now hold" not in out
     assert table.count_rows() == 2  # the table itself is as it was
+
+
+# ---- exact answers written plainly
+def test_a_decimal_on_its_own_has_no_row_of_zeros(capsys):
+    assert str(sdata.formula("4**0.5")) == "2.0"
+    assert str(sdata.formula("0.1")) == "0.1"
+    assert str(sdata.formula("x/3 + 0.5").put_in(x=3)) == "1.5"
+    terms = sdata.formula("0.1*n").list_terms(between=[1, 3])
+    assert list(terms.get_column("term exactly")) == ["0.1", "0.2", "0.3"]
+    assert "00000" not in capsys.readouterr().out
+
+
+def test_an_exact_answer_is_not_repeated_as_a_decimal(capsys):
+    out = said_by(capsys, lambda: sdata.find_sum_of_series("2*k", between=[1, 3]))
+    assert ": 12   (SymPy summation)" in out
+    out = said_by(capsys, lambda: sdata.find_product_of_series("k", between=[1, 3]))
+    assert ": 6   (SymPy product)" in out
+    out = said_by(capsys, lambda: sdata.number_grid([[2, 1], [1, 2]]).find_determinant(exactly=True))
+    assert "exactly: 3   (SymPy det" in out
+    out = said_by(capsys, lambda: sdata.formula("12").find_value_at())
+    assert "\nThe value of the formula: 12 " in out
+    out = said_by(capsys, lambda: sdata.find_sum_of_series("1/k", between=[1, 3]))
+    assert "11/6 (about 1.833333333)" in out  # a decimal that adds something is still said
+    assert "sqrt(2) as a decimal: 1.414213562" in said_by(capsys, lambda: sdata.formula("sqrt(2)").find_value_at())

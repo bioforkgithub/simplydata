@@ -255,7 +255,7 @@ def find_product_of_series(formula=None, between=None, for_letter=None, known=No
     adds the terms instead. Gives a formula. As SymPy product (Product); MATLAB symprod.
     """
     from ._calculus import _check_term_sizes, _exact_expr, _sum_end
-    from ._formula import Formula, _guarded, _show, float_of, need_sympy
+    from ._formula import Formula, _guarded, _show, about_words, float_of, need_sympy
 
     sp = need_sympy("sdata.find_product_of_series()")
     example = 'sdata.find_product_of_series("k/(k + 1)", between=[1, "n"])'
@@ -299,7 +299,7 @@ def find_product_of_series(formula=None, between=None, for_letter=None, known=No
     if found is sp.nan or found.has(sp.nan, sp.zoo):
         print(f"{said} does not settle on a number   (SymPy product)")
         return math.nan
-    about = f" (about {float_of(found):.10g})" if not found.free_symbols and found.is_real and found.is_finite else ""
+    about = about_words(found, float_of(found)) if not found.free_symbols and found.is_real and found.is_finite else ""
     print(f"{said}: {_show(found)}{about}   (SymPy product)")
     return Formula(found)
 

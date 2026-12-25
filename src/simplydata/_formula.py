@@ -1117,7 +1117,7 @@ def _show(expr) -> str:
     if expr == -sp.oo:
         return "-infinity"
     try:
-        return str(expr)
+        return sp.sstr(expr, full_prec=False)  # 0.1 on its own, where str() writes 0.100000000000000
     except ValueError:  # Python's limit on writing very long whole numbers
         return _too_long(sp, expr)
 
@@ -1149,6 +1149,13 @@ def _decimal(value) -> str:
     if math.isinf(x):
         return "infinity" if x > 0 else "minus infinity"
     return f"{x:.10g}"
+
+
+def about_words(found, value: float) -> str:
+    """" (about 1.644934067)" after an exact answer; "" when the decimal says the same as the answer: 12, not
+    12 (about 12)."""
+    text = f"{value:.10g}"
+    return "" if text == _show(found) else f" (about {text})"
 
 
 def _limit_value(sp, value, what: str):
@@ -1853,7 +1860,10 @@ class Formula(_AlgebraWords, _CalculusWords):
                 raise SimplydataError(f"{here} still has letters: {found}.")
             answer = float(found)
             where = f" at {_places(values)}" if values else " as a decimal"
-            print(f"{_show(self._expr)}{where}: {_decimal(answer)}   (SymPy subs and evalf)")
+            if not values and _show(self._expr) == _decimal(answer):  # "12 as a decimal: 12" says nothing
+                print(f"The value of the formula: {_decimal(answer)}   (SymPy subs and evalf)")
+            else:
+                print(f"{_show(self._expr)}{where}: {_decimal(answer)}   (SymPy subs and evalf)")
             return answer
         from .numbers._base import to_array
         from .numbers.numbers import Numbers
