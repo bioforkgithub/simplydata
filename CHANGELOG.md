@@ -103,6 +103,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.list_ways_to_choose()` and `sdata.list_ways_to_order()` take a `range(...)` wherever they take a list.
 - A column with a whole number too big for it says so, and how to go on, in every summary, `add_column()`, the charts of
   numbers and `keep_rows_where()` too, where they said that the column has no numbers.
+- **A wrong limit**: `formula.find_limit_as()` of a formula with cases (Piecewise) took, at the place where one case ends,
+  the case of the place itself for both sides. Each side now has its own case, and different sides are said. A limit at
+  infinity of such a formula, which stopped with a SymPy error, now works.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

@@ -206,3 +206,50 @@ def test_out_of_takes_a_range(word):
     assert ways(2, out_of=range(4)).as_pandas().equals(ways(2, out_of=[0, 1, 2, 3]).as_pandas())
     with pytest.raises(sdata.SimplydataError, match="this range has more"):
         ways(2, out_of=range(10 ** 30))
+
+
+# ---- the limit of a formula with cases, where one case ends
+LESS_OR_EQUAL = "Piecewise((8*x, x <= 20), (20*x, True))"
+LESS = "Piecewise((8*x, x < 20), (20*x, True))"
+THREE = "Piecewise((x, x < 1), (5, x <= 2), (x**2, True))"
+
+
+@pytest.mark.parametrize("text, place, above, below", [
+    (LESS_OR_EQUAL, 20, 400, 160), (LESS, 20, 400, 160), (THREE, 1, 5, 1), (THREE, 2, 4, 5),
+    ("Piecewise((1, x**2 <= 400), (2, True))", 20, 2, 1), ("Piecewise((1, x**2 <= 400), (2, True))", -20, 1, 2),
+    ("3 + Piecewise((1, x <= 0), (2, True))/2", 0, 4, 3.5), ("Piecewise((1/x, x > 0), (7, True))", 0, float("inf"), 7),
+    ("Piecewise((1, 0.1*x <= 0.3), (2, True))", 3, 2, 1)])
+def test_each_side_of_a_limit_has_its_own_case(text, place, above, below):
+    formula = sdata.formula(text)
+    assert formula.find_limit_as("x", goes_to=place, from_side="above") == above
+    assert formula.find_limit_as("x", goes_to=place, from_side="below") == below
+    with pytest.raises(sdata.SimplydataError, match="comes to different values from the two sides") as info:
+        formula.find_limit_as("x", goes_to=place)
+    assert "from above" in str(info.value) and "from below" in str(info.value)
+
+
+@pytest.mark.parametrize("text, place, value", [
+    ("Piecewise((2*x, x <= 3), (x + 3, True))", 3, 6), ("Piecewise((sin(x)/x, x > 0), (1, True))", 0, 1),
+    ("Piecewise((sqrt(3 + 2*sqrt(2)), x < 1), (1 + sqrt(2), True))", 1, 1 + 2 ** 0.5),
+    (LESS_OR_EQUAL, 5, 40), (LESS, 21, 420), ("Piecewise((1, sin(x) > 0), (2, True))", 1, 1),
+    ("Piecewise((1, floor(x) > 2), (2, True))", 3.5, 1)])
+def test_cases_that_meet_have_one_limit(capsys, text, place, value):
+    formula = sdata.formula(text)
+    assert formula.find_limit_as("x", goes_to=place) == pytest.approx(value)
+    assert "from both sides" in capsys.readouterr().out
+
+
+def test_a_formula_with_cases_has_a_limit_at_infinity():
+    formula = sdata.formula("Piecewise((3 + 1/x, x <= 20), (1/x, True))")
+    assert formula.find_limit_as("x", goes_to="infinity") == 0
+    assert formula.find_limit_as("x", goes_to="-infinity") == 3
+
+
+def test_a_limit_where_no_case_holds_or_a_letter_decides_is_not_a_number():
+    with pytest.raises(sdata.SimplydataError, match="no case holds there"):
+        sdata.formula("Piecewise((8*x, x < 20), (20*x, x > 21))").find_limit_as("x", goes_to=20)
+    formula = sdata.formula("Piecewise((1, x < a), (2, True))")
+    with pytest.raises(sdata.SimplydataError, match="depends on a") as info:
+        formula.find_limit_as("x", goes_to=3)
+    assert "formula.put_in(a=1)" in str(info.value)
+    assert formula.put_in(a=5).find_limit_as("x", goes_to=3) == 1

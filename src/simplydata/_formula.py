@@ -34,7 +34,7 @@ import numpy as np
 
 from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
                       choice_error, friendly, suggest)
-from ._formula_gaps import NEAR_ZERO, exact_at, gap_at, lost_gap, no_value, without_gap_numbers
+from ._formula_gaps import NEAR_ZERO, case_near, exact_at, gap_at, lost_gap, no_value, without_gap_numbers
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -2052,19 +2052,35 @@ class Formula(_AlgebraWords, _CalculusWords):
         if key != "both" and not target.is_finite:
             raise SimplydataError(f"from_side= is for a number: at {_show(target)} there is only one side to come "
                                   "from, so leave from_side= out.")
+        cases = self._expr.has(sp.Piecewise)
+
+        def beside(side):
+            if not cases:
+                return self._expr
+            found = case_near(sp, self._expr, x, target, side)
+            if found.has(sp.nan):
+                place = f"{_show(target)} from {'above' if side == '+' else 'below'}" if target.is_finite else _show(target)
+                raise SimplydataError(f"{_show(self._expr)} has no value as {x} goes to {place}: no case holds there, so "
+                                      "it has no limit there.")
+            return found
+
         if key != "both":
             side = FROM_SIDES[key]
-            found = _guarded(sp.limit, self._expr, x, target, dir=side, what="SymPy limit")
+            found = _guarded(sp.limit, beside(side), x, target, dir=side, what="SymPy limit")
         else:
             side = "+-" if target.is_finite else "+"
             try:
-                found = _guarded(sp.limit, self._expr, x, target, dir=side, what="SymPy limit")
+                if cases and side == "+-":  # each side has its own case
+                    raise ValueError
+                found = _guarded(sp.limit, beside(side), x, target, dir=side, what="SymPy limit")
                 if found.has(sp.zoo) and side == "+-":  # SymPy's "complex infinity": the sides may differ
                     raise ValueError(found)
             except ValueError:
-                above = _guarded(sp.limit, self._expr, x, target, dir="+", what="SymPy limit")
-                below = _guarded(sp.limit, self._expr, x, target, dir="-", what="SymPy limit")
-                if above != below or above.has(sp.zoo):
+                above = _guarded(sp.limit, beside("+"), x, target, dir="+", what="SymPy limit")
+                below = _guarded(sp.limit, beside("-"), x, target, dir="-", what="SymPy limit")
+                same = above == below or bool(cases and above.is_finite and below.is_finite and _guarded(
+                    (above - below).equals, 0, what="SymPy equals"))  # two cases may write one value in two ways
+                if not same or above.has(sp.zoo):
                     raise SimplydataError(f"{_show(self._expr)} comes to different values from the two sides of {x} "
                                           f"= {_show(target)}: {_show(above)} from above and {_show(below)} from "
                                           "below, so it has no limit "

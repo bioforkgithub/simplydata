@@ -123,6 +123,44 @@ def lost_gap(sp, old, new) -> str:
     return ""
 
 
+def case_near(sp, expr, x, target, side: str):
+    """A formula with cases as it is just beside a place: Piecewise((8*x, x <= 20), (20*x, True)) is 20*x just above 20
+    (side "+") and 8*x just below it ("-"). SymPy limit() takes the case that holds at the place itself, on both
+    sides. Which conditions hold beside the place comes from SymPy (limit and as_set); far out for a place at infinity."""
+    from sympy.core.relational import Relational
+
+    from ._formula import _guarded, _show, exact_number
+
+    holds = {}
+    for rule in {r for p in expr.atoms(sp.Piecewise) for _, when in p.args for r in when.atoms(Relational)}:
+        if x not in rule.free_symbols:
+            continue
+        others = sorted(str(s) for s in rule.free_symbols - {x})
+        if others:
+            raise SimplydataError(f"Whether {_show(rule)} holds near {x} = {_show(target)} depends on "
+                                  f"{', '.join(others)}, so the limit does too. Put a number in first, such as "
+                                  f"formula.put_in({others[0]}=1).")
+        # 0.1*x <= 0.3 ends at 3 only with exact numbers
+        exact = rule.xreplace({f: exact_number(sp, float(f)) for f in rule.atoms(sp.Float)})
+        real = sp.Dummy("x", real=True)
+        try:
+            gap = _guarded(sp.limit, exact.lhs - exact.rhs, x, target, dir=side, what="SymPy limit")
+            if gap.is_extended_real and gap.is_zero is False:  # not at an end of the case
+                holds[rule] = rule.func(gap, 0)
+                continue
+            where = _guarded(exact.xreplace({x: real}).as_set, what="SymPy as_set")
+            if target.is_finite:
+                where = where.intersect(sp.Interval.open(target, sp.oo) if side == "+" else
+                                        sp.Interval.open(-sp.oo, target))
+            low_end = side == "+" if target.is_finite else target == -sp.oo
+            near = not where.is_empty and (where.inf if low_end else where.sup) == target
+        except (SimplydataError, NotImplementedError, TypeError, ValueError, AttributeError):
+            raise SimplydataError(f"SymPy cannot tell whether {_show(rule)} holds near {x} = {_show(target)}, so "
+                                  "simplydata gives no limit there.") from None
+        holds[rule] = sp.true if near else sp.false
+    return expr.xreplace(holds)
+
+
 def without_gap_numbers(sp, expr, symbols: list, arrays: list, out, functions=None):
     """The values NumPy gave (out, real), with inf or NaN, as NumPy gives where a bottom is exactly 0, in place of a
     number at a place where the formula has no value. Only doubtful places are looked at: a function with poles that
