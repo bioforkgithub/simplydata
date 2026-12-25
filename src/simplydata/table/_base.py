@@ -352,7 +352,15 @@ class BaseTable:
             if fast and type(native).__module__.split(".")[0] == "pandas":
                 import polars as pl
 
-                native = pl.from_pandas(native)
+                try:
+                    native = pl.from_pandas(native)
+                except (OverflowError, ValueError):  # pyarrow's words for a whole number int64 cannot hold
+                    from ..numbers._base import stop_if_too_big
+
+                    for name in native.columns:
+                        stop_if_too_big(name, native[name], "Make the table without fast=True first (then "
+                                                            "sdata.table(table, fast=True) makes a fast one of it). ")
+                    raise
             if native is data:  # the user's own pandas or Polars table: later changes to it must not reach this one
                 native = _independent_native(native)
             # simplydata tables keep no row index (G12, approved): a pandas index is dropped here, not kept as a

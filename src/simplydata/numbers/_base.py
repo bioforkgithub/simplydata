@@ -174,10 +174,11 @@ def _beyond_int64(values, depth: int = 0):
     return None
 
 
-def stop_if_too_big(column: str, values) -> None:
+def stop_if_too_big(column: str, values, first: str = "") -> None:
     """A table column with a whole number that int64 cannot hold: pandas keeps it as Python's own whole numbers, which
     no word takes for numbers. Say that, and how to go on, in place of "holds no numbers". A column that also holds
-    text or other things is left to the word's own message, since it cannot be turned into decimals."""
+    text or other things is left to the word's own message, since it cannot be turned into decimals. first= is what to
+    do before the advice, when there is no table yet."""
     import pandas as pd
 
     values = list(values)
@@ -187,7 +188,7 @@ def stop_if_too_big(column: str, values) -> None:
         return
     raise SimplydataTypeError(
         f'"{column}" holds a whole number too big for a column of whole numbers ({float(big):.4g}; they go up to about '
-        f'9.2e18). table.turn_into_numbers("{column}") makes the column decimals (about 16 digits are kept).')
+        f'9.2e18). {first}table.turn_into_numbers("{column}") makes the column decimals (about 16 digits are kept).')
 
 
 def to_array(values, step: str, example: str) -> np.ndarray:

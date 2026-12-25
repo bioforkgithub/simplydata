@@ -152,6 +152,15 @@ def test_words_name_a_whole_number_too_big_for_its_column(word):
     TOO_BIG[word](table.turn_into_numbers("mass"))  # the advice works
 
 
+@pytest.mark.parametrize("masses", [[5972 * 10 ** 21 + 1, 7], [1.5, 5972 * 10 ** 21 + 1]])
+def test_a_fast_table_names_a_whole_number_too_big_for_it(masses):
+    with pytest.raises(sdata.SimplydataError, match="too big for a column of whole numbers") as info:
+        sdata.table({"n": [1, 2], "mass": masses}, fast=True)
+    assert '"mass"' in str(info.value) and "without fast=True first" in str(info.value)
+    table = sdata.table({"n": [1, 2], "mass": masses}).turn_into_numbers("mass")  # the advice works
+    assert list(sdata.table(table, fast=True).get_column("mass")) == [float(m) for m in masses]
+
+
 @pytest.mark.parametrize("word", TOO_BIG)
 def test_a_column_of_mixed_things_keeps_its_own_message(word):
     table = sdata.table({"mass": [5972 * 10 ** 21 + 1, "heavy"]})  # turn_into_numbers() could not read "heavy"
