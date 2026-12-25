@@ -1715,6 +1715,10 @@ def _dictionary(aliases: dict) -> str:
 MATHS_LABEL = "maths:functions"
 MATHS_TITLE = "The maths functions: a complete list"
 MATHS_WORDS = ("sdata.formula", "nums.take_function", "table.add_column", "draw_curve")  # entries that link to it
+# one function of the list: its name and options, what it gives, how a formula writes it (here and not in preamble.tex,
+# which the other books read too)
+MATHS_COMMAND = r"""\newcommand{\mathsfunction}[3]{\par\vspace{0.35em}{\small\raggedright\hangindent=1.4em\hangafter=1\noindent
+  \texttt{\bfseries\color{codefg}#1}\enspace #2 {\color{inkgrey}#3}\par}}"""
 EVERYDAY_GROUPS = 4  # the first groups of _maths_functions.GROUP_ORDER; the later ones are for specialists
 
 # One function, four places (run as every lesson example is: figures/ and output/)
@@ -1831,7 +1835,7 @@ def _maths_functions_list() -> str:
     def link(key):
         return f"\\hyperref[{label(key)}]{{{code(learn._call_form(key))}}}"
 
-    out = [f"\\unchapter{{{MATHS_TITLE}}}{{{MATHS_LABEL}}}",
+    out = [MATHS_COMMAND, f"\\unchapter{{{MATHS_TITLE}}}{{{MATHS_LABEL}}}",
            f"simplydata knows {len(TABLE)} maths functions by name, and a few basic ones that every formula can use. "
            "This chapter names them all, so that you know what there is. You need very few of them: \\textbf{start with "
            "the table of basic functions and the first " + in_words(EVERYDAY_GROUPS) + " groups} (angles, powers and "
