@@ -2496,15 +2496,64 @@ def _surely_no_solution(sp, equations, symbols) -> bool:
     return list(basis.exprs) == [sp.S.One]
 
 
+def _said_kinds_allow(symbol, value) -> bool:
+    """False when SymPy shows that value is not what letters_are= says of the letter."""
+    facts = [f for f, v in symbol.assumptions0.items() if v is True and f in
+             ("positive", "nonnegative", "negative", "integer", "real")]
+    return all(getattr(value, f"is_{f}") is not False for f in facts)
+
+
+def _polynomials_of(sp, equations, symbols):
+    """(polynomials that are 0 exactly where the equations hold, whether there were fractions to multiply out), or
+    None when the equations are not of that kind. A bottom d of a fraction is never 0: that is one more polynomial,
+    one_over*d - 1, with a letter of its own (put first in the list of letters)."""
+    tops, bottom = [], sp.S.One
+    for eq in equations:
+        side = eq.lhs - eq.rhs
+        side = side.xreplace({f: exact_number(sp, float(f)) for f in side.atoms(sp.Float)})
+        top, below = sp.together(side).as_numer_denom()
+        if not top.is_polynomial(*symbols) or not below.is_polynomial(*symbols):
+            return None
+        tops.append(sp.expand(top))
+        bottom *= below
+    if not bottom.free_symbols & set(symbols):
+        return tops, list(symbols), False
+    one_over = sp.Dummy("one_over")
+    return tops + [sp.expand(one_over * bottom - 1)], [one_over, *symbols], True
+
+
+def _lines_that_always_cross(sp, polynomials, symbols) -> bool:
+    """Straight-line equations with one solution whatever the other letters are: as many equations as letters to find,
+    and SymPy's determinant of the numbers before those letters is a number that is not 0."""
+    if len(polynomials) != len(symbols) or not all(sp.Poly(top, *symbols).is_linear for top in polynomials):
+        return False
+    size = _guarded(sp.linear_eq_to_matrix(polynomials, symbols)[0].det, what="SymPy det", hint=EXACTLY_HINT)
+    return not size.free_symbols and size.is_zero is False
+
+
+def _all_are_listed(sp, polynomials, letters, symbols, listed: int) -> bool:
+    """True only when SymPy guarantees that the listed solutions are all: the equations are straight-line ones, or
+    SymPy solve_poly_system(strict=True), which stops when it cannot write a solution down, finds no more than these."""
+    if all(sp.Poly(top, *letters).is_linear for top in polynomials):
+        return True  # solved whole by SymPy solve_linear_system
+    try:
+        every = _guarded(sp.solve_poly_system, polynomials, *letters, strict=True, what="SymPy solve_poly_system",
+                         hint=EXACTLY_HINT)
+    except (SimplydataError, NotImplementedError, sp.polys.polyerrors.BasePolynomialError):  # too long, or not all
+        # can be written down (SymPy UnsolvableFactorError)
+        return False
+    places = {answer[-len(symbols):] for answer in every or []}
+    return len([place for place in places
+                if all(_said_kinds_allow(s, value) for s, value in zip(symbols, place))]) == listed
+
+
 def _completeness(sp, equations, symbols, listed: int) -> str:
     """Whether the solutions listed are all of them: SymPy solveset gives the whole set for one equation in one
-    letter (an endless, repeating set for sin(x) = 0); for several equations, a polynomial system is complete."""
+    letter (an endless, repeating set for sin(x) = 0); for several equations, see _all_are_listed."""
     if len(equations) == 1 and len(symbols) == 1:
         whole = _guarded(sp.solveset, equations[0], symbols[0], what="SymPy solveset", hint=EXACTLY_HINT)
         if isinstance(whole, sp.FiniteSet):  # solveset leaves out what letters_are= says; keep what fits
-            facts = [f for f, v in symbols[0].assumptions0.items() if v is True and f in
-                     ("positive", "nonnegative", "negative", "integer", "real")]
-            whole = sp.FiniteSet(*[v for v in whole if all(getattr(v, f"is_{f}") is not False for f in facts)])
+            whole = sp.FiniteSet(*[v for v in whole if _said_kinds_allow(symbols[0], v)])
         if isinstance(whole, sp.FiniteSet) and len(whole) == listed:
             return "These are all the solutions (SymPy solveset gives the same set)."
         if isinstance(whole, sp.ConditionSet):
@@ -2513,9 +2562,20 @@ def _completeness(sp, equations, symbols, listed: int) -> str:
             return "SymPy found these solutions; some hold only for some values of the other letters."
         return (f"SymPy found these solutions; there are more. The whole set (SymPy solveset) is {whole}"
                 + (", which repeats without end." if whole.has(sp.ImageSet) else "."))
-    if all(eq.lhs.is_polynomial(*symbols) and eq.rhs.is_polynomial(*symbols) for eq in equations):
+    found = _polynomials_of(sp, equations, symbols)
+    if any(eq.free_symbols - set(symbols) for eq in equations):  # x + y = a: other letters stay
+        if found is None or found[2] or not _lines_that_always_cross(sp, found[0], symbols):
+            return "SymPy found these solutions; for some values of the other letters there may be others, or none."
         return "These are all the solutions (the equations are polynomials, which SymPy solves completely)."
-    return "SymPy found these solutions; there may be more."
+    if found is None:
+        return "SymPy found these solutions; there may be more."
+    polynomials, letters, fractions = found
+    if not _all_are_listed(sp, polynomials, letters, symbols, listed):
+        return "SymPy found these solutions; there may be more that it cannot write down."
+    if fractions:
+        return ("These are all the solutions (with the fractions multiplied out the equations are polynomials, which "
+                "SymPy solves completely).")
+    return "These are all the solutions (the equations are polynomials, which SymPy solves completely)."
 
 
 # ---------------------------------------------------------------- show_as_fraction (numbers and grids)

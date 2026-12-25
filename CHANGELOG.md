@@ -10,6 +10,10 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 - `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
   digit, as before. Tests: tests/test_shown_answers.py.
+- `sdata.solve(..., exactly=True)` with several equations now says "These are all the solutions" exactly where SymPy
+  guarantees it. Equations with fractions, such as `1/x + 1/y = 5` with `1/x - 1/y = 1`, now get that sentence. Two
+  kinds had it wrongly and lost it: polynomials with more solutions than SymPy can write down, and answers in which
+  other letters stay (`a*x + y = 1`), which may not hold for every value of those letters.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

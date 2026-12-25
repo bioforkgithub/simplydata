@@ -45,3 +45,65 @@ def test_one_decimal_is_shown_as_pandas_rounds(capsys):
     table.show(with_decimals=1)
     out = capsys.readouterr().out
     assert pd.DataFrame({"x": [600.0, 1.26]}).round(1).to_string() in out
+
+
+# ------------------------------------------------- solve(exactly=True): "these are all" only where SymPy guarantees it
+def _said(equations, capsys, **options):
+    pytest.importorskip("sympy")
+    sdata.solve(equations, exactly=True, **options)
+    return capsys.readouterr().out
+
+
+@pytest.mark.parametrize("equations, answer", [
+    (["1/x + 1/y = 5", "1/x - 1/y = 1"], "x = 1/3, y = 1/2"),
+    (["5/(x-1) + 1/(y-2) = 2", "6/(x-1) - 3/(y-2) = 1"], "x = 4, y = 5"),
+    (["1/x + 1/y = 5/6", "x + y = 5"], "x = 2, y = 3 or x = 3, y = 2"),
+    (["0.5/x + 1/y = 1", "1/x - 1/y = 0.5"], "x = 1.0"),
+    (["6/(x + y) = 7/(x - y) + 3", "1/(2*(x + y)) = 1/(3*(x - y))"], "x = -5/4, y = -1/4"),
+])
+def test_a_pair_with_fractions_says_when_these_are_all_the_solutions(equations, answer, capsys):
+    out = _said(equations, capsys)
+    assert answer in out
+    assert "These are all the solutions (with the fractions multiplied out the equations are polynomials" in out
+    assert "there may be more" not in out
+
+
+def test_all_the_solutions_with_letters_are(capsys):
+    out = _said(["1/x + y = 5/2", "x*y = 1/4*x + x/4 + 1"], capsys, letters_are={"x": "positive"})
+    assert "x = 1, y = 3/2" in out and "These are all the solutions" in out
+
+
+@pytest.mark.parametrize("equations", [
+    ["(x-1)*(x**5-x+1) + y = 0", "y = 0"],  # five more, which no formula with roots can write down
+    ["(x-1)*(x**5-x-1) = 0", "y*x = 1"],
+    ["(x-1)*(x**5-x-1) = 0", "1/y = x"],
+])
+def test_solutions_sympy_leaves_out_are_not_called_all(equations, capsys):
+    out = _said(equations, capsys)
+    assert "x = 1, y = " in out
+    assert "there may be more that it cannot write down" in out and "These are all" not in out
+
+
+@pytest.mark.parametrize("equations", [["sin(x) = 0", "x + y = 1"], ["sqrt(x) + y = 3", "x + y = 5"],
+                                       ["2**x = 8", "x + y = 5"]])
+def test_other_pairs_still_say_there_may_be_more(equations, capsys):
+    out = _said(equations, capsys)
+    assert "there may be more" in out and "These are all" not in out
+
+
+@pytest.mark.parametrize("equations", [["a*x + y = 1", "x - y = 0"],  # none for a = -1
+                                       ["x*y = a", "x + y = 2"], ["a/x + 1/y = 1", "x = y"]])
+def test_answers_that_may_not_hold_for_every_value_of_a_letter_are_not_called_all(equations, capsys):
+    out = _said(equations, capsys, for_letter=["x", "y"])
+    assert "for some values of the other letters there may be others, or none" in out and "These are all" not in out
+
+
+def test_lines_that_cross_whatever_the_other_letters_are_keep_the_sentence(capsys):
+    out = _said(["x + y = a", "x - y = b"], capsys, for_letter=["x", "y"])
+    assert "x = a/2 + b/2, y = a/2 - b/2" in out and "These are all the solutions" in out
+
+
+def test_pairs_of_polynomials_are_called_all_as_before(capsys):
+    for equations in (["x + y = 5", "x - y = 1"], ["x**2 + y**2 = 25", "x*y = 12"], ["(x-1)**2 = 0", "y - x = 0"],
+                      ["x**2 = 4", "y = x"], ["sqrt(2)*x + sqrt(3)*y = 0", "sqrt(3)*x - sqrt(8)*y = 0"]):
+        assert "These are all the solutions (the equations are polynomials" in _said(equations, capsys)
