@@ -1,0 +1,7 @@
+The formula (x + 2)*(x + 3), with the letter x.
+(x + 2)*(x + 3) multiplied out: x**2 + 5*x + 6   (SymPy expand)
+x**2 + 5*x + 6 at x = 4: 42   (SymPy subs and evalf)
+x**2 + 5*x + 6 as a product: (x + 2)*(x + 3)   (SymPy factor)
+(x + 2)*(x + 3) at x = 4: 42   (SymPy subs and evalf)
+The formula (x**2 + 5*x + 6)/(x + 2), with the letter x.
+(x**2 + 5*x + 6)/(x + 2) written more simply: x + 3   (SymPy simplify)
