@@ -652,7 +652,7 @@ FIT_FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1),
                  **{name: FUNCTIONS[name] for name in ("sin", "cos", *SPECIAL_FUNCTIONS)},
                  "round": (1, 2)}
 # gamma and beta are also usual names for values to find: written without brackets they are values
-FIT_NAMES_FREE = ("gamma", "beta", *TABLE_FUNCTIONS)  # the maths family's names too (families for 100 %, 2.3)
+FIT_NAMES_FREE = ("gamma", "beta", "log2", *TABLE_FUNCTIONS)  # the maths family's names too (families for 100 %, 2.3)
 FIT_HELP = (
     "A formula to fit has the column to fit on the left of =, and on the right:\n"
     "  column names               hours  (names with spaces go in backticks: `max temp`)\n"
@@ -665,7 +665,8 @@ FIT_HELP = (
     "  sin(x)  cos(x)  tan(x)     sine, cosine, tangent (x in radians); pi is 3.14159...\n"
     "  arctan(x)  arcsin(x)       the angle (in radians) whose tangent or sine is x; arccos(x) too\n"
     "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi (as R atan2(y, x))\n"
-    "  log10(x)  log1p(x)         log to base 10, and log(1 + x) for x near 0 (as NumPy)\n"
+    "  log10(x)  log2(x)          log to base 10, and log to base 2 (as NumPy)\n"
+    "  log1p(x)                   log(1 + x), exact also for x near 0 (as NumPy)\n"
     "  floor(x)  ceil(x)          round down, round up; round(x) or round(x, 1) to the nearest\n"
     "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
     "  erf(x)  erfc(x)            error function, and 1 - erf(x)\n"

@@ -111,6 +111,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - Two formulas with `+ - * /` or `**` between them stop with advice: write one formula text.
 - `sdata.solve(exactly=True)` says that there is no solution also when equations with decimals contradict each other.
 - `atn(x)` and `arctg(x)` in a formula lead to `arctan()`, no longer to `atanh()` or `arg()`.
+- `log2(x)` works in every formula text, as `log10(x)` does (NumPy `log2`).
 
 ### Fixed: packages named that did no work (2026-12-24)
 

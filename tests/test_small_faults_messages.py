@@ -323,3 +323,26 @@ def test_other_spellings_of_arctan_lead_to_arctan(name):
         with pytest.raises(sdata.SimplydataError, match=r"it is written arctan\(\)") as info:
             ask()
         assert "Did you mean" not in str(info.value)
+
+
+# ---- log2 beside log10
+@pytest.mark.parametrize("engine", ["pandas", "polars"])
+def test_log2_in_a_column_is_numpys(engine):
+    values = [1.0, 8.0, 3.0, 2.0 ** 29, 1e-300]
+    table = sdata.table({"x": values}, fast=engine == "polars").add_column("y", "log2(x)")
+    assert list(table.get_column("y")) == list(np.log2(values))
+    empty = sdata.table({"x": [0.0, -1.0]}, fast=engine == "polars")
+    assert empty.add_column("y", "log2(x)").as_pandas()["y"].isna().all()  # as log10(x)
+
+
+def test_log2_works_in_the_other_formula_texts():
+    assert sdata.formula("log2(8)").find_value_at() == 3
+    assert sdata.formula("log2(x)").find_value_at(x=[1, 8, 3]).as_numpy() == pytest.approx(np.log2([1, 8, 3]))
+    assert sdata.solve("log2(x) = 3", between=[1, 20]).get_column("x")[0] == pytest.approx(8)
+
+
+def test_log2_without_brackets_is_still_a_name():
+    table = sdata.table({"log2": [1.0, 8.0]}).add_column("twice", "log2 * 2").add_column("y", "log2(log2)")
+    assert list(table.get_column("twice")) == [2, 16] and list(table.get_column("y")) == [0, 3]
+    assert str(sdata.formula("log2*2")) == "2*log2"
+    assert sdata.solve("log2 * 2 = 8", start=1).get_column("log2")[0] == pytest.approx(4)
