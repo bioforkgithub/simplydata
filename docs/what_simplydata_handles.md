@@ -141,7 +141,7 @@ R users, not packages simplydata needs.
 | Directions, places and extremes | the average direction of currents, winds or times of day, and the Rayleigh test; Moran's I for nearby places; variograms; return levels (the 100-year sea level) from yearly maxima or from values above a threshold, with profile-likelihood intervals, and the threshold check | `find_average_direction_of`, `compare_shape_to(shape="even around the circle")`, `find_autocorrelation_of(x=, y=)`, `find_variogram_of`, `find_return_levels_of`, `chart.draw_threshold_check` |
 | Numbers and grids | lists and grids of numbers without a table: maths, choosing, sorting, filling, summaries | `sdata.number_list`, `numbers.find_average`, `sdata.number_grid`, `grid.swap_rows_and_columns` |
 | Learning and citing | every word with an example, help for one word, lessons, the 30-day course, the packages to cite | `sdata.show_all_words`, `sdata.help`, `sdata.show_lesson`, `sdata.start_30_days`, `sdata.show_packages_used` |
-| Coming next | an exercise book (being written), a maths book, then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge package | planned |
+| Coming next | an exercise book (being written), then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge package | planned |
 
 ## Across the sciences
 

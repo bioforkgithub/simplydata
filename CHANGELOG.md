@@ -100,7 +100,7 @@ No new word, option, value or result-column name. Tests: tests/test_chains_new_w
   quick start shows its real printout (rows numbered from 0, and the longer "Kept ... rows where ..." lines), and a new
   test, tests/test_readme_quick_start.py, runs the quick start and fails when its printout and the README differ.
   One list of what comes next on the README, docs/what_simplydata_handles.md and PLAN.md: an exercise book (being
-  written), a maths book, then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge
+  written), then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge
   package. The book's first page says "All 21 chapters are written. New methods are added to their chapters as
   simplydata gains them." instead of "New chapters are added one at a time." (tests/test_stats_book.py pins it).
 
