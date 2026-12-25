@@ -2590,12 +2590,14 @@ def _keep_repeating(sp, rule, said, period, x, whole):
 
 def _surely_no_solution(sp, equations, symbols) -> bool:
     """True only when it is proved that nothing fits, not even complex numbers: the Groebner basis of polynomial
-    equations is 1 (Hilbert's Nullstellensatz). False means not proved."""
-    sides = [sp.expand(eq.lhs - eq.rhs) for eq in equations]
-    if any(side.free_symbols - set(symbols) or not side.is_polynomial(*symbols) for side in sides):
+    equations is 1 (Hilbert's Nullstellensatz). The other letters count as letters to find too: nothing fits, whatever
+    they are. Decimals are taken as the exact numbers they stand for (50.5 is 101/2). False means not proved."""
+    others = {s for eq in equations for s in eq.free_symbols} - set(symbols)
+    found = _polynomials_of(sp, equations, [*symbols, *sorted(others, key=str)])
+    if found is None:
         return False
     try:
-        basis = _guarded(sp.groebner, sides, *symbols, what="SymPy groebner", hint=EXACTLY_HINT)
+        basis = _guarded(sp.groebner, found[0], *found[1], what="SymPy groebner", hint=EXACTLY_HINT)
     except (SimplydataError, NotImplementedError, sp.PolynomialError):  # too long or not possible: not proved
         return False
     return list(basis.exprs) == [sp.S.One]

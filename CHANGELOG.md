@@ -109,6 +109,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.table(..., fast=True)` with a whole number too big for it gives the same advice, where it stopped with a raw error.
 - `formula.find_turning_points()` and `formula.find_where_undefined()` name the points in the order of the table.
 - Two formulas with `+ - * /` or `**` between them stop with advice: write one formula text.
+- `sdata.solve(exactly=True)` says that there is no solution also when equations with decimals contradict each other.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

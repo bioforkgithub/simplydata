@@ -296,3 +296,19 @@ def test_formulas_with_a_sign_between_them_get_advice(sign):
         for one, other in ((many, left), (left, many)):
             with pytest.raises(sdata.SimplydataError, match="one formula text"):
                 join(one, other)
+
+
+# ---- equations that contradict each other
+@pytest.mark.parametrize("equations, find", [
+    (["x - y = 50.5", "y - z = 30", "z - x = -70"], None), (["0.1*x + 0.2*y = 0.3", "0.1*x + 0.2*y = 0.4"], None),
+    (["x - y = 50", "y - z = 30", "z - x = -70"], ["x", "y"])])
+def test_equations_proved_to_contradict_each_other_have_no_solution(capsys, equations, find):
+    out = said_by(capsys, lambda: sdata.solve(equations, for_letter=find, exactly=True))
+    assert "there is no solution. The equations contradict each other" in out
+
+
+def test_equations_that_another_letter_could_save_are_not_called_impossible(capsys):
+    out = said_by(capsys, lambda: sdata.solve(["x + y = a", "x + y = 2"], for_letter=["x", "y"], exactly=True))
+    assert "there is no solution" not in out  # a = 2 has solutions
+    out = said_by(capsys, lambda: sdata.solve(["0.1*x + 0.2*y = 0.3", "0.2*x + 0.4*y = 0.6"], exactly=True))
+    assert "there is no solution" not in out  # the same line twice
