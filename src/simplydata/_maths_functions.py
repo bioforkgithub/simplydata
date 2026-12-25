@@ -456,7 +456,8 @@ TABLE: list[MathsFunction] = [
        names="gcd", sample={"other": 12}, numbers=(-8.0, 0.0, 9.0, 18.0), whole=("x", "other")),
     _f("least common multiple", "np.lcm", "x other", "the smallest whole number both divide", WHOLE, names="lcm",
        sample={"other": 4}, numbers=(-6.0, 0.0, 3.0, 10.0), whole=("x", "other")),
-    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose)", WHOLE,
+    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose). SciPy can miss a whole "
+       "number by a hair; for x below 50, round() of the answer gives it exactly", WHOLE,
        names="binomial", sympy="binomial(x, k)", sample={"k": 2.0}, numbers=(-1.5, 0.0, 3.0, 6.0)),
     _f("rising factorial", "special.poch", "x steps", "x (x + 1) ... (x + steps - 1), the Pochhammer symbol",
        WHOLE, names="pochhammer", sympy="RisingFactorial(x, steps)", sample={"steps": 3.0}),
