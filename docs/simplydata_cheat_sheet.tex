@@ -94,7 +94,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: a chart is a list of steps drawn only when it is shown or saved, so undo takes the last word's steps and settings back before anything is drawn again. In matplotlib you would draw the chart again without that line.}
 
-\cmd{\code{chart.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: a chart is a list of steps; redo puts back the steps undo took away}
+\cmd{\code{chart.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back.}{simplydata itself: a chart is a list of steps; redo puts back the steps undo took away}
 
 \cmd{\code{chart.\allowbreak{}as\_\allowbreak{}matplotlib()}}{Give back the chart as a plain matplotlib Figure, for matplotlib code.}{matplotlib \code{scatterplot()}, \code{annotate()}}
 
@@ -966,7 +966,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{formula.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: a formula keeps its earlier forms. A SymPy expression never changes, so in SymPy you keep the old one in a variable yourself.}
 
-\cmd{\code{formula.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: a formula keeps its earlier forms, and the ones undo took back}
+\cmd{\code{formula.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back.}{simplydata itself: a formula keeps its earlier forms, and the ones undo took back}
 
 \cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}decimal(how\_\allowbreak{}many\_\allowbreak{}digits=50)}\opts{\code{how\_\allowbreak{}many\_\allowbreak{}digits=}}}{Show a formula without letters as a decimal with as many digits as you ask; also gives the text back.}{SymPy \code{str()}, \code{N()}, \code{sqrt()}}
 
@@ -1408,7 +1408,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{table.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: it keeps the table as it was before each step and puts back the last one. In pandas or Polars you keep a copy yourself before a step (before = \code{df.\allowbreak{}copy()}) and go back to it.}
 
-\cmd{\code{table.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: it keeps every version of the table}
+\cmd{\code{table.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back.}{simplydata itself: it keeps every version of the table}
 
 \cmd{\code{table.\allowbreak{}show\_\allowbreak{}steps()}}{List every step you did to this table, in order.}{simplydata's own: it writes down each step as you do it and lists them. pandas and Polars keep no list of steps; your script is the record.}
 
@@ -1728,7 +1728,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: it keeps the numbers as they were before each step (up to 30 steps) and puts back the last one. With NumPy you keep a copy yourself before a step (before = \code{values.\allowbreak{}copy()}).}
 
-\cmd{\code{numbers.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: it keeps every version of the numbers}
+\cmd{\code{numbers.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back.}{simplydata itself: it keeps every version of the numbers}
 
 \cmd{\code{numbers.\allowbreak{}show\_\allowbreak{}steps()}}{List every step you did, in order.}{simplydata's own: it writes down each step as you do it and lists them. A NumPy array keeps no list of steps; your script is the record.}
 
