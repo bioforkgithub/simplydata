@@ -1167,6 +1167,22 @@ FORMULA_SIZES = {name: (spec.fewest, MORE_VALUES[name].most if name in MORE_VALU
                  for name, spec in FORMULA_NAMES.items()}
 
 
+# a formula name whose spelling is in no name table: R's lgamma is SciPy's gammaln
+FORMULA_SPELLING = {"log of gamma size": ("lgamma",)}
+
+
+def formula_hint(name: str, known) -> str:
+    """Where formula text does not know a plain name of take_function (inverse_sine), how it writes that function
+    (arcsin), or the call of take_function that gives it; "" for any other name. known= the names this formula text knows."""
+    entry = next((e for e in TABLE if not e.formula and e.formula_name == name), None)
+    if entry is None:
+        return ""
+    names = (entry.library_name, *entry.names, *FORMULA_SPELLING.get(entry.plain, ()))
+    short = next((n for n in names if n in known), None)
+    return f" In a formula it is written {short}()." if short else (
+        f' For a list of numbers, numbers.take_function("{entry.plain}") gives it.')
+
+
 def whole_option_error(entry: MathsFunction, key: str, value) -> SimplydataError:
     """The plain sentence for an option that must be a whole number but is not (expn(2.5, x))."""
     return SimplydataError(f"{key}= of the {entry.plain} must be a whole number (SciPy's {entry.library_name} takes "

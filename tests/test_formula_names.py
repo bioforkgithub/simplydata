@@ -73,6 +73,44 @@ def test_exact_maths_knows_log10_and_log1p():
     assert sdata.formula("log1p(x)").find_value_at(x=1e-20) == pytest.approx(1e-20, rel=1e-14)
 
 
+def test_exact_maths_says_how_to_write_a_cube_root():
+    """NumPy's cbrt(-8) is -2 and SymPy's is a complex number, so the name is not taken; both ways of the advice work."""
+    pytest.importorskip("sympy")
+    for name in ("cbrt", "cube_root"):
+        with pytest.raises(sdata.SimplydataError, match=r"write x\*\*\(1/3\) .* or sign\(x\)\*abs\(x\)\*\*\(1/3\)"):
+            sdata.formula(f"{name}(x)")
+    assert sdata.formula("x**(1/3)").find_value_at(x=27) == pytest.approx(np.cbrt(27))
+    assert sdata.formula("sign(x)*abs(x)**(1/3)").find_value_at(x=-8) == np.cbrt(-8) == -2
+
+
+@pytest.mark.parametrize("name, short", [("inverse_sine", "arcsin"), ("inverse_tangent", "arctan"), ("cube_root", "cbrt"),
+                                         ("angle_of_point", "arctan2"), ("log_of_1_plus", "log1p"),
+                                         ("error_function", "erf"), ("log_of_gamma_size", "lgamma")])
+def test_a_long_name_points_to_the_short_one(name, short):
+    """inverse_sine was answered with "Did you mean inverse_hyperbolic_sine()?"."""
+    for refused in (lambda: sdata.table({"x": [0.5]}).add_column("y", f"{name}(x)"), lambda: read_formula(f"{name}(x)")):
+        with pytest.raises(sdata.SimplydataError, match=rf"In a formula it is written {short}\(\)\."):
+            refused()
+
+
+def test_every_name_a_formula_does_not_know_gets_the_right_advice():
+    for entry in TABLE:
+        if entry.formula or entry.formula_name in FUNCTIONS:
+            continue
+        with pytest.raises(sdata.SimplydataError) as stop:
+            sdata.table({"x": [0.5]}).add_column("y", f"{entry.formula_name}(x)")
+        said = raw_message(stop.value).splitlines()[0]
+        assert "In a formula it is written" in said or f'numbers.take_function("{entry.plain}") gives it.' in said, said
+
+
+def test_the_help_of_take_function_does_not_promise_every_name(capsys):
+    sdata.help("take_function")
+    said = " ".join(capsys.readouterr().out.split())
+    assert "Most of these functions also work inside formula text" in said
+    assert "the same names work inside formula text" not in said
+    assert "The maths functions: a complete list" in said
+
+
 def test_a_formula_without_letters_says_so(capsys):
     pytest.importorskip("sympy")
     for text, said in (("sqrt(2)", "The formula sqrt(2), with no letters."), ("x + 1", "The formula x + 1, with the letter x."),

@@ -44,7 +44,7 @@ MATHS_HELP = (
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
     "  besselJ(x, nu)             Bessel function of the first kind, order nu (as R)\n"
     "  sinc(x)                    sin(pi x) / (pi x), and 1 at x = 0 (as NumPy sinc)\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     'Example: sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])'
 )

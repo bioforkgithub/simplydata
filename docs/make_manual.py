@@ -1754,8 +1754,6 @@ FORMULA_BASICS = (
     ("floor(x)", "rounded down: floor(2.7) is 2", "round_down"),
     ("ceil(x)", "rounded up: ceil(2.1) is 3", "round_up"),
 )
-# a formula name whose spelling is in no name table: R's lgamma is SciPy's gammaln
-FORMULA_SPELLING = {"log of gamma size": ("lgamma",)}
 
 
 def maths_places(name: str) -> str:
@@ -1775,7 +1773,7 @@ _ONLY_IN = {"TCE": "", "CE": "not in table.add_column", "TC": "not in sdata.form
 
 def maths_formula_names(entry) -> list[tuple[str, tuple, str]]:
     """(name, its inputs in order, where it works) for each way to write a function in formula text."""
-    from simplydata._maths_functions import FORMULA_NAMES
+    from simplydata._maths_functions import FORMULA_NAMES, FORMULA_SPELLING
 
     found = [(name, spec.order, maths_places(name)) for name, spec in FORMULA_NAMES.items()
              if spec.entry.plain == entry.plain]

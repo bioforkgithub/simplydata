@@ -49,7 +49,8 @@ SPELLINGS = {"atan": "arctan", "asin": "arcsin", "acos": "arccos", "atan2": "arc
 # numbers.take_function by its formula name, library name or SymPy name (bessel_j(1, x), erfinv(x), besseli(1, x)),
 # from the one name table (_maths_functions.py). SymPy's own function where it has one; else a SymPy
 # implemented_function worked out by SciPy. Without brackets these names stay letters (y0, k1, agm ...).
-from ._maths_functions import FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES  # noqa: E402
+from ._maths_functions import (FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES,  # noqa: E402
+                              formula_hint as _formula_hint)
 
 TABLE_FUNCTIONS = tuple(name for name in _TABLE_SIZES if name not in FUNCTIONS and name not in SPELLINGS)
 FUNCTIONS.update({name: _TABLE_SIZES[name] for name in TABLE_FUNCTIONS})
@@ -432,7 +433,10 @@ def _check_node(node, text: str, letters: list, functions: set, inner=None):
         name = SPELLINGS.get(node.func.id, node.func.id)
         if name not in FUNCTIONS:
             close = suggest(name, list(FUNCTIONS), n=1)
-            hint = f" Did you mean {close[0]}()?" if close else ""
+            hint = _formula_hint(name, FUNCTIONS) or (f" Did you mean {close[0]}()?" if close else "")
+            if name in ("cbrt", "cube_root"):  # NumPy cbrt(-8) is -2, SymPy cbrt(-8) a complex number: the reader chooses
+                hint = (" For the cube root write x**(1/3) where x is never below 0, or sign(x)*abs(x)**(1/3), which "
+                        "also gives -2 for -8.")
             raise _formula_error(f"{node.func.id}() is not a function a formula knows.{hint}")
         if node.keywords:
             raise _formula_error(f"{node.func.id}() takes its values without names, for example {name}(x).")

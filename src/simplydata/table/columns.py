@@ -62,7 +62,9 @@ FORMULA_HELP = (
     "  log10(x)  log1p(x)         log to base 10, and log(1 + x) for x near 0 (as NumPy)\n"
     "  floor(x)  ceil(x)          round down, round up to a whole number\n"
     "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  arcsin(x)  arccos(x)       the angle (in radians) whose sine or cosine is x; arctan(x) too\n"
+    "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
@@ -102,7 +104,7 @@ FUNCTION_SPELLINGS = {"besselj": "besselJ",  # both spellings work
 # numbers.take_function by its formula name, its library name or SymPy's name (bessel_j(1, x), erfinv(x), Ei(x)),
 # from the one name table (_maths_functions.py), worked out by SciPy or NumPy on the numbers. Without brackets
 # these names stay column names and values to find, as before (y0, k1, agm ...).
-from .._maths_functions import FORMULA_SIZES as _TABLE_SIZES  # noqa: E402
+from .._maths_functions import FORMULA_SIZES as _TABLE_SIZES, formula_hint  # noqa: E402
 
 TABLE_FUNCTIONS = tuple(name for name in _TABLE_SIZES if name not in FUNCTIONS)
 FUNCTIONS.update({name: _TABLE_SIZES[name] for name in TABLE_FUNCTIONS})
@@ -463,7 +465,7 @@ class _FormulaReader:
                 hint = f" In simplydata it is called {OTHER_TOOL_NAMES[name]}()."
             else:
                 guess = suggest(name, [*FUNCTIONS, *SUMMARY_WORDS], n=1)
-                hint = f" Did you mean {guess[0]}()?" if guess else ""
+                hint = formula_hint(name, FUNCTIONS) or (f" Did you mean {guess[0]}()?" if guess else "")
             raise self._error(f'"{name}()" is not allowed in a {self._what()}.{hint}')
         name = node.func.id
         if node.keywords or any(isinstance(a, ast.Starred) for a in node.args):

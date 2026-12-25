@@ -91,6 +91,7 @@ from .._errors import SimplydataError, choice_error, friendly
 from .rows import _NOT_GIVEN  # samples= / with_seed= of compare_shape_to: given or not
 from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, batch_for_tables, need_memory
 from .._stats import _plain_name
+from .._maths_functions import formula_hint
 from .columns import (CONSTANTS, FORMULA_HELP, FUNCTION_SPELLINGS, FUNCTIONS, SPECIAL_FUNCTIONS, TABLE_FUNCTIONS,
                       _formula_error, _FormulaReader, _is_number, special_function)
 from .summaries import GROUPS_IN_SENTENCE as GROUPS_SHOWN
@@ -672,7 +673,7 @@ FIT_HELP = (
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
     "  besselJ(x, nu)             Bessel function of the first kind, order nu (as R)\n"
     "  sinc(x)                    sin(pi x) / (pi x), and 1 at x = 0 (as NumPy sinc)\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     'Example: table.fit_formula("marks = a * hours + b")   (with sdata.get_example("marks"))'
 )
@@ -769,7 +770,7 @@ class _FitReader(_FormulaReader):
         if not isinstance(node.func, ast.Name) or node.func.id not in FIT_FUNCTIONS:
             name = node.func.id if isinstance(node.func, ast.Name) else self._snippet(node.func)
             guess = difflib.get_close_matches(name, list(FIT_FUNCTIONS), n=1)
-            hint = f" Did you mean {guess[0]}()?" if guess else ""
+            hint = formula_hint(name, FIT_FUNCTIONS) or (f" Did you mean {guess[0]}()?" if guess else "")
             raise _fit_error(f'"{name}()" is not allowed in a formula to fit.{hint}')
         name = node.func.id
         if node.keywords or any(isinstance(a, ast.Starred) for a in node.args):
