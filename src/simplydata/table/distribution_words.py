@@ -86,11 +86,11 @@ class DistributionTableWords:
         Empty cells are skipped.
         "kernel density" gives a smooth curve that follows the values, with no family chosen:
         SciPy gaussian_kde with Silverman's bandwidth (statsmodels bw_silverman), as R density(x).
-        censored_by="still_alive" (families for 100 %) names a yes/no column that is yes for the rows whose value
+        censored_by="still_alive" names a yes/no column that is yes for the rows whose value
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
-        With "kernel density" (statsmodels batch 5): smoothness=4 sets the bandwidth, how far each value's small bell
+        With "kernel density": smoothness=4 sets the bandwidth, how far each value's small bell
         curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
           table = sdata.get_example("island")
           density = table.fit_distribution_to(["east", "north"], "kernel density")
@@ -109,7 +109,7 @@ class DistributionTableWords:
                                          ("window_shape=", window_shape)) if v is not None]
         if (kernel_options or isinstance(column, (list, tuple))) and not _d._is_kernel(distribution):
             what = "A list of columns" if isinstance(column, (list, tuple)) else ", ".join(kernel_options)
-            raise SimplydataError(f'{what} goes with "kernel density" (statsmodels batch 5): a named distribution '
+            raise SimplydataError(f'{what} goes with "kernel density": a named distribution '
                                   'such as "gamma" is fitted to one column.\nFor example:  '
                                   'table.fit_distribution_to(["east", "north"], "kernel density")   (with '
                                   'sdata.get_example("island"))')
@@ -315,7 +315,7 @@ class DistributionTableWords:
         distribution with its values, log-likelihood, AIC, BIC, the AIC difference from the
         best, and the Anderson-Darling, Kolmogorov-Smirnov and Cramer-von Mises statistics, as
         R fitdistrplus::gofstat(). An AIC difference below 2 is too small to choose between them.
-        show="wasserstein distance" (families for 100 %) compares the groups' own values instead, with no
+        show="wasserstein distance" compares the groups' own values instead, with no
         distribution fitted: the distance between the values of each pair of for_each_group_in= groups, how much
         of the values must move how far to turn one group into the other (in the column's units; SciPy
         wasserstein_distance, or wasserstein_distance_nd for a list of columns). show="energy distance" gives the

@@ -240,7 +240,7 @@ def _in_groups(block, step, func, in_groups_of, only_show_new_shape, **more):
 
 # ====================================================================== blocks with labels
 class BlockLabelWords:
-    """Words of a block that use the labels of its directions (P27, P28, P29, P47) and change_size_to (P32)."""
+    """Words of a block that use the labels of its directions and change_size_to."""
 
     @friendly
     def get_labels_of(self, direction=None) -> Numbers | Table:
@@ -764,7 +764,7 @@ class ChanceWords:
 
 
 class RandomPickWords:
-    """numbers.make_random_picks (P10): NumPy Generator.choice."""
+    """numbers.make_random_picks: NumPy Generator.choice."""
 
     @friendly(renamed={"seed": "with_seed"})
     def make_random_picks(self, how_many=None, putting_back=True, with_chances=None, with_seed=None) -> Numbers:

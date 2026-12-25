@@ -530,8 +530,7 @@ class GridWords3:
         Each column x of the answer gives the grid times x = 0, and the columns are at right angles and of length
         1. No column means only zero goes to zero. SciPy linalg.null_space (from the singular value
         decomposition). exactly=True gives SymPy's exact directions (nullspace, the numbers as fractions): simple
-        whole numbers and fractions, such as [-2, 1], which are not of length 1 and need not be at right angles
-        (numbers phase, batch 4).
+        whole numbers and fractions, such as [-2, 1], which are not of length 1 and need not be at right angles.
         """
         from scipy import linalg
 

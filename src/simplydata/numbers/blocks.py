@@ -30,7 +30,7 @@ import numpy as np
 from .._errors import SimplydataError, choice_error, friendly, suggest
 from .._positions import read_positions
 from ._base import (HISTORY_LIMIT, BaseNumbers, amount, calculate, check_whole, is_number, note_empty, plain, say,
-                    Shape, to_array)
+                    Shape, to_array, without_minus_zero)
 from ._directions import (SETTINGS, check_names, default_names, line_up, numpy_shape, plural, say_shape, say_size,
                           xarray_or_none)
 from .maths import MathsWords
@@ -116,7 +116,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -216,7 +216,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     def _pages(self, limit=None) -> list[str]:
         values, names = self._values, self._names
         if values.ndim <= 2:
-            return [np.array2string(values, separator=", ", threshold=sys.maxsize if limit is None else 200)]
+            return [np.array2string(without_minus_zero(values), separator=", ", threshold=sys.maxsize if limit is None else 200)]
         lead_shape = values.shape[:-2]
         out = []
         total = int(np.prod(lead_shape)) if lead_shape else 1
@@ -226,7 +226,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
                 break
             where = ", ".join(f"{name} {i} of {size}" for name, i, size in zip(names, index, lead_shape))
             out.append(f"{where} ({say_shape(values.shape[-2:], names[-2:])})")
-            out.append(np.array2string(values[index], separator=", ", threshold=sys.maxsize))
+            out.append(np.array2string(without_minus_zero(values[index]), separator=", ", threshold=sys.maxsize))
         return out
 
     def __repr__(self):
@@ -1716,7 +1716,7 @@ class FileBlock(NumberBlock):
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.

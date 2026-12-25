@@ -19,7 +19,7 @@ import numpy as np
 from .._errors import SimplydataError, friendly, option_error
 from .._errors import SimplydataFileNotFoundError, SimplydataIndexError, SimplydataTypeError
 from .._positions import read_positions
-from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array
+from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array, without_minus_zero
 from .distribution_words import DistributionNumberWords
 from .maths import MathsWords
 from .picking import PickingWords, ReplacingWords
@@ -94,7 +94,7 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
         echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
         if echo is not None:
             return echo
-        body = np.array2string(self._values, separator=", ", threshold=60)
+        body = np.array2string(without_minus_zero(self._values), separator=", ", threshold=60)
         if self._values.dtype.kind == "b":
             return (f"simplydata yes or no values: {amount(self._values.size, 'value')}, "
                     f"{int(np.count_nonzero(self._values))} yes\n{body}")
@@ -220,7 +220,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if echo is not None:
             return echo
         rows, columns = self._values.shape
-        body = np.array2string(self._values, separator=", ", threshold=200)
+        body = np.array2string(without_minus_zero(self._values), separator=", ", threshold=200)
         if self._values.dtype.kind == "b":
             return (f"simplydata grid of yes or no values: {amount(rows, 'row')}, {amount(columns, 'column')}, "
                     f"{int(np.count_nonzero(self._values))} yes\n{body}")
@@ -258,7 +258,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.shape[0])
-              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(self._values[:n]), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
@@ -270,7 +270,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= size)
-              else np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(self._values[size - min(n, size):]), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[size - min(n, size):])))
 

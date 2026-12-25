@@ -393,7 +393,8 @@ GROUPS_IN_SENTENCE = 8  # a sentence lists at most this many groups; the table h
 
 
 def _say_number(value) -> str:
-    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need)."""
+    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need). A number that is not whole is
+    not written as a whole one: 1.995 stays 1.995, not 2 (a difference after the 6th decimal is not shown)."""
     value = _plain(value)
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return "empty"
@@ -404,7 +405,12 @@ def _say_number(value) -> str:
     if isinstance(value, int):
         return str(value)
     if abs(value) >= 0.01:
-        return f"{round(value, 2):g}" if abs(value) < 1e6 else f"{value:.4g}"
+        if abs(value) >= 1e6:
+            return f"{value:.4g}"
+        text = f"{round(value, 2):g}"
+        if "." not in text:  # rounding hid the decimals
+            text = next((str(r) for r in (round(value, places) for places in range(2, 7)) if not r.is_integer()), text)
+        return text
     return f"{value:.2g}"
 
 
@@ -493,8 +499,12 @@ def _say_groups(frame, groups: list[str], column: str, periods=None, say=None) -
     periods = periods or {}
     say = say or _say_number
     rows = frame.select(*groups, column).rows()
-    items = [" / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1])) + " " + say(row[-1])
-             for row in rows[:GROUPS_IN_SENTENCE]]
+    items = []
+    for row in rows[:GROUPS_IN_SENTENCE]:
+        label = " / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1]))
+        # a group named by a number does not run into its value: "2: 7", not "2 7"
+        number = isinstance(row[-2], (int, float, np.number)) and label[-1:].isdigit()
+        items.append(f"{label}{':' if number else ''} {say(row[-1])}")
     text = ", ".join(items)
     if len(rows) > GROUPS_IN_SENTENCE:
         text += f" ... and {len(rows) - GROUPS_IN_SENTENCE} more (the new table has them all)"
@@ -1270,6 +1280,9 @@ class SummaryWords:
             elif dtype.is_temporal():
                 what = "dates or times"
             else:
+                from ..numbers._base import stop_if_too_big
+
+                stop_if_too_big(name, self._frame[name].to_list())
                 what = "no numbers"
             numbers = [c for c, d in schema.items() if d.is_numeric()]
             hint = f"Columns with numbers: {', '.join(numbers)}" if numbers else "This table has no columns of numbers."
@@ -1689,7 +1702,7 @@ class SummaryWords:
         about 256 MB (the same draws, so the same interval), so a big table does not fill the memory;
         above 50,000 values a note says BCa takes long (it works the summary out once more for each
         value left out). Gives back one row per group: the summary, the interval and the count.
-        test_method="bayesian" (families for 100 %) gives the Bayesian credible interval of the "average",
+        test_method="bayesian" gives the Bayesian credible interval of the "average",
         "variance" or "standard deviation" with the usual uninformative prior (SciPy bayes_mvs, Oliphant 2006): no
         resampling, the interval comes from the t (average) or inverse gamma (variance) distribution of the values.
         """
@@ -3107,7 +3120,7 @@ class SummaryWords:
         group_by().agg()): show= a dict of column: measures, and leave out the column:
           table.find_summary_of(show={"marks": ["average", "count"], "hours": ["total"]}, for_each_group_in="class")
         The columns of that table are called "marks average", "marks count" and "hours total".
-        More scipy.stats measures (families for 100 %): "geometric standard deviation" (gstd), "power mean 3"
+        More scipy.stats measures: "geometric standard deviation" (gstd), "power mean 3"
         (pmean), "cumulant 2" and "cumulant variance 2" (kstat, kstatvar), "l-moment 2" (lmoment), "l-skewness"
         and "l-kurtosis" (the L-moment ratios, as R lmom::samlmu), "central moment 3"
         (moment, divided by n), "expectile 90" (expectile), "average between 40 and 80" and the same for "standard
@@ -3475,7 +3488,8 @@ class SummaryWords:
                 if name == "average 95 % CI low":
                     items.append(f"95 % CI {_say_number(row[name])} to {_say_number(row['average 95 % CI high'])}")
                 else:
-                    items.append(f"{name} {_say_number(row[name])}")
+                    # "central moment 2 = 8.75": a name that ends in a number does not run into the value
+                    items.append(f"{name}{' =' if name[-1:].isdigit() else ''} {_say_number(row[name])}")
             start = "  " + " / ".join(label) + ": " if label else "  "
             print(start + ", ".join(items))
         if len(rows) > SUMMARY_LINES:

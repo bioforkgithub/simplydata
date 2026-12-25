@@ -509,7 +509,7 @@ ENTRIES += [
             df = pd.read_csv("marks.csv")
             # compare_shapes_of("marks", for_each_group_in="class"), three classes
             groups = [rows["marks"].dropna().to_numpy(dtype=float) for _, rows in df.groupby("class")]
-            res = stats.anderson_ksamp(groups, midrank=True,                          # (1)
+            res = stats.anderson_ksamp(groups, variant="midrank",                     # (1)
                                        method=stats.PermutationMethod(
                                            n_resamples=9999, rng=np.random.default_rng(1)))  # (2)
             {"statistic": res.statistic, "p-value": res.pvalue}

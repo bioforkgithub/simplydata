@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ast
 import re
+from fractions import Fraction
 
 import numpy as np
 
@@ -33,12 +34,18 @@ MATHS_HELP = (
     "  exp(x)  log(x)  log(x, 10) e to the power x, natural log, log to base 10\n"
     "  sqrt(x)  abs(x)            square root, size without the minus sign\n"
     "  sin(x)  cos(x)  tan(x)     sine, cosine, tangent (x in radians)\n"
+    "  arctan(x)  arcsin(x)       the angle (in radians) whose tangent or sine is x; arccos(x) too\n"
+    "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi\n"
+    "  log10(x)  log2(x)          log to base 10, and log to base 2 (as NumPy)\n"
+    "  log1p(x)                   log(1 + x), exact also for x near 0 (as NumPy)\n"
+    "  floor(x)  ceil(x)          round down, round up; round(x) or round(x, 1) to the nearest\n"
+    "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
     "  erf(x)  erfc(x)            error function, and 1 - erf(x)\n"
     "  gamma(x)  lgamma(x)        gamma function, and the log of its size (as R)\n"
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
     "  besselJ(x, nu)             Bessel function of the first kind, order nu (as R)\n"
     "  sinc(x)                    sin(pi x) / (pi x), and 1 at x = 0 (as NumPy sinc)\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     'Example: sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])'
 )
@@ -47,6 +54,7 @@ SIGNS = {"<=": "<=", "=<": "<=", "≤": "<=", ">=": ">=", "=>": ">=", "≥": ">=
          "<": "<", ">": ">"}
 _SIGN_PATTERN = re.compile(r"<=|>=|=<|=>|==|!=|≤|≥|=|<|>")
 MAX_POWER = 100  # whole powers up to this are expanded when looking for a polynomial
+MAX_BOTTOM_POWER = 20  # linear_over_bottoms: no powers above this in the top or the bottom
 
 
 class _NoColumns(Exception):
@@ -292,13 +300,78 @@ class MathsFormula:
             coefficients[power] = value
         return coefficients
 
+    def linear_over_bottoms(self):
+        """[constant, slope] when the formula has the one name to find in the bottom of a fraction and is, with the
+        bottoms multiplied out, a straight line whose zero makes no bottom 0; else None. Worked out in exact fractions
+        (Python's fractions.Fraction of the decimals as written), so nothing is lost or let in by rounding."""
+        if self._reader is None or len(self.names) != 1:
+            return None
+        bottoms: list = []
+        found = self._top_and_bottom(self._reader.tree, bottoms)
+        if found is None or max(found[0], default=(0,)) != (1,):
+            return None
+        constant, slope = found[0].get((0,), 0), found[0][(1,)]
+        zero = -constant / slope
+        if any(sum(v * zero ** k for (k,), v in bottom.items()) == 0 for bottom in bottoms):
+            return None
+        try:
+            return [float(constant), float(slope)]
+        except OverflowError:
+            return None
+
+    def _top_and_bottom(self, node, bottoms):
+        """The formula as one fraction: (top, bottom), each {(power,): Fraction}, or None if it is not one. Everything
+        that is divided by is added to bottoms."""
+        one = {(0,): Fraction(1)}
+        if isinstance(node, ast.Constant):
+            return {(0,): Fraction(repr(node.value))}, one
+        if isinstance(node, ast.Name):
+            if node.id == self.names[0]:
+                return {(1,): Fraction(1)}, one
+            return ({(0,): Fraction(repr(float(self.known[node.id])))}, one) if node.id in self.known else None
+        if isinstance(node, ast.UnaryOp):
+            inner = self._top_and_bottom(node.operand, bottoms)
+            if inner is None or not isinstance(node.op, ast.USub):
+                return inner
+            return {k: -v for k, v in inner[0].items()}, inner[1]
+        if not isinstance(node, ast.BinOp):
+            return None
+        left, right = self._top_and_bottom(node.left, bottoms), self._top_and_bottom(node.right, bottoms)
+        if left is None or right is None:
+            return None
+        (top, bottom), (other_top, other_bottom) = left, right
+        if isinstance(node.op, (ast.Add, ast.Sub)):
+            if bottom != other_bottom:
+                top, other_top = _times(top, other_bottom), _times(other_top, bottom)
+                bottom = _times(bottom, other_bottom)
+            sign = 1 if isinstance(node.op, ast.Add) else -1
+            top = {k: top.get(k, 0) + sign * other_top.get(k, 0) for k in {**top, **other_top}}
+        elif isinstance(node.op, ast.Mult):
+            top, bottom = _times(top, other_top), _times(bottom, other_bottom)
+        elif isinstance(node.op, ast.Div):
+            bottoms.append(other_top)
+            top, bottom = _times(top, other_bottom), _times(bottom, other_top)
+        elif isinstance(node.op, ast.Pow) and set(other_top) == {(0,)} and other_bottom == one:
+            power = other_top[(0,)]
+            if power.denominator != 1 or not 1 <= power <= MAX_BOTTOM_POWER:
+                return None
+            base = top, bottom
+            for _ in range(int(power) - 1):
+                top, bottom = _times(top, base[0]), _times(bottom, base[1])
+        else:
+            return None
+        top, bottom = ({k: v for k, v in part.items() if v != 0} for part in (top, bottom))
+        if not bottom or max([*top, *bottom]) > (MAX_BOTTOM_POWER,):
+            return None
+        return top, bottom
+
 
 def _times(left: dict, right: dict) -> dict:
     out: dict = {}
     for k1, v1 in left.items():
         for k2, v2 in right.items():
             key = tuple(a + b for a, b in zip(k1, k2))
-            out[key] = out.get(key, 0.0) + v1 * v2
+            out[key] = out.get(key, 0) + v1 * v2
     return out
 
 

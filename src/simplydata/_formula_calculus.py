@@ -177,6 +177,21 @@ def _turning_kind(sp, expr, x, point) -> str:
     return "cannot tell"
 
 
+def _rules_of_roots(sp, expr, x) -> list:
+    """What must hold for the roots and logs of a formula in one letter to be real: "6 - 2*x >= 0" for
+    sqrt(6 - 2*x), "x - 2 > 0" for log(x - 2). An inside that SymPy knows to be never below 0 needs nothing."""
+    from ._formula import formula_text
+
+    if expr.free_symbols != {x}:
+        return []
+    inside = {(p.base, ">=" if p.exp.is_positive else ">") for p in expr.atoms(sp.Pow)
+              if p.exp.is_Rational and p.exp.q % 2 == 0}
+    inside |= {(f.args[0], ">") for f in expr.atoms(sp.log)}
+    real = {x: sp.Dummy("x", real=True)}
+    return sorted(f"{formula_text(part)} {sign} 0" for part, sign in inside if part.has(x)
+                  and not (part.xreplace(real).is_positive or sign == ">=" and part.xreplace(real).is_nonnegative))
+
+
 def _points_table(sp, points, what: str, fast: bool, value_of=None, kind_of=None):
     """A finite set of points as a table: at, at exactly (and the value there, and the kind of point)."""
     from ._formula import _result_rows, _show, float_of
@@ -575,11 +590,15 @@ class _CalculusWords:
         x = self._letter("find_where_undefined", for_letter, 'find_where_undefined(for_letter="x")')
         ends = _range(sp, between, "between=", "formula.find_where_undefined(between=[0, 7])")
         found = _guarded(sp.singularities, self._expr, x, _domain(sp, ends), what="SymPy singularities")
-        return self._point_set(sp, found, x, ends, "points where it is undefined", "singularities", fast)
+        table = self._point_set(sp, found, x, ends, "points where it is undefined", "singularities", fast)
+        for rule in _rules_of_roots(sp, self._expr, x):
+            print(f'Note: these are single points only. The formula also needs {rule}: sdata.solve("{rule}", '
+                  "exactly=True) says where that holds.")
+        return table
 
     def _point_set(self, sp, found, x, ends, what: str, function_name: str, fast: bool, with_value: bool = False):
         from ._errors import SimplydataError
-        from ._formula import _guarded, _show
+        from ._formula import _guarded, _show, float_of
 
         where = f" for {x} from {_show(ends[0])} to {_show(ends[1])}" if ends else ""
         empty = found == sp.S.EmptySet or getattr(found, "is_empty", None) is True  # none: an empty table
@@ -597,7 +616,9 @@ class _CalculusWords:
             return _guarded(self._expr.subs, x, point, what="SymPy subs")
 
         points = [] if empty else list(found)
-        said = ", ".join(_show(p) for p in sorted(points, key=lambda p: (not p.is_real, str(p)))) or "none"
+        # from small to big, as the rows of the table
+        points.sort(key=lambda p: (float_of(p), "") if p.is_real else (math.inf, str(p)))
+        said = ", ".join(_show(p) for p in points) or "none"
         print(f"The {what} of {_show(self._expr)}{where}: {said}   (SymPy {function_name})")
         kind_of = (lambda point: _turning_kind(sp, self._expr, x, point)) if with_value else None
         return _points_table(sp, points, what, fast, value_of if with_value else None, kind_of)
@@ -722,7 +743,11 @@ class _CalculusWords:
         from ._formula import MAX_DIGITS, float_of
 
         said = f"The terms of {_show(self._expr)} for {x} from {low} to {high}"
+        from ._formula_gaps import is_gap, without_gap_numbers
+
         for end in sorted({low, (low + high) // 2, high}):  # the size of a term, from SymPy evalf, before any is made
+            if is_gap(sp, self._expr, {x: sp.Integer(end)}):
+                continue
             try:
                 size = _guarded(self._expr.evalf, 15, subs={x: end}, what="SymPy evalf")
             except (ValueError, TypeError, ZeroDivisionError):
@@ -741,10 +766,13 @@ class _CalculusWords:
                                   f"up to {MAX_DIGITS} digits. Use a shorter range.")
         rows = []
         name = str(x)
-        for position, term in zip(range(low, high + 1), terms):
-            decimal = math.nan
-            if not term.free_symbols and digits_of(term) <= 300 and term.is_real:
-                decimal = float_of(term)
+        decimals = [float_of(term) if not term.free_symbols and digits_of(term) <= 300 and term.is_real else math.nan
+                    for term in terms]
+        if self._expr.free_symbols == {x}:  # 1/(0.1*n - 0.3) at 3: a number only because 0.1 is not exact
+            checked = without_gap_numbers(sp, self._expr, [x], [range(low, high + 1)], decimals)
+            for at in [i for i, d in enumerate(decimals) if math.isfinite(d) and not math.isfinite(checked[i])]:
+                decimals[at], terms[at] = math.nan, sp.nan if math.isnan(checked[at]) else sp.zoo
+        for position, term, decimal in zip(range(low, high + 1), terms, decimals):
             rows.append({name: position, "term": decimal, "term exactly": _show(term)})
         shown = ", ".join(r["term exactly"] for r in rows[:10]) + (" ..." if len(rows) > 10 else "")
         print(f"The terms of {_show(self._expr)} for {name} from {low} to {high}: {shown}   (SymPy sequence)")

@@ -177,13 +177,14 @@ class ReadBackWords:
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). chart.redo()
+        """Put back the step the last undo() took back. chart.redo()
 
         As in every editor: chart.undo() then chart.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
         """
         from .._redo import redo
 
+        object.__setattr__(self, "_shown_in_cell", None)  # as undo()
         return redo(self, ('_steps', '_settings'), "chart")
 
     def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
@@ -200,6 +201,7 @@ class ReadBackWords:
         object.__setattr__(self, "_steps", steps)
         object.__setattr__(self, "_settings", settings)
         object.__setattr__(self, "_cache", None)
+        object.__setattr__(self, "_shown_in_cell", None)  # after show(): the end of the cell shows it again
         shown = what if what.startswith("a ") else f"{self._what_it_is()}.{what}()"
         print(f"Undone: {shown}")
         return self

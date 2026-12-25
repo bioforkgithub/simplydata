@@ -238,7 +238,7 @@ class MetaWords:
         its own spread, and the test of their difference first); using=["latitude"]
         (meta-regression). Needs R metafor (pip install "simplydata[r]"). Other names:
         meta-analysis, rma, metagen, metabin, hksj, egger, trimfill, i2.
-        p_values="p" (families for 100 %) combines only the p-values of independent studies of the same question,
+        p_values="p" combines only the p-values of independent studies of the same question,
         when nothing else is known (SciPy combine_pvalues, no R): test_method="fisher" (the default here),
         "stouffer", "pearson", "tippett" or "mudholkar-george"; counts= (one column) weighs Stouffer's z by the
         square root of each study's size.

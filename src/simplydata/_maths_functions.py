@@ -456,7 +456,8 @@ TABLE: list[MathsFunction] = [
        names="gcd", sample={"other": 12}, numbers=(-8.0, 0.0, 9.0, 18.0), whole=("x", "other")),
     _f("least common multiple", "np.lcm", "x other", "the smallest whole number both divide", WHOLE, names="lcm",
        sample={"other": 4}, numbers=(-6.0, 0.0, 3.0, 10.0), whole=("x", "other")),
-    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose)", WHOLE,
+    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose). SciPy can miss a whole "
+       "number by a hair; for x below 50, round() of the answer gives it exactly", WHOLE,
        names="binomial", sympy="binomial(x, k)", sample={"k": 2.0}, numbers=(-1.5, 0.0, 3.0, 6.0)),
     _f("rising factorial", "special.poch", "x steps", "x (x + 1) ... (x + steps - 1), the Pochhammer symbol",
        WHOLE, names="pochhammer", sympy="RisingFactorial(x, steps)", sample={"steps": 3.0}),
@@ -1102,7 +1103,8 @@ def all_names() -> list[str]:
 # Names that formula text already uses for something else, or points from (table/columns.py, _formula.py): they keep
 # their meaning
 _TAKEN = {"round", "abs", "sqrt", "log", "exp", "sin", "cos", "tan", "erf", "erfc", "gamma", "lgamma", "digamma",
-          "beta", "besselJ", "besselj", "sinc", "log10", "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
+          "beta", "besselJ", "besselj", "sinc", "log10", "log2",
+          "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
           "arctan", "arctan2", "atan", "asin", "acos", "atan2", "pi", "jv", "gammaln", "loggamma", "psi", "mean",
           "avg", "sum", "min", "max", "n", "len", "power", "pow", "average", "median", "total", "count", "smallest",
           "biggest", "length", "count_text", "add_working_days", "count_working_days", "nchar", "str_length",
@@ -1165,6 +1167,28 @@ MORE_VALUES = {"elliptic_e": FormulaName("elliptic_e", BY_PLAIN["elliptic integr
 # fewest and most values of each formula name (the form of table/columns.py FUNCTIONS)
 FORMULA_SIZES = {name: (spec.fewest, MORE_VALUES[name].most if name in MORE_VALUES else spec.most)
                  for name, spec in FORMULA_NAMES.items()}
+
+
+# a formula name whose spelling is in no name table: R's lgamma is SciPy's gammaln
+FORMULA_SPELLING = {"log of gamma size": ("lgamma",)}
+
+
+# spellings of other programs and countries that look more like another function's name (atn like atanh)
+OTHER_SPELLINGS = {"atn": "arctan", "arctg": "arctan"}
+
+
+def formula_hint(name: str, known) -> str:
+    """Where formula text does not know a plain name of take_function (inverse_sine), how it writes that function
+    (arcsin), or the call of take_function that gives it; "" for any other name. known= the names this formula text knows."""
+    if OTHER_SPELLINGS.get(name) in known:
+        return f" In a formula it is written {OTHER_SPELLINGS[name]}()."
+    entry = next((e for e in TABLE if not e.formula and e.formula_name == name), None)
+    if entry is None:
+        return ""
+    names = (entry.library_name, *entry.names, *FORMULA_SPELLING.get(entry.plain, ()))
+    short = next((n for n in names if n in known), None)
+    return f" In a formula it is written {short}()." if short else (
+        f' For a list of numbers, numbers.take_function("{entry.plain}") gives it.')
 
 
 def whole_option_error(entry: MathsFunction, key: str, value) -> SimplydataError:
@@ -1469,7 +1493,26 @@ def lambdify(symbols, expr, extra: dict | None = None):
                 lambda self, expr, head=head: f"{head}({', '.join(self._print(a) for a in expr.args)})")
     printer = TablePrinter({"fully_qualified_modules": False, "inline": True, "allow_unknown_functions": True,
                             "user_functions": {name: name for name in numbers}})
+    if isinstance(expr, sp.Basic):
+        expr = _exact_near_zero(sp, expr)
     return sp.lambdify(symbols, expr, modules=[numbers, "scipy", "numpy"], printer=printer)
+
+
+def _exact_near_zero(sp, expr):
+    """exp(u) - 1 and log(1 + u) as NumPy expm1 and log1p, which are exact also for u near 0: SymPy writes
+    exp_minus_1(x) as exp(x) - 1, and that is 0 at 1e-20 when NumPy works it out in two steps."""
+    from sympy.codegen.cfunctions import expm1, log1p
+
+    def is_exp_minus_1(part):
+        return part.is_Add and sp.S.NegativeOne in part.args and any(isinstance(a, sp.exp) for a in part.args)
+
+    def with_expm1(part):
+        found = next(a for a in part.args if isinstance(a, sp.exp))
+        return sp.Add(expm1(found.args[0]), *[a for a in part.args if a not in (found, sp.S.NegativeOne)])
+
+    expr = expr.replace(is_exp_minus_1, with_expm1)
+    return expr.replace(lambda part: isinstance(part, sp.log) and part.args[0].is_Add and sp.S.One in part.args[0].args,
+                        lambda part: log1p(part.args[0] - 1))
 
 
 def _numbers_in_order(spec: FormulaName):
@@ -1611,3 +1654,13 @@ def pointer_groups(taken: dict) -> dict:
 # NumPy's other bit names -> work_on_bits(how=)
 _BITS_NAMES = {"bitwise_not": "flip", "bitwise_invert": "flip", "bitwise_left_shift": "shift left",
                "bitwise_right_shift": "shift right"}
+
+
+def looks_like_degrees(values) -> bool:
+    """Whether numbers given as radians look like degrees: every one a multiple of 15 (30, 45, 60, 90) within two full
+    turns, and not all 0. Radians are hardly ever such whole numbers (1, 2, 3 and 0.5236 are not)."""
+    import numpy as np
+
+    values = np.asarray(values, dtype=float)
+    values = values[~np.isnan(values)]
+    return bool(values.any() and (np.abs(values) <= 720).all() and (values % 15 == 0).all())

@@ -52,7 +52,7 @@ def _values_said(values) -> str:
 
 
 class FullWords:
-    """The table words of the families for 100 % plan, batches 1-2 (section 2.1)."""
+    """More words of a table."""
 
     # ------------------------------------------------------------------ the different values of a column
     @friendly

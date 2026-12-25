@@ -32,8 +32,9 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
-                      choice_error, friendly, suggest)
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataTypeError,
+                      SimplydataValueError, choice_error, friendly, suggest)
+from ._formula_gaps import NEAR_ZERO, case_near, exact_at, gap_at, lost_gap, no_value, without_gap_numbers
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -43,17 +44,18 @@ FORMULA_EXAMPLE = 'formula = sdata.formula("(x + 2)**2 - 4")'
 FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1), "sin": (1, 1), "cos": (1, 1),
              "tan": (1, 1), "arcsin": (1, 1), "arccos": (1, 1), "arctan": (1, 1), "arctan2": (2, 2), "erf": (1, 1),
              "erfc": (1, 1), "gamma": (1, 1), "lgamma": (1, 1), "digamma": (1, 1), "beta": (2, 2),
-             "besselJ": (2, 2), "sinc": (1, 1)}
+             "besselJ": (2, 2), "sinc": (1, 1), "log10": (1, 1), "log2": (1, 1), "log1p": (1, 1)}
 SPELLINGS = {"atan": "arctan", "asin": "arcsin", "acos": "arccos", "atan2": "arctan2"}
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, library name or SymPy name (bessel_j(1, x), erfinv(x), besseli(1, x)),
 # from the one name table (_maths_functions.py). SymPy's own function where it has one; else a SymPy
 # implemented_function worked out by SciPy. Without brackets these names stay letters (y0, k1, agm ...).
-from ._maths_functions import FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES  # noqa: E402
+from ._maths_functions import (FORMULA_NAMES as _TABLE_NAMES, FORMULA_SIZES as _TABLE_SIZES,  # noqa: E402
+                              formula_hint as _formula_hint)
 
 TABLE_FUNCTIONS = tuple(name for name in _TABLE_SIZES if name not in FUNCTIONS and name not in SPELLINGS)
 FUNCTIONS.update({name: _TABLE_SIZES[name] for name in TABLE_FUNCTIONS})
-FREE_NAMES = ("gamma", "beta", *TABLE_FUNCTIONS)  # without brackets they are letters, as in fit_formula
+FREE_NAMES = ("gamma", "beta", "log2", *TABLE_FUNCTIONS)  # without brackets they are letters, as in fit_formula
 # families for 100 %, batches 22-23 (plan section 2.10, approved by Manish 2026-11-28): more of SymPy's own functions
 # by their SymPy names (cot, floor, Max, fibonacci, hankel1, hyper, Piecewise ...) and SymPy's constants (Catalan,
 # EulerGamma, GoldenRatio, TribonacciConstant), for sdata.formula only (_formula_names.py). Without brackets the names
@@ -152,7 +154,6 @@ FROM_SIDE_SPELLINGS = {"right": "above", "+": "above", "from above": "above", "f
 MAX_SLOPE_TIMES = 20  # how_many_times= (a slope of a big product grows quickly)
 MAX_DECIMAL_DIGITS = 10_000  # show_as_decimal(how_many_digits=)
 MAX_LETTER_POWER = 100  # a sum with letters raised to a higher whole power is not multiplied out
-NEAR_ZERO = 1e-100  # find_value_at: a decimal this close to 0 is checked exactly (cancellation noise of evalf)
 
 
 def need_sympy(what: str):
@@ -170,11 +171,12 @@ def _formula_error(problem: str) -> SimplydataValueError:
     return SimplydataValueError(
         f"{problem}\nA formula uses numbers, letters (x, y, rate), + - * / and ** (or ^) for a power, brackets, pi, "
         "and the functions exp log sqrt abs sin cos tan arcsin arccos arctan arctan2 erf erfc gamma lgamma digamma "
-        "beta besselJ sinc, and the maths functions of numbers.take_function by formula name "
+        "beta besselJ sinc log10 log2 log1p, and most maths functions of numbers.take_function by formula name "
         "(bessel_j(1, x), erfinv(x); sdata.help(\"take_function\") lists them)."
         f"\nFor example:  {FORMULA_EXAMPLE}")
 
 
+MAX_JOINED_TEXT = 100  # a longer formula is not written out in the advice on joining two formulas
 MAX_DIGITS = 1000  # a whole number made by powers of numbers may have at most this many digits
 LONG_SUM = 100  # SymPy reads a longer sum this many terms at a time (_pieces)
 LONG_PRODUCT = 100  # and a longer product (a * b / c ...) this many factors at a time
@@ -432,7 +434,10 @@ def _check_node(node, text: str, letters: list, functions: set, inner=None):
         name = SPELLINGS.get(node.func.id, node.func.id)
         if name not in FUNCTIONS:
             close = suggest(name, list(FUNCTIONS), n=1)
-            hint = f" Did you mean {close[0]}()?" if close else ""
+            hint = _formula_hint(name, FUNCTIONS) or (f" Did you mean {close[0]}()?" if close else "")
+            if name in ("cbrt", "cube_root"):  # NumPy cbrt(-8) is -2, SymPy cbrt(-8) a complex number: the reader chooses
+                hint = (" For the cube root write x**(1/3) where x is never below 0, or sign(x)*abs(x)**(1/3), which "
+                        "also gives -2 for -8.")
             raise _formula_error(f"{node.func.id}() is not a function a formula knows.{hint}")
         if node.keywords:
             raise _formula_error(f"{node.func.id}() takes its values without names, for example {name}(x).")
@@ -470,6 +475,7 @@ def _sympy_functions(sp) -> dict:
             "arccos": sp.acos, "arctan": sp.atan, "arctan2": sp.atan2, "erf": sp.erf, "erfc": sp.erfc,
             "gamma": sp.gamma, "lgamma": sp.loggamma, "digamma": sp.digamma, "beta": sp.beta,
             "besselJ": lambda x, nu: sp.besselj(nu, x), "sinc": lambda x: sp.sinc(sp.pi * x),
+            "log10": lambda x: sp.log(x, 10), "log2": lambda x: sp.log(x, 2), "log1p": lambda x: sp.log(1 + x),
             **_table_functions(True), **_formula_names.sympy_functions(True)}
 
 
@@ -494,6 +500,9 @@ def _unevaluated_functions(sp) -> dict:
               "beta": sp.beta}.items()}
     named["log"] = lambda x, base=None, **_: (sp.log(x, evaluate=False) if base is None
                                                else sp.log(x, base, evaluate=False))
+    named["log10"] = lambda x, **_: sp.log(x, 10, evaluate=False)
+    named["log2"] = lambda x, **_: sp.log(x, 2, evaluate=False)
+    named["log1p"] = lambda x, **_: sp.log(sp.Add(1, x, evaluate=False), evaluate=False)
     named["besselJ"] = lambda x, nu, **_: sp.besselj(nu, x, evaluate=False)
     named["sinc"] = lambda x, **_: sp.sinc(sp.Mul(sp.pi, x, evaluate=False), evaluate=False)
     named.update(_table_functions(False))
@@ -1110,7 +1119,7 @@ def _show(expr) -> str:
     if expr == -sp.oo:
         return "-infinity"
     try:
-        return str(expr)
+        return sp.sstr(expr, full_prec=False)  # 0.1 on its own, where str() writes 0.100000000000000
     except ValueError:  # Python's limit on writing very long whole numbers
         return _too_long(sp, expr)
 
@@ -1142,6 +1151,13 @@ def _decimal(value) -> str:
     if math.isinf(x):
         return "infinity" if x > 0 else "minus infinity"
     return f"{x:.10g}"
+
+
+def about_words(found, value: float) -> str:
+    """" (about 1.644934067)" after an exact answer; "" when the decimal says the same as the answer: 12, not
+    12 (about 12)."""
+    text = f"{value:.10g}"
+    return "" if text == _show(found) else f" (about {text})"
 
 
 def _limit_value(sp, value, what: str):
@@ -1383,8 +1399,11 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     _OLD_WORDS: dict = {}  # no old names (sdata.help reads this, as for tables and systems)
 
-    def __init__(self, expr):
+    def __init__(self, expr, made_from=None):
+        """made_from: the formula this one was made from. Its letters stay letters of this one, also where they have
+        dropped out (the slope of 0.6*t is 0.6 at every t)."""
         object.__setattr__(self, "_expr", expr)
+        object.__setattr__(self, "_dropped", {**made_from._dropped, **made_from._symbols()} if made_from else {})
         object.__setattr__(self, "_history", [])
 
     def __setattr__(self, name, value):
@@ -1400,6 +1419,48 @@ class Formula(_AlgebraWords, _CalculusWords):
         return NotImplemented
 
     __hash__ = None
+
+    # a formula is not joined with + - * / or **: Python's bare TypeError says nothing about how to do it
+    __array_ufunc__ = None  # NumPy arrays leave numpy_array * formula to this class
+
+    def _not_joined(self, sign: str, left, right):
+        sides = [_show(s._expr) if isinstance(s, Formula) else str(s) if isinstance(s, (int, float, str)) else "x"
+                 for s in (left, right)]
+        text = f"({sides[0]}) {sign} ({sides[1]})"
+        if len(text) > MAX_JOINED_TEXT or "\n" in text or '"' in text:
+            text = f"(x + 1) {sign} (x - 1)"
+        return SimplydataTypeError(f"A formula is not joined to something else with {sign}. Write it all as one "
+                                   f'formula text:  sdata.formula("{text}")')
+
+    def __add__(self, other):
+        raise self._not_joined("+", self, other)
+
+    def __radd__(self, other):
+        raise self._not_joined("+", other, self)
+
+    def __sub__(self, other):
+        raise self._not_joined("-", self, other)
+
+    def __rsub__(self, other):
+        raise self._not_joined("-", other, self)
+
+    def __mul__(self, other):
+        raise self._not_joined("*", self, other)
+
+    def __rmul__(self, other):
+        raise self._not_joined("*", other, self)
+
+    def __truediv__(self, other):
+        raise self._not_joined("/", self, other)
+
+    def __rtruediv__(self, other):
+        raise self._not_joined("/", other, self)
+
+    def __pow__(self, other):
+        raise self._not_joined("**", self, other)
+
+    def __rpow__(self, other):
+        raise self._not_joined("**", other, self)
 
     @classmethod
     def _word_names(cls) -> list[str]:
@@ -1457,7 +1518,7 @@ class Formula(_AlgebraWords, _CalculusWords):
     def _symbol(self, name: str):
         import sympy as sp
 
-        return self._symbols().get(name, sp.Symbol(name))
+        return {**self._dropped, **self._symbols()}.get(name, sp.Symbol(name))
 
     def _letter(self, step: str, for_letter, example: str):
         """The letter to work with: for_letter=, or the only letter of the formula."""
@@ -1501,7 +1562,13 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(f"{said}: SymPy {name} gives {shown} back unchanged.{hint}")
 
     def _change(self, what: str, new):
+        import sympy as sp
+
+        gone = lost_gap(sp, self._expr, new)
+        if gone:
+            print(f"Note: {_show(self._expr)} has no value at {gone}, but {_show(new)} has one there.")
         self._history.append((what, self._expr))
+        self._dropped.update(self._symbols())
         object.__setattr__(self, "_expr", new)
         return self
 
@@ -1643,7 +1710,7 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     @friendly
     def redo(self):
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). formula.redo()
+        """Put back the step the last undo() took back. formula.redo()
 
         As in every editor: formula.undo() then formula.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -1695,7 +1762,7 @@ class Formula(_AlgebraWords, _CalculusWords):
                 said = ", then ".join(str(s) for s in letters)
                 print(f"The slope of {_show(self._expr)} as {said} change: {_show(new)}   (a mixed partial "
                       "derivative; SymPy diff)")
-                return Formula(new)
+                return Formula(new, self)
             x = letters[0]
         else:
             x = self._letter("find_slope_formula", for_letter, example)
@@ -1705,7 +1772,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         else:
             print(f"The slope of {_show(self._expr)} as {x} changes, {times} times over: {_show(new)}   (the "
                   f"{_ordinal(times)} derivative; SymPy diff)")
-        return Formula(new)
+        return Formula(new, self)
 
     def _slope_over_step(self, sp, for_letter, times, step, example):
         """find_slope_formula(step=): SymPy differentiate_finite at the points x and x + step."""
@@ -1728,7 +1795,7 @@ class Formula(_AlgebraWords, _CalculusWords):
                        points=[x, x + size])
         print(f"The slope of {_show(self._expr)} over a step of {_show(size)} in {x}: {_show(new)}   (a forward "
               "difference; SymPy differentiate_finite)")
-        return Formula(new)
+        return Formula(new, self)
 
     @friendly
     def find_area_formula(self, for_letter=None) -> Formula:
@@ -1747,18 +1814,20 @@ class Formula(_AlgebraWords, _CalculusWords):
                                   "between=[0, 1]).")
         print(f"The area under {_show(self._expr)} as {x} grows: {_show(new)}, plus any constant   "
               "(the integral; SymPy integrate)")
-        return Formula(new)
+        return Formula(new, self)
 
     def _values_for(self, step: str, values: dict, example: str):
         letters = self._letters()
         if not values and letters:
             raise SimplydataError(f".{step}() needs a value for each letter ({', '.join(letters) or 'none'}).\n"
                                   f"For example:  formula.{example}")
-        unknown = [k for k in values if k not in letters]
+        known = sorted({*letters, *self._dropped})
+        unknown = [k for k in values if k not in known]
         if unknown:
+            shown = str(float(self._expr)) if self._expr.is_Float else _show(self._expr)  # 0.6, not 0.600000000000000
             raise SimplydataError(f"{', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} not a letter of "
-                                  f"{_show(self._expr)}. Its letters: {', '.join(letters) or 'none'}.")
-        return letters
+                                  f"{shown}. Its letters: {', '.join(known) or 'none'}.")
+        return [n for n in known if n in letters or n in values]
 
     @friendly
     def find_value_at(self, **values):
@@ -1796,8 +1865,16 @@ class Formula(_AlgebraWords, _CalculusWords):
             except _formula_names.NO_VALUE as problem:  # batches 22-23: jacobi_symbol(2, 36) and the like
                 if not self._expr.has(*_formula_names.sympy_classes()):
                     raise
-                raise SimplydataError(f"SymPy has no value of {_show(self._expr)} at {_places(values)} "
-                                      f"({problem}).") from None
+                # evalf's noise can stop a function that has a value (Max(0, x - 2) at 2): the exact value says
+                exact = exact_at(sp, self._expr, swaps)
+                found = None if exact is None else _guarded(exact.evalf, 15, what="SymPy evalf")
+                if found is None or not found.is_Float and not found.is_Rational:
+                    raise SimplydataError(f"SymPy has no value of {_show(self._expr)}"
+                                          f"{f' at {_places(values)}' if values else ''} ({problem}).") from None
+            if found.is_finite is not False:  # evalf gives 1/(x - 2) at 2 as 7e134: the exact value says there is none
+                gap = gap_at(sp, self._expr, swaps)
+                if gap is not None:
+                    found = no_value(sp, gap) or _guarded(gap.evalf, 15, what="SymPy evalf")
             if found.is_Float and found != 0 and abs(found) < NEAR_ZERO:
                 # evalf with subs leaves the noise of a cancellation (x**2 - 4 at 2 is 9.5e-125): the exact value says
                 # whether it is 0 (SymPy subs, under the time limit)
@@ -1816,17 +1893,21 @@ class Formula(_AlgebraWords, _CalculusWords):
                         found = sp.Float(0)
                     elif is_zero is False:
                         found = _guarded(exact.evalf, 15, what="SymPy evalf")
+            here = f"At {_places(values)} the formula" if values else "The formula"
             if found.is_real and found.is_finite and not math.isfinite(float(found)):
-                raise SimplydataError(f"At {_places(values)} the formula is about {sp.N(found, 6)}: a number too big for a "
+                raise SimplydataError(f"{here} is about {sp.N(found, 6)}: a number too big for a "
                                       "decimal (float). formula.put_in(...).show_as_decimal() shows it.")
             if not found.is_real:
                 if found.is_number:
-                    raise SimplydataError(f"At {_places(values)} the formula has no value among the ordinary "
+                    raise SimplydataError(f"{here} has no value among the ordinary "
                                           f"numbers (it is {found}).")
-                raise SimplydataError(f"At {_places(values)} the formula still has letters: {found}.")
+                raise SimplydataError(f"{here} still has letters: {found}.")
             answer = float(found)
             where = f" at {_places(values)}" if values else " as a decimal"
-            print(f"{_show(self._expr)}{where}: {_decimal(answer)}   (SymPy subs and evalf)")
+            if not values and _show(self._expr) == _decimal(answer):  # "12 as a decimal: 12" says nothing
+                print(f"The value of the formula: {_decimal(answer)}   (SymPy subs and evalf)")
+            else:
+                print(f"{_show(self._expr)}{where}: {_decimal(answer)}   (SymPy subs and evalf)")
             return answer
         from .numbers._base import to_array
         from .numbers.numbers import Numbers
@@ -1854,7 +1935,8 @@ class Formula(_AlgebraWords, _CalculusWords):
         if np.any(np.abs(out.imag) > 1e-12 * np.maximum(1.0, np.abs(out.real))):
             raise SimplydataError("For some of these values the formula has no value among the ordinary numbers "
                                   "(a square root or log of a negative number).")
-        result = np.array(out.real, dtype=float)
+        result = without_gap_numbers(sp, self._expr, [self._symbol(n) for n in letters], arrays, out.real,
+                                     {"loggamma": special.gammaln})
         if not many:
             answer = float(result.reshape(-1)[0])
             print(f"{_show(self._expr)} at {_places(values)}: {_decimal(answer)}   ({how}"
@@ -1905,8 +1987,15 @@ class Formula(_AlgebraWords, _CalculusWords):
         for symbol in order:
             _check_put_in_digits(sp, new, symbol, swaps[symbol], f"{_show(self._expr)} with {_places(values)}")
             new = _guarded(new.subs, symbol, swaps[symbol], what="SymPy subs")
+        gap = None if new.free_symbols else gap_at(sp, self._expr, swaps)
+        if gap is not None:  # 1/(3*x - 0.3) at 0.1, which rounding would make a number
+            new = no_value(sp, gap) or new
         print(f"{_show(self._expr)} with {_places(values)}: {_show(new)}   (SymPy subs)")
-        return Formula(new)
+        made = Formula(new, self)
+        for name, value in values.items():  # x is gone once it has a value; the letters of what took its place count
+            del made._dropped[name]
+        made._dropped.update({str(s): s for value in swaps.values() for s in value.free_symbols})
+        return made
 
     @friendly(others={"over_lines": "one_term_per_line"})
     def show_as_latex(self, left_side=None, one_term_per_line=False) -> str:
@@ -1952,7 +2041,8 @@ class Formula(_AlgebraWords, _CalculusWords):
             raise SimplydataError(f"{_show(self._expr)} still has letters ({', '.join(letters)}), so it has no single "
                                   f"decimal. Put numbers in first, for example formula.put_in({letters[0]}=2)"
                                   ".show_as_decimal().")
-        value = _guarded(sp.N, self._expr, count, what="SymPy N")
+        gap = gap_at(sp, self._expr, {})
+        value = gap is not None and no_value(sp, gap) or _guarded(sp.N, self._expr, count, what="SymPy N")
         if value.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or value is sp.nan:
             raise SimplydataError(f"{_show(self._expr)} has no value among the ordinary numbers (SymPy gives "
                                   f"{value}).")
@@ -2006,19 +2096,36 @@ class Formula(_AlgebraWords, _CalculusWords):
         if key != "both" and not target.is_finite:
             raise SimplydataError(f"from_side= is for a number: at {_show(target)} there is only one side to come "
                                   "from, so leave from_side= out.")
+        cases = self._expr.has(sp.Piecewise)
+
+        def beside(side):
+            if not cases:
+                return self._expr
+            found = case_near(sp, self._expr, x, target, side)
+            if found.has(sp.nan):
+                beyond = " from above" if side == "+" else " from below"
+                place = _show(target) + (beyond if target.is_finite else "")
+                raise SimplydataError(f"{_show(self._expr)} has no value as {x} goes to {place}: no case holds there, "
+                                      "so it has no limit there.")
+            return found
+
         if key != "both":
             side = FROM_SIDES[key]
-            found = _guarded(sp.limit, self._expr, x, target, dir=side, what="SymPy limit")
+            found = _guarded(sp.limit, beside(side), x, target, dir=side, what="SymPy limit")
         else:
             side = "+-" if target.is_finite else "+"
             try:
-                found = _guarded(sp.limit, self._expr, x, target, dir=side, what="SymPy limit")
+                if cases and side == "+-":  # each side has its own case
+                    raise ValueError
+                found = _guarded(sp.limit, beside(side), x, target, dir=side, what="SymPy limit")
                 if found.has(sp.zoo) and side == "+-":  # SymPy's "complex infinity": the sides may differ
                     raise ValueError(found)
             except ValueError:
-                above = _guarded(sp.limit, self._expr, x, target, dir="+", what="SymPy limit")
-                below = _guarded(sp.limit, self._expr, x, target, dir="-", what="SymPy limit")
-                if above != below or above.has(sp.zoo):
+                above = _guarded(sp.limit, beside("+"), x, target, dir="+", what="SymPy limit")
+                below = _guarded(sp.limit, beside("-"), x, target, dir="-", what="SymPy limit")
+                same = above == below or bool(cases and above.is_finite and below.is_finite and _guarded(
+                    (above - below).equals, 0, what="SymPy equals"))  # two cases may write one value in two ways
+                if not same or above.has(sp.zoo):
                     raise SimplydataError(f"{_show(self._expr)} comes to different values from the two sides of {x} "
                                           f"= {_show(target)}: {_show(above)} from above and {_show(below)} from "
                                           "below, so it has no limit "
@@ -2095,7 +2202,7 @@ class Formula(_AlgebraWords, _CalculusWords):
             new = series.infinite
             print(f"{_show(self._expr)} near {x} = {point}, every term: {_show(new)}   (SymPy fps, the formal power "
                   "series)")
-            return Formula(new)
+            return Formula(new, self)
         if isinstance(up_to_power, bool) or not isinstance(up_to_power, (int, np.integer)) or up_to_power < 0:
             raise SimplydataError("up_to_power= needs a whole number, 0 or more, such as up_to_power=4.")
         point = _limit_value(sp, around, "around=")
@@ -2104,7 +2211,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         new = _guarded(sp.series, self._expr, x, point, int(up_to_power) + 1, what="SymPy series").removeO()
         print(f"{_show(self._expr)} near {x} = {point}, up to the power {up_to_power}: {_show(new)}   "
               "(SymPy series)")
-        return Formula(new)
+        return Formula(new, self)
 
 
 def _one_number(value) -> bool:
@@ -2142,21 +2249,21 @@ def formula(text=None, letters_are=None) -> Formula:
     expr = parse(text, "sdata.formula()", symbols=symbols)
     made = Formula(expr)
     letters = made._letters()
-    print(f"The formula {_show(expr)}, with the letter{'s' if len(letters) != 1 else ''} "
-          f"{_said_letters(expr.free_symbols) if letters else '(none)'}.")
+    said = f"the letter{'s' if len(letters) != 1 else ''} {_said_letters(expr.free_symbols)}" if letters else "no letters"
+    print(f"The formula {_show(expr)}, with {said}.")
     _constant_letters_note(letters)
     return made
 
 
 def _constant_letters_note(letters):
-    """e and i alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
+    """e, i and I alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
     e**x or i**2 + 1 may not expect: one line says how they were read (behaviour rule 5)."""
     names = {str(n) for n in letters}
     if "e" in names:
         print('Note: "e" is read as a letter (a number you give), not as Euler\'s number 2.71828...; for Euler\'s '
               "number write exp(1), and exp(x) for e to the power x.")
-    if "i" in names:
-        print('Note: "i" is read as a letter (a number you give), not as the square root of -1.')
+    for name in sorted({"i", "I"} & names):
+        print(f'Note: "{name}" is read as a letter (a number you give), not as the square root of -1.')
 
 
 # ---------------------------------------------------------------- solve(exactly=True)
@@ -2303,11 +2410,20 @@ def solve_exactly(texts: list, known, fast: bool, for_letter=None, letters_are=N
                               f"which to find with for_letter= (the others stay letters).\nFor example:  {example}")
     by_name = {str(s): s for eq in equations for s in eq.free_symbols}
     symbols_found = [by_name[n] for n in find]
-    found = _guarded(sp.solve, equations, symbols_found, dict=True, what="SymPy solve", hint=EXACTLY_HINT)
     joined = " and ".join(shown)
+    try:
+        found = _guarded(sp.solve, equations, symbols_found, dict=True, what="SymPy solve", hint=EXACTLY_HINT)
+    except NotImplementedError:  # SymPy's own error: cos(x) = x
+        raise SimplydataError(f"SymPy knows no exact way to solve {joined}. Leave out exactly=True: sdata.solve then "
+                              "looks for decimal solutions.") from None
     if not found:
-        print(f"{joined} has no solution SymPy can write down exactly (SymPy solve). Without exactly=True, "
-              "sdata.solve looks for decimal solutions.")
+        if _surely_no_solution(sp, equations, symbols_found):
+            print(f"{joined}: there is no solution. "
+                  + ("The equations contradict each other" if len(equations) > 1 else "No number fits the equation")
+                  + " (SymPy solve, exact; checked with SymPy groebner).")
+        else:
+            print(f"SymPy found no solution of {joined} that it can write down exactly (SymPy solve). Without "
+                  "exactly=True, sdata.solve looks for decimal solutions.")
         return _result_rows([{**{n: math.nan for n in find}, "method": "SymPy solve (exact)"}], fast)
     rows, said = [], []
     with_letters, any_number = False, set()
@@ -2474,15 +2590,79 @@ def _keep_repeating(sp, rule, said, period, x, whole):
                           'as "x > 0" and "x < 10").')
 
 
+def _surely_no_solution(sp, equations, symbols) -> bool:
+    """True only when it is proved that nothing fits, not even complex numbers: the Groebner basis of polynomial
+    equations is 1 (Hilbert's Nullstellensatz). The other letters count as letters to find too: nothing fits, whatever
+    they are. Decimals are taken as the exact numbers they stand for (50.5 is 101/2). False means not proved."""
+    others = {s for eq in equations for s in eq.free_symbols} - set(symbols)
+    found = _polynomials_of(sp, equations, [*symbols, *sorted(others, key=str)])
+    if found is None:
+        return False
+    try:
+        basis = _guarded(sp.groebner, found[0], *found[1], what="SymPy groebner", hint=EXACTLY_HINT)
+    except (SimplydataError, NotImplementedError, sp.PolynomialError):  # too long or not possible: not proved
+        return False
+    return list(basis.exprs) == [sp.S.One]
+
+
+def _said_kinds_allow(symbol, value) -> bool:
+    """False when SymPy shows that value is not what letters_are= says of the letter."""
+    facts = [f for f, v in symbol.assumptions0.items() if v is True and f in
+             ("positive", "nonnegative", "negative", "integer", "real")]
+    return all(getattr(value, f"is_{f}") is not False for f in facts)
+
+
+def _polynomials_of(sp, equations, symbols):
+    """(polynomials that are 0 exactly where the equations hold, whether there were fractions to multiply out), or
+    None when the equations are not of that kind. A bottom d of a fraction is never 0: that is one more polynomial,
+    one_over*d - 1, with a letter of its own (put first in the list of letters)."""
+    tops, bottom = [], sp.S.One
+    for eq in equations:
+        side = eq.lhs - eq.rhs
+        side = side.xreplace({f: exact_number(sp, float(f)) for f in side.atoms(sp.Float)})
+        top, below = sp.together(side).as_numer_denom()
+        if not top.is_polynomial(*symbols) or not below.is_polynomial(*symbols):
+            return None
+        tops.append(sp.expand(top))
+        bottom *= below
+    if not bottom.free_symbols & set(symbols):
+        return tops, list(symbols), False
+    one_over = sp.Dummy("one_over")
+    return tops + [sp.expand(one_over * bottom - 1)], [one_over, *symbols], True
+
+
+def _lines_that_always_cross(sp, polynomials, symbols) -> bool:
+    """Straight-line equations with one solution whatever the other letters are: as many equations as letters to find,
+    and SymPy's determinant of the numbers before those letters is a number that is not 0."""
+    if len(polynomials) != len(symbols) or not all(sp.Poly(top, *symbols).is_linear for top in polynomials):
+        return False
+    size = _guarded(sp.linear_eq_to_matrix(polynomials, symbols)[0].det, what="SymPy det", hint=EXACTLY_HINT)
+    return not size.free_symbols and size.is_zero is False
+
+
+def _all_are_listed(sp, polynomials, letters, symbols, listed: int) -> bool:
+    """True only when SymPy guarantees that the listed solutions are all: the equations are straight-line ones, or
+    SymPy solve_poly_system(strict=True), which stops when it cannot write a solution down, finds no more than these."""
+    if all(sp.Poly(top, *letters).is_linear for top in polynomials):
+        return True  # solved whole by SymPy solve_linear_system
+    try:
+        every = _guarded(sp.solve_poly_system, polynomials, *letters, strict=True, what="SymPy solve_poly_system",
+                         hint=EXACTLY_HINT)
+    except (SimplydataError, NotImplementedError, sp.polys.polyerrors.BasePolynomialError):  # too long, or not all
+        # can be written down (SymPy UnsolvableFactorError)
+        return False
+    places = {answer[-len(symbols):] for answer in every or []}
+    return len([place for place in places
+                if all(_said_kinds_allow(s, value) for s, value in zip(symbols, place))]) == listed
+
+
 def _completeness(sp, equations, symbols, listed: int) -> str:
     """Whether the solutions listed are all of them: SymPy solveset gives the whole set for one equation in one
-    letter (an endless, repeating set for sin(x) = 0); for several equations, a polynomial system is complete."""
+    letter (an endless, repeating set for sin(x) = 0); for several equations, see _all_are_listed."""
     if len(equations) == 1 and len(symbols) == 1:
         whole = _guarded(sp.solveset, equations[0], symbols[0], what="SymPy solveset", hint=EXACTLY_HINT)
         if isinstance(whole, sp.FiniteSet):  # solveset leaves out what letters_are= says; keep what fits
-            facts = [f for f, v in symbols[0].assumptions0.items() if v is True and f in
-                     ("positive", "nonnegative", "negative", "integer", "real")]
-            whole = sp.FiniteSet(*[v for v in whole if all(getattr(v, f"is_{f}") is not False for f in facts)])
+            whole = sp.FiniteSet(*[v for v in whole if _said_kinds_allow(symbols[0], v)])
         if isinstance(whole, sp.FiniteSet) and len(whole) == listed:
             return "These are all the solutions (SymPy solveset gives the same set)."
         if isinstance(whole, sp.ConditionSet):
@@ -2491,9 +2671,20 @@ def _completeness(sp, equations, symbols, listed: int) -> str:
             return "SymPy found these solutions; some hold only for some values of the other letters."
         return (f"SymPy found these solutions; there are more. The whole set (SymPy solveset) is {whole}"
                 + (", which repeats without end." if whole.has(sp.ImageSet) else "."))
-    if all(eq.lhs.is_polynomial(*symbols) and eq.rhs.is_polynomial(*symbols) for eq in equations):
+    found = _polynomials_of(sp, equations, symbols)
+    if any(eq.free_symbols - set(symbols) for eq in equations):  # x + y = a: other letters stay
+        if found is None or found[2] or not _lines_that_always_cross(sp, found[0], symbols):
+            return "SymPy found these solutions; for some values of the other letters there may be others, or none."
         return "These are all the solutions (the equations are polynomials, which SymPy solves completely)."
-    return "SymPy found these solutions; there may be more."
+    if found is None:
+        return "SymPy found these solutions; there may be more."
+    polynomials, letters, fractions = found
+    if not _all_are_listed(sp, polynomials, letters, symbols, listed):
+        return "SymPy found these solutions; there may be more that it cannot write down."
+    if fractions:
+        return ("These are all the solutions (with the fractions multiplied out the equations are polynomials, which "
+                "SymPy solves completely).")
+    return "These are all the solutions (the equations are polynomials, which SymPy solves completely)."
 
 
 # ---------------------------------------------------------------- show_as_fraction (numbers and grids)

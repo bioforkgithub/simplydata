@@ -621,6 +621,12 @@ def _curve_text(y, x, beta) -> str:
     return f"{y} = " + " ".join(parts)
 
 
+def _line_text(y, x, slope, intercept) -> str:
+    """volts = 5.07 * amperes - 0.0433"""
+    num = _st()._num
+    return f"{y} = {num(slope)} * {x} {'-' if intercept < 0 else '+'} {num(abs(intercept))}"
+
+
 def _least_squares_row(step, x, y, xs, ys, where=""):
     """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
     from scipy import stats
@@ -797,7 +803,7 @@ class FittingWords:
               f'{num(row["slope 95 % CI low"])} to {num(row["slope 95 % CI high"])}). '
               f'R squared = {r2:.2f}: "{x}" explains about {round(r2 * 100)} % of the differences in "{y}".')
         print(st._p_sentence(p, "there were truly no slope", "a slope this steep or steeper", "that there is no slope"))
-        print(f"Line: {y} = {num(slope)} * {x} + {num(intercept)}, by least squares over {n} rows. "
+        print(f"Line: {_line_text(y, x, slope, intercept)}, by least squares over {n} rows. "
               "A link does not show that one thing causes the other.")
         residuals = ys - (intercept + slope * xs)
         for note in st._shape_notes([(None, residuals)], what="the distances from the line"):
@@ -983,8 +989,8 @@ class FittingWords:
         print(f'Straight lines of "{y}" against "{x}" for each "{for_each}" (each slope with its 95 % CI and '
               "p-value in the table):")
         for row in rows[:st.GROUPS_SHOWN]:
-            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): {y} = {num(row["slope"])} * {x} + '
-                  f'{num(row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
+            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): '
+                  f'{_line_text(y, x, row["slope"], row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
                   f'{num(row["slope 95 % CI high"])}, {st._p_shown(row["p-value"])}; '
                   f'R squared = {row["R squared"]:.2f}.')
         if len(rows) > st.GROUPS_SHOWN:

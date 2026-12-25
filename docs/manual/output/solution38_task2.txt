@@ -1,0 +1,4 @@
+The formula (x + 5)**2, with the letter x.
+(x + 5)**2 multiplied out: x**2 + 10*x + 25   (SymPy expand)
+The formula x**2 - 25, with the letter x.
+x**2 - 25 as a product: (x - 5)*(x + 5)   (SymPy factor)

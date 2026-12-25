@@ -85,7 +85,7 @@ def maths_function_list(width: int = 78) -> str:
         lines.extend(textwrap.wrap("; ".join(names), width=width, initial_indent="  ", subsequent_indent="  "))
     lines.append("")
     lines.append('For example:  numbers.take_function("bessel J", order=1)   or   numbers.take_function("erfinv")')
-    lines.append('Inside formula text the same names work with _ for spaces: sdata.formula("bessel_j(1, x)")')
+    lines.append('Most of them also work inside formula text, with _ for spaces: sdata.formula("bessel_j(1, x)")')
     return "\n".join(lines)
 
 
@@ -101,8 +101,9 @@ class FunctionWords:
         (or "inverse error function"), "hyperbolic sine", "legendre polynomial" (degree=3), "lambert W", "zeta" ...
         numbers.take_function() with no name lists them all, group by group. The other inputs of a function are
         options with plain names (order=, degree=, a=, b= ...): a number, or numbers of the same shape. The library
-        names work too ("jv", "special.erfinv", "np.sinh"), and the same names work inside formula text with _ for
-        spaces (sdata.formula("bessel_j(1, x)"), table.add_column("y", "erfinv(share)")). Where a function has no
+        names work too ("jv", "special.erfinv", "np.sinh"). Most of these functions also work inside formula text, with
+        _ for spaces (sdata.formula("bessel_j(1, x)"), table.add_column("y", "erfinv(share)")); some are written
+        shorter there (arcsin, cbrt) and some work only here: the manual's complete list says which. Where a function has no
         value (erfinv of 2, a log of a negative number) the answer is empty and a note says how many; an answer too
         big to hold is inf. simplydata numbers are real numbers: a function whose answers are complex numbers
         (hankel H1, faddeeva, spherical harmonic) gives their real part, or part="imaginary", "size" or "angle".

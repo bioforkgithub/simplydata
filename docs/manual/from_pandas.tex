@@ -889,10 +889,10 @@ The Polars guide has a page for readers who move the other way, from pandas to P
 \href{https://docs.pola.rs/user-guide/migration/pandas/}{Coming from pandas}.
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
-after batches 29-32). pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
+pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
 top level, and the rolling, expanding, ewm and resample objects, 800 names. 695 lead to a simplydata word or option
-(since batches 30 and 31 also the running and rolling summaries, group functions, padding and other text steps,
+(also the running and rolling summaries, group functions, padding and other text steps,
 JSON text, HDF5 and .ods files), one still hands over to pandas for now (\code{DataFrame.style}: simplydata
 colours cells by their value in a .html file, and the other cell formats are left to pandas), 103 are left to
 pandas on purpose, each with its reason in \code{sdata.help()} (no row index and no \code{pipe}; object settings,

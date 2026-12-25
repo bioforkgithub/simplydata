@@ -289,6 +289,7 @@ def _starts(step, names, start, limits, needed: bool, example):
         raise SimplydataError(
             f"{step}() needs a start value for {_list_words(missing)} (or a range with two ends in between=), "
             f"for example {example}."
+            + (" Or add exactly=True for the exact solutions (SymPy), which needs no start." if step == "solve" else "")
         )
     return out
 
@@ -1371,13 +1372,16 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
             print(f"Note: the solution is outside between= ({_range_words(low, high)}).")
         return _result([{name: root, "left minus right": check, "method": "the secant method"}], fast)
     coefficients = formula.polynomial()
+    over_bottoms = coefficients is None and not has_limits
+    if over_bottoms:  # 4.5/7.5 = 5.4/ec: a straight-line equation once the bottoms are multiplied out
+        coefficients = formula.linear_over_bottoms()
     if coefficients is None or has_limits:
         raise SimplydataError(
             f"solve() needs between=[low, high] or start= for {text}" +
             (" (it is not a polynomial, so its solutions cannot all be listed)" if coefficients is None else "") +
             f". For example {_solve_example()}."
         )
-    return _solve_polynomial(text, name, coefficients, gap, fast)
+    return _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms)
 
 
 def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=False):
@@ -1420,7 +1424,7 @@ def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=Fals
     return _result([{name: root, "left minus right": check, "method": "fixed-point iteration"}], fast)
 
 
-def _solve_polynomial(text, name, coefficients, gap, fast):
+def _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms=False):
     coefficients = list(coefficients)
     while len(coefficients) > 1 and coefficients[-1] == 0:
         coefficients.pop()
@@ -1450,8 +1454,15 @@ def _solve_polynomial(text, name, coefficients, gap, fast):
         more = "more " if real else ""
         print(f"{len(other)} {more}solution{'s are' if len(other) > 1 else ' is'} not real number"
               f"{'s' if len(other) > 1 else ''}: {_list_words(_complex_words(z) for z in other)}.")
-    print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its companion "
-          "matrix, as R polyroot(). Solutions that appear twice are listed twice.")
+    if over_bottoms:
+        print("Method: with the bottoms multiplied out this is a straight-line (linear) equation, which has exactly one "
+              "solution, and no bottom is 0 there; NumPy polyroots divides to find it, as R polyroot().")
+    elif degree == 1:  # NumPy polyroots divides here: no companion matrix, and one solution
+        print("Method: a straight-line (linear) equation has exactly one solution; NumPy polyroots divides to find it, "
+              "as R polyroot().")
+    else:
+        print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its "
+              "companion matrix, as R polyroot(). Solutions that appear twice are listed twice.")
     rows = []
     for r in real:
         rows.append({name: r, "solution": _show(r), "real number": "yes", "left minus right": gap(r),
@@ -1484,8 +1495,14 @@ def _solve_system(texts, names, formulas, limits, start, method, fast):
         matrix = np.array([[parts.get(n, 0.0) for n in names] for parts, _ in linear])
         right = np.array([-constant for _, constant in linear])
         if np.linalg.matrix_rank(matrix) < len(names):
-            raise SimplydataError("These equations do not pin down one answer: some say the same thing, or "
-                                  "contradict each other. Check them, or drop one name with known={...}.")
+            biggest = float(np.max(np.abs(right))) or 1.0  # the right sides on the scale of 1, for the rank
+            with_right = np.column_stack([matrix, right / biggest])
+            if np.linalg.matrix_rank(with_right) > np.linalg.matrix_rank(matrix):  # Rouche-Capelli
+                raise SimplydataError("These equations do not pin down one answer: they contradict each other, so there "
+                                      "is no solution (as two parallel lines never meet). Check them for a slip.")
+            raise SimplydataError("These equations do not pin down one answer: some say the same thing, so there are "
+                                  "endless solutions. Add an equation that says something new, or fix one name with "
+                                  "known={...}. With exactly=True the endless solutions are shown as a rule.")
         place = np.linalg.solve(matrix, right)
         print(f"{_list_words(texts)} when {_places(names, place)}.")
         print("Method: the equations are straight-line (linear), so they were solved exactly (Gaussian "

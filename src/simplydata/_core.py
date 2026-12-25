@@ -472,6 +472,7 @@ class BaseChart:
         one word runs (the outermost word the user called) shares one memory."""
         from ._cite import _frames, outermost_word
 
+        object.__setattr__(self, "_shown_in_cell", None)  # changed after show(): the end of the cell shows it again
         history = self.__dict__.get("_history")
         if history is None:  # a page of charts, or a chart made before undo existed
             history = []
@@ -814,6 +815,9 @@ class BaseChart:
             from .words.mpl_gaps import page_border
 
             page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
+            from .words.text import say_notes_out_of_sight
+
+            say_notes_out_of_sight(fig)
         self._cache = fig
         return fig
 
@@ -1173,12 +1177,17 @@ class BaseChart:
         manager.canvas.figure = fig
         fig.set_canvas(manager.canvas)
         plt.show()
+        no_window = str(plt.get_backend()).lower() in _NO_WINDOW_BACKENDS
+        if not no_window:  # shown now, so not a second time when .show() is the last line of a notebook cell
+            from ._shown_once import _shell
+
+            object.__setattr__(self, "_shown_in_cell", getattr(_shell(), "execution_count", None))
         # pyplot keeps every figure it opened until it is closed. A window that stays open after plt.show()
         # returns (interactive mode: notebooks with %matplotlib widget, IPython with a window backend) belongs to
         # the user, who closes it; otherwise plt.show() has finished with it (it blocked until the window was
         # closed, or the backend draws no window, as in scripts and tests), so it is closed here, and the next
         # show() or save() draws on a new figure
-        if not plt.isinteractive() or str(plt.get_backend()).lower() in _NO_WINDOW_BACKENDS:
+        if not plt.isinteractive() or no_window:
             plt.close(manager.num)  # by number: the window now shows the chart's figure, not the holder
             self._cache = None
         return self
@@ -1208,6 +1217,12 @@ class BaseChart:
         frame = numbers_drawn(self._render())
         print(summary(frame))
         return table(frame)
+
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after .show() showed the chart (_shown_once.py)."""
+        from ._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
 
     def _repr_png_(self):
         """Lets Jupyter, VS Code and Spyder show the chart automatically."""

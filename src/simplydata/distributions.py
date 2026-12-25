@@ -843,7 +843,7 @@ def distribution(name=None, *values, **parameters) -> Distribution:
 
     distribution = sdata.distribution("normal", average=50, standard_deviation=10)
     then distribution.find_chance_that_value(is_above=80), distribution.find_percentile(95), distribution.make_random_numbers(how_many=100, with_seed=1).
-    Every other SciPy distribution by its plain name (families for 100 %): "skew normal", "truncated normal", "beta
+    Every other SciPy distribution by its plain name: "skew normal", "truncated normal", "beta
     binomial", "noncentral t", "log-logistic", "zipf" ... with plain parameters (location=, scale=, shape=, and a
     name for what each shape does): sdata.distribution("skew normal", shape=4, location=10, scale=2); SciPy's names
     work too (sdata.distribution("skewnorm", a=4, loc=10, scale=2)). Joint distributions of several values:

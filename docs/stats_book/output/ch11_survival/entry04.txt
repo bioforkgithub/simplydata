@@ -18,5 +18,5 @@ Actuarial life table: rows lost in an interval count as followed for half of it 
     365 to 730: 34 at the start, 11 lost, 11 with the event; effective at risk 28.5; survival at the start 0.635.
     730 to end: 12 at the start, 10 lost, 2 with the event; effective at risk 7.00; survival at the start 0.390.
 Method: actuarial life table with intervals starting at 0, 365 and 730 (the last open), as R KMsurv::lifetab(tis, ninit, nlost, nevent) on the counts of "days" and "died" = "yes".
-Kept 3 of 6 rows where treatment is "new medicine". (The table was changed: table.undo() takes back this line. To keep the original, start the chain with table.make_copy(); if you only want to step back, undo() is lighter, because it needs no second copy of the table.)
+Kept 3 of 6 rows where treatment is "new medicine". The table was changed (table.undo() takes it back).
 Kept 1 of 3 rows where interval start is 365.

@@ -1,0 +1,10 @@
+The formula 10*sin(pi*angle/180), with the letter angle.
+10*sin(pi*angle/180) at angle = 30: 5   (SymPy subs and evalf)
+Added the column "height"; the table now has 2 columns.
+   angle     height
+0      0   0.000000
+1     30   5.000000
+2     60   8.660254
+3     90  10.000000
+The sine of degrees of every number: the sine of an angle in degrees. SciPy: special.sindg(numbers).
+[0.       , 0.5      , 0.8660254, 1.       ]

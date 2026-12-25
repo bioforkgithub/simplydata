@@ -39,6 +39,7 @@ from .learn import COAST_LESSON  # S3c-3
 from .learn import PLANNING_LESSON  # S3d-1
 from .learn import CAUSE_LESSON  # S3d-2
 from .learn import BAYES_LESSON  # S3d-3
+from .learn import EXACT_MATHS_LESSON
 
 TRACK_NAMES = ("python", "beginner")
 DAYS_IN_A_TRACK = 30
@@ -62,7 +63,9 @@ MANUAL_ONLY_LESSONS = (RISKS_LESSON, FORECASTS_LESSON, SYSTEMS_LESSON, OUTLIERS_
                        # S3d-2: cause and effect from observational data, with R (a "more" lesson)
                        CAUSE_LESSON,
                        # S3d-3: Bayesian answers, with R (rstanarm is a large optional package)
-                       BAYES_LESSON)
+                       BAYES_LESSON,
+                       # exact maths with sdata.formula and sdata.solve (SymPy, an optional extra)
+                       EXACT_MATHS_LESSON)
 
 TRACKS = {
     "python": dict(
@@ -906,6 +909,7 @@ UNITS = {
             "sdata.show_lesson(20, solutions=True)."],
         more=_more("sdata.show_lesson(19), example 3: where a formula is smallest or biggest, and solving an equation "
                    "(sdata.find_where_smallest, sdata.find_where_biggest, sdata.solve)",
+                   f"sdata.show_lesson({lesson_number(EXACT_MATHS_LESSON)}), exact maths step by step",
                    "sdata.show_lesson(20), example 3: values between the points you measured, and maps "
                    "(find_values_at, make_map_of)"),
         recall=[

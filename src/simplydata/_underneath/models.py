@@ -65,7 +65,7 @@ ENTRIES = [
         choices=("precision weights, as R lm(weights =): statsmodels WLS; for the other outcomes GLM(var_weights=). "
                  "Not freq_weights, which would change the degrees of freedom.",),
         python_note="simplydata's standard errors of a least-squares fit are R's method, summary.lm()'s chol2inv() of "
-                    "the QR factor, done with NumPy's QR and LAPACK's dpotri (approved by Manish 2026-11-22); "
+                    "the QR factor, done with NumPy's QR and LAPACK's dpotri; "
                     "statsmodels' WLS above gives the same numbers here, to 1e-9.",
         also="Rows with weight 0 are left out first, as R does (statsmodels would count them in the degrees of "
              "freedom); negative weights are refused. " + SENTENCE,
@@ -716,7 +716,7 @@ ENTRIES = [
                  "treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.",
                  "a linear model by least squares, as R lm(marks ~ hours + breakfast + class).",),
         python_note="simplydata's standard errors of a least-squares fit are R's method, summary.lm()'s chol2inv() of "
-                    "the QR factor, done with NumPy's QR and LAPACK's dpotri (approved by Manish 2026-11-22); "
+                    "the QR factor, done with NumPy's QR and LAPACK's dpotri; "
                     "statsmodels' OLS above gives the same numbers here, to 1e-9.",
         also="simplydata also tests each group column as a whole (an F test), gives R squared, AIC and BIC, and "
              "checks the model (residuals, rows per effect, columns that say the same thing). " + SENTENCE,

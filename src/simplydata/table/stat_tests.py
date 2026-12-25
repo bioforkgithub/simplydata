@@ -91,6 +91,7 @@ from .._errors import SimplydataError, choice_error, friendly
 from .rows import _NOT_GIVEN  # samples= / with_seed= of compare_shape_to: given or not
 from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, batch_for_tables, need_memory
 from .._stats import _plain_name
+from .._maths_functions import formula_hint
 from .columns import (CONSTANTS, FORMULA_HELP, FUNCTION_SPELLINGS, FUNCTIONS, SPECIAL_FUNCTIONS, TABLE_FUNCTIONS,
                       _formula_error, _FormulaReader, _is_number, special_function)
 from .summaries import GROUPS_IN_SENTENCE as GROUPS_SHOWN
@@ -649,12 +650,9 @@ def _shape_notes(named_values, what="the values") -> list[str]:
 # ---------------------------------------------------------------------------- fit_formula reader
 FIT_FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1),
                  **{name: FUNCTIONS[name] for name in ("sin", "cos", *SPECIAL_FUNCTIONS)},
-                 "arctan": (1, 1), "arcsin": (1, 1), "arccos": (1, 1), "arctan2": (2, 2)}
-# the inverse trigonometric functions are NumPy's own (NIST Roszman1 needs arctan); R's names work too
-FIT_NUMPY = {"arctan": np.arctan, "arcsin": np.arcsin, "arccos": np.arccos}
-FIT_SPELLINGS = {"atan": "arctan", "asin": "arcsin", "acos": "arccos", "atan2": "arctan2"}
+                 "round": (1, 2)}
 # gamma and beta are also usual names for values to find: written without brackets they are values
-FIT_NAMES_FREE = ("gamma", "beta", *TABLE_FUNCTIONS)  # the maths family's names too (families for 100 %, 2.3)
+FIT_NAMES_FREE = ("gamma", "beta", "log2", *TABLE_FUNCTIONS)  # the maths family's names too (families for 100 %, 2.3)
 FIT_HELP = (
     "A formula to fit has the column to fit on the left of =, and on the right:\n"
     "  column names               hours  (names with spaces go in backticks: `max temp`)\n"
@@ -667,12 +665,16 @@ FIT_HELP = (
     "  sin(x)  cos(x)  tan(x)     sine, cosine, tangent (x in radians); pi is 3.14159...\n"
     "  arctan(x)  arcsin(x)       the angle (in radians) whose tangent or sine is x; arccos(x) too\n"
     "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi (as R atan2(y, x))\n"
+    "  log10(x)  log2(x)          log to base 10, and log to base 2 (as NumPy)\n"
+    "  log1p(x)                   log(1 + x), exact also for x near 0 (as NumPy)\n"
+    "  floor(x)  ceil(x)          round down, round up; round(x) or round(x, 1) to the nearest\n"
+    "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
     "  erf(x)  erfc(x)            error function, and 1 - erf(x)\n"
     "  gamma(x)  lgamma(x)        gamma function, and the log of its size (as R)\n"
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
     "  besselJ(x, nu)             Bessel function of the first kind, order nu (as R)\n"
     "  sinc(x)                    sin(pi x) / (pi x), and 1 at x = 0 (as NumPy sinc)\n"
-    "  bessel_j(1, x)  erfinv(x)  the maths functions of numbers.take_function, by formula name (_ for spaces),\n"
+    "  bessel_j(1, x)  erfinv(x)  most maths functions of numbers.take_function, by formula name (_ for spaces),\n"
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     'Example: table.fit_formula("marks = a * hours + b")   (with sdata.get_example("marks"))'
 )
@@ -711,7 +713,7 @@ class _FitReader(_FormulaReader):
         return out
 
     def _value_name(self, name):
-        if (name in FIT_FUNCTIONS and name not in FIT_NAMES_FREE) or name in ("round",):
+        if name in FIT_FUNCTIONS and name not in FIT_NAMES_FREE:
             raise _fit_error(f"{name} needs brackets after it, for example {name}(hours).")
         close = difflib.get_close_matches(name, [str(c) for c in self.columns], n=1, cutoff=0.8)
         if close and len(name) > 1:
@@ -766,12 +768,10 @@ class _FitReader(_FormulaReader):
     def _fit_call(self, node):
         if isinstance(node.func, ast.Name) and node.func.id in FUNCTION_SPELLINGS:
             node.func.id = FUNCTION_SPELLINGS[node.func.id]
-        if isinstance(node.func, ast.Name) and node.func.id in FIT_SPELLINGS:
-            node.func.id = FIT_SPELLINGS[node.func.id]
         if not isinstance(node.func, ast.Name) or node.func.id not in FIT_FUNCTIONS:
             name = node.func.id if isinstance(node.func, ast.Name) else self._snippet(node.func)
             guess = difflib.get_close_matches(name, list(FIT_FUNCTIONS), n=1)
-            hint = f" Did you mean {guess[0]}()?" if guess else ""
+            hint = formula_hint(name, FIT_FUNCTIONS) or (f" Did you mean {guess[0]}()?" if guess else "")
             raise _fit_error(f'"{name}()" is not allowed in a formula to fit.{hint}')
         name = node.func.id
         if node.keywords or any(isinstance(a, ast.Starred) for a in node.args):
@@ -783,13 +783,12 @@ class _FitReader(_FormulaReader):
         if name in SPECIAL_FUNCTIONS:
             inside = [self._node(a) for a in node.args]
             return lambda p, d: special_function(name, *(f(p, d) for f in inside))
-        if name == "arctan2":
-            first, second = (self._node(a) for a in node.args)
-            return lambda p, d: np.arctan2(first(p, d), second(p, d))
         inner = self._node(node.args[0])
-        if name in FIT_NUMPY:
-            numpy_function = FIT_NUMPY[name]
-            return lambda p, d: numpy_function(inner(p, d))
+        if name == "round":  # NumPy round, as add_column rounds: halves go to the even number
+            digits = node.args[1].value if len(node.args) == 2 and isinstance(node.args[1], ast.Constant) else 0
+            if (len(node.args) == 2 and not isinstance(node.args[1], ast.Constant)) or type(digits) is not int or digits < 0:
+                raise _fit_error("round(x, 1) needs a whole number of decimal places, like 0, 1 or 2.")
+            return lambda p, d: np.round(inner(p, d), digits)
         if name == "exp":
             return lambda p, d: np.exp(inner(p, d))
         if name == "sqrt":
@@ -1637,7 +1636,7 @@ class StatTestWords:
         Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
         adjusted by Hochberg's method, WRS2's own default (the printout says so: the default pair tests here use
         Holm's). WRS2's lincon gives no test statistic or degrees of freedom for each pair, so its table has none.
-        With matched_by="name" (book gaps, batch C) each pair is compared on the trimmed average of the differences,
+        With matched_by="name" each pair is compared on the trimmed average of the differences,
         name by name, R WRS2::rmmcp, with Hochberg's adjustment (R p.adjust) and WRS2's intervals at 1 - 0.05 / the
         number of pairs. Two group columns stop and say how to compare the pairs inside each group of the other.
         sides=1 with higher= or lower= (as on compare_averages_of) asks a one-sided question where the parent has
@@ -2287,8 +2286,8 @@ class StatTestWords:
         empty cell in any listed column are left out with a note. Box's M is very sensitive to values that are not
         bell-shaped. compare_averages_of() uses Welch's
         test by default, which does not need equal spreads.
-        A list of columns without groups, with against=, tests the covariance matrix of the columns itself (statsmodels
-        batch 5): against="no links" (no links between the columns, statsmodels test_cov_diagonal, as R
+        A list of columns without groups, with against=, tests the covariance matrix of the columns itself:
+        against="no links" (no links between the columns, statsmodels test_cov_diagonal, as R
         psych::cortest.bartlett()), against="same spread and no links" (test_cov_spherical), against=[["x1", "x2"],
         ["x3"]] (no links between those blocks, test_cov_blockdiagonal) or against=grid, a grid of numbers made with
         sdata.number_grid() (that covariance matrix, test_cov):
@@ -2299,7 +2298,7 @@ class StatTestWords:
         sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question
         with the 2-group tests whose parent has one: test_method="f" (R var.test(alternative =)), "ansari" and
         "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
-        same_within=0.5 asks whether the groups are equally spread out within a margin (statsmodels batch 6): Wellek's
+        same_within=0.5 asks whether the groups are equally spread out within a margin: Wellek's
         equivalence test of the spreads, statsmodels equivalence_scale_oneway with its defaults (the distance of each
         value from its group's median, Brown-Forsythe's ANOVA). The margin is Wellek's psi of those distances, in
         standard deviations (0.25 strict, 0.5 liberal), turned into statsmodels' Cohen's f squared by wellek_to_f2.
@@ -3034,7 +3033,7 @@ class StatTestWords:
         the one-sample Hotelling's T-squared test (statsmodels test_mvmean): are the averages, together, those numbers?
         Rows with an empty cell in any listed column are left out with a note. It looks in any direction (no sides=).
         The result also has the interval of each average ("average of marks 95 % CI low" and "... high"; statsmodels
-        confint_mvmean(), each average on its own, as R t.test()); interval=90 sets their level (statsmodels batch 5).
+        confint_mvmean(), each average on its own, as R t.test()); interval=90 sets their level.
         interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
         (SciPy confidence_interval(confidence_level=); R BSDA::z.test(conf.level =) for the z-test) and of the effect
         size (R effectsize ci =); the column names follow it ("average 90 % CI low"). same_within= and

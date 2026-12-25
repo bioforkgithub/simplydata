@@ -352,7 +352,7 @@ def test_word_compare_shapes_anderson_darling_identical(monkeypatch):
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            plain = stats.anderson_ksamp([A, B, c], midrank=True, method=stats.PermutationMethod(
+            plain = stats.anderson_ksamp([A, B, c], variant="midrank", method=stats.PermutationMethod(
                 n_resamples=999, rng=np.random.default_rng(1)))
     assert got[0]["p-value"] == plain.pvalue
 

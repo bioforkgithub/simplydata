@@ -22,7 +22,8 @@ from .._memory_guard import need_memory
 from .._typing import _Same
 from . import _colour_scale as scales
 from . import second_cues as cues
-from ._helpers import check, check_thickness, check_transparency, colour_role, default_colour, opacity, palette_for
+from ._helpers import (check, check_thickness, check_transparency, colour_role, default_colour, opacity, palette_for,
+                       whole_levels)
 
 THREE_D = "3d"
 
@@ -1222,6 +1223,9 @@ def _draw_rings(ctx, x, y, value, transparency=None):
     rings = list(pd.unique(cells[n["y"]]))
     if ch._ordered(cells[n["y"]]):
         rings = sorted(rings)
+    if len(ctx.axes) > 1 and (ctx.settings.get("split") or {}).get("same_y", True):
+        # small charts share one set of ring names: every chart gets the rings of the whole table, in its order
+        rings = whole_levels(table, n["y"]) or rings
     cmap, norm, extend = _scale(ctx, cells[n["value"]].to_numpy(float), "draw_heatmap")
     ax = ctx.ax
     ax.set_theta_zero_location("N")
@@ -1230,6 +1234,8 @@ def _draw_rings(ctx, x, y, value, transparency=None):
         part = cells[cells[n["y"]] == ring]
         if ch._ordered(part[n["x"]]):
             part = part.sort_values(n["x"])
+        if part.empty:  # a ring that this small chart has no numbers for stays blank
+            continue
         width = 2 * np.pi / len(part)
         theta = np.arange(len(part)) * width + width / 2
         ax.bar(theta, np.ones(len(part)), width=width, bottom=k, align="center",
@@ -1554,7 +1560,7 @@ def _xyz_or_none(word, x, y, z, example):
 
 
 class Gallery56Words:
-    """The new chart words of the matplotlib gallery batches 5 and 6."""
+    """More chart words, for 3D charts and flows."""
 
     @friendly
     def draw_contour_3d(self: _Same, x=None, y=None, z=None, filled=True, transparency=None, thickness=None,

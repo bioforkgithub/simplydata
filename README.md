@@ -276,7 +276,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **772 words (commands) in 67 groups, with 693 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
-91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), checked by 51751 reliability checks.** Every word hands the work to
+91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), checked by 51749 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]`, `[venn]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -297,7 +297,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 715 of the
-772 words with the package underneath, and with R where R has the method (51751 checks). 27 more words are run there
+772 words with the package underneath, and with R where R has the method (51749 checks). 27 more words are run there
 but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
 counts are made again from the code and the report with every change.
 
@@ -320,8 +320,8 @@ import simplydata as sdata
 sdata.show_lesson(1)
 ```
 
-There are thirty-seven short lessons, from your first chart and table to models, survival, meta-analysis and
-Bayesian answers; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
+There are thirty-eight short lessons, from your first chart and table to models, survival, meta-analysis,
+Bayesian answers and exact maths; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
 an example you can run, says what every line does, explains the idea behind it (average or median, standard
 deviation or standard error, p-values) and ends with a small task to try yourself.
 
@@ -363,7 +363,7 @@ the manual for each lesson and word, and the answers at the back.
 ### Manual
 
 **[The simplydata manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf)** has everything in one book:
-all thirty-seven lessons with the real charts and output they make, every word explained (its options,
+all thirty-eight lessons with the real charts and output they make, every word explained (its options,
 an example you can run and the library that does the work underneath), the data science ideas
 behind the numbers (average or median, standard deviation or standard error, confidence intervals,
 p-values, effect sizes, and which statistical test to use when), and a worked solution for every

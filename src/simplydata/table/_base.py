@@ -168,11 +168,17 @@ def whole_with_gaps(native_column) -> bool:
 
 
 def _whole_shown(shown, whole_from=None):
-    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
+    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers, and -0.0
+    shown as 0.0.
     whole_from= is the whole table the rows come from (a few rows may have no empty cell).
 
     Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
-    would show empty cells two ways)."""
+    would show empty cells two ways); a column of pandas' own Float64 keeps the <NA> pandas shows for it."""
+    minus_zero = [name for name in shown.columns if _has_minus_zero(shown[name])]
+    if minus_zero:  # -0.0 is 0: shown as 0.000000, not -0.000000; the table itself keeps it
+        shown = shown.copy()
+        for name in minus_zero:
+            shown[name] = shown[name] + 0.0
     if whole_from is not None and whole_from.implementation.is_pandas():
         native = whole_from.to_native()
         names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
@@ -180,12 +186,39 @@ def _whole_shown(shown, whole_from=None):
         names = [name for name in shown.columns if whole_with_gaps(shown[name])]
     if not names:
         return shown
-    import numpy as np
+    import pandas as pd
 
     shown = shown.copy()
-    for name in names:
-        shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
+    for name in names:  # pd.isna: an empty cell of pandas' own Float64 is pd.NA, which cannot be compared
+        shown[name] = _as_they_are([value if pd.isna(value) else int(value) for value in shown[name].tolist()],
                                    shown.index)
+    return shown
+
+
+def _has_minus_zero(native_column) -> bool:
+    """A pandas column of decimals with a -0.0 in it, such as cosine_of_degrees(90) (SciPy cosdg)."""
+    import numpy as np
+
+    if getattr(getattr(native_column, "dtype", None), "kind", None) != "f":
+        return False
+    values = native_column.to_numpy(dtype=float, na_value=np.nan)
+    return bool(((values == 0) & np.signbit(values)).any())
+
+
+def whole_numbers_shown(shown, columns):
+    """A pandas table to show, with these columns of rounded decimals written as whole numbers: 429, not 429.0. Empty
+    and endless cells stay as they are, and so does a column with a number too big for a decimal to hold every digit
+    (1e+300)."""
+    import numpy as np
+    import pandas as pd
+
+    shown = shown.copy()
+    for name in columns:
+        values = shown[name].tolist()
+        finite = [not pd.isna(value) and bool(np.isfinite(value)) for value in values]
+        if all(abs(value) < WHOLE_LIMIT for value, is_finite in zip(values, finite) if is_finite):
+            shown[name] = _as_they_are([int(value) if is_finite else value for value, is_finite in zip(values, finite)],
+                                       shown.index)
     return shown
 
 
@@ -319,7 +352,15 @@ class BaseTable:
             if fast and type(native).__module__.split(".")[0] == "pandas":
                 import polars as pl
 
-                native = pl.from_pandas(native)
+                try:
+                    native = pl.from_pandas(native)
+                except (OverflowError, ValueError):  # pyarrow's words for a whole number int64 cannot hold
+                    from ..numbers._base import stop_if_too_big
+
+                    for name in native.columns:
+                        stop_if_too_big(name, native[name], "Make the table without fast=True first (then "
+                                                            "sdata.table(table, fast=True) makes a fast one of it). ")
+                    raise
             if native is data:  # the user's own pandas or Polars table: later changes to it must not reach this one
                 native = _independent_native(native)
             # simplydata tables keep no row index (G12, approved): a pandas index is dropped here, not kept as a
@@ -405,7 +446,7 @@ class BaseTable:
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). table.redo()
+        """Put back the step the last undo() took back. table.redo()
 
         As in every editor: table.undo() then table.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -459,7 +500,11 @@ class BaseTable:
         A plain backup = table gives the same table a second name, not a copy (pandas df.copy(), Polars
         df.clone(), R copies on change).
         """
-        return self.__copy__()
+        from ._same_line import line_run
+
+        copied = self.__copy__()
+        line_run(copied)["said"] = True  # the steps of this line change the copy only: no reminder how to keep the
+        return copied  # original (_row_sentences.changed_hint); a later line on the copy gets it again
 
     def __copy__(self):
         """copy.copy(table) and copy.deepcopy(table) give the same independent copy as table.make_copy()."""
@@ -973,7 +1018,7 @@ class BaseTable:
         """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
-        not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+        not change, and in a notebook the rows are not shown a second time.
         for_each_group_in= shows the first rows of each group, the rows keep_first_rows(2, for_each_group_in="class")
         keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
         """

@@ -331,6 +331,7 @@ class MoreNumberWords:
     def _trig(self, func, full_turn):
         """full_turn= (reflex names #17, approved by Manish 2026-12-02): how big a full turn of the numbers is,
         "radians" (2 x pi, NumPy's own, the default), "degrees" (360) or a number such as 24 for hours."""
+        from .._maths_functions import looks_like_degrees
         from ..table.places import full_turn_of
 
         word = f"take_{func.__name__}"
@@ -351,6 +352,9 @@ class MoreNumberWords:
         else:
             unit, call = f"a full turn of {turn:g}", f"np.{func.__name__}({self._name} * 2 * np.pi / {turn:g})"
         print(f"The {func.__name__} of every number; angles in {unit}. NumPy: {call}")
+        if radians and looks_like_degrees(values):
+            print(f"Note: these numbers look like degrees. If they are, write {self._name}.{word}(full_turn=360); "
+                  f"{self._name}.undo() takes this step back.")
         return self._change(f"take {func.__name__}" + ("" if radians else f" (full turn {turn:g})"), new)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})

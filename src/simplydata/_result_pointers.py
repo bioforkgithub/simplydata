@@ -65,12 +65,12 @@ def _columns_for(kind: str, columns: list[str]) -> list[str]:
 
 
 class ResultNumber(float):
-    """D7 (approved by Manish 2026-11-30): a word that gives back a plain number where SciPy gives a result object
+    """A word that gives back a plain number where SciPy gives a result object
     (r = table.find_correlation_between("hours", "marks"), as SciPy pearsonr) still gives a plain number: it adds,
     rounds and prints as one. The SciPy habits stop kindly: unpacking it (r, p = ...) and reading .statistic
     or .pvalue point to show="result table", which gives every number of the result as one row. So does a next
-    word (....sort_by("hours")): the chain ends at a number, and the stop shows the order that works (chain sweep
-    2026-12-22). It pickles and copies as a plain float."""
+    word (....sort_by("hours")): the chain ends at a number, and the stop shows the order that
+    works. It pickles and copies as a plain float."""
 
     def __new__(cls, value, call: str):
         number = super().__new__(cls, value)

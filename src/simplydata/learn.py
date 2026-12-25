@@ -510,6 +510,148 @@ EXTRA_NOTES = {
         'resolution= in chart.save(). Text keeps its size, so a small chart for a paper (about '
         '8 cm wide) usually also needs smaller text: chart.use_font_size(8).'
     ),
+    # maths words: what the idea means, for a reader who meets it for the first time
+    "sdata.solve": (
+        'For everyday equations you need only the equation: sdata.solve("2*x + 7 = 31") gives x = 12. Add '
+        'exactly=True when you want the exact answer, such as sqrt(2) and not 1.41421. Add between=[0, 90] when '
+        'there may be many answers and you want the ones in that range. The other options are for equations that '
+        'are hard to solve. sdata.show_lesson(38) goes through it step by step.'
+    ),
+    "sdata.formula": (
+        'sin(x) takes angles in radians; for degrees write sine_of_degrees(x). The manual lists every function a '
+        'formula can use, with what each one gives, in the chapter "The maths functions: a complete list"; in Python, '
+        'numbers.take_function() with no name prints the names. sdata.show_lesson(38) starts from the beginning.'
+    ),
+    "nums.take_function": (
+        'The manual explains every one of these functions, the everyday ones first, in the chapter "The maths '
+        'functions: a complete list". It also says how each is written in formula text, and which ones only '
+        'take_function knows.'
+    ),
+    "f.find_slope_formula": (
+        'The slope says how fast something changes. If a formula gives the height of a ball after t seconds, its slope '
+        'gives the speed of the ball at each moment. Above 0 the formula is going up, below 0 it is going down, and '
+        '0 is a flat place, such as the top.'
+    ),
+    "f.find_area_formula": (
+        'The area under a curve adds up all its little bits. If a formula gives the speed of a car after t hours, the '
+        'area gives the distance it has gone. It is the way back from a slope: the slope of the area formula is the '
+        'formula you began with.'
+    ),
+    "f.find_limit_as": (
+        'A limit is useful where you cannot just put the number in. sin(x)/x at x = 0 would be 0 divided by 0, which '
+        'has no value; but at x = 0.1 it is 0.998 and at x = 0.01 it is 0.99998, so it comes closer and closer to 1.'
+    ),
+    "f.find_taylor_series": (
+        'Why do this? A sum of powers needs only adding and multiplying, and near the value in around= it is almost '
+        'the same as the formula. At x = 0.5 the sum above gives 1.6484 and exp(0.5) is 1.6487. Further away it '
+        'gets worse; a higher up_to_power= helps.'
+    ),
+    "f.make_simpler": (
+        'Try it without by= first: SymPy then looks for a short form itself. by= asks for one kind of step only. The '
+        'everyday ones are "common factors" ((x**2 - 1)/(x - 1) becomes x + 1), "fractions" (1/x + 1/y becomes one '
+        'fraction), "powers" (x**a * x**b becomes x**(a + b)), "trig functions" (sin(x)**2 + cos(x)**2 becomes 1), '
+        '"roots in the bottom" (1/(1 + sqrt(2)) becomes sqrt(2) - 1) and "decimals as fractions" (0.25*x becomes x/4). '
+        'The others are for functions that only specialists use.'
+    ),
+    "f.find_fact": (
+        'The best known one is "discriminant". For a formula with x**2 it says how many ordinary numbers make the '
+        'formula 0: above 0 there are two (x**2 - 3*x + 1 gives 5), at 0 there is one (x**2 - 2*x + 1), and below 0 '
+        'there is none (x**2 + 1 gives -4). "coefficients" gives the numbers in front of the powers: 3, 5 and 0 for '
+        '3*x**2 + 5*x. The other names are for people who study algebra further.'
+    ),
+    "f.find_repeated_parts": (
+        'This saves work when a long formula is worked out many times. In (x + 1)**2 + sin(x + 1) the part x + 1 comes '
+        'twice; with x0 = x + 1 it is worked out once and used twice.'
+    ),
+    "f.find_fourier_series": (
+        'Any shape that repeats, such as the sound of one note, can be built by adding up smooth waves. This word '
+        'finds which waves and how big each one is. More waves come closer: at x = 1 the formula x is 1, three waves '
+        'give 0.868 and thirty give 1.029.'
+    ),
+    "f.take_transform": (
+        'A transform writes the same thing with another letter, in a form that is easier to work with. The Laplace '
+        'transform turns an equation with slopes into one with only times and divide; the Fourier transform says '
+        'how much of each frequency is in a signal. "inverse laplace" and "inverse fourier" go back.'
+    ),
+    "f.find_roots": (
+        'A root is a value that makes the formula 0: where its curve meets the line y = 0. For x**2 - 9 the roots '
+        'are -3 and 3.'
+    ),
+    "sdata.polynomial": (
+        'A polynomial is a sum of whole powers of a letter, each times a number, such as x**2 + x + 1. Two kinds are '
+        'useful to everyone: "through points" finds the polynomial that passes through the points you give, and '
+        '"from roots" makes one that is 0 at the values you choose. The kinds named after people (Legendre, '
+        'Chebyshev, Hermite ...) are for physics, statistics and engineering.'
+    ),
+    "grid.multiply_as_matrix_by": (
+        'An example with shopping: one row for each person (how many apples and pears they buy) times one column for '
+        'each shop (the price of an apple and a pear) gives what each person would pay in each shop. To multiply cell '
+        'by cell instead, use grid.times().'
+    ),
+    "grid.find_determinant": (
+        'For a grid of 2 rows and 2 columns, [[a, b], [c, d]], it is a*d - b*c. A picture of it: the grid moves every '
+        'point of a flat page, and the determinant says how many times bigger an area becomes. 0 means everything is '
+        'squashed onto a line, so no inverse can bring it back.'
+    ),
+    "grid.take_inverse": (
+        'The inverse undoes what the grid does, as dividing by 5 undoes multiplying by 5. That is why the grid times '
+        'its inverse gives the identity: 1 on the diagonal and 0 everywhere else, the grid that changes nothing.'
+    ),
+    "grid.find_eigenvalues": (
+        'Most directions are turned when a grid multiplies them. A few special ones keep their line and only become '
+        'longer or shorter: the eigenvalue says how many times. [[2, 1], [1, 2]] makes the direction [1, 1] '
+        '3 times as long, so 3 is an eigenvalue.'
+    ),
+    "grid.find_rank": (
+        'The rank counts the rows that say something new. In [[1, 2], [2, 4]] the second row is 2 times the first, so '
+        'it adds nothing and the rank is 1. If the rows are equations, the rank is how many different equations you '
+        'really have.'
+    ),
+    "grid.find_null_space": (
+        'For [[1, 2], [2, 4]] the numbers x = [2, -1] give 0 in both rows: 1*2 + 2*(-1) = 0 and 2*2 + 4*(-1) = 0. You '
+        'can add such an x to any answer of grid times x = b and it still fits. So when there is one, the equation '
+        'never has exactly one answer.'
+    ),
+    "grid.find_column_space": (
+        'These are the answers that grid times x can give, whatever x you choose. For [[1, 2], [2, 4]] the second '
+        'number of the answer is always 2 times the first: x = [5, 7] gives [19, 38]. So grid times x = [3, 6] can be '
+        'solved, and grid times x = [3, 7] cannot.'
+    ),
+    "grid.break_down": (
+        'A number can be written as a product, 12 = 3 * 4, and so can a grid. The parts are simpler than the grid '
+        'and show what it does. "svd" says how much the grid stretches and along which directions; it is used to find '
+        'the main patterns in data. "lu" and "cholesky" are used to solve many equations fast, and "qr" to fit '
+        'lines. The others are for specialists.'
+    ),
+    "grid.find_condition_number": (
+        'It warns you when a tiny change in what you know makes a big change in the answer. For [[1, 1], [1, 1.001]] '
+        'the condition number is about 4000: grid.solve_for([2, 2.001]) gives 1 and 1, but '
+        'grid.solve_for([2, 2.002]) gives 0 and 2. For [[1, 0], [0, 1]] it is 1, the best there is.'
+    ),
+    "grid.take_matrix_exp": (
+        'Use it for things that flow into each other all the time. Say every hour water runs from tank A to tank B at '
+        'a rate of 0.1 of what is in A: the grid is [[-0.1, 0], [0.1, 0]]. Its matrix exponential, '
+        '[[0.905, 0], [0.095, 1]], says that after one hour 90.5 % of the water of A is still there and 9.5 % is in B.'
+    ),
+    "sdata.solve_matrix_equation": (
+        'With grids of one number it is an everyday equation: "sylvester" with a = 2, b = 3 and q = 10 is '
+        '2*X + X*3 = 10, so X is 2. With bigger grids X is a whole grid. Engineers use it to steer machines and to '
+        'see whether they stay steady. For the usual question, grid times x = b, use grid.solve_for().'
+    ),
+    "nums.check_if_prime": (
+        'A prime number is a whole number above 1 that only 1 and itself divide: 2, 3, 5, 7, 11 ... 9 is not prime, '
+        'because 3 times 3 is 9.'
+    ),
+    "nums.find_prime_factors": (
+        'Every whole number above 1 is a product of primes in just one way: 12 = 2 * 2 * 3, so the table says 2 '
+        '(2 times) and 3 (once).'
+    ),
+    "nums.find_number_fact": (
+        'The everyday names are "divisors" (the numbers that divide it), "greatest common divisor" and "least common '
+        'multiple" (of the whole list), "next prime", "perfect" (the smaller divisors add up to the number itself, '
+        'as 6 = 1 + 2 + 3) and "written in base" with base=2 (the zeros and ones a computer uses). The others are for '
+        'number theory.'
+    ),
 }
 
 
@@ -3273,6 +3415,7 @@ PLANNING_LESSON = "Planning an experiment and a survey"  # S3d-1
 CAUSE_LESSON = "Cause and effect from observational data"  # S3d-2
 BAYES_LESSON = "Bayesian answers: how likely, given the data and the prior"  # S3d-3
 FJORD_LESSON = "Tables: a messy file from a fjord cruise"  # tables phase, batch 1
+EXACT_MATHS_LESSON = "Exact maths, step by step"  # sdata.formula and sdata.solve
 GENES_LINE = ('genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", "aadA", "mphA", "vanA", "mcr1"]')
 COMBINE_CALL = ('table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], '
                 'out_of=["vaccinated", "unvaccinated"])')
@@ -7851,6 +7994,177 @@ LESSONS = [
                "table.add_row_summary_column", "table.turn_into_categories", "table.spread_into_columns",
                "table.change_column"],
     ),
+    dict(
+        title=EXACT_MATHS_LESSON,
+        learn=[
+            "how to write a formula with letters, and put numbers in",
+            "how to write the same formula in other ways: simpler, as a sum, as a product",
+            "how to solve one equation, and two equations together",
+            "when an answer is exact, and when it is a rounded decimal",
+            "how to work with angles in degrees, and what a slope and an area under a curve tell you",
+        ],
+        parts=[
+            ("Write a formula and put numbers in. A taxi costs 3 to get in, and 2 more for each kilometre. The "
+             "distance is not known yet, so it gets a name, km. This lesson needs one extra package, SymPy: "
+             "pip install \"simplydata[exact]\".", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('price = sdata.formula("3 + 2*km")',
+                 "The formula, in quotes. Write 2*km for 2 times km: the * is always needed. The printed order may "
+                 "be another one, 2*km + 3, which is the same thing."),
+                ("price.find_value_at(km=5)", "Put 5 in place of km: 3 + 2 times 5 is 13."),
+                ("prices = price.find_value_at(km=[1, 5, 10])", "Several distances at once, in square brackets."),
+                ("prices.show()", "The price of each trip: 5, 13 and 23."),
+            ]),
+            ("One formula, written in several ways. A square flower bed has sides of x metres. You make it 3 metres "
+             "longer and 2 metres wider, so its area is (x + 3) times (x + 2).", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('area = sdata.formula("(x + 3)*(x + 2)")', "The area of the bigger bed."),
+                ("area.turn_into_sum()",
+                 "Multiply out the brackets: the old bed x**2, two strips that make 5*x, and a corner of 6. "
+                 "x**2 means x times x."),
+                ("area.find_value_at(x=4)", "A bed that was 4 by 4 is now 7 by 6: 42 square metres."),
+                ("area.turn_into_product()", "Back to brackets: a product, things multiplied together."),
+                ("area.find_value_at(x=4)", "Still 42. Only the way it is written changed, never its value."),
+                ('length = sdata.formula("(x**2 + 5*x + 6) / (x + 2)")', "The area divided by one side ..."),
+                ("length.make_simpler()", "... is the other side, written simply: x + 3."),
+            ]),
+            ("Solve an equation: find the number that makes both sides the same. First a puzzle: I think of a "
+             "number, double it, add 7, and get 31. Then a café with two unknown prices.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('sdata.solve("2*x + 7 = 31", exactly=True)',
+                 "The number is 12. exactly=True asks for the exact answer."),
+                ('sdata.check_solution("2*x + 7 = 31", "x = 12")',
+                 "Check it: with 12 in place of x, both sides are 31."),
+                ('prices = sdata.solve(["2*coffee + cake = 11", "coffee + 3*cake = 18"], exactly=True)',
+                 "Two coffees and a cake cost 11; one coffee and three cakes cost 18. Two unknown prices need two "
+                 "equations, in square brackets."),
+                ("prices.show()", "A coffee costs 3 and a cake 5. Try it: 3 + 3 + 5 = 11 and 3 + 5 + 5 + 5 = 18."),
+            ]),
+            ("Exact answers and decimals. A square table top has an area of 2 square metres. How long is its side?", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('sdata.solve("side**2 = 2", exactly=True)',
+                 "Two exact answers: sqrt(2), the square root of 2, and the same with a minus, because a minus times "
+                 "a minus is a plus."),
+                ('sdata.solve("side**2 = 2", exactly=True, letters_are={"side": "positive"})',
+                 "A length is above 0. Say so with letters_are=, and only sqrt(2) is left."),
+                ('root = sdata.formula("sqrt(2)")', "The exact number as a formula, with no letter in it."),
+                ("root.show_as_decimal(how_many_digits=20)",
+                 "Its first 20 digits. The digits never end, so every decimal of it is rounded; sqrt(2) is not."),
+                ('sdata.formula("1/3 + 1/6")',
+                 "Fractions stay fractions: a third and a sixth make exactly 1/2, not 0.333 + 0.167."),
+            ]),
+            ("Angles in degrees. A ladder 4 metres long leans on a wall. The angle between the ladder and the ground "
+             "says how high it reaches: 4 times the sine of the angle.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("4*sine_of_degrees(angle)")',
+                 "sine_of_degrees takes an angle in degrees. sin alone takes radians, another way to measure angles "
+                 "in which half a turn is pi, so the formula is printed with pi/180 inside."),
+                ("height.find_value_at(angle=60)", "At 60 degrees the ladder reaches about 3.46 metres."),
+                ("heights = height.find_value_at(angle=[30, 45, 60, 75])", "Four angles at once."),
+                ("heights.show()", "Steeper is higher, but each step of 15 degrees adds less than the one before."),
+                ('sdata.solve("4*sine_of_degrees(angle) = 3", between=[0, 90])',
+                 "Which angle reaches 3 metres? About 48.6 degrees. between= says where to look; without "
+                 "exactly=True the answer is a decimal."),
+            ]),
+            ("Slope and area. You throw a ball straight up at 20 metres a second. After t seconds its height is "
+             "about 20*t - 5*t**2 metres.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("20*t - 5*t**2")', "The height of the ball after t seconds."),
+                ("speed = height.find_slope_formula()",
+                 "The slope says how fast something changes at each moment. The slope of a height is a speed: "
+                 "20 - 10*t. (Its other name is the derivative.)"),
+                ("speeds = speed.find_value_at(t=[0, 1, 2, 3])", "The speed at four moments."),
+                ("speeds.show()", "20, 10, 0, then -10: the minus means the ball is coming down."),
+                ("sdata.solve(speed, exactly=True)",
+                 "When is the speed 0? A formula given to solve means formula = 0. At t = 2 the ball stops rising."),
+                ("height.find_value_at(t=2)", "So 20 metres is the highest it gets."),
+                ("sdata.find_area_under(speed, between=[0, 2], exactly=True)",
+                 "The area under a curve adds up all its little bits. The bits of speed over 2 seconds add up to the "
+                 "way travelled: 20 metres, the same height again. (Its other name is the integral.)"),
+            ]),
+            ("Draw the curve and see the answer: the top of the curve is where its slope is 0.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("20*t - 5*t**2")', "The same ball."),
+                ('table = sdata.table({"seconds": [0, 1, 2, 3, 4]})', "A small table with five moments."),
+                ('table.add_column("metres", "20*seconds - 5*seconds**2")',
+                 "The same formula as a new column. Here the letter is the name of a column."),
+                ("chart = table.start_chart()", "Start a chart of the table."),
+                ('chart.draw_dots(x="seconds", y="metres")', "The five heights as dots."),
+                ("chart.draw_curve(height, between=[0, 4])", "The formula as a curve through them."),
+                ('chart.draw_line_at_y(20, labelled="highest: 20 metres")',
+                 "The answer as a line: it touches the curve at 2 seconds, where the curve is flat."),
+                ('chart.write_title_on_top("A ball thrown straight up")', "A title."),
+                ('chart.label_x("Seconds")', "What x is."),
+                ('chart.label_y("Height (metres)")', "What y is."),
+                ('chart.save("lesson38_ball.png")', "Save it."),
+            ]),
+        ],
+        notes=[
+            "Exact or decimal? Use exactly=True and sdata.formula for a puzzle, a proof or a formula you want to "
+            "keep. Use decimals for measured data: a length measured as 1.4 is not exact anyway.",
+            "find_slope_formula, find_area_formula and put_in give a new formula. make_simpler, turn_into_sum and "
+            "turn_into_product change the formula itself, and formula.undo() takes the step back.",
+            "A formula takes many functions by name, such as sqrt, exp, log and sine_of_degrees. The manual lists all "
+            "of them in the chapter \"The maths functions: a complete list\"; in Python, "
+            "numbers.take_function() with no name prints the names.",
+            "Many equations have no tidy exact answer. Then give between=[low, high], and sdata.solve finds the "
+            "decimals.",
+            "The exact maths is done by SymPy, and the decimals by NumPy and SciPy; the printed line names the one "
+            "that did the work.",
+        ],
+        task=[
+            "Hiring a bike costs 5, and 3 more for each hour. Write the price as a formula. What do 4 hours cost? "
+            "For how many hours can you ride for 26?",
+            "Multiply out (x + 5)**2. Then write x**2 - 25 as a product.",
+            "Two numbers add up to 20, and the first is 4 more than the second. Which numbers are they?",
+            "A ramp is 5 metres long and rises at 10 degrees. How high is its end? At which angle would the end be "
+            "exactly 1 metre high?",
+            "You have 40 metres of fence for a rectangular garden. If one side is x, the other is 20 - x, so the area "
+            "is x*(20 - x). Where is the slope of the area 0, and how big is the garden then? Draw the curve to check.",
+        ],
+        solutions=[
+            (_sx("""\
+                import simplydata as sdata
+                price = sdata.formula("5 + 3*hours")
+                price.find_value_at(hours=4)
+                sdata.solve("5 + 3*hours = 26", exactly=True)"""),
+             "4 hours cost 17, and 26 pays for 7 hours."),
+            (_sx("""\
+                import simplydata as sdata
+                square = sdata.formula("(x + 5)**2")
+                square.turn_into_sum()
+                difference = sdata.formula("x**2 - 25")
+                difference.turn_into_product()"""),
+             "x**2 + 10*x + 25, and (x - 5)*(x + 5)."),
+            (_sx("""\
+                import simplydata as sdata
+                sdata.solve(["first + second = 20", "first = second + 4"], exactly=True)"""),
+             "12 and 8."),
+            (_sx("""\
+                import simplydata as sdata
+                height = sdata.formula("5*sine_of_degrees(angle)")
+                height.find_value_at(angle=10)
+                sdata.solve("5*sine_of_degrees(angle) = 1", between=[0, 90])"""),
+             "The end is about 0.87 metres high; about 11.5 degrees would make it 1 metre."),
+            (_sx("""\
+                import simplydata as sdata
+                area = sdata.formula("x*(20 - x)")
+                slope = area.find_slope_formula()
+                sdata.solve(slope, exactly=True)
+                area.find_value_at(x=10)
+                table = sdata.table({"side": [0, 5, 10, 15, 20]})
+                table.add_column("area", "side*(20 - side)")
+                chart = table.start_chart()
+                chart.draw_dots(x="side", y="area")
+                chart.draw_curve(area, between=[0, 20])
+                chart.save("lesson38_garden.png")"""),
+             "The slope is 0 at x = 10: a square of 10 by 10 metres, with 100 square metres. It is the top of the "
+             "curve, so no other rectangle with this fence is bigger."),
+        ],
+        words=["sdata.formula", "f.find_value_at", "f.turn_into_sum", "f.turn_into_product", "f.make_simpler",
+               "sdata.solve", "sdata.check_solution", "f.show_as_decimal", "f.find_slope_formula",
+               "sdata.find_area_under", "table.add_column", "draw_dots", "draw_curve", "draw_line_at_y"],
+    ),
 ]
 
 
@@ -7885,8 +8199,8 @@ def _list_lessons() -> None:
     print("survival and planning a study, fitting curves and finding answers, distributions, working")
     print("with a model, risks, diagnostic tests and agreement, time series, forecasts, cycles,")
     print("(optional) systems, percentiles and outliers, effects that depend on each other, more survival,")
-    print("combining studies (meta-analysis), the diversity and make-up of communities, and directions,")
-    print("places and extremes at a coastal station.\n")
+    print("combining studies (meta-analysis), the diversity and make-up of communities, directions,")
+    print("places and extremes at a coastal station, and exact maths step by step.\n")
     for i, les in enumerate(LESSONS, start=1):
         print(f"  sdata.show_lesson({i}){' ' * (5 - len(str(i)))}{les['title']}")
     print("\nStart with sdata.show_lesson(1). Each lesson ends with a small task to try yourself.")

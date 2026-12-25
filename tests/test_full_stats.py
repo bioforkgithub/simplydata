@@ -252,13 +252,28 @@ def test_compare_shapes_of_new_tests_match_scipy(test, scipy_test, fast, capsys)
     a, c = (df.loc[df["class"] == g, "marks"].dropna().to_numpy(float) for g in ("A", "C"))
     result = table.compare_shapes_of("marks", for_each_group_in="class", test_method=test)
     if scipy_test is None:
-        found = stats.anderson_ksamp([a, c], midrank=True)
+        found = stats.anderson_ksamp([a, c], variant="midrank")
     else:
         found = scipy_test(a, c)
     assert _cell(result, "statistic") == pytest.approx(found.statistic, rel=1e-10)
     if scipy_test is not None:
         assert _cell(result, "p-value") == pytest.approx(found.pvalue, rel=1e-10)
     assert "which compares the whole shapes" in capsys.readouterr().out
+
+
+def test_compare_shapes_of_three_groups_works_without_the_option_scipy_2_removes(monkeypatch):
+    """SciPy 2.0 takes away anderson_ksamp(midrank=), which SciPy 1.17 replaced by variant= (issue #177)."""
+    before = stats.anderson_ksamp
+
+    def as_in_scipy_2(samples, *, variant="midrank", method=None):
+        return before(samples, variant=variant, method=method)
+
+    monkeypatch.setattr(stats, "anderson_ksamp", as_in_scipy_2)
+    result = _maths().compare_shapes_of("marks", for_each_group_in="class")
+    df = _frame("marks").query("subject == 'Maths'")
+    groups = [rows["marks"].dropna().to_numpy(float) for _, rows in df.groupby("class")]
+    assert len(groups) == 3
+    assert _cell(result, "statistic") == pytest.approx(before(groups, variant="midrank").statistic, rel=1e-10)
 
 
 def test_compare_shapes_of_two_group_tests_refuse_three_groups():

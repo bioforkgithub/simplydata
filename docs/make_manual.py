@@ -869,7 +869,8 @@ can write it up in a report or a paper.
     to start with simplydata in a day (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
     the real chart and output it makes, and ends with tasks to try yourself.
   \item[{\hyperref[part:dictionary]{Part III: Dictionary of words}}] Every word, with what it does,
-    its options, an example you can run and the library it uses underneath.
+    its options, an example you can run and the library it uses underneath. It ends with
+    \hyperref[maths:functions]{a complete list of the maths functions}.
   \item[{\hyperref[part:ideas]{Part IV: Data science ideas}}] The ideas behind the numbers in plain
     words: average and median, standard deviation and standard error, confidence intervals,
     p-values, effect sizes, and a guide to which statistical test to use when.
@@ -1232,13 +1233,14 @@ def _solution_prefix(number: int, task: int) -> str:
 
 
 def jobs() -> list[tuple[str, str]]:
-    """(prefix, code) for every lesson example and every solution: what the build runs."""
+    """(prefix, code) for every lesson example, every solution and the example of the maths list: what the build runs."""
     found = []
     for number in range(1, len(learn.LESSONS) + 1):
         for part, source in enumerate(learn.lesson_code(number), start=1):
             found.append((_lesson_prefix(number, part), source))
         for task, (source, _) in enumerate(learn.lesson_solutions(number), start=1):
             found.append((_solution_prefix(number, task), source))
+    found.append(("maths_example1", MATHS_EXAMPLE))
     return found
 
 
@@ -1576,6 +1578,9 @@ def _word_entry(key: str, aliases: dict) -> str:
     if basis:
         out.append(r"\wordfield{Why this method}{\hyperref[" + basis_label(basis[0]) + r"]{How simplydata chooses "
                    r"methods}, page \pageref{" + basis_label(basis[0]) + "}: the default, the evidence and the checks.}")
+    if key in MATHS_WORDS:
+        out.append(r"\wordfield{All the functions}{\hyperref[" + MATHS_LABEL + "]{" + MATHS_TITLE + r"}, page \pageref{"
+                   + MATHS_LABEL + "}.}")
     out.append(r"\wordfield{Underneath}{" + underneath_name(key) + "}")
     table = learn._example_table(key)
     where = f"(it uses the practice table {code(table)})" if table else ""
@@ -1706,6 +1711,206 @@ def _dictionary(aliases: dict) -> str:
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- the maths functions, one by one
+MATHS_LABEL = "maths:functions"
+MATHS_TITLE = "The maths functions: a complete list"
+MATHS_WORDS = ("sdata.formula", "nums.take_function", "table.add_column", "draw_curve")  # entries that link to it
+# one function of the list: its name and options, what it gives, how a formula writes it (here and not in preamble.tex,
+# which the other books read too)
+MATHS_COMMAND = r"""\newcommand{\mathsfunction}[3]{\par\vspace{0.35em}{\small\raggedright\hangindent=1.4em\hangafter=1\noindent
+  \texttt{\bfseries\color{codefg}#1}\enspace #2 {\color{inkgrey}#3}\par}}"""
+EVERYDAY_GROUPS = 4  # the first groups of _maths_functions.GROUP_ORDER; the later ones are for specialists
+
+# One function, four places (run as every lesson example is: figures/ and output/)
+MATHS_EXAMPLE = """\
+import simplydata as sdata
+formula = sdata.formula("10*sine_of_degrees(angle)")          # exact maths
+formula.find_value_at(angle=30)
+table = sdata.table({"angle": [0, 30, 60, 90]})
+table.add_column("height", "10*sine_of_degrees(angle)")       # a column of a table
+table.show()
+numbers = sdata.number_list([0, 30, 60, 90])
+numbers.take_function("sine of degrees")                      # a list of numbers
+numbers.show()
+chart = table.start_chart()
+chart.draw_dots(x="angle", y="height")
+chart.draw_curve("10*sine_of_degrees(x)", between=[0, 90])    # a curve on a chart
+chart.save("four_places.png")"""
+
+# The functions every formula begins with: they are signs of the formula language, so the name table of the maths family
+# does not hold them. (how it is written, what it gives, the word for a list of numbers); where each one works is
+# read from the code.
+FORMULA_BASICS = (
+    ("sqrt(x)", "the square root: sqrt(9) is 3", "take_square_root"),
+    ("abs(x)", "the size without the minus sign: abs(-4) is 4", "take_absolute_value"),
+    ("exp(x)", "e to the power x, where e is 2.71828...", "take_exp"),
+    ("log(x)", "the natural log, the way back from exp", "take_log"),
+    ("log(x, 10)", "the log to base 10: log(1000, 10) is 3", "take_log"),
+    ("log10(x)", "the same, in one word", "take_log"),
+    ("sin(x)", "the sine of an angle in radians", "take_sin"),
+    ("cos(x)", "the cosine of an angle in radians", "take_cos"),
+    ("tan(x)", "the tangent of an angle in radians", "take_tan"),
+    ("round(x, 2)", "rounded to 2 decimals; round(x) to a whole number", "round_to"),
+    ("floor(x)", "rounded down: floor(2.7) is 2", "round_down"),
+    ("ceil(x)", "rounded up: ceil(2.1) is 3", "round_up"),
+)
+
+
+def maths_places(name: str) -> str:
+    """Where formula text knows a function name: "T" a table's column (table.add_column), "C" curves, fits and
+    decimal searches (chart.draw_curve, fit_formula, sdata.solve ...), "E" exact maths (sdata.formula)."""
+    from simplydata import _formula
+    from simplydata.table import columns, stat_tests
+
+    return ("T" * (name in columns.FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
+            + "C" * (name in stat_tests.FIT_FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
+            + "E" * (name in _formula.FUNCTIONS or name in _formula.SPELLINGS))
+
+
+_ONLY_IN = {"TCE": "", "CE": "not in table.add_column", "TC": "not in sdata.formula", "T": "only in table.add_column",
+            "E": "only in sdata.formula"}
+
+
+def maths_formula_names(entry) -> list[tuple[str, tuple, str]]:
+    """(name, its inputs in order, where it works) for each way to write a function in formula text."""
+    from simplydata._maths_functions import FORMULA_NAMES, FORMULA_SPELLING
+
+    found = [(name, spec.order, maths_places(name)) for name, spec in FORMULA_NAMES.items()
+             if spec.entry.plain == entry.plain]
+    if not entry.formula:  # the names formula text had before the table (arcsin, gamma, cbrt ...)
+        names = [entry.formula_name, *([entry.library_name] if entry.library_is_name else []), *entry.names,
+                 *FORMULA_SPELLING.get(entry.plain, ())]
+        found = [(name, entry.inputs, maths_places(name)) for name in dict.fromkeys(names) if maths_places(name)]
+    return found
+
+
+def _maths_entry(entry) -> str:
+    """One function: its name, its options, what it gives, how a formula writes it and its other names."""
+    from simplydata._maths_functions import NAMES, normal
+
+    options = ", ".join(f"{o}=" for o in entry.options)
+    about = rich(entry.about.rstrip(".")) + "."
+    if entry.domain and entry.domain not in entry.about:
+        about += " Takes numbers " + rich(entry.domain) + "."
+    if entry.whole:
+        others = [f"{o}=" for o in entry.whole if o != "x"]
+        said = (["the numbers"] if "x" in entry.whole else []) + [code(o) for o in others]
+        about += " Whole numbers only: " + " and ".join(said) + "."
+    for option, value in entry.defaults.items():
+        about += f" {code(option + '=')} may be left out" + ("." if value is None else f"; it is then {value}.")
+    if entry.complex_answer:
+        about += " The answer is a complex number: " + code("part=") + " says which part you want."
+    written, seen = {}, {normal(entry.plain)}
+    for name, order, places in maths_formula_names(entry):
+        seen.add(normal(name))
+        # the call with its inputs, then only the names of the other spellings with the same inputs
+        call = f"{name}({', '.join(order)})"
+        at = written.setdefault(places, [])
+        at.append((call if not at or at[0][1] != order else name, order))
+    pieces = []
+    for places, calls in written.items():
+        note = f" ({rich(_ONLY_IN[places])})" if _ONLY_IN[places] else ""
+        pieces.append(", ".join(code(shown) for shown, _ in calls) + note)
+    formula = "In a formula: " + "; ".join(pieces) + "." if pieces else "Not in a formula: only take_function knows it."
+    if not pieces:
+        formula = rich(formula)
+    spellings = [entry.library_name, *entry.names]
+    others = [n for n in dict.fromkeys(spellings) if normal(n) not in seen and NAMES.get(normal(n)) == entry.plain]
+    if others:
+        formula += " Other names in " + code("take_function") + ": " + ", ".join(code(n) for n in others) + "."
+    title = esc(f'"{entry.plain}"') + (r"\normalfont\ttfamily , " + esc(options) if options else "")
+    return f"\\mathsfunction{{{title}}}{{{about}}}{{{formula}}}"
+
+
+def _maths_functions_list() -> str:
+    """Every function of simplydata._maths_functions (and SymPy's own names in formula text), group by group."""
+    from simplydata import _formula_names
+    from simplydata._maths_functions import GROUP_ORDER, TABLE
+
+    def works(name, place):
+        return "yes" if place in maths_places(name) else "--"
+
+    def link(key):
+        return f"\\hyperref[{label(key)}]{{{code(learn._call_form(key))}}}"
+
+    out = [MATHS_COMMAND, f"\\unchapter{{{MATHS_TITLE}}}{{{MATHS_LABEL}}}",
+           f"simplydata knows {len(TABLE)} maths functions by name, and a few basic ones that every formula can use. "
+           "This chapter names them all, so that you know what there is. You need very few of them: \\textbf{start with "
+           "the table of basic functions and the first " + in_words(EVERYDAY_GROUPS) + " groups} (angles, powers and "
+           "logs, parts of numbers, whole numbers). The groups after them are for specialists, such as physicists, "
+           "engineers and statisticians, who will know the names they look for. SciPy, NumPy and SymPy do the maths.",
+           r"\unsection{Where you can type them}{maths:where}",
+           "The same function has two spellings. \\textbf{In a formula} (text in quotes, with brackets) the words are "
+           "joined by \\_: " + code("sine_of_degrees(x)") + ". \\textbf{As a name} for " + link("nums.take_function")
+           + " it is written with spaces and without brackets: " + code('"sine of degrees"') + ".",
+           listing(MATHS_EXAMPLE), output_block("maths_example1"),
+           figure_block("maths_example1", MATHS_EXAMPLE, "One function in four places:", 0.60, 0.28, numbered=False),
+           r"\begin{itemize}",
+           r"  \item \textbf{Formulas for a column of a table:} " + link("table.add_column") + " and "
+           + link("table.change_column") + ".",
+           r"  \item \textbf{Formulas for a curve, a fit or a search in decimals:} " + ", ".join(link(k) for k in (
+               "draw_curve", "fit_formula", "table.fit_formula", "sdata.solve", "sdata.find_where_smallest",
+               "sdata.find_where_biggest", "sdata.find_area_under", "sdata.find_volume_under",
+               "sdata.find_path_over_time")) + " and " + code("sdata.number_grid(from_formula=...)") + ".",
+           r"  \item \textbf{Exact maths:} " + link("sdata.formula") + ", " + link("sdata.find_sum_of_series")
+           + ", and " + code("sdata.solve") + " and " + code("sdata.find_area_under") + " with " + code("exactly=True") + ". These need one extra package, SymPy: "
+           + code('pip install "simplydata[exact]"') + ". All the other places work without it.",
+           r"  \item \textbf{Every number of a list, a grid or a block:} " + code("numbers.take_function(...)") + ", "
+           + code("grid.take_function(...)") + " and " + code("block.take_function(...)")
+           + ". The other inputs of a function are options: " + code('numbers.take_function("bessel J", order=1)') + ".",
+           r"\end{itemize}",
+           "\\textbf{Where they do not work.} The conditions of " + link("table.keep_rows_where") + ", "
+           + link("table.remove_rows_where") + " and " + link("table.keep_groups_where") + " do not take them: add a "
+           "column first, then compare with that column. Formula names are in small letters (" + code("sine_of_degrees")
+           + ", not " + code("Sine_of_degrees") + ") and have no spaces. " + code("take_function") + " does not know the "
+           "basic functions of the table below, because numbers have words of their own for them.",
+           r"\textbf{How to read the list.} \code{x} stands for each number. A name with an option, such as "
+           r"\code{other=}, needs that value too; in a formula it goes in the brackets, in the order shown. After "
+           "``In a formula'' come all the spellings that work: the simplydata name first, then the short names of the "
+           "libraries. Where a function has no value for a number, the answer is empty. In Python, "
+           + code("numbers.take_function()") + " with no name prints all the names.",
+           r"\unsection{Basic functions of a formula}{maths:basics}",
+           "The column heads say where each one works: " + code("add_column") + " for a table's column, "
+           + code("draw_curve") + " for curves, fits and searches in decimals, and " + code("formula")
+           + " for exact maths. The last column is the word for a list of numbers. " + code("pi")
+           + " is 3.14159... in all of them, and " + code("**") + " is a power: " + code("x**2") + " is x times x.",
+           r"\begin{center}\small\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccl@{}}",
+           r"\toprule \textbf{In a formula} & \textbf{What it gives} & \code{add\_column} & \code{draw\_curve} & "
+           r"\code{formula} & \textbf{On numbers}\\ \midrule"]
+    rows = [out.pop()]
+    for call, about, word in FORMULA_BASICS:
+        name = call.partition("(")[0]
+        rows.append(f"{code(call)} & {rich(about)} & {works(name, 'T')} & {works(name, 'C')} & {works(name, 'E')} & "
+                   f"\\hyperref[{label('nums.' + word)}]{{{code(word)}}}\\\\")
+    out += ["\n".join([out.pop(), *rows, r"\bottomrule\end{tabularx}\end{center}"]),
+            "For a cube root in " + code("sdata.formula") + " write " + code("x**(1/3)") + ", for x of 0 or more"
+            + ". For the inverse sine, cosine and tangent see the next group."]
+    for number, group in enumerate(GROUP_ORDER, start=1):
+        entries = [e for e in TABLE if e.group == group]
+        if number == EVERYDAY_GROUPS + 1:
+            out.append("\\par\\bigskip\\noindent\\textbf{From here on the functions are for specialists.} If you do "
+                       "not know a name, you do not need it.")
+        out.append(f"\\unsection{{{esc(group[0].upper() + group[1:])} ({len(entries)})}}{{maths:{number}}}")
+        out += [_maths_entry(e) for e in entries]
+    also = [e.name for e in _formula_names.NAMES if maths_places(e.name) != "E"]
+    out += [r"\unsection{More names for exact formulas}{maths:exact}",
+            f"These {len(_formula_names.NAMES)} names are SymPy's own. They work in the text of "
+            + code("sdata.formula") + ", " + code("sdata.solve(..., exactly=True)") + " and "
+            + code("sdata.find_sum_of_series") + ". The formulas of " + code("add_column") + " and "
+            + code("draw_curve") + " know only " + ", ".join(code(n) for n in also[:-1]) + " and " + code(also[-1])
+            + " of them. Capital letters matter: " + code("Max") + ", not " + code("max") + "."]
+    for group in _formula_names.GROUP_ORDER:
+        out.append(f"\\par\\medskip\\noindent\\textbf{{{esc(group[0].upper() + group[1:])}}}")
+        for e in _formula_names.NAMES:
+            if e.group == group:
+                out.append(f"\\mathsfunction{{{esc(e.name)}}}{{{rich(e.about)}.}}{{Example: "
+                           f"{code(f'{e.name}({e.sample})')}.}}")
+    out.append("\\par\\medskip\\noindent\\textbf{Constants}, written without brackets")
+    out += [f"\\mathsfunction{{{esc(name)}}}{{{rich(_formula_names.CONSTANTS_ABOUT[name])}}}{{}}"
+            for name in _formula_names.CONSTANTS]
+    return "\n\n".join(part for part in out if part)
+
+
 def _solutions() -> str:
     out = [r"\unchapter{Solutions to the tasks}{solutions}",
            "One worked solution for each ``Try it yourself'' task. There is often more than one good "
@@ -1737,7 +1942,9 @@ def _index(aliases: dict) -> str:
     entries.sort(key=lambda e: (e[0].strip("="), e[1]))
     lines = [r"\unchapter{Index of words}{index}",
              "Every word and option, A to Z, with the page of its dictionary entry. Other spellings of a "
-             "word (such as " + code("chart.use_color()") + " for " + code("chart.use_colour()") + ") point to the same entry.",
+             "word (such as " + code("chart.use_color()") + " for " + code("chart.use_colour()") + ") point to the same entry. The functions a formula can use, such as "
+             + code("sine_of_degrees(x)") + ", have a list of their own: \\hyperref[" + MATHS_LABEL + "]{" + MATHS_TITLE
+             + "}, page~\\pageref{" + MATHS_LABEL + "}.",
              r"\begin{multicols}{2}\small\raggedright\setlength{\parskip}{0.1em}"]
     for _, shown, key in entries:
         lines.append(f"\\indexline{{{label(key)}}}{{{esc(shown)}}}")
@@ -1800,6 +2007,7 @@ def make() -> str:
         "its table steps on pandas and Polars through narwhals; narwhals is only the link between the two and "
         "is not shown.",
         _dictionary(aliases),
+        _maths_functions_list(),
         r"\part{Data science ideas}\label{part:ideas}",
         r"\input{ideas}",
         r"\part{From pandas and Polars}\label{part:from-pandas}",

@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from .._typing import _Same
 
+import contextlib
+import dataclasses
+import io
 import math
 import warnings
 from contextlib import contextmanager
@@ -23,7 +26,7 @@ from .._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
 from .._stats import SHOW, check_error, check_interval, check_show, error_code, say_error
 from . import _colour_scale as scales
 from . import second_cues as cues  # patterns, hollow dots, dashes and shapes (charts phase, batch 1)
-from ._helpers import (check, check_thickness, check_transparency, colour_role, default_colour,
+from ._helpers import (WHOLE_TABLE, check, check_thickness, check_transparency, colour_role, default_colour,
                        faces_see_through, opacity, palette_for, present_levels, single_list, whole_column)
 
 # draw_all_dots: up to this many points in one group, dots are packed side by side (a swarm);
@@ -624,7 +627,8 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         colours = lines_colours(ctx, table, n["colour"], fixed)
         draw_joined_lines(ctx, table, n, SHOW[show], joined_by, dots, dashed,
                           None if transparency is None else opacity(transparency), thickness, colours)
-        _remember(ctx, "lines", table, n, show=show)
+        _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+                  lines_by=[n["colour"]])
         return
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax,
               estimator=SHOW[show], errorbar=check_error("draw_lines", error, show, interval))
@@ -672,7 +676,9 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         from matplotlib.cm import ScalarMappable
 
         _colour_bar(ctx, ScalarMappable(norm=norm, cmap=cmap), n["colour"], extend=extend)
-    _remember(ctx, "lines", table, n, show=show)
+    # lines_by: the columns that part the rows into lines, or None when every row is a point of its own
+    _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+              lines_by=None if in_row_order or n["units"] else [n["colour"], n["dashed"]])
 
 
 # ---------------------------------------------------------------- wide tables: y= a list of columns
@@ -818,7 +824,8 @@ def _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thic
         ax.legend(title=n["colour"])
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
-    _remember(ctx, "lines", table, n, show=show)
+    _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+              lines_by=[n["colour"]])
 
 
 # ---------------------------------------------------------------- dots
@@ -989,6 +996,9 @@ def _check_numbers(data, word, **roles):
     """Columns that must hold numbers: say so on the user's line, not while drawing."""
     for role, value in roles.items():
         if isinstance(value, str) and value in data.columns and not _is_number_column(data[value]):
+            from ..numbers._base import stop_if_too_big
+
+            stop_if_too_big(value, data[value])
             raise SimplydataError(
                 f'.{word}() needs numbers for {role}=, but column "{value}" holds words or other things.\n'
                 "Pick a column with numbers in it."
@@ -1487,7 +1497,42 @@ def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None, fil
 
 
 # ---------------------------------------------------------------- heatmap
-def _heatmap_table(ctx, x, y, value):
+def _heatmap_table(ctx, x, y, value, same_names=True):
+    """The grid a heatmap draws. In the small charts of draw_one_chart_for_each_group_in, which share one set of names,
+    every chart gets the rows and columns of the whole table (same_names=False: only those found in its own part)."""
+    wide, label = _own_heatmap_table(ctx, x, y, value)
+    whole = getattr(ctx.data, "attrs", {}).get(WHOLE_TABLE)
+    split = ctx.settings.get("split") or {}
+    if not same_names or whole is None or len(ctx.axes) < 2:
+        return wide, label
+    same_x, same_y = split.get("same_x", True), split.get("same_y", True)
+    if value is None:  # the rows are the rows of the table: each small chart has other ones
+        if same_y and not _same_rows_in_every_part(whole.data, split):
+            raise SimplydataError(
+                "Each small chart of this heatmap has rows of its own, so they cannot share one set of names along y.\n"
+                "Give each chart its own names: add same_y=False to .draw_one_chart_for_each_group_in()."
+            )
+        return wide, label
+    with contextlib.redirect_stdout(io.StringIO()):  # its notes are about the whole table and were printed already
+        full, _ = _own_heatmap_table(dataclasses.replace(ctx, data=whole.data, store=dict(ctx.store)), x, y, value)
+    if same_y:
+        wide = wide.reindex(index=full.index)
+    if same_x:
+        wide = wide.reindex(columns=full.columns)
+    return wide, label
+
+
+def _same_rows_in_every_part(data, split):
+    """Whether a heatmap of all the columns has the same row names, in the same order, in every small chart."""
+    by = [c for c in (split.get("by"), split.get("row"), split.get("column")) if isinstance(c, str)]
+    words = [c for c in data.columns if not _is_number_column(data[c]) and not pd.api.types.is_bool_dtype(data[c])
+             and not pd.api.types.is_datetime64_any_dtype(data[c])]
+    names = data[words[0]].astype(str) if words else pd.Series(data.index.astype(str), index=data.index)
+    parts = [list(names.loc[rows.index]) for _, rows in data.groupby(by, sort=False, observed=True)]
+    return all(part == parts[0] for part in parts)
+
+
+def _own_heatmap_table(ctx, x, y, value):
     data = ctx.data
     if value is not None and y is None:  # one strip (a barcode; matplotlib gallery batch 1): one row of cells
         table, n = _frame(ctx, measure="mean", size_role="value", x=x, value=value)
@@ -1501,6 +1546,14 @@ def _heatmap_table(ctx, x, y, value):
         table, n = _frame(ctx, measure="mean", size_role="value", x=x, y=y, value=value)
         wide = table.pivot_table(index=n["y"], columns=n["x"], values=n["value"],
                                  aggfunc="mean", sort=False)
+        # the rows were put in the order of x first; an order of y's own (order_y, a category, the calendar) comes
+        # from y alone, or empty squares would change it
+        by_y = _apply_order(dataclasses.replace(ctx, store=dict(ctx.store)), table,
+                            {"y": n["y"], "value": n["value"]}, "mean")
+        if by_y is not table:
+            found = set(wide.index)
+            wide = wide.reindex(index=[v for v in pd.unique(by_y[n["y"]].dropna()) if v in found])
+            wide.index.name = n["y"]
         if _ordered(table[n["y"]]):
             wide = wide.sort_index(axis=0)
         if _ordered(table[n["x"]]):
@@ -1620,7 +1673,15 @@ def check_smoothed(smoothed):
 
 def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothed=None, true_spacing=False,
                   non_zero=False, height_lines=False, light=None):
-    wide, label = _heatmap_table(ctx, x, y, value)
+    split = ctx.settings.get("split") or {}
+    if cluster and len(ctx.axes) > 1 and WHOLE_TABLE in getattr(ctx.data, "attrs", {}) \
+            and (split.get("same_x", True) or split.get("same_y", True)):
+        raise SimplydataError(
+            "cluster=True puts the rows and columns of each small chart in an order of its own, so the charts cannot "
+            "share one set of names.\n"
+            "Give each chart its own names: add same_x=False, same_y=False to .draw_one_chart_for_each_group_in()."
+        )
+    wide, label = _heatmap_table(ctx, x, y, value, same_names=not true_spacing)
     if wide.empty:
         raise SimplydataError(".draw_heatmap() found no numbers to draw.")
     ax = ctx.ax

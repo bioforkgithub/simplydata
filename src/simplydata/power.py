@@ -799,7 +799,7 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
             return p_value
     simplydata runs it with seeds 1, 2, ... (so the answer repeats; everything it prints is silenced)
     and counts the p-values below significance=.
-    statsmodels batch 6, as find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;
+    As find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;
     for_test="compare_rates", rates=[0.3, 0.2], time=1 (same_within=, outcome="counts that vary a lot",
     extra_spread=, rates=[0.3], difference=0.1); for_test="compare_averages", groups=3, same_within=0.5 (Wellek);
     test_method="cohen's h" or "z" (statsmodels NormalIndPower).

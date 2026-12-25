@@ -727,8 +727,7 @@ ENTRIES = [
                  "the numbers; pandas' value_counts() leaves them out by default.",
                  "percents are rounded to 1 decimal place.",
                  "the biggest count comes first and equal counts keep pandas' value_counts() order (the order they "
-                 "first appear), the same every time (owner's decision of 2026-12-01: the parent package orders "
-                 "ties).",),
+                 "first appear), the same every time (the parent package orders ties).",),
         also="simplydata also lists the counts in a sentence. The result is a simplydata table (number, count, "
              "percent), so table words work on it.",
     ),

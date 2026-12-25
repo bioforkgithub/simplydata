@@ -433,7 +433,7 @@ class MoreTestWords:
         arrays = [g[1] for g in groups]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = stats.anderson_ksamp(arrays, midrank=True, method=stats.PermutationMethod(
+            result = stats.anderson_ksamp(arrays, variant="midrank", method=stats.PermutationMethod(
                 n_resamples=shuffles, batch=batch_for(sum(len(v) for v in arrays)), rng=np.random.default_rng(seed)))
         t, p = float(result.statistic), float(result.pvalue)
         row = {"test": "Anderson-Darling k-sample test", "what it compares":

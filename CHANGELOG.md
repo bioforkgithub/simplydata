@@ -6,6 +6,113 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: a number where a formula has no value (2026-12-25)
+
+- `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of
+  x - 2 at 2 is not 0. It stops now and says that the formula has no value there, for every formula with a bottom, a log
+  or a function with poles, also with several letters and with decimals (1/(3*x - 0.3) at 0.1). `sqrt(x - 2)` at 2 is 0,
+  not 3.7e-68. Many values at once give inf or an empty value there, also where rounding made it a number. Every value
+  that exists is the same as before.
+- The same in `put_in()`, `show_as_decimal()`, `list_terms()` and `find_value_at()` of an exact grid.
+- `sdata.check_solution()` says False, and why, when a side has no value at the solution; a rule such as 1/(x - 2) > 0
+  stopped with SymPy's own error there.
+- `sdata.find_sum_of_series("1/((n-5)**2)", between=[1, "infinity"])` gave 1.5e+287; it stops and names the term without a
+  value.
+
+### Added: the manual explains the maths (2026-12-25)
+
+- A new chapter of the manual, "The maths functions: a complete list", names every maths function a formula and
+  `numbers.take_function()` know: what it gives, its options, how a formula writes it, its other names and where it
+  works. The everyday ones come first. It is made from the table in the code, so it cannot go out of date. Tests:
+  tests/test_manual_maths_list.py.
+- Lesson 38, "Exact maths, step by step": formulas with letters, equations, exact answers against decimals, angles in
+  degrees, and what a slope and an area under a curve tell you (`sdata.show_lesson(38)`; needs `simplydata[exact]`).
+- The help of `sdata.formula()`, `sdata.solve()`, `numbers.take_function()` and 13 other maths words says in plain words
+  what the idea means, such as a slope, a limit, a prime number or an inverse. 12 more got such a note: `grid.find_rank()`,
+  `grid.find_null_space()`, `grid.find_column_space()`, `grid.break_down()`, `grid.find_condition_number()`,
+  `grid.take_matrix_exp()`, `sdata.solve_matrix_equation()`, `formula.find_fact()`, `formula.find_repeated_parts()`,
+  `formula.make_simpler()`, `formula.find_fourier_series()` and `formula.take_transform()`.
+
+### Fixed: function names in formulas, and the help (2026-12-25)
+
+- `arcsin`, `arccos`, `arctan` and `arctan2` (also `asin`, `acos`, `atan`, `atan2`) now work in `table.add_column()`,
+  as they already did in curves and exact formulas (NumPy). Before, they were refused with the wrong advice.
+- `round(x)` and `round(x, 1)` work in the formulas of curves, fits and searches (NumPy round, as in `add_column`), and
+  `log10(x)` and `log1p(x)` in `sdata.formula()` (SymPy log). `sdata.formula("cbrt(x)")` stays refused, because NumPy
+  and SymPy give different cube roots below 0; the message now says how to write each.
+- A long name that a formula does not know, such as `inverse_sine(x)`, is answered with the name to write (`arcsin`).
+  The help of `numbers.take_function()` no longer promises that every name works in a formula.
+- A formula without letters says "with no letters". Notes meant for the makers of simplydata are gone from the help, the
+  messages and the documents. Tests: tests/test_formula_names.py and tests/test_no_private_notes.py.
+
+### Fixed: how some answers are shown and worded (2026-12-25)
+
+- `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
+  digit, as before. Tests: tests/test_shown_answers.py.
+- `sdata.solve(..., exactly=True)` with several equations now says "These are all the solutions" exactly where SymPy
+  guarantees it. Equations with fractions, such as `1/x + 1/y = 5` with `1/x - 1/y = 1`, now get that sentence. Two
+  kinds had it wrongly and lost it: polynomials with more solutions than SymPy can write down, and answers in which
+  other letters stay (`a*x + y = 1`), which may not hold for every value of those letters.
+- A table or a number list showed `-0.000000` for a zero with a minus sign, such as `cosine_of_degrees(90)`. It now
+  shows 0.000000; the stored number is not touched.
+- `sin()`, `cos()` and `tan()` in the formula of `table.add_column()`, and `numbers.take_sin()`, `take_cos()` and
+  `take_tan()`, now say so when their numbers look like degrees (all multiples of 15, such as 30, 45, 60, 90) and name
+  the way to write degrees. The answers are the same as before.
+- `sdata.solve("2*x + 1 = 7")` said "all 1 solutions of a polynomial of degree 1, from the eigenvalues of its companion
+  matrix". An equation with one solution now gets its own sentence, which names what NumPy does there: it divides.
+- `table.fit_line()` wrote a line with a minus as `5.07 * amperes + -0.0433`, with and without
+  `for_each_group_in=`. It now writes `5.07 * amperes - 0.0433`.
+- A table with a column of pandas' own decimals (`Float64`) that holds whole numbers and an empty cell can be shown
+  again; it stopped with "boolean value of NA is ambiguous". Its empty cells are written `<NA>`, as pandas writes them.
+- `chart.write_names_on_dots()` works after `chart.draw_lines(with_dots=True)`; it stopped with "the last chart type
+  is lines". Several rows that share one dot need one name, otherwise it stops with advice.
+- `sdata.put_one_above_other(same_x=True)` lines the charts up: they shared the x range, but a chart with wider
+  numbers on its y-axis started further to the right. The same for `same_y=True` side by side and in rows and columns.
+- `chart.put_ticks_x()`, `put_ticks_y()` and `put_ticks_z()` on a log scale write the number of every tick you place:
+  2, 40 and 900 had marks without numbers. `how_many=` and `whole_numbers=True` lost numbers the same way.
+- A chart is shown once when `chart.show()` ends a notebook cell; it was shown twice. In a later cell, or when a word
+  changed it after `show()`, the end of the cell shows it as before.
+- `sdata.number_grid(from_formula="row * column", rows=3, columns=4)` works without SymPy, with NumPy alone, as its
+  help says; it stopped with "sdata.formula() needs SymPy".
+- `sdata.polynomial()` takes numbers written as text, such as `roots=[2, "1/3"]`, as exact numbers, also in
+  `numbers=`, `x=` and `y=`; it stopped with "roots= needs numbers, but "1/3" is text".
+- `sdata.solve("4.5/7.5 = 5.4/ec")` finds ec = 9 instead of asking for `between=`: an equation with the letter in the
+  bottom of a fraction is solved when it is a straight-line equation once the bottoms are multiplied out, and no bottom
+  is 0 at the solution. Any other one still asks for `between=` or `start=`.
+- `find_number_fact()` and `find_fact()` list every name they know when a name is unknown: also the other names that
+  work, such as "gcd" and "lcm", which were missing.
+- A formula without letters that has no value says "The formula has no value ..."; it said "At  the formula ...".
+- `sdata.formula("I*x")` says that I is read as a letter, as it says for i.
+- Many values of a formula with exp(x) - 1 or log(1 + x) are worked out by NumPy expm1 and log1p, so they are right near
+  0 too: `sdata.formula("exp_minus_1(x)")` at 1e-20 gives 1e-20 in a list, as for one value, where it gave 0.
+- A formula made from another one (a slope, an area formula, a simpler form, `put_in()` ...) still takes a value for a
+  letter that dropped out: the slope of 0.6*t is 0.6 at t = 5. It stopped, as "t" was not one of its letters.
+- A sentence with an average or another result no longer writes a number that is not whole as a whole one: the average
+  of 1.99 and 2 is written 1.995, where it was 2 (450.9975 is written 450.998, where it was 451). The result itself was
+  always right.
+- When `make_simpler()` or another rewriting of a formula takes away a place without a value, a note names it.
+- Sentences no longer run together: `2: 7` for a group named 2, `central moment 2 = 8.75`, `column "1st" is column
+  "2nd"`.
+- Exact answers read plainly: 0.1 and 2.0, where 0.100000000000000 and 2.00000000000000 were written, and no
+  "12 (about 12)" or "12 as a decimal: 12".
+- `table.show(with_decimals=2)` says so when a number that is not 0 is too small and is shown as 0.
+- Advice where it was missing: `solve()` of two equations without a start names `exactly=True`;
+  `find_path_over_time()` says where it stopped and how to stop before a tank is empty; `find_where_undefined()` says
+  what a root or a log needs; `change_unit_in()` says that a whole number is too big for the column.
+- `chart.write_note()` at a place outside the axes says that the note cannot be seen.
+- `sdata.list_ways_to_choose()` and `sdata.list_ways_to_order()` take a `range(...)` wherever they take a list.
+- A column with a whole number too big for it says so, and how to go on, in every summary, `add_column()`, the charts of
+  numbers and `keep_rows_where()` too, where they said that the column has no numbers.
+- **A wrong limit**: `formula.find_limit_as()` of a formula with cases (Piecewise) took, at the place where one case ends,
+  the case of the place itself for both sides. Each side now has its own case, and different sides are said. A limit at
+  infinity of such a formula, which stopped with a SymPy error, now works.
+- `sdata.table(..., fast=True)` with a whole number too big for it gives the same advice, where it stopped with a raw error.
+- `formula.find_turning_points()` and `formula.find_where_undefined()` name the points in the order of the table.
+- Two formulas with `+ - * /` or `**` between them stop with advice: write one formula text.
+- `sdata.solve(exactly=True)` says that there is no solution also when equations with decimals contradict each other.
+- `atn(x)` and `arctg(x)` in a formula lead to `arctan()`, no longer to `atanh()` or `arg()`.
+- `log2(x)` works in every formula text, as `log10(x)` does (NumPy `log2`).
+
 ### Fixed: packages named that did no work (2026-12-24)
 
 - `sdata.show_packages_used()` and the short list at the end of a script named packages that the words had not called:
@@ -13,6 +120,38 @@ names stopped in 0.3.0; old option names, old option values and options given by
   `table.undo()` python-docx and openpyxl. The lists of 33 words are now shorter. An option that does call a package
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
+
+### Fixed: `sdata.solve()` tells "no solution" from "endless solutions" (2026-12-24)
+
+- Two equations that contradict each other (parallel lines) and two that say the same thing gave one and the same error.
+  Each now has its own sentence.
+- `exactly=True` said "no solution SymPy can write down exactly" where there is no solution at all; it now says so, and
+  only where it is proved (SymPy groebner). An equation SymPy cannot solve exactly, such as `cos(x) = x`, stops with
+  advice, not with SymPy's own error. Tests: tests/test_no_solution_messages.py.
+
+### Changed: the long note on undo() and make_copy() is said once (2026-12-24)
+
+- When a chain drops rows, the long note on how to go back is said the first time in a session; later chains get the
+  short one: "The table was changed (table.undo() takes it back)."
+- A chain that begins with `make_copy()` gets no such note: the original is kept already. Tests:
+  tests/test_undo_note_once.py.
+
+### Fixed: small heatmaps could show another row's name (2026-12-24)
+
+- `chart.draw_heatmap()` with `.draw_one_chart_for_each_group_in()`: when the groups listed their names in a different
+  order, or some names were missing, the numbers and colours of one small chart stood beside the names of another, with
+  no warning. **Please draw such charts again.** Every small chart now has the rows and columns of the whole table, in
+  the same order; a square with no number stays empty. `drawn_as="squares by size"` and `in_rings=True` too.
+- Small heatmaps that cannot share one set of names (`cluster=True`, or a heatmap of all columns whose charts have
+  different rows) now stop and say to add `same_x=False` or `same_y=False`.
+- `chart.order_y()` was ignored on a heatmap with empty squares when the x-axis had an order of its own, such as days.
+  Tests: tests/test_heatmap_names.py.
+
+### Fixed: ready for SciPy 2.0 (2026-12-24)
+
+- `table.compare_shapes_of()` with three or more groups used an option of SciPy that SciPy 2.0 takes away. It now uses
+  the option that replaced it; the results are the same. simplydata still asks for a SciPy below 2.0 until all tests
+  pass on it (issue #177). Tests: tests/test_full_stats.py.
 
 ## 0.4.2 (2026-12-24)
 
