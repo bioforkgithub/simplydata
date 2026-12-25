@@ -126,8 +126,8 @@ class GridWords29:
 
         name= "swap" (rows=[0, 1]: the first two rows change places), "multiply" (row=1, by=0.5: every number of the
         row times a number other than 0), "add" (row=2, times=-2, of_row=0: row 2 becomes row 2 plus -2 times row 0)
-        or "reorder" (order=[2, 0, 1]: the rows in a new order, every row once). Rows count from 0, as in Python. These are the steps of Gaussian
-        elimination, done one at a time as on paper; find_staircase_form does them all. Rows count from 0. NumPy
+        or "reorder" (order=[2, 0, 1]: the rows in a new order, every row once). Rows count from 0, as in Python.
+        These are the steps of Gaussian elimination, done one at a time as on paper; find_staircase_form does them all. NumPy
         take, multiply and add; on an exact grid (sdata.number_grid(..., exactly=True)) SymPy elementary_row_op and
         permute_rows, where by= and times= may be fractions in quotes ("1/3"). The grid changes; undo with
         grid.undo(). As NumPy A[[0, 1]] = A[[1, 0]].

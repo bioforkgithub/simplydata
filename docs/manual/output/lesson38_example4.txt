@@ -2,6 +2,6 @@ side**2 = 2 when side = -sqrt(2) or side = sqrt(2)   (SymPy solve, exact)
 These are all the solutions (SymPy solveset gives the same set).
 side**2 = 2 when side = sqrt(2)   (SymPy solve, exact)
 These are all the solutions (SymPy solveset gives the same set).
-The formula sqrt(2), with the letters (none).
+The formula sqrt(2), with no letters.
 1.4142135623730950488
-The formula 1/2, with the letters (none).
+The formula 1/2, with no letters.

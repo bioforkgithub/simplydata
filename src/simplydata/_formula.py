@@ -2142,8 +2142,8 @@ def formula(text=None, letters_are=None) -> Formula:
     expr = parse(text, "sdata.formula()", symbols=symbols)
     made = Formula(expr)
     letters = made._letters()
-    print(f"The formula {_show(expr)}, with the letter{'s' if len(letters) != 1 else ''} "
-          f"{_said_letters(expr.free_symbols) if letters else '(none)'}.")
+    said = f"the letter{'s' if len(letters) != 1 else ''} {_said_letters(expr.free_symbols)}" if letters else "no letters"
+    print(f"The formula {_show(expr)}, with {said}.")
     _constant_letters_note(letters)
     return made
 
