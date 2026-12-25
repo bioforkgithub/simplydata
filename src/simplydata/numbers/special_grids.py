@@ -170,23 +170,35 @@ def _rotation(axis, by_degrees):
 
 def grid_from_formula(text, rows, columns) -> np.ndarray:
     """number_grid(from_formula=, rows=, columns=): the formula of row and column (from 0, as in Python) at every
-    cell, as NumPy fromfunction, worked out with SymPy lambdify (Formula.find_value_at)."""
+    cell, as NumPy fromfunction. Read and worked out with NumPy (read_formula); text that only sdata.formula() reads
+    (row^2, ln(row)) goes through SymPy lambdify (Formula.find_value_at), when SymPy is there."""
     import contextlib
     import io
 
     from .._formula import formula
+    from .._maths_formula import MathsFormula, read_formula
 
     if not isinstance(text, str) or not text.strip():
         raise SimplydataError('from_formula= needs a formula of row and column in quotes, such as "row * column".')
     n, m = _whole(rows, "rows"), _whole(columns, "columns")
-    with contextlib.redirect_stdout(io.StringIO()):
-        made = formula(text)
-    letters = set(made._letters())
+    try:
+        made = read_formula(text)
+        letters = set(made.names)
+    except SimplydataError as not_read:
+        try:
+            import sympy  # noqa: F401
+        except ImportError:
+            raise not_read from None  # it says what to write instead, such as ** for ^
+        with contextlib.redirect_stdout(io.StringIO()):
+            made = formula(text)
+        letters = set(made._letters())
     if not letters <= {"row", "column"}:
         raise SimplydataError("from_formula= uses the letters row and column only; it has "
                               f"{', '.join(sorted(letters))}.")
     row, column = np.indices((n, m))
     given = {name: (row if name == "row" else column).ravel().astype(float) for name in letters}
+    if isinstance(made, MathsFormula):
+        return np.broadcast_to(made(given), (n * m,)).reshape(n, m).copy()
     with contextlib.redirect_stdout(io.StringIO()):
         found = made.find_value_at(**given) if given else None
     if found is None:

@@ -248,3 +248,27 @@ def test_a_table_shows_pandas_own_kinds_with_empty_cells(kind, values, shown, ca
     for cell in shown:
         assert f"<td>{cell.replace('<', '&lt;').replace('>', '&gt;')}</td>" in table._repr_html_()
     pd.testing.assert_frame_equal(table.as_pandas(), data)  # the table itself is as it was
+
+
+# ------------------------------------------------- a grid from a formula needs NumPy only
+@pytest.mark.parametrize("text, func", [
+    ("row * column", lambda r, c: r * c), ("(row + 2*column)**2 / 2", lambda r, c: (r + 2 * c) ** 2 / 2),
+    ("1/(row + column + 1)", lambda r, c: 1 / (r + c + 1)), ("sin(pi*row) + abs(row - column)",
+                                                             lambda r, c: np.sin(np.pi * r) + abs(r - c)),
+    ("row", lambda r, c: r + 0 * c), ("5", lambda r, c: 5 + 0 * r * c)])
+def test_a_grid_from_a_formula_works_without_sympy(text, func, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "sympy", None)
+    grid = sdata.number_grid(from_formula=text, rows=4, columns=3)
+    np.testing.assert_array_equal(grid.as_numpy(), np.fromfunction(func, (4, 3)))
+    with pytest.raises(sdata.SimplydataError, match="row and column only; it has k"):
+        sdata.number_grid(from_formula="row * k", rows=2, columns=2)
+    with pytest.raises(sdata.SimplydataError, match=r"use \*\* instead of \^"):
+        sdata.number_grid(from_formula="row^2", rows=2, columns=2)
+
+
+def test_a_grid_from_text_only_sympy_reads_works_as_before():
+    pytest.importorskip("sympy")
+    grid = sdata.number_grid(from_formula="row^2 + ln(column + 1)", rows=3, columns=2)
+    np.testing.assert_allclose(grid.as_numpy(), np.fromfunction(lambda r, c: r ** 2 + np.log(c + 1), (3, 2)))

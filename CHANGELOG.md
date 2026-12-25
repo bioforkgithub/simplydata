@@ -33,6 +33,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   2, 40 and 900 had marks without numbers. `how_many=` and `whole_numbers=True` lost numbers the same way.
 - A chart is shown once when `chart.show()` ends a notebook cell; it was shown twice. In a later cell, or when a word
   changed it after `show()`, the end of the cell shows it as before.
+- `sdata.number_grid(from_formula="row * column", rows=3, columns=4)` works without SymPy, with NumPy alone, as its
+  help says; it stopped with "sdata.formula() needs SymPy".
 
 ### Fixed: packages named that did no work (2026-12-24)
 
