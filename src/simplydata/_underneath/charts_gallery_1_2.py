@@ -871,10 +871,10 @@ ENTRIES = [
             table.add_column("half", "north // 8")
             chart = table.start_chart()
             chart.draw_heatmap(x="east", y="north", value="height")
-            chart.draw_one_chart_for_each_group_in("half", with_one_colour_bar=True)
+            chart.draw_one_chart_for_each_group_in("half", same_y=False, with_one_colour_bar=True)
         ''',
         code={"seaborn": _ISLAND_SNS.replace("fig, ax = plt.subplots()", "fig, axes = plt.subplots(1, 2)") + '''
-            # draw_one_chart_for_each_group_in("half", with_one_colour_bar=True)
+            # draw_one_chart_for_each_group_in("half", same_y=False, with_one_colour_bar=True)
             half = np.nanmax(np.abs(wide.to_numpy()))                                # (1)
             for ax, rows in zip(axes, (wide.iloc[:8], wide.iloc[8:])):
                 sns.heatmap(rows, cmap="RdBu_r", vmin=-half, vmax=half, cbar=False, ax=ax)
