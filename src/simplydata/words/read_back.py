@@ -184,6 +184,7 @@ class ReadBackWords:
         """
         from .._redo import redo
 
+        object.__setattr__(self, "_shown_in_cell", None)  # as undo()
         return redo(self, ('_steps', '_settings'), "chart")
 
     def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
@@ -200,6 +201,7 @@ class ReadBackWords:
         object.__setattr__(self, "_steps", steps)
         object.__setattr__(self, "_settings", settings)
         object.__setattr__(self, "_cache", None)
+        object.__setattr__(self, "_shown_in_cell", None)  # after show(): the end of the cell shows it again
         shown = what if what.startswith("a ") else f"{self._what_it_is()}.{what}()"
         print(f"Undone: {shown}")
         return self

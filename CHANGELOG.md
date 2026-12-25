@@ -31,6 +31,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   numbers on its y-axis started further to the right. The same for `same_y=True` side by side and in rows and columns.
 - `chart.put_ticks_x()`, `put_ticks_y()` and `put_ticks_z()` on a log scale write the number of every tick you place:
   2, 40 and 900 had marks without numbers. `how_many=` and `whole_numbers=True` lost numbers the same way.
+- A chart is shown once when `chart.show()` ends a notebook cell; it was shown twice. In a later cell, or when a word
+  changed it after `show()`, the end of the cell shows it as before.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

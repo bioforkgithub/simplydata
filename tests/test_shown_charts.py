@@ -205,3 +205,72 @@ def test_ticks_on_a_log_scale_in_3d_have_numbers():
     table = sdata.table({"a": [1, 2, 3], "b": [1, 2, 3], "c": [2.0, 40, 900]})
     chart = sdata.chart(table).draw_dots_3d(x="a", y="b", z="c").use_log_scale_z().put_ticks_z(2, 40, 900)
     assert list(_tick_numbers(chart, "z")[0].values()) == ["2", "40", "900"]
+
+
+# ------------------------------------------------- show() at the end of a notebook cell shows the chart once
+@pytest.fixture
+def notebook(monkeypatch):
+    """A stand-in for a Jupyter kernel: what plt.show() shows and what the end of a cell shows, in one list."""
+    import sys
+    import types
+
+    import matplotlib.pyplot as plt
+
+    plt.close(plt.figure())  # matplotlib starts its backend before the stand-in is there
+    shown, shell = [], types.SimpleNamespace(execution_count=3)
+    fake, display = types.ModuleType("IPython"), types.ModuleType("IPython.display")
+    fake.get_ipython = lambda: shell
+    fake.version_info = (9, 0, 0)
+    display.display = lambda data, raw=False: shown.append(data)
+
+    def end_of_cell(result):  # IPython's DisplayFormatter: _ipython_display_ when there is one, else the _repr_ views
+        own = getattr(result, "_ipython_display_", None)
+        if own is not None:
+            own()
+        else:
+            shown.append({"text/plain": repr(result), "image/png": result._repr_png_()})
+        shell.execution_count += 1
+
+    monkeypatch.setitem(sys.modules, "IPython", fake)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    monkeypatch.setattr(plt, "show", lambda *a, **k: shown.append("plt.show"))
+    monkeypatch.setattr(plt, "get_backend", lambda: "module://matplotlib_inline.backend_inline")
+    yield shown, end_of_cell
+    plt.close("all")
+
+
+@pytest.mark.parametrize("page", [False, True])
+def test_a_chart_is_shown_once_when_show_ends_the_cell(page, notebook):
+    import base64
+
+    shown, end_of_cell = notebook
+    chart = sdata.chart(sdata.table(TRIP)).draw_dots(x="hour", y="km")
+    if page:
+        chart = sdata.put_side_by_side(chart, chart.make_copy())
+    end_of_cell(chart.show())
+    assert shown == ["plt.show"]
+    end_of_cell(chart)  # a later cell: shown as any chart is
+    assert len(shown) == 2 and set(shown[-1]) == {"text/plain", "image/png"}
+    assert base64.b64decode(shown[-1]["image/png"])[:4] == b"\x89PNG"
+
+
+def test_a_chart_changed_after_show_is_shown_again(notebook):
+    shown, end_of_cell = notebook
+    chart = sdata.chart(sdata.table(TRIP)).draw_dots(x="hour", y="km")
+    end_of_cell(chart.show().write_title_on_top("My trip"))
+    assert len(shown) == 2 and "image/png" in shown[1]
+    chart.show()
+    end_of_cell(chart.undo())
+    assert len(shown) == 4 and "image/png" in shown[3]
+    chart.show()
+    end_of_cell(chart.redo())
+    assert len(shown) == 6 and "image/png" in shown[5]
+
+
+def test_a_chart_still_appears_when_matplotlib_draws_no_window(notebook, monkeypatch):
+    import matplotlib.pyplot as plt
+
+    monkeypatch.setattr(plt, "get_backend", lambda: "agg")  # plt.show() shows nothing here
+    shown, end_of_cell = notebook
+    end_of_cell(sdata.chart(sdata.table(TRIP)).draw_dots(x="hour", y="km").show())
+    assert len(shown) == 2 and "image/png" in shown[1]
