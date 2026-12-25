@@ -6,6 +6,11 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: how some answers are shown and worded (2026-12-25)
+
+- `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
+  digit, as before. Tests: tests/test_shown_answers.py.
+
 ### Fixed: packages named that did no work (2026-12-24)
 
 - `sdata.show_packages_used()` and the short list at the end of a script named packages that the words had not called:

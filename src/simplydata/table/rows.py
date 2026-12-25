@@ -30,7 +30,7 @@ from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly, suggest
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .._memory_guard import need_memory
-from ._base import numbered, numbered_at
+from ._base import numbered, numbered_at, whole_numbers_shown
 from ._base import show as _show_native
 from ._row_sentences import (changed_hint, earlier_filter_note, plain_condition_words, why_no_row,
                              why_no_row_written, written_reading)
@@ -2731,19 +2731,20 @@ class RowWords:
         0, as in Python, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
         Polars show() do) and gives back nothing.
         with_decimals=1 shows the decimal numbers rounded to 1 decimal place, for the eye only: the table keeps every
-        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself):
+        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself). with_decimals=0
+        shows them as whole numbers, 429 and not 429.0:
           table.show(with_decimals=1)
         """
         import pandas as pd
 
         example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
-        rounded = self._rounded_for_show(with_decimals)
+        rounded, pointless = self._rounded_for_show(with_decimals)
         if isinstance(rows, (list, tuple, range)):  # which rows, counting from 0 (as keep_rows_by_position)
             picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-                _show_native(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame))
+                _show_native(pointless(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame)))
             print(f"({picked.words()} of {total}; the table did not change)")
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
@@ -2759,7 +2760,7 @@ class RowWords:
             return None
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-            _show_native(numbered(rounded(part), whole_from=self._frame))
+            _show_native(pointless(numbered(rounded(part), whole_from=self._frame)))
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
         if with_decimals is not None:
@@ -2769,9 +2770,10 @@ class RowWords:
 
     def _rounded_for_show(self, with_decimals):
         """show(with_decimals=1) (missing-pieces names, item 12): the decimal columns of the shown rows rounded, the
-        table itself untouched; nothing changes without it."""
+        table itself untouched; nothing changes without it. Two functions: one rounds the rows, the other takes the
+        ".0" off the pandas table to show when 0 decimals are asked for (429, not 429.0)."""
         if with_decimals is None:
-            return lambda frame: frame
+            return lambda frame: frame, lambda shown: shown
         if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or with_decimals < 0:
             raise SimplydataError(f"with_decimals= is how many decimal places to show, a whole number such as "
                                   f"with_decimals=1, not {with_decimals!r}." + _example("table.show(with_decimals=1)"))
@@ -2780,7 +2782,10 @@ class RowWords:
         def rounded(frame):
             return frame.with_columns(*(nw.col(c).round(int(with_decimals)) for c in decimals)) if decimals else frame
 
-        return rounded
+        def pointless(shown):
+            return whole_numbers_shown(shown, decimals) if with_decimals == 0 else shown
+
+        return rounded, pointless
 
     # ================================================================== biggest and smallest
     def _for_each(self, step: str, for_each, column, example: str) -> list:

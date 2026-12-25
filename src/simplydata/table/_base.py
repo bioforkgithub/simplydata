@@ -189,6 +189,23 @@ def _whole_shown(shown, whole_from=None):
     return shown
 
 
+def whole_numbers_shown(shown, columns):
+    """A pandas table to show, with these columns of rounded decimals written as whole numbers: 429, not 429.0. Empty
+    and endless cells stay as they are, and so does a column with a number too big for a decimal to hold every digit
+    (1e+300)."""
+    import numpy as np
+    import pandas as pd
+
+    shown = shown.copy()
+    for name in columns:
+        values = shown[name].tolist()
+        finite = [not pd.isna(value) and bool(np.isfinite(value)) for value in values]
+        if all(abs(value) < WHOLE_LIMIT for value, is_finite in zip(values, finite) if is_finite):
+            shown[name] = _as_they_are([int(value) if is_finite else value for value, is_finite in zip(values, finite)],
+                                       shown.index)
+    return shown
+
+
 def _as_they_are(values, index):
     """A pandas column of plain Python values as they are (dtype object), for showing only."""
     import pandas as pd
