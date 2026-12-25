@@ -365,3 +365,22 @@ def test_the_list_of_facts_has_every_name_that_works():
     with pytest.raises(sdata.SimplydataError, match='"gcd", "lcm"'):
         numbers.find_number_fact("zzz")
     assert numbers.find_number_fact("gcd") == 6 and numbers.find_number_fact("lcm") == 36
+
+
+@pytest.mark.parametrize("numbers, shown", [
+    ([1.99, 2.0], "1.995"), ([-1.99, -2.0], "-1.995"), ([900.99, 1.005], "450.998"), ([123456.78, 123456.78], "123456.78"),
+    ([99999.99, 99999.99], "99999.99"),
+    ([1.0, 3.0], "2"), ([1.65, 1.67], "1.66"), ([0.1 + 0.2, 1.7 + 4e-16], "1"), ([2.0, 2.000000001], "2")])
+def test_an_average_that_is_not_whole_is_not_written_as_a_whole_number(numbers, shown, capsys):
+    numbers_list = sdata.number_list(numbers)
+    capsys.readouterr()
+    answer = numbers_list.find_average()
+    assert f"The average of the numbers is {shown} (2 numbers)" in capsys.readouterr().out
+    assert answer == np.mean(numbers)  # the result keeps every digit
+    table = sdata.table({"class": ["A", "A"], "marks": numbers})
+    capsys.readouterr()
+    table.find_average_of("marks")
+    assert f'The average of "marks" is {shown} (2 values)' in capsys.readouterr().out
+    made = table.find_average_of("marks", for_each_group_in="class")
+    assert f'for each "class": A {shown}. ' in capsys.readouterr().out
+    assert made.get_column("marks") == [np.mean(numbers)]

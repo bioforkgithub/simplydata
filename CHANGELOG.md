@@ -61,6 +61,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
   0 too: `sdata.formula("exp_minus_1(x)")` at 1e-20 gives 1e-20 in a list, as for one value, where it gave 0.
 - A formula made from another one (a slope, an area formula, a simpler form, `put_in()` ...) still takes a value for a
   letter that dropped out: the slope of 0.6*t is 0.6 at t = 5. It stopped, as "t" was not one of its letters.
+- A sentence with an average or another result no longer writes a number that is not whole as a whole one: the average
+  of 1.99 and 2 is written 1.995, where it was 2 (450.9975 is written 450.998, where it was 451). The result itself was
+  always right.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

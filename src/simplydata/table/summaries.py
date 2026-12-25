@@ -393,7 +393,8 @@ GROUPS_IN_SENTENCE = 8  # a sentence lists at most this many groups; the table h
 
 
 def _say_number(value) -> str:
-    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need)."""
+    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need). A number that is not whole is
+    not written as a whole one: 1.995 stays 1.995, not 2 (a difference after the 6th decimal is not shown)."""
     value = _plain(value)
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return "empty"
@@ -404,7 +405,12 @@ def _say_number(value) -> str:
     if isinstance(value, int):
         return str(value)
     if abs(value) >= 0.01:
-        return f"{round(value, 2):g}" if abs(value) < 1e6 else f"{value:.4g}"
+        if abs(value) >= 1e6:
+            return f"{value:.4g}"
+        text = f"{round(value, 2):g}"
+        if "." not in text:  # rounding hid the decimals
+            text = next((str(r) for r in (round(value, places) for places in range(2, 7)) if not r.is_integer()), text)
+        return text
     return f"{value:.2g}"
 
 
