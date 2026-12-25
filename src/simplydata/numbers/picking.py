@@ -26,7 +26,7 @@ import numpy as np
 from .._errors import (SimplydataError, SimplydataIndexError, SimplydataTypeError, choice_error, friendly,
                        option_error)
 from .._positions import read_positions
-from ._base import NOT_GIVEN, amount, check_seed, check_whole, is_number, plain, say, to_array
+from ._base import NOT_GIVEN, amount, check_seed, check_whole, is_number, plain, say, to_array, without_minus_zero
 
 CONDITIONS = ("above", "below", "at_least", "at_most", "equal_to", "not_equal_to", "between", "one_of",
               "is_empty")
@@ -256,7 +256,7 @@ class PickingWords(ReplacingWords):
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
-              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(self._values[:n]), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
@@ -268,7 +268,7 @@ class PickingWords(ReplacingWords):
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
-              else np.array2string(last, threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(last), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(last))
 

@@ -168,11 +168,17 @@ def whole_with_gaps(native_column) -> bool:
 
 
 def _whole_shown(shown, whole_from=None):
-    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
+    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers, and -0.0
+    shown as 0.0.
     whole_from= is the whole table the rows come from (a few rows may have no empty cell).
 
     Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
     would show empty cells two ways)."""
+    minus_zero = [name for name in shown.columns if _has_minus_zero(shown[name])]
+    if minus_zero:  # -0.0 is 0: shown as 0.000000, not -0.000000; the table itself keeps it
+        shown = shown.copy()
+        for name in minus_zero:
+            shown[name] = shown[name] + 0.0
     if whole_from is not None and whole_from.implementation.is_pandas():
         native = whole_from.to_native()
         names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
@@ -187,6 +193,16 @@ def _whole_shown(shown, whole_from=None):
         shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
                                    shown.index)
     return shown
+
+
+def _has_minus_zero(native_column) -> bool:
+    """A pandas column of decimals with a -0.0 in it, such as cosine_of_degrees(90) (SciPy cosdg)."""
+    import numpy as np
+
+    if getattr(getattr(native_column, "dtype", None), "kind", None) != "f":
+        return False
+    values = native_column.to_numpy(dtype=float, na_value=np.nan)
+    return bool(((values == 0) & np.signbit(values)).any())
 
 
 def whole_numbers_shown(shown, columns):

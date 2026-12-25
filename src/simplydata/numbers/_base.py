@@ -120,6 +120,11 @@ def note_empty(n: int, why: str):
         print(f"Note: {why}, so {amount(n)} {'is' if n == 1 else 'are'} now empty.")
 
 
+def without_minus_zero(values):
+    """The numbers to show: -0.0 written as 0.0 (the stored numbers keep it)."""
+    return values + 0.0 if values.dtype.kind == "f" else values
+
+
 def _is_polars(obj) -> bool:
     return type(obj).__module__.split(".")[0] == "polars"
 
@@ -604,7 +609,7 @@ class BaseNumbers:
         if repeat_of_shown(self, True):  # numbers.show_first_numbers(5).show(): said once
             print(SHOWN_ABOVE)
             return None
-        print(np.array2string(self._values, threshold=sys.maxsize, separator=", "))
+        print(np.array2string(without_minus_zero(self._values), threshold=sys.maxsize, separator=", "))
         return None
 
     @friendly

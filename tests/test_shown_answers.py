@@ -107,3 +107,52 @@ def test_pairs_of_polynomials_are_called_all_as_before(capsys):
     for equations in (["x + y = 5", "x - y = 1"], ["x**2 + y**2 = 25", "x*y = 12"], ["(x-1)**2 = 0", "y - x = 0"],
                       ["x**2 = 4", "y = x"], ["sqrt(2)*x + sqrt(3)*y = 0", "sqrt(3)*x - sqrt(8)*y = 0"]):
         assert "These are all the solutions (the equations are polynomials" in _said(equations, capsys)
+
+
+# ------------------------------------------------- a zero with a minus sign is shown as 0
+@pytest.mark.parametrize("polars", [False, True])
+def test_the_cosine_of_90_degrees_is_shown_as_zero(polars, capsys):
+    table = _table({"angle": [0, 90, 30]}, polars)
+    table.add_column("cos", "cosine_of_degrees(angle)")
+    kept = table.as_pandas()["cos"]
+    assert kept[1] == 0 and np.signbit(kept[1])  # SciPy cosdg gives -0.0, and the table keeps it
+    capsys.readouterr()
+    table.show()
+    table.show(with_decimals=2)
+    table.show(rows=[1])
+    table.show_first_rows(2)
+    table.show_last_rows(2)
+    seen = capsys.readouterr().out + repr(table) + table._repr_html_()
+    assert "-0.0" not in seen and "0.000000" in seen
+    assert np.signbit(table.as_pandas()["cos"][1])
+
+
+def test_a_small_minus_number_rounded_for_the_eye_has_no_minus(capsys):
+    table = sdata.table({"x": [-0.001, -1.5, 2.0]})
+    table.show(with_decimals=1)
+    out = capsys.readouterr().out
+    assert "-0.0" not in out and "-1.5" in out
+    assert table.get_cell_at(0, "x") == -0.001
+
+
+def test_real_minus_numbers_keep_their_minus_and_kind():
+    frame = pd.DataFrame({"x": np.array([-0.5, -0.0], dtype="float32"), "y": pd.array([-0.0, 1.5], dtype="Float64")})
+    table = sdata.table(frame)
+    assert "-0.5" in repr(table) and "-0.0" not in repr(table)
+    assert table.as_pandas()["x"].dtype == np.float32
+
+
+def test_number_lists_grids_and_blocks_show_zero_without_a_minus(capsys):
+    numbers, grid = sdata.number_list([-0.3, 2.0]), sdata.number_grid([[-0.3, 2.0], [1.0, -0.2]])
+    block = sdata.number_block([[[-0.0, 1.0]], [[2.0, -3.0]]])
+    numbers.round_to(0)
+    grid.round_to(0)
+    capsys.readouterr()
+    for shown in (numbers, grid, block):
+        shown.show()
+        print(repr(shown))
+    numbers.show_first_numbers(1)
+    grid.show_first_rows(1)
+    out = capsys.readouterr().out
+    assert "-0" not in out and "-3" in out
+    assert np.signbit(numbers.as_numpy()[0]) and np.signbit(grid.as_numpy()[0, 0])

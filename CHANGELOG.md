@@ -14,6 +14,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   guarantees it. Equations with fractions, such as `1/x + 1/y = 5` with `1/x - 1/y = 1`, now get that sentence. Two
   kinds had it wrongly and lost it: polynomials with more solutions than SymPy can write down, and answers in which
   other letters stay (`a*x + y = 1`), which may not hold for every value of those letters.
+- A table or a number list showed `-0.000000` for a zero with a minus sign, such as `cosine_of_degrees(90)`. It now
+  shows 0.000000; the stored number is not touched.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
