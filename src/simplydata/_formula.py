@@ -1429,8 +1429,8 @@ class Formula(_AlgebraWords, _CalculusWords):
         text = f"({sides[0]}) {sign} ({sides[1]})"
         if len(text) > MAX_JOINED_TEXT or "\n" in text or '"' in text:
             text = f"(x + 1) {sign} (x - 1)"
-        return SimplydataTypeError(f"A formula is not joined to something else with {sign}. Write it all as one formula "
-                                   f'text:  sdata.formula("{text}")')
+        return SimplydataTypeError(f"A formula is not joined to something else with {sign}. Write it all as one "
+                                   f'formula text:  sdata.formula("{text}")')
 
     def __add__(self, other):
         raise self._not_joined("+", self, other)
@@ -2103,9 +2103,9 @@ class Formula(_AlgebraWords, _CalculusWords):
                 return self._expr
             found = case_near(sp, self._expr, x, target, side)
             if found.has(sp.nan):
-                place = f"{_show(target)} from {'above' if side == '+' else 'below'}" if target.is_finite else _show(target)
-                raise SimplydataError(f"{_show(self._expr)} has no value as {x} goes to {place}: no case holds there, so "
-                                      "it has no limit there.")
+                place = _show(target) + ("" if not target.is_finite else " from above" if side == "+" else " from below")
+                raise SimplydataError(f"{_show(self._expr)} has no value as {x} goes to {place}: no case holds there, "
+                                      "so it has no limit there.")
             return found
 
         if key != "both":

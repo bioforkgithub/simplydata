@@ -126,7 +126,7 @@ def lost_gap(sp, old, new) -> str:
 def case_near(sp, expr, x, target, side: str):
     """A formula with cases as it is just beside a place: Piecewise((8*x, x <= 20), (20*x, True)) is 20*x just above 20
     (side "+") and 8*x just below it ("-"). SymPy limit() takes the case that holds at the place itself, on both
-    sides. Which conditions hold beside the place comes from SymPy (limit and as_set); far out for a place at infinity."""
+    sides. Which conditions hold beside the place comes from SymPy (limit and as_set); at infinity, far out."""
     from sympy.core.relational import Relational
 
     from ._formula import _guarded, _show, exact_number

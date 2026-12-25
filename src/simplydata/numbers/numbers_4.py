@@ -131,8 +131,8 @@ class GridWords4:
             from .._formula import Formula, _show, about_words
 
             found, about = _exact_determinant(values)
-            print(f"The determinant of the {n} x {n} grid, exactly: {_show(found)}{about_words(found, about)}   (SymPy det, "
-                  "exact)")
+            print(f"The determinant of the {n} x {n} grid, exactly: {_show(found)}{about_words(found, about)}   "
+                  "(SymPy det, exact)")
             return Formula(found)
         found = float(linalg.det(values))
         print(f"The determinant of the {n} x {n} grid: {found:.10g}   (SciPy linalg.det, from the LU decomposition)"

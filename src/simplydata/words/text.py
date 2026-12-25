@@ -321,8 +321,8 @@ def say_notes_out_of_sight(fig) -> None:
             seen[key] = seen.get(key, False) or bool(ax.contains_point(ax.transData.transform(place)))
     for (text, _), shown in seen.items():
         if not shown:
-            print(f'Note: "{" ".join(text.split())}" is written at a place outside the axes, so it cannot be seen. Move '
-                  "it, or widen the axis with chart.set_range_x(...) or chart.set_range_y(...).")
+            print(f'Note: "{" ".join(text.split())}" is written at a place outside the axes, so it cannot be seen. '
+                  "Move it, or widen the axis with chart.set_range_x(...) or chart.set_range_y(...).")
 
 
 def _note_drawn(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
