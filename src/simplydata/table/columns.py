@@ -264,6 +264,7 @@ class _FormulaReader:
         self.steps: list = []  # summaries and special functions, inner ones first
         self.text_used: list = []  # the columns length() and count_text() need to hold text
         self.yes_no_used: list = []  # the columns "a if took_resit else b" needs to hold True or False (batch 31)
+        self.angles: list = []  # (sin, cos or tan; the expression in its brackets) for the note about degrees
         self._in_summary = False
 
     def _error(self, problem):
@@ -471,6 +472,8 @@ class _FormulaReader:
             raise self._error(f"{name}() was given {given} inside the brackets; it takes {needs}.")
         if name in SPECIAL_FUNCTIONS:
             inside = [self._node(a) for a in node.args]
+            if name == "tan":
+                self.angles.append((name, inside[0]))
             key = f"_simplydata_special_{len(self.steps)}_"
             self.specials.append((key, inside, name))
             self.steps.append(("special", key, inside, name))
@@ -482,6 +485,8 @@ class _FormulaReader:
             return inner.cast(nw.Float64).sqrt()
         if name == "exp":
             return inner.cast(nw.Float64).exp()
+        if name in ("sin", "cos"):
+            self.angles.append((name, inner))
         if name == "sin":
             return inner.cast(nw.Float64).sin()
         if name == "cos":
@@ -626,6 +631,20 @@ class _FormulaReader:
         self.summaries.append((key, inner, name))
         self.steps.append(("summary", key, inner, name))
         return nw.col(key)
+
+
+_IN_DEGREES = {"sin": "sine_of_degrees", "cos": "cosine_of_degrees", "tan": "tangent_of_degrees"}
+
+
+def _degrees_note(frame, angles):
+    """A note for each of sin, cos and tan in a formula whose numbers look like degrees (30, 45, 60, 90)."""
+    from .._maths_functions import looks_like_degrees
+
+    for name in _IN_DEGREES:
+        if any(looks_like_degrees(frame.select(inner.cast(nw.Float64).alias("angle"))["angle"].to_numpy())
+               for used, inner in angles if used == name):
+            print(f"Note: {name}() reads its numbers as radians (a full turn is 2 * pi), and these look like degrees. "
+                  f"For degrees write {_IN_DEGREES[name]}() instead.")
 
 
 def _apply_summaries(frame, reader, keys):
@@ -1433,6 +1452,7 @@ class ColumnWords:
                     temporary = temporary + list(copies.values())
                 else:
                     frame, temporary = _apply_summaries(start, reader, keys)
+                _degrees_note(frame, reader.angles)
                 frame = frame.with_columns(expr.alias(name))
                 if mixed:
                     original = nw.maybe_reset_index(self._frame) if periods else self._frame

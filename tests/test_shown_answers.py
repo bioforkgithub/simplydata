@@ -156,3 +156,45 @@ def test_number_lists_grids_and_blocks_show_zero_without_a_minus(capsys):
     out = capsys.readouterr().out
     assert "-0" not in out and "-3" in out
     assert np.signbit(numbers.as_numpy()[0]) and np.signbit(grid.as_numpy()[0, 0])
+
+
+# ------------------------------------------------- sin, cos and tan of numbers that look like degrees
+@pytest.mark.parametrize("polars", [False, True])
+@pytest.mark.parametrize("name, word", [("sin", "sine_of_degrees"), ("cos", "cosine_of_degrees"),
+                                        ("tan", "tangent_of_degrees")])
+def test_a_formula_says_so_when_its_angles_look_like_degrees(polars, name, word, capsys):
+    table = _table({"angle": [0, 30, 45, 60, 90, None]}, polars)
+    table.add_column("new", f"2 * {name}(angle) + 1")
+    out = capsys.readouterr().out
+    assert out.count("Note:") == 1 and "look like degrees" in out and f"write {word}() instead" in out
+    angles = np.array([0, 30, 45, 60, 90.0])
+    assert np.allclose(table.as_pandas()["new"][:5], 2 * getattr(np, name)(angles) + 1)  # radians, as before
+    table.add_column("in_degrees", f"{word}(angle)")
+    assert "Note" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["sin", "cos", "tan"])
+def test_a_number_list_says_so_when_its_angles_look_like_degrees(name, capsys):
+    numbers = sdata.number_list([30, 45, 60])
+    getattr(numbers, f"take_{name}")()
+    out = capsys.readouterr().out
+    assert "look like degrees" in out and f"numbers.take_{name}(full_turn=360)" in out
+    assert np.allclose(numbers.as_numpy(), getattr(np, name)([30.0, 45, 60]))
+    getattr(sdata.number_list([30, 45, 60]), f"take_{name}")(full_turn=360)
+    assert "Note" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("values", [
+    [0, 1, 2, 3, 4, 5, 6], list(range(100)), [0.0, 0.5236, 0.7854, 1.0472, 1.5708], [0.0, 0.0], [None, 0.5],
+    list(np.linspace(0, 2 * np.pi, 9)), [-3.14, 3.14], [100.0, 200.0], [15000.0, 30000.0], [30.5, 45.0], [float("inf")]])
+def test_ordinary_radians_get_no_hint(values, capsys):
+    sdata.number_list(values).take_sin()
+    table = sdata.table({"x": values, "one": [1] * len(values)})
+    table.add_column("y", "sin(x) + cos(x) * tan(x)")
+    assert "look like degrees" not in capsys.readouterr().out
+
+
+def test_degrees_turned_into_radians_inside_the_formula_get_no_hint(capsys):
+    table = sdata.table({"angle": [30, 45, 60, 90]})
+    table.add_column("y", "sin(angle * pi / 180)")
+    assert "Note" not in capsys.readouterr().out

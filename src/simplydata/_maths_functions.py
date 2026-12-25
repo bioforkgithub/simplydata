@@ -1611,3 +1611,13 @@ def pointer_groups(taken: dict) -> dict:
 # NumPy's other bit names -> work_on_bits(how=)
 _BITS_NAMES = {"bitwise_not": "flip", "bitwise_invert": "flip", "bitwise_left_shift": "shift left",
                "bitwise_right_shift": "shift right"}
+
+
+def looks_like_degrees(values) -> bool:
+    """Whether numbers given as radians look like degrees: every one a multiple of 15 (30, 45, 60, 90) within two full
+    turns, and not all 0. Radians are hardly ever such whole numbers (1, 2, 3 and 0.5236 are not)."""
+    import numpy as np
+
+    values = np.asarray(values, dtype=float)
+    values = values[~np.isnan(values)]
+    return bool(values.any() and (np.abs(values) <= 720).all() and (values % 15 == 0).all())

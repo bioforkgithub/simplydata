@@ -16,6 +16,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
   other letters stay (`a*x + y = 1`), which may not hold for every value of those letters.
 - A table or a number list showed `-0.000000` for a zero with a minus sign, such as `cosine_of_degrees(90)`. It now
   shows 0.000000; the stored number is not touched.
+- `sin()`, `cos()` and `tan()` in the formula of `table.add_column()`, and `numbers.take_sin()`, `take_cos()` and
+  `take_tan()`, now say so when their numbers look like degrees (all multiples of 15, such as 30, 45, 60, 90) and name
+  the way to write degrees. The answers are the same as before.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
