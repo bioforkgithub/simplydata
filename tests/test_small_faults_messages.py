@@ -158,3 +158,22 @@ def test_a_note_that_can_be_seen_is_not_named(capsys):
                   _dots().write_note("corner", where="top left"),
                   _dots().write_note("near", x=1, y=4).draw_one_chart_for_each_group_in("g", same_x=False)):
         assert "outside the axes" not in said_by(capsys, chart.as_matplotlib)
+
+
+# ---- a range where a list is taken
+def test_one_from_each_takes_ranges_and_number_lists():
+    listed = sdata.list_ways_to_choose(one_from_each=[[0, 1], [0, 1, 2]]).as_pandas()
+    for groups in ([range(0, 2), range(0, 3)], [[0, 1], range(0, 3)],
+                   [sdata.number_list([0, 1]), sdata.number_list([0, 1, 2])]):
+        assert sdata.list_ways_to_choose(one_from_each=groups).as_pandas().equals(listed)
+    assert sdata.list_ways_to_choose(one_from_each=[range(0, 8), range(0, 21)]).count_rows() == 168
+    with pytest.raises(sdata.SimplydataError, match="needs two or more lists"):
+        sdata.list_ways_to_choose(one_from_each=[range(0), range(3)])
+
+
+@pytest.mark.parametrize("word", ["list_ways_to_choose", "list_ways_to_order"])
+def test_out_of_takes_a_range(word):
+    ways = getattr(sdata, word)
+    assert ways(2, out_of=range(4)).as_pandas().equals(ways(2, out_of=[0, 1, 2, 3]).as_pandas())
+    with pytest.raises(sdata.SimplydataError, match="this range has more"):
+        ways(2, out_of=range(10 ** 30))

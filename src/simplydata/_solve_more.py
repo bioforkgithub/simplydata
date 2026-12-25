@@ -315,7 +315,9 @@ def _things(out_of, step: str, example: str) -> list:
         return list(range(1, out_of + 1))
     if hasattr(out_of, "_values"):
         return [v.item() if hasattr(v, "item") else v for v in out_of._values.ravel()]
-    if isinstance(out_of, (list, tuple)) and out_of:
+    if isinstance(out_of, range) and out_of[MAX_WAYS:]:  # not written out: range(10**12) would fill the memory
+        raise SimplydataError(f"out_of= holds at most {MAX_WAYS:,} things; this range has more.")
+    if isinstance(out_of, (list, tuple, range)) and out_of:
         return list(out_of)
     raise SimplydataError(f"out_of= needs a list of things, or a whole number n for 1 to n.\nFor example:  {example}")
 
@@ -415,8 +417,11 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
         if how_many is not None or out_of is not None or with_repeats:
             raise SimplydataError("one_from_each= takes one thing from each list: leave out how_many, out_of= and "
                                   "with_repeats=.")
+        if isinstance(one_from_each, (list, tuple)):  # a number_list is read as in out_of=
+            one_from_each = [_things(g, "list_ways_to_choose", example) if hasattr(g, "_values") else g
+                             for g in one_from_each]
         if not isinstance(one_from_each, (list, tuple)) or len(one_from_each) < 2 or not all(
-                isinstance(group, (list, tuple)) and group for group in one_from_each):
+                isinstance(group, (list, tuple, range)) and group for group in one_from_each):
             raise SimplydataError('one_from_each= needs two or more lists, such as one_from_each=[["red", "blue"], '
                                   '["S", "M", "L"]].')
         _size_check(len(one_from_each), "list_ways_to_choose")
