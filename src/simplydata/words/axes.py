@@ -182,11 +182,30 @@ def _second_scale_axes(ctx, axis):
     return None
 
 
+def numbers_on_log(axis, places=None):
+    """The ticks the user places on a log axis all get their number: matplotlib's LogFormatter leaves out those
+    between 1, 10, 100 ... (its own ticks are at those). Written plainly (2, 40, 900); places that are all 0 or
+    1, 10, 100 ... keep matplotlib's 10⁰, 10¹, and a format of write_ticks_x_as() stays."""
+    from matplotlib import ticker
+
+    formatter = axis.get_major_formatter()
+    around = isinstance(formatter, _TextAround)  # starting_with= and ending_with= stay round the plain number
+    if not isinstance(formatter.base if around else formatter, ticker.LogFormatter):
+        return
+    if places is not None and all(p == 0 or np.isclose(np.log10(abs(p)) % 1, (0, 1), atol=1e-9).any() for p in places):
+        return
+    plain = ticker.FuncFormatter(lambda v, pos: f"{v:.15g}".replace("-", "\N{MINUS SIGN}"))
+    axis.set_major_formatter(_TextAround(plain, formatter.start, formatter.end) if around else plain)
+    axis.set_minor_formatter(ticker.NullFormatter())  # else 3 × 10⁰ between the numbers asked for
+
+
 def _ticks(ctx, axis, values, labels, where=None):
     ax = ctx.ax
     second = _second_scale_axes(ctx, axis) if where in ("top", "right") else None
     if second is not None:  # after add_second_x, where="top" sets the top scale's own ticks (in its own units)
         (second.set_xticks if axis == "x" else second.set_yticks)(values, labels=labels)
+        if labels is None:
+            numbers_on_log(second.xaxis if axis == "x" else second.yaxis, values)
         return
     names = [v if isinstance(v, str) else None for v in values]
     places = [tick_position(ax, axis, v) for v in values]
@@ -200,6 +219,8 @@ def _ticks(ctx, axis, values, labels, where=None):
         # keep the names under the bars, not the numbers 0, 1, 2 behind them
         labels = [n if n is not None else f"{v:g}" for n, v in zip(names, places)]
     (ax.set_xticks if axis == "x" else ax.set_yticks)(places, labels=labels)
+    if labels is None:
+        numbers_on_log(ax.xaxis if axis == "x" else ax.yaxis, places)
     if where is not None:
         _ticks_side(ctx, axis, where)
 
@@ -436,6 +457,7 @@ def _tick_spacing(ctx, axis_name, every, how_many, whole_numbers):
         nbins = max(1, how_many - 1) if how_many else "auto"
         locator = ticker.MaxNLocator(nbins=nbins, integer=whole_numbers, min_n_ticks=1)
     axis.set_major_locator(locator)
+    numbers_on_log(axis)
     if dates and isinstance(axis.get_major_formatter(), (mdates.AutoDateFormatter, mdates.ConciseDateFormatter)):
         axis.set_major_formatter(mdates.ConciseDateFormatter(locator))  # labels that follow the new ticks
 

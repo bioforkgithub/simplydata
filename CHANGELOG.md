@@ -29,6 +29,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   is lines". Several rows that share one dot need one name, otherwise it stops with advice.
 - `sdata.put_one_above_other(same_x=True)` lines the charts up: they shared the x range, but a chart with wider
   numbers on its y-axis started further to the right. The same for `same_y=True` side by side and in rows and columns.
+- `chart.put_ticks_x()`, `put_ticks_y()` and `put_ticks_z()` on a log scale write the number of every tick you place:
+  2, 40 and 900 had marks without numbers. `how_many=` and `whole_numbers=True` lost numbers the same way.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

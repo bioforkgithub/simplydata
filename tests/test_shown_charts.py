@@ -143,3 +143,65 @@ def test_charts_side_by_side_and_in_a_grid_line_up_on_the_axis_they_share():
 def test_charts_that_do_not_share_an_axis_keep_their_own_room():
     top, bottom = _places(sdata.put_one_above_other(*_pair()))
     assert bottom.x0 > top.x0 + 5
+
+
+# ------------------------------------------------- ticks placed on a log scale keep their numbers
+def _tick_numbers(chart, axis="y"):
+    """The tick numbers on the finished picture, by place, and what is written at the small ticks between them."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    fig = chart._render()
+    FigureCanvasAgg(fig).draw()
+    axis = getattr(fig.axes[0], axis + "axis")
+    big = {round(float(v), 6): t.get_text() for v, t in zip(axis.get_majorticklocs(), axis.get_majorticklabels())}
+    return big, [t.get_text() for t in axis.get_minorticklabels() if t.get_text()]
+
+
+def _log_chart(values, axis="y", **options):
+    table = sdata.table({"a": [1, 2, 3, 4], "b": values})
+    if axis == "x":
+        return sdata.chart(table).draw_dots(x="b", y="a").use_log_scale_x(**options)
+    return sdata.chart(table).draw_dots(x="a", y="b").use_log_scale_y(**options)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("values, places, shown", [
+    ([2.0, 40, 900, 5000], (2, 40, 900), ["2", "40", "900"]),
+    ([2.0, 40, 900, 5000], (1, 10, 50, 1000), ["1", "10", "50", "1000"]),
+    ([0.02, 1, 9, 2e6], (0.05, 1234567.5, 2000000), ["0.05", "1234567.5", "2000000"]),
+    ([2.0, 3, 5, 8], (2, 5, 8), ["2", "5", "8"]),  # less than ten times: matplotlib numbers the small ticks too
+])
+def test_every_tick_placed_on_a_log_scale_has_its_number(values, places, shown, axis):
+    chart = getattr(_log_chart(values, axis), f"put_ticks_{axis}")(*places)
+    assert _tick_numbers(chart, axis) == (dict(zip(places, shown)), [])
+    before = sdata.chart(sdata.table({"a": [1, 2, 3, 4], "b": values}))  # the words in the other order
+    before = getattr(before, f"put_ticks_{axis}")(*places)
+    before = getattr(before, f"use_log_scale_{axis}")().draw_dots(**{axis: "b", "x" if axis == "y" else "y": "a"})
+    assert _tick_numbers(before, axis) == (dict(zip(places, shown)), [])
+
+
+def test_ticks_on_a_scale_through_zero_and_a_number_of_ticks_have_numbers():
+    chart = _log_chart([-50.0, 0, 5, 900], through_zero=True).put_ticks_y(-50, 0, 5, 50)
+    assert _tick_numbers(chart)[0] == {-50: "\N{MINUS SIGN}50", 0: "0", 5: "5", 50: "50"}
+    for options in ({"how_many": 4}, {"whole_numbers": True}):
+        shown = _tick_numbers(_log_chart([2.0, 40, 900, 5000]).put_ticks_y(**options))[0]
+        assert len(shown) > 2 and all(float(text) == place for place, text in shown.items())
+
+
+def test_formats_words_and_powers_of_ten_stay_as_they_were_on_a_log_scale():
+    data = [2.0, 40, 900, 5000]
+    assert _tick_numbers(_log_chart(data).put_ticks_y(1, 100))[0] == {1: "$\\mathdefault{10^{0}}$",
+                                                                       100: "$\\mathdefault{10^{2}}$"}
+    assert _tick_numbers(_log_chart(data).put_ticks_y(2, 40, labels=["low", "high"]))[0] == {2: "low", 40: "high"}
+    for chart in (_log_chart(data).put_ticks_y(2, 5000).write_ticks_y_as("thousands"),
+                  _log_chart(data).write_ticks_y_as("thousands").put_ticks_y(2, 5000)):
+        assert _tick_numbers(chart)[0] == {2: "2", 5000: "5,000"}
+    for chart in (_log_chart(data).put_ticks_y(2, 40).write_ticks_y_as(ending_with=" kg"),
+                  _log_chart(data).write_ticks_y_as(ending_with=" kg").put_ticks_y(2, 40)):
+        assert _tick_numbers(chart)[0] == {2: "2 kg", 40: "40 kg"}
+
+
+def test_ticks_on_a_log_scale_in_3d_have_numbers():
+    table = sdata.table({"a": [1, 2, 3], "b": [1, 2, 3], "c": [2.0, 40, 900]})
+    chart = sdata.chart(table).draw_dots_3d(x="a", y="b", z="c").use_log_scale_z().put_ticks_z(2, 40, 900)
+    assert list(_tick_numbers(chart, "z")[0].values()) == ["2", "40", "900"]

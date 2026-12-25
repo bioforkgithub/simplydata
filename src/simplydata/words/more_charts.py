@@ -727,6 +727,10 @@ def _flip_z(ctx):
 def _ticks_z(ctx, values, labels):
     _need_3d(ctx, "put_ticks_z")
     ctx.ax.set_zticks(values, labels=labels)
+    if labels is None:
+        from .axes import numbers_on_log
+
+        numbers_on_log(ctx.ax.zaxis, values)
 
 
 def _look_from(ctx, height, around, far=False):
