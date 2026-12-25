@@ -38,7 +38,7 @@ def quiet(call, *args, **kwargs):
 def test_a_group_summary_keeps_the_column_name_and_the_next_word_finds_it(word, plural, capsys):
     result = getattr(marks(), word)("marks", for_each_group_in="class")
     assert result.get_column_names() == ["class", "marks"]  # as pandas df.groupby("class")["marks"].mean()
-    assert f'The new table\'s column "marks" holds the {plural}.' in capsys.readouterr().out
+    assert f'The column "marks" now holds the {plural}.' in capsys.readouterr().out
     quiet(result.sort_by, "marks", biggest_first=True)  # the next word finds the column
 
 

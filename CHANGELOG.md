@@ -92,7 +92,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
   always right.
 - When `make_simpler()` or another rewriting of a formula takes away a place without a value, a note names it.
 - Sentences no longer run together: `2: 7` for a group named 2, `central moment 2 = 8.75`, `column "1st" is column
-  "2nd"`; and a summary of groups says that the new table holds the totals, since the table itself is unchanged.
+  "2nd"`.
 - Exact answers read plainly: 0.1 and 2.0, where 0.100000000000000 and 2.00000000000000 were written, and no
   "12 (about 12)" or "12 as a decimal: 12".
 - `table.show(with_decimals=2)` says so when a number that is not 0 is too small and is shown as 0.

@@ -40,7 +40,7 @@ def test_a_group_summary_of_several_columns_keeps_each_columns_name_as_pandas(po
     for column in ("hours", "marks"):
         assert got[column].tolist() == pytest.approx(want[column].tolist())
     out = capsys.readouterr().out
-    assert re.search(r'Its columns "hours" and "marks" hold the \w', out), out
+    assert re.search(r'The columns "hours" and "marks" now hold the \w', out), out
 
 
 def test_several_columns_keep_their_names_so_the_next_word_finds_them(capsys):
@@ -48,7 +48,7 @@ def test_several_columns_keep_their_names_so_the_next_word_finds_them(capsys):
     result = table.find_average_of(["hours", "marks"], for_each_group_in="class").sort_by("marks", biggest_first=True)
     want = df.groupby("class")[["hours", "marks"]].mean().sort_values("marks", ascending=False)
     assert list(result.get_column("class")) == want.index.tolist()
-    assert "Its columns \"hours\" and \"marks\" hold the averages." in capsys.readouterr().out
+    assert "The columns \"hours\" and \"marks\" now hold the averages." in capsys.readouterr().out
 
 
 def test_words_with_several_measures_keep_their_measure_names():

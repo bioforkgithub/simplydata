@@ -345,14 +345,14 @@ def test_every_summary_prints_one_sentence(engine, gappy, capsys):
     t.find_average_of("marks", for_each_group_in="class")
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == ('The average of "marks" for each "class": A 60, B 60, C 90, (empty) 60. '
-                       'The new table\'s column "marks" holds the averages.')  # D7
+                       'The column "marks" now holds the averages.')  # D7
     t.find_median_of(["marks", "hours"])
     assert capsys.readouterr().out.splitlines()[-1] == (
         'The median of "marks" is 65 (6 values); the median of "hours" is 2.5 (8 values).')
     t.find_total_of(["marks", "hours"], for_each_group_in="class")
     assert capsys.readouterr().out.splitlines()[-1] == (
         'The total of "marks" and "hours" for each "class": a new table with 4 rows. '
-        'Its columns "marks" and "hours" hold the totals.')  # D7 extended
+        'The columns "marks" and "hours" now hold the totals.')  # D7 extended
 
 
 def test_count_each_prints_a_sentence(capsys):

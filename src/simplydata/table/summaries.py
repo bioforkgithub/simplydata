@@ -122,10 +122,10 @@ _SUMMARIES = {
 
 
 def _holds(column, said: str) -> str:
-    """'The new table's column "marks" holds the averages.': a group summary of one column keeps the column's name (owner's
+    """'The column "marks" now holds the averages.': a group summary of one column keeps the column's name (owner's
     decision D7, as pandas groupby()["marks"].mean() and Polars group_by().agg(pl.col("marks").mean())), and the
     sentence says what its values are now."""
-    return f'The new table\'s column "{column}" holds the {_plural(said)}.'
+    return f'The column "{column}" now holds the {_plural(said)}.'
 
 
 class _EveryNumberColumn(list):
@@ -153,10 +153,10 @@ def _interval_names(measure, column, level, groups) -> list:
 
 
 def _holds_each(column, groups, measure) -> str:
-    """' The new table's column "marks" holds the median of each group.' (D7), or "" when the name was not kept."""
+    """' The column "marks" now holds the median of each group.' (D7), or "" when the name was not kept."""
     if not groups or column == "count":
         return ""
-    return f' The new table\'s column "{column}" holds the {measure} of each group.'
+    return f' The column "{column}" now holds the {measure} of each group.'
 
 
 def _plural(said: str) -> str:
@@ -1520,7 +1520,7 @@ class SummaryWords:
             print(f'The {said} of "{columns[0]}" for each {each}: {values}. {_holds(columns[0], said)}')
         else:
             print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows. "
-                  f"Its columns {_names(columns)} hold the {_plural(said)}.")
+                  f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
         _default_note(step)
         return result
@@ -2701,7 +2701,7 @@ class SummaryWords:
             .alias(column)).select(*groups, column)
         result = self._new_table(summary)
         print(f'Different values of "{column}" for each {_each(groups, periods)}: '
-              f"{_say_groups(summary, groups, column, periods)}. The new table's column \"{column}\" holds the number of "
+              f"{_say_groups(summary, groups, column, periods)}. The column \"{column}\" now holds the number of "
               "different values in each group.")
         _period_note(periods)
         return result
