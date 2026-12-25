@@ -101,7 +101,8 @@ def _tree(text: str, columns=()):
 
 
 def _name(node) -> str:
-    return _NAMES.get(node.id, node.id)
+    name = _NAMES.get(node.id, node.id)
+    return f'column "{name}"' if name[:1].isdigit() else name  # column "1st" is column "2nd", not "1st is 2nd"
 
 
 def _value_words(node) -> str | None:

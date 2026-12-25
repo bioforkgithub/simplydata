@@ -122,10 +122,10 @@ _SUMMARIES = {
 
 
 def _holds(column, said: str) -> str:
-    """'The column "marks" now holds the averages.': a group summary of one column keeps the column's name (owner's
+    """'The new table's column "marks" holds the averages.': a group summary of one column keeps the column's name (owner's
     decision D7, as pandas groupby()["marks"].mean() and Polars group_by().agg(pl.col("marks").mean())), and the
     sentence says what its values are now."""
-    return f'The column "{column}" now holds the {_plural(said)}.'
+    return f'The new table\'s column "{column}" holds the {_plural(said)}.'
 
 
 class _EveryNumberColumn(list):
@@ -153,10 +153,10 @@ def _interval_names(measure, column, level, groups) -> list:
 
 
 def _holds_each(column, groups, measure) -> str:
-    """' The column "marks" now holds the median of each group.' (D7), or "" when the name was not kept."""
+    """' The new table's column "marks" holds the median of each group.' (D7), or "" when the name was not kept."""
     if not groups or column == "count":
         return ""
-    return f' The column "{column}" now holds the {measure} of each group.'
+    return f' The new table\'s column "{column}" holds the {measure} of each group.'
 
 
 def _plural(said: str) -> str:
@@ -499,8 +499,12 @@ def _say_groups(frame, groups: list[str], column: str, periods=None, say=None) -
     periods = periods or {}
     say = say or _say_number
     rows = frame.select(*groups, column).rows()
-    items = [" / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1])) + " " + say(row[-1])
-             for row in rows[:GROUPS_IN_SENTENCE]]
+    items = []
+    for row in rows[:GROUPS_IN_SENTENCE]:
+        label = " / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1]))
+        # a group named by a number does not run into its value: "2: 7", not "2 7"
+        number = isinstance(row[-2], (int, float, np.number)) and label[-1:].isdigit()
+        items.append(f"{label}{':' if number else ''} {say(row[-1])}")
     text = ", ".join(items)
     if len(rows) > GROUPS_IN_SENTENCE:
         text += f" ... and {len(rows) - GROUPS_IN_SENTENCE} more (the new table has them all)"
@@ -1516,7 +1520,7 @@ class SummaryWords:
             print(f'The {said} of "{columns[0]}" for each {each}: {values}. {_holds(columns[0], said)}')
         else:
             print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows. "
-                  f"The columns {_names(columns)} now hold the {_plural(said)}.")
+                  f"Its columns {_names(columns)} hold the {_plural(said)}.")
         _period_note(periods)
         _default_note(step)
         return result
@@ -2697,7 +2701,7 @@ class SummaryWords:
             .alias(column)).select(*groups, column)
         result = self._new_table(summary)
         print(f'Different values of "{column}" for each {_each(groups, periods)}: '
-              f"{_say_groups(summary, groups, column, periods)}. The column \"{column}\" now holds the number of "
+              f"{_say_groups(summary, groups, column, periods)}. The new table's column \"{column}\" holds the number of "
               "different values in each group.")
         _period_note(periods)
         return result
@@ -3481,7 +3485,8 @@ class SummaryWords:
                 if name == "average 95 % CI low":
                     items.append(f"95 % CI {_say_number(row[name])} to {_say_number(row['average 95 % CI high'])}")
                 else:
-                    items.append(f"{name} {_say_number(row[name])}")
+                    # "central moment 2 = 8.75": a name that ends in a number does not run into the value
+                    items.append(f"{name}{' =' if name[-1:].isdigit() else ''} {_say_number(row[name])}")
             start = "  " + " / ".join(label) + ": " if label else "  "
             print(start + ", ".join(items))
         if len(rows) > SUMMARY_LINES:

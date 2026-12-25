@@ -308,7 +308,7 @@ def test_count_different_values_in_keeps_the_column_name(fast, capsys):
     table = _marks(fast)
     capsys.readouterr()
     got = table.count_different_values_in("name", for_each_group_in="class").as_pandas()
-    assert 'The column "name" now holds the number of different values in each group.' in capsys.readouterr().out
+    assert 'The new table\'s column "name" holds the number of different values in each group.' in capsys.readouterr().out
     want = _marks().as_pandas().groupby("class")["name"].nunique().reset_index()
     assert list(got.columns) == list(want.columns) == ["class", "name"]
     assert got["name"].tolist() == want["name"].tolist()

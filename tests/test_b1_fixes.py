@@ -103,7 +103,7 @@ def test_find_interval_of_for_each_group_keeps_the_column_name_so_a_chain_goes_o
     assert interval.get_column_names() == ["class", "marks", "marks 95 % CI low", "marks 95 % CI high", "count"]
     expected = pd.DataFrame(_maths().as_pandas()).groupby("class")["marks"].median()
     assert interval.get_column("marks").as_numpy().tolist() == pytest.approx(expected.tolist())
-    assert 'The column "marks" now holds the median of each group.' in capsys.readouterr().out
+    assert 'The new table\'s column "marks" holds the median of each group.' in capsys.readouterr().out
     interval.add_rank_column("place", from_column="marks")  # replay F04: this stopped with 'Column "marks" not found'
 
 
