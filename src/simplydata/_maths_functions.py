@@ -1103,7 +1103,8 @@ def all_names() -> list[str]:
 # Names that formula text already uses for something else, or points from (table/columns.py, _formula.py): they keep
 # their meaning
 _TAKEN = {"round", "abs", "sqrt", "log", "exp", "sin", "cos", "tan", "erf", "erfc", "gamma", "lgamma", "digamma",
-          "beta", "besselJ", "besselj", "sinc", "log10", "log2", "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
+          "beta", "besselJ", "besselj", "sinc", "log10", "log2",
+          "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
           "arctan", "arctan2", "atan", "asin", "acos", "atan2", "pi", "jv", "gammaln", "loggamma", "psi", "mean",
           "avg", "sum", "min", "max", "n", "len", "power", "pow", "average", "median", "total", "count", "smallest",
           "biggest", "length", "count_text", "add_working_days", "count_working_days", "nchar", "str_length",

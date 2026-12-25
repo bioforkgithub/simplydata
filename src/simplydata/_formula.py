@@ -2103,7 +2103,8 @@ class Formula(_AlgebraWords, _CalculusWords):
                 return self._expr
             found = case_near(sp, self._expr, x, target, side)
             if found.has(sp.nan):
-                place = _show(target) + ("" if not target.is_finite else " from above" if side == "+" else " from below")
+                beyond = " from above" if side == "+" else " from below"
+                place = _show(target) + (beyond if target.is_finite else "")
                 raise SimplydataError(f"{_show(self._expr)} has no value as {x} goes to {place}: no case holds there, "
                                       "so it has no limit there.")
             return found

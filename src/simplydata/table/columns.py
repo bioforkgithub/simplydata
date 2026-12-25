@@ -87,7 +87,8 @@ FUNCTIONS = {"round": (1, 2), "abs": (1, 1), "sqrt": (1, 1), "log": (1, 2), "exp
              "lgamma": (1, 1), "digamma": (1, 1), "beta": (2, 2), "besselJ": (2, 2), "sinc": (1, 1),
              # families for 100 %, batches 1-2 (approved by Manish 2026-11-28): NumPy log10, log1p, sign, cbrt,
              # floor and ceil (Polars log10, log1p, sign, cbrt, floor, ceil)
-             "log10": (1, 1), "log2": (1, 1), "log1p": (1, 1), "sign": (1, 1), "cbrt": (1, 1), "floor": (1, 1), "ceil": (1, 1),
+             "log10": (1, 1), "log2": (1, 1),
+             "log1p": (1, 1), "sign": (1, 1), "cbrt": (1, 1), "floor": (1, 1), "ceil": (1, 1),
              # the inverse trigonometric functions are NumPy's own (NIST Roszman1 needs arctan); R's names work too
              "arcsin": (1, 1), "arccos": (1, 1), "arctan": (1, 1), "arctan2": (2, 2)}
 # functions worked out with SciPy / NumPy on the numbers themselves (narwhals has no word for them)
