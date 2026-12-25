@@ -280,7 +280,7 @@ simple words, and plain words are added only where the package's own syntax is h
 | 4 | NumPy, SciPy, xarray + netCDF, SymPy | The remaining array and maths tasks: integration, differential equations, linear algebra; labelled multi-dimensional data such as ocean and climate grids (xarray, netCDF); exact and symbolic maths (SymPy) | built |
 | 5 | NetworkX, scikit-image | Networks (shortest paths, connected parts) and images (filters, labelling, measuring shapes) | coming soon |
 
-Coming next: an exercise book (being written), a maths book, then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge package.
+Coming next: an exercise book (being written), then circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge package.
 
 Goal: every important task in pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn, and in the optional extras above, has a simple simplydata word. Cells hold
 one value each (lists inside cells are split into rows instead). Machine learning, deep learning and language models
