@@ -1885,7 +1885,7 @@ def _maths_functions_list() -> str:
         rows.append(f"{code(call)} & {rich(about)} & {works(name, 'T')} & {works(name, 'C')} & {works(name, 'E')} & "
                    f"\\hyperref[{label('nums.' + word)}]{{{code(word)}}}\\\\")
     out += ["\n".join([out.pop(), *rows, r"\bottomrule\end{tabularx}\end{center}"]),
-            "In " + code("sdata.formula") + " write " + code("log(x, 10)") + " for " + code("log10(x)")
+            "For a cube root in " + code("sdata.formula") + " write " + code("x**(1/3)") + ", for x of 0 or more"
             + ". For the inverse sine, cosine and tangent see the next group."]
     for number, group in enumerate(GROUP_ORDER, start=1):
         entries = [e for e in TABLE if e.group == group]

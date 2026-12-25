@@ -648,7 +648,8 @@ def _shape_notes(named_values, what="the values") -> list[str]:
 
 # ---------------------------------------------------------------------------- fit_formula reader
 FIT_FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1),
-                 **{name: FUNCTIONS[name] for name in ("sin", "cos", *SPECIAL_FUNCTIONS)}}
+                 **{name: FUNCTIONS[name] for name in ("sin", "cos", *SPECIAL_FUNCTIONS)},
+                 "round": (1, 2)}
 # gamma and beta are also usual names for values to find: written without brackets they are values
 FIT_NAMES_FREE = ("gamma", "beta", *TABLE_FUNCTIONS)  # the maths family's names too (families for 100 %, 2.3)
 FIT_HELP = (
@@ -663,6 +664,9 @@ FIT_HELP = (
     "  sin(x)  cos(x)  tan(x)     sine, cosine, tangent (x in radians); pi is 3.14159...\n"
     "  arctan(x)  arcsin(x)       the angle (in radians) whose tangent or sine is x; arccos(x) too\n"
     "  arctan2(y, x)              the angle of the point (x, y), from -pi to pi (as R atan2(y, x))\n"
+    "  log10(x)  log1p(x)         log to base 10, and log(1 + x) for x near 0 (as NumPy)\n"
+    "  floor(x)  ceil(x)          round down, round up; round(x) or round(x, 1) to the nearest\n"
+    "  sign(x)  cbrt(x)           -1, 0 or 1 for the sign, and the cube root\n"
     "  erf(x)  erfc(x)            error function, and 1 - erf(x)\n"
     "  gamma(x)  lgamma(x)        gamma function, and the log of its size (as R)\n"
     "  digamma(x)  beta(a, b)     digamma function, beta function (as R)\n"
@@ -707,7 +711,7 @@ class _FitReader(_FormulaReader):
         return out
 
     def _value_name(self, name):
-        if (name in FIT_FUNCTIONS and name not in FIT_NAMES_FREE) or name in ("round",):
+        if name in FIT_FUNCTIONS and name not in FIT_NAMES_FREE:
             raise _fit_error(f"{name} needs brackets after it, for example {name}(hours).")
         close = difflib.get_close_matches(name, [str(c) for c in self.columns], n=1, cutoff=0.8)
         if close and len(name) > 1:
@@ -778,6 +782,11 @@ class _FitReader(_FormulaReader):
             inside = [self._node(a) for a in node.args]
             return lambda p, d: special_function(name, *(f(p, d) for f in inside))
         inner = self._node(node.args[0])
+        if name == "round":  # NumPy round, as add_column rounds: halves go to the even number
+            digits = node.args[1].value if len(node.args) == 2 and isinstance(node.args[1], ast.Constant) else 0
+            if (len(node.args) == 2 and not isinstance(node.args[1], ast.Constant)) or type(digits) is not int or digits < 0:
+                raise _fit_error("round(x, 1) needs a whole number of decimal places, like 0, 1 or 2.")
+            return lambda p, d: np.round(inner(p, d), digits)
         if name == "exp":
             return lambda p, d: np.exp(inner(p, d))
         if name == "sqrt":

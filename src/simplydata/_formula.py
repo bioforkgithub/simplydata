@@ -43,7 +43,7 @@ FORMULA_EXAMPLE = 'formula = sdata.formula("(x + 2)**2 - 4")'
 FUNCTIONS = {"exp": (1, 1), "log": (1, 2), "sqrt": (1, 1), "abs": (1, 1), "sin": (1, 1), "cos": (1, 1),
              "tan": (1, 1), "arcsin": (1, 1), "arccos": (1, 1), "arctan": (1, 1), "arctan2": (2, 2), "erf": (1, 1),
              "erfc": (1, 1), "gamma": (1, 1), "lgamma": (1, 1), "digamma": (1, 1), "beta": (2, 2),
-             "besselJ": (2, 2), "sinc": (1, 1)}
+             "besselJ": (2, 2), "sinc": (1, 1), "log10": (1, 1), "log1p": (1, 1)}
 SPELLINGS = {"atan": "arctan", "asin": "arcsin", "acos": "arccos", "atan2": "arctan2"}
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, library name or SymPy name (bessel_j(1, x), erfinv(x), besseli(1, x)),
@@ -170,7 +170,7 @@ def _formula_error(problem: str) -> SimplydataValueError:
     return SimplydataValueError(
         f"{problem}\nA formula uses numbers, letters (x, y, rate), + - * / and ** (or ^) for a power, brackets, pi, "
         "and the functions exp log sqrt abs sin cos tan arcsin arccos arctan arctan2 erf erfc gamma lgamma digamma "
-        "beta besselJ sinc, and the maths functions of numbers.take_function by formula name "
+        "beta besselJ sinc log10 log1p, and most maths functions of numbers.take_function by formula name "
         "(bessel_j(1, x), erfinv(x); sdata.help(\"take_function\") lists them)."
         f"\nFor example:  {FORMULA_EXAMPLE}")
 
@@ -470,6 +470,7 @@ def _sympy_functions(sp) -> dict:
             "arccos": sp.acos, "arctan": sp.atan, "arctan2": sp.atan2, "erf": sp.erf, "erfc": sp.erfc,
             "gamma": sp.gamma, "lgamma": sp.loggamma, "digamma": sp.digamma, "beta": sp.beta,
             "besselJ": lambda x, nu: sp.besselj(nu, x), "sinc": lambda x: sp.sinc(sp.pi * x),
+            "log10": lambda x: sp.log(x, 10), "log1p": lambda x: sp.log(1 + x),
             **_table_functions(True), **_formula_names.sympy_functions(True)}
 
 
@@ -494,6 +495,8 @@ def _unevaluated_functions(sp) -> dict:
               "beta": sp.beta}.items()}
     named["log"] = lambda x, base=None, **_: (sp.log(x, evaluate=False) if base is None
                                                else sp.log(x, base, evaluate=False))
+    named["log10"] = lambda x, **_: sp.log(x, 10, evaluate=False)
+    named["log1p"] = lambda x, **_: sp.log(sp.Add(1, x, evaluate=False), evaluate=False)
     named["besselJ"] = lambda x, nu, **_: sp.besselj(nu, x, evaluate=False)
     named["sinc"] = lambda x, **_: sp.sinc(sp.Mul(sp.pi, x, evaluate=False), evaluate=False)
     named.update(_table_functions(False))

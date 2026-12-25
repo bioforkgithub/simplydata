@@ -39,6 +39,40 @@ def test_a_column_called_arctan_is_still_a_column():
     np.testing.assert_array_equal(_column(table, "arctan * 2"), [2.0, 4.0])
 
 
+@pytest.mark.parametrize("formula, wanted", [("round(x)", lambda x: np.round(x)), ("round(x, 1)", lambda x: np.round(x, 1)),
+                                             ("round(2*x, 2) + 1", lambda x: np.round(2 * x, 2) + 1)])
+def test_a_curve_knows_round_as_a_column_does(formula, wanted):
+    x = np.array([-2.5, -0.5, 0.25, 0.35, 1.5, 2.5, 3.14159])
+    np.testing.assert_array_equal(read_formula(formula)(x), wanted(x))
+    table = sdata.table({"x": list(x)})
+    np.testing.assert_allclose(_column(table, formula), wanted(x), rtol=1e-15)
+
+
+@pytest.mark.parametrize("formula", ["round(x, 1.5)", "round(x, -1)", "round(x, True)", "round(x, a)"])
+def test_round_in_a_curve_needs_a_whole_number_of_decimals(formula):
+    with pytest.raises(sdata.SimplydataError, match="whole number of decimal places"):
+        read_formula(formula)
+
+
+def test_draw_curve_draws_round():
+    chart = sdata.table({"x": [0, 3], "y": [0, 3]}).start_chart()
+    chart.draw_curve("round(x)", between=[0, 3])
+    drawn = np.concatenate([line.get_ydata() for line in chart.as_matplotlib().axes[0].lines])
+    assert set(np.unique(drawn)) == {0.0, 1.0, 2.0, 3.0}
+
+
+def test_exact_maths_knows_log10_and_log1p():
+    sympy = pytest.importorskip("sympy")
+    x = sympy.Symbol("x")
+    assert sdata.formula("log10(x)").as_sympy() == sympy.log(x, 10)
+    assert sdata.formula("log1p(x)").as_sympy() == sympy.log(1 + x)
+    assert sdata.formula("log10(1000)").as_sympy() == 3
+    for value in (0.001, 0.5, 20.0):
+        assert sdata.formula("log10(x)").find_value_at(x=value) == pytest.approx(np.log10(value), rel=1e-14)
+        assert sdata.formula("log1p(x)").find_value_at(x=value) == pytest.approx(np.log1p(value), rel=1e-14)
+    assert sdata.formula("log1p(x)").find_value_at(x=1e-20) == pytest.approx(1e-20, rel=1e-14)
+
+
 def test_a_formula_without_letters_says_so(capsys):
     pytest.importorskip("sympy")
     for text, said in (("sqrt(2)", "The formula sqrt(2), with no letters."), ("x + 1", "The formula x + 1, with the letter x."),
