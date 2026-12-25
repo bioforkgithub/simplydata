@@ -1764,8 +1764,8 @@ def maths_places(name: str) -> str:
     from simplydata import _formula
     from simplydata.table import columns, stat_tests
 
-    return ("T" * (name in columns.FUNCTIONS)
-            + "C" * (name in stat_tests.FIT_FUNCTIONS or name in stat_tests.FIT_SPELLINGS)
+    return ("T" * (name in columns.FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
+            + "C" * (name in stat_tests.FIT_FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
             + "E" * (name in _formula.FUNCTIONS or name in _formula.SPELLINGS))
 
 
