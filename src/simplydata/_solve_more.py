@@ -156,6 +156,7 @@ def check_solution(equation=None, solution=None, known=None):
     letters that are numbers. As SymPy checksol, checkodesol, checkpdesol.
     """
     from ._formula import _guarded, _show, exact_number, need_sympy, parse
+    from ._formula_gaps import is_gap
     from ._maths_formula import split_equation
 
     sp = need_sympy("sdata.check_solution()")
@@ -203,6 +204,10 @@ def check_solution(equation=None, solution=None, known=None):
     chosen = {letters[k]: (parse(v, "check_solution()", values) if isinstance(v, str) else exact_number(sp, v))
               for k, v in pairs.items()}
     said = ", ".join(f"{k} = {_show(v)}" for k, v in chosen.items())
+    for side in relation.args:
+        if is_gap(sp, side, chosen):
+            print(f"{said} does not make {equation} true: {_show(side)} has no value there   (SymPy subs)")
+            return False
     if sign != "=":  # a rule: put the values in and let SymPy say whether it holds
         holds = _guarded(relation.subs, chosen, what="SymPy subs")
         if holds not in (sp.true, sp.false):

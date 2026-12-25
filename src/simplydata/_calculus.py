@@ -781,7 +781,7 @@ def _sum_between(sp, term, k, start, count: int, said: str):
         integral from last to infinity - f(last)/2  <=  rest  <=  integral from last + 1/2 to infinity
     otherwise
         integral from last + 1 to infinity  <=  rest  <=  integral from last to infinity."""
-    from ._formula import _guarded
+    from ._formula import _guarded, _show
 
     last = start + count - 1
     x = sp.Dummy("x", real=True)
@@ -795,6 +795,13 @@ def _sum_between(sp, term, k, start, count: int, said: str):
         raise SimplydataError(f"{said}: SymPy found no exact formula, and simplydata gives the decimal of such a sum "
                               "only when SymPy can show that its terms keep falling, so that the integral test bounds "
                               f"the error; SymPy cannot show that here.\n{SUM_HINT}")
+    from ._formula_gaps import without_gap_numbers
+
+    places = np.arange(int(start), int(start) + count)  # evalf would add 1/(k - 5)**2 at 5 as 1e287
+    gaps = places[~np.isfinite(without_gap_numbers(sp, term, [k], [places], np.zeros(count)))]
+    if len(gaps):
+        raise SimplydataError(f"{said}: the term {_show(term)} has no value among the ordinary numbers at {k} = "
+                              f"{gaps[0]}, so the sum has none.")
     bends_up = _sign_is(sp, sp.diff(slope, x).subs(x, last + t), "bends up")
     letters = [sp.Dummy(f"k{i}") for i in range(count)]
     terms = sp.Add(*[term.xreplace({k: letter}) for letter in letters])

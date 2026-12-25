@@ -34,6 +34,7 @@ import numpy as np
 
 from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
                       choice_error, friendly, suggest)
+from ._formula_gaps import NEAR_ZERO, exact_at, gap_at, no_value, without_gap_numbers
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -152,7 +153,6 @@ FROM_SIDE_SPELLINGS = {"right": "above", "+": "above", "from above": "above", "f
 MAX_SLOPE_TIMES = 20  # how_many_times= (a slope of a big product grows quickly)
 MAX_DECIMAL_DIGITS = 10_000  # show_as_decimal(how_many_digits=)
 MAX_LETTER_POWER = 100  # a sum with letters raised to a higher whole power is not multiplied out
-NEAR_ZERO = 1e-100  # find_value_at: a decimal this close to 0 is checked exactly (cancellation noise of evalf)
 
 
 def need_sympy(what: str):
@@ -1796,8 +1796,16 @@ class Formula(_AlgebraWords, _CalculusWords):
             except _formula_names.NO_VALUE as problem:  # batches 22-23: jacobi_symbol(2, 36) and the like
                 if not self._expr.has(*_formula_names.sympy_classes()):
                     raise
-                raise SimplydataError(f"SymPy has no value of {_show(self._expr)} at {_places(values)} "
-                                      f"({problem}).") from None
+                # evalf's noise can stop a function that has a value (Max(0, x - 2) at 2): the exact value says
+                exact = exact_at(sp, self._expr, swaps)
+                found = None if exact is None else _guarded(exact.evalf, 15, what="SymPy evalf")
+                if found is None or not found.is_Float and not found.is_Rational:
+                    raise SimplydataError(f"SymPy has no value of {_show(self._expr)} at {_places(values)} "
+                                          f"({problem}).") from None
+            if found.is_finite is not False:  # evalf gives 1/(x - 2) at 2 as 7e134: the exact value says there is none
+                gap = gap_at(sp, self._expr, swaps)
+                if gap is not None:
+                    found = no_value(sp, gap) or _guarded(gap.evalf, 15, what="SymPy evalf")
             if found.is_Float and found != 0 and abs(found) < NEAR_ZERO:
                 # evalf with subs leaves the noise of a cancellation (x**2 - 4 at 2 is 9.5e-125): the exact value says
                 # whether it is 0 (SymPy subs, under the time limit)
@@ -1854,7 +1862,8 @@ class Formula(_AlgebraWords, _CalculusWords):
         if np.any(np.abs(out.imag) > 1e-12 * np.maximum(1.0, np.abs(out.real))):
             raise SimplydataError("For some of these values the formula has no value among the ordinary numbers "
                                   "(a square root or log of a negative number).")
-        result = np.array(out.real, dtype=float)
+        result = without_gap_numbers(sp, self._expr, [self._symbol(n) for n in letters], arrays, out.real,
+                                     {"loggamma": special.gammaln})
         if not many:
             answer = float(result.reshape(-1)[0])
             print(f"{_show(self._expr)} at {_places(values)}: {_decimal(answer)}   ({how}"
@@ -1905,6 +1914,9 @@ class Formula(_AlgebraWords, _CalculusWords):
         for symbol in order:
             _check_put_in_digits(sp, new, symbol, swaps[symbol], f"{_show(self._expr)} with {_places(values)}")
             new = _guarded(new.subs, symbol, swaps[symbol], what="SymPy subs")
+        gap = None if new.free_symbols else gap_at(sp, self._expr, swaps)
+        if gap is not None:  # 1/(3*x - 0.3) at 0.1, which rounding would make a number
+            new = no_value(sp, gap) or new
         print(f"{_show(self._expr)} with {_places(values)}: {_show(new)}   (SymPy subs)")
         return Formula(new)
 
@@ -1952,7 +1964,8 @@ class Formula(_AlgebraWords, _CalculusWords):
             raise SimplydataError(f"{_show(self._expr)} still has letters ({', '.join(letters)}), so it has no single "
                                   f"decimal. Put numbers in first, for example formula.put_in({letters[0]}=2)"
                                   ".show_as_decimal().")
-        value = _guarded(sp.N, self._expr, count, what="SymPy N")
+        gap = gap_at(sp, self._expr, {})
+        value = gap is not None and no_value(sp, gap) or _guarded(sp.N, self._expr, count, what="SymPy N")
         if value.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or value is sp.nan:
             raise SimplydataError(f"{_show(self._expr)} has no value among the ordinary numbers (SymPy gives "
                                   f"{value}).")

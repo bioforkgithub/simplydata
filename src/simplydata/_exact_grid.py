@@ -331,6 +331,7 @@ class ExactGrid(ExactGridSteps):
     def find_value_at(self, **values):
         """A grid of decimals, with a number in place of each letter. decimals = grid.find_value_at(a=2)"""
         from ._formula import exact_number, need_sympy
+        from ._formula_gaps import is_gap
         from .numbers.numbers import NumberGrid
 
         sp = need_sympy("grid.find_value_at()")
@@ -343,7 +344,10 @@ class ExactGrid(ExactGridSteps):
         swaps = {letters[k]: exact_number(sp, v) for k, v in values.items()}
         new = _run(self._matrix.subs, swaps, what="SymPy subs") if swaps else self._matrix
         decimals = _run(new.evalf, what="SymPy evalf")
+        no_number = any(is_gap(sp, cell, swaps) for cell in self._matrix)
         try:
+            if no_number:
+                raise TypeError
             out = np.array(decimals.tolist(), dtype=float)
         except TypeError:
             raise SimplydataError("Some cells are not ordinary (real) numbers, so the grid has no decimals.") from None

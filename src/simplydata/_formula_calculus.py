@@ -722,7 +722,11 @@ class _CalculusWords:
         from ._formula import MAX_DIGITS, float_of
 
         said = f"The terms of {_show(self._expr)} for {x} from {low} to {high}"
+        from ._formula_gaps import is_gap, without_gap_numbers
+
         for end in sorted({low, (low + high) // 2, high}):  # the size of a term, from SymPy evalf, before any is made
+            if is_gap(sp, self._expr, {x: sp.Integer(end)}):
+                continue
             try:
                 size = _guarded(self._expr.evalf, 15, subs={x: end}, what="SymPy evalf")
             except (ValueError, TypeError, ZeroDivisionError):
@@ -741,10 +745,13 @@ class _CalculusWords:
                                   f"up to {MAX_DIGITS} digits. Use a shorter range.")
         rows = []
         name = str(x)
-        for position, term in zip(range(low, high + 1), terms):
-            decimal = math.nan
-            if not term.free_symbols and digits_of(term) <= 300 and term.is_real:
-                decimal = float_of(term)
+        decimals = [float_of(term) if not term.free_symbols and digits_of(term) <= 300 and term.is_real else math.nan
+                    for term in terms]
+        if self._expr.free_symbols == {x}:  # 1/(0.1*n - 0.3) at 3: a number only because 0.1 is not exact
+            checked = without_gap_numbers(sp, self._expr, [x], [range(low, high + 1)], decimals)
+            for at in [i for i, d in enumerate(decimals) if math.isfinite(d) and not math.isfinite(checked[i])]:
+                decimals[at], terms[at] = math.nan, sp.nan if math.isnan(checked[at]) else sp.zoo
+        for position, term, decimal in zip(range(low, high + 1), terms, decimals):
             rows.append({name: position, "term": decimal, "term exactly": _show(term)})
         shown = ", ".join(r["term exactly"] for r in rows[:10]) + (" ..." if len(rows) > 10 else "")
         print(f"The terms of {_show(self._expr)} for {name} from {low} to {high}: {shown}   (SymPy sequence)")

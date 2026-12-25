@@ -6,6 +6,19 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: a number where a formula has no value (2026-12-25)
+
+- `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of
+  x - 2 at 2 is not 0. It stops now and says that the formula has no value there, for every formula with a bottom, a log
+  or a function with poles, also with several letters and with decimals (1/(3*x - 0.3) at 0.1). `sqrt(x - 2)` at 2 is 0,
+  not 3.7e-68. Many values at once give inf or an empty value there, also where rounding made it a number. Every value
+  that exists is the same as before.
+- The same in `put_in()`, `show_as_decimal()`, `list_terms()` and `find_value_at()` of an exact grid.
+- `sdata.check_solution()` says False, and why, when a side has no value at the solution; a rule such as 1/(x - 2) > 0
+  stopped with SymPy's own error there.
+- `sdata.find_sum_of_series("1/((n-5)**2)", between=[1, "infinity"])` gave 1.5e+287; it stops and names the term without a
+  value.
+
 ### Fixed: how some answers are shown and worded (2026-12-25)
 
 - `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
