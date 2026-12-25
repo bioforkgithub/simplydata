@@ -469,20 +469,20 @@ class _AlgebraWords:
                                           "leave out with_no_remainder=True to see the remainder.") from None
                 raise
             print(f"{shown} divided by {by}: {_show(found)}, with no remainder   (SymPy {name})")
-            return Formula(found)
+            return Formula(found, self)
         if key == "quotient and remainder":
             call, name = (sp.pdiv, "pdiv") if without_fractions else (sp.div, "div")
             quotient, remainder = self._poly("divide_by", call, self._expr, g, *letters, what=f"SymPy {name}")
             print(f"{shown} divided by {by}: the quotient {_show(quotient)} and the remainder {_show(remainder)}   "
                   f"(SymPy {name})")
-            return Formula(quotient), Formula(remainder)
+            return Formula(quotient, self), Formula(remainder, self)
         if key == "quotient":
             call, name = (sp.pquo, "pquo") if without_fractions else (sp.quo, "quo")
         else:
             call, name = (sp.prem, "prem") if without_fractions else (sp.rem, "rem")
         found = self._poly("divide_by", call, self._expr, g, *letters, what=f"SymPy {name}")
         print(f"{shown} divided by {by}: the {key} {_show(found)}   (SymPy {name})")
-        return Formula(found)
+        return Formula(found, self)
 
     # ------------------------------------------------------------------------------------------- gcd and lcm
     @friendly
@@ -592,7 +592,7 @@ class _AlgebraWords:
         sp = need_sympy("formula.split_into_top_and_bottom()")
         top, bottom = _guarded(sp.fraction, self._expr, what="SymPy fraction")
         print(f"{_show(self._expr)}: the top is {_show(top)} and the bottom {_show(bottom)}   (SymPy fraction)")
-        return Formula(top), Formula(bottom)
+        return Formula(top, self), Formula(bottom, self)
 
     @friendly
     def find_repeated_parts(self):

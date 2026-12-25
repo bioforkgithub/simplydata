@@ -59,6 +59,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.formula("I*x")` says that I is read as a letter, as it says for i.
 - Many values of a formula with exp(x) - 1 or log(1 + x) are worked out by NumPy expm1 and log1p, so they are right near
   0 too: `sdata.formula("exp_minus_1(x)")` at 1e-20 gives 1e-20 in a list, as for one value, where it gave 0.
+- A formula made from another one (a slope, an area formula, a simpler form, `put_in()` ...) still takes a value for a
+  letter that dropped out: the slope of 0.6*t is 0.6 at t = 5. It stopped, as "t" was not one of its letters.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

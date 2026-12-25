@@ -1383,8 +1383,11 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     _OLD_WORDS: dict = {}  # no old names (sdata.help reads this, as for tables and systems)
 
-    def __init__(self, expr):
+    def __init__(self, expr, made_from=None):
+        """made_from: the formula this one was made from. Its letters stay letters of this one, also where they have
+        dropped out (the slope of 0.6*t is 0.6 at every t)."""
         object.__setattr__(self, "_expr", expr)
+        object.__setattr__(self, "_dropped", {**made_from._dropped, **made_from._symbols()} if made_from else {})
         object.__setattr__(self, "_history", [])
 
     def __setattr__(self, name, value):
@@ -1457,7 +1460,7 @@ class Formula(_AlgebraWords, _CalculusWords):
     def _symbol(self, name: str):
         import sympy as sp
 
-        return self._symbols().get(name, sp.Symbol(name))
+        return {**self._dropped, **self._symbols()}.get(name, sp.Symbol(name))
 
     def _letter(self, step: str, for_letter, example: str):
         """The letter to work with: for_letter=, or the only letter of the formula."""
@@ -1502,6 +1505,7 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     def _change(self, what: str, new):
         self._history.append((what, self._expr))
+        self._dropped.update(self._symbols())
         object.__setattr__(self, "_expr", new)
         return self
 
@@ -1695,7 +1699,7 @@ class Formula(_AlgebraWords, _CalculusWords):
                 said = ", then ".join(str(s) for s in letters)
                 print(f"The slope of {_show(self._expr)} as {said} change: {_show(new)}   (a mixed partial "
                       "derivative; SymPy diff)")
-                return Formula(new)
+                return Formula(new, self)
             x = letters[0]
         else:
             x = self._letter("find_slope_formula", for_letter, example)
@@ -1705,7 +1709,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         else:
             print(f"The slope of {_show(self._expr)} as {x} changes, {times} times over: {_show(new)}   (the "
                   f"{_ordinal(times)} derivative; SymPy diff)")
-        return Formula(new)
+        return Formula(new, self)
 
     def _slope_over_step(self, sp, for_letter, times, step, example):
         """find_slope_formula(step=): SymPy differentiate_finite at the points x and x + step."""
@@ -1728,7 +1732,7 @@ class Formula(_AlgebraWords, _CalculusWords):
                        points=[x, x + size])
         print(f"The slope of {_show(self._expr)} over a step of {_show(size)} in {x}: {_show(new)}   (a forward "
               "difference; SymPy differentiate_finite)")
-        return Formula(new)
+        return Formula(new, self)
 
     @friendly
     def find_area_formula(self, for_letter=None) -> Formula:
@@ -1747,18 +1751,20 @@ class Formula(_AlgebraWords, _CalculusWords):
                                   "between=[0, 1]).")
         print(f"The area under {_show(self._expr)} as {x} grows: {_show(new)}, plus any constant   "
               "(the integral; SymPy integrate)")
-        return Formula(new)
+        return Formula(new, self)
 
     def _values_for(self, step: str, values: dict, example: str):
         letters = self._letters()
         if not values and letters:
             raise SimplydataError(f".{step}() needs a value for each letter ({', '.join(letters) or 'none'}).\n"
                                   f"For example:  formula.{example}")
-        unknown = [k for k in values if k not in letters]
+        known = sorted({*letters, *self._dropped})
+        unknown = [k for k in values if k not in known]
         if unknown:
+            shown = str(float(self._expr)) if self._expr.is_Float else _show(self._expr)  # 0.6, not 0.600000000000000
             raise SimplydataError(f"{', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} not a letter of "
-                                  f"{_show(self._expr)}. Its letters: {', '.join(letters) or 'none'}.")
-        return letters
+                                  f"{shown}. Its letters: {', '.join(known) or 'none'}.")
+        return [n for n in known if n in letters or n in values]
 
     @friendly
     def find_value_at(self, **values):
@@ -1919,7 +1925,11 @@ class Formula(_AlgebraWords, _CalculusWords):
         if gap is not None:  # 1/(3*x - 0.3) at 0.1, which rounding would make a number
             new = no_value(sp, gap) or new
         print(f"{_show(self._expr)} with {_places(values)}: {_show(new)}   (SymPy subs)")
-        return Formula(new)
+        made = Formula(new, self)
+        for name, value in values.items():  # x is gone once it has a value; the letters of what took its place count
+            del made._dropped[name]
+        made._dropped.update({str(s): s for value in swaps.values() for s in value.free_symbols})
+        return made
 
     @friendly(others={"over_lines": "one_term_per_line"})
     def show_as_latex(self, left_side=None, one_term_per_line=False) -> str:
@@ -2109,7 +2119,7 @@ class Formula(_AlgebraWords, _CalculusWords):
             new = series.infinite
             print(f"{_show(self._expr)} near {x} = {point}, every term: {_show(new)}   (SymPy fps, the formal power "
                   "series)")
-            return Formula(new)
+            return Formula(new, self)
         if isinstance(up_to_power, bool) or not isinstance(up_to_power, (int, np.integer)) or up_to_power < 0:
             raise SimplydataError("up_to_power= needs a whole number, 0 or more, such as up_to_power=4.")
         point = _limit_value(sp, around, "around=")
@@ -2118,7 +2128,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         new = _guarded(sp.series, self._expr, x, point, int(up_to_power) + 1, what="SymPy series").removeO()
         print(f"{_show(self._expr)} near {x} = {point}, up to the power {up_to_power}: {_show(new)}   "
               "(SymPy series)")
-        return Formula(new)
+        return Formula(new, self)
 
 
 def _one_number(value) -> bool:
