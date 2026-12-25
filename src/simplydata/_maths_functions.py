@@ -1469,7 +1469,26 @@ def lambdify(symbols, expr, extra: dict | None = None):
                 lambda self, expr, head=head: f"{head}({', '.join(self._print(a) for a in expr.args)})")
     printer = TablePrinter({"fully_qualified_modules": False, "inline": True, "allow_unknown_functions": True,
                             "user_functions": {name: name for name in numbers}})
+    if isinstance(expr, sp.Basic):
+        expr = _exact_near_zero(sp, expr)
     return sp.lambdify(symbols, expr, modules=[numbers, "scipy", "numpy"], printer=printer)
+
+
+def _exact_near_zero(sp, expr):
+    """exp(u) - 1 and log(1 + u) as NumPy expm1 and log1p, which are exact also for u near 0: SymPy writes
+    exp_minus_1(x) as exp(x) - 1, and that is 0 at 1e-20 when NumPy works it out in two steps."""
+    from sympy.codegen.cfunctions import expm1, log1p
+
+    def is_exp_minus_1(part):
+        return part.is_Add and sp.S.NegativeOne in part.args and any(isinstance(a, sp.exp) for a in part.args)
+
+    def with_expm1(part):
+        found = next(a for a in part.args if isinstance(a, sp.exp))
+        return sp.Add(expm1(found.args[0]), *[a for a in part.args if a not in (found, sp.S.NegativeOne)])
+
+    expr = expr.replace(is_exp_minus_1, with_expm1)
+    return expr.replace(lambda part: isinstance(part, sp.log) and part.args[0].is_Add and sp.S.One in part.args[0].args,
+                        lambda part: log1p(part.args[0] - 1))
 
 
 def _numbers_in_order(spec: FormulaName):

@@ -107,3 +107,19 @@ def test_a_formula_without_letters_is_not_said_to_be_at_a_place(text, x, said):
 def test_i_and_capital_i_are_said_to_be_letters(name, capsys):
     sdata.formula(f"{name}**2 + 1")
     assert f'Note: "{name}" is read as a letter (a number you give), not as the square root of -1.' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text, parent", [("exp_minus_1(x)", np.expm1), ("log1p(x)", np.log1p), ("log(1 + x)", np.log1p),
+                                          ("y*(exp(x*y) - 1) + 2", lambda x: 3 * np.expm1(3 * x) + 2)])
+def test_many_values_near_0_are_those_of_expm1_and_log1p(text, parent):
+    try:
+        formula = sdata.formula(text)
+    except sdata.SimplydataError:
+        assert text == "log1p(x)"
+        pytest.skip("this version has no log1p in formulas")
+    x = [1e-20, -1e-20, 1e-3, 0.5, 2.0]
+    more = {"y": 3} if "y" in text else {}
+    found = formula.find_value_at(x=x, **more).as_numpy()
+    np.testing.assert_allclose(found, parent(np.array(x)), rtol=1e-15)
+    if not more:
+        assert found[0] == 1e-20 and found[0] == formula.find_value_at(x=1e-20)

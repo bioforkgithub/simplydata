@@ -57,6 +57,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   work, such as "gcd" and "lcm", which were missing.
 - A formula without letters that has no value says "The formula has no value ..."; it said "At  the formula ...".
 - `sdata.formula("I*x")` says that I is read as a letter, as it says for i.
+- Many values of a formula with exp(x) - 1 or log(1 + x) are worked out by NumPy expm1 and log1p, so they are right near
+  0 too: `sdata.formula("exp_minus_1(x)")` at 1e-20 gives 1e-20 in a list, as for one value, where it gave 0.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
