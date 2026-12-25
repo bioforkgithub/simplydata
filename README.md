@@ -192,7 +192,7 @@ simplydata also prints each answer as a sentence and names the method it used.
 > work, and their numbers are compared with the packages underneath and with R as described
 > [below](#can-i-trust-it), but not every word is compared yet and the word list may still change (an old word name
 > stops with a one-line message that gives its new name). Read each printout, and check an important result before
-> you publish it. Coming next: an exercise book (being written), a maths book, then circular (Circos-style) plots,
+> you publish it. Coming next: an exercise book (being written), then circular (Circos-style) plots,
 > geographic maps, networks and images, and a conda-forge package.
 
 ## Ask: this repository is here to help everyone
