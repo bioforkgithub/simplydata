@@ -5,5 +5,5 @@ The slope of -5*t**2 + 20*t as t changes: 20 - 10*t   (the derivative; SymPy dif
 20 - 10*t = 0 when t = 2   (SymPy solve, exact)
 These are all the solutions (SymPy solveset gives the same set).
 -5*t**2 + 20*t at t = 2: 20   (SymPy subs and evalf)
-The area under 20 - 10*t for t from 0 to 2: 20 (about 20).
+The area under 20 - 10*t for t from 0 to 2: 20.
 Method: SymPy integrate, exact.
