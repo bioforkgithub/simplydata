@@ -99,6 +99,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - Advice where it was missing: `solve()` of two equations without a start names `exactly=True`;
   `find_path_over_time()` says where it stopped and how to stop before a tank is empty; `find_where_undefined()` says
   what a root or a log needs; `change_unit_in()` says that a whole number is too big for the column.
+- `chart.write_note()` at a place outside the axes says that the note cannot be seen.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

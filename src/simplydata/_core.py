@@ -815,6 +815,9 @@ class BaseChart:
             from .words.mpl_gaps import page_border
 
             page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
+            from .words.text import say_notes_out_of_sight
+
+            say_notes_out_of_sight(fig)
         self._cache = fig
         return fig
 

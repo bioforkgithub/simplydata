@@ -138,3 +138,23 @@ def test_a_whole_number_too_big_for_a_column_is_named():
     assert 'table.turn_into_numbers("mass")' in str(info.value)
     table.turn_into_numbers("mass").change_unit_in("mass", to="g", recorded_in="kg")  # the advice works
     assert table.get_column("mass")[1] == 7000
+
+
+# ---- a note outside the axes
+def _dots():
+    return sdata.chart(sdata.table({"x": [1, 2, 3], "y": [4, 5, 6], "g": ["a", "a", "b"]})).draw_dots(x="x", y="y")
+
+
+def test_a_note_outside_the_axes_is_said(capsys):
+    said = 'Note: "far" is written at a place outside the axes'
+    assert said in said_by(capsys, lambda: _dots().write_note("far", x=20, y=5).as_matplotlib())
+    assert said in said_by(capsys, lambda: _dots().write_note("far", x=3, y=5).set_range_x(0, 2).as_matplotlib())
+    page = sdata.put_side_by_side(_dots().write_note("far", x=20, y=5), _dots())
+    assert said in said_by(capsys, page.as_matplotlib)
+
+
+def test_a_note_that_can_be_seen_is_not_named(capsys):
+    for chart in (_dots().write_note("near", x=2, y=5), _dots().write_note("far", x=20, y=5).set_range_x(0, 30),
+                  _dots().write_note("corner", where="top left"),
+                  _dots().write_note("near", x=1, y=4).draw_one_chart_for_each_group_in("g", same_x=False)):
+        assert "outside the axes" not in said_by(capsys, chart.as_matplotlib)

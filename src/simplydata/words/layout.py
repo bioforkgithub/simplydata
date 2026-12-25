@@ -618,6 +618,9 @@ class Page(ReadBackWords, WebWords, BaseChart):
             from .mpl_gaps import page_border
 
             page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
+            from .text import say_notes_out_of_sight
+
+            say_notes_out_of_sight(fig)
         return fig  # not cached: the charts on the page may still change
 
     def _draw_into(self, fig, top=False):

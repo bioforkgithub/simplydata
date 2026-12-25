@@ -305,6 +305,26 @@ def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=Fa
                 style_text(t, **style)
 
 
+def say_notes_out_of_sight(fig) -> None:
+    """One line for each write_note() at a place outside the axes: matplotlib leaves such a note out without a word.
+    A note drawn on several panels is named only when no panel shows it."""
+    seen: dict = {}
+    for ax in fig.axes:
+        if ax.name != "rectilinear":
+            continue
+        for note in ax.texts:
+            if getattr(note, "simplydata_part", None) != "note" or not isinstance(note, mpl.text.Annotation):
+                continue
+            ax.get_xlim(), ax.get_ylim()  # settles the axes' ranges
+            place = (ax.xaxis.convert_units(note.xy[0]), ax.yaxis.convert_units(note.xy[1]))
+            key = (note.get_text(), str(note.xy))
+            seen[key] = seen.get(key, False) or bool(ax.contains_point(ax.transData.transform(place)))
+    for (text, _), shown in seen.items():
+        if not shown:
+            print(f'Note: "{" ".join(text.split())}" is written at a place outside the axes, so it cannot be seen. Move '
+                  "it, or widen the axis with chart.set_range_x(...) or chart.set_range_y(...).")
+
+
 def _note_drawn(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
     ax = ctx.ax
     if across:  # across_chart=True: big, faint, slanted text over the middle of the chart (a watermark)
