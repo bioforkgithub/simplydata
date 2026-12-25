@@ -56,6 +56,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `find_number_fact()` and `find_fact()` list every name they know when a name is unknown: also the other names that
   work, such as "gcd" and "lcm", which were missing.
 - A formula without letters that has no value says "The formula has no value ..."; it said "At  the formula ...".
+- `sdata.formula("I*x")` says that I is read as a letter, as it says for i.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

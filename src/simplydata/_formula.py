@@ -2163,14 +2163,14 @@ def formula(text=None, letters_are=None) -> Formula:
 
 
 def _constant_letters_note(letters):
-    """e and i alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
+    """e, i and I alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
     e**x or i**2 + 1 may not expect: one line says how they were read (behaviour rule 5)."""
     names = {str(n) for n in letters}
     if "e" in names:
         print('Note: "e" is read as a letter (a number you give), not as Euler\'s number 2.71828...; for Euler\'s '
               "number write exp(1), and exp(x) for e to the power x.")
-    if "i" in names:
-        print('Note: "i" is read as a letter (a number you give), not as the square root of -1.')
+    for name in sorted({"i", "I"} & names):
+        print(f'Note: "{name}" is read as a letter (a number you give), not as the square root of -1.')
 
 
 # ---------------------------------------------------------------- solve(exactly=True)

@@ -101,3 +101,9 @@ def test_a_formula_without_letters_is_not_said_to_be_at_a_place(text, x, said):
     with pytest.raises(sdata.SimplydataError) as stopped:
         formula.find_value_at()
     assert str(stopped.value).startswith(f"The formula {said}")
+
+
+@pytest.mark.parametrize("name", ["i", "I"])
+def test_i_and_capital_i_are_said_to_be_letters(name, capsys):
+    sdata.formula(f"{name}**2 + 1")
+    assert f'Note: "{name}" is read as a letter (a number you give), not as the square root of -1.' in capsys.readouterr().out
