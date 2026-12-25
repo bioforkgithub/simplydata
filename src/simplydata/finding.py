@@ -1371,13 +1371,16 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
             print(f"Note: the solution is outside between= ({_range_words(low, high)}).")
         return _result([{name: root, "left minus right": check, "method": "the secant method"}], fast)
     coefficients = formula.polynomial()
+    over_bottoms = coefficients is None and not has_limits
+    if over_bottoms:  # 4.5/7.5 = 5.4/ec: a straight-line equation once the bottoms are multiplied out
+        coefficients = formula.linear_over_bottoms()
     if coefficients is None or has_limits:
         raise SimplydataError(
             f"solve() needs between=[low, high] or start= for {text}" +
             (" (it is not a polynomial, so its solutions cannot all be listed)" if coefficients is None else "") +
             f". For example {_solve_example()}."
         )
-    return _solve_polynomial(text, name, coefficients, gap, fast)
+    return _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms)
 
 
 def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=False):
@@ -1420,7 +1423,7 @@ def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=Fals
     return _result([{name: root, "left minus right": check, "method": "fixed-point iteration"}], fast)
 
 
-def _solve_polynomial(text, name, coefficients, gap, fast):
+def _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms=False):
     coefficients = list(coefficients)
     while len(coefficients) > 1 and coefficients[-1] == 0:
         coefficients.pop()
@@ -1450,7 +1453,10 @@ def _solve_polynomial(text, name, coefficients, gap, fast):
         more = "more " if real else ""
         print(f"{len(other)} {more}solution{'s are' if len(other) > 1 else ' is'} not real number"
               f"{'s' if len(other) > 1 else ''}: {_list_words(_complex_words(z) for z in other)}.")
-    if degree == 1:  # NumPy polyroots divides here: no companion matrix, and one solution
+    if over_bottoms:
+        print("Method: with the bottoms multiplied out this is a straight-line (linear) equation, which has exactly one "
+              "solution, and no bottom is 0 there; NumPy polyroots divides to find it, as R polyroot().")
+    elif degree == 1:  # NumPy polyroots divides here: no companion matrix, and one solution
         print("Method: a straight-line (linear) equation has exactly one solution; NumPy polyroots divides to find it, "
               "as R polyroot().")
     else:

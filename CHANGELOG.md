@@ -37,6 +37,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
   help says; it stopped with "sdata.formula() needs SymPy".
 - `sdata.polynomial()` takes numbers written as text, such as `roots=[2, "1/3"]`, as exact numbers, also in
   `numbers=`, `x=` and `y=`; it stopped with "roots= needs numbers, but "1/3" is text".
+- `sdata.solve("4.5/7.5 = 5.4/ec")` finds ec = 9 instead of asking for `between=`: an equation with the letter in the
+  bottom of a fraction is solved when it is a straight-line equation once the bottoms are multiplied out, and no bottom
+  is 0 at the solution. Any other one still asks for `between=` or `start=`.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

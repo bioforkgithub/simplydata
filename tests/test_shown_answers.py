@@ -304,3 +304,38 @@ def test_the_same_x_twice_as_text_and_number_stops():
     pytest.importorskip("sympy")
     with pytest.raises(sdata.SimplydataError, match="must all differ"):
         sdata.polynomial("through points", x=[0.5, "1/2"], y=[1, 2])
+
+
+# ------------------------------------------------- solve: the letter in the bottom of a fraction
+@pytest.mark.parametrize("equation, answer", [
+    ("4.5/7.5 = 5.4/ec", 9), ("5/x = 2", 2.5), ("6/(x + 1) = 2", 2), ("3/(2*x) = 4/(x + 1)", 0.6),
+    ("1/x + 1/3 = 1/2", 6), ("x/(x + 1) = 2/3", 2), ("1/(1/x) = 4", 4), ("-2/(3 - x) = 1/x", -3), ("1/x + 2/x = 6", 0.5),
+    ("(x + 1)**2/x = x + 3", 1), ("0.3/x = 0.1", 3), ("1/(x - 0.3) = 1/0.1", 0.4)])
+def test_solve_finds_the_one_solution_with_the_letter_in_a_bottom(equation, answer, capsys):
+    capsys.readouterr()
+    found = sdata.solve(equation).as_pandas()
+    said = capsys.readouterr().out
+    letter = found.columns[0]
+    assert len(found) == 1 and found[letter][0] == pytest.approx(answer, rel=1e-14)
+    assert abs(found["left minus right"][0]) < 1e-12
+    assert "exactly one solution, and no bottom is 0 there" in said
+    sp = pytest.importorskip("sympy")
+    left, right = equation.split("=")
+    exact = sp.solveset(sp.nsimplify(sp.sympify(left), rational=True) - sp.nsimplify(sp.sympify(right), rational=True),
+                        sp.Symbol(letter), sp.S.Complexes)
+    assert [float(v) for v in exact] == pytest.approx([answer])
+
+
+@pytest.mark.parametrize("equation", [
+    "1/(x - 2) = 3/(x - 2)",  # the straight line has its zero where the bottom is 0: no solution
+    "1/(x - 0.1) = 3/(x - 0.1)", "x**2/x = 0", "1/(1/x) = 0", "5/x = 0", "1/x = 1/x", "x/x = 1", "(x - 2)/(x - 2) = x - 1",
+    "x/(x - x) = 1", "1/(x*0) = 2", "0.3/x - 0.1/x - 0.2/x = 1",
+    "2/x = x", "1/x + 1/(2*x) = 3", "5/x**2 = 2", "pi/x = 1", "sin(x)/x = 0.5", "1/x**0.5 = 2"])  # not a straight line
+def test_solve_still_asks_where_to_look_when_it_cannot_be_sure(equation):
+    with pytest.raises(sdata.SimplydataError, match=r"needs between=\[low, high\] or start="):
+        sdata.solve(equation)
+
+
+def test_solve_with_a_known_letter_in_the_fraction():
+    found = sdata.solve("a/x = b", known={"a": 5.4, "b": 0.6}).as_pandas()
+    assert found["x"][0] == pytest.approx(9, rel=1e-14)
