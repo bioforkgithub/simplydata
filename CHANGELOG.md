@@ -19,6 +19,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sin()`, `cos()` and `tan()` in the formula of `table.add_column()`, and `numbers.take_sin()`, `take_cos()` and
   `take_tan()`, now say so when their numbers look like degrees (all multiples of 15, such as 30, 45, 60, 90) and name
   the way to write degrees. The answers are the same as before.
+- `sdata.solve("2*x + 1 = 7")` said "all 1 solutions of a polynomial of degree 1, from the eigenvalues of its companion
+  matrix". An equation with one solution now gets its own sentence, which names what NumPy does there: it divides.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

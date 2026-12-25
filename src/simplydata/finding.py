@@ -1450,8 +1450,12 @@ def _solve_polynomial(text, name, coefficients, gap, fast):
         more = "more " if real else ""
         print(f"{len(other)} {more}solution{'s are' if len(other) > 1 else ' is'} not real number"
               f"{'s' if len(other) > 1 else ''}: {_list_words(_complex_words(z) for z in other)}.")
-    print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its companion "
-          "matrix, as R polyroot(). Solutions that appear twice are listed twice.")
+    if degree == 1:  # NumPy polyroots divides here: no companion matrix, and one solution
+        print("Method: a straight-line (linear) equation has exactly one solution; NumPy polyroots divides to find it, "
+              "as R polyroot().")
+    else:
+        print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its "
+              "companion matrix, as R polyroot(). Solutions that appear twice are listed twice.")
     rows = []
     for r in real:
         rows.append({name: r, "solution": _show(r), "real number": "yes", "left minus right": gap(r),

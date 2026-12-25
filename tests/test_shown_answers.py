@@ -198,3 +198,19 @@ def test_degrees_turned_into_radians_inside_the_formula_get_no_hint(capsys):
     table = sdata.table({"angle": [30, 45, 60, 90]})
     table.add_column("y", "sin(angle * pi / 180)")
     assert "Note" not in capsys.readouterr().out
+
+
+# ------------------------------------------------- the method line of an equation with one solution
+@pytest.mark.parametrize("equation, answer", [("2**2 - k*2 + 6 = 0", 5.0), ("2*x + 1 = 7", 3.0)])
+def test_an_equation_with_one_solution_names_no_companion_matrix(equation, answer, capsys):
+    found = sdata.solve(equation)
+    out = capsys.readouterr().out
+    assert "all 1 solutions" not in out and "companion" not in out
+    assert "exactly one solution; NumPy polyroots divides to find it, as R polyroot()" in out
+    assert found.as_pandas().iloc[0, 0] == answer
+
+
+def test_a_quadratic_keeps_its_method_line(capsys):
+    sdata.solve("x**2 - 5*x + 6 = 0")
+    assert "all 2 solutions of a polynomial of degree 2, from the eigenvalues of its companion matrix" in \
+        capsys.readouterr().out
