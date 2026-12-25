@@ -25,6 +25,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   `for_each_group_in=`. It now writes `5.07 * amperes - 0.0433`.
 - A table with a column of pandas' own decimals (`Float64`) that holds whole numbers and an empty cell can be shown
   again; it stopped with "boolean value of NA is ambiguous". Its empty cells are written `<NA>`, as pandas writes them.
+- `chart.write_names_on_dots()` works after `chart.draw_lines(with_dots=True)`; it stopped with "the last chart type
+  is lines". Several rows that share one dot need one name, otherwise it stops with advice.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

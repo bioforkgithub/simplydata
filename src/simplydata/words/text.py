@@ -471,7 +471,8 @@ def _overlaps(box, boxes):
 
 def _dots_drawn(ax, marker_lines=False):
     """The dot collections on the chart: (centres in data units, radius in points). marker_lines: also the dots
-    drawn as the markers of a line without a line (the tops of draw_sticks)."""
+    drawn as the markers of a line without a line (the tops of draw_sticks); marker_lines="joined": also the dots
+    on a line (draw_lines(with_dots=True))."""
     found = []
     for coll in ax.collections:
         offsets = np.asarray(coll.get_offsets(), float)
@@ -482,7 +483,9 @@ def _dots_drawn(ax, marker_lines=False):
         found.append((offsets, radius))
     if marker_lines:
         for line in ax.lines:
-            if line.get_marker() in (None, "None", "", " ") or line.get_linestyle() not in ("None", "", " "):
+            if line.get_marker() in (None, "None", "", " "):
+                continue
+            if marker_lines != "joined" and line.get_linestyle() not in ("None", "", " "):
                 continue
             points = np.column_stack([np.asarray(ax.xaxis.convert_units(line.get_xdata()), dtype=float),
                                       np.asarray(line.get_ydata(), dtype=float)])
@@ -494,6 +497,33 @@ def _dots_drawn(ax, marker_lines=False):
 # the chart types whose dots write_names_on_dots names: dots, and the dots on top of draw_sticks (an event timeline,
 # matplotlib gallery batch 2)
 NAMED_DOT_KINDS = ("dots", "draw_sticks")
+
+
+def _dots_of_lines(last, names):
+    """write_names_on_dots after draw_lines(with_dots=True): the x, y and name of each dot. As the line is drawn, the
+    rows of one line with the same x are one dot, at the number show= gives (pandas groupby().agg())."""
+    import pandas as pd
+
+    from .._stats import SHOW
+
+    x, y, table = last["x"], last["y"], last["table"]
+    rows = pd.DataFrame({"x": table[x].to_numpy(), "y": table[y].to_numpy(), "name": pd.Series(names, dtype=object)})
+    if last["lines_by"] is None:  # in_row_order=True, one_line_for_each=: every row is a dot of its own
+        return rows
+    by = ["x"]
+    for column in dict.fromkeys(c for c in last["lines_by"] if c is not None):
+        rows[f"line by {column}"] = table[column].to_numpy()
+        by.append(f"line by {column}")
+    groups = rows.dropna(subset=["x", "y"]).groupby(by, sort=False, observed=True)
+    if len(groups) and (groups["name"].nunique(dropna=False) > 1).any():
+        raise SimplydataError(
+            f'.write_names_on_dots() writes one name at each dot, but some dots of this line stand for several rows '
+            f'with different names (the {last.get("show", "average")} of "{y}" at one "{x}").\n'
+            f'Use a column with one name for each dot, such as chart.write_names_on_dots("{x}"), or draw every row '
+            f'as its own dot with chart.draw_dots(x="{x}", y="{y}").')
+    return groups.agg(y=("y", SHOW[last.get("show", "average")]), name=("name", "first")).reset_index()
+
+
 END_NAME_GAP = 6  # write_names_at_end_of_lines: points between the end of a line and its name
 
 
@@ -552,7 +582,8 @@ def _names_at_end_of_lines(ctx, colour):
 
 def _names_on_dots(ctx, column, colour):
     last = ctx.last
-    if not last or last.get("kind") not in NAMED_DOT_KINDS:
+    on_lines = bool(last) and last.get("kind") == "lines" and bool(last.get("all_dots"))  # with_dots=True
+    if not last or (last.get("kind") not in NAMED_DOT_KINDS and not on_lines):
         found = last.get("kind") if last else None
         raise SimplydataError(
             ".write_names_on_dots() writes a name next to each dot, but "
@@ -566,6 +597,9 @@ def _names_on_dots(ctx, column, colour):
         if not is_listlike(column) and column not in table.columns:
             raise column_error(column, table.columns)
         return names_in_circles(ctx, list(column) if is_listlike(column) else list(table[column]))
+    if on_lines and not is_listlike(column) and column not in table.columns and column in ctx.data.columns:
+        # y=["Jan", "Feb"]: the columns were stacked, so each row of the chart's table is there once for each of them
+        column = list(ctx.data[column]) * (len(table) // max(len(ctx.data), 1))
     if is_listlike(column):
         names = list(column)
         if len(names) != len(table):
@@ -586,9 +620,14 @@ def _names_on_dots(ctx, column, colour):
     def to_points(xy):
         return ax.transData.transform(xy) * scale
 
-    dots = _dots_drawn(ax, marker_lines=last.get("kind") == "draw_sticks")
-    centres = np.column_stack([ax.xaxis.convert_units(table[last["x"]].to_numpy()),
-                               ax.yaxis.convert_units(table[last["y"]].to_numpy())]).astype(float)
+    dots = _dots_drawn(ax, marker_lines="joined" if on_lines else last.get("kind") == "draw_sticks")
+    if on_lines:
+        points = _dots_of_lines(last, names)
+        xs, ys, names = points["x"], points["y"], list(points["name"])
+    else:
+        xs, ys = table[last["x"]], table[last["y"]]
+    centres = np.column_stack([ax.xaxis.convert_units(xs.to_numpy()),
+                               ax.yaxis.convert_units(ys.to_numpy())]).astype(float)
     radius = max([r for _, r in dots] + [mpl.rcParams["lines.markersize"] / 2])
     taken = [(px - r, py - r, px + r, py + r) for offsets, r in dots for px, py in to_points(offsets)]
     frame = ax.get_window_extent()
@@ -866,7 +905,8 @@ class TextWords:
         above, below or in a corner. A name with no free place is left out, and a line says
         how many; a bigger chart (chart.set_size(...)) makes room.
         colour="grey" writes the names in that colour.
-        After chart.draw_sticks(...) it names the dot on top of each stick (an event timeline).
+        After chart.draw_sticks(...) it names the dot on top of each stick (an event timeline), and after
+        chart.draw_lines(..., with_dots=True) the dots on the lines.
         """
         if column is None or isinstance(column, bool) or not (isinstance(column, str) or is_listlike(column)):
             raise SimplydataError(
@@ -877,7 +917,19 @@ class TextWords:
             raise SimplydataError(
                 f'.write_names_on_dots() does not know the colour {colour!r}. Use a name such as "grey" or "black".')
         draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name != "band"]
-        if draws and draws[-1].name not in NAMED_DOT_KINDS:
+        if draws and draws[-1].name == "lines":
+            options = draws[-1].kwargs
+            if "dots_every" in options or "colour_along" in options:
+                option = "with_dots_every=" if "dots_every" in options else "colour_changes_with="
+                raise SimplydataError(
+                    f".write_names_on_dots() names every dot of a line, which draw_lines({option}) does not give it. "
+                    "Use draw_lines(..., with_dots=True) alone, or draw the dots after the line:\n"
+                    'chart.draw_dots(x="hours", y="marks").write_names_on_dots("name")')
+            if not options.get("dots"):
+                raise SimplydataError(
+                    ".write_names_on_dots() writes a name next to each dot, but the last chart type is lines, drawn "
+                    "without dots.\nUse it after chart.draw_lines(..., with_dots=True).")
+        elif draws and draws[-1].name not in NAMED_DOT_KINDS:
             raise SimplydataError(
                 f".write_names_on_dots() writes a name next to each dot, but the last chart type is {draws[-1].name}.\n"
                 'Use it after chart.draw_dots(x="hours", y="marks") or chart.draw_sticks(x="date", y="height").')

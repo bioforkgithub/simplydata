@@ -4649,7 +4649,8 @@ BASIS["write_names_on_dots"] = _b(
     "a name with no free place is left out and counted.",
     "colour=; a bigger chart (set_size()) makes room.",
     "Showing results: names that cover each other cannot be read, so a crowded name is left out and a line says "
-    "how many.", (), "P5", "Only after draw_dots().", "starting value")
+    "how many.", (), "P5",
+    "Only after draw_dots(), draw_sticks() or draw_lines(with_dots=True).", "starting value")
 BASIS["use_font"] = _b(
     "The font for every word of the chart, used while it is drawn and saved.",
     "Any installed font, or \"serif\", \"sans-serif\", \"monospace\".",

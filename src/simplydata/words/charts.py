@@ -627,7 +627,8 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         colours = lines_colours(ctx, table, n["colour"], fixed)
         draw_joined_lines(ctx, table, n, SHOW[show], joined_by, dots, dashed,
                           None if transparency is None else opacity(transparency), thickness, colours)
-        _remember(ctx, "lines", table, n, show=show)
+        _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+                  lines_by=[n["colour"]])
         return
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax,
               estimator=SHOW[show], errorbar=check_error("draw_lines", error, show, interval))
@@ -675,7 +676,9 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         from matplotlib.cm import ScalarMappable
 
         _colour_bar(ctx, ScalarMappable(norm=norm, cmap=cmap), n["colour"], extend=extend)
-    _remember(ctx, "lines", table, n, show=show)
+    # lines_by: the columns that part the rows into lines, or None when every row is a point of its own
+    _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+              lines_by=None if in_row_order or n["units"] else [n["colour"], n["dashed"]])
 
 
 # ---------------------------------------------------------------- wide tables: y= a list of columns
@@ -821,7 +824,8 @@ def _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thic
         ax.legend(title=n["colour"])
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
-    _remember(ctx, "lines", table, n, show=show)
+    _remember(ctx, "lines", table, n, show=show, all_dots=dots and dots_every is None,
+              lines_by=[n["colour"]])
 
 
 # ---------------------------------------------------------------- dots
