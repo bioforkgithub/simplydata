@@ -173,7 +173,7 @@ def _whole_shown(shown, whole_from=None):
     whole_from= is the whole table the rows come from (a few rows may have no empty cell).
 
     Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
-    would show empty cells two ways)."""
+    would show empty cells two ways); a column of pandas' own Float64 keeps the <NA> pandas shows for it."""
     minus_zero = [name for name in shown.columns if _has_minus_zero(shown[name])]
     if minus_zero:  # -0.0 is 0: shown as 0.000000, not -0.000000; the table itself keeps it
         shown = shown.copy()
@@ -186,11 +186,11 @@ def _whole_shown(shown, whole_from=None):
         names = [name for name in shown.columns if whole_with_gaps(shown[name])]
     if not names:
         return shown
-    import numpy as np
+    import pandas as pd
 
     shown = shown.copy()
-    for name in names:
-        shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
+    for name in names:  # pd.isna: an empty cell of pandas' own Float64 is pd.NA, which cannot be compared
+        shown[name] = _as_they_are([value if pd.isna(value) else int(value) for value in shown[name].tolist()],
                                    shown.index)
     return shown
 

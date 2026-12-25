@@ -227,3 +227,24 @@ def test_a_line_with_a_minus_reads_as_a_line(groups, volts, line, capsys):
     table.fit_line(x="amperes", y="volts", for_each_group_in=groups)
     out = capsys.readouterr().out
     assert line in out and "+ -" not in out
+
+
+# ------------------------------------------------- pandas' own kinds of columns with empty cells
+@pytest.mark.parametrize("kind, values, shown", [
+    ("Float64", [1.0, None, 3.0], ["1", "<NA>", "3"]),
+    ("Float32", [1.0, None, -0.0], ["1", "<NA>", "0"]),
+    ("Float64", [1.5, None, 3.0], ["1.5", "<NA>", "3.0"]),
+    ("Int64", [1, None, 3], ["1", "<NA>", "3"]),
+    ("boolean", [True, None, False], ["True", "<NA>", "False"]),
+])
+def test_a_table_shows_pandas_own_kinds_with_empty_cells(kind, values, shown, capsys):
+    data = pd.DataFrame({"y": pd.array(values, dtype=kind), "g": ["a", "b", "a"]})
+    table = sdata.table(data)
+    capsys.readouterr()
+    table.show()
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split()[1] for line in lines[1:4]] == shown
+    assert [line.split()[1] for line in str(table).splitlines()[-3:]] == shown
+    for cell in shown:
+        assert f"<td>{cell.replace('<', '&lt;').replace('>', '&gt;')}</td>" in table._repr_html_()
+    pd.testing.assert_frame_equal(table.as_pandas(), data)  # the table itself is as it was
