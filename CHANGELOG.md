@@ -21,6 +21,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   the way to write degrees. The answers are the same as before.
 - `sdata.solve("2*x + 1 = 7")` said "all 1 solutions of a polynomial of degree 1, from the eigenvalues of its companion
   matrix". An equation with one solution now gets its own sentence, which names what NumPy does there: it divides.
+- `table.fit_line()` wrote a line with a minus as `5.07 * amperes + -0.0433`, with and without
+  `for_each_group_in=`. It now writes `5.07 * amperes - 0.0433`.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

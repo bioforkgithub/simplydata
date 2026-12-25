@@ -214,3 +214,16 @@ def test_a_quadratic_keeps_its_method_line(capsys):
     sdata.solve("x**2 - 5*x + 6 = 0")
     assert "all 2 solutions of a polynomial of degree 2, from the eigenvalues of its companion matrix" in \
         capsys.readouterr().out
+
+
+# ------------------------------------------------- the line of fit_line() with a minus
+@pytest.mark.parametrize("groups", [None, "g"])
+@pytest.mark.parametrize("volts, line", [([5.0, 10.1, 15.2], "volts = 5.10 * amperes - 0.100"),
+                                         ([5.2, 10.3, 15.4], "volts = 5.10 * amperes + 0.100"),
+                                         ([-1.0, -2.0, -3.0], "volts = -1.00 * amperes + 0"),
+                                         ([-2.0, -3.0, -4.0], "volts = -1.00 * amperes - 1.00")])
+def test_a_line_with_a_minus_reads_as_a_line(groups, volts, line, capsys):
+    table = sdata.table({"g": ["a"] * 3, "amperes": [1.0, 2.0, 3.0], "volts": volts})
+    table.fit_line(x="amperes", y="volts", for_each_group_in=groups)
+    out = capsys.readouterr().out
+    assert line in out and "+ -" not in out
