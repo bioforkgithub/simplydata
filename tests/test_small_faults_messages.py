@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 import simplydata as sdata
@@ -275,3 +276,23 @@ def test_the_sentence_names_the_points_in_the_order_of_the_table(capsys, word, t
     named = capsys.readouterr().out.split(": ")[1].split("   (")[0]
     assert named.split(", ") == list(table.get_column("at exactly"))
     assert list(table.get_column("at")) == sorted(table.get_column("at"))
+
+
+# ---- formulas with a sign between them
+@pytest.mark.parametrize("sign", ["+", "-", "*", "/", "**"])
+def test_formulas_with_a_sign_between_them_get_advice(sign):
+    import operator
+
+    join = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}[sign]
+    left, right = sdata.formula("x + 2"), sdata.formula("sqrt(x)")
+    for one, other, text in ((left, right, f"(x + 2) {sign} (sqrt(x))"), (left, 3, f"(x + 2) {sign} (3)"),
+                             (3, left, f"(3) {sign} (x + 2)")):
+        with pytest.raises(sdata.SimplydataError, match="one formula text") as info:
+            join(one, other)
+        assert isinstance(info.value, TypeError)  # as Python's own error was
+        assert f'sdata.formula("{text}")' in str(info.value)
+        sdata.formula(text)  # the advice can be copied
+    for many in (np.array([1.0, 2.0]), sdata.number_list([1, 2])):
+        for one, other in ((many, left), (left, many)):
+            with pytest.raises(sdata.SimplydataError, match="one formula text"):
+                join(one, other)

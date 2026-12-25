@@ -32,8 +32,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
-                      choice_error, friendly, suggest)
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataTypeError,
+                      SimplydataValueError, choice_error, friendly, suggest)
 from ._formula_gaps import NEAR_ZERO, case_near, exact_at, gap_at, lost_gap, no_value, without_gap_numbers
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
@@ -176,6 +176,7 @@ def _formula_error(problem: str) -> SimplydataValueError:
         f"\nFor example:  {FORMULA_EXAMPLE}")
 
 
+MAX_JOINED_TEXT = 100  # a longer formula is not written out in the advice on joining two formulas
 MAX_DIGITS = 1000  # a whole number made by powers of numbers may have at most this many digits
 LONG_SUM = 100  # SymPy reads a longer sum this many terms at a time (_pieces)
 LONG_PRODUCT = 100  # and a longer product (a * b / c ...) this many factors at a time
@@ -1417,6 +1418,48 @@ class Formula(_AlgebraWords, _CalculusWords):
         return NotImplemented
 
     __hash__ = None
+
+    # a formula is not joined with + - * / or **: Python's bare TypeError says nothing about how to do it
+    __array_ufunc__ = None  # NumPy arrays leave numpy_array * formula to this class
+
+    def _not_joined(self, sign: str, left, right):
+        sides = [_show(s._expr) if isinstance(s, Formula) else str(s) if isinstance(s, (int, float, str)) else "x"
+                 for s in (left, right)]
+        text = f"({sides[0]}) {sign} ({sides[1]})"
+        if len(text) > MAX_JOINED_TEXT or "\n" in text or '"' in text:
+            text = f"(x + 1) {sign} (x - 1)"
+        return SimplydataTypeError(f"A formula is not joined to something else with {sign}. Write it all as one formula "
+                                   f'text:  sdata.formula("{text}")')
+
+    def __add__(self, other):
+        raise self._not_joined("+", self, other)
+
+    def __radd__(self, other):
+        raise self._not_joined("+", other, self)
+
+    def __sub__(self, other):
+        raise self._not_joined("-", self, other)
+
+    def __rsub__(self, other):
+        raise self._not_joined("-", other, self)
+
+    def __mul__(self, other):
+        raise self._not_joined("*", self, other)
+
+    def __rmul__(self, other):
+        raise self._not_joined("*", other, self)
+
+    def __truediv__(self, other):
+        raise self._not_joined("/", self, other)
+
+    def __rtruediv__(self, other):
+        raise self._not_joined("/", other, self)
+
+    def __pow__(self, other):
+        raise self._not_joined("**", self, other)
+
+    def __rpow__(self, other):
+        raise self._not_joined("**", other, self)
 
     @classmethod
     def _word_names(cls) -> list[str]:
