@@ -386,7 +386,7 @@ def read_fact(name) -> str:
     key = name.strip().lower()
     key = FACT_SPELLINGS.get(key, key)
     if key not in FACTS:
-        raise choice_error("find_fact", "name", name, list(FACTS))
+        raise choice_error("find_fact", "name", name, list(FACTS), [n for n in FACT_SPELLINGS if n not in FACTS])
     return key
 
 

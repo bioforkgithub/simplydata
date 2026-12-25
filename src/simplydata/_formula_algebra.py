@@ -175,8 +175,14 @@ def _value(table: dict, spellings: dict, value, step: str, option: str):
         raise choice_error(step, option, value, list(table))
     key = spellings.get(key, key)
     if key not in table:
-        raise choice_error(step, option, value, list(table))
+        facts = step in ("find_fact", "find_number_fact")  # their other names ("gcd", "lcm") are not in the help
+        raise choice_error(step, option, value, list(table), other_names(table, spellings) if facts else ())
     return key
+
+
+def other_names(table: dict, spellings: dict) -> list:
+    """The names in spellings that are not already in the table."""
+    return [name for name in spellings if name not in table]
 
 
 def by_value(table: dict, spellings: dict, by, step: str) -> str:
@@ -634,7 +640,9 @@ class _AlgebraWords:
         sp = need_sympy("formula.find_fact()")
         if name is None:
             raise SimplydataError('formula.find_fact() needs the name of a fact, such as '
-                                  'formula.find_fact("discriminant"). Names: ' + ", ".join(f'"{n}"' for n in FACTS))
+                                  'formula.find_fact("discriminant"). Names: ' + ", ".join(f'"{n}"' for n in FACTS)
+                                  + ". Other names that work too: "
+                                  + ", ".join(f'"{n}"' for n in other_names(FACTS, FACT_SPELLINGS)))
         key = _value(FACTS, FACT_SPELLINGS, name, "find_fact", "name")
         function_name, needs, gives, _ = FACTS[key]
         shown = _show(self._expr)

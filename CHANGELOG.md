@@ -40,6 +40,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.solve("4.5/7.5 = 5.4/ec")` finds ec = 9 instead of asking for `between=`: an equation with the letter in the
   bottom of a fraction is solved when it is a straight-line equation once the bottoms are multiplied out, and no bottom
   is 0 at the solution. Any other one still asks for `between=` or `start=`.
+- `find_number_fact()` and `find_fact()` list every name they know when a name is unknown: also the other names that
+  work, such as "gcd" and "lcm", which were missing.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

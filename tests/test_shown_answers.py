@@ -339,3 +339,29 @@ def test_solve_still_asks_where_to_look_when_it_cannot_be_sure(equation):
 def test_solve_with_a_known_letter_in_the_fraction():
     found = sdata.solve("a/x = b", known={"a": 5.4, "b": 0.6}).as_pandas()
     assert found["x"][0] == pytest.approx(9, rel=1e-14)
+
+
+# ------------------------------------------------- the list of names shown for an unknown fact is complete
+def test_the_list_of_facts_has_every_name_that_works():
+    import re
+
+    from simplydata import _formula_algebra, _matrix_steps
+    from simplydata.numbers import number_theory_words
+
+    pytest.importorskip("sympy")
+    numbers = sdata.number_list([12, 18])
+    formula = sdata.formula("x**2 - 1")
+    cases = [(numbers.find_number_fact, number_theory_words, {"written in base"}, True),
+             (formula.find_fact, _formula_algebra, set(), True),
+             (sdata.number_grid([[1, 2], [3, 4]]).find_fact, _matrix_steps, set(), False),
+             (sdata.number_grid([[1, 2], [3, 4]], exactly=True).find_fact, _matrix_steps, set(), False)]
+    for word, module, more, without_a_name in cases:
+        every = set(module.FACTS) | set(module.FACT_SPELLINGS) | more
+        for given in [("zzz",)] + ([()] if without_a_name else []):
+            with pytest.raises(sdata.SimplydataError) as stop:
+                word(*given)
+            listed = re.findall(r'"([^"]+)"', re.split("You can use: |Names: ", str(stop.value))[1])
+            assert set(listed) == every and len(listed) == len(every)
+    with pytest.raises(sdata.SimplydataError, match='"gcd", "lcm"'):
+        numbers.find_number_fact("zzz")
+    assert numbers.find_number_fact("gcd") == 6 and numbers.find_number_fact("lcm") == 36

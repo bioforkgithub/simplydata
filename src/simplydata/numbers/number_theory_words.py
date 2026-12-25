@@ -269,12 +269,15 @@ class NumberTheoryWords:
         fact with several answers gives a table: number, answer.
         """
         from .._formula import _guarded, _result_rows, _show, need_sympy
-        from .._formula_algebra import _value
+        from .._formula_algebra import _value, other_names
         from .numbers import Numbers
 
         if name is None:
             raise SimplydataError('numbers.find_number_fact() needs the name of a fact, such as '
-                                  'numbers.find_number_fact("divisors"). Names: ' + ", ".join(f'"{n}"' for n in FACTS))
+                                  'numbers.find_number_fact("divisors"). Names: '
+                                  + ", ".join(f'"{n}"' for n in [*FACTS, "written in base"])
+                                  + ". Other names that work too: "
+                                  + ", ".join(f'"{n}"' for n in other_names(FACTS, FACT_SPELLINGS)))
         # NumPy gaps B8 (2026-12-06; the value scored and accepted): NumPy's own job (base_repr), so it is not one
         # of the SymPy FACTS and SymPy is not needed
         if isinstance(name, str) and " ".join(name.strip().lower().replace("_", " ").split()) == "written in base":
