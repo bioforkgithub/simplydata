@@ -1800,8 +1800,8 @@ class Formula(_AlgebraWords, _CalculusWords):
                 exact = exact_at(sp, self._expr, swaps)
                 found = None if exact is None else _guarded(exact.evalf, 15, what="SymPy evalf")
                 if found is None or not found.is_Float and not found.is_Rational:
-                    raise SimplydataError(f"SymPy has no value of {_show(self._expr)} at {_places(values)} "
-                                          f"({problem}).") from None
+                    raise SimplydataError(f"SymPy has no value of {_show(self._expr)}"
+                                          f"{f' at {_places(values)}' if values else ''} ({problem}).") from None
             if found.is_finite is not False:  # evalf gives 1/(x - 2) at 2 as 7e134: the exact value says there is none
                 gap = gap_at(sp, self._expr, swaps)
                 if gap is not None:
@@ -1824,14 +1824,15 @@ class Formula(_AlgebraWords, _CalculusWords):
                         found = sp.Float(0)
                     elif is_zero is False:
                         found = _guarded(exact.evalf, 15, what="SymPy evalf")
+            here = f"At {_places(values)} the formula" if values else "The formula"
             if found.is_real and found.is_finite and not math.isfinite(float(found)):
-                raise SimplydataError(f"At {_places(values)} the formula is about {sp.N(found, 6)}: a number too big for a "
+                raise SimplydataError(f"{here} is about {sp.N(found, 6)}: a number too big for a "
                                       "decimal (float). formula.put_in(...).show_as_decimal() shows it.")
             if not found.is_real:
                 if found.is_number:
-                    raise SimplydataError(f"At {_places(values)} the formula has no value among the ordinary "
+                    raise SimplydataError(f"{here} has no value among the ordinary "
                                           f"numbers (it is {found}).")
-                raise SimplydataError(f"At {_places(values)} the formula still has letters: {found}.")
+                raise SimplydataError(f"{here} still has letters: {found}.")
             answer = float(found)
             where = f" at {_places(values)}" if values else " as a decimal"
             print(f"{_show(self._expr)}{where}: {_decimal(answer)}   (SymPy subs and evalf)")

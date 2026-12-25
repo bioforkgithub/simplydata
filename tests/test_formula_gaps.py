@@ -92,3 +92,12 @@ def test_a_solution_at_a_gap_does_not_hold(equation, solution, capsys):
 def test_a_series_with_a_term_at_a_gap_has_no_sum():
     with pytest.raises(sdata.SimplydataError, match="has no value among the ordinary numbers at n = 5"):
         sdata.find_sum_of_series("1/((n-5)**2)", between=[1, "infinity"])
+
+
+@pytest.mark.parametrize("text, x, said", [("log(x)", 0, "has no value among"), ("sqrt(x)", -1, "has no value among"),
+                                           ("10**x", 400, "is about 1.00000E+400")])
+def test_a_formula_without_letters_is_not_said_to_be_at_a_place(text, x, said):
+    formula = sdata.formula(text).put_in(x=x)
+    with pytest.raises(sdata.SimplydataError) as stopped:
+        formula.find_value_at()
+    assert str(stopped.value).startswith(f"The formula {said}")
