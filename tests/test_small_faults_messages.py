@@ -87,3 +87,15 @@ def test_an_exact_answer_is_not_repeated_as_a_decimal(capsys):
     out = said_by(capsys, lambda: sdata.find_sum_of_series("1/k", between=[1, 3]))
     assert "11/6 (about 1.833333333)" in out  # a decimal that adds something is still said
     assert "sqrt(2) as a decimal: 1.414213562" in said_by(capsys, lambda: sdata.formula("sqrt(2)").find_value_at())
+
+
+# ---- numbers too small for the decimal places asked for
+@pytest.mark.parametrize("rows", [None, [0, 1, 2]])
+@pytest.mark.parametrize("engine", ["pandas", "polars"])
+def test_small_numbers_shown_as_zero_are_named(capsys, rows, engine):
+    table = sdata.table({"mass": [9.1e-31, 0.0, 1.5, None], "n": [0, 1, 2, 3]}, fast=engine == "polars")
+    out = said_by(capsys, lambda: table.show(rows=rows, with_decimals=2))
+    assert "(1 number shown as 0 is not 0, only too small for 2 decimal places)" in out
+    assert "shown as 0" not in said_by(capsys, lambda: table.show(rows=rows))
+    whole = sdata.table({"mass": [0.0, 1.5]}, fast=engine == "polars")
+    assert "shown as 0" not in said_by(capsys, lambda: whole.show(with_decimals=1))

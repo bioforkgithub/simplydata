@@ -95,6 +95,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
   "2nd"`; and a summary of groups says that the new table holds the totals, since the table itself is unchanged.
 - Exact answers read plainly: 0.1 and 2.0, where 0.100000000000000 and 2.00000000000000 were written, and no
   "12 (about 12)" or "12 as a decimal: 12".
+- `table.show(with_decimals=2)` says so when a number that is not 0 is too small and is shown as 0.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

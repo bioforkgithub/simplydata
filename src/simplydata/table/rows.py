@@ -2745,6 +2745,7 @@ class RowWords:
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
                 _show_native(pointless(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame)))
+            self._say_shown_as_zero(self._frame[positions], with_decimals)
             print(f"({picked.words()} of {total}; the table did not change)")
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
@@ -2761,12 +2762,25 @@ class RowWords:
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
             _show_native(pointless(numbered(rounded(part), whole_from=self._frame)))
+        self._say_shown_as_zero(part, with_decimals)
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
         if with_decimals is not None:
             print(f"(decimal numbers shown with {with_decimals} decimal place{'s' if with_decimals != 1 else ''}; the "
                   "table keeps every digit)")
         return None
+
+    def _say_shown_as_zero(self, frame, with_decimals) -> None:
+        """show(with_decimals=2): a line when a number that is not 0 (9.1e-31) is shown as 0."""
+        if with_decimals is None:
+            return
+        found = 0
+        for name in (c for c in frame.columns if frame.schema[c].is_float()):
+            column = frame[name]
+            found += int(((column != 0) & (column.round(int(with_decimals)) == 0)).sum())
+        if found:
+            print(f"({found} number{'s' if found != 1 else ''} shown as 0 {'are' if found != 1 else 'is'} not 0, only "
+                  f"too small for {with_decimals} decimal place{'s' if with_decimals != 1 else ''})")
 
     def _rounded_for_show(self, with_decimals):
         """show(with_decimals=1) (missing-pieces names, item 12): the decimal columns of the shown rows rounded, the
