@@ -153,6 +153,9 @@
 \newenvironment{optiontable}{\par\small\tabularx{\linewidth}{@{\hspace{1.2em}}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
 
 % ------------------------------------------------------------------ solutions and index
+% one function of the list of maths functions: name and options, what it gives, how a formula writes it
+\newcommand{\mathsfunction}[3]{\par\vspace{0.35em}{\small\raggedright\hangindent=1.4em\hangafter=1\noindent
+  \texttt{\bfseries\color{codefg}#1}\enspace #2 {\color{inkgrey}#3}\par}}
 \newcommand{\solutiontask}[2]{\par\needspace{6\baselineskip}\vspace{0.6em}\noindent
   {\sffamily\bfseries\color{tryframe}Task #1.}\enspace #2\par\nopagebreak}
 \newcommand{\solutionanswer}[1]{\par\noindent\begin{tcolorbox}[boxbase,colback=goodbg,colframe=goodframe,

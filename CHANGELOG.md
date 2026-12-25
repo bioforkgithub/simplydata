@@ -6,6 +6,17 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Added: the manual explains the maths (2026-12-25)
+
+- A new chapter of the manual, "The maths functions: a complete list", names every maths function a formula and
+  `numbers.take_function()` know: what it gives, its options, how a formula writes it, its other names and where it
+  works. The everyday ones come first. It is made from the table in the code, so it cannot go out of date. Tests:
+  tests/test_manual_maths_list.py.
+- Lesson 38, "Exact maths, step by step": formulas with letters, equations, exact answers against decimals, angles in
+  degrees, and what a slope and an area under a curve tell you (`sdata.show_lesson(38)`; needs `simplydata[exact]`).
+- The help of `sdata.formula()`, `sdata.solve()`, `numbers.take_function()` and 13 other maths words says in plain words
+  what the idea means, such as a slope, a limit, a prime number or an inverse.
+
 ### Fixed: how some answers are shown and worded (2026-12-25)
 
 - `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
