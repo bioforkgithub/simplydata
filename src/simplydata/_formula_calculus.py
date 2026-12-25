@@ -598,7 +598,7 @@ class _CalculusWords:
 
     def _point_set(self, sp, found, x, ends, what: str, function_name: str, fast: bool, with_value: bool = False):
         from ._errors import SimplydataError
-        from ._formula import _guarded, _show
+        from ._formula import _guarded, _show, float_of
 
         where = f" for {x} from {_show(ends[0])} to {_show(ends[1])}" if ends else ""
         empty = found == sp.S.EmptySet or getattr(found, "is_empty", None) is True  # none: an empty table
@@ -616,7 +616,9 @@ class _CalculusWords:
             return _guarded(self._expr.subs, x, point, what="SymPy subs")
 
         points = [] if empty else list(found)
-        said = ", ".join(_show(p) for p in sorted(points, key=lambda p: (not p.is_real, str(p)))) or "none"
+        # from small to big, as the rows of the table
+        points.sort(key=lambda p: (float_of(p), "") if p.is_real else (math.inf, str(p)))
+        said = ", ".join(_show(p) for p in points) or "none"
         print(f"The {what} of {_show(self._expr)}{where}: {said}   (SymPy {function_name})")
         kind_of = (lambda point: _turning_kind(sp, self._expr, x, point)) if with_value else None
         return _points_table(sp, points, what, fast, value_of if with_value else None, kind_of)

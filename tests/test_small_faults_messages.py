@@ -262,3 +262,16 @@ def test_a_limit_where_no_case_holds_or_a_letter_decides_is_not_a_number():
         formula.find_limit_as("x", goes_to=3)
     assert "formula.put_in(a=1)" in str(info.value)
     assert formula.put_in(a=5).find_limit_as("x", goes_to=3) == 1
+
+
+# ---- points are named in the order of the table
+@pytest.mark.parametrize("word, text", [("find_turning_points", "x**3 - 37.5*x**2 + 360*x"),
+                                        ("find_turning_points", "x**4 - 200*x**2"),
+                                        ("find_where_undefined", "1/((x - 10)*(x - 9)*(x + 2)*(x + 10))")])
+def test_the_sentence_names_the_points_in_the_order_of_the_table(capsys, word, text):
+    formula = sdata.formula(text)
+    capsys.readouterr()
+    table = getattr(formula, word)()
+    named = capsys.readouterr().out.split(": ")[1].split("   (")[0]
+    assert named.split(", ") == list(table.get_column("at exactly"))
+    assert list(table.get_column("at")) == sorted(table.get_column("at"))

@@ -107,6 +107,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
   the case of the place itself for both sides. Each side now has its own case, and different sides are said. A limit at
   infinity of such a formula, which stopped with a SymPy error, now works.
 - `sdata.table(..., fast=True)` with a whole number too big for it gives the same advice, where it stopped with a raw error.
+- `formula.find_turning_points()` and `formula.find_where_undefined()` name the points in the order of the table.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
