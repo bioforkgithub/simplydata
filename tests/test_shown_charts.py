@@ -85,3 +85,61 @@ def test_a_line_without_all_its_dots_still_stops_with_advice(options, advice):
     chart = sdata.chart(sdata.table(TRIP)).write_names_on_dots("place")  # the words in the other order
     with pytest.raises(SimplydataError, match="last chart type is lines"):
         chart.draw_lines(x="hour", y="km", **options)._render()
+
+
+# ------------------------------------------------- charts that share an axis line up on the page
+SIZES = {"x": [1, 2, 3], "small": [1.0, 2.0, 3.0], "big": [100000.0, 200000.0, 300000.0], "kind": ["a", "b", "c"]}
+
+
+def _pair(second="draw_lines", **options):
+    table = sdata.table(SIZES)
+    return sdata.chart(table).draw_lines(x="x", y="small"), getattr(sdata.chart(table), second)(x="x", y="big", **options)
+
+
+def _places(page, times=1):
+    """Where the panels are on the finished picture, in points of the canvas."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    fig = page._render()
+    canvas = FigureCanvasAgg(fig)
+    for _ in range(times):
+        canvas.draw()
+    return [ax.get_window_extent() for ax in fig.get_axes() if getattr(ax, "_colorbar", None) is None]
+
+
+@pytest.mark.parametrize("options", [{}, {"with_no_gaps": True}, {"with_letters": True}, {"gap": 30}])
+@pytest.mark.parametrize("times", [1, 3])
+def test_charts_above_each_other_with_the_same_x_line_up(options, times):
+    top, bottom = _places(sdata.put_one_above_other(*_pair(), same_x=True, **options), times)
+    assert (top.x0, top.x1) == pytest.approx((bottom.x0, bottom.x1), abs=0.01)
+    assert top.y0 >= bottom.y1 - 0.01 and top.width > 300
+
+
+def test_charts_line_up_with_a_colour_bar_and_a_second_y_axis():
+    page = sdata.put_one_above_other(*_pair("draw_dots", colour="big"), same_x=True)
+    top, bottom = _places(page)
+    assert (top.x0, top.x1) == pytest.approx((bottom.x0, bottom.x1), abs=0.01)
+    first, second = _pair()
+    places = _places(sdata.put_one_above_other(first.add_second_y("big"), second, same_x=True))
+    assert len(places) == 3
+    for box in places[1:]:
+        assert (box.x0, box.x1) == pytest.approx((places[0].x0, places[0].x1), abs=0.01)
+
+
+def test_charts_side_by_side_and_in_a_grid_line_up_on_the_axis_they_share():
+    first, second = _pair()
+    left, right = _places(sdata.put_side_by_side(first.label_x("one\ntwo\nthree"), second, same_y=True))
+    assert (left.y0, left.y1) == pytest.approx((right.y0, right.y1), abs=0.01)
+    a, b = _pair()
+    c, d = _pair()
+    page = sdata.put_in_rows_and_columns(a, b, d, c.label_x("one\ntwo"), per_row=2, same_x=True, same_y=True)
+    a, b, d, c = _places(page)
+    for one, other in ((a, d), (b, c)):
+        assert (one.x0, one.x1) == pytest.approx((other.x0, other.x1), abs=0.01)
+    for one, other in ((a, b), (d, c)):
+        assert (one.y0, one.y1) == pytest.approx((other.y0, other.y1), abs=0.01)
+
+
+def test_charts_that_do_not_share_an_axis_keep_their_own_room():
+    top, bottom = _places(sdata.put_one_above_other(*_pair()))
+    assert bottom.x0 > top.x0 + 5

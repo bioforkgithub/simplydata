@@ -27,6 +27,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   again; it stopped with "boolean value of NA is ambiguous". Its empty cells are written `<NA>`, as pandas writes them.
 - `chart.write_names_on_dots()` works after `chart.draw_lines(with_dots=True)`; it stopped with "the last chart type
   is lines". Several rows that share one dot need one name, otherwise it stops with advice.
+- `sdata.put_one_above_other(same_x=True)` lines the charts up: they shared the x range, but a chart with wider
+  numbers on its y-axis started further to the right. The same for `same_y=True` side by side and in rows and columns.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
