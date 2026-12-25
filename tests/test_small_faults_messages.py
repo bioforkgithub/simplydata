@@ -312,3 +312,14 @@ def test_equations_that_another_letter_could_save_are_not_called_impossible(caps
     assert "there is no solution" not in out  # a = 2 has solutions
     out = said_by(capsys, lambda: sdata.solve(["0.1*x + 0.2*y = 0.3", "0.2*x + 0.4*y = 0.6"], exactly=True))
     assert "there is no solution" not in out  # the same line twice
+
+
+# ---- other spellings of a function
+@pytest.mark.parametrize("name", ["atn", "arctg"])
+def test_other_spellings_of_arctan_lead_to_arctan(name):
+    table = sdata.table({"x": [0.1, 0.5]})
+    for ask in (lambda: table.add_column("y", f"{name}(x)"), lambda: sdata.formula(f"{name}(x)"),
+                lambda: table.keep_rows_where(f"{name}(x) > 1"), lambda: sdata.solve(f"{name}(x) = 1", start=1)):
+        with pytest.raises(sdata.SimplydataError, match=r"it is written arctan\(\)") as info:
+            ask()
+        assert "Did you mean" not in str(info.value)

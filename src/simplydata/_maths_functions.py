@@ -1172,9 +1172,15 @@ FORMULA_SIZES = {name: (spec.fewest, MORE_VALUES[name].most if name in MORE_VALU
 FORMULA_SPELLING = {"log of gamma size": ("lgamma",)}
 
 
+# spellings of other programs and countries that look more like another function's name (atn like atanh)
+OTHER_SPELLINGS = {"atn": "arctan", "arctg": "arctan"}
+
+
 def formula_hint(name: str, known) -> str:
     """Where formula text does not know a plain name of take_function (inverse_sine), how it writes that function
     (arcsin), or the call of take_function that gives it; "" for any other name. known= the names this formula text knows."""
+    if OTHER_SPELLINGS.get(name) in known:
+        return f" In a formula it is written {OTHER_SPELLINGS[name]}()."
     entry = next((e for e in TABLE if not e.formula and e.formula_name == name), None)
     if entry is None:
         return ""
