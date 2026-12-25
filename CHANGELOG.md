@@ -35,6 +35,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
   changed it after `show()`, the end of the cell shows it as before.
 - `sdata.number_grid(from_formula="row * column", rows=3, columns=4)` works without SymPy, with NumPy alone, as its
   help says; it stopped with "sdata.formula() needs SymPy".
+- `sdata.polynomial()` takes numbers written as text, such as `roots=[2, "1/3"]`, as exact numbers, also in
+  `numbers=`, `x=` and `y=`; it stopped with "roots= needs numbers, but "1/3" is text".
 
 ### Fixed: packages named that did no work (2026-12-24)
 

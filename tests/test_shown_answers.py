@@ -272,3 +272,35 @@ def test_a_grid_from_text_only_sympy_reads_works_as_before():
     pytest.importorskip("sympy")
     grid = sdata.number_grid(from_formula="row^2 + ln(column + 1)", rows=3, columns=2)
     np.testing.assert_allclose(grid.as_numpy(), np.fromfunction(lambda r, c: r ** 2 + np.log(c + 1), (3, 2)))
+
+
+# ------------------------------------------------- polynomial: a fraction written as text
+def test_a_polynomial_takes_fractions_written_as_text(capsys):
+    sp = pytest.importorskip("sympy")
+    x, third = sp.Symbol("x"), sp.Rational(1, 3)
+    made = sdata.polynomial("from roots", roots=[2, "1/3"])
+    assert made._expr == sp.expand((x - 2) * (x - third))
+    assert capsys.readouterr().out.startswith("The polynomial with the roots 2, 1/3: x**2 - 7*x/3 + 2/3 ")
+    assert sdata.polynomial("from roots", roots="1/3")._expr == x - third
+    assert sdata.polynomial("from roots", roots=["sqrt(2)", "-sqrt(2)", 0.5])._expr == sp.expand(
+        (x ** 2 - 2) * (x - sp.Rational(1, 2)))
+    assert sdata.polynomial("from numbers", numbers=("1/3", 0, "-2/7"))._expr == x ** 2 / 3 - sp.Rational(2, 7)
+    points = sdata.polynomial("through points", x=[0, "1/3"], y=["1/2", 1])
+    assert points._expr == 3 * x / 2 + sp.Rational(1, 2)
+    np.testing.assert_allclose(sdata.polynomial("from roots", roots=[2, "1/3"]).find_value_at(x=[0.0, 1.0, 5.0]).as_numpy(),
+                               np.polyval(np.poly([2, 1 / 3]), [0.0, 1.0, 5.0]))
+
+
+@pytest.mark.parametrize("roots, says", [(["a", 2], '"a" is not one'), (["1/0"], '"1/0" is not one'),
+                                         (["sqrt(-1)"], "is not one"), (["1/3", None], "empty|numbers"),
+                                         (["1/3 +"], "cannot be read")])
+def test_a_polynomial_says_which_text_is_no_number(roots, says):
+    pytest.importorskip("sympy")
+    with pytest.raises(sdata.SimplydataError, match=says):
+        sdata.polynomial("from roots", roots=roots)
+
+
+def test_the_same_x_twice_as_text_and_number_stops():
+    pytest.importorskip("sympy")
+    with pytest.raises(sdata.SimplydataError, match="must all differ"):
+        sdata.polynomial("through points", x=[0.5, "1/2"], y=[1, 2])

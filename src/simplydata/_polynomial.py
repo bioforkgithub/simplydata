@@ -98,10 +98,32 @@ def _number(sp, value, option: str, name: str, above=None):
 def _numbers(value, option: str, name: str) -> list:
     from .numbers._base import to_array
 
+    items = [value] if isinstance(value, str) else value
+    if isinstance(items, (list, tuple, np.ndarray)) and any(isinstance(v, str) for v in items):
+        return _exact_numbers(items, option, name)
     found = to_array(value, f"{option}=", f'sdata.polynomial("{name}", {option}=[1, 2, 3])').ravel()
     if not found.size or np.isnan(found.astype(float)).any():
         raise SimplydataError(f"{option}= needs a list of numbers without empty values.")
     return found.tolist()
+
+
+def _exact_numbers(items, option: str, name: str) -> list:
+    """A list with numbers written as text, "1/3" or "sqrt(2)": each the exact number (sdata.formula's reader)."""
+    import sympy as sp
+
+    from ._formula import parse
+
+    found = []
+    for item in items:
+        if not isinstance(item, str):
+            found.append(sp.nsimplify(_numbers([item], option, name)[0]))
+            continue
+        number = parse(item, f'sdata.polynomial("{name}", {option}=)')
+        if not (number.is_number and number.is_real and number.is_finite):
+            raise SimplydataError(f'{option}= needs numbers, but "{item}" is not one. Write each as a number, or a '
+                                  f'fraction in quotes: {option}=[2, "1/3"].')
+        found.append(number)
+    return found
 
 
 @one_deadline
@@ -187,7 +209,7 @@ def polynomial(name=None, degree=None, letter="x", alpha=None, beta=None, roots=
     shifted ones ("shifted legendre", "shifted chebyshev" ...), "chebyshev c", "chebyshev s", "cyclotomic",
     "swinnerton-dyer", "bernoulli", "euler" and "symmetric" (letters=), each with degree=; "from roots" (roots=),
     "from numbers" (numbers=, highest power first) and "through points" (x= and y=: the polynomial of lowest degree
-    through them). SciPy's and SymPy's names work too ("chebyt", "hermitenorm", "legendre_poly"). Made exactly by SymPy
+    through them). A number may be a fraction in quotes: roots=[2, "1/3"]. SciPy's and SymPy's names work too ("chebyt", "hermitenorm", "legendre_poly"). Made exactly by SymPy
     (legendre_poly, chebyshevt_poly, jacobi_poly ...); scipy.special (legendre, chebyt, eval_legendre ...) and
     numpy.polynomial (Legendre, Chebyshev, Hermite ...) give the same polynomial in decimals. letter= the letter to use
     (x when not given).
