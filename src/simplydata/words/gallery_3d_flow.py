@@ -1560,7 +1560,7 @@ def _xyz_or_none(word, x, y, z, example):
 
 
 class Gallery56Words:
-    """The new chart words of the matplotlib gallery batches 5 and 6."""
+    """More chart words, for 3D charts and flows."""
 
     @friendly
     def draw_contour_3d(self: _Same, x=None, y=None, z=None, filled=True, transparency=None, thickness=None,

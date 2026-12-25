@@ -87,7 +87,7 @@ _SDATA = [
     ("table.as_polars(), then pl.align_frames(...) in Polars: simplydata tables have no row index to line up",
      "align_frames"),
     ('table.run_on_each_group(my_function, for_each_group_in="class") runs your own function on the rows of each '
-     "group and joins the answers (batch 30)", "map_groups"),
+     "group and joins the answers", "map_groups"),
     # Tables finishing PR (API audit 2026-11-25): a table from data already in Python
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) for a dict of columns, a list of rows (dicts), '
      "or a pandas or Polars table", "from_dict from_dicts from_records from_arrow from_numpy from_pandas "
@@ -2582,7 +2582,7 @@ _SCIPY += [
 
 # sp.<name> and sympy.<name>: SymPy's top level (and Matrix methods such as Matrix.det)
 _SYMPY = [
-    ('grid.break_down(test_method="jordan") (families for 100 %, batch 19)', "jordan_form"),
+    ('grid.break_down(test_method="jordan")', "jordan_form"),
     ('sdata.solve("x**2 = 2", exactly=True)', "solve solveset linsolve nonlinsolve roots"),
     ('sdata.solve("x**3 - 2*x = 5", between=[0, 3]) (in decimals, as SymPy nsolve)', "nsolve"),
     ('sdata.formula("(x + 2)**2 - 4")', "symbols Symbol sympify parse_expr S Eq Function"),
@@ -3392,7 +3392,7 @@ _SCIPY_FINAL = [
     ('sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5]) prints what it found (SciPy keeps it in an '
      "OptimizeResult; its updating strategies are chosen by test_method=)", "OptimizeResult HessianUpdateStrategy"),
     ('table.find_fence_around(x="east", y="north") finds the fence around points; the intersection of half-spaces '
-     "is left to SciPy (approved: expert geometry with no data job): numbers.as_numpy(), then "
+     "is left to SciPy (expert geometry with no data job): numbers.as_numpy(), then "
      "spatial.HalfspaceIntersection", "HalfspaceIntersection"),
 ]
 _FFT_FINAL = [
@@ -3872,7 +3872,7 @@ _MATRIX = [
      'singular_value_decomposition singular_values'),
     ('grid.break_down(test_method="hessenberg")',
      'upper_hessenberg_decomposition'),
-    ('grid.break_down(test_method="jordan") (families for 100 %, batch 19)',
+    ('grid.break_down(test_method="jordan")',
      'jordan_cells'),
     ('grid.swap_rows_and_columns()',
      'T'),
@@ -4998,23 +4998,23 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
      "the counts at which the equivalence test of a percent between 40 % and 60 % rejects; the word "
      'table.compare_percent_to("passed", value="yes", percent=50, same_within=10) runs that test itself (statsmodels '
-     "binom_tost, statsmodels batch 6)"),
+     "binom_tost)"),
     ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
                                  'df[["marks", "hours"]].cov().values, len(df))',
      "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
-     'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
+     'table.compare_average_to(["marks", "hours"], [60, 5]) gives them'),
     ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
      "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups; the word "
      'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) runs that test and gives '
-     "Wellek's psi squared (statsmodels batch 6)"),
+     "Wellek's psi squared"),
     ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)",
      "turns Wellek's effect size into Cohen's f squared; the word table.compare_spreads_of(\"marks\", "
-     'for_each_group_in="class", same_within=0.5) uses it for its margin (statsmodels batch 6)'),
+     'for_each_group_in="class", same_within=0.5) uses it for its margin'),
     ("simulate_power_equivalence_oneway",
      "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62, 60]), np.array([60, 60, 60, 60]), 0.5)",
      "the power of the equivalence test of several groups, by simulation (statsmodels draws exactly four groups); "
      'by formula, for any number of groups, the word sdata.find_how_many_needed(for_test="compare_averages", '
-     "groups=3, same_within=0.5) gives it (statsmodels power_equivalence_oneway, statsmodels batch 6)"),
+     "groups=3, same_within=0.5) gives it (statsmodels power_equivalence_oneway)"),
     ("pesaran_timmermann", 'sm.stats.pesaran_timmermann(df["actual"], df["predicted"])',
      "tests whether forecasts get the direction of change right"),
     ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
@@ -5026,7 +5026,7 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "GEE whose rows share a correlation by classes of pairs you define (here, by the classes of the two pupils); "
      'the word table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population") has '
      'the ready-made structures, within_groups="alike", "in time order", "independent", "each pair its own" and "by '
-     'gap in time" (statsmodels batch 7)'),
+     'gap in time"'),
     # statsmodels batch 7, 7.4 (coordinator's check 2026-12-03): NominalGEE is not given; its standard errors are wrong
     ("NominalGEE nominal_gee NominalIndependence nomLORgee",
      'sm.NominalGEE(df["class"].astype("category").cat.codes, sm.add_constant(df[["hours"]]), '
@@ -5070,10 +5070,10 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("HuberScale", 'sm.robust.scale.HuberScale()(df_resid, nobs, df["residual"])',
      "Huber's scale of the residuals of a robust fit (explain(..., giving_outliers_less_weight=True) fits robust "
      'regression); for a column of numbers the word find_summary_of(..., show=["huber scale"]) gives Huber' "'s "
-     "scale (statsmodels batch 5)"),
+     "scale"),
     ("hubers_scale", 'sm.robust.scale.hubers_scale(df_resid, nobs, df["residual"])',
      "Huber's scale of the residuals of a robust fit; for a column of numbers the word find_summary_of(..., "
-     'show=["huber scale"]) gives it (statsmodels batch 5)'),
+     'show=["huber scale"]) gives it'),
     ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
      "an M-estimate of scale"),
     # statsmodels close-out (2026-12-05): the names left out on purpose that had no pointer (proposal 2026-12-02,

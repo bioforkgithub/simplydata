@@ -47,7 +47,7 @@ def _tiny_pivots(values, matrix) -> None:
 
 
 class GridWords29:
-    """The batch 29 words of a grid of numbers."""
+    """The matrix steps of a grid of numbers."""
 
     @friendly
     def find_staircase_form(self, reduced=False, together_with=None):

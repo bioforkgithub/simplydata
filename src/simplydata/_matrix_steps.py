@@ -701,7 +701,7 @@ def _no_function_words(name: str, power) -> str:
 
 # ---------------------------------------------------------------------------------------------- exact grid words
 class ExactGridSteps:
-    """The batch 29 words of an exact grid (and the grid words that now work on one): see the module docstring."""
+    """SymPy's matrix steps on an exact grid (and the grid words that work on one): see the module docstring."""
 
     # ---------------------------------------------------------------- M1
     @friendly

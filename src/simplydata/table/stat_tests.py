@@ -1637,7 +1637,7 @@ class StatTestWords:
         Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
         adjusted by Hochberg's method, WRS2's own default (the printout says so: the default pair tests here use
         Holm's). WRS2's lincon gives no test statistic or degrees of freedom for each pair, so its table has none.
-        With matched_by="name" (book gaps, batch C) each pair is compared on the trimmed average of the differences,
+        With matched_by="name" each pair is compared on the trimmed average of the differences,
         name by name, R WRS2::rmmcp, with Hochberg's adjustment (R p.adjust) and WRS2's intervals at 1 - 0.05 / the
         number of pairs. Two group columns stop and say how to compare the pairs inside each group of the other.
         sides=1 with higher= or lower= (as on compare_averages_of) asks a one-sided question where the parent has
@@ -2287,8 +2287,8 @@ class StatTestWords:
         empty cell in any listed column are left out with a note. Box's M is very sensitive to values that are not
         bell-shaped. compare_averages_of() uses Welch's
         test by default, which does not need equal spreads.
-        A list of columns without groups, with against=, tests the covariance matrix of the columns itself (statsmodels
-        batch 5): against="no links" (no links between the columns, statsmodels test_cov_diagonal, as R
+        A list of columns without groups, with against=, tests the covariance matrix of the columns itself:
+        against="no links" (no links between the columns, statsmodels test_cov_diagonal, as R
         psych::cortest.bartlett()), against="same spread and no links" (test_cov_spherical), against=[["x1", "x2"],
         ["x3"]] (no links between those blocks, test_cov_blockdiagonal) or against=grid, a grid of numbers made with
         sdata.number_grid() (that covariance matrix, test_cov):
@@ -2299,7 +2299,7 @@ class StatTestWords:
         sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question
         with the 2-group tests whose parent has one: test_method="f" (R var.test(alternative =)), "ansari" and
         "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
-        same_within=0.5 asks whether the groups are equally spread out within a margin (statsmodels batch 6): Wellek's
+        same_within=0.5 asks whether the groups are equally spread out within a margin: Wellek's
         equivalence test of the spreads, statsmodels equivalence_scale_oneway with its defaults (the distance of each
         value from its group's median, Brown-Forsythe's ANOVA). The margin is Wellek's psi of those distances, in
         standard deviations (0.25 strict, 0.5 liberal), turned into statsmodels' Cohen's f squared by wellek_to_f2.
@@ -3034,7 +3034,7 @@ class StatTestWords:
         the one-sample Hotelling's T-squared test (statsmodels test_mvmean): are the averages, together, those numbers?
         Rows with an empty cell in any listed column are left out with a note. It looks in any direction (no sides=).
         The result also has the interval of each average ("average of marks 95 % CI low" and "... high"; statsmodels
-        confint_mvmean(), each average on its own, as R t.test()); interval=90 sets their level (statsmodels batch 5).
+        confint_mvmean(), each average on its own, as R t.test()); interval=90 sets their level.
         interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
         (SciPy confidence_interval(confidence_level=); R BSDA::z.test(conf.level =) for the z-test) and of the effect
         size (R effectsize ci =); the column names follow it ("average 90 % CI low"). same_within= and

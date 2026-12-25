@@ -438,7 +438,7 @@ class BaseTable:
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). table.redo()
+        """Put back the step the last undo() took back. table.redo()
 
         As in every editor: table.undo() then table.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -1010,7 +1010,7 @@ class BaseTable:
         """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
-        not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+        not change, and in a notebook the rows are not shown a second time.
         for_each_group_in= shows the first rows of each group, the rows keep_first_rows(2, for_each_group_in="class")
         keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
         """

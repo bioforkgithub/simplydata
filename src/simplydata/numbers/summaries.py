@@ -349,7 +349,7 @@ class SummaryWords(SummaryCore):
 
         numbers = sdata.number_list([1, 2, 3, 4, 5])
         numbers.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))
-        The numbers version of table.find_correlation_between (reflex names #12, approved by Manish 2026-12-02):
+        The numbers version of table.find_correlation_between:
         the same test_method= ("pearson", "spearman", "kendall") and show= ("r", "result table"), and the same
         parents (SciPy pearsonr, spearmanr, kendalltau). The two lists are paired by position, so they need the same
         length; a pair with an empty value is left out.

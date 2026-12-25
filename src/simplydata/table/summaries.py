@@ -1689,7 +1689,7 @@ class SummaryWords:
         about 256 MB (the same draws, so the same interval), so a big table does not fill the memory;
         above 50,000 values a note says BCa takes long (it works the summary out once more for each
         value left out). Gives back one row per group: the summary, the interval and the count.
-        test_method="bayesian" (families for 100 %) gives the Bayesian credible interval of the "average",
+        test_method="bayesian" gives the Bayesian credible interval of the "average",
         "variance" or "standard deviation" with the usual uninformative prior (SciPy bayes_mvs, Oliphant 2006): no
         resampling, the interval comes from the t (average) or inverse gamma (variance) distribution of the values.
         """
@@ -3107,7 +3107,7 @@ class SummaryWords:
         group_by().agg()): show= a dict of column: measures, and leave out the column:
           table.find_summary_of(show={"marks": ["average", "count"], "hours": ["total"]}, for_each_group_in="class")
         The columns of that table are called "marks average", "marks count" and "hours total".
-        More scipy.stats measures (families for 100 %): "geometric standard deviation" (gstd), "power mean 3"
+        More scipy.stats measures: "geometric standard deviation" (gstd), "power mean 3"
         (pmean), "cumulant 2" and "cumulant variance 2" (kstat, kstatvar), "l-moment 2" (lmoment), "l-skewness"
         and "l-kurtosis" (the L-moment ratios, as R lmom::samlmu), "central moment 3"
         (moment, divided by n), "expectile 90" (expectile), "average between 40 and 80" and the same for "standard

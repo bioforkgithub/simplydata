@@ -1643,7 +1643,7 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     @friendly
     def redo(self):
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). formula.redo()
+        """Put back the step the last undo() took back. formula.redo()
 
         As in every editor: formula.undo() then formula.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.

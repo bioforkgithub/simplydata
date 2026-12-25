@@ -986,7 +986,7 @@ def describe_chart(chart) -> str:
 
 # ====================================================================== the words
 class MoreChartWords:
-    """Chart words of the charts phase, batch 2."""
+    """More chart words."""
 
     # -------------------------------------------------------------- a chart inside a chart
     @friendly
