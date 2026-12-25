@@ -104,6 +104,25 @@ def is_gap(sp, expr, swaps: dict) -> bool:
     return found is not None and no_value(sp, found) is not None
 
 
+def lost_gap(sp, old, new) -> str:
+    """"x = 3" when a rewriting took away places without a value ((x**2 + x - 12)/(x - 3) has none at 3, x + 4 has
+    one there), else "". The places come from SymPy singularities; "" too when SymPy cannot list them."""
+    from ._formula import _guarded, _show
+
+    if new == old or not gap_pieces(sp, old):
+        return ""
+    for letter in sorted(old.free_symbols, key=str):
+        try:
+            found = _guarded(sp.singularities, old, letter, what="SymPy singularities")
+            gone = [p for p in found if p.is_real is not False and is_gap(sp, old, {letter: p})
+                    and not is_gap(sp, new, {letter: p})] if isinstance(found, sp.FiniteSet) else []
+        except (SimplydataError, NotImplementedError, TypeError, ValueError):
+            continue  # SymPy cannot tell for this letter
+        if gone:
+            return f"{letter} = " + " and ".join(_show(p) for p in sorted(gone, key=sp.default_sort_key))
+    return ""
+
+
 def without_gap_numbers(sp, expr, symbols: list, arrays: list, out, functions=None):
     """The values NumPy gave (out, real), with inf or NaN, as NumPy gives where a bottom is exactly 0, in place of a
     number at a place where the formula has no value. Only doubtful places are looked at: a function with poles that

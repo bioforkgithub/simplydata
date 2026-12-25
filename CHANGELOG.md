@@ -90,6 +90,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - A sentence with an average or another result no longer writes a number that is not whole as a whole one: the average
   of 1.99 and 2 is written 1.995, where it was 2 (450.9975 is written 450.998, where it was 451). The result itself was
   always right.
+- When `make_simpler()` or another rewriting of a formula takes away a place without a value, a note names it.
 
 ### Fixed: packages named that did no work (2026-12-24)
 

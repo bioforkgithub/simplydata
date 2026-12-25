@@ -34,7 +34,7 @@ import numpy as np
 
 from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
                       choice_error, friendly, suggest)
-from ._formula_gaps import NEAR_ZERO, exact_at, gap_at, no_value, without_gap_numbers
+from ._formula_gaps import NEAR_ZERO, exact_at, gap_at, lost_gap, no_value, without_gap_numbers
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -1511,6 +1511,11 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(f"{said}: SymPy {name} gives {shown} back unchanged.{hint}")
 
     def _change(self, what: str, new):
+        import sympy as sp
+
+        gone = lost_gap(sp, self._expr, new)
+        if gone:
+            print(f"Note: {_show(self._expr)} has no value at {gone}, but {_show(new)} has one there.")
         self._history.append((what, self._expr))
         self._dropped.update(self._symbols())
         object.__setattr__(self, "_expr", new)
