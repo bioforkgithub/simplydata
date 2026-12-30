@@ -131,7 +131,8 @@ def find_path_between_ends(equations=None, at_ends=None, between=None, known=Non
               "changing value (it is in the table too).")
     print(f"Method: SciPy integrate.solve_bvp (4th-order collocation with control of the residual, Kierzenka and "
           f"Shampine 2001), tolerance {TOLERANCE:g}, as MATLAB bvp4c and R bvpSolve::bvpcol().")
-    print(f"Search: collocation; it settled (converged) after {int(found.niter):,} steps on {found.x.size:,} points "
+    print(f"Search: collocation; it settled (converged) after {int(found.niter):,} "
+          f"step{'' if found.niter == 1 else 's'} on {found.x.size:,} points "
           f"(largest residual {float(np.max(found.rms_residuals)):.2g}), and the equations were worked out "
           f"{calls[0]:,} times.")
     return Table(pd.DataFrame(data))

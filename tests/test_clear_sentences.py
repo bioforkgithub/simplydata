@@ -218,3 +218,44 @@ def test_an_answer_dsolve_leaves_as_an_equation_does_not_deny_a_formula(needs_sy
     said = refused(lambda: sdata.find_path_over_time("dy/dt = 0.8*y*(1 - y/12)", at_start={"y": 0.5}, between=[0, 1],
                                                      exactly=True))
     assert "A formula for y may still exist; simplydata does not work it out." in said
+
+
+# ---- the biggest and smallest value
+def test_a_peak_that_is_not_the_biggest_value_is_not_called_so(capsys):
+    wave = " + ".join(f"4/(pi*{k})*sin({k}*x)" for k in range(1, 40, 2))
+    table, out = said_by(capsys, lambda: sdata.find_where_biggest(wave, between=[0.01, 0.5]))
+    first = out.splitlines()[0]
+    row = table.as_pandas().iloc[0]
+    assert row["biggest value"] == pytest.approx(1.06682, abs=1e-5)  # Brent's number stays
+    assert first.startswith("A peak of ") and "The biggest value" not in out
+    assert "but it is not the biggest value: x = 0.0789447 gives a higher one, 1.17916." in first
+    first = said_by(capsys, lambda: sdata.find_where_smallest(f"-({wave})", between=[0.01, 0.5]))[1].splitlines()[0]
+    assert first.startswith("A dip of ") and "x = 0.0789447 gives a lower one, -1.17916." in first
+
+
+@pytest.mark.parametrize("formula, low, high", [
+    ("x**2 - 4*x + 1", 0, 5), ("sin(x)", 0, 3), ("cos(x)", 0, 6), ("x*exp(-x)", 0, 10), ("x", 0, 1), ("-x**2", -1, 1),
+    ("x**3 - 3*x", -1.5, 1.5), ("exp(-x**2)", -3, 3), ("log(x)", 1, 5), ("sqrt(x)", 0, 4), ("1/(1 + x**2)", -2, 2),
+    ("x**4 - x**2", 0, 1), ("abs(x)", -1, 2), ("tanh(x)", -2, 2), ("x*(10 - x)", 0, 10), ("sin(x)/x", 0.1, 3),
+    ("x**2*exp(-x)", 0, 8), ("5", 0, 1), ("cosh(x)", -1, 1), ("(x - 1/3)**2 + 2", 0, 5), ("sqrt(1 - x**2)", -1, 1),
+    ("abs(x - 1/3)**0.5", 0, 1), ("x + 1/x", 0.2, 4), ("exp(x) - 3*x", 0, 2), ("2*x + 5", -3, 3),
+    ("sin(x) + x", 0, 5), ("x**2 + 54/x", 1, 9), ("10*x - x**1.5", 0, 50), ("log(x)/x", 1, 10), ("x**0.3 - x", 0, 1),
+])
+def test_an_ordinary_peak_or_dip_is_still_the_biggest_or_smallest(capsys, formula, low, high):
+    if formula == "5":
+        formula = "5 + 0*x"
+    # both ways round: the first sentence holds the doubt only where a checked point is really better
+    for word, sign in (("biggest", 1), ("smallest", -1)):
+        table, out = said_by(capsys, lambda: getattr(sdata, f"find_where_{word}")(formula, between=[low, high]))
+        value = table.as_pandas()[f"{word} value"].iloc[0]
+        from simplydata._maths_formula import read_formula
+
+        ys = np.asarray(read_formula(formula)({"x": np.linspace(low, high, 200)}), dtype=float) * np.ones(200)
+        better = np.nanmax(sign * ys) > sign * value + 1e-9 * (1 + abs(value))
+        assert out.startswith(f"The {word} value of ") == (not better)
+
+
+def test_one_step_is_not_one_steps(capsys):
+    path = said_by(capsys, lambda: sdata.find_path_between_ends("d2y/dx2 = 2", at_ends={"y": [0, 1]},
+                                                                between=[0, 1]))[1]
+    assert " 1 steps" not in path and "after 1 step on" in path

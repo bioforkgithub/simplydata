@@ -364,6 +364,7 @@ class _Answer:
         self.notes = notes or []
         self.method_name = method_name
         self.only_bound = False  # the formula changes too fast near the answer for the digits of its value
+        self.better = None  # (place, value) of a point checked first that beats the answer
 
 
 def _find(step, goal, formula, between, start, rules, whole_numbers, search, method, known, fast):
@@ -507,15 +508,22 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
         raise SimplydataError(f"{step}() found no {word} value of {formula}{where}: wherever the search looked, the "
                               "formula is not a number or is infinite (log(x), for example, has no value for x of 0 "
                               "or below). Check between=.")
-    if answer.only_bound:  # abs(x - 1/3)**0.5: the value at the place found is sure, the smallest itself is not
+    if answer.only_bound and answer.better is None:
+        # abs(x - 1/3)**0.5: the value at the place found is sure, the smallest itself is not
         print(f"The {word} value of {formula}{where} is {'at least' if biggest else 'at most'} "
               f"{_bound(value, up=not biggest)}, found near {_places(names, answer.place)}; the formula changes too "
               f"fast there for the digits of the {word} value itself to be sure.")
+    elif answer.better is not None:  # a point checked first is better: what was found is a peak, not the biggest value
+        place, at = answer.better
+        print(f"A {'peak' if biggest else 'dip'} of {formula}{where} is {_show(value)}, at "
+              f"{_places(names, answer.place)}, but it is not the {word} value: {names[0]} = {_show(place)} gives a "
+              f"{'higher' if biggest else 'lower'} one, {_show(at)}.")
     else:
         print(f"The {word} value of {formula}{where} is {_show(value)}, at {_places(names, answer.place)}.")
     print(answer.method_words)
     settled_words = "it settled (converged)" if answer.settled else "it did not settle (did not converge)"
-    steps_words = f" after {answer.iterations:,} steps" if answer.iterations else ""
+    steps_words = (f" after {answer.iterations:,} step{'' if answer.iterations == 1 else 's'}"
+                   if answer.iterations else "")
     if evaluations:
         print(f"Search: {answer.method_name}; {settled_words}{steps_words}, and the formula was worked out "
               f"{evaluations:,} times.")
@@ -681,15 +689,17 @@ def _brent_range(name, low, high, objective, biggest=False):
         words += (f" It finds one {lowest} point; a curve with several {dip}s may have a {lower} one elsewhere "
                   '(try search="whole range").')
     best = int(np.nanargmin(np.where(finite, ys, np.nan))) if finite.any() else None
+    better = None
     if best is not None and ys[best] < value - 1e-9 * (1 + abs(value)):
         shown = -ys[best] if biggest else ys[best]
+        better = (float(xs[best]), float(shown))
         notes.append(f"Note: of {SCAN_POINTS} evenly spaced points checked first, {name} = {_show(xs[best])} gives "
                      f"a {lower} value ({_show(shown)}) than Brent's answer: the curve has several {dip}s and "
                      f'Brent\'s method found one of them. Try search="whole range", or a narrower between=.')
     place, value, sure = _settle(objective, place, value, low, high)
     answer = _Answer([place], value, words, settled=settled, iterations=iterations, notes=notes,
                      method_name="Brent's method on the range")
-    answer.only_bound = not sure
+    answer.only_bound, answer.better = not sure, better
     return answer
 
 
@@ -1546,7 +1556,8 @@ def _solve_system(texts, names, formulas, limits, start, method, fast):
               f"{_places(names, first)} (other solutions may exist; another start= may find them).")
         print(f"Method: {words} from the start, as {r_name}.")
         steps = int(getattr(found, "nit", 0) or 0)
-        print(f"Search: {words}; it settled (converged){f' after {steps:,} steps' if steps else ''}, and the "
+        after = f" after {steps:,} step{'' if steps == 1 else 's'}" if steps else ""
+        print(f"Search: {words}; it settled (converged){after}, and the "
               f"equations were worked out {calls[0]:,} times.")
         for name in names:
             low, high = limits[name]

@@ -21,6 +21,8 @@ Only what is said changes; every number is the same as before. Tests: tests/test
   last one, and `test_method="stiff"` is not advised after itself. A slope along another letter (`d2u/dx2`) is answered
   honestly, not with `known={'d2u': 0.3}`. A second-order equation in a list is shown written as two, in your own
   letters. An answer that SymPy leaves as an equation no longer sounds as if no formula exists.
+- `sdata.find_where_biggest()` and `find_where_smallest()` say "a peak" or "a dip", and where a better value stands,
+  when one of the points checked first is better. "After 1 steps" is now "after 1 step".
 
 ### Fixed: a number where a formula has no value (2026-12-25)
 
