@@ -96,7 +96,7 @@ ENTRIES = [
 """,
         {"Bayes factor": "bf", "difference": "mid", "difference 95 % credible interval low": "low",
          "difference 95 % credible interval high": "high"},
-        ("x - 120 rather than mu = 120: BayesFactor's posterior() leaves mu = out (its draws are those of mu = 0), "
+        ("x - 120 rather than mu = 120: the draws of posterior() in BayesFactor 0.9.12-4.8 are those of mu = 0, "
          "while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of "
          "the average minus 120.", SEED_CHOICE),
         "simplydata also prints the prior and what a credible interval means, and no p-value."),

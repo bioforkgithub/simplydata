@@ -45,13 +45,13 @@ chose it, the published evidence, and what simplydata checks in your data before
 
 The basis of each default is one of three kinds. {evidence}. Of the {count} defaults, {published} rest on
 published guidelines or method comparisons, {convention} follow the convention of the package named so that
-results match it, and {starting} are simplydata's own starting values, marked as such, each changed with the
-option named.
+results match it, and {starting} are simplydata's own choices, marked as such ("starting value"). Nearly all of
+them can be changed with the option named; where one cannot, the entry says so.
 
 Every reference was checked before it was cited: each DOI was looked up in Crossref
 (`https://api.crossref.org/works/<doi>`), which is where the authors, year, title and journal below come from;
 the few references without a DOI were checked at their URL. The numbers themselves are checked against the
-packages underneath in the reliability study (`validation/`), and every default can be changed with an option.
+packages underneath in the reliability study (`validation/`).
 
 ## How the defaults were reviewed
 

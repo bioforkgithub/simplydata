@@ -157,9 +157,9 @@ happening; the parent package still does all the maths.
 2. **All pairs:** call `need_memory(step, bytes_needed, what, instead)` before the big
    allocation, with an estimate from `pairs(n, m)` or `pair_bytes(n, m, bytes_per_pair,
    copies)`. It refuses with a plain sentence above the limit of one word (2 GB of working
-   memory, 1 GB = 1,000,000,000 bytes, the same on every computer, so whether a word runs never
-   depends on the machine) or above half of the memory free now (on Linux, of what a container
-   allows). `what` names what was to be made with the rows or pairs, and `instead` gives the way
+   memory, 1 GB = 1,000,000,000 bytes) or above half of the memory free now (on Linux, of what a
+   container allows), whichever is smaller. So a big job can run on one computer and stop on
+   another; the answers never change. `what` names what was to be made with the rows or pairs, and `instead` gives the way
    out. R words pass the R-side estimate. An extra that is not the answer (such as the
    silhouette width) may be skipped with a sentence instead.
 3. **The guard test:** `tests/test_no_unguarded_all_pairs.py` reads the source and fails for a

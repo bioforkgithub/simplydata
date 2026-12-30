@@ -66,8 +66,9 @@ def attributable_rows(counts, ref, level, what, group_column):
     found = attributable(counts[exposed], counts[ref], level)
     af, paf, rr = found["af"], found["paf"], found["rr"]
     method = ('R epiR::epi.2by2(method = "cohort.count"); the interval among the exposed as epiR gives it for one '
-              'table, from the score interval of the risk ratio; no interval in the population (epiR pairs the ends '
-              'of the exact intervals of the two risks, which is not a valid interval)')
+              'table, from the score interval of the risk ratio; no interval in the population (epiR 3.0.3 '
+              'makes it from the ends of the exact intervals of the two risks; no proof that this keeps its level is '
+              'known to us)')
     rows = []
     if not math.isnan(rr[0]) and rr[0] < 1:
         # fewer events among the exposed: the preventable fraction, epiR's attributable fraction with the roles swapped

@@ -160,7 +160,7 @@ def _quadratic(flows, items, with_distances, biggest, test_method, fast):
     word = "biggest" if biggest else "smallest"
     print(f"A good placing ({word} total of flow times distance): " + "; ".join(pairs[:SHOWN]) + more +
           f". Total {_show(total)}.")
-    seed_words = f", with_seed={SEED}" if scipy_name == "2opt" else ""
+    seed_words = f", always with seed {SEED}" if scipy_name == "2opt" else ""
     print(f"Method: the quadratic assignment problem by {words} (SciPy optimize.quadratic_assignment"
           f"{seed_words}), {int(found.nit)} steps. The problem is hard, so this is a good answer, not one proven to "
           "be the best; R has no common equivalent.")

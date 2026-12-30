@@ -372,9 +372,9 @@ def _bwtrim(table, column, w, b, matched_by, levels, rows, people, trim):
         counts = ", ".join(f'{n} in "{g}"' for g, n in sizes.items())
         raise SimplydataError(
             f'The groups of "{b}" have different numbers of "{matched_by}" ({counts}). R WRS2::bwtrim (version 1.1.7) '
-            "gives wrong numbers then: it takes the size of every group from the first group, so even the order of "
+            "then uses the size of the first group for every group, so even the order of "
             "the group names changes its answer. simplydata does not change WRS2's maths, so it stops here. "
-            f'With the same number of "{matched_by}" in each group of "{b}", bwtrim is right. Otherwise:\n'
+            f'With the same number of "{matched_by}" in each group of "{b}", bwtrim fits. Otherwise:\n'
             f'  the mixed ANOVA on averages (R afex): table.compare_averages_of("{column}", for_each_group_in=["{w}", '
             f'"{b}"], matched_by="{matched_by}")\n'
             f'  or the test on trimmed averages inside each group of "{b}": table.keep_rows_where("{b}", '
@@ -490,7 +490,8 @@ def matched_pairs(table, column, for_each, matched_by, trim):
           f'"{matched_by}" by "{matched_by}" ({len(people)} measured in every group), run in R as WRS2::rmmcp(tr = '
           f"{trim:g}): {pairs} pair{'s' if pairs != 1 else ''}. The p-values are adjusted with Hochberg's method (R "
           "p.adjust(method = \"hochberg\"), as the pairs of independent groups on trimmed averages are; rmmcp's own "
-          "critical values are not used, as in this WRS2 version they are worked out wrongly); it keeps the "
+          "critical values are not used, as the step of WRS2 1.1.7 that sets them reads the group numbers, not the "
+          "p-values); it keeps the "
           "chance of any false alarm at most 5 % when the tests are independent or go up and down together. Each 95 % "
           f"interval is WRS2's, worked out at 1 - 0.05 / {pairs} (Bonferroni), so together they hold for all the "
           "pairs at once.")

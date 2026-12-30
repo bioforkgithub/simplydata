@@ -13,9 +13,9 @@ fails when one is missing, when a key is not a current word or option, when a re
 DOI nor a URL, or when docs/how_simplydata_chooses.md (made by docs/make_method_basis.py) is out of date.
 
 Every reference was looked up before it was cited: a DOI in Crossref (api.crossref.org/works/<doi>), where
-authors, year, title and journal below come from; a reference without a DOI at its URL. Where no study
-fixes a setting, the entry says so: it is then the convention of the package named, or simplydata's own
-starting value, and the option to change it is named.
+authors, year, title and journal below come from; a reference without a DOI at its URL. Where we know
+of no study of a setting, the entry says so: it is then the convention of the package named, or simplydata's
+own choice; the option to change it is named, and where there is none the entry says so.
 """
 
 from __future__ import annotations
@@ -37,9 +37,10 @@ PRINCIPLES = {
     "P4": "Check the data where simplydata can: refuse or warn when the chosen method does not fit, and say what to "
           "use instead. Whether the rows are independent cannot be seen in the data: the learner says it "
           "(matched_by=, grouped_by=).",
-    "P5": "Be open: the printout names the method; every default can be changed with an option; the manual "
-          "shows the code underneath; the reliability study checks the numbers; automated review passes checked "
-          "every default and its references (see 'How the defaults were reviewed').",
+    "P5": "Be open: the printout names the method; nearly every default can be changed with an option, and where it "
+    "cannot, the entry says so; the manual shows the code underneath; the reliability study checks the numbers; "
+    "automated review passes checked every default and its references (see 'How the defaults were reviewed' in "
+    "docs/how_simplydata_chooses.md on GitHub).",
 }
 
 # The references behind the principles themselves (shown with them at the top of the document)
@@ -56,7 +57,8 @@ EVIDENCE = {
     "published": "published guideline or method comparison",
     "convention": "the package named does this, so that results agree with it; studies may prefer another "
                   "method, and when they do the entry says so (and names the option, if there is one)",
-    "starting value": "simplydata's own starting value: no published rule fixes it; change it with the option named",
+    "starting value": "simplydata's own choice: we know of no published rule that settles it; change it with the "
+    "option named, where there is one",
 }
 
 
@@ -618,16 +620,18 @@ REFERENCES: dict[str, Reference] = {
     "schutz2014": _ref("Schütz et al. 2014", "Schütz H, Labes D, Fuglsang A (2014). Reference Datasets for 2-Treatment, 2-Sequence, 2-Period Bioequivalence Studies. The AAPS Journal 16:1292-1297.", doi="10.1208/s12248-014-9661-0"),
     "white2009": _ref("White & Royston 2009", "White IR, Royston P (2009). Imputing missing covariate values for the Cox model. Statistics in Medicine 28:1982-1998.", doi="10.1002/sim.3618"),
     "vanbuuren2018": _ref("van Buuren 2018", "van Buuren S (2018). Flexible Imputation of Missing Data, 2nd ed. Chapman & Hall/CRC (section 5.2.3, pooling correlations on Fisher's z).", url="https://stefvanbuuren.name/fimd/"),
-    # S3c-4: small additions (each DOI looked up in Crossref on 2026-11-21; the JMLR papers and the OSTI report at their URL)
+    # S3c-4: small additions (each DOI looked up in Crossref on 2026-11-21; the JMLR papers at their URL; the OSTI
+    # report on 2026-12-30, as was the web copy of Abramowitz & Stegun's tables, which have no DOI)
     "storey2003": _ref("Storey & Tibshirani 2003", "Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100(16):9440-9445.", doi="10.1073/pnas.1530509100"),
     "storey2002": _ref("Storey 2002", "Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64(3):479-498.", doi="10.1111/1467-9868.00346"),
     "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96(456):1151-1160.", doi="10.1198/016214501753382129"),
     "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3):1-22.", doi="10.18637/jss.v027.i03"),
     "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8):1-19.", doi="10.18637/jss.v009.i08"),
-    "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
+    "yates1934": _ref("Yates 1934a", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
     "demsar2006": _ref("Demšar 2006", "Demšar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30.", url="https://jmlr.org/papers/v7/demsar06a.html"),
     "benavoli2016": _ref("Benavoli et al. 2016", "Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10.", url="https://jmlr.org/papers/v17/benavoli16a.html"),
-    "conover1979": _ref("Conover & Iman 1979", "Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory.", url="https://www.osti.gov/biblio/6057803"),
+    "abramowitz1964": _ref("Abramowitz & Stegun 1964", "Abramowitz M, Stegun IA (eds) (1964). Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables. National Bureau of Standards, Applied Mathematics Series 55, Washington, DC.", url="https://personal.math.ubc.ca/~cbm/aands/"),
+    "conover1979": _ref("Conover & Iman 1979", "Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory.", doi="10.2172/6057803"),
     # S3d-1: planning and surveys (each DOI looked up in Crossref on 2026-11-21)
     "schulz2002gen": _ref("Schulz & Grimes 2002a", "Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359(9305):515-519.", doi="10.1016/S0140-6736(02)07683-3"),
     "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359(9306):614-618.", doi="10.1016/S0140-6736(02)07750-4"),
@@ -683,7 +687,7 @@ BASIS: dict[str, Basis] = {}
 # Memory batch 3: the limit of the R words that work on all pairs of rows (the 2 GB of one word, at R's own working
 # memory per pair, measured; community_r.R_BYTES_PER_PAIR)
 _R_MEMORY = ("R's working memory is checked before R starts ({what}, {per_pair} bytes a pair of rows): above about "
-             "{rows} rows (2 GB a word, or less when under 4 GB is free; simplydata's own limit) it is "
+             "{rows} rows (2 GB for one word, or less when under 4 GB is free; simplydata's own limit) it is "
              "refused with a sentence that names the size and suggests table.keep_random_rows(...).")
 
 # ---- Charts
@@ -728,17 +732,17 @@ BASIS["draw_boxes"] = _b(
     "Tukey's box plot (seaborn boxplot): the box from the first to the third quartile, whiskers to the last value "
     "within 1.5 x IQR of the box, dots beyond.",
     "draw_violins() or draw_all_dots(); there is no option for other whiskers.",
-    "The 1.5 x IQR whisker is Tukey's own rule (Exploratory Data Analysis, 1977), the one R boxplot(), seaborn and "
-    "most software draw; McGill, Tukey & Larsen 1978 and Frigge, Hoaglin & Iglewicz 1989 describe the variants in "
-    "use.",
-    ("mcgill1978", "frigge1989"), "P3", "", "convention")
+    "The 1.5 x IQR whisker is Tukey's own rule (Tukey 1977), the one R boxplot(), seaborn and most software draw; "
+    "McGill, Tukey & Larsen 1978 and Frigge, Hoaglin & Iglewicz 1989 describe the variants in use.",
+    ("mcgill1978", "frigge1989", "tukey1977"), "P3", "", "convention")
 BASIS["draw_violins"] = _b(
     "A Gaussian density with Scott's bandwidth (seaborn's default), cut at the smallest and largest value, with a "
     "small box inside.",
     "draw_boxes() or draw_all_dots(); there is no option for the bandwidth.",
     "The violin plot is a box plot with a density trace (Hintze & Nelson 1998); Scott's rule is the default "
     "bandwidth of seaborn and SciPy (Scott 1992). Cutting at the data keeps the violin from showing impossible "
-    "values, such as marks below 0.",
+    "values, such as marks below 0; this cut is simplydata's own choice, as seaborn lets the shape run a little past "
+    "the data.",
     ("hintze1998", "scott1992"), "P3", "", "convention")
 BASIS["draw_density"] = _b(
     "A Gaussian kernel density with Scott's bandwidth (seaborn's default); each group's curve has area 1.",
@@ -759,9 +763,9 @@ BASIS["draw_error_bars"] = _b(
     "a little apart.",
     "of_kind=\"standard error\" or \"confidence interval\" (95 % t interval); column= for your own sizes; "
     "dodge=False.",
-    "The standard deviation describes the spread of the values; the kind is always printed, so the caption can "
-    "say it (Cumming et al. 2007). error= on draw_bars has no default, while this word draws the standard "
-    "deviation unless told otherwise.",
+    "The standard deviation describes the spread of the values; the kind is always printed, so the caption can say "
+    "it (Cumming et al. 2007); readers often take one kind for another (Belia et al. 2005). error= on draw_bars has "
+    "no default, while this word draws the standard deviation unless told otherwise.",
     ("cumming2007", "belia2005"), "P5",
     "Needs dots or lines first, at least 2 values per x (else column=), and no negative sizes.", "starting value")
 BASIS["fit_line"] = _b(
@@ -774,14 +778,14 @@ BASIS["fit_line"] = _b(
 BASIS["fit_curve"] = _b(
     "A polynomial of degree 2 by least squares (as R lm(y ~ poly(x, 2, raw = TRUE))).",
     "of_degree= 1 to 10; fit_formula() for any formula.",
-    "Degree 2 is the smallest curve that bends once. No study fixes the degree: it is a starting value, and "
-    "table.fit_curve warns from degree 4, where polynomials wiggle at the ends.",
+    "Degree 2 is the smallest curve that bends once. We know of no study that settles the degree: it is a starting "
+    "value, and table.fit_curve warns from degree 4, where polynomials wiggle at the ends.",
     (), "P5", "Needs at least degree + 1 different x.", "starting value")
 # fit_formula's default (Manish, 2026-12-01): the NIST StRD comparison, reproducible (review 2026-12-02)
 _TRUST_REGION_NIST = ("On the 27 NIST StRD nonlinear problems from both NIST starts (54 fits), trust region gave at "
-                      "least 6 correct digits (LRE >= 6) in all 54 for the estimates and in 52 for the estimates, "
-                      "standard errors and residual SD together; Levenberg-Marquardt in 45 and 36 (simplydata's own "
-                      "comparison, 2026-12-02), so trust region is the default.")
+    "least 6 correct digits (LRE >= 6) in all 54 for the estimates and in 52 for the estimates, standard errors and "
+    "residual SD together; Levenberg-Marquardt in 45 and 36 (simplydata's own comparison), so trust region is the "
+    "default.")
 BASIS["fit_formula"] = _b(
     "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), with Wald t "
     "intervals for each value, as summary(nls).",
@@ -859,7 +863,9 @@ BASIS["draw_interaction_lines"] = _b(
     "apart.",
     "table.explain(using=[..., ...]) and table.find_model_averages_of(within_each_group_in=) for the test.",
     "seaborn's own default is a bootstrap interval that changes from run to run; the t interval is the one R and "
-    "most textbooks give. The picture is printed with the reminder to test the interaction, not read it by eye.",
+    "most textbooks give. The picture is printed with the reminder to test the interaction, not read it by eye: a "
+    "clear difference in one group and none in the other is not yet a difference between the groups (Gelman & Stern "
+    "2006).",
     ("gelman2006",), "P3",
     "y must hold numbers; x and colour need 2 to 12 groups each (more: add_group_column or fit_line).", "convention")
 
@@ -940,8 +946,9 @@ BASIS["table.find_percentile_of"] = _b(
     "convention")
 BASIS["table.find_summary_of"] = _b(
     "Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess "
-    "kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R mad()), a 10 "
-    "% trimmed average, a 20 % winsorised average.",
+    "kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R mad()), a 10 % "
+    "trimmed average, a 20 % winsorised average (the lowest and highest fifth of the values moved to the nearest "
+    "value kept).",
     "show= chooses the measures (and the trimmed and winsorised shares).",
     "Joanes & Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate "
     "the standard deviation of bell-shaped data (Rousseeuw & Croux 1993). The 10 % trimmed share is simplydata's "
@@ -973,14 +980,16 @@ BASIS["table.find_interval_of"] = _b(
     "A BCa bootstrap interval (bias-corrected and accelerated) from 9999 resamples, seed 1, as R "
     "boot::boot.ci(type = \"bca\").",
     "test_method=\"percentile bootstrap\" or \"reverse percentile bootstrap\"; resamples=, with_seed=.",
-    "BCa intervals are second-order accurate and correct for bias and skew, where the simple percentile interval "
-    "is not (Efron 1987; DiCiccio & Efron 1996). The seed makes the answer repeat.",
+    "BCa intervals come close to their stated level faster as the rows grow (they are second-order accurate) and "
+    "correct for bias and skew, where the simple percentile interval is not (Efron 1987; DiCiccio & Efron 1996). The "
+    "seed makes the answer repeat.",
     ("efron1987", "diciccio1996", "hesterberg2015"), "P2",
-    "Fewer than 2 values per group, a seed that is not a whole number and fewer than 99 resamples are refused; "
-    "below 20 values a note says the interval is often too narrow (Hesterberg 2015); when BCa cannot be worked "
-    "out the note names the percentile bootstrap; above 50,000 values a note says that BCa's jackknife works "
-    "the summary out once per value, so its time grows with the square of the values. The resamples go to SciPy "
-    "in batches of about 256 MB (the same draws, so the same interval), so the memory grows with the values only.")
+    "Fewer than 2 values per group, a seed that is not a whole number and fewer than 99 resamples are refused; below "
+    "20 values a note says the interval is often too narrow (Hesterberg 2015); when BCa cannot be worked out the "
+    "note names the percentile bootstrap; above 50,000 values a note says that BCa's jackknife (the statistic worked "
+    "out again with each row left out in turn) works the summary out once per value, so its time grows with the "
+    "square of the values. The resamples go to SciPy in batches of about 256 MB (the same draws, so the same "
+    "interval), so the memory grows with the values only.")
 BASIS["table.find_correlation_between"] = _b(
     "Pearson's r with its 95 % interval (Fisher's z, SciPy) and a two-sided p-value; the strength in words "
     "(below 0.2 very weak ... 0.8 and above very strong).",
@@ -1063,7 +1072,7 @@ BASIS['draw_smooth_line test_method="spline"'] = _b(
     "LOWESS (the default); test_method=\"loess\"; smoothness= a number (R's lambda, no R needed).",
     "Generalised cross-validation chooses the smoothness from the data (Craven & Wahba 1978); the smoothing spline is "
     "the curve that balances closeness to the dots against bending (Green & Silverman 1994).",
-    ("craven1978", "green1994"), "P3", "smoothness=\"auto\" needs R.", "published")
+    ("craven1978", "green1994"), "P3", "smoothness=\"auto\" needs R.", "convention")
 
 # ---- Statistical tests
 BASIS["table.compare_averages_of"] = _b(
@@ -1073,16 +1082,18 @@ BASIS["table.compare_averages_of"] = _b(
     "test_method=\"student\", \"anova\", \"yuen\", \"brunner-munzel\", \"alexander-govern\", \"median\", "
     "\"jonckheere\"; based_on=\"ranks\" (Mann-Whitney, Kruskal-Wallis).",
     "Welch's test keeps its error rate when the spreads differ and loses almost nothing when they are equal, so it "
-    "is recommended as the default, without a preliminary test of the spreads (Welch 1947; Zimmerman 2004; "
-    "Ruxton 2006; Delacre et al. 2017); the same holds for Welch's F against the classic ANOVA (Welch 1951; Delacre "
-    "et al. 2019). The pooled-SD Hedges' g is approximate when the spreads differ; omega squared is much less "
-    "biased than eta squared (Okada 2013; Albers & Lakens 2018).",
+    "is recommended as the default, without a preliminary test of the spreads (Welch 1947; Zimmerman 2004; Ruxton "
+    "2006; Delacre et al. 2017); the same holds for Welch's F against the classic ANOVA (Welch 1951; Delacre et al. "
+    "2019). The pooled-SD Hedges' g is approximate when the spreads differ; omega squared is much less biased than "
+    "eta squared (Okada 2013; Albers & Lakens 2018). In Okada's simulations epsilon squared was the least biased of "
+    "the three, and omega squared had the smallest typical error (root mean squared error).",
     ("welch1947", "zimmerman2004", "ruxton2006", "delacre2017", "welch1951", "delacre2019", "lakens2013",
      "okada2013", "albers2018", "rochon2012"), "P2",
     "Fewer than 2 values in a group or no spread at all is refused; one-sided tests with 3 or more groups are "
-    "refused. A Shapiro-Wilk note per group suggests based_on=\"ranks\" for small, clearly skewed groups; it never "
-    "switches the test, because choosing the test from a normality pre-test distorts the error rate (Rochon, "
-    "Gondan & Kieser 2012).")
+    'refused. A Shapiro-Wilk note per group suggests based_on="ranks" for small, clearly skewed groups; it never '
+    "switches the test: a normality pre-test changes the error rates of the test that follows, given its result, and "
+    "is not correct in theory, although the overall error rate stayed acceptable in the simulations of Rochon, "
+    "Gondan & Kieser 2012.")
 BASIS["table.compare_averages_of based_on="] = _b(
     "Mann-Whitney U for two groups (below 50 values per group an exact p-value: without ties from SciPy, with tied "
     "values the exact conditional one from R wilcox.test(), as R 4.6 gives it; from 50 values, or with ties and no R, "
@@ -1128,7 +1139,7 @@ BASIS['table.compare_averages_of test_method="yuen"'] = _b(
     "Welch's t-test (the default).",
     "Yuen 1974 extends Welch's test to trimmed averages, so a few extreme values matter less; 20 % is the usual "
     "amount cut from each end.",
-    ("yuen1974",), "P3", "", "published")
+    ("yuen1974",), "P3", "", "convention")
 BASIS["table.compare_before_and_after based_on="] = _b(
     "The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation, as R 4.6 wilcox.test(): below "
     "50 rows an exact p-value (without ties or zero changes from SciPy; with tied or zero changes the exact "
@@ -1145,7 +1156,7 @@ BASIS['table.compare_before_and_after test_method="sign"'] = _b(
     "based_on=\"ranks\" (Wilcoxon signed-rank).",
     "The sign test assumes only that the changes are independent; it ignores their size, so it is safe for "
     "lopsided changes but finds less (Dixon & Mood 1946).",
-    ("dixon1946",), "P3", "", "published")
+    ("dixon1946",), "P3", "", "convention")
 BASIS["table.compare_before_and_after yes or no columns"] = _b(
     "McNemar's test with continuity correction (as R mcnemar.test()), with the change in percent and its interval "
     "from R exact2x2::mcnemarExactDP().",
@@ -1168,7 +1179,7 @@ BASIS['table.compare_averages_of test_method="alexander-govern"'] = _b(
     "Welch's ANOVA (the default).",
     "Alexander & Govern 1994 give an approximate test of several averages that, like Welch's, does not assume the "
     "groups have the same spread.",
-    ("alexander1994",), "P3", "", "published")
+    ("alexander1994",), "P3", "", "convention")
 BASIS["table.compare_averages_of based_on= (3 groups)"] = _b(
     "The Kruskal-Wallis test with the correction for tied values (SciPy kruskal, as R kruskal.test()), with rank "
     "epsilon-squared and its bootstrap interval (R effectsize, seed 1).",
@@ -1176,21 +1187,21 @@ BASIS["table.compare_averages_of based_on= (3 groups)"] = _b(
     "Kruskal & Wallis 1952 extend the rank-sum test of two groups to several; it needs no bell shape. It asks whether "
     "the values of some groups tend to lie higher than others, not whether their medians differ, so it is an option, "
     "not the default.",
-    ("kruskal1952",), "P3", "", "published")
+    ("kruskal1952",), "P3", "", "convention")
 BASIS['table.compare_averages_of test_method="median"'] = _b(
     "Mood's median test: the chi-square test of the counts above and not above the overall median (SciPy "
     "median_test with its defaults, as R chisq.test(table(group, x > median(x)))).",
     "based_on=\"ranks\" (Kruskal-Wallis).",
     "The median test uses only which side of the overall median each value lies on, so in most settings it finds "
     "less than other rank tests (Freidlin & Gastwirth 2000); it is an option for readers who want medians only.",
-    ("freidlin2000",), "P3", "", "published")
+    ("freidlin2000",), "P3", "", "convention")
 BASIS['table.compare_averages_of test_method="jonckheere"'] = _b(
     "The Jonckheere-Terpstra test for a trend across the groups in the order in_order= gives (statsmodels "
     "jonckheere_terpstra, two-sided, normal approximation).",
     "based_on=\"ranks\" (Kruskal-Wallis, any difference).",
     "Jonckheere 1954 and Terpstra 1952 give this rank test against ordered alternatives: values that rise or fall along "
     "an order chosen beforehand, such as doses; Terpstra shows that its normal approximation holds with ties.",
-    ("jonckheere1954", "terpstra1952"), "P3", "in_order= must list every group once.", "published")
+    ("jonckheere1954", "terpstra1952"), "P3", "in_order= must list every group once.", "convention")
 BASIS['table.compare_each_pair_of test_method="tukey"'] = _b(
     "Tukey's honest significant difference with one pooled spread, the Tukey-Kramer form when the groups differ in "
     "size (SciPy tukey_hsd, as R TukeyHSD(aov())), with intervals that hold for all the pairs at once.",
@@ -1210,27 +1221,27 @@ BASIS['table.compare_each_pair_of test_method="scheffe"'] = _b(
     "test_method=\"tukey\" for the pairs alone.",
     "Scheffé's intervals hold for every comparison of the averages, not only the pairs (Scheffé 1953), so for the "
     "pairs alone they are wider than Tukey's.",
-    ("scheffe1953",), "P3", "", "published")
+    ("scheffe1953",), "P3", "", "convention")
 BASIS['table.compare_each_pair_of test_method="lsd"'] = _b(
     "Fisher's least significant difference: each pair by a t-test with the spread pooled from all the groups, NOT "
     "adjusted for the number of pairs (R DescTools::PostHocTest(method = \"lsd\")).",
     "Welch's t-tests with Holm's correction (the default); test_method=\"tukey\".",
     "Without an adjustment the chance of a false alarm grows with the number of pairs; after a significant ANOVA it "
     "stays at 5 % for three groups only (Hayter 1986). The sentence says that the p-values are not adjusted.",
-    ("hayter1986",), "P3", "", "published")
+    ("hayter1986",), "P3", "", "convention")
 BASIS['table.compare_each_pair_of test_method="dunn"'] = _b(
     "Dunn's test on the mean ranks of all the groups (R FSA::dunnTest()), adjusted with Holm's method by R p.adjust().",
     "based_on=\"ranks\" (Mann-Whitney U for each pair, with Holm's correction); test_method=\"conover\".",
     "Dunn 1964 compares each pair on the ranks of all the groups together, the usual follow-up to the Kruskal-Wallis "
     "test; Holm's method keeps the chance of any false alarm to at most 5 % (Holm 1979). Mean-rank tests make each "
     "pair depend on the other groups in the study (Benavoli et al. 2016).",
-    ("dunn1964", "holm1979", "benavoli2016"), "P3", "", "published")
+    ("dunn1964", "holm1979", "benavoli2016"), "P3", "", "convention")
 BASIS['table.compare_each_pair_of show="letters"'] = _b(
     "A compact letter display from the pairs' adjusted p-values, at 0.05 (R multcompView::multcompLetters()).",
     "show=\"pairs\" (the default).",
     "Piepho 2004 gives an algorithm for letters that show every pairwise result: groups that share a letter do not "
     "differ clearly.",
-    ("piepho2004",), "P3", "", "published")
+    ("piepho2004",), "P3", "", "convention")
 BASIS['table.compare_spreads_of test_method="bartlett"'] = _b(
     "Bartlett's test (SciPy bartlett, as R bartlett.test()), with a note for each group that does not look "
     "bell-shaped.",
@@ -1258,13 +1269,13 @@ BASIS['table.compare_spreads_of test_method="ansari"'] = _b(
     "Levene's test (the default); test_method=\"mood\" or \"f\".",
     "Ansari & Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both "
     "groups have the same middle.",
-    ("ansari1960",), "P3", "Two groups only.", "published")
+    ("ansari1960",), "P3", "Two groups only.", "convention")
 BASIS['table.compare_spreads_of test_method="mood"'] = _b(
     "Mood's test of scale (SciPy mood, as R mood.test()).",
     "Levene's test (the default); test_method=\"ansari\" or \"f\".",
     "Mood 1954 studies a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have "
     "the same middle.",
-    ("mood1954",), "P3", "Two groups only.", "published")
+    ("mood1954",), "P3", "Two groups only.", "convention")
 BASIS["table.compare_averages_of same_within="] = _b(
     "Two one-sided tests (TOST) with Welch's t, the larger p-value counting, with the 90 % interval (as R "
     "TOSTER::t_TOST()).",
@@ -1277,12 +1288,12 @@ BASIS["table.compare_averages_of matched_by="] = _b(
     "Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::aov_ez(), whose "
     "default this is).",
     "table.explain(grouped_by=) for a mixed model; compare_matched_columns() for a rank test on columns.",
-    "Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error "
-    "rate (Greenhouse & Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly "
-    "met; in simulations of designs without groups, Haverkamp & Beauducel 2017 found the Huynh-Feldt correction "
-    "(Huynh & Feldt 1976) better, which "
-    "test_method=\"huynh-feldt\" gives. The effect size is the generalised eta-squared, which can be compared across "
-    "designs with and without repeated measures (Olejnik & Algina 2003).",
+    "Repeated measurements on the same subject are not independent, and the test expects the differences between any "
+    "two measurements to vary equally (sphericity); a correction for unequal ones keeps the error rate (Greenhouse & "
+    "Geisser 1959). The Greenhouse-Geisser correction is conservative when they are nearly equal; in simulations of "
+    "designs without groups, Haverkamp & Beauducel 2017 found the Huynh-Feldt correction (Huynh & Feldt 1976) "
+    'better, which test_method="huynh-feldt" gives. The effect size is the generalised eta-squared, which can be '
+    "compared across designs with and without repeated measures (Olejnik & Algina 2003).",
     ("greenhouse1959", "huynh1976", "haverkamp2017", "olejnik2003"), "P3",
     "Refused with based_on=, sides=, p_value_by=, same_within=; test_method= takes only \"greenhouse-geisser\" "
     "and \"huynh-feldt\".", "convention")
@@ -1302,8 +1313,8 @@ BASIS['table.compare_averages_of test_method="huynh-feldt"'] = _b(
     "Needs matched_by=; refused with based_on=\"trimmed averages\" (WRS2::rmanova has its own Huynh-Feldt-type "
     "correction); both epsilons are given in the result whichever is chosen.", "published")
 BASIS["table.compare_averages_of grouped_by="] = _b(
-    "Nested ANOVA: the treatment is tested against the variation between the units (Error(rat)), not between "
-    "readings.",
+    "Nested ANOVA: the treatment is tested against the variation between the units, such as the animals (R aov() "
+    "with Error(unit)), not between readings.",
     "table.explain(grouped_by=) for a mixed model.",
     "Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984). "
     "The nested ANOVA tests the treatment against the units (Sokal & Rohlf 1995, whose rat liver glycogen data are "
@@ -1324,11 +1335,12 @@ BASIS["table.compare_each_pair_of"] = _b(
     "below 50 values per group, also with tied values).",
     "test_method=\"tukey\" (Tukey-Kramer), \"games-howell\", \"scheffe\", \"lsd\", \"dunn\", \"conover\"; "
     "based_on=\"ranks\" or \"percents\"; against= (Dunnett); show=\"letters\".",
-    "Holm's method keeps the chance of any false alarm to at most 5 % and is uniformly more powerful than Bonferroni (Holm "
-    "1979; Aickin & Gensler 1996); multiplicity should be adjusted for and the method named (Bender & Lange 2001; "
-    "ICH E9). Welch's test per pair keeps the error rate when spreads differ; it gives no simultaneous intervals, "
-    "which Games & Howell's procedure does (test_method=\"games-howell\"; Games & Howell 1976). Tukey-Kramer (Kramer "
-    "1956) and Dunn's test (Dunn 1964) are options.",
+    "Holm's method keeps the chance of any false alarm to at most 5 % and always finds at least as much as "
+    "Bonferroni (it is uniformly more powerful) (Holm 1979; Aickin & Gensler 1996); multiplicity should be adjusted "
+    "for and the method named (Bender & Lange 2001; ICH E9). Welch's test per pair keeps the error rate when spreads "
+    "differ; it gives no simultaneous intervals, which Games & Howell's procedure does "
+    "(test_method=\"games-howell\"; Games & Howell 1976). Tukey-Kramer (Kramer 1956) and Dunn's test (Dunn 1964) are "
+    "options.",
     ("holm1979", "aickin1996", "bender2001", "ich_e9", "games1976", "kramer1956", "dunn1964"), "P1",
     "A pair where both groups have no spread is refused; Tukey prints a note when the largest spread is more than "
     "twice the smallest.")
@@ -1360,14 +1372,13 @@ BASIS["table.compare_counts_of"] = _b(
     "effectsize's own default corrects it for bias).",
     "test_method=\"fisher\", \"g\", \"barnard\", \"boschloo\", \"trend\"; p_value_by=\"shuffling\" or "
     "\"exact\"; show=\"cells\".",
-    "Barnard's and Boschloo's tests take the for_each_group_in= groups as the two samples (R Exact::exact.test() "
-    "fixes the row totals). "
     "simplydata matches R chisq.test() so that results agree with R. The evidence on small tables favours other "
     "choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an "
     "expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no "
     "expected count below 1 and at most 20 % below 5; simplydata's note is stricter. The test is Pearson's (Pearson "
     "1900), with the degrees of freedom of Fisher 1922; V is Cramér's measure of the strength of the link (Cramér "
-    "1946).",
+    "1946). Barnard's and Boschloo's tests, when you ask for them, take the for_each_group_in= groups as the two "
+    "samples (R Exact::exact.test() fixes the row totals).",
     ("cochran1954", "campbell2007", "haviland1990", "pearson1900", "fisher1922", "cramer1946"), "P3",
     "A row or column of zeros is refused; when an expected count is below 5, a note suggests test_method=\"fisher\" or "
     "p_value_by=\"shuffling\" (never a silent switch).", "convention")
@@ -1397,12 +1408,14 @@ BASIS["table.add_adjusted_p_value_column"] = _b(
     "Holm's method (as R p.adjust(method = \"holm\")).",
     "test_method=\"bonferroni\", \"benjamini-hochberg\", \"benjamini-yekutieli\", \"hochberg\", \"hommel\"; "
     "\"storey\" (q-values) and \"local fdr\" (R qvalue).",
-    "Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm "
-    "1979; Aickin & Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms "
-    "instead, for screening many tests (Benjamini & Hochberg 1995). Benjamini-Yekutieli keeps the false discovery "
-    "rate under any dependence between the tests, at a cost in power (Benjamini & Yekutieli 2001). Hochberg's and "
-    "Hommel's methods make Holm's promise with a little more power when the tests are independent or linked in the "
-    "same direction (Hochberg 1988; Hommel 1988); Hommel's finds at least as much as Hochberg's (Hommel 1989).",
+    "Holm's method controls the chance of any false alarm, like Bonferroni, but always finds at least as much (it is "
+    "uniformly more powerful; Holm 1979; Aickin & Gensler 1996); it is R's default. Whether to adjust depends on the "
+    "question: it is needed when several tests lead to one conclusion (Bender & Lange 2001). Benjamini-Hochberg "
+    "controls the share of false alarms instead, for screening many tests (Benjamini & Hochberg 1995). "
+    "Benjamini-Yekutieli keeps the false discovery rate under any dependence between the tests, at a cost in power "
+    "(Benjamini & Yekutieli 2001). Hochberg's and Hommel's methods make Holm's promise with a little more power when "
+    "the tests are independent or linked in the same direction (Hochberg 1988; Hommel 1988); Hommel's finds at least "
+    "as much as Hochberg's (Hommel 1989).",
     ("holm1979", "aickin1996", "benjamini1995", "bender2001", "benjamini2001", "hochberg1988", "hommel1988",
      "hommel1989"), "P2",
     "p-values outside 0 to 1 are refused; empty p-values stay empty and are not counted.")
@@ -1526,7 +1539,8 @@ BASIS["table.compare_rates"] = _b(
     "interval of R poisson.test(); rates per 1000 (a starting value).",
     "against=, per=; same_within=, not_lower=, not_higher=.",
     "Conditioning on the total number of events gives an exact test of two Poisson rates (Przyborowski & Wilenski "
-    "1940), R's poisson.test(); exact tests are conservative, and mid-p versions are an alternative (Fay 2010).",
+    "1940), R's poisson.test(); exact tests are conservative, and mid-p versions are an alternative (Fay 2010). The "
+    "exact interval of one rate is Garwood 1936's.",
     ("przyborowski1940", "garwood1936", "fay2010b"), "P3",
     "Without R the interval is left out, with a note; no events in either group gives an empty result, with a "
     "note.", "convention")
@@ -1615,12 +1629,12 @@ BASIS["table.find_agreement_between"] = _b(
     "near_misses=\"linear\" or \"quadratic\" (weighted kappa).",
     "The ICC form must be chosen and reported; ICC(A,1) is the form Koo & Li's flowchart leads to when the raters "
     "are a sample of possible raters and single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996). "
-    "Kappa is printed with the raw agreement, because it can be low when agreement is high (Feinstein & "
-    "Cicchetti 1990). The ICC intervals follow McGraw & Wong (psych::ICC; irr::icc's interval for ICC(A,k) does not), "
-    "and Krippendorff's alpha comes from R icr, which gives Krippendorff's published examples (irr::kripp.alpha "
-    "weights the pairs wrongly for 3 or more raters without empty cells; Hayes & Krippendorff 2007). Krippendorff's "
-    "alpha uses every value that can be paired, also in rows with an empty cell, as icr does; the other measures "
-    "use complete rows.",
+    "Kappa is printed with the raw agreement, because it can be low when agreement is high (Feinstein & Cicchetti "
+    "1990). The ICC intervals follow McGraw & Wong (psych::ICC; the interval of irr 0.85 icc() for ICC(A,k) is a "
+    "little different), and Krippendorff's alpha comes from R icr, which gives Krippendorff's published examples "
+    "(Hayes & Krippendorff 2007; with 3 or more raters and no empty cell, irr 0.85 kripp.alpha() gives another "
+    "number, 0.617 against 0.622 in our check). Krippendorff's alpha uses every value that can be paired, also in "
+    "rows with an empty cell, as icr does; the other measures use complete rows.",
     ("koo2016", "shrout1979", "mcgraw1996", "cohen1960", "cohen1968", "fleiss1971", "hayes2007", "feinstein1990"),
     "P1",
     "The ICC words (poor to excellent) use both ends of the interval (Koo & Li 2016); fewer than 2 complete rows "
@@ -1665,8 +1679,8 @@ BASIS["table.fit_line"] = _b(
     "convention")
 BASIS["table.fit_line test_method=\"theil-sen\""] = _b(
     "Sen's slope (the median of all pairwise slopes) with its 95 % interval; the intercept is median(y) - slope x "
-    "median(x) (Conover; SciPy's default).",
-    "test_method=\"siegel\" (repeated medians).",
+    "median(x) (SciPy's default).",
+    'test_method="siegel" (repeated medians; Siegel 1982).',
     "The Theil-Sen slope resists outliers (Sen 1968); R mblm takes the median of y - slope x x instead, which the "
     "help says.",
     ("sen1968", "siegel1982"), "P3", "", "convention")
@@ -1823,7 +1837,7 @@ BASIS["table.compare_distributions_for"] = _b(
     ("akaike1974", "burnham2002", "delignette2015"), "P2",
     "Count and continuous families are not mixed; a family that fails is left out, with a note.")
 BASIS["dist.find_chance_that_value"] = _b(
-    "The chance above a value is the survival function sf(), not 1 - cdf().",
+    "The chance above a value is the survival function (SciPy sf()), not 1 - cdf().",
     "is_below=, is_between=.",
     "1 - cdf() loses all its digits far out in the tail; sf() keeps them. This is numerical care, not a "
     "statistical choice.",
@@ -1832,11 +1846,10 @@ BASIS["dist.find_chance_that_value"] = _b(
 # ---- Models
 BASIS["table.explain"] = _b(
     "A linear model by least squares (as R lm()), with t-based 95 % intervals, R squared and the F test. Group "
-    "columns are compared with their first level in sorted order. The outcome family is never switched by "
-    "itself. The estimates come from statsmodels' QR fit; their standard errors come from the QR factor as R's "
-    "summary.lm() takes them, with chol2inv() (R's own method, done here with NumPy's QR and LAPACK's dpotri, the "
-    "routine chol2inv calls), because statsmodels' inv(R'R) loses digits on "
-    "nearly collinear columns (NIST Longley).",
+    "columns are compared with their first level in sorted order. The outcome family is never switched by itself. "
+    "The estimates come from statsmodels' QR fit; their standard errors come from the QR factor as R's summary.lm() "
+    "takes them, with chol2inv() (R's own method), because statsmodels' inv(R'R) loses digits on nearly collinear "
+    "columns (NIST Longley).",
     "outcome= (yes or no, counts, positive numbers, ordered groups, shares ...), grouped_by=, effects=, "
     "robust_errors=, table_of_tests=, interval_by=, p_value_by= and the other options below.",
     "simplydata follows R's lm() so that every number matches what reviewers can check. It never chooses a model "
@@ -1905,8 +1918,10 @@ BASIS["table.explain outcome=\"counts\""] = _b(
     "outcome=\"counts that vary a lot\" (negative binomial), \"counts (overdispersed)\" (quasi-Poisson), "
     "\"counts with many zeros\"; link=; interval_by=\"profile\".",
     "Counts are best modelled as counts, not log-transformed (O'Hara & Kotze 2010); overdispersion must be checked "
-    "before trusting the intervals (Zuur, Ieno & Elphick 2010). Profile intervals are more accurate than Wald "
-    "intervals with few rows (Venzon & Moolgavkar 1988) and are one option away.",
+    "before trusting the intervals (Zuur, Ieno & Elphick 2010). When the counts vary more, quasi-Poisson and "
+    "negative binomial models give big and small counts different weights, so their effects can differ (Ver Hoef & "
+    "Boveng 2007). Profile intervals are more accurate than Wald intervals with few rows (Venzon & Moolgavkar 1988) "
+    "and are one option away.",
     ("ohara2010", "zuur2010", "verhoef2007", "venzon1988"), "P4",
     "Non-whole or negative counts are refused; when the residual deviance is more than 1.5 times its degrees of "
     "freedom (a starting value; the Pearson statistic is the more usual measure), a note says the intervals are too "
@@ -1927,7 +1942,8 @@ BASIS["table.explain outcome=\"counts (overdispersed)\""] = _b(
     "intervals.",
     "outcome=\"counts that vary a lot\".",
     "The quasi-likelihood dispersion is estimated from Pearson's statistic (Wedderburn 1974; McCullagh & Nelder "
-    "1989), as R does.",
+    "1989), as R does. The negative binomial is the other usual choice; it gives small counts more weight than "
+    "quasi-Poisson does (Ver Hoef & Boveng 2007).",
     ("wedderburn1974", "mccullagh1989", "verhoef2007"), "P3", "There is no AIC (no likelihood), which is said.",
     "convention")
 BASIS["table.explain outcome=\"positive numbers\""] = _b(
@@ -1940,8 +1956,8 @@ BASIS["table.explain outcome=\"yes or no (overdispersed)\""] = _b(
     "Quasi-binomial, as R glm(family = quasibinomial): the shares, with the tries as weights and the Pearson "
     "dispersion.",
     "outcome=\"yes or no\" with out_of=.",
-    "Wedderburn's quasi-likelihood with the Pearson dispersion is R's quasibinomial; a two-column outcome in "
-    "statsmodels would give another dispersion.",
+    "Wedderburn's quasi-likelihood with the Pearson dispersion is R's quasibinomial (McCullagh & Nelder 1989); a "
+    "two-column outcome in statsmodels would give another dispersion.",
     ("wedderburn1974", "mccullagh1989"), "P3", "", "convention")
 BASIS["table.explain outcome=\"ordered groups\""] = _b(
     "The proportional-odds model with a logit link (as R MASS::polr()).",
@@ -2000,13 +2016,16 @@ BASIS["table.explain matched_by="] = _b(
 BASIS["table.explain show=\"risk ratios\""] = _b(
     "Modified Poisson regression (Zou 2004): a Poisson model for the 0/1 column with robust (HC0) standard errors.",
     "test_method=\"log-binomial\".",
-    "Odds ratios overstate risk ratios when the outcome is common (Zhang & Yu 1998). Modified Poisson gives the "
-    "risk ratio and always converges (Zou 2004); the log-binomial model often fails to (McNutt et al. 2003).",
+    "Odds ratios overstate risk ratios when the outcome is common (Zhang & Yu 1998; McNutt et al. 2003). Modified "
+    "Poisson gives the risk ratio itself (Zou 2004). It rarely fails to converge, because a Poisson model sets no "
+    "upper limit to its predictions; a log-binomial model stops when a predicted chance reaches 1.",
     ("zou2004", "mcnutt2003", "zhang1998"), "P2", "Only for yes/no outcomes.")
 BASIS["table.explain test_method=\"log-binomial\""] = _b(
     "A binomial model with a log link, as R glm(family = binomial(link = \"log\")).",
     "show=\"risk ratios\" alone (modified Poisson).",
-    "The log-binomial model gives risk ratios directly but often does not converge (McNutt et al. 2003).",
+    "The log-binomial model gives risk ratios directly, where a logistic model gives odds ratios, which overstate "
+    "them when the outcome is common (McNutt et al. 2003). A log link does not keep the chances below 1, so the "
+    "search can fail; modified Poisson regression is then the way (Zou 2004).",
     ("mcnutt2003", "zou2004"), "P4",
     "When it does not converge or a predicted chance reaches 1, simplydata says so and points to modified Poisson.")
 BASIS["table.explain giving_outliers_less_weight="] = _b(
@@ -2050,9 +2069,9 @@ BASIS["table.explain interval_by=\"bootstrap\""] = _b(
     "Case resampling keeps each row's columns together (Davison & Hinkley 1997); BCa intervals correct for bias "
     "and skew (Efron 1987).",
     ("davison1997", "efron1987"), "P2",
-    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note. "
-    "Small and medium tables go to SciPy in one batch (bit for bit as SciPy alone); big ones in batches of about "
-    "256 MB, with the same draws, which splits the BCa jackknife, so the ends are then the same to about 1e-15.")
+    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note. Small "
+    "and medium tables go to SciPy in one batch; big ones in batches of about 256 MB with the same draws, so the "
+    "interval is the same (the last digits a computer keeps can differ).")
 BASIS["table.explain interval_by=\"profile\""] = _b(
     "Profile-likelihood intervals, R's confint() of a glm.",
     "interval_by=\"wald\" (the default) or \"bootstrap\".",
@@ -2095,9 +2114,10 @@ BASIS["table.explain table_of_tests="] = _b(
     "No table unless asked; with table_of_tests=\"type 2\" (R car's default), each column tested after the others but "
     "before its interactions (as R car::Anova(type = 2)).",
     "table_of_tests=\"type 3\" (sum-to-zero coding done for you) or \"in order\" (type 1, as R anova()).",
-    "Type II tests respect the principle of marginality and are more powerful than type III for unbalanced data "
-    "(Langsrud 2003); type III needs sum-to-zero coding to mean anything, which simplydata sets. For main effects "
-    "type III gives the tests of Yates 1934's weighted squares of means for unequal numbers in the groups.",
+    "Type II tests respect the principle of marginality (an interaction is not judged without its main effects) and "
+    "are more powerful than type III for unbalanced data (Langsrud 2003); type III needs sum-to-zero coding to mean "
+    "anything, which simplydata sets. For main effects type III gives the tests of Yates 1934b's weighted squares of "
+    "means for unequal numbers in the groups.",
     ("langsrud2003", "yates1934unequal"), "P2", "Not with grouped_by= and the newer outcome families.")
 BASIS["table.explain grouped_by="] = _b(
     "A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::lmer()); Wald "
@@ -2106,11 +2126,12 @@ BASIS["table.explain grouped_by="] = _b(
     "groups with a list.",
     "REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances "
     "(Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. "
-    "They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the "
-    "error rate near 5 % (Luke 2017), which p_value_by=\"satterthwaite\" gives (lmerTest's own default). The "
-    "random-intercept model is that of Laird & Ware 1982; the marginal and conditional R squared are Nakagawa & "
-    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them. A column that varies within and between groups "
-    "mixes two effects; centring it within groups with add_column(for_each_group_in=) and adding the group "
+    "With few groups they call too many effects clear (they are anti-conservative), and Satterthwaite or "
+    'Kenward-Roger degrees of freedom keep the error rate near 5 % (Luke 2017), which p_value_by="satterthwaite" '
+    "gives (lmerTest's own default). The random-intercept model is that of Laird & Ware 1982; the marginal and "
+    "conditional R squared are Nakagawa & Schielzeth 2013's, as R performance::r2_nakagawa() gives them. Bolker et "
+    "al. 2009 is a guide to mixed models for yes/no answers and counts. A column that varies within and between "
+    "groups mixes two effects; centring it within groups with add_column(for_each_group_in=) and adding the group "
     "averages separates them (Kreft et al. 1995; Enders & Tofighi 2007).",
     ("harville1977", "bates2015", "luke2017", "satterthwaite1946", "kenward1997", "harrison2018", "bolker2009",
      "laird1982", "nakagawa2013", "kreft1995", "enders2007"), "P5",
@@ -2130,8 +2151,9 @@ BASIS["table.explain effects="] = _b(
     "(stationary, up to rows_back= rows); grouped_by= with two columns for groups inside groups (nested); "
     "outcome=\"ordered groups\" for ordinal GEE (global odds ratio); leave effects= out for a mixed model.",
     "GEE answers questions about the population average, mixed models about a typical group (Liang & Zeger 1986; "
-    "Zeger, Liang & Albert 1988; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl & DeRouen 2001 give a "
-    "bias-corrected estimator, which simplydata does not yet offer.",
+    "Zeger, Liang & Albert 1988; Hubbard et al. 2010). These sandwich standard errors, worked out from the spread "
+    "the data show and not from the model, are too small with few groups; Mancl & DeRouen 2001 give a bias-corrected "
+    "estimator, which simplydata does not yet offer.",
     ("liang1986", "zeger1988", "hubbard2010", "mancl2001"), "P2",
     "Fewer than 20 groups (a starting value) get a note that the robust standard errors may be too small.")
 BASIS["table.explain empty_cells="] = _b(
@@ -2207,7 +2229,8 @@ BASIS["table.find_model_averages_of"] = _b(
     "emmeans chooses (Kenward-Roger), printed.",
     "comparing=, within_each_group_in=, over_range_of=.",
     "Estimated marginal means (Searle, Speed & Milliken 1980) compare groups at the same values of the other "
-    "columns; emmeans is the R reference (Lenth). Comparisons do not need a significant overall test first.",
+    "columns; emmeans is the R reference (Lenth). Tukey's adjustment for groups of different sizes is Kramer 1956's. "
+    "Comparisons do not need a significant overall test first.",
     ("searle1980", "emmeans", "kenward1997", "kramer1956"), "P3",
     "A column inside an interaction gets a note; a number column for for_each_group_in= is refused.", "convention")
 BASIS["table.find_model_averages_of comparing=\"each with the first\""] = _b(
@@ -2234,10 +2257,10 @@ BASIS["table.find_model_averages_of with_picture="] = _b(
     "chart.draw_error_bars). The pairs are not drawn.",
     "Leave out with_picture= for the table; draw it yourself with the chart words the printout names.",
     "A picture of model predictions with their intervals shows what a model says more plainly than a table of "
-    "coefficients (Lenth's emmeans and its plots); the chart draws only what emmeans computed, so it adds no number "
-    "of its own. For a yes/no outcome, the average change in chance of each column (Arel-Bundock et al. 2024) is "
-    "drawn the same way: explain(show=\"changes in chance\"), then draw_forest_plot(x=\"change in chance\", "
-    "y=\"term\") on start_chart().",
+    "coefficients (Lenth's emmeans and its plots; the averages are those of Searle, Speed & Milliken 1980); the "
+    "chart draws only what emmeans computed, so it adds no number of its own. For a yes/no outcome, the average "
+    'change in chance of each column (Arel-Bundock et al. 2024) is drawn the same way: explain(show="changes in '
+    'chance"), then draw_forest_plot(x="change in chance", y="term") on start_chart().',
     ("emmeans", "searle1980", "arelbundock2024"), "P5",
     "Refused with comparing= and within_each_group_in= (those give comparisons, not averages); predictions stay "
     "inside the range of the data, as over_range_of= does.", "convention")
@@ -2295,8 +2318,8 @@ BASIS["table.compare_models"] = _b(
     "using= a list of models for an AIC table; check_on_left_out_rows=True.",
     "Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by "
     "maximum likelihood before their fixed effects are compared (Pinheiro & Bates 2000). The likelihood-ratio "
-    "statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion "
-    "(Schwarz 1978).",
+    "statistic follows a chi-square distribution in large samples (Wilks 1938); AIC is Akaike's criterion (Akaike "
+    "1974) and BIC Schwarz's (Schwarz 1978).",
     ("pinheiro2000", "akaike1974", "wilks1938", "schwarz1978"), "P3",
     "Models that are not nested get AIC only (note); an AIC difference below 2 gets a note; identical models are "
     "refused.", "convention")
@@ -2314,8 +2337,8 @@ BASIS["table.compare_models check_on_left_out_rows=True"] = _b(
     "can (11 for 32 rows), and the sentence says that number.",
     "with_seed=.",
     "Ten parts balance bias and variance better than leaving out one row at a time, which is cv.glm's own default "
-    "(Breiman & Spector 1992; Hastie, Tibshirani & Friedman 2009). A model checked only on the rows it was "
-    "fitted to looks better than it is (Babyak 2004).",
+    "(Breiman & Spector 1992; Hastie, Tibshirani & Friedman 2009). A model checked only on the rows it was fitted to "
+    "looks better than it is (Babyak 2004). cv.glm belongs to the book of Davison & Hinkley 1997.",
     ("breiman1992", "hastie2009", "davison1997", "babyak2004"), "P2",
     "Fewer than 20 rows, grouped_by= and other outcomes are refused.")
 BASIS["table.find_columns_that_predict"] = _b(
@@ -2438,7 +2461,8 @@ BASIS["table.find_survival_over_time test_method=\"life table\""] = _b(
     "The actuarial life table (R KMsurv::lifetab()): intervals start at the times given, the last is open, rows "
     "lost in an interval count as followed for half of it.",
     "Leave test_method= out for Kaplan-Meier.",
-    "The actuarial method of Cutler & Ederer 1958, for follow-up known only in intervals.",
+    "The actuarial method of Cutler & Ederer 1958, for follow-up known only in intervals (Klein & Moeschberger "
+    "2003).",
     ("cutler1958", "klein2003"), "P3", "Needs at_time_points= starting at 0.", "convention")
 BASIS["table.find_survival_over_time allowing_for="] = _b(
     "Direct adjustment: each row's curve is predicted as if in each group from a Cox model and averaged over all "
@@ -2482,9 +2506,10 @@ BASIS["table.compare_survival followed_from="] = _b(
     "The log-rank test with delayed entry: each row counts as at risk only after its start (statsmodels "
     "survdiff(entry=)).",
     "Leave it out when everyone was followed from time 0.",
-    "R survdiff takes no start times. The log-rank test with delayed entry equals the score test of a Cox model "
-    "with exact ties (coxph(Surv(start, stop, event) ~ group, ties = \"exact\")); the printout names that R "
-    "call, and simplydata's reliability study compares the two on real data.",
+    "R survdiff takes no start times. The log-rank test with delayed entry (Klein & Moeschberger 2003; Therneau & "
+    "Grambsch 2000) equals the score test of a Cox model with exact ties (coxph(Surv(start, stop, event) ~ group, "
+    "ties = \"exact\")); the printout names that R call, and simplydata's reliability study compares the two on real "
+    "data.",
     ("klein2003", "therneau2000"), "P5", "Refused with allowing_for=.", "starting value")
 BASIS["table.compare_survival average_time_up_to="] = _b(
     "The difference and ratio of restricted mean survival times up to the horizon you name (R survRM2::rmst2()); "
@@ -2522,13 +2547,14 @@ BASIS["table.explain_survival followed_from="] = _b(
     "event time, the model is fitted by R coxph itself, and the printout says so.",
     "Leave it out when everyone was followed from time 0.",
     "Start-stop rows handle delayed entry and columns that change over time; an exposure that starts during "
-    "follow-up must not count from time 0, which would add immortal time (Suissa 2008; Therneau & Grambsch 2000).",
+    "follow-up must not count from time 0, which would add immortal time (Suissa 2008; Therneau & Grambsch 2000; "
+    "Klein & Moeschberger 2003).",
     ("suissa2008", "therneau2000", "klein2003"), "P4", "Empty start times and starts not before the end are refused.")
 BASIS["table.explain_survival competing_with="] = _b(
     "Cause-specific Cox model: the event asked about, with the competing event counted as the end of follow-up.",
     "test_method=\"fine-gray\" for the risk itself.",
     "Austin, Lee & Fine 2016 recommend cause-specific hazards for questions about causes and Fine-Gray for "
-    "predicting risk; the printout names the other model.",
+    "predicting risk, and Latouche et al. 2013 advise reporting both; the printout names the other model.",
     ("austin2016", "latouche2013"), "P2", "")
 BASIS["table.explain_survival test_method=\"fine-gray\""] = _b(
     "Fine and Gray's subdistribution hazard model (cmprsk::crr) with robust (sandwich) standard errors.",
@@ -2549,8 +2575,8 @@ BASIS["table.find_risk_over_time"] = _b(
     "Nothing competing: 1 minus Kaplan-Meier. With competing_with=: the Aalen-Johansen estimate (R survfit with "
     "a factor event) with log-scale 95 % intervals; the competing event is a state of its own.",
     "competing_with=, value=, for_each_group_in=.",
-    "1 - Kaplan-Meier overstates the risk when another event can come first (Gooley et al. 1999); the "
-    "Aalen-Johansen estimate does not. The printout shows what 1 - Kaplan-Meier would have given.",
+    "1 - Kaplan-Meier overstates the risk when another event can come first (Gooley et al. 1999); the Aalen-Johansen "
+    "estimate does not (Klein & Moeschberger 2003). The printout shows what 1 - Kaplan-Meier would have given.",
     ("gooley1999", "klein2003"), "P2", "Three or more kinds of outcome without competing_with= are refused.")
 BASIS["table.add_time_and_event_columns"] = _b(
     "Follow-up ends at the first of the end dates (an empty date does not end it); the event counts when its "
@@ -2867,7 +2893,8 @@ BASIS["table.find_change_points_in"] = _b(
 BASIS['table.find_change_points_in based_on="ranks"'] = _b(
     "Pettitt's rank test for one change in level (R trend::pettitt.test()), with the change after the reading where "
     "the Mann-Whitney statistic of the split is largest, and its approximate p-value.",
-    "Leave out based_on= for the PELT search, which finds several changes but gives no p-value.",
+    "Leave out based_on= for the PELT search (Killick & Eckley 2014), which finds several changes but gives no "
+    "p-value.",
     "Pettitt 1979 built the test from the Mann-Whitney statistic of every split, so it needs no bell shape; its "
     "p-value is an approximation, good below 0.5, which the printout says. It finds one change only, which the "
     "printout says too. On the Nile's yearly flow it finds the drop after 1898 that Cobb 1978 studied.",
@@ -2956,13 +2983,13 @@ BASIS["table.add_rank_column"] = _b(
     "biggest_first=False.",
     "A ranking for reading, not a statistical method; rank tests rank the data themselves (average ranks for "
     "ties).",
-    (), "P3", "", "convention")
+    (), "P5", "", "starting value")
 BASIS["table.add_missing_dates every="] = _b(
     "Without every=, the most common step between the dates (snapped to months, quarters or years when close), "
     "printed.",
     "every= the step.",
     "Data preparation, not a statistical method: the step found is always printed so it can be checked.",
-    (), "P5", "Dates with no nameable step are refused.", "convention")
+    (), "P5", "Dates with no nameable step are refused.", "starting value")
 BASIS["nums.find_autocorrelation"] = _b(
     "As table.find_autocorrelation_of: 10 x log10(n) rows back, the white-noise band, Ljung-Box.",
     "show=, band=, rows_back=.", "As table.find_autocorrelation_of.", ("bartlett1946", "ljung1978"), "P3",
@@ -2991,7 +3018,8 @@ BASIS["draw_spectrum"] = _b(
 BASIS["draw_spectrum_over_time"] = _b(
     "Pieces of 256 readings with a Hann window and half overlap (SciPy spectrogram), in decibels.",
     "window=, window_shape=.",
-    "SciPy's spectrogram with its usual window; 256 is a starting value that trades time against frequency detail.",
+    "Overlapping pieces, each with a window, are the way of Welch 1967, and SciPy's spectrogram does the same; 256 "
+    "is a starting value that trades time against frequency detail.",
     ("welch1967",), "P5", "", "starting value")
 BASIS["nums.keep_each_frequency_that"] = _b(
     "A Butterworth filter of order 4, run both ways, as table.add_filtered_column.", "As table.add_filtered_column.",
@@ -3102,15 +3130,15 @@ BASIS["table.add_principal_coordinates"] = _b(
     ("gower1966", "faith1987"), "P3", "Fewer than 3 rows are refused. " + _R_MEMORY.format(
         rows="4,564", per_pair=192, what="vegdist, cmdscale run once and wcmdscale"), "convention")
 BASIS['table.add_principal_coordinates measure="aitchison"'] = _b(
-    "Zeros replaced first (GBM, no column deleted), then the Aitchison distance: the straight-line distance between "
-    "the rows' clr log ratios.",
+    'Zeros replaced first (the Bayesian way of Martín-Fernández et al. 2015, "GBM"; no column deleted), then the '
+    "Aitchison distance: the straight-line distance between the rows' clr log ratios.",
     "measure=\"bray-curtis\" (the default).",
     "The Aitchison distance is the distance of compositional data (Aitchison 1982; Gloor et al. 2017); vegan's "
     "vegdist refuses zeros for it, so simplydata replaces them as add_log_ratio_columns does.",
     ("aitchison1982", "gloor2017", "martinfernandez2015"), "P2", "As add_log_ratio_columns.")
 BASIS['table.find_distances_between_rows measure="aitchison"'] = _b(
-    "With measure=\"aitchison\": zeros replaced first (GBM, no column deleted), then the straight-line distance "
-    "between the rows' clr log ratios.",
+    'With measure="aitchison": zeros replaced first (the Bayesian way of Martín-Fernández et al. 2015, "GBM"; no '
+    "column deleted), then the straight-line distance between the rows' clr log ratios.",
     "measure=\"bray-curtis\" (the default), \"euclidean\", \"manhattan\", \"jaccard\".",
     "As add_principal_coordinates(measure=\"aitchison\") (Aitchison 1982; Gloor et al. 2017).",
     ("aitchison1982", "gloor2017", "martinfernandez2015"), "P2", "As add_log_ratio_columns.")
@@ -3125,9 +3153,9 @@ BASIS["table.explain_profiles_of"] = _b(
     "is tested after all the others, so the order of using= does not matter; vegan's own default tests only the "
     "whole model, and by = \"terms\" would test in order. Marginal tests lose power when columns overlap and skip "
     "main effects that also appear in an interaction. Bray-Curtis and marginal tests are simplydata's choices.",
-    ("legendre1999", "mcardle2001", "peresneto2006"), "P3",
+    ("legendre1999", "mcardle2001", "peresneto2006"), "P5",
     "More columns than rows - 2 are refused; collinear columns get a note. " + _R_MEMORY.format(
-        rows="3,500", per_pair=320, what="vegdist, dbrda and its permutation tests"), "convention")
+        rows="3,500", per_pair=320, what="vegdist, dbrda and its permutation tests"), "starting value")
 BASIS["table.explain_profiles_of measure=\"hellinger\""] = _b(
     "RDA on the Hellinger-transformed counts (square roots of the shares), never on raw counts; each column tested "
     "after all the others.",
@@ -3183,7 +3211,7 @@ BASIS['table.compare_profiles_of show="contributions"'] = _b(
     "given because vegan gives them by default and permutations= must never be dropped without a word.",
     ("warton2012",), "P2", "R's working memory is checked before R starts: vegan::simper keeps each column's "
     "contribution for each pair of rows from two different groups, 256 bytes a pair plus 48 bytes a pair and column; "
-    "above 2 GB a word (simplydata's own limit) it is refused with a sentence that suggests fewer "
+    "above 2 GB for one word (simplydata's own limit) it is refused with a sentence that suggests fewer "
     "rows from each group or fewer columns.")
 BASIS['table.compare_profiles_of measure="aitchison"'] = _b(
     "Zeros replaced (GBM, no column deleted), then the Aitchison distance.",
@@ -3255,8 +3283,8 @@ BASIS["table.add_correspondence_axes show=\"numbers\""] = _b(
 # ---- Hidden factors (S3c-2)
 BASIS["table.find_hidden_factors_behind"] = _b(
     "Exploratory factor analysis by R psych::fa(): the number of factors by parallel analysis (psych fa.parallel(fa "
-    "= \"fa\")), minimum residuals (minres) fitting and an oblimin rotation (through GPArotation), with R's random "
-    "numbers seeded (with_seed=1); rows with any empty cell left out.",
+    '= "fa")), minimum residuals (minres) fitting and an oblimin rotation (through GPArotation; Bernaards & Jennrich '
+    "2005), with R's random numbers seeded (with_seed=1); rows with any empty cell left out.",
     "how_many= a number; test_method=\"maximum likelihood\" or \"principal axis\"; rotation=\"varimax\", \"promax\", \"none\".",
     "Parallel analysis keeps the factors whose eigenvalues stand out more than in random data of the same size "
     "(Horn 1965; here psych's common-factor variant, Humphreys & Ilgen 1969); the 'eigenvalue above 1' rule keeps "
@@ -3338,9 +3366,9 @@ BASIS["table.find_average_direction_of"] = _b(
     "of 350° and 10° is 180°. The circular standard deviation sqrt(-2 ln R) is the standard one in both books and in "
     "R circular. full_turn= is required because R circular reads plain numbers as radians without a word, so degrees "
     "would be read as radians.",
-    ("fisher1993", "mardia1999"), "P1",
+    ("fisher1993", "mardia1999"), "P3",
     "full_turn= must be given; values outside 0 to the full turn are read round the circle, with a note; a resultant "
-    "length below 0.1 says there is no clear average direction.")
+    "length below 0.1 says there is no clear average direction.", "convention")
 BASIS['table.compare_shape_to shape="even around the circle"'] = _b(
     "The Rayleigh test (R circular::rayleigh.test), with the units always given; the default test when full_turn= "
     "is given.",
@@ -3349,7 +3377,7 @@ BASIS['table.compare_shape_to shape="even around the circle"'] = _b(
     "invariant test against a von Mises alternative, that is among tests that do not need the direction in advance "
     "(Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3); when the direction is known beforehand, the V test does better. It cannot see directions gathered at "
     "two opposite sides, so the printout says so when it finds no preferred direction.",
-    ("mardia1999", "fisher1993"), "P1",
+    ("mardia1999", "fisher1993"), "P2",
     "Fewer than 5 directions refused; full_turn= required; a fixed distribution with full_turn= refused.")
 BASIS["table.find_autocorrelation_of x="] = _b(
     "Moran's I with every pair of places as neighbours, weights 1 / distance, each row's weights summing to 1, and a "
@@ -3357,16 +3385,16 @@ BASIS["table.find_autocorrelation_of x="] = _b(
     "nearest=8 for the 8 nearest places; on_globe=True for longitude and latitude; permutations=, with_seed=.",
     "Moran's I (Moran 1950) depends on the weights, which must be reported (Bivand & Wong 2018). Inverse-distance "
     "weights between all pairs need no distance band chosen by hand; row-standardising and the one-sided permutation "
-    "test are spdep's defaults (Bivand & Wong 2018). No study fixes the weights for every field, so this is a "
-    "starting value, printed every time. Nearby places that are alike break the independence that ordinary tests "
-    "assume (Legendre 1993), which is why the test exists.",
+    "test are spdep's defaults (Bivand & Wong 2018). We know of no study that settles the weights for every field, "
+    "so this is a starting value, printed every time. Nearby places that are alike break the independence that "
+    "ordinary tests assume (Legendre 1993), which is why the test exists.",
     ("moran1950", "bivand2018", "legendre1993"), "P5",
     "Two rows at one place refused, with the line that averages them; fewer than 10 places noted; longitude and "
-    "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours "
-    "R keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 "
-    "places (2 GB a word, simplydata's own limit) it is refused before R starts, with a sentence "
-    "that suggests fewer places or nearest=8; it never switches to nearest= by itself, because other weights give "
-    "another Moran's I.", "starting value")
+    "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours R "
+    "keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 places "
+    "(2 GB for one word, simplydata's own limit) it is refused before R starts, with a sentence that suggests fewer "
+    "places or nearest=8; it never switches to nearest= by itself, because other weights give another Moran's "
+    "I.", "starting value")
 BASIS["table.find_autocorrelation_of nearest="] = _b(
     "Each place's k nearest places as neighbours, alike, each row's weights summing to 1 (R spdep knearneigh).",
     "Leave nearest= out for 1 / distance weights between all pairs.",
@@ -3408,7 +3436,7 @@ BASIS["table.find_return_levels_of"] = _b(
     "Coles (2001, 3.3.3) shows that normal-approximation intervals of long return levels are too narrow and too "
     "symmetric, and recommends the profile likelihood; maximum likelihood is extRemes's default (Gilleland & Katz "
     "2016). The interval search range starts at the normal interval, because extRemes needs one.",
-    ("coles2001", "gilleland2016"), "P1",
+    ("coles2001", "gilleland2016"), "P2",
     "Daily (or any sub-yearly) rows refused for block maxima; fewer than 15 blocks noted; once_in= at or below 1 "
     "refused; a fit that does not converge noted.")
 BASIS["table.find_return_levels_of values_above="] = _b(
@@ -3418,7 +3446,7 @@ BASIS["table.find_return_levels_of values_above="] = _b(
     "The peaks-over-threshold model (Davison & Smith 1990; Coles 2001, ch. 4) uses more of the data than yearly "
     "maxima. Values above a threshold often come in bursts; the extremal index (Ferro & Segers 2003) says how much, and "
     "declustering is left to the user, because the gap that ends a burst is a choice.",
-    ("davison1990", "coles2001", "ferro2003"), "P1",
+    ("davison1990", "coles2001", "ferro2003"), "P2",
     "sorted_by= dates required, evenly spaced (daily, hourly, by the minute or monthly); empty readings refused; fewer "
     "than 10 values above refused and fewer than 30 noted.")
 BASIS["draw_threshold_check"] = _b(
@@ -3427,8 +3455,9 @@ BASIS["draw_threshold_check"] = _b(
     "between= for the thresholds to look at.",
     "Coles (2001, 4.3.1) chooses the threshold where the mean excess becomes linear and the shape stays stable; the "
     "two panels are extRemes's own (Gilleland & Katz 2016).",
-    ("coles2001", "gilleland2016"), "P1",
-    "Fewer than 10 values above the highest threshold refused; a note when mrlplot's thresholds stop early.")
+    ("coles2001", "gilleland2016"), "P3",
+    "Fewer than 10 values above the highest threshold refused; a note when mrlplot's thresholds stop early.",
+    "convention")
 BASIS['table.fit_distribution_to distribution="gev"'] = _b(
     "The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi. "
     "R extRemes::fevd() fits the same curve and is the check.",
@@ -3519,16 +3548,16 @@ BASIS['table.compare_each_pair_of matched_by=, test_method="nemenyi"'] = _b(
 BASIS['table.compare_each_pair_of matched_by=, test_method="conover"'] = _b(
     "Conover's test after Friedman's (R PMCMRplus::frdAllPairsConoverTest()), with Holm's adjustment.",
     "test_method=\"nemenyi\"; the default Wilcoxon-Holm.",
-    "Conover's test on the ranks within blocks is more powerful than Nemenyi's (Conover & Iman 1979); Holm keeps the "
-    "chance of any false alarm to at most 5 % (Holm 1979), as for Conover after Kruskal-Wallis. PMCMRplus's default is "
-    "single-step and scikit-posthocs adjusts nothing, so the printout says why their numbers differ. The same "
-    "mean-rank caveat applies (Benavoli et al. 2016).",
+    "Conover's test on the ranks within blocks (Conover & Iman 1979 give its formulas) usually finds more than "
+    "Nemenyi's test, which is very cautious; Holm keeps the chance of any false alarm to at most 5 % (Holm 1979), as "
+    "for Conover after Kruskal-Wallis. PMCMRplus's default is single-step and scikit-posthocs adjusts nothing, so "
+    "the printout says why their numbers differ. The same mean-rank caveat applies (Benavoli et al. 2016).",
     ("conover1979", "holm1979", "benavoli2016"), "P2", "As test_method=\"nemenyi\".")
 BASIS['table.compare_each_pair_of based_on="percents"'] = _b(
     "Each pair by the 2 x 2 chi-square test with Yates' correction that compare_counts_of uses, Holm's adjustment, "
     "and the difference with Newcombe's interval: as R pairwise.prop.test() (whose default is the same).",
     "test_method=\"fisher\" (Fisher's exact test for each pair).",
-    "Yates' correction (Yates 1934) makes the chi-square p-value closer to the exact one for small counts, at the cost "
+    "Yates' correction (Yates 1934a) makes the chi-square p-value closer to the exact one for small counts, at the cost "
     "of being conservative (Haviland 1990); simplydata keeps it so that each pair agrees with compare_counts_of, "
     "compare_risks and R. Holm controls the chance of any false alarm (Holm 1979); Newcombe's interval for the "
     "difference keeps its coverage (Newcombe 1998).",
@@ -3600,14 +3629,15 @@ BASIS['table.compare_balanced_groups_of match_exactly_on='] = _b(
     "same values are counted in a note.", "convention")
 BASIS['table.compare_risks show="attributable fractions"'] = _b(
     "The attributable fraction among the exposed and in the whole population from R epiR::epi.2by2(method = "
-    "\"cohort.count\"), with the interval epiR gives for one table among the exposed (from the score interval of "
-    "the risk ratio); no interval for the population fraction, because epiR's pairs the ends of the exact intervals "
-    "of two risks, which is not a valid interval; for an exposure that goes with fewer events, the "
-    "preventable fraction among the exposed (epiR's fraction with the roles of the groups swapped).",
+    '"cohort.count"), with the interval epiR gives for one table among the exposed (from the score interval of the '
+    "risk ratio); no interval for the population fraction, because epiR 3.0.3 makes it from the lower "
+    "ends and the upper ends of the exact intervals of two risks, and we know of no proof that this keeps 95 %; for "
+    "an exposure that goes with fewer events, the preventable fraction among the exposed (epiR's fraction with the "
+    "roles of the groups swapped).",
     "compare_risks() without show= (the risk difference, the risk and odds ratios, the number needed to treat).",
-    "These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the "
-    "population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when "
-    "confounding is present (Rockhill et al. 1998), so the printout says \"crude\".",
+    "These are the standard definitions (Rockhill et al. 1998; Rothman et al. 2008). The fractions here are crude: "
+    "adjusting the population fraction for confounders needs a model, and a fraction from a crude risk ratio is "
+    'biased when confounding is present (Rockhill et al. 1998), so the printout says "crude".',
     ("rockhill1998", "rothman2008"), "P5",
     "Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that "
     "the fractions are causal only if the exposure causes the events.", "convention")
@@ -3688,7 +3718,7 @@ BASIS["sdata.make_random_assignments"] = _b(
     "groups= (names or a number).",
     "Blocks keep the groups about the same size all the way through, and random block sizes stop recruiters from "
     "guessing the last places of a block (Schulz & Grimes 2002a, 2002b; Efird 2011). The sizes 2 and 3 times the "
-    "number of groups are simplydata's own starting value: no study fixes them.",
+    "number of groups are simplydata's own starting value: we know of no study that compares such sizes.",
     ("schulz2002gen", "schulz2002conceal", "efird2011"), "P1",
     "Block sizes that are not a multiple of the number of groups are refused; the printout says the last block is "
     "completed and that the list must be kept from the people who recruit.")
@@ -3773,7 +3803,7 @@ BASIS["table.use_survey_design"] = _b(
     "Analysing a complex sample as if it were a simple random sample gives standard errors that are too small "
     "(Lumley 2010; Korn & Graubard 1999). survey stops by default when a stratum has one cluster; \"adjust\" is the "
     "conservative option Lumley describes (Lumley 2010).",
-    ("lumley2010", "korn1999", "lumley2004"), "P1",
+    ("lumley2010", "korn1999", "lumley2004"), "P2",
     "Empty design cells and weights of 0 or less are refused; the printout says how the population sizes were read; "
     "a survey word refuses after rows were removed.")
 _SURVEY_DF = ("A t interval on the design's degrees of freedom, not survey's own normal-curve confint(): with few "
@@ -3782,23 +3812,23 @@ BASIS["table.find_average_of after use_survey_design()"] = _b(
     "The population average from R survey::svymean() (svyby() for groups), its standard error from the design, and "
     "a t interval on the design's degrees of freedom (degf).",
     "table.use_survey_design() off for the average of the rows.", _SURVEY_DF + " survey is Lumley's reference "
-    "implementation (Lumley 2004).", ("lumley2004", "korn1999"), "P1",
+    "implementation (Lumley 2004).", ("lumley2004", "korn1999"), "P2",
     "Only column= and for_each_group_in= (one column) are taken; empty cells are left out as survey does.")
 BASIS["table.find_total_of after use_survey_design()"] = _b(
     "The estimated population total from R survey::svytotal(), with a t interval on the design's degrees of freedom.",
-    "table.use_survey_design() off for the total of the rows.", _SURVEY_DF, ("lumley2004", "korn1999"), "P1",
+    "table.use_survey_design() off for the total of the rows.", _SURVEY_DF, ("lumley2004", "korn1999"), "P2",
     "As find_average_of under a survey design.")
 BASIS["table.find_median_of after use_survey_design()"] = _b(
     "The population median from R survey::svyquantile(qrule = \"math\") with Woodruff's interval on the design's "
     "degrees of freedom.",
     "find_percentile_of for other percents.",
     "Woodruff's method turns the interval of the distribution function into an interval for the quantile, which "
-    "keeps the design (Woodruff 1952; Lumley 2010).", ("woodruff1952", "lumley2010"), "P1",
-    "As find_average_of under a survey design.")
+    "keeps the design (Woodruff 1952; Lumley 2010).", ("woodruff1952", "lumley2010"), "P3",
+    "As find_average_of under a survey design.", "convention")
 BASIS["table.find_percentile_of after use_survey_design()"] = _b(
     "As find_median_of under a survey design, at the percent given.", "test_method= and interval= are refused here.",
-    "As table.find_median_of after use_survey_design().", ("woodruff1952", "lumley2010"), "P1",
-    "As find_average_of under a survey design.")
+    "As table.find_median_of after use_survey_design().", ("woodruff1952", "lumley2010"), "P3",
+    "As find_average_of under a survey design.", "convention")
 BASIS["table.find_percent_of_rows_where after use_survey_design()"] = _b(
     "The population percent from R survey::svyciprop(method = \"logit\"), its interval worked out on the log-odds "
     "scale and on the design's degrees of freedom.",
@@ -3811,25 +3841,25 @@ BASIS["table.count_rows after use_survey_design()"] = _b(
     "in_percent=True each group's share, svymean(~factor(group)).",
     "table.use_survey_design() off for the number of rows.",
     "Population counts and shares come from the weights and their design-based standard errors (Lumley 2010).",
-    ("lumley2010",), "P1", "in_percent=True needs for_each_group_in=.")
+    ("lumley2010",), "P3", "in_percent=True needs for_each_group_in=.", "convention")
 BASIS["table.explain after use_survey_design()"] = _b(
     "A survey-weighted model from R survey::svyglm(): gaussian for numbers, quasibinomial for yes or no, "
     "quasipoisson for counts, with survey's t tests and intervals on the model's residual degrees of freedom.",
     "outcome= \"numbers\", \"yes or no\" or \"counts\".",
     "Design-based regression weights each row by its sampling weight and takes the standard errors from the design "
     "(Lumley 2010); the quasi families avoid the warnings that non-whole weights give in binomial and Poisson fits.",
-    ("lumley2010",), "P1", "Only column=, using= and outcome= are taken; yes or no outcomes need yes/no, 1/0 or "
-    "True/False.")
+    ("lumley2010",), "P3", "Only column=, using= and outcome= are taken; yes or no outcomes need yes/no, 1/0 or "
+    "True/False.", "convention")
 BASIS["table.compare_averages_of after use_survey_design()"] = _b(
     "The design-based t test of R survey::svyttest() for two groups.",
     "table.explain(column, using=[group]) for more than two groups.",
     "The difference and its standard error come from the design, so the test keeps its size under clustering and "
-    "weighting (Lumley 2010).", ("lumley2010",), "P1", "Exactly two groups are needed.")
+    "weighting (Lumley 2010).", ("lumley2010",), "P3", "Exactly two groups are needed.", "convention")
 BASIS["table.compare_counts_of after use_survey_design()"] = _b(
     "Pearson's chi-square with the Rao-Scott correction, as an F test (R survey::svychisq(), statistic = \"F\").",
     "table.use_survey_design() off for the chi-square test of the rows.",
     "The plain chi-square test is too liberal on survey data; the Rao-Scott second-order correction keeps it close "
-    "to its nominal size (Rao & Scott 1984).", ("rao1984",), "P1", "for_each_group_in= is required.")
+    "to its nominal size (Rao & Scott 1984).", ("rao1984",), "P2", "for_each_group_in= is required.")
 
 # ---- Bayesian methods (S3d-3)
 _BF_WHY = ("A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can "
@@ -3838,8 +3868,9 @@ _BF_WHY = ("A Bayes factor says how much more likely the data are under one hypo
            "the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked "
            "(Kruschke 2021), so the width is printed and prior_width= changes it. The interval comes from 10,000 "
            "posterior draws with a fixed seed, so it is the same on every run.")
-_BF_CHECKS = ("The other options of the usual test are refused with test_method=\"bayesian\"; prior_width= without test_method=\"bayesian\" "
-              "is refused; no p-value and no verdict words are printed.")
+_BF_CHECKS = ('the other options of the usual test are refused with test_method="bayesian"; prior_width= without '
+    'test_method="bayesian" is refused; no p-value and no verdict words are printed.')
+_BF_CHECKS_ALONE = _BF_CHECKS[0].upper() + _BF_CHECKS[1:]
 BASIS["table.compare_averages_of test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor t-test for two groups from R BayesFactor::ttestBF(), with a Cauchy prior of medium width "
     "(r = 0.707) on the effect size, and the 95 % credible interval of the difference from BayesFactor::posterior().",
@@ -3859,15 +3890,16 @@ BASIS["table.compare_average_to test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor one-sample t-test (R BayesFactor::ttestBF() on the values minus the number), medium width, "
     "and the 95 % credible interval of the average minus the number.",
     "prior_width=\"wide\", \"ultrawide\" or a number; leave out test_method= for the one-sample t-test.",
-    _BF_WHY + " BayesFactor's posterior() leaves its mu = argument out, so the number is taken away first; the Bayes "
-    "factor is the same either way.", ("rouder2009", "wagenmakers2018", "kruschke2021"), "P3", _BF_CHECKS,
+    _BF_WHY + " In BayesFactor 0.9.12-4.8 the draws of posterior() do not take the mu = of ttestBF() into account, "
+    "so the number is taken away first; the Bayes factor is the same either way.",
+    ("rouder2009", "wagenmakers2018", "kruschke2021"), "P3", _BF_CHECKS_ALONE,
     "convention")
 BASIS["table.find_correlation_between test_method=\"bayesian\""] = _b(
     "The Bayes factor for a correlation from R BayesFactor::correlationBF(), with a stretched beta prior of medium "
     "width (1/3), and the 95 % credible interval of the correlation.",
     "prior_width=\"wide\" (0.577), \"ultrawide\" (1) or a number; leave out test_method= for Pearson's test.",
     _BF_WHY + " JASP's default width for correlations is 1, so its Bayes factors differ; the printout says so "
-    "(Ly, Verhagen & Wagenmakers 2016).", ("ly2016", "wagenmakers2018", "kruschke2021"), "P3",
+    "(Ly, Verhagen & Wagenmakers 2016).", ("ly2016", "wagenmakers2018", "kruschke2021", "rouder2009"), "P3",
     "Exactly two columns; " + _BF_CHECKS, "convention")
 BASIS["table.compare_counts_of test_method=\"bayesian\""] = _b(
     "The Gunel-Dickey Bayes factor for a table of counts from R BayesFactor::contingencyTableBF(), with independent "
@@ -3876,8 +3908,9 @@ BASIS["table.compare_counts_of test_method=\"bayesian\""] = _b(
     "leave out test_method= for the chi-square test.",
     "A Bayes factor for a table depends on how the data were collected; with groups chosen first (such as wards or "
     "exposure groups) each group's total is fixed, which is independent multinomial sampling (Gunel & Dickey 1974; "
-    "Jamil et al. 2017). The printout names the sampling plan. Concentration 1 is BayesFactor's default.",
-    ("gunel1974", "jamil2017", "kruschke2021"), "P3", _BF_CHECKS, "convention")
+    "Jamil et al. 2017). The printout names the sampling plan. Concentration 1 is BayesFactor's default; the "
+    "Bayesian reporting guidelines ask for the prior to be stated (Kruschke 2021).",
+    ("gunel1974", "jamil2017", "kruschke2021"), "P3", _BF_CHECKS_ALONE, "convention")
 BASIS["table.explain test_method=\"bayesian\""] = _b(
     "A Bayesian regression from R rstanarm::stan_glm() (numbers, yes or no, counts) with rstanarm's default weakly "
     "informative priors scaled to the data, 4 chains of 2000 iterations and seed = with_seed; each effect as the "
@@ -3895,7 +3928,8 @@ BASIS["table.explain test_method=\"bayesian\", grouped_by="] = _b(
     "A Bayesian mixed model from R rstanarm::stan_glmer() with its own starting level for each group, (1 | group), "
     "and rstanarm's decov prior for the group spread; otherwise as explain(test_method=\"bayesian\").",
     "leave out test_method= for lme4.",
-    "As explain(test_method=\"bayesian\"); every group's own level is checked for convergence too (Vehtari et al. 2021).",
+    "As explain(test_method=\"bayesian\"); every group's own level is checked for convergence too (Vehtari et al. "
+    "2021), and the priors are printed (Kruschke 2021).",
     ("vehtari2021", "kruschke2021"), "P1", "One grouped_by= column.")
 BASIS["table.check_model_of test_method=\"bayesian\""] = _b(
     "The posterior predictive check: the data against 50 sets made up by the fitted model (rstanarm "
@@ -3939,7 +3973,7 @@ BASIS["table.fill_empty_cells_in"] = _b(
     "with_value=, with_the=, sorted_by=, for_each_group_in=.",
     "simplydata never fills on its own: the user chooses how, and the sentence says how many cells were filled. "
     "Filling with one value makes the spread look smaller; multiple imputation (empty_cells=\"multiple "
-    "imputation\" on the analysis words) keeps that uncertainty.", (), "P5", "", "convention")
+    "imputation\" on the analysis words) keeps that uncertainty.", (), "P5", "", "starting value")
 BASIS["table.turn_into_numbers"] = _b(
     "A comma between groups of three digits is a thousands mark, any other single comma a decimal comma; cells "
     "that are not numbers become empty and are reported.",
@@ -3954,10 +3988,11 @@ BASIS["table.add_group_column"] = _b(
     "Data preparation: \"60 and above\" is how grade bands are usually written; pandas cut() and R cut() put the "
     "value in the lower group unless told right=FALSE.", (), "P5", "", "starting value")
 BASIS["table.join_with"] = _b(
-    "keep=\"matching rows\" (an inner join); a column in both tables gets \"_other\" in the other table's copy.",
+    'keep="matching rows" (an inner join, the default of pandas merge()); a column in both tables gets "_other" in '
+    "the other table's copy.",
     "keep=\"all rows from this table\" or \"all rows from both\".",
-    "Data preparation: the sentence says how many rows found a match and warns when a key is repeated in the "
-    "other table, so rows are not doubled unnoticed.", (), "P4",
+    "Data preparation: the sentence says how many rows found a match and warns when a key is repeated in the other "
+    "table, so rows are not doubled unnoticed. The \"_other\" is simplydata's own name.", (), "P4",
     "Keys of different kinds (text and numbers) are refused; repeated keys in the other table get a note.",
     "convention")
 BASIS["table.save"] = _b(
@@ -3978,13 +4013,14 @@ BASIS["table.add_missing_dates"] = _b(
     "groups and the dates; rows with an empty group cell are a group of their own.",
     "between= to add dates before and after; every= the step.",
     "Data preparation: the new rows have empty cells, never made-up values, and the sentence says how many were "
-    "added.", (), "P5", "Repeated dates and dates off the step are refused.", "convention")
+    "added.", (), "P5", "Repeated dates and dates off the step are refused.", "starting value")
 BASIS["table.add_rolling_column"] = _b(
-    "A window of this row and the rows just before it, in the order of sorted_by=, within each group; a window "
-    "that is not full, or has an empty cell, gives an empty cell.",
+    "A window of 3 rows (this row and the 2 just before it) unless window= says another length, in the order of "
+    "sorted_by=, within each group; a window that is not full, or has an empty cell, gives an empty cell.",
     "window=, show=, centre=True, window=\"7 days\".",
-    "As pandas rolling() and R zoo::rollapply(align = \"right\"): a trailing window uses only what is known at "
-    "each row.", (), "P3", "", "convention")
+    'As pandas rolling() and R zoo::rollapply(align = "right"): a trailing window uses only what is known at each '
+    "row. Neither package has a default length; the 3 is simplydata's own starting "
+    "value.", (), "P5", "", "starting value")
 BASIS["nums.find_average"] = _b(
     "The mean, empty values skipped.",
     "remove_empty_numbers() first, to see how many there were.",
@@ -3993,7 +4029,7 @@ BASIS["nums.find_average"] = _b(
 BASIS["nums.keep_each_number_that"] = _b(
     "is_above= is strictly above; empty values match only is_empty=True.",
     "is_at_least=, is_between= (both ends included) and the other conditions.",
-    "The same conditions as table.keep_rows_where, so one rule holds everywhere.", (), "P5", "", "convention")
+    "The same conditions as table.keep_rows_where, so one rule holds everywhere.", (), "P5", "", "starting value")
 BASIS["dist.find_percentile"] = _b(
     "The value with that percent below it; for counts, the smallest count with at least that share at or below "
     "it.",
@@ -4008,7 +4044,7 @@ BASIS["sdata.table"] = _b(
 BASIS["sdata.get_example"] = _b(
     "Date columns are read as dates.",
     "sdata.get_example() lists the tables.",
-    "Practice data: dates read as dates let the date words work at once.", (), "P5", "", "convention")
+    "Practice data: dates read as dates let the date words work at once.", (), "P5", "", "starting value")
 BASIS["sdata.number_list"] = _b(
     "With to=, the end is included; the count of steps allows a little room for rounding.",
     "step=, how_many= (evenly spaced, as np.linspace).",
@@ -4044,15 +4080,15 @@ BASIS['sdata.make_spread_out_points kind="poisson disk"'] = _b(
     "No two points closer than 0.05 of the unit square or cube (SciPy PoissonDisk's own radius), before between= "
     "moves them.",
     "\"sobol\" or \"halton\" when every point asked for is needed.",
-    "SciPy's own default radius; no published rule fixes it. When the space is full SciPy gives fewer points, and "
-    "simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
+    "SciPy's own default radius; we know of no published rule for it. When the space is full SciPy gives fewer "
+    "points, and simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
 BASIS['sdata.make_spread_out_points kind="latin hypercube"'] = _b(
     "SciPy stats.qmc.LatinHypercube with the seed given: each direction is cut into how_many= equal slices, and each "
     "slice holds exactly one point.",
     "\"sobol\" or \"halton\" for points that are even in every direction together, not only one at a time.",
     "Latin hypercube sampling (McKay, Beckman & Conover 1979) spreads a few runs over the whole range of every "
     "input, which a plain random sample does not promise; SciPy's own settings are kept.", ("mckay1979",), "P3",
-    "", "published")
+    "", "convention")
 BASIS["sdata.make_run_of_dates"] = _b(
     "Month, quarter and year steps are counted from the first date, staying on its day or on the month's last "
     "day when the month is shorter.",
@@ -4067,24 +4103,24 @@ BASIS["save"] = _b(
     "quality=\"high\" (600 dots per inch), resolution= any value, set_size() for an exact size.",
     "Showing results, not a method: 300 dots per inch is the usual lowest sharpness journals ask for line art "
     "and photos, and lossless packing keeps every pixel.", (), "P5", "resolution= below 10 and pictures of 65,536 "
-    "pixels or more on a side are refused.", "convention")
+    "pixels or more on a side are refused.", "starting value")
 BASIS["write_title_on_top"] = _b(
     "One chart: the title of its axes. Several panels: one bold title over the whole figure.",
     "label_x(), label_y() and write_caption_at_bottom() for the other words.",
     "Showing results: a title over several panels belongs to the figure, so it is not repeated on each panel.",
-    (), "P5", "", "convention")
+    (), "P5", "", "starting value")
 BASIS["label_x"] = _b(
     "One chart: the label of its x-axis. Several panels: their own x labels are cleared and one bold label goes "
     "under them all.",
     "label_y() for the other axis.",
     "Showing results: one shared label is easier to read than the same words under every panel.", (), "P5", "",
-    "convention")
+    "starting value")
 BASIS["label_y"] = _b(
     "One chart: the label of its y-axis. Several panels: their own y labels are cleared and one bold label goes "
     "beside them all.",
     "label_x() for the other axis.",
     "Showing results: one shared label is easier to read than the same words beside every panel.", (), "P5", "",
-    "convention")
+    "starting value")
 BASIS["rotate_labels_x"] = _b(
     "45 degrees, each name lined up by the end nearest its tick and turned about that end.",
     "Any angle from -360 to 360, such as 90 to stand the names up.",
@@ -4100,7 +4136,7 @@ BASIS["use_font_size"] = _b(
     "biggest.",
     "use_style(\"presentation\") or \"school\" for bigger words and thicker lines together.",
     "Showing results: keeping the steps between title, labels and tick names keeps the order of importance.",
-    (), "P5", "Sizes outside 4 to 60 are refused.", "convention")
+    (), "P5", "Sizes outside 4 to 60 are refused.", "starting value")
 BASIS["use_colour"] = _b(
     "The exact colour asked for, for every chart type without groups.",
     "use_colours() for groups; colour= on one chart type.",
@@ -4110,23 +4146,23 @@ BASIS["put_legend_at_bottom"] = _b(
     "Outside the chart, below the x-axis label, in one row (up to 6 entries in a row).",
     "put_legend_at_top(), put_legend_on_left(), put_legend_on_right(), hide_legend().",
     "Showing results: outside the chart a legend covers no data; entries of every panel are gathered into one.",
-    (), "P5", "", "convention")
+    (), "P5", "", "starting value")
 BASIS["put_legend_on_left"] = _b(
     "Outside the chart, beside the y-axis label.",
     "put_legend_at_bottom(), put_legend_at_top(), put_legend_on_right(), hide_legend().",
-    "Showing results: outside the chart a legend covers no data.", (), "P5", "", "convention")
+    "Showing results: outside the chart a legend covers no data.", (), "P5", "", "starting value")
 BASIS["hide_legend"] = _b(
     "The legends of every panel and of a second y-axis are removed.",
     "show_legend() brings it back; write_names_on_dots() labels groups on the chart.",
     "Showing results: the user asks for it; colour is then no longer explained, so it suits charts whose groups "
-    "are named in another way.", (), "P5", "", "convention")
+    "are named in another way.", (), "P5", "", "starting value")
 BASIS["order_x"] = _b(
     "The rows are put in the order named with a stable sort, so every chart type and later step follows it; "
     "groups not named come after.",
     "biggest_first=True or False; month and weekday names come in calendar order without asking.",
     "Showing results: ordering the rows, not one chart call, keeps bars, colours, lines and dots in the same "
     "order, and a stable sort changes nothing else.", (), "P5", "Names that are not in the column are refused.",
-    "convention")
+    "starting value")
 BASIS["use_style"] = _b(
     "\"paper\": 12-point text, no top and right lines, light grid lines across, Okabe-Ito colours.",
     "\"school\", \"presentation\" (bigger words, thicker lines) and \"dark\".",
@@ -4236,7 +4272,7 @@ BASIS["add_second_y"] = _b(
     "drawn_as=\"lines\", \"bars\" or \"dots\"; colour=; labelled=.",
     "Showing results: two y-axes are easy to misread, so the second axis, its label and its tick numbers are all "
     "written in the colour of its data, and one legend holds both.", (), "P5",
-    "Sideways bars are refused: they have no y numbers to share.", "convention")
+    "Sideways bars are refused: they have no y numbers to share.", "starting value")
 BASIS["animate"] = _b(
     "One picture for each value, smallest first, 0.8 seconds each, every picture with the axis ranges of the "
     "whole data; saved as .gif at 100 dots per inch.",
@@ -4340,7 +4376,7 @@ BASIS["dist.turn_into_table"] = _b(
     "One row: the distribution's name and its parameters under their plain names; parameters not given are "
     "left out; a fitted distribution adds its standard errors, log-likelihood, AIC and BIC.",
     "distribution.show_parameters() for a dictionary.",
-    "Bookkeeping, not a method: the plain names are the ones the user typed.", (), "P5", "", "convention")
+    "Bookkeeping, not a method: the plain names are the ones the user typed.", (), "P5", "", "starting value")
 # ---- Phase U3, batch 7: time series, cycles, waves and systems
 BASIS["nums.find_each_dip_that"] = _b(
     "Every local minimum: SciPy signal.find_peaks on minus the numbers (as R pracma::findpeaks(-x) for dips without "
@@ -4520,7 +4556,7 @@ BASIS["nums.keep_each_frequency_that with_least_delay="] = _b(
     "SciPy minimum_phase(method=\"homomorphic\", half=False): the same gain, the least delay.",
     "both_ways=True for no delay at all.",
     "half=False keeps the gain at every frequency (SciPy's default half=True takes its square root).", (), "P5",
-    "Only for FIR designs run forwards (both_ways=False).", "convention")
+    "Only for FIR designs run forwards (both_ways=False).", "starting value")
 BASIS["sdata.frequency_filter continuous_time="] = _b(
     "SciPy's design with analog=True at 2 pi x the cutoff: the prototype (buttap ...) moved to the cutoff by lp2lp, "
     "lp2hp, lp2bp or lp2bs.",
@@ -4592,13 +4628,13 @@ BASIS["draw_pie"] = _b(
     "12 o'clock going clockwise, each with its share in whole percents.",
     "values= for totals instead of counts; order_legend() for another order; transparency=.",
     "Showing results: a pie read like a clock starts at the top and goes clockwise; whole percents are as precise "
-    "as a slice can be read.", (), "P5", "Values below 0, or all 0, are refused.", "convention")
+    "as a slice can be read.", (), "P5", "Values below 0, or all 0, are refused.", "starting value")
 BASIS["draw_polar"] = _b(
     "Angles in degrees; a compass (0 at the top, clockwise) when the column is named like a direction or full_turn= "
     "is given, otherwise from the right, anticlockwise; the legend outside the circle.",
     "full_turn=360, 24, 12 or \"radians\"; degrees=False (the old way of saying radians).",
     "Showing results: wind and current directions are read on a compass, and maths angles from the right; the "
-    "column's name tells which one is meant.", (), "P5", "angle= and distance= must hold numbers.", "convention")
+    "column's name tells which one is meant.", (), "P5", "angle= and distance= must hold numbers.", "starting value")
 BASIS["draw_contour"] = _b(
     "A full grid drawn as it is (scattered points joined onto a 100 x 100 grid by straight-line interpolation); about "
     "10 filled bands in viridis with thin solid white lines between them.",
@@ -4629,7 +4665,7 @@ BASIS["draw_map_of_empty_cells"] = _b(
     "grey, with the number of empty cells under each column.",
     "columns= for some columns only.",
     "Showing results: the same rule for an empty cell as the table words; the Okabe-Ito vermilion stands out for "
-    "readers with colour blindness.", (), "P5", "", "convention")
+    "readers with colour blindness.", (), "P5", "", "starting value")
 BASIS["draw_sticks"] = _b(
     "A stick 1.5 points wide from 0 to each value with a small dot on top, and a thin line at 0.",
     "colour= for groups, thickness=.",
@@ -4643,18 +4679,18 @@ BASIS["draw_curve"] = _b(
 BASIS["draw_count_bars"] = _b(
     "One bar per group counting its rows, in simplydata's exact colours.",
     "colour= to split the bars, sideways=True, transparency=, show=\"percent\" (of the whole table).",
-    "Showing results: exact colours keep the legend and the bars the same shade.", (), "P5", "", "convention")
+    "Showing results: exact colours keep the legend and the bars the same shade.", (), "P5", "", "starting value")
 BASIS["draw_cumulative_share"] = _b(
     "Each group's share of values at or below each x, from 0 to 1, with the y-axis named in words.",
     "colour= for groups, thickness=, transparency=.",
     "Showing results: the cumulative share shows every value, needs no bins and compares groups of any size.",
-    (), "P5", "x must hold numbers.", "convention")
+    (), "P5", "x must hold numbers.", "starting value")
 BASIS["draw_line_with_slope"] = _b(
     "Through 0, 0, right across the chart: grey, dashed, 1.5 points wide, between bars and dots.",
     "through=, intercept=, dashed=False, colour=, labelled=, thickness=.",
     "Showing results: the 1:1 line of observed against predicted values goes through 0, 0; a grey dashed line "
     "reads as a guide, not as data.", (), "P5", "Ordinary axes only; through= and intercept= not both.",
-    "convention")
+    "starting value")
 BASIS["shade_between_x"] = _b(
     "A light grey band (alpha 0.2) from the bottom to the top of the chart, behind everything.",
     "colour=; shade_between_y() for a band across.",
@@ -4671,7 +4707,7 @@ BASIS["use_font"] = _b(
     "The font for every word of the chart, used while it is drawn and saved.",
     "Any installed font, or \"serif\", \"sans-serif\", \"monospace\".",
     "Showing results: a setting used only while drawing keeps your other charts as they were.", (), "P5",
-    "A font that is not installed is refused, with close names.", "convention")
+    "A font that is not installed is refused, with close names.", "starting value")
 BASIS["set_range_x"] = _b(
     "Both ends as given; None keeps that end where matplotlib put it; a flipped axis stays flipped.",
     "set_range_y() for the other axis.",
@@ -4681,7 +4717,7 @@ BASIS["put_ticks_x"] = _b(
     "Ticks at the places given; a name is looked up among the names under the bars and keeps its name.",
     "labels=, every=, how_many=, whole_numbers=.",
     "Showing results: on bar charts the names are what people know, not the places 0, 1, 2 behind them.", (),
-    "P5", "", "convention")
+    "P5", "", "starting value")
 BASIS["rotate_labels_y"] = _b(
     "45 degrees, each name turned about its end next to the axis.",
     "Any angle from -360 to 360.",
@@ -4690,35 +4726,35 @@ BASIS["write_ticks_x_as"] = _b(
     "\"thousands\": a comma between thousands and no decimals unless with_decimals= asks.",
     "\"percent\" (out_of=), \"scientific\", \"plain\", with_decimals=, or how a date should look.",
     "Showing results: 12,500 is read faster than 12500.0.", (), "P5",
-    "A number format on a date axis, or on names, is refused.", "convention")
+    "A number format on a date axis, or on names, is refused.", "starting value")
 BASIS["show_grid"] = _b(
     "Grid lines in both directions (the paper look draws only the lines across).",
     "hide_grid() for none.",
     "Showing results: lines across help to read values off bars and lines; lines both ways help on dots.", (),
-    "P5", "", "convention")
+    "P5", "", "starting value")
 BASIS["put_legend_at_top"] = _b(
     "One row (up to 6 entries) above the chart, outside it; the chart's title becomes the legend's heading.",
     "put_legend_at_bottom(), put_legend_on_left(), put_legend_on_right(), hide_legend().",
     "Showing results: outside the chart a legend covers no data, and the title as its heading keeps the two from "
-    "sitting on top of each other.", (), "P5", "", "convention")
+    "sitting on top of each other.", (), "P5", "", "starting value")
 BASIS["put_legend_on_right"] = _b(
     "Outside the chart on the right, entries of every panel gathered in one legend.",
     "put_legend_at_top(), put_legend_at_bottom(), put_legend_on_left(), hide_legend().",
-    "Showing results: outside the chart a legend covers no data.", (), "P5", "", "convention")
+    "Showing results: outside the chart a legend covers no data.", (), "P5", "", "starting value")
 BASIS["label_legend"] = _b(
     "The name above every legend of the chart (panels and second y-axis too).",
     "label_legend(\"\") for no name.",
     "Showing results: without it the legend is named after the colour= column.", (), "P5",
-    "A chart with no legend is refused.", "convention")
+    "A chart with no legend is refused.", "starting value")
 BASIS["order_y"] = _b(
     "The groups in the order named, the first at the top, by a stable sort of the rows; others after them.",
     "biggest_first=True or False.",
-    "Showing results: read from the top, the first group is the one named first.", (), "P5", "", "convention")
+    "Showing results: read from the top, the first group is the one named first.", (), "P5", "", "starting value")
 BASIS["order_legend"] = _b(
     "The colour groups in the order named, by a stable sort of the rows; the first gets the first colour.",
     "Groups left out come after the ones named.",
     "Showing results: one order for the legend, the colours and the bars side by side.", (), "P5", "",
-    "convention")
+    "starting value")
 BASIS["add_zoom_box"] = _b(
     "A box in the top right corner, 0.39 x 0.4 of the chart, showing the chart's own drawing again, with lines to "
     "the part it shows.",
@@ -4770,7 +4806,7 @@ BASIS["nums.take_log"] = _b(
     "The natural log; 0 and negative numbers become empty, with a note.",
     "base=10, base=2 or any number above 0 but not 1.",
     "The log only exists above 0; an empty value is skipped by later summaries, while -inf would spoil them.",
-    (), "P4", "The note says how many numbers became empty.", "convention")
+    (), "P4", "The note says how many numbers became empty.", "starting value")
 BASIS["nums.turn_into_running_total"] = _b(
     "An empty value stays empty and is skipped in the total.",
     "fill_empty_numbers() first to count it as a number.",
@@ -4780,7 +4816,7 @@ BASIS["nums.remove_each_number_that"] = _b(
     "is_below= is strictly below; an empty value matches no condition, so it stays.",
     "is_at_most= for <=; is_empty=True removes the empty values.",
     "The same rule as table.remove_rows_where: a condition on a number says nothing about a missing number.", (),
-    "P5", "One condition at a time.", "convention")
+    "P5", "One condition at a time.", "starting value")
 BASIS["nums.keep_random_numbers"] = _b(
     "NumPy's default_rng with the seed given, picking without repeats; the numbers kept stay in their order.",
     "with_seed= any whole number; leave it out for a new pick each time.",
@@ -4803,7 +4839,7 @@ BASIS["nums.replace_each_number_that"] = _b(
     "is_above= is strictly above; an empty value matches no condition, so it stays empty.",
     "is_empty=True to replace the empty values; with_value=None makes numbers empty.",
     "The same rule as the other condition words: a condition on a number says nothing about a missing number.",
-    (), "P5", "One condition, or one old value, at a time.", "convention")
+    (), "P5", "One condition, or one old value, at a time.", "starting value")
 BASIS["nums.fill_empty_numbers"] = _b(
     "with_the=\"line between neighbours\" fills each gap on the straight line between its neighbours, spaced by "
     "position; empty values at the start or end stay empty, with a note.",
@@ -4864,24 +4900,24 @@ BASIS["grid.get_all_numbers"] = _b(
 BASIS["grid.keep_rows_by_position"] = _b(
     "Rows count from 0 and a run keeps both ends; the result stays a grid.", "to=, step= or a list of rows.",
     "As numbers.keep_numbers_by_position.", (), "P5", "Value conditions are refused: rows are chosen by place.",
-    "convention")
+    "starting value")
 BASIS["grid.keep_columns_by_position"] = _b(
     "Columns count from 0 at the left and a run keeps both ends.", "to=, step= or a list of columns.",
     "As numbers.keep_numbers_by_position.", (), "P5", "Value conditions are refused: columns are chosen by place.",
-    "convention")
+    "starting value")
 BASIS["grid.remove_rows_by_position"] = _b(
     "Rows count from 0.", "to=, step= or a list of rows.", "As grid.keep_rows_by_position.", (), "P5",
-    "Removing every row is refused.", "convention")
+    "Removing every row is refused.", "starting value")
 BASIS["grid.remove_columns_by_position"] = _b(
     "Columns count from 0 at the left.", "to=, step= or a list of columns.", "As grid.keep_columns_by_position.",
-    (), "P5", "Removing every column is refused.", "convention")
+    (), "P5", "Removing every column is refused.", "starting value")
 BASIS["grid.replace_each_number_that"] = _b(
     "Numbers are changed where they are, so the grid keeps its rows and columns; an empty value matches no "
     "condition.",
     "is_empty=True for the empty values; with_value=None makes numbers empty.",
     "A grid cannot lose single numbers (its rows would differ in length), so the numbers are replaced, never "
     "dropped.", (), "P5", "One condition at a time; keep_each_number_that is refused on a grid, with what to use.",
-    "convention")
+    "starting value")
 BASIS["nums.turn_into_table"] = _b(
     "One column called \"value\".", "name= any column name.",
     "A plain name that says what the column holds when nothing else is known.", (), "P5",
@@ -4900,7 +4936,7 @@ BASIS["nums.save"] = _b(
 BASIS["nums.as_numpy"] = _b(
     "A copy of the numbers as they are now.", "None.",
     "A copy means changing the array never changes the simplydata numbers or their steps.", (), "P5", "",
-    "convention")
+    "starting value")
 # ---- Phase U3, batch 3: table words
 BASIS["table.show_last_rows"] = _b(
     "Each row numbered with its place in the whole table, counted from 0 as in Python; only the display changes.",
@@ -4937,7 +4973,7 @@ BASIS["table.remove_columns_by_position"] = _b(
     "Columns counted from 0 at the left, both ends of a run removed.",
     "\"last\", step=, a list of positions.",
     "Data preparation: the same counting as keep_columns_by_position().", (), "P5",
-    "Removing every column is refused; the removed columns are named.", "convention")
+    "Removing every column is refused; the removed columns are named.", "starting value")
 BASIS["table.remove_rows_where"] = _b(
     "A row whose cell is empty is never removed by a comparison on that cell.",
     "is_empty=True removes the empty rows; the same conditions as keep_rows_where().",
@@ -4960,37 +4996,38 @@ BASIS["table.keep_biggest_rows"] = _b(
     "for_each_group_in=; keep_smallest_rows().",
     "Data preparation: a fixed number of rows and the table's own order for ties make the result repeat; a note "
     "says when tied rows were left out, so nothing is hidden.", (), "P5",
-    "Notes for rows left out on a tie and for empty cells.", "convention")
+    "Notes for rows left out on a tie and for empty cells.", "starting value")
 BASIS["table.keep_smallest_rows"] = _b(
     "Exactly n rows; on a tie at the cut the rows higher up in the table are kept; empty cells never kept; "
     "groups in order, smallest first.",
     "for_each_group_in=; keep_biggest_rows().",
     "Data preparation: as keep_biggest_rows().", (), "P5",
-    "Notes for rows left out on a tie and for empty cells.", "convention")
+    "Notes for rows left out on a tie and for empty cells.", "starting value")
 BASIS["table.remove_rows_with_empty_cells_in"] = _b(
     "Missing cells, NaN and cells of only spaces all count as empty.",
     "A column name, a list of them, or none for every column.",
     "Data preparation: a blank text cell holds no value, so it is treated like a missing one everywhere in "
-    "simplydata.", (), "P5", "The sentence says how many rows were removed.", "convention")
+    "simplydata.", (), "P5", "The sentence says how many rows were removed.", "starting value")
 BASIS["table.add_is_empty_column"] = _b(
     "True where the cell is missing, NaN or blank text.",
     "Use it before fill_empty_cells_in().",
     "Data preparation: the same meaning of empty as every other simplydata word; marking filled cells lets a "
     "report say which values were filled in.", (), "P5", "The sentence says how many rows are True.",
-    "convention")
+    "starting value")
 BASIS["table.turn_into_text"] = _b(
     "Dates as year-month-day (with the time only when some date has one); True/False as \"True\"/\"False\"; "
     "empty cells stay empty.",
     "turn_into_numbers(), turn_into_dates().",
     "Data preparation: ISO 8601 dates sort in time order as text, and an empty cell should not become the word "
-    "\"nan\".", (), "P5", "A column that is already text is left as it is.", "convention")
+    "\"nan\".", (), "P5", "A column that is already text is left as it is.", "starting value")
 BASIS["table.turn_into_dates"] = _b(
     "26 ways of writing a date tried in order, day first before month first (03/04/2026 is 3 April); a cell "
     "that fits none becomes empty; whole years become 1 January.",
     "order=\"day month year\", \"month day year\" or \"year month day\" so nothing is guessed.",
-    "Data preparation: day first is how most of the world writes dates; month first is used only when day "
-    "first cannot work, and order= removes the guess. The cells that could not be read are counted and shown.",
-    (), "P4", "Decimal numbers and true/false columns are refused.", "convention")
+    "Data preparation: day first is how most of the world writes dates; month first (the reading pandas tries first) "
+    "is used only when day first cannot work, and order= removes the guess. The cells that could not be read are "
+    "counted and shown.",
+    (), "P4", "Decimal numbers and true/false columns are refused.", "starting value")
 BASIS["table.add_column_with_part_of_date"] = _b(
     "Weekdays and weeks follow ISO 8601: 1 is Monday ... 7 is Sunday; the week is the ISO week.",
     "part= year, quarter, month, month name, week, day, weekday, weekday name, day of year, hour, minute.",
@@ -5001,15 +5038,16 @@ BASIS["table.add_column_with_part_of_text"] = _b(
     "gives an empty cell.",
     "first_characters=, last_characters=, characters=, matches_pattern=.",
     "Data preparation: an empty cell where the mark is missing says plainly that there was no part, and the "
-    "sentence counts those cells.", (), "P5", "", "convention")
+    "sentence counts those cells.", (), "P5", "", "starting value")
 BASIS["table.split_column"] = _b(
     "At most as many pieces as new names; the last keeps the rest; missing pieces are empty; the new columns "
     "take the old one's place.",
     "separator=, into=.",
     "Data preparation: no text is lost (the rest stays in the last column), and the sentence counts the cells "
-    "with too few or too many pieces.", (), "P5", "Names already in the table are refused.", "convention")
+    "with too few or too many pieces.", (), "P5", "Names already in the table are refused.", "starting value")
 BASIS["table.replace_text_in"] = _b(
-    "The old text is plain text (not a pattern), replaced everywhere it appears; capitals matter.",
+    "The old text is plain text (not a pattern), as pandas str.replace() takes it, replaced everywhere it appears; "
+    "capitals matter.",
     "matches_pattern= for a regular expression.",
     "Data preparation: plain text does what a beginner expects (a full stop is a full stop); patterns are one "
     "option away.", (), "P5", "The sentence says in how many cells the text was replaced.", "convention")
@@ -5018,13 +5056,13 @@ BASIS["table.add_previous_value_column"] = _b(
     "each group is empty.",
     "rows_back=, for_each_group_in=, sorted_by=.",
     "Data preparation: the order of the calculation and the order of the table are kept apart, so a later sort "
-    "never mixes them up.", (), "P5", "", "convention")
+    "never mixes them up.", (), "P5", "", "starting value")
 BASIS["table.add_change_column"] = _b(
     "This value minus the one before (in the order of sorted_by=, within each group); in_percent=True divides by "
     "the previous value, and a previous 0 gives an empty cell.",
     "in_percent=, rows_back=, for_each_group_in=, sorted_by=.",
     "Data preparation: a change from 0 has no percent, so an empty cell is more honest than infinity.", (),
-    "P5", "", "convention")
+    "P5", "", "starting value")
 BASIS["table.find_smallest_of"] = _b(
     "Empty cells skipped; one row for each group, groups sorted.",
     "every=, across=; find_biggest_of().",
@@ -5042,7 +5080,7 @@ BASIS["table.find_most_common_of"] = _b(
     "A summary: one value has to be given back, so the smallest makes it repeat (as pandas mode() sorts), and "
     "the note keeps the tie in view.", (), "P5", "A column with every cell empty is refused.", "convention")
 BASIS["table.add_rows_from"] = _b(
-    "Columns matched by their names; the new rows go under.",
+    "Columns matched by their names, as pandas concat() does; the new rows go under.",
     "join_with() to add columns instead of rows.",
     "Data preparation: matching by name stops values landing in the wrong column when two files list them in "
     "another order.", (), "P4",
@@ -5055,7 +5093,7 @@ BASIS["table.gather_into_rows"] = _b(
     "names_to=, values_to=.",
     "Data preparation: a long table is what charts and models take; plain names say what each new column "
     "holds.", (), "P5", "Mixing text and number columns, or a name already in the table, is refused.",
-    "convention")
+    "starting value")
 BASIS["table.spread_into_columns"] = _b(
     "Rows and new columns stay in the order they first appear; all the other columns say which row is which.",
     "names_from=, values_from=.",
@@ -5173,13 +5211,13 @@ BASIS["table.remove_rows_that_are_all_empty"] = _b(
     "remove_rows_with_empty_cells_in() removes a row for one empty cell.",
     "Data preparation: spreadsheet exports leave blank rows between blocks of data; text of only spaces looks empty "
     "in a spreadsheet, so it counts as empty here as everywhere in simplydata (pandas and Polars count it as "
-    "filled).", (), "P5", "The sentence says how many rows went.", "convention")
+    "filled).", (), "P5", "The sentence says how many rows went.", "starting value")
 BASIS["table.remove_columns_that_are_all_empty"] = _b(
     "A column goes only when every cell is empty (a missing value or text of only spaces).",
     "remove_columns() to remove columns by name.",
     "Data preparation: a column nobody filled in carries no information; the same definition of an empty cell as "
     "everywhere in simplydata.", (), "P5",
-    "A table whose every cell is empty is refused; the sentence names the columns that went.", "convention")
+    "A table whose every cell is empty is refused; the sentence names the columns that went.", "starting value")
 BASIS["table.show_duplicate_rows"] = _b(
     "Every copy is shown, the first one too (pandas duplicated(keep=False), Polars is_duplicated()), with its row "
     "number counted from 0; two empty cells count as the same; the table does not change.",
@@ -5232,7 +5270,7 @@ BASIS["table.remove_groups_where"] = _b(
     "removed.",
     "keep_groups_where() for the opposite.",
     "The same rule as keep_groups_where, turned round: a group is removed only when the condition is surely true.",
-    (), "P4", "The sentence says how many groups and rows went.", "convention")
+    (), "P4", "The sentence says how many groups and rows went.", "starting value")
 BASIS["table.join_with using="] = _b(
     "using={\"name\": \"student\"} pairs this table's column with the other table's; the key keeps this table's name "
     "only; check_that= runs pandas' and Polars' own validate= before anything is joined.",
@@ -5327,7 +5365,7 @@ BASIS["table.turn_into_text written_like="] = _b(
     "% codes may be given directly; turn_into_dates(written_like=) reads the same way.",
     "Data preparation: an example is easier to write than % codes, but 03/04/2026 cannot say which number is the day, "
     "so an example whose day is 12 or less is refused rather than guessed.", (), "P4",
-    "A date that does not exist (31.02.2026) and a two-digit year are refused.", "convention")
+    "A date that does not exist (31.02.2026) and a two-digit year are refused.", "starting value")
 BASIS["table.count_rows with_totals="] = _b(
     "A \"(total)\" row and a \"(total)\" column (named like \"(empty)\"), each worked out from the rows "
     "themselves (pandas crosstab(margins=True), pivot_table(margins=True)); rows with an empty group or across= "
@@ -5353,8 +5391,9 @@ BASIS["table.show_rows_with_empty_cells_in"] = _b(
     "A row is shown when any of its cells (or of the columns= named) is empty, with its row number; text of only "
     "spaces counts as empty.",
     "columns= for some columns only; remove_rows_with_empty_cells_in() or fill_empty_cells_in() afterwards.",
-    "Data preparation: looking at the rows with a hole before removing them shows whether they are missing at "
-    "random or all from one place or time.", (), "P4", "", "convention")
+    "Data preparation: looking at the rows with a hole before removing them shows whether they are spread over the "
+    "table or all from one place or time (this cannot prove that they are missing at "
+    "random).", (), "P4", "", "starting value")
 BASIS["table.show_differences_from"] = _b(
     "Rows compared in order, two empty cells the same (pandas compare); differing cells listed as row, column, "
     "this, other.",
@@ -5378,7 +5417,7 @@ BASIS["table.run_sql"] = _b(
     "Polars SQL is not used as a stand-in: its read_csv and read_parquet table functions can open any file.", (),
     "P4",
     "A query with a web or cloud address, more than one statement, or anything but a SELECT is refused before it "
-    "runs.", "convention")
+    "runs.", "starting value")
 BASIS["sdata.run_sql"] = _b(
     "DuckDB on the files of this computer; no extensions loaded or installed on their own, the settings locked, and "
     "one SELECT only.",
@@ -5386,7 +5425,7 @@ BASIS["sdata.run_sql"] = _b(
     "Privacy: the query reads local files only, so data never leave the computer; DuckDB reads only the rows and "
     "columns a query needs, which keeps big files quick.", (), "P4",
     "An address such as https:// or s3:// is refused before DuckDB sees it; so are statements that are not a "
-    "SELECT.", "convention")
+    "SELECT.", "starting value")
 BASIS["table.make_one_table_for_each_group_in"] = _b(
     "Groups in the order they are first seen, rows in their order, an empty value a group of its own; one column's "
     "tables are found by the value itself.",
@@ -5410,8 +5449,8 @@ BASIS["table.gather_into_rows starts_with="] = _b(
     "order (capital letters matter).",
     "A list of columns; one way at a time.",
     "Data preparation: wide files name repeated measures with a shared start (pain_week_0, pain_week_4); choosing "
-    "them by it avoids typing every name.", (), "P3", "No match is refused with the column names there are.",
-    "convention")
+    "them by it avoids typing every name.", (), "P5", "No match is refused with the column names there are.",
+    "starting value")
 BASIS["table.join_with match="] = _b(
     "\"nearest before\" (pandas merge_asof direction=\"backward\"), both tables sorted by the date first and the "
     "rows put back in order; within= as a time such as \"2 days\".",
@@ -5488,10 +5527,10 @@ BASIS["draw_line_at_y between="] = _b(
     "Showing results: a target that holds for part of the range is drawn only there.", (), "P5",
     "The low end must come first.", "convention")
 BASIS["use_font_size title="] = _b(
-    "title= and ticks= replace only those sizes; the other sizes follow the first number as before.",
+    "title= and ticks= replace only those sizes; the other sizes follow the first number.",
     "use_font_size(12) alone scales every size together.",
     "Showing results: journals often ask for one size for tick words and another for titles.", (), "P5",
-    "Sizes from 4 to 60.", "convention")
+    "Sizes from 4 to 60.", "starting value")
 
 # ---------------------------------------------------------------- charts phase, batch 3 (approved by Manish 2026-11-25)
 BASIS["break_between_y"] = _b(
@@ -5519,7 +5558,7 @@ BASIS["draw_time_bars"] = _b(
     "Bars 0.8 of a row high, the first row of the table at the top, one colour (or one per group of colour=).",
     "colour= a column for groups; label_x / label_y for the axis names.",
     "Showing results: a plan is read from the top down, in the order the rows were written.", (), "P5",
-    "start= and end= both dates or both numbers; no row may end before it starts.", "convention")
+    "start= and end= both dates or both numbers; no row may end before it starts.", "starting value")
 BASIS["draw_rectangle"] = _b(
     "Filled with a quarter of the colour (see-through), with a solid edge 1.5 points wide, in the first colour.",
     "hollow=True for the outline only; colour= and transparency= for another look.",
@@ -5591,8 +5630,9 @@ BASIS["block.save"] = _b(
     "directions' names and labels.",
     "Another ending (.csv, .xlsx, .parquet ...) writes the block's long table instead.",
     "netCDF-4 is the usual file of ocean and climate grids and keeps names, labels and units with the numbers; "
-    "compression loses nothing (the numbers come back exactly) and level 4 is the middle of zlib's range.", (), "P3",
-    "Web addresses are refused: simplydata opens only the file you name; it never downloads or sends anything.", "convention")
+    "compression loses nothing (the numbers come back exactly) and level 4 is the middle of zlib's range.", (), "P5",
+    "Web addresses are refused: simplydata opens only the file you name; it never downloads or sends anything.",
+    "starting value")
 # batch 32 (S4, approved by Manish 2026-11-28): MATLAB files
 BASIS["sdata.number_block values= (a MATLAB file)"] = _b(
     "A .mat file is read with SciPy io.loadmat, keeping MATLAB's own size: a MATLAB column of 5 numbers is a block "
@@ -5635,7 +5675,7 @@ BASIS["nums.turn_into_yes_or_no within="] = _b(
 BASIS["nums.check_if_all_numbers is_="] = _b(
     "With is_= every number is tested, the empty ones too (an empty number is not finite), as np.asarray_chkfinite "
     "checks.",
-    "The other conditions (is_above= ...) skip empty numbers, as before; numbers.count_empty_numbers() counts them.",
+    "The other conditions (is_above= ...) skip empty numbers; numbers.count_empty_numbers() counts them.",
     "Asking whether all numbers are finite is asking about the empty ones too, so they cannot be skipped.", (), "P5",
     "is_= goes alone, without the other conditions.", "starting value")
 BASIS['nums.save ".npy"'] = _b(
@@ -5650,7 +5690,7 @@ BASIS['block.save ".npz"'] = _b(
     "from (or \"values\").",
     ".npy writes the one array without the archive (np.save).",
     "Compression loses nothing, and np.load reads compressed and plain .npz files the same way.", (), "P5",
-    "Web addresses are refused: simplydata writes only the file you name.", "convention")
+    "Web addresses are refused: simplydata writes only the file you name.", "starting value")
 BASIS["sdata.number_block keep_on_disk= (a .npy file)"] = _b(
     "Off: the numbers are read at once. keep_on_disk=True maps the .npy file read-only (np.load(mmap_mode=\"r\")) "
     "and copies the numbers the first time a word needs them.",
@@ -5766,7 +5806,7 @@ BASIS["f.find_limit_as"] = _b(
     "simplydata says so and gives the value from each.",
     "A limit in school maths and in most textbooks is two-sided; SymPy's own default (from above only) would give a "
     "value where the limit does not exist, such as 1/x at 0.", ("meurer2017",), "P4",
-    "goes_to= is a number, \"infinity\" or \"-infinity\".", "convention")
+    "goes_to= is a number, \"infinity\" or \"-infinity\".", "starting value")
 BASIS["f.find_taylor_series"] = _b(
     "Around 0, up to the power 4 (SymPy series with n = up_to_power + 1, the rest left out with removeO).",
     "around= another point; up_to_power= more or fewer powers.",
@@ -5777,9 +5817,9 @@ BASIS["sdata.find_area_under"] = _b(
     "SciPy integrate.quad (QUADPACK's adaptive Gauss-Kronrod rules, as R integrate()), with SciPy's own tolerances "
     "(1.49e-8).",
     "test_method=\"gauss\" (fixed_quad, 5 points); exactly=True (SymPy integrate).",
-    "QUADPACK (Piessens et al. 1983) is the standard library for one-dimensional integrals in SciPy, R and MATLAB; "
-    "R integrate() calls the same routines with a looser tolerance (about 1.2e-4).", ("piessens1983",), "P3",
-    "The formula has one letter (known= fixes others); SciPy's warnings are passed on as notes.", "published")
+    "QUADPACK (Piessens et al. 1983) is the standard library for one-dimensional integrals in SciPy and R; R "
+    "integrate() calls the same routines with a looser tolerance (about 1.2e-4).", ("piessens1983",), "P3",
+    "The formula has one letter (known= fixes others); SciPy's warnings are passed on as notes.", "convention")
 BASIS["sdata.find_area_under test_method="] = _b(
     "test_method=\"gauss\": Gauss-Legendre with 5 points (SciPy fixed_quad's own default), exact for polynomials up "
     "to the power 9.",
@@ -5791,17 +5831,18 @@ BASIS["sdata.find_volume_under"] = _b(
     "letter of between= is the outer one.",
     "None: the order of between= sets the order of the letters.",
     "Nested QUADPACK integrals are SciPy's standard for constant limits (Piessens et al. 1983).", ("piessens1983",),
-    "P3", "A range for every letter and no other.", "published")
+    "P3", "A range for every letter and no other.", "convention")
 BASIS["sdata.find_path_over_time"] = _b(
     "SciPy integrate.solve_ivp with RK45 (Dormand-Prince), relative and absolute tolerance 1e-6 as R deSolve; the "
     "table holds the times of time_step= (else the solver's own steps).",
     "test_method=\"LSODA\" (R deSolve's default), \"stiff\" (Radau), \"BDF\", \"DOP853\", \"RK23\"; exactly=True "
     "(SymPy dsolve).",
-    "RK45 is SciPy's and MATLAB's (ode45) default for problems that are not stiff (Dormand & Prince 1980); SciPy's own "
-    "tolerances (1e-3) are looser than R deSolve's (1e-6, Soetaert et al. 2010), which are used so that both agree.",
+    "RK45 is SciPy's and MATLAB's (ode45) default for problems that are not stiff (Dormand & Prince 1980); SciPy's "
+    "own relative tolerance (1e-3; its absolute one is 1e-6) is looser than R deSolve's (1e-6 for both; Soetaert et "
+    "al. 2010), which is used so that both agree.",
     ("dormand1980", "soetaert2010"), "P3",
     "Every value that changes has a start; letters that do not change need known=; the solver's failure is said.",
-    "published")
+    "convention")
 BASIS["sdata.find_path_over_time exactly="] = _b(
     "SymPy dsolve with the start as its initial condition, the answer written as simply as SymPy can (simplify).",
     "Without exactly=True: the path in numbers (solve_ivp).",
@@ -5826,7 +5867,7 @@ BASIS["nums.take_cosine_transform"] = _b(
     "None; SciPy's other types and scalings stay in SciPy (the manual shows the call).",
     "Type 2 is the DCT of Ahmed et al. (1974) and of image and sound compression; the orthonormal scaling keeps the "
     "sum of squares, so the sizes can be compared with the numbers.", ("ahmed1974",), "P3",
-    "Empty values are refused.", "published")
+    "Empty values are refused.", "convention")
 BASIS["grid.get_numbers_at_pairs"] = _b(
     "Positions count from 0, as everywhere in simplydata and in NumPy's indexing.",
     "keep_rows_by_position then keep_columns_by_position for the rectangle of the rows and columns.",
@@ -5860,7 +5901,7 @@ BASIS["grid.take_matrix_exp"] = _b(
     "SciPy linalg.expm (scaling and squaring with a Pade approximation).",
     "None: R Matrix::expm gives the same answer.",
     "The method of Al-Mohy & Higham (2009) is the standard in SciPy and MATLAB.", ("almohy2009",), "P3",
-    "A square grid without empty cells.", "published")
+    "A square grid without empty cells.", "convention")
 BASIS["table.find_nearest_rows_to"] = _b(
     "The straight-line (Euclidean) distance in the columns given, nearest first (SciPy spatial.KDTree).",
     "within= for every row up to a distance; how_many= for more rows.",
@@ -5879,7 +5920,7 @@ BASIS["table.find_fence_around"] = _b(
     "The convex hull from Qhull (SciPy spatial.ConvexHull), its corners in Qhull's order (anticlockwise).",
     "None: R chull() gives the same corners, clockwise.",
     "Quickhull (Barber et al. 1996) is the standard convex-hull algorithm in SciPy, MATLAB and R geometry.",
-    ("barber1996",), "P3", "At least 3 points that are not on one line.", "published")
+    ("barber1996",), "P3", "At least 3 points that are not on one line.", "convention")
 
 # ---------------------------------------------------------------- numbers phase, batch 4 (approved by Manish 2026-11-26)
 REFERENCES.update({
@@ -5902,7 +5943,7 @@ BASIS["sdata.solve exactly=True with a rule"] = _b(
     "< and > compare real numbers only; SymPy solveset's own default domain is the complex numbers, where a rule has "
     "no meaning.", ("meurer2017",), "P4",
     "One letter only; equations and rules are not mixed; the answer is written as ranges with their ends.",
-    "convention")
+    "starting value")
 BASIS["sdata.find_sum_of_series"] = _b(
     "The letter that counts is a whole number (a SymPy Symbol with integer=True), summed with SymPy summation; with "
     "no closed form, Sum.is_convergent decides whether it settles, and the decimal is bounded: the first terms "
@@ -5927,9 +5968,10 @@ BASIS['sdata.find_path_over_time equations="d2x/dt2 = ..."'] = _b(
     "by SciPy solve_ivp (RK45, tolerances 1e-6 as R deSolve).",
     "exactly=True: SymPy dsolve; test_method= as for first-order equations.",
     "Writing an equation of order n as n first-order equations is the standard route of every initial-value solver "
-    "(Soetaert et al. 2010 for R deSolve; SciPy solve_ivp takes first-order systems only).",
+    "(Soetaert et al. 2010 for R deSolve; SciPy solve_ivp takes first-order systems only). RK45 is the method of "
+    "Dormand & Prince 1980.",
     ("soetaert2010", "dormand1980"), "P3", "One second-order equation on its own; at_start= needs x and dx/dt.",
-    "published")
+    "convention")
 BASIS["grid.find_determinant exactly="] = _b(
     "Each number of the grid becomes the simplest fraction whose decimal is exactly that number (SymPy nsimplify, "
     "rational=True: 0.2 is 1/5); a number no short fraction gives back exactly (4 + 1e-15) keeps its exact binary "
@@ -5939,7 +5981,7 @@ BASIS["grid.find_determinant exactly="] = _b(
     "A decimal such as 0.2 cannot be held exactly by a float; the fraction it was typed as is what the reader "
     "means. Rounding every number to 15 digits first would change a number such as 4 + 1e-15 and could turn a grid "
     "with an inverse into one without, so such a number is kept exactly as stored.", ("meurer2017",), "P5",
-    "Grids up to 12 x 12 with a number in every cell.", "convention")
+    "Grids up to 12 x 12 with a number in every cell.", "starting value")
 BASIS["grid.take_inverse exactly="] = _b(
     "The exact inverse from SymPy (the numbers as fractions) is printed as fractions; the grid keeps their "
     "decimals, so the other grid words work on it.",
@@ -5953,7 +5995,7 @@ BASIS["grid.find_eigenvalues"] = _b(
     "exactly=True: SymPy eigenvals, for grids up to 6 x 6.",
     "LAPACK's symmetric eigensolver (Anderson et al. 1999) is faster and more accurate for symmetric grids and never "
     "gives a tiny imaginary part by rounding; biggest first matches R and the order readers expect.",
-    ("anderson1999",), "P3", "A square grid with no empty cells.", "published")
+    ("anderson1999",), "P3", "A square grid with no empty cells.", "convention")
 BASIS["grid.find_eigenvalues exactly="] = _b(
     "SymPy Matrix.eigenvals on the numbers as exact fractions, in the order of R eigen() (as without exactly=True), "
     "with how many times each comes; a real eigenvalue has no imaginary part, not a rounding remainder.",
@@ -5986,14 +6028,14 @@ BASIS["grid.solve_for"] = _b(
     "than columns usually has no exact answer, and least squares is the standard best fit (Lawson & Hanson 1995), as "
     "MATLAB a \\ b gives for a grid that is not square.", ("anderson1999", "lawson1995"), "P3",
     "A grid with no empty cells; b needs one number per row; a square grid with determinant 0 is refused with "
-    "with_best_fit=True named.", "published")
+    "with_best_fit=True named.", "convention")
 BASIS["grid.solve_for between="] = _b(
     "between=[0, None]: non-negative least squares, SciPy optimize.nnls (the active-set method of Lawson & Hanson). "
     "Other limits: SciPy optimize.lsq_linear with method=\"bvls\" (bounded-variable least squares).",
     "Without between=: least squares with no limits (linalg.lstsq).",
     "The active-set methods find which limits x touches one at a time and end after a limited number of steps, at the "
     "best answer up to rounding, as R nnls and MATLAB lsqnonneg (Lawson & Hanson 1995).", ("lawson1995",), "P3",
-    "Two values, each a number or None, the low one first; one right side only; not with exactly=True.", "published")
+    "Two values, each a number or None, the low one first; one right side only; not with exactly=True.", "convention")
 BASIS["grid.solve_for exactly="] = _b(
     "The numbers become the fractions they stand for (SymPy nsimplify, rational=True: 0.2 is 1/5), then SymPy LUsolve "
     "(a square grid) or solve_least_squares (a grid that is not square); x keeps the decimals of the exact answer.",
@@ -6008,7 +6050,7 @@ BASIS["grid.break_down"] = _b(
     "test_method=\"qr\", \"lu\", \"cholesky\", \"schur\", \"polar\", \"ldl\", \"hessenberg\" or \"qz\".",
     "Every grid, square or not, has a singular value decomposition, so the word works without a choice; the short "
     "form leaves out columns that multiply only zeros (Anderson et al. 1999).", ("anderson1999",), "P3",
-    "A grid with no empty cells.", "published")
+    "A grid with no empty cells.", "convention")
 BASIS["grid.break_down test_method="] = _b(
     "Each method is SciPy linalg's own call with its own defaults: lu gives grid = P L U, cholesky the upper triangle "
     "(as R chol() and MATLAB chol), schur the real form; qr is the short (economic) form, as R qr(); ldl's row order "
@@ -6073,7 +6115,7 @@ BASIS["grid.solve_for structure="] = _b(
     "Without structure=: SciPy linalg.solve on the whole grid.",
     "Cholesky is the standard method for a symmetric positive definite band, LU with pivoting (gbsv) otherwise "
     "(Anderson et al. 1999).", ("anderson1999",), "P3", "A square grid; not with between=, with_best_fit= or "
-    "exactly=.", "published")
+    "exactly=.", "convention")
 BASIS["grid.find_eigenvalues structure="] = _b(
     "Biggest first, as R eigen() for a symmetric grid; \"banded\" uses SciPy eigvals_banded, \"tridiagonal\" "
     "eigvalsh_tridiagonal.",
@@ -6210,7 +6252,8 @@ BASIS["grid.convolve_with row_weights="] = _b(
 
 # ---------------------------------------------------------------- families for 100 %: bases of the batch A choices
 # Table words (data handling, not statistical methods): each choice follows pandas or Polars, or says plainly where
-# the two differ and which one simplydata follows on both engines; no study fixes them, so they are conventions.
+# the two differ and which one simplydata follows on both engines; we know of no study of them, so they are
+# conventions.
 BASIS["table.get_different_values_in"] = _b(
     "The different values in the order they first turn up in the table, empty cells left out with a note (pandas "
     "Series.unique(), Polars unique(maintain_order=True)); a column of numbers gives sdata.number_list, any other a "
@@ -6447,8 +6490,7 @@ REFERENCES.update({
                          "Computer Physics Communications 181:259-270.", doi="10.1016/j.cpc.2009.09.018"),
 })
 
-_SCIPY_STATS_OWN = ("SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this "
-                    "choice.")
+_SCIPY_STATS_OWN = ("SciPy's own default (scipy.stats), so the numbers agree with SciPy's.")
 
 # ---- find_summary_of: the scipy.stats summaries
 BASIS['table.find_summary_of show="geometric standard deviation"'] = _b(
@@ -6475,7 +6517,7 @@ BASIS['table.find_summary_of show="l-moment k"'] = _b(
     "lambda_1 and lambda_2 as they are and the higher ones as ratios, which is how simplydata names them.",
     ("hosking1990",), "P3",
     "At least k values; the ratios need at least 3 (or 4) values that differ, otherwise the cell is left empty.",
-    "published")
+    "convention")
 BASIS['table.find_summary_of show="central moment k"'] = _b(
     "The average of (value - average)^k, divided by n (SciPy moment, its default center=None: around the average).",
     "show=[\"cumulant k\"] for the unbiased k-statistic; show=[\"variance\"] for the variance with n - 1.",
@@ -6594,20 +6636,20 @@ BASIS['table.compare_shapes_of test_method="epps-singleton"'] = _b(
     "fewer than 25 values).",
     "Leave test_method= out for Kolmogorov-Smirnov; \"cramer-von mises\" or \"anderson-darling\".",
     "Epps & Singleton 1986 recommend these two points and give the correction; the test works on characteristic "
-    "functions, so it also suits values with many ties.", ("epps1986",), "P1",
-    "Two groups of at least 5 values each.", "published")
+    "functions, so it also suits values with many ties.", ("epps1986",), "P3",
+    "Two groups of at least 5 values each.", "convention")
 BASIS['table.compare_shape_to test_method="skewness"'] = _b(
     "D'Agostino's test of the skewness alone (SciPy skewtest, as R moments::agostino.test()).",
     "Leave test_method= out for Shapiro-Wilk; \"kurtosis\", \"dagostino\" (skewness and kurtosis together), "
     "\"jarque-bera\".",
     "D'Agostino 1970 gives the transformation that makes the sample skewness close to normal from 8 values, which "
-    "SciPy and R use.", ("dagostino1970",), "P3", "At least 8 values.", "published")
+    "SciPy and R use.", ("dagostino1970",), "P3", "At least 8 values.", "convention")
 BASIS['table.compare_shape_to test_method="kurtosis"'] = _b(
     "The Anscombe-Glynn test of the kurtosis alone (SciPy kurtosistest, as R moments::anscombe.test()); SciPy's "
     "warning below 20 values is left out, as R gives the same z without it.",
     "Leave test_method= out for Shapiro-Wilk; \"skewness\", \"dagostino\", \"jarque-bera\".",
     "Anscombe & Glynn 1983 give the transformation of the sample kurtosis that SciPy and R use.", ("anscombe1983",),
-    "P3", "SciPy's smallest size (5 values).", "published")
+    "P3", "SciPy's smallest size (5 values).", "convention")
 BASIS['table.compare_counts_to test_method="g"'] = _b(
     "The G-test (SciPy power_divergence(lambda_=\"log-likelihood\")), as R DescTools::GTest(); \"freeman-tukey\", "
     "\"neyman\", \"modified g\" and \"cressie-read\" (lambda 2/3) are the other lambda_ values.",
@@ -6620,7 +6662,7 @@ BASIS["table.compare_spreads_of test_method=\"o'brien\""] = _b(
     "then f_oneway).",
     "Leave test_method= out for Levene's test centred on the median; \"bartlett\", \"fligner\".",
     "O'Brien 1981 turns each value into a score whose group average is the group's variance, so the ordinary ANOVA "
-    "tests the spreads.", ("obrien1981",), "P3", "At least 3 values in each group.", "published")
+    "tests the spreads.", ("obrien1981",), "P3", "At least 3 values in each group.", "convention")
 
 # ---- correlation, rates, intervals, combined p-values
 BASIS['table.find_correlation_between test_method="chatterjee xi"'] = _b(
@@ -6633,8 +6675,8 @@ BASIS['table.find_correlation_between test_method="chatterjee xi"'] = _b(
     "so the answer repeats for the same table but can change when the rows are reordered; simplydata prints a note "
     "saying so when the first column has ties.", ("chatterjee2021",), "P3", "At least 3 rows with both values.", "convention")
 BASIS['table.find_correlation_between test_method="weighted kendall"'] = _b(
-    "SciPy weightedtau's hyperbolic weights, ranked by both columns (rank=True): the pairs near the top of the "
-    "ranking count most; no p-value.",
+    "SciPy weightedtau's hyperbolic weights (1 for the first rank, 1/2 for the second, 1/3 for the third ...), "
+    "ranked by both columns (rank=True): the pairs near the top of the ranking count most; no p-value.",
     "test_method=\"kendall\" for the unweighted tau-b, with a p-value.",
     "Vigna 2015 defines the weighted tau and the hyperbolic weights SciPy uses by default. " + _SCIPY_STATS_OWN,
     ("vigna2015",), "P3", "At least 3 rows with both values.", "convention")
@@ -6740,7 +6782,7 @@ BASIS["table.fit_distribution_to censored_by="] = _b(
     "This is the standard likelihood for right-censored data (Kalbfleisch & Prentice 2002); simplydata polishes "
     "SciPy's search so the answers agree with R to about 5 digits.", ("kalbfleisch2002", "delignette2015"), "P3",
     "A yes/no column; at least 2 values that are not censored; smooth distributions only; no standard errors (no "
-    "package simplydata uses gives them for a censored fit).", "published")
+    "package simplydata uses gives them for a censored fit).", "convention")
 BASIS['sdata.distribution "studentized range"'] = _b(
     "Every SciPy distribution by a plain name, with a plain name for each parameter: here k is groups= and df "
     "degrees_of_freedom=; SciPy's names work too.",
@@ -6939,7 +6981,7 @@ BASIS["sdata.solve test_method=\"fixed point\""] = _b(
     "The equation needs the letter alone on the left (x = g(x)); an iteration that does not settle, or an answer "
     "that does not meet the equation, is refused; an answer outside between= gets a note.", "convention")
 _ROOT_TIGHT = ("SciPy's own tolerance for these solvers stops at about 6e-6, far looser than solve's other methods "
-               "(1e-12, as R uniroot), so a tight one is used and every equation is checked at the answer. ")
+    "(1e-12, as R uniroot(tol = 1e-12)), so a tight one is used and every equation is checked at the answer. ")
 _ROOT_OTHERS = ("Without test_method=: exact linear algebra for straight-line equations, else Powell's hybrid method "
                 "(MINPACK hybrd); test_method=\"broyden\", \"levenberg-marquardt\" and the other solvers of SciPy "
                 "root.")
@@ -6955,7 +6997,7 @@ BASIS["sdata.solve test_method=\"diagonal broyden\""] = _b(
     "Each equation as left minus right, solved by SciPy root(method=\"diagbroyden\") from start= to a tight "
     "tolerance (fatol 1e-12) and up to 5000 steps; SciPy's own default stops at about 6e-6.",
     _ROOT_OTHERS,
-    _ROOT_TIGHT + "The diagonal Broyden method is SciPy's; no published comparison fixes these settings.",
+    _ROOT_TIGHT + "The diagonal Broyden method is SciPy's; we know of no published comparison of its settings.",
     (), "P5", _ROOT_CHECKS, "starting value")
 BASIS["sdata.solve test_method=\"anderson mixing\""] = _b(
     "Each equation as left minus right, solved by SciPy root(method=\"anderson\") from start= to a tight tolerance "
@@ -6998,7 +7040,7 @@ BASIS["table.fit_curve always="] = _b(
     "Pool adjacent violators gives the least-squares curve that never goes down (Ayer et al. 1955); ordering the "
     "ties as R isoreg() does makes the fitted values equal R's $yf.",
     ("ayer1955",), "P3",
-    "No of_degree= or of_kind= with always=; weights= above 0 in every row used.", "published")
+    "No of_degree= or of_kind= with always=; weights= above 0 in every row used.", "convention")
 
 # ---- find_best_pairing
 BASIS["sdata.find_best_pairing"] = _b(
@@ -7011,7 +7053,7 @@ BASIS["sdata.find_best_pairing"] = _b(
     ("crouse2016",), "P3",
     "Empty cells are pairs that are not allowed, and a grid where they leave no full pairing is refused; infinite "
     "numbers are refused; rows or columns left free are said; test_method= is refused without with_distances=.",
-    "published")
+    "convention")
 BASIS["sdata.find_best_pairing with_distances="] = _b(
     "The Fast Approximate QAP method (Vogelstein et al. 2015), SciPy quadratic_assignment's default; "
     "test_method=\"2-opt\" swaps places instead.",
@@ -7051,7 +7093,7 @@ BASIS["sdata.find_volume_under test_method=\"quasi monte carlo\""] = _b(
 # ---- find_path_between_ends
 BASIS["sdata.find_path_between_ends"] = _b(
     "SciPy integrate.solve_bvp on 101 evenly spaced places in the table, with a straight line between the known ends "
-    "as the first guess and a tolerance of 1e-8 (SciPy's own default is 1e-3), as R bvpSolve's 1e-6 or tighter.",
+    "as the first guess and a tolerance of 1e-8, tighter than SciPy's own default (1e-3) and R bvpSolve's (1e-6).",
     "step= for other places in the table; known= fixes other letters.",
     "solve_bvp is the collocation with control of the residual of Kierzenka & Shampine 2001 (MATLAB bvp4c). A "
     "straight line is the simplest guess that meets both ends; the 101 places and the tolerance are simplydata's "
@@ -7157,7 +7199,7 @@ _CURVE_CHOICE = ("The curve made by curve_through_points (by default a cubic spl
                  "ends, as R splinefun(method = \"natural\")), ")
 _CURVE_WHY = "The numbers are those of the SciPy spline itself, so they agree with SciPy and with R splinefun. "
 BASIS["curve.find_value_at"] = _b(
-    _CURVE_CHOICE + "read at the places: SciPy BSpline called there, as splev and R predict(splinefun(...)); places "
+    _CURVE_CHOICE + "read at the places: SciPy BSpline called there, as splev and R splinefun(...)(x); places "
     "outside the points are empty, with a note.",
     "A path (in_order=True) takes the fraction along it; a surface takes find_value_at(x, y).",
     _CURVE_WHY + "A curve carried on beyond its points is guesswork.", (), "P3",
@@ -7250,8 +7292,8 @@ BASIS["f.make_simpler by="] = _b(
     "Each value is one of SymPy's own simplifiers with SymPy's own defaults: \"logs\" is logcombine, which joins "
     "logs only where the letters allow it (force=False), and \"trig rules\" is fu.",
     "Without by=: SymPy simplify, which tries many of them and keeps the shortest.",
-    "SymPy's defaults never change a formula into one that is wrong for some values (log(x) + log(y) is log(x*y) "
-    "only for positive x and y); letters_are= says what a letter is, so the step may go further.",
+    "With SymPy's defaults logs are joined only where that is right for every value the letters may take (log(x) + "
+    "log(y) is log(x*y) only for positive x and y); letters_are= says what a letter is, so the step may go further.",
     ("meurer2017",), "P3", "The plain name or SymPy's name of the simplifier.", "convention")
 BASIS["f.turn_into_sum by="] = _b(
     "Each value is one of SymPy's expand_* functions with SymPy's own defaults: \"logs\" (expand_log) splits a log "
@@ -7274,7 +7316,7 @@ BASIS["f.take_transform"] = _b(
     "Where a Laplace or Mellin transform holds is part of its answer, as in the tables of Abramowitz and Stegun "
     "(1964, chapter 29); the letters are the ones tables use, and the Fourier convention with 2*pi in the power "
     "has the same form forwards and back.",
-    ("meurer2017",), "P3",
+    ("meurer2017", "abramowitz1964"), "P3",
     "The name or SymPy's name of the transform; to_letter= must be a new letter; an unworked answer is refused.",
     "convention")
 BASIS["f.check_if_always between="] = _b(
@@ -7350,7 +7392,7 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
     "Without whole_numbers_only=: the Wronskian (SymPy wronskian).",
     "SymPy's own default (zero=True) puts 0 in for the letter, which gives a number where a reader of a "
     "difference-equation text expects the formula; the formula at 0 is then find_value_at(n=0).",
-    ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "convention")
+    ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "starting value")
 
 # ---- Batch 29 (approved by Manish 2026-11-28, hand-over classes M1-M8): SymPy's matrix steps on grids. Where NumPy
 # and SciPy have no call, a grid of numbers goes to SymPy as exact fractions (as find_permanent), so no rounding tips
@@ -7397,7 +7439,8 @@ BASIS["grid.check_if_grid_is kind=\"positive definite\""] = _b(
     "every kind.",
     "Whether an eigenvalue is 0 decides semidefinite against definite; in decimals an eigenvalue that is 0 in theory "
     "comes out as about 1e-16, so a tolerance of the size of rounding is needed. NumPy matrix_rank uses this one for "
-    "the same question (is a singular value 0); no study fixes it, so within= changes it.", (), "P4",
+    "the same question (is a singular value 0); we know of no study that settles it, so within= changes "
+    "it.", (), "P4",
     "A square grid for the kinds that need one (otherwise the answer is No, with the reason); up to 12 x 12 for "
     "\"diagonalizable\" and \"power becomes zero\".", "starting value")
 BASIS["grid.break_down test_method=\"diagonal form\""] = _b(
@@ -7584,8 +7627,9 @@ BASIS["table.turn_into_standard_characters"] = _b(
     "Unicode normal form NFC (letters and accents joined where Unicode has one character), pandas str.normalize "
     "(Python unicodedata) on both engines.",
     "form=\"NFD\", \"NFKC\" or \"NFKD\".",
-    "NFC is the form the Unicode standard recommends for storing and comparing text and the one most systems write "
-    "(Unicode Standard Annex 15); one parent library on both engines gives one answer.",
+    "NFC is the form the W3C recommends for text on the web, as Unicode Standard Annex 15 reports; two texts that "
+    "look the same can be compared only when both are in one form; one parent library on both engines gives one "
+    "answer.",
     ("unicode_uax15",), "P3", "A column of text.", "published")
 BASIS["table.change_part_of_date_in"] = _b(
     "The one part given is set and every other part kept (Polars dt.replace() on both engines); a date that would "
@@ -7684,7 +7728,7 @@ BASIS["sdata.use_memory_up_to"] = _b(
 
 # Memory batch 2: the Python words that work on all pairs of rows check their working memory before they start
 # (bytes measured for each word; the 2 GB of one word, sdata.use_memory_up_to), and two plain limits on time
-_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, or "
+_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB for one word, or "
               "less when under 4 GB is free; simplydata's own limit) it is refused with a sentence that names "
               "the size and the way out{way}. The check never changes an answer.")
 _PY_MEMORY_CHECKS = {
@@ -7781,13 +7825,13 @@ BASIS["use_colour_scale colour_below="] = _b(
     "Showing results: a colour of its own marks the numbers beyond the scale instead of hiding them in the end "
     "colour.", (), "P5", "A colour name matplotlib knows.", "convention")
 BASIS["use_colour_scale colour_above="] = _b(
-    "Numbers above the high end get the colour given (Colormap.with_extremes(over=)), with an arrow of that colour "
-    "at the top of the colour bar.",
+    "Numbers above the high end get the colour given (matplotlib Colormap.with_extremes(over=)), with an arrow of "
+    "that colour at the top of the colour bar.",
     "colour_below= for the low end.",
     "Showing results: a colour of its own marks the numbers beyond the scale.", (), "P5",
     "A colour name matplotlib knows.", "convention")
 BASIS["use_colour_scale colour_for_empty_cells="] = _b(
-    "Empty cells drawn in the colour given (Colormap.with_extremes(bad=)) instead of being left out.",
+    "Empty cells drawn in the colour given (matplotlib Colormap.with_extremes(bad=)) instead of being left out.",
     "Leave it out: empty cells stay blank.",
     "Showing results: a missing value then shows as missing rather than as the background.", (), "P5",
     "A colour name matplotlib knows.", "convention")
@@ -7993,7 +8037,8 @@ BASIS["draw_boxes whiskers_reach="] = _b(
     "such as [5, 95] (NumPy's linear percentiles), or \"all values\" (0 to 100); each whisker ends at the furthest "
     "value inside that reach, and values beyond it are drawn as lone dots.",
     "1.5 (normal); [5, 95] or [10, 90] for percentile whiskers; \"all values\" for no lone dots.",
-    "Showing results: the reach of the whiskers says which values count as far away; the help names it.",
+    "Showing results: the reach of the whiskers says which values count as far away, and it differs between programs "
+    "(Frigge, Hoaglin & Iglewicz 1989); the help names it.",
     ("frigge1989",), "P3", "A number above 0, two percents from low to high between 0 and 100, or \"all values\".",
     "convention")
 BASIS["draw_boxes median=, middle_half=, whisker_ends="] = _b(
@@ -8273,586 +8318,640 @@ BASIS["draw_bars with_table_under="] = _b(
 
 # ---- statsmodels batches 1 to 7 and their follow-ups (2026-12-03): the settings of the parent's own call, as the
 # underneath entries in _underneath/statsmodels_batches.py name them; each is the parent's default or the setting
-# its tests and R use, so results agree with the package named (no study fixes them)
+# its tests and R use, so results agree with the package named (we know of no study of them)
 BASIS['table.compare_shape_to test_method="anderson-darling"'] = _b(
-    "the Anderson-Darling test with the average and standard deviation estimated from the values, and its p-value "
-    "from Stephens' formulas (statsmodels normal_ad, as R nortest::ad.test()).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_shape_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The Anderson-Darling test against a normal distribution whose average and standard deviation are estimated from "
+    "the values, with its p-value from Stephens' formulas (statsmodels normal_ad, as R nortest::ad.test()).",
+    "Leave test_method= out for the Shapiro-Wilk test.",
+    "The test compares the whole shape and gives the far ends extra weight, so take it when it matters that very low "
+    "or very high values fit. Stephens 1974 describes the form for an average and spread estimated from the data, "
+    "and found tests of this kind competitive in power. The settings are those of statsmodels and R nortest.",
     ("stephens1974", "sm_normal_ad"), "P3", "", "convention")
 BASIS['table.add_adjusted_p_value_column test_method="two-stage"'] = _b(
-    "the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels "
-    'fdrcorrection_twostage(method="bky")); R p.adjust() has no two-stage method.',
-    'Leave out the option for the word\'s usual method; sdata.help("add_adjusted_p_value_column") lists the other '
-    "values and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels "
+    'fdrcorrection_twostage(method="bky"), its own default); R p.adjust() has no two-stage method.',
+    "Leave test_method= out for Holm's method; \"benjamini-hochberg\" is the usual false discovery rate.",
+    "The first stage estimates how many of the tests have no real effect, and the second uses that number to be less "
+    "strict. Benjamini, Krieger & Yekutieli 2006 prove that it keeps the false discovery rate, and in their "
+    "simulations it found more than the one-stage method. Take it when you expect many real effects among many "
+    "tests; take Holm's method when even one false alarm matters.",
     ("benjamini2006", "sm_fdr_twostage"), "P3", "", "convention")
 BASIS['table.find_correlation_between test_method="normal scores"'] = _b(
-    "rows with an empty cell in either column are left out first, as for the other correlations.",
-    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Pearson's r of the normal scores: each value's rank divided by n + 1, turned into the place it has on a bell "
+    "curve (statsmodels corr_normal_scores). Rows with an empty cell in either column are left out first, as for the "
+    "other correlations.",
+    "Leave test_method= out for Pearson's r; \"spearman\" uses the ranks themselves.",
+    "Only the order of the values counts, so a few far-out values pull it little, and any link that keeps going one "
+    "way is seen (Boudt, Cornelissen & Croux 2012). Take it for skewed values; keep Pearson's r when the sizes "
+    "themselves matter, because the scores leave them out.",
     ("boudt2012", "sm_corr_normal_scores"), "P3", "", "convention")
 BASIS["table.add_previous_value_column rows_back="] = _b(
-    "one column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each; statsmodels "
-    "lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.",
-    'Leave out the option for the word\'s usual method; sdata.help("add_previous_value_column") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "One column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each (as pandas "
+    "shift()); statsmodels lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.",
+    "Leave rows_back= out for the row just before.",
+    "A model that uses the past often needs several earlier values at once. The first rows have no earlier row, so "
+    "their cells stay empty: a 0 would read as a measurement.",
     ("sm_lagmat",), "P3", "", "convention")
 BASIS['table.compare_shapes_of test_method="runs"'] = _b(
-    "with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger "
-    "p-value; simplydata says so in a sentence instead of statsmodels' printed note.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_shapes_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The Wald-Wolfowitz runs test of two groups (statsmodels runstest_2samp). With tied values across the groups "
+    "statsmodels tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence "
+    "instead of statsmodels' printed note.",
+    "Leave test_method= out for the Kolmogorov-Smirnov test.",
+    "All values are put in order and the test counts how often the group changes: few changes mean that the groups "
+    "lie apart (Wald & Wolfowitz 1940). It looks for any kind of difference and names none. With many tied values "
+    "the answer rests on how the ties are put in order, so take the Kolmogorov-Smirnov test then.",
     ("wald1940", "sm_runstest_2samp"), "P3", "", "convention")
 BASIS['table.compare_each_pair_of based_on="percents" against='] = _b(
-    "the against= group first, the others in sorted order: one row for each against the control. chi-square tests of "
-    "each pair without continuity correction, adjusted by Holm's method (statsmodels "
-    'proportions_chisquare_pairscontrol, as R prop.test(correct = FALSE) with p.adjust("holm")).',
-    'Leave out the option for the word\'s usual method; sdata.help("compare_each_pair_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("holm1979", "sm_pairscontrol"), "P3", "", "convention")
+    "The against= group first, the others in sorted order: one row for each group against the control. Chi-square "
+    "tests of each pair without continuity correction, adjusted by Holm's method (statsmodels "
+    'proportions_chisquare_pairscontrol(multitest_method="holm"), as R prop.test(correct = FALSE) with '
+    'p.adjust("holm")).',
+    "Leave against= out to compare every pair.",
+    "Comparing each group with the control only asks fewer questions than comparing all pairs, so the adjustment "
+    "costs less. Holm's method is simplydata's own choice, the same as in its other pair words; statsmodels' own "
+    "default is the Holm-Sidak method. Holm's method holds however the tests are linked with each other (Holm 1979).",
+    ("holm1979", "sm_pairscontrol"), "P5", "", "starting value")
 BASIS["table.check_steady_over_time a list of columns"] = _b(
-    "the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant "
+    "The Engle-Granger test: the first column on the others, then a unit-root test of what is left, with a constant "
     '(statsmodels coint(trend="c")); around="straight line" adds a trend (trend="ct").',
-    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; "
-    "the picture of a drunk and her dog (Murray 1994) explains wandering together.",
+    "One column name tests that column alone.",
+    "Two series can each wander and still never drift far apart; this test asks whether they do (Engle & Granger "
+    "1987), and Murray 1994 explains it with a drunk and her dog. The first column is the one explained, so another "
+    "order of the columns can give another answer. The p-value is MacKinnon's (1994, with the tables of 2010), as "
+    "coint reads it.",
     ("engle1987", "mackinnon1994", "mackinnon2010", "murray1994", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
-    "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
-    "CanCorr.corr_test() (as R cancor() for the correlations).",
-    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Canonical correlations, with rows left out when any of the columns is empty; the tests are Wilks' lambda F "
+    "tests of statsmodels CanCorr.corr_test() (as R cancor() for the correlations).",
+    "Two column names give one ordinary correlation.",
+    "Take it when both sides are sets of columns, such as soil measures and plant measures: it finds the weighted "
+    "sum of each list that go together most strongly (Hotelling 1936). These sums are chosen to fit the rows at "
+    "hand, so with few rows for many columns the first correlation looks stronger than it would in new rows.",
     ("hotelling1936", "sm_cancorr"), "P3", "", "convention")
 BASIS["table.explain a list of columns"] = _b(
-    "one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
+    "One least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
     'using= column (mv_test(), as R anova(test = "Pillai")).',
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "One column name gives the model of that column alone.",
+    "It answers with one test whether a using= column matters for any of the outcomes, instead of one test for each "
+    "outcome (Pillai 1955). The effects are the same as in separate models. It does not say which outcome differs: "
+    "look at the model of each one for that.",
     ("pillai1955", "sm_mv_test"), "P3", "", "convention")
 BASIS["table.explain split_gap_between="] = _b(
-    "the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): "
-    "the gap, the part the using= columns explain and the part they do not.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold(), "
+    "its own default): the gap, the part the using= columns explain and the part they do not.",
+    "Leave split_gap_between= out for the ordinary model, with the group as one of the using= columns.",
+    "It splits the difference of two groups' averages into a part that goes with the using= columns and a rest "
+    "(Oaxaca 1973; Blinder 1973). The rest is not proof of unequal treatment: everything that was not measured is in "
+    "it too. Another reference model would give another split.",
     ("oaxaca1973", "blinder1973", "sm_oaxaca"), "P3", "", "convention")
 BASIS["table.compare_forecasts_for two methods"] = _b(
-    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step "
+    "The Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step "
     "errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 to 12 steps ahead, so "
     "they are linked and the p-value is too small.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_forecasts_for") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave the two methods out to compare all the usual ones by their errors, without a test; check_on_last= holds "
+    "back more or fewer rows.",
+    "It asks whether one method's errors are smaller than the other's by more than chance (Diebold & Mariano 1995; R "
+    "uses the form of Harvey, Leybourne & Newbold 1997 for few errors). Twelve linked errors are little to go by, so "
+    "read a small p-value as a hint that needs more held-back rows, not as proof.",
     ("diebold1995", "harvey1997", "r_dm_test"), "P3", "", "convention")
 BASIS["table.explain repeats_every="] = _b(
-    "a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value "
-    "(knots 0.5 and 12.5 for months 1 to 12), fitted by REML.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("wood2011", "r_mgcv_cc"), "P3", "", "convention")
+    'A cyclic cubic spline (R mgcv, bs = "cc") whose ends are one cycle apart, starting half the smallest gap before '
+    "the first value (for months numbered 1 to 12 that is 0.5 and 12.5), fitted by REML.",
+    "Leave repeats_every= out and name the column in curve_for= for a curve that need not end where it began.",
+    "Take it for a column that starts again, such as month of the year, hour of the day or wind direction: the curve "
+    "ends at the height where it began. The half gap at the ends is simplydata's own choice; it keeps December as "
+    "far from January as any two months. REML is used as for curve_for= (Wood 2011), where mgcv's own default is "
+    "GCV.",
+    ("wood2011", "r_mgcv_cc"), "P5", "", "starting value")
 BASIS["table.compare_counts_to expected=a fitted distribution"] = _b(
-    "one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for "
-    "each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_counts_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("delignette2015", "scipy_chisquare"), "P3", "", "convention")
+    "One cell for each value that turns up, the first and the last holding the tails. One degree of freedom less for "
+    "each fitted parameter (SciPy chisquare(ddof=)).",
+    "expected= as a list of shares, for counts you expect beforehand.",
+    "A distribution fitted to the same data always lies closer to them than one named beforehand, so each fitted "
+    "parameter takes one degree of freedom away. One cell for each value is simplydata's own choice; R "
+    "fitdistrplus::gofstat() (Delignette-Muller & Dutang 2015) joins values into wider cells by a rule of its own, "
+    "so its answer can differ. Few expected counts in a cell make the p-value rough.",
+    ("delignette2015", "scipy_chisquare"), "P5", "", "starting value")
 BASIS["table.check_model_of sorted_by="] = _b(
-    "with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with "
+    "With sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with "
     "rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and "
     "Hansen's test.",
-    'Leave out the option for the word\'s usual method; sdata.help("check_model_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave sorted_by= out when the rows have no order; without rows_back= statsmodels chooses how many rows back to "
+    "look.",
+    "Rows measured one after another are often alike, and the model's standard errors are then wrong. Breusch 1978 "
+    "and Godfrey 1978 look for links several rows back, Engle 1982 for a spread that changes with time, and "
+    "OLS-CUSUM (Ploberger & Krämer 1992) and Hansen 1992 for effects that do not stay the same. Without a real order "
+    "of the rows these tests mean nothing.",
     ("breusch1978", "godfrey1978", "engle1982", "ploberger1992", "hansen1992", "sm_bg"), "P3", "", "convention")
 BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)'] = _b(
     "statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R "
     "lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is "
-    "R lmtest::harvtest() (without R, statsmodels' recursive residuals from row k on, all n - k of them, with a "
-    "one-sample t-test, the same test): statsmodels 0.15 linear_harvey_collier() takes its t-test from index 3 "
-    "whatever the number of model values k, so its answer differs from Harvey & Collier (1977) and R whenever the "
-    "model does not have exactly 3 values.",
-    'Leave out the option for the word\'s usual method; sdata.help("check_model_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "R lmtest::harvtest(); without R the same test is worked out from statsmodels' recursive residuals (a one-sample "
+    "t-test of all n - k of them, k the number of model values). statsmodels 0.15 linear_harvey_collier() leaves out "
+    "the first 3 whatever k is, so its answer is the same as R's only for a model with exactly 3 values.",
+    "With sorted_by= the rows are put in that order first.",
+    "Three questions about rows in an order: does the line fit the middle rows better than all rows (Utts 1982), is "
+    "the spread larger in the second half (Goldfeld & Quandt 1965), and do the errors drift to one side (Harvey & "
+    "Collier 1977)? They mean something only when the order of the rows does.",
     ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier", "r_harvtest"), "P3",
     "Without sorted_by=, a flag of one of these three gets a note that it reads the rows in table order, so the "
     "flag may come from how the table is sorted; on a table sorted by group it can mean the rows of a group are "
     "alike, and the note points to grouped_by= (statistics book, chapter 9).", "convention")
 BASIS['table.explain robust_errors="in time order"'] = _b(
-    "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
-    'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
-    "= FALSE)).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; the lag rule is Newey "
-    "and West's (1994), the one statsmodels uses in S_hac_simple, and the printout names the method.",
+    'Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, '
+    "lag = , prewhite = FALSE, adjust = FALSE)), looking back floor(4 (n / 100)^(2/9)) rows unless rows_back= gives "
+    "the number.",
+    "Leave robust_errors= out for the model's own errors; robust_errors=True allows for unequal spread only.",
+    "Take it when rows next to each other in time are alike: the effects stay the same and only their errors change "
+    "(Newey & West 1987). The number of rows back is statsmodels' rule, after Newey & West 1994, whose simulations "
+    "still found the error rate off at times; short series need care.",
     ("neweywest1987", "neweywest1994", "sm_cov_hac"), "P3", "", "convention")
 BASIS['table.explain robust_errors=["a", "b"]'] = _b(
-    'two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" '
-    "with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Two-way cluster-robust errors: rows may be alike when they share a value of the first column, and also when "
+    'they share a value of the second, such as country and year (statsmodels cov_type="cluster" with two group '
+    "columns, as R sandwich::vcovCL(cluster = ~ a + b)).",
+    "One column name for rows alike in one way.",
+    "Take it when rows are alike in two ways and neither group sits inside the other (Cameron, Gelbach & Miller "
+    "2011). The effects do not change, only their errors. The method counts on many groups in both columns; with few "
+    "groups the errors come out too small.",
     ("cameron2011", "sm_cov_cluster_2groups"), "P3", "", "convention")
 BASIS['table.explain robust_errors=["a", "in time order"]'] = _b(
-    'Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").',
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Newey-West errors within each group of the first column, rows in table order (statsmodels "
+    'cov_type="hac-panel").',
+    'robust_errors="in time order" for one series; one column name for rows alike in any way within a group.',
+    "Take it for several series in one table, such as sales by day in each of several shops: rows close in time "
+    "within a group may be alike (Newey & West 1987), and the groups are taken as separate from each other. When all "
+    "groups feel the same events in the same week, that last point does not hold.",
     ("neweywest1987", "sm_cov_nw_panel"), "P3", "", "convention")
 BASIS['table.compare_models test_method="j"'] = _b(
     "Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= "
     "model (statsmodels compare_j, as R lmtest::jtest()).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave test_method= out when one model has all the columns of the other; a list of models in using= gives an AIC "
+    "table.",
+    "Take it when neither model holds all the columns of the other, so the usual F test does not fit. It gives one "
+    "model the other's predictions as an extra column and asks whether they help (Davidson & MacKinnon 1981). Both "
+    "models can fail, or neither; the test then names no winner.",
     ("davidson1981", "sm_compare_j"), "P3", "", "convention")
 BASIS['table.compare_models test_method="cox"'] = _b(
-    'Cox\'s test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the '
+    "Cox's test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method=\"combined model\" is the "
     "encompassing test (compare_encompassing, as R lmtest::encomptest()).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    '"j" or "combined model"; leave test_method= out when one model has all the columns of the other.',
+    "Like the J test it is for two models of which neither holds all the columns of the other. It asks whether one "
+    "model can account for how well the other fits (Pesaran 1974); the combined model puts the columns of both "
+    "together and tests what the other adds (Mizon & Richard 1986). The tests can disagree, so choose one before you "
+    "look.",
     ("pesaran1974", "mizon1986", "sm_compare_cox"), "P3", "", "convention")
 BASIS['table.forecast trend="automatic", season="automatic"'] = _b(
-    'R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".',
-    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ", its own default.',
+    'Leave them out for Holt-Winters; trend=False or season="multiplied" to name the form yourself.',
+    "Take it when you do not know which kind of trend or season the series has: ets fits the forms and keeps the one "
+    "with the smallest AICc (Hyndman et al. 2008; Hyndman & Khandakar 2008). Name the form yourself when you know "
+    "it, or when the series is too short to tell the forms apart.",
     ("hyndman2008", "hyndman2008auto", "r_ets"), "P3", "", "convention")
 BASIS['table.forecast test_method="season removed first"'] = _b(
-    "STL with s.window = 7 takes the season out, ets chooses the form for what is left, and the season is put back (R "
-    "forecast::stlf()).",
-    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("cleveland1990", "r_stlf"), "P3", "", "convention")
+    "STL with s.window = 7 takes the season out, ets chooses the form for what is left, and the season is put back "
+    "(R forecast::stlf(s.window = 7)).",
+    "Leave test_method= out for Holt-Winters, which carries the season inside the model.",
+    "Take it for a season that slowly changes its shape, or one with many steps, such as weeks in a year: STL lets "
+    "the season change from year to year (Cleveland et al. 1990), and the forecast repeats its last cycle. The 7 is "
+    "simplydata's own choice, the same as in add_trend_and_season(); stlf's own default starts at 11 (forecast "
+    "9.1.0).",
+    ("cleveland1990", "r_stlf"), "P5", "", "starting value")
 BASIS["table.forecast using="] = _b(
     "ARIMA with the using= columns as regressors, fitted by maximum likelihood (R forecast::Arima(xreg =, method = "
     '"ML")), as statsmodels SARIMAX(exog=).',
-    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave using= out to forecast from the series alone.",
+    "Take it when another column helps to explain the series and its coming values are known or planned, such as "
+    "price or holidays; ARIMA looks after the links in time that are left (Durbin & Koopman 2012). When the coming "
+    "values of using= are guesses themselves, the interval is too narrow, because it takes them as sure.",
     ("durbin2012", "r_arima", "sm_sarimax"), "P3", "", "convention")
 BASIS["table.forecast a list of columns"] = _b(
-    "a vector autoregression with a constant and rows_back= past values of every column (statsmodels "
-    "VAR(...).fit(2)).",
-    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "A vector autoregression with a constant and rows_back= past values of every column (statsmodels "
+    "VAR(...).fit(rows_back)).",
+    'rows_back="automatic" chooses the number by AIC; wander_together=True for series that wander but stay close to '
+    "each other.",
+    "Take it for a few steady series that act on each other: each one is forecast from the past of all (Lütkepohl "
+    "2005). Every added column or row back adds many numbers to estimate, so keep both small.",
     ("lutkepohl2005", "sm_var"), "P3", "", "convention")
 BASIS['table.forecast show="what helps predict"'] = _b(
-    'the F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
+    'The F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
     "lmtest::grangertest()).",
-    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave show= out for the forecast itself.",
+    "It asks whether the past of one column improves the forecast of another beyond that column's own past (Granger "
+    "1969). That is not proof of a cause: a third column can drive both.",
     ("granger1969", "sm_granger"), "P3", "", "convention")
 BASIS['table.check_steady_over_time test_method="one break"'] = _b(
-    'the Zivot-Andrews test with one break in the level (statsmodels zivot_andrews(regression="c"); around="straight '
+    'The Zivot-Andrews test with one break in the level (statsmodels zivot_andrews(regression="c"); around="straight '
     'line" is "ct"), the rows back by AIC.',
-    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave test_method= out for the ADF and KPSS tests read together.",
+    "One lasting jump can make a steady series look as if it wanders. This test allows for one jump and lets the "
+    "data say where it is, instead of a date you pick after seeing the series (Zivot & Andrews 1992). It is made for "
+    "one jump, not for several.",
     ("zivot1992", "sm_zivot_andrews"), "P3", "", "convention")
 BASIS['table.check_steady_over_time test_method="range", "leybourne"'] = _b(
-    'the Leybourne-McCabe test of a steady series around a level (statsmodels leybourne(regression="c")); '
-    'test_method="range" is statsmodels range_unit_root_test.',
-    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    '"leybourne": the Leybourne-McCabe test of a steady series around a level (statsmodels '
+    'leybourne(regression="c")); "range": the range unit-root test (statsmodels range_unit_root_test).',
+    "Leave test_method= out for the ADF and KPSS tests read together.",
+    'Leybourne & McCabe 1994 start from "steady", as KPSS does, and describe the links between neighbouring rows by '
+    "a model of past values. The range test (Aparicio, Escribano & Sipols 2006) counts how often a new highest or "
+    "lowest value comes, so taking logs does not change it and jumps disturb it little. Take them as a second "
+    "opinion, chosen beforehand.",
     ("leybourne1994", "aparicio2006", "sm_leybourne", "sm_range_unit_root"), "P3", "", "convention")
 BASIS["table.explain sorted_by=, rows_back="] = _b(
-    "an autoregressive distributed lag model with rows_back= past values of the column and of each using= column, and "
-    'a constant (statsmodels ARDL); rows_back="automatic" chooses them by AIC (ardl_select_order).',
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "An autoregressive distributed lag model with rows_back= past values of the column and of each using= column, "
+    "and a constant (statsmodels ARDL).",
+    "rows_back=\"automatic\" chooses the numbers by AIC (ardl_select_order; statsmodels' own choice is BIC, which "
+    "keeps no more rows back and often fewer). Leave both out for a model that takes no notice of time.",
+    "Take it when an effect needs time to show and lasts for some rows. Pesaran & Shin 1999 show that its long-run "
+    "effects can be trusted whether the using= columns are steady or wander. It needs rows at even steps in time.",
     ("pesaran1999", "sm_ardl"), "P3", "", "convention")
 BASIS['table.explain show="long run"'] = _b(
-    "the error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, ci_params), "
-    "with the bounds test of case 3 (bounds_test(case=3)).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, ci_params), "
+    "with the bounds test of case 3, a constant and no trend, as in the model itself (bounds_test(case=3)).",
+    "Leave show= out for the effects row by row.",
+    "It tells two things apart: where the columns settle in the long run, and how fast they go back there. The "
+    "bounds test asks whether there is such a long-run link without first deciding which columns wander (Pesaran, "
+    "Shin & Smith 2001); a value between its two bounds gives no answer.",
     ("pesaran2001", "sm_bounds_test"), "P3", "", "convention")
 BASIS['table.add_rolling_column show="slope"'] = _b(
-    "the least-squares slope in each window of 50 rows, empty until the window is full (statsmodels RollingOLS; "
-    "weight_of_each_row= RollingWLS).",
-    'Leave out the option for the word\'s usual method; sdata.help("add_rolling_column") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("sm_rolling_ols",), "P3", "", "convention")
+    "The least-squares slope of from_column= on with_column= in each window of 3 rows unless window= says otherwise, "
+    "empty until the window is full (statsmodels RollingOLS; weight_of_each_row= RollingWLS).",
+    'window= more rows; show="correlation" for how close the link is; add_running_column(show="slope") for all rows '
+    "so far.",
+    "It shows whether the link between two columns changes along the rows. The 3 is the window of every "
+    "add_rolling_column() and simplydata's own choice: it is very few for a line, because one odd value turns the "
+    "slope, so give a longer window.",
+    ("sm_rolling_ols",), "P5", "", "starting value")
 BASIS['table.add_running_column show="slope"'] = _b(
-    "the least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give "
+    "The least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give "
     "one.",
-    'Leave out the option for the word\'s usual method; sdata.help("add_running_column") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'add_rolling_column(show="slope") for a window that moves.',
+    "It shows how the slope settles as rows come in; statsmodels brings it up to date row by row (Durbin & Koopman "
+    "2012). Every new row counts less than the one before, so a change late in the table hardly shows: take the "
+    "rolling slope for that.",
     ("durbin2012", "sm_recursive_ls"), "P3", "", "convention")
 BASIS['table.explain outcome="positive numbers or zero"'] = _b(
-    "the Tweedie family with spread_power=1.5 and a log link (as R statmod::tweedie(var.power = 1.5, link.power = "
-    "0)); spread_power= sets the power. the dispersion from the Pearson chi-square and t-based p-values, as R "
-    "summary.glm().",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("jorgensen1987", "dunn2005", "sm_tweedie"), "P3", "", "convention")
+    "The Tweedie family with spread_power=1.5 and a log link (as R statmod::tweedie(var.power = 1.5, link.power = "
+    "0)); spread_power= sets the power. The dispersion comes from the Pearson chi-square and the p-values from the t "
+    "distribution, as R summary.glm().",
+    'spread_power= any number between 1 and 2; outcome="positive numbers" (Gamma) when there are no zeros.',
+    "Take it for amounts that are often exactly 0 and otherwise positive and skewed, such as daily rain or insurance "
+    "claims: a power between 1 and 2 allows exact zeros (Jørgensen 1987; Dunn & Smyth 2005). The 1.5 is simplydata's "
+    "own choice, the middle of that range; we know of no rule that fixes it, so try another power and see whether "
+    "your answer holds.",
+    ("jorgensen1987", "dunn2005", "sm_tweedie"), "P5", "", "starting value")
 BASIS['table.explain outcome="positive numbers with a long tail"'] = _b(
-    "the inverse Gaussian family with a log link, so effects multiply the average (R glm(family = "
-    'inverse.gaussian(link = "log"))); link="inverse squared" is the family\'s canonical link.',
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("mccullagh1989", "sm_inverse_gaussian"), "P3", "", "convention")
+    "The inverse Gaussian family with a log link, so effects multiply the average (R glm(family = "
+    'inverse.gaussian(link = "log"))).',
+    'link="inverse squared", the default link of statsmodels and R; outcome="positive numbers" for the Gamma family.',
+    "Its spread grows with the cube of the average, faster than the Gamma family's square (McCullagh & Nelder 1989), "
+    "so take it when large averages come with very large values. The log link is simplydata's own choice: it keeps "
+    'every average above 0 and its effects read as "times as much".',
+    ("mccullagh1989", "sm_inverse_gaussian"), "P5", "", "starting value")
 BASIS['table.explain link="cauchit"'] = _b(
-    'the Cauchy link (statsmodels links.Cauchy(), as R binomial(link = "cauchit")).',
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'The Cauchy link (statsmodels links.Cauchy(), as R binomial(link = "cauchit")).',
+    "Leave link= out for logistic regression.",
+    "Its curve comes near 0 and 1 very slowly, so a few rows with an answer that the model finds nearly impossible "
+    "pull the effects less than in logistic regression (Koenker & Yoon 2009). The price is that its effects are not "
+    "odds ratios and are hard to put into words. Take it to see whether a few such rows drive the logistic answer.",
     ("sm_link_cauchy", "koenker2009"), "P3", "", "convention")
 BASIS['table.explain link="log-log"'] = _b(
-    "the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as "
-    "glm on 1 - y with the cloglog link).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it "
+    "as glm on 1 - y with the cloglog link).",
+    'Leave link= out for logistic regression; link="cloglog" is its mirror image.',
+    "Its curve leaves 0 quickly and comes near 1 slowly, where the logistic curve is the same at both ends. Take it "
+    "when you have a reason to expect that shape. We know of no source that recommends it in general, and its "
+    "effects are not odds ratios.",
     ("sm_link_loglog",), "P3", "", "convention")
 BASIS['table.explain outcome="counts with any spread"'] = _b(
-    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
-    'fit(method="bfgs"), then fit(method="newton")). generalised Poisson with p=1 (GP-1, as R VGAM genpoisson1), for '
-    "counts that vary less or more than Poisson allows.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Generalised Poisson regression with p=1 (statsmodels GeneralizedPoisson, its own default; GP-1, as R VGAM "
+    "genpoisson1). The fit goes by BFGS, then by Newton's method from there, as for every count model of explain().",
+    'outcome="counts" (Poisson) or "counts that vary a lot" (negative binomial).',
+    "The Poisson model takes the spread as equal to the average, and the negative binomial only allows more. The "
+    "generalised Poisson distribution (Consul & Jain 1973) allows less as well as more (Consul & Famoye 1992; Famoye "
+    "1993), so take it above all for counts that vary less than Poisson expects.",
     ("consul1973", "consul1992", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
 BASIS["table.explain spread_power="] = _b(
-    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
-    'fit(method="bfgs"), then fit(method="newton")). NB1, the spread growing in step with the average (statsmodels '
-    "NegativeBinomialP(p=1)); spread_power=2 is the usual NB2 of R MASS::glm.nb().",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "spread_power=2, the usual negative binomial (NB2, as R MASS::glm.nb()): the extra spread grows with the square "
+    "of the average. spread_power=1 is NB1, where it grows in step with the average (statsmodels "
+    "NegativeBinomialP(p=1)). The fit goes by BFGS, then by Newton's method from there, as for every count model of "
+    "explain().",
+    "spread_power=1 for NB1, or another power.",
+    "Cameron & Trivedi 1986 set the two forms side by side, and Greene 2008 the form with any power. They weigh "
+    "large counts differently: NB1 gives them more say in the effects. Neither is right for all data, so compare the "
+    "AIC of the two when the spread of large counts matters to you.",
     ("cameron1986", "greene2008", "sm_negbin_p"), "P3", "", "convention")
 BASIS['table.explain outcome="counts above zero"'] = _b(
-    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
-    'fit(method="bfgs"), then fit(method="newton")). zero-truncated Poisson, for counts that cannot be 0 (statsmodels '
-    "TruncatedLFPoisson(truncation=0), as R VGAM pospoisson).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Zero-truncated Poisson regression, for counts that cannot be 0 (statsmodels TruncatedLFPoisson(truncation=0), "
+    "as R VGAM pospoisson). The fit goes by BFGS, then by Newton's method from there, as for every count model of "
+    "explain().",
+    'outcome="counts above zero that vary a lot" when they vary more than Poisson; outcome="counts" when 0 can '
+    "occur.",
+    "Take it when a row is only there because something was counted, such as days in hospital of patients who were "
+    "admitted. An ordinary Poisson model expects some zeros and so gets the averages wrong. Counts that vary more "
+    "than Poisson give biased effects here (Grogger & Carson 1991).",
     ("grogger1991", "sm_trunc_poisson"), "P3", "", "convention")
 BASIS['table.explain outcome="counts above zero that vary a lot"'] = _b(
-    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
-    'fit(method="bfgs"), then fit(method="newton")). zero-truncated negative binomial (statsmodels '
-    "TruncatedLFNegativeBinomialP, NB2, as R VGAM posnegbinomial).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Zero-truncated negative binomial regression (statsmodels TruncatedLFNegativeBinomialP, NB2, as R VGAM "
+    "posnegbinomial). The fit goes by BFGS, then by Newton's method from there, as for every count model of "
+    "explain().",
+    'outcome="counts above zero" for the Poisson form.',
+    "Take it for counts that cannot be 0 and vary more than Poisson allows. In the simulations of Grogger & Carson "
+    "1991, leaving out that extra spread gave biased effects when zeros were cut off, so here it matters more than "
+    "in ordinary counts.",
     ("grogger1991", "sm_trunc_negbin"), "P3", "", "convention")
 BASIS['table.explain outcome="counts with many zeros and any spread"'] = _b(
-    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
-    'fit(method="bfgs"), then fit(method="newton")). zero-inflated generalised Poisson with p=1 and a logistic zero '
-    "part (statsmodels ZeroInflatedGeneralizedPoisson; its own default is p=2), zero_part_using= the zero part's "
-    "columns.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("famoye2006", "lambert1992", "sm_zigp"), "P3", "", "convention")
+    "Zero-inflated generalised Poisson regression with p=1 and a logistic zero part (statsmodels "
+    "ZeroInflatedGeneralizedPoisson(p=1)); zero_part_using= names the zero part's columns. The fit goes by BFGS, "
+    "then by Newton's method from there, as for every count model of explain().",
+    'outcome="counts with many zeros that vary a lot" for the negative binomial form.',
+    "Take it when some rows could never have a count, beside rows that just happened to have none (Lambert 1992), "
+    "and the counts vary less or more than Poisson allows (Famoye & Singh 2006). Many zeros alone are no reason: a "
+    "wide spread gives them too. The p=1 is simplydata's own choice, the same as for \"counts with any spread\"; "
+    "statsmodels has p=2.",
+    ("famoye2006", "lambert1992", "sm_zigp"), "P5", "", "starting value")
 BASIS['table.explain matched_by= with outcome="counts"'] = _b(
-    "conditional Poisson regression, each county compared only with itself (statsmodels ConditionalPoisson, Newton's "
-    "method; the same effects as R glm(family = poisson) with one level per county).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Conditional Poisson regression: each group of matched_by= is compared only with itself (statsmodels "
+    "ConditionalPoisson, Newton's method; the same effects as R glm(family = poisson) with one level for each "
+    "group).",
+    "grouped_by= for a mixed model, which also compares the groups with each other.",
+    "Everything that stays the same within a group falls out, measured or not (Hausman, Hall & Griliches 1984). So a "
+    "column that never changes within a group gets no effect, and a group with only zeros tells nothing. Armstrong, "
+    "Gasparrini & Tobias 2014 describe it for daily counts and the weather, where it saves estimating a number for "
+    "every group.",
     ("hausman1984", "armstrong2014", "sm_conditional_poisson"), "P3", "", "convention")
 BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
-    "the minimum covariance determinant estimate with statsmodels' defaults (statsmodels "
+    "The minimum covariance determinant (MCD) estimate with statsmodels' defaults (statsmodels "
     "robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).",
-    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "\"MM\", \"S\" or \"M\"; leave the option out for Pearson's r.",
+    "A few rows far from the rest can make a correlation or hide one. The MCD rests on the half of the rows that lie "
+    "closest together, so it stands up to many bad rows (Rousseeuw 1984 for the idea); Hubert, Rousseeuw & Verdonck "
+    "2012 find that half without random starts, so the answer is the same every time. Without outliers it is less "
+    "exact than Pearson's r. Show both and look at the rows that make them differ.",
     ("rousseeuw1984", "hubert2012", "sm_cov_det_mcd"), "P3", "", "convention")
 BASIS['table.find_correlation_between giving_outliers_less_weight="MM"'] = _b(
-    'the MM-estimate of the covariance with statsmodels\' defaults (statsmodels robust.covariance.CovDetMM); "S" is '
+    "The MM-estimate of the covariance with statsmodels' defaults (statsmodels robust.covariance.CovDetMM); \"S\" is "
     'CovDetS and "M" CovM.',
-    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "True for the MCD estimate; leave the option out for Pearson's r.",
+    "It starts from an estimate that stands up to many bad rows (S) and then lets more rows count, so without "
+    "outliers it loses less than the MCD (Tatsuoka & Tyler 2000 for the MM form; Hubert et al. 2015 for the start "
+    'without random numbers). "M" is for a few mild outliers only.',
     ("hubert2015", "tatsuoka2000", "sm_cov_det_mm"), "P3", "", "convention")
 BASIS['table.explain giving_outliers_less_weight="MM"'] = _b(
-    "the MM-estimator with statsmodels' defaults, an S-estimate to start then Tukey's biweight at 95 % efficiency "
-    "(statsmodels RLMDetSMM, the method of R robustbase::lmrob()).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The MM-estimator with statsmodels' defaults, an S-estimate to start and then Tukey's biweight at 95 % "
+    "efficiency (statsmodels RLMDetSMM, the method of R robustbase::lmrob()).",
+    "True for Huber's estimator; \"S\" for the first step alone.",
+    "Huber's estimator (the usual one of this option) is pulled by rows with unusual values in the using= columns. "
+    "The MM-estimator stands up to those too, and still loses little when the data are clean (Yohai 1987). Take it "
+    "when such rows are in the table and you cannot show that they are mistakes.",
     ("yohai1987", "sm_rlm_det_smm"), "P3", "", "convention")
 BASIS['table.explain giving_outliers_less_weight="S"'] = _b(
-    "the S-estimator with half the rows plus one in each start (statsmodels RLMDetS().fit(h=)).",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The S-estimator with half the rows plus one in each start (statsmodels RLMDetS().fit(h=)).",
+    "\"MM\", which goes on from here; True for Huber's estimator.",
+    "It stands up to bad rows in nearly half of the table (Rousseeuw & Yohai 1984), but it wastes much of the "
+    'information in clean rows. It is the first step of "MM", so take "MM" for results you report. statsmodels uses '
+    "fixed starts and R lmrob random ones (Salibian-Barrera & Yohai 2006), so the two agree to about 3 digits.",
     ("rousseeuwyohai1984", "salibian2006", "sm_rlm_det_s"), "P3", "", "convention")
 BASIS['table.find_summary_of show="huber scale"'] = _b(
-    "Huber's proposal 2 for the location and the scale together (statsmodels robust.scale.huber, as R "
+    "Huber's proposal 2 for the average and the spread together (statsmodels robust.scale.huber with c = 1.5, as R "
     "MASS::hubers()).",
-    'Leave out the option for the word\'s usual method; sdata.help("find_summary_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'show="median absolute deviation" for the spread that stands up to the most bad values.',
+    "Values more than 1.5 spreads from the middle are pulled in to that distance, so a few far-out values change the "
+    "answer little, and clean values are used nearly in full (Huber 1964; Venables & Ripley 2002). With many bad "
+    "values the median absolute deviation is safer.",
     ("huber1964", "venables2002", "sm_huber_scale"), "P3", "", "convention")
 BASIS["table.fit_distribution_to a list of columns"] = _b(
-    'normal-reference bandwidths, one for each column (statsmodels KDEMultivariate(bw="normal_reference")); '
-    "smoothness= gives them.",
-    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "A smooth density of the columns together, with a normal-reference bandwidth for each column (statsmodels "
+    'KDEMultivariate(bw="normal_reference"), its own default); smoothness= gives them.',
+    "smoothness= your own bandwidths.",
+    "Take it to see how two or three columns lie together without naming a distribution. The normal-reference rule "
+    "is quick and made for bell-shaped data (Silverman 1986); it can smooth two separate peaks into one, so try a "
+    "smaller smoothness= too. With more columns the rows soon lie too far apart for it.",
     ("silverman1986", "sm_kde_multivariate"), "P3", "", "convention")
 BASIS["table.fit_distribution_to given="] = _b(
-    "the conditional kernel density with normal-reference bandwidths (statsmodels KDEMultivariateConditional).",
-    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The density of one column at given values of another, with normal-reference bandwidths (statsmodels "
+    'KDEMultivariateConditional, bw="normal_reference").',
+    "smoothness= your own bandwidths; leave given= out for the density of the column itself.",
+    "Take it when not only the average but the whole shape changes with another column. Hall, Racine & Li 2004 "
+    "recommend cross-validation for the bandwidths, which can also find that a column does not matter; simplydata "
+    "uses the quick rule that statsmodels names as the default, so check the picture with another smoothness=.",
     ("hall2004", "sm_kde_conditional"), "P3", "", "convention")
 BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
     "Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
     'kernel_type="gamma"), so no density falls below 0.',
-    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave window_shape= out for the bell-shaped kernel.",
+    "Take it for values that cannot be below 0 and lie close to it, such as waiting times: the usual curve runs over "
+    "the edge at 0 and is too low just above it (Chen 2000). statsmodels has no rule for this bandwidth, so you must "
+    "give smoothness= yourself; try more than one.",
     ("chen2000", "sm_kernel_asym"), "P3", "", "convention")
 BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
-    "local linear kernel regression with the bandwidth by least-squares cross-validation, statsmodels KernelReg's "
+    "Local linear kernel regression with the bandwidth by least-squares cross-validation, statsmodels KernelReg's "
     "defaults.",
-    'Leave out the option for the word\'s usual method; sdata.help("add_smoothed_column") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method. Local linear regression with the width chosen by "
-    "cross-validation is Li & Racine (2004).",
+    'Leave test_method= out for a moving average; "loess" or "lowess" for a local line with a width you set.',
+    'It fits a straight line round each place and lets the data choose how wide "round" is (Racine & Li 2004; Li & '
+    "Racine 2004). Take it when you have no width in mind. It is slow with many rows, and when neighbouring readings "
+    "are alike in their errors the chosen width is too small and the curve follows the noise.",
     ("racine2004", "li2004", "sm_kernel_reg"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="no links"'] = _b(
-    "the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
+    "The likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
     "psych::cortest.bartlett()).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'against="same spread and no links", or a list of lists for blocks.',
+    "It asks whether the columns are linked with each other at all (Rencher & Christensen 2012). Take it before a "
+    "search for hidden factors: with no links there is nothing to find. With many rows it finds even weak links, so "
+    "a small p-value does not say that factors are worth looking for. It counts on bell-shaped columns.",
     ("rencher2012", "sm_test_cov_diagonal"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="same spread and no links"'] = _b(
-    "the test of a spherical covariance matrix (statsmodels test_cov_spherical; the statistic of R mauchly.test(), "
+    "The test of a spherical covariance matrix (statsmodels test_cov_spherical; the statistic of R mauchly.test(), "
     "whose p-value adds Box's second-order term).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'against="no links" when the spreads may differ.',
+    "It asks two things at once: do all columns have the same spread, and are they free of links (Mauchly 1940)? The "
+    "factor in front of the statistic, which brings it closer to the chi-square distribution, is of the kind "
+    "Bartlett 1954 lists. A small p-value does not say which of the two fails. It counts on bell-shaped columns.",
     ("mauchly1940", "bartlett1954", "sm_test_cov_spherical"), "P3", "", "convention")
 BASIS["table.compare_spreads_of against= a list of lists"] = _b(
-    "the columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels "
+    "The columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels "
     "test_cov_blockdiagonal); a grid is test_cov.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'against="no links" when no column may be linked with another.',
+    "It asks whether sets of columns, such as blood values and answers to questions, are free of links between the "
+    "sets, while columns within a set may be linked (Rencher & Christensen 2012). It counts on bell-shaped columns.",
     ("rencher2012", "sm_test_cov_blockdiagonal"), "P3", "", "convention")
 BASIS["table.compare_average_to a list of columns"] = _b(
-    "Hotelling's test of several averages at once (statsmodels test_mvmean, as R DescTools::HotellingsT2Test()). the "
-    "interval of each average on its own (statsmodels confint_mvmean, as R t.test()); interval= sets their level.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_average_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Hotelling's test of several averages at once (statsmodels test_mvmean, as R DescTools::HotellingsT2Test()). The "
+    "interval of each average is on its own (statsmodels confint_mvmean, as R t.test()); interval= sets their level.",
+    "One column name for the one-sample t-test.",
+    "One test for several averages keeps one chance of a false alarm and takes the links between the columns into "
+    "account, which a t-test for each column does not (Hotelling 1931). It does not say which average differs. The "
+    "intervals are for one average at a time and are not adjusted.",
     ("hotelling1931", "sm_test_mvmean"), "P3", "", "convention")
 BASIS["table.compare_percent_to same_within="] = _b(
-    "two one-sided exact binomial tests at percent= minus and plus same_within= (statsmodels binom_tost), with the 90 "
-    "% exact interval that goes with them.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Two one-sided exact binomial tests at percent= minus and plus same_within= (statsmodels binom_tost), with the "
+    "90 % exact interval that goes with them.",
+    'p_value_by="formula" for the z-tests; leave same_within= out to test for a difference.',
+    "Take it to show that a percent is close enough to a target: a large p-value of the usual test does not show "
+    "that. Two one-sided tests are the standard way (Schuirmann 1987). The exact form holds with any number of rows, "
+    "but it needs more of them than the z-tests.",
     ("schuirmann1987", "sm_binom_tost"), "P3", "", "convention")
 BASIS['table.compare_percent_to same_within= with p_value_by="formula"'] = _b(
-    'two one-sided z-tests with the variance at each margin (statsmodels proportions_ztost(prop_var="limits")), with '
+    'Two one-sided z-tests with the variance at each margin (statsmodels proportions_ztost(prop_var="limits")), with '
     "the 90 % Wilson interval.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("schuirmann1987", "sm_proportions_ztost"), "P3", "", "convention")
+    "Leave p_value_by= out for the exact tests.",
+    "Quicker than the exact tests and close to them with many rows; do not use it with few. The variance at the "
+    "margins is simplydata's own choice, because each of the two tests (Schuirmann 1987) asks about the percent at "
+    "its margin; statsmodels' own default takes the variance at the percent of the data.",
+    ("schuirmann1987", "sm_proportions_ztost"), "P5", "", "starting value")
 BASIS['table.compare_percent_to p_value_by="formula"'] = _b(
-    "the z-test with the variance at the percent tested (statsmodels proportions_ztest(prop_var=0.5), as R "
-    "prop.test(correct = FALSE)); statsmodels' own default takes it at the data's percent.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("sm_proportions_ztest",), "P3", "", "convention")
+    "The z-test with the variance at the percent tested (statsmodels proportions_ztest(prop_var=0.5) when "
+    "percent=50), the same p-value as R prop.test(correct = FALSE).",
+    "Leave p_value_by= out for the exact test.",
+    "Quicker than the exact test and close to it with many rows; do not use it with few. The variance is taken at "
+    "the percent tested because the p-value asks what would happen if that percent were true. This is simplydata's "
+    "own choice: statsmodels' own default takes the variance at the percent of the data, and R's own default adds a "
+    "continuity correction.",
+    ("sm_proportions_ztest",), "P5", "", "starting value")
 BASIS["table.compare_averages_of same_within= (3 groups)"] = _b(
     "Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA "
     '(statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek")); test_method="anova" uses equal '
     "spreads.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_averages_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("wellek2010", "jan2019", "sm_equivalence_oneway"), "P3", "", "convention")
+    "Leave same_within= out to test for a difference.",
+    "Take it to show that several averages lie close together, which a large p-value of an ANOVA does not show "
+    "(Wellek 2010). Jan & Shieh 2019 found the error rate of the Welch form accurate for many patterns of spreads. A "
+    "margin in standard deviations is simplydata's own choice, because it is easier to set; statsmodels' own default "
+    "is Cohen's f squared.",
+    ("wellek2010", "jan2019", "sm_equivalence_oneway"), "P5", "", "starting value")
 BASIS["table.compare_spreads_of same_within="] = _b(
-    "the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared "
-    "(statsmodels equivalence_scale_oneway with wellek_to_f2).",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The equivalence test of the spreads (statsmodels equivalence_scale_oneway with its own defaults: the distances "
+    "from each group's median, Brown and Forsythe's ANOVA), the margin given as Wellek's psi and turned into Cohen's "
+    "f squared by wellek_to_f2.",
+    "Leave same_within= out to test for a difference.",
+    "Take it to show that the spreads of the groups lie close together; a large p-value of Levene's test does not "
+    "show that (Wellek 2010). Brown & Forsythe 1974 found the distances from the median reliable without a bell "
+    "shape. The margin has the same scale as that of compare_averages_of(), but it speaks of these distances, not of "
+    "the values, so it is hard to judge: set it before you look.",
     ("wellek2010", "brown1974", "sm_equivalence_scale_oneway"), "P3", "", "convention")
 BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
-    "statsmodels has no solver for this power, so the number is the first whole number whose power (statsmodels "
-    'power_binom_tost) reaches power=; test_method="z" uses power_ztost_prop.',
-    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("sm_power_binom_tost",), "P3", "", "convention")
+    "The first whole number whose power (statsmodels power_binom_tost) reaches power=, because statsmodels has no "
+    'solver for this power; test_method="z" uses power_ztost_prop.',
+    'test_method="z" for the quick formula, when you will use p_value_by="formula".',
+    "The number belongs to the exact test that compare_percent_to(same_within=) uses. The power of an exact test "
+    "goes up and down a little as rows are added, so a slightly larger number can fall just below power=. Taking the "
+    "first number is simplydata's own rule; add some rows to be safe.",
+    ("sm_power_binom_tost",), "P5", "", "starting value")
 BASIS["sdata.find_how_many_needed rates="] = _b(
-    "the power of the test of the ratio of two rates (statsmodels power_poisson_ratio_2indep), and the first whole "
-    "number whose power reaches power=.",
-    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("zhu2017", "sm_power_poisson_ratio"), "P3", "", "convention")
+    "The power of the test of the ratio of two rates (statsmodels power_poisson_ratio_2indep(value=1)), two-sided "
+    "unless sides=1, and the first whole number whose power reaches power=.",
+    "extra_spread= when the counts vary more than Poisson; sides=1.",
+    "Take it to plan a study that counts events over time, such as falls in a year (Zhu 2017). It counts on Poisson "
+    "counts, whose spread equals their average; real counts often vary more and then need more rows. Two-sided is "
+    "simplydata's own choice, as everywhere in its planning words; statsmodels' own default here is one-sided.",
+    ("zhu2017", "sm_power_poisson_ratio"), "P5", "", "starting value")
 BASIS["sdata.find_how_many_needed extra_spread="] = _b(
-    "negative binomial counts with the dispersion extra_spread= (statsmodels power_negbin_ratio_2indep), and the "
+    "Negative binomial counts with the dispersion extra_spread= (statsmodels power_negbin_ratio_2indep), and the "
     "first whole number whose power reaches power=.",
-    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave extra_spread= out for Poisson counts.",
+    "Take it when counts vary more than Poisson allows; leaving that out makes the study too small (Zhu & Lakkis "
+    "2014 for the formula). The answer rests on extra_spread=, so take it from an earlier study and try a larger one "
+    "as well.",
     ("zhu2014", "sm_power_negbin_ratio"), "P3", "", "convention")
 BASIS["sdata.find_chance_of_finding same_within= (3 groups)"] = _b(
-    "the power of Wellek's equivalence test of several averages, all the values together (statsmodels "
-    'power_equivalence_oneway(margin_type="wellek")); effect_size= is Cohen\'s f of the true differences, 0 by '
+    "The power of Wellek's equivalence test of several averages, all the values together (statsmodels "
+    "power_equivalence_oneway(margin_type=\"wellek\")); effect_size= is Cohen's f of the true differences, 0 by "
     "default.",
-    'Leave out the option for the word\'s usual method; sdata.help("find_chance_of_finding") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("wellek2010", "sm_power_equivalence_oneway"), "P3", "", "convention")
+    "effect_size= a small true difference; leave same_within= out for the test of a difference.",
+    "It belongs to compare_averages_of(same_within=) for 3 or more groups (Wellek 2010), so the margin is given the "
+    "same way, in standard deviations; that is simplydata's own choice, and statsmodels' own default is Cohen's f "
+    "squared. A true difference of 0 is the most hopeful case: give a small effect_size= to see how much is lost.",
+    ("wellek2010", "sm_power_equivalence_oneway"), "P5", "", "starting value")
 BASIS['sdata.find_how_many_needed test_method="cohen\'s h"'] = _b(
     "Cohen's h, the difference of the two percents on the arcsine scale, and the normal (z) power (statsmodels "
     "NormalIndPower, as R pwr::pwr.2p.test()).",
-    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave test_method= out for the formula with the two percents themselves.",
+    "On this scale the same h is about as hard to find near 0 or 100 % as near 50 % (Cohen 1988). Take it to repeat "
+    "a plan made with R pwr or to work from a published h; the usual formula speaks of the percents themselves and "
+    "is easier to explain.",
     ("cohen1988", "sm_normal_ind_power"), "P3", "", "convention")
 BASIS['sdata.find_chance_of_finding test_method="z"'] = _b(
-    "the power of the z-test with a known spread (statsmodels NormalIndPower, as R pwr.norm.test()); one sample and "
+    "The power of the z-test with a known spread (statsmodels NormalIndPower, as R pwr.norm.test()); one sample and "
     "before and after use ratio=0.",
-    'Leave out the option for the word\'s usual method; sdata.help("find_chance_of_finding") lists the other values '
-    "and options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Leave test_method= out for the t-test.",
+    "Only for a spread you know beforehand, such as that of a well-tested instrument (Cohen 1988). When the spread "
+    "comes from the sample itself, the t-test is the right one, and the z power is a little too high, most of all "
+    "with few rows.",
     ("cohen1988", "sm_normal_ind_power"), "P3", "", "convention")
 BASIS['table.explain robust_errors= with link="cauchit"'] = _b(
-    'the HC0 sandwich of statsmodels GLM (fit(cov_type="HC0")); a column gives cluster-robust errors; HC1 to HC3 name '
-    "the parent's limit.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'The HC0 sandwich of statsmodels GLM (fit(cov_type="HC0")); a column gives cluster-robust errors; for HC1 to HC3 '
+    "simplydata says that statsmodels does not have them for this model.",
+    "Leave robust_errors= out for the model's own errors; a column name for rows that belong together.",
+    "Sandwich errors hold even when the model gets the spread wrong (White 1980). HC0 is the only kind statsmodels "
+    "has for these models; it makes no allowance for a small sample, so with few rows its errors come out too small.",
     ("white1980", "sm_glm_fit"), "P3", "", "convention")
 BASIS['table.explain within_groups="each pair its own"'] = _b(
-    "each pair of positions in a group its own correlation, the position of each row in its group in table order "
-    "(statsmodels cov_struct=Unstructured() with time=). robust (sandwich) standard errors and the scale without a "
+    "Each pair of positions in a group its own correlation, the position of each row in its group in table order "
+    "(statsmodels cov_struct=Unstructured() with time=). Robust (sandwich) standard errors and the scale without a "
     "degrees-of-freedom correction, as R geepack.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    'within_groups="alike" (one correlation for all pairs), "in time order" or "independent".',
+    "Take it for many groups with few rows each, measured at the same few times: 5 positions already need 10 "
+    "correlations. A wrong pattern does not spoil the effects, only their sharpness (Liang & Zeger 1986), so with "
+    "few groups a simpler pattern is safer.",
     ("liang1986", "sm_unstructured"), "P3", "", "convention")
 BASIS['table.explain within_groups="by gap in time"'] = _b(
-    "one correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further (statsmodels "
+    "One correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further (statsmodels "
     "cov_struct=Stationary(max_lag=, grid=True)); rows_back= is 1 unless given.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("liang1986", "sm_stationary"), "P3", "", "convention")
+    'within_groups="in time order" (the correlation shrinks with the gap by one rule) or "each pair its own".',
+    "Take it when only rows close in time are alike and the steps are even; a pattern with correlations up to a "
+    "fixed gap is one of those of Liang & Zeger 1986. Gaps are counted in rows. That is simplydata's own choice "
+    "(grid=True): statsmodels 0.15 still uses grid=False unless asked, and says that this will change.",
+    ("liang1986", "sm_stationary"), "P5", "", "starting value")
 BASIS['table.explain grouped_by= a list with effects="for the whole population"'] = _b(
-    "GEE with classes inside schools (statsmodels cov_struct=Nested() with dep_data= the inner groups); its variance "
-    "parts are fit measures.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "GEE with groups inside groups, such as classes inside schools (statsmodels cov_struct=Nested() with dep_data= "
+    "the inner groups); its variance parts are fit measures.",
+    "One column in grouped_by= for one level; leave effects= out for a mixed model.",
+    "Take it when rows are alike in two steps, more within the inner group than within the outer one, and you want "
+    "effects for the whole population. A wrong pattern does not spoil the effects (Liang & Zeger 1986), so the gain "
+    "is sharper estimates only. The outer groups must be many.",
     ("liang1986", "sm_nested"), "P3", "", "convention")
 BASIS['table.explain outcome="ordered groups" with grouped_by='] = _b(
-    "ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with "
-    'GlobalOddsRatio("ordinal")); the cut-points are given on R polr\'s scale, statsmodels\' intercepts with the other '
-    "sign.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with "
+    "GlobalOddsRatio(\"ordinal\")); the cut-points are given on R polr's scale, statsmodels' intercepts with the "
+    "other sign.",
+    'within_groups="independent" for no link between the rows; leave grouped_by= out when every row stands alone.',
+    "Take it for ordered answers, such as none, mild and severe, asked more than once of the same person. A "
+    "correlation does not fit such answers well; an odds ratio does (Heagerty & Zeger 1996). One odds ratio for all "
+    "pairs of rows keeps the model small, but it is rough when some rows are closer than others.",
     ("heagerty1996", "sm_ordinal_gee", "sm_global_odds_ratio"), "P3", "", "convention")
 BASIS['table.explain outcome="ordered groups" with within_groups="independent"'] = _b(
-    "ordinal GEE with independence (statsmodels OrdinalGEE with OrdinalIndependence()): the estimates of R MASS::polr "
-    "with robust standard errors.",
-    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "Ordinal GEE with independence (statsmodels OrdinalGEE with OrdinalIndependence()): the estimates of R "
+    "MASS::polr with robust standard errors.",
+    "Leave within_groups= out for one global odds ratio between rows of a group.",
+    "The effects are those of the ordinary model for ordered groups, and the robust errors allow for rows of a group "
+    "being alike (Liang & Zeger 1986). It is the simplest form and the easiest to fit; when rows of a group are much "
+    "alike, the odds-ratio form can give sharper effects.",
     ("liang1986", "sm_ordinal_gee", "sm_ordinal_independence"), "P3", "", "convention")
 BASIS["table.find_likely_values_below_limit_of"] = _b(
-    "regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put "
+    "Regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put "
     "back into the rows (statsmodels impute_ros, the same values as R NADA::ros); with too few measured values each "
     "value below a limit is half its limit, as statsmodels does.",
     "Leave the values below the limit as they are, or keep them out of the summaries.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method. The method comes from Helsel & Cohn 1988; the "
-    "printout names Helsel's 2005 book, as statsmodels does. R NADA::ros is described in Lee & Helsel 2005.",
+    'Take it for the average or spread of a column with values such as "below 0.5". Helsel & Cohn 1988 found methods '
+    "of this kind much better than putting in the limit or part of it, and safer than maximum likelihood when the "
+    "distribution is not known. The filled-in values are for summaries of the column; they say nothing about a "
+    "single row. The printout names Helsel's book (2005; second edition 2011), as statsmodels does; R NADA::ros is "
+    "described in Lee & Helsel 2005.",
     ("helsel2005", "helsel1988", "lee2005", "helsel2011", "sm_impute_ros"), "P3", "", "convention")
 BASIS["table.add_predicted_column effects="] = _b(
-    'explain()\'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its '
-    'fitted values; show="residuals" gives resid_response.',
-    'Leave out the option for the word\'s usual method; sdata.help("add_predicted_column") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The fitted values of explain()'s GEE with within_groups=\"alike\" (statsmodels GEE with an exchangeable working "
+    'correlation); show="residuals" gives resid_response.',
+    "Leave effects= out for the predictions of a mixed model.",
+    "These predictions are averages for the whole population at the row's values: rows of different groups with the "
+    "same values get the same number (Liang & Zeger 1986). Take the mixed model when you want a prediction for one "
+    "known group.",
     ("liang1986", "sm_gee_fittedvalues"), "P3", "", "convention")
 BASIS["table.compare_models effects="] = _b(
-    "the generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE has "
-    "no likelihood, so there is no AIC or BIC.",
-    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
-    "options.",
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
+    "The generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE "
+    "has no likelihood, so there is no AIC or BIC.",
+    "Leave effects= out to compare mixed models by their likelihood.",
+    "GEE has no likelihood, so the usual tests of two models do not fit; the score test needs only the smaller model "
+    "(Boos 1992). In the simulations of Guo et al. 2005 it was too careful with few groups, while the Wald test gave "
+    "too many false alarms.",
     ("boos1992", "guo2005", "sm_gee_score_test"), "P3", "", "convention")
 
 # statsmodels batches 1 to 7 (references added 2026-12-04): each DOI looked up in Crossref (pages as Crossref
@@ -9010,7 +9109,7 @@ BASIS['table.compare_counts_of test_method="fisher"'] = _b(
     "Fisher's test holds the row and column totals fixed and needs no large counts (Fisher 1935; Agresti 1992). It is "
     "conservative on a 2 x 2 table: its p-values tend to be too large, and Lydersen, Fagerland & Laake 2009 recommend "
     "unconditional tests or the mid-p version instead; simplydata offers Boschloo's and Barnard's tests for that.",
-    ("fisher1935", "agresti1992", "lydersen2009"), "P3", "", "published")
+    ("fisher1935", "agresti1992", "lydersen2009"), "P3", "", "convention")
 BASIS['table.compare_counts_of test_method="barnard"'] = _b(
     "Barnard's unconditional exact test with the pooled z statistic, R Exact::exact.test(method = \"z-pooled\"), "
     "with the two for_each_group_in= groups as the two samples (their totals fixed).",
@@ -9039,21 +9138,21 @@ BASIS['table.compare_counts_of p_value_by="shuffling"'] = _b(
     "The p-value from the chi-square distribution (the default); test_method=\"fisher\".",
     "A Monte Carlo p-value needs no large expected counts (Hope 1968); R draws its random tables with Patefield's "
     "algorithm (Patefield 1981). With 9999 tables and a fixed seed the p-value can be repeated.",
-    ("hope1968", "patefield1981"), "P3", "", "published")
+    ("hope1968", "patefield1981"), "P3", "", "convention")
 BASIS['table.compare_counts_of show="cells"'] = _b(
     "One row per cell with its count, its expected count and its standardised (adjusted) residual (statsmodels "
     "Table(shift_zeros=False).standardized_resids, as R chisq.test()$stdres); cells beyond 2 or -2 are named.",
     "Leave out show= for the test alone.",
     "The adjusted residual follows roughly the standard normal distribution when there is no link, so a cell beyond "
     "2 or -2 stands out (Haberman 1973). With many cells, some pass 2 by chance alone.",
-    ("haberman1973",), "P3", "", "published")
+    ("haberman1973",), "P3", "", "convention")
 BASIS['table.compare_counts_of test_method="trend"'] = _b(
     "The Cochran-Armitage test for a trend in a percent across ordered groups, scored 1, 2, 3 ... in the order of "
     "in_order= (R prop.trend.test()).",
     "The chi-square test (the default), which ignores the order of the groups.",
     "When the groups have a natural order, a test of a straight-line trend in the percent asks one focused question "
     "and finds a steady rise or fall more easily than the general chi-square test (Cochran 1954; Armitage 1955).",
-    ("cochran1954", "armitage1955"), "P3", "A yes/no column and in_order= are required.", "published")
+    ("cochran1954", "armitage1955"), "P3", "A yes/no column and in_order= are required.", "convention")
 BASIS["table.count_each interval="] = _b(
     "Sison and Glaz's simultaneous intervals for all the percents at once (statsmodels "
     "multinomial_proportions_confint(method=\"sison-glaz\"), as R DescTools::MultinomCI()).",
@@ -9145,7 +9244,7 @@ BASIS["table.compare_matched_columns with yes/no columns"] = _b(
     "values; rows with an empty cell are left out.",
     "compare_before_and_after() for two columns (McNemar's test).",
     "Cochran 1950 gives the test for several matched yes/no columns; it is Friedman's test for two values.",
-    ("cochran1950",), "P3", "", "published")
+    ("cochran1950",), "P3", "", "convention")
 BASIS["table.explain own_slope_for="] = _b(
     "Its own starting level and its own slope for each group, correlated, (1 + x | group), fitted by REML in R "
     "lme4.",
@@ -9363,7 +9462,7 @@ BASIS['table.compare_each_pair_of based_on="trimmed averages"'] = _b(
     "Hochberg's step-up method (Hochberg 1988), is kept so the numbers match WRS2; it differs from the Holm "
     "adjustment of the default pair tests, and the printout says so.",
     ("mair2020", "hochberg1988", "yuen1974"), "P3",
-    "95 % intervals only; not with test_method=, against=, matched_by=, value=, show= or sides=.", "published")
+    "95 % intervals only; not with test_method=, against=, matched_by=, value=, show= or sides=.", "convention")
 BASIS['table.compare_before_and_after based_on="trimmed averages"'] = _b(
     "Yuen's test for paired values on 20 % trimmed averages, R WRS2::yuend(after, before, tr = 0.2), two-sided, with "
     "its 95 % interval and the explanatory measure of effect size.",
@@ -9372,14 +9471,14 @@ BASIS['table.compare_before_and_after based_on="trimmed averages"'] = _b(
     "changes are extreme; it compares the trimmed averages of the two columns, allowing for the pairing.",
     ("yuen1974", "wilcox2003", "mair2020"), "P3",
     "Two-sided and 95 % only (yuend fixes both); columns of numbers only; a Winsorised spread of 0 stops with "
-    "advice.", "published")
+    "advice.", "convention")
 BASIS["table.find_correlation_between allowing_for=, taken_out_of="] = _b(
     "The semi-partial (part) correlation from R ppcor::spcor.test(): allowing_for= is taken out of the column named "
     "in taken_out_of= only.",
     "Leave out taken_out_of= for the partial correlation (taken out of both columns).",
     "The semi-partial correlation, squared, is what one column adds to explaining the other on top of the third, "
     "which the partial correlation does not say (Kim 2015).",
-    ("kim2015",), "P3", "taken_out_of= needs allowing_for= and must name one of the two columns.", "published")
+    ("kim2015",), "P3", "taken_out_of= needs allowing_for= and must name one of the two columns.", "convention")
 BASIS['table.check_model_of outcome="yes or no" (Box-Tidwell)'] = _b(
     "The Box-Tidwell check of a straight log-odds link: each number column of using= with every value above 0 gets "
     "the column times its log, all in one refit (statsmodels GLM Binomial, as R glm()), and its Wald z is the test.",
@@ -9395,7 +9494,7 @@ BASIS["draw_share_tiles"] = _b(
     "Areas proportional to the counts show both the group sizes and the split inside each group, so a link between "
     "the two columns shows as tiles at different heights (Friendly 1994).",
     ("friendly1994",), "P3", "Two group columns; a third stops with advice (one chart for each of its groups).",
-    "published")
+    "convention")
 
 # book gaps, batch B (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
 REFERENCES.update({
@@ -9474,14 +9573,14 @@ BASIS["table.explain neighbours_alike_in_order_of= with grouped_by="] = _b(
     "explains; an AR(1) structure inside each group models that (Pinheiro & Bates 2000, chapter 5).",
     ("pinheiro2000",), "P3",
     "One column of groups; order values repeated inside a group are refused; a spread between groups of about 0 "
-    "gets a note.", "published")
+    "gets a note.", "convention")
 BASIS["draw_shared_circles"] = _b(
     "A Venn diagram from matplotlib-venn (venn2, venn3): one circle for each colour group holding the different "
     "values of the column there, the parts sized by their counts and the counts written in.",
     "table.count_different_values_in(..., for_each_group_in=) for the counts alone.",
     "Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the "
     "parts by their counts keeps the picture honest about how many.",
-    ("venn1880",), "P3", "2 or 3 groups; more stop with advice; needs the extra simplydata[venn].", "published")
+    ("venn1880",), "P3", "2 or 3 groups; more stop with advice; needs the extra simplydata[venn].", "convention")
 BASIS["table.change_unit_in"] = _b(
     "Temperatures by SciPy scipy.constants.convert_temperature; other units by the exact factor of SymPy "
     "sympy.physics.units.convert_to (1 mile = 1.609344 km, 1 inch = 2.54 cm, as NIST gives them).",
@@ -9510,7 +9609,7 @@ BASIS["sdata.find_correlation_from"] = _b(
     "used in many textbooks, gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315), which the "
     "printout also says.",
     ("benshachar2020", "chinn2000", "rosenthal1991"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
-    "z= needs rows=.", "published")
+    "z= needs rows=.", "convention")
 
 # book gaps, batch C (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
 REFERENCES.update({
@@ -9530,7 +9629,7 @@ BASIS['table.compare_averages_of based_on="trimmed averages", for_each_group_in=
     "0.001, so 0.001 stands for 0.001 or less, and the printout says so.",
     ("mair2020", "wilcox2003"), "P3",
     "2 or 3 group columns, every combination with at least 2 values; 95 % and two-sided only; the pairs stop with "
-    "advice (one group column at a time, or find_model_averages_of(..., within_each_group_in=)).", "published")
+    "advice (one group column at a time, or find_model_averages_of(..., within_each_group_in=)).", "convention")
 BASIS['table.compare_averages_of based_on="trimmed averages", matched_by='] = _b(
     "Wilcox's repeated-measures ANOVA on 20 % trimmed averages, R WRS2::rmanova(tr = 0.2), its degrees of freedom "
     "corrected by WRS2's own estimate from the Winsorised values; names that are not in every group are left out "
@@ -9541,18 +9640,19 @@ BASIS['table.compare_averages_of based_on="trimmed averages", matched_by='] = _b
     "for unequal links between the groups, so it needs no separate check of sphericity (Mair & Wilcox 2020).",
     ("mair2020", "wilcox2003"), "P3",
     "One matched column; a second group column must be a between column (two matched columns stop with advice); "
-    "one row for each name in each group.", "published")
+    "one row for each name in each group.", "convention")
 BASIS['table.compare_each_pair_of based_on="trimmed averages", matched_by='] = _b(
     "Each pair by the 20 % trimmed average of each person's differences, R WRS2::rmmcp(tr = 0.2): intervals with "
     "Bonferroni's adjustment, as rmmcp, and p-values adjusted by Hochberg's method (R p.adjust).",
     "\"trimmed averages 10\"; the default, paired t-tests with Holm's adjustment.",
     "rmmcp is the follow-up WRS2 gives to the repeated-measures test on trimmed averages (Mair & Wilcox 2020). Its "
-    "own significance column intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 its critical values are "
-    "worked out from the wrong column, so simplydata does not use them and adjusts the p-values with Hochberg's "
-    "method (Hochberg 1988; R p.adjust), which holds under the same conditions and is a little more careful. The "
-    "printout says so, and that it differs from the Holm adjustment of the other pair tests.",
-    ("mair2020", "rom1990", "hochberg1988"), "P3", "95 % intervals only; one group column (a mixed design stops with advice).",
-    "published")
+    "own significance column intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 the step that sets its "
+    "critical values reads the group numbers, not the p-values, so simplydata does not use them and adjusts the "
+    "p-values with Hochberg's method (Hochberg 1988; R p.adjust), which holds under the same conditions and is a "
+    "little more careful. The printout says so, and that it differs from the Holm adjustment of the other pair "
+    "tests.",
+    ("mair2020", "rom1990", "hochberg1988"), "P5", "95 % intervals only; one group column (a mixed design stops with advice).",
+    "starting value")
 BASIS['table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list'] = _b(
     "A mixed design on 20 % trimmed averages, R WRS2::bwtrim(tr = 0.2): the between column, the matched column and "
     "their interaction, each with its Q statistic; rows are sorted first so each person sits at the same place in "
@@ -9562,8 +9662,8 @@ BASIS['table.compare_averages_of based_on="trimmed averages", matched_by=, for_e
     ("mair2020",), "P3",
     "One between and one matched column; two matched columns stop with advice, and so do the pairs (WRS2's "
     "follow-ups for this design use M-estimators, not trimmed averages); between groups with different numbers of "
-    "people stop with advice, because WRS2 1.1.7 bwtrim takes every group's size from the first group then.",
-    "published")
+    "people stop with advice, because WRS2 1.1.7 bwtrim() then uses the size of the first group for every group.",
+    "convention")
 BASIS["table.compare_averages_of allowing_for="] = _b(
     "Two groups compared on 20 % trimmed averages at up to 5 points of the other column, R WRS2::ancova(tr = 0.2): "
     "taken from the larger group, the lowest and highest where both groups have at least 12 rows close by (within "
@@ -9575,11 +9675,11 @@ BASIS["table.compare_averages_of allowing_for="] = _b(
     "groups: it compares the groups only where both have rows close by (Mair & Wilcox 2020).",
     ("mair2020",), "P3",
     "Only with based_on=\"trimmed averages\" (on averages it stops with the explain advice); 2 groups and one other "
-    "column; 95 % and two-sided only; too few rows close by stops with the reason.", "published")
+    "column; 95 % and two-sided only; too few rows close by stops with the reason.", "convention")
 BASIS['table.compare_averages_of p_value_by="bootstrap"'] = _b(
     "A bootstrap test of 20 % trimmed averages, 599 resamples (resamples=) with R seed 1 (with_seed=): 2 groups R "
-    "WRS2::yuenbt, 3 or more WRS2::t1waybt; with allowing_for= WRS2::ancboot, which always uses its own fixed seed "
-    "(set.seed(2) inside WRS2's linconb), so with_seed= stops there with advice.",
+    "WRS2::yuenbt, 3 or more WRS2::t1waybt; with allowing_for= WRS2::ancboot, which always uses a fixed seed of its "
+    "own, so with_seed= stops there with advice.",
     "p_value_by=\"formula\" (the default); another seed or number of resamples.",
     "The bootstrap-t keeps the error rate closer to the one asked for than the formula when groups are small and "
     "skewed (Mair & Wilcox 2020); 599 is WRS2's own number. The result is random, so the seed is fixed and printed.",
@@ -9596,15 +9696,16 @@ BASIS['table.find_correlation_between test_method="hidden bell curves"'] = _b(
     "chi-square checks that the scales are bell-shaped together.",
     ("olsson1979", "olsson1982"), "P3",
     "Ordered categories (turn_into_categories(..., in_order=)) or two values; unordered text and two number columns "
-    "stop with advice; no sides=, interval= or allowing_for=.", "published")
+    "stop with advice; no sides=, interval= or allowing_for=.", "convention")
 BASIS['table.compare_spreads_of test_method="biggest over smallest spread"'] = _b(
     "Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution, R "
     "PMCMRplus::hartleyTest.",
     "Leave out test_method= for Levene's test (no R, any group sizes).",
     "Hartley's ratio is the classic quick check of equal spreads in groups of the same size (Hartley 1950); like "
-    "Bartlett's it assumes bell-shaped values, so Levene's test stays the default.",
+    "Bartlett's it assumes bell-shaped values, so Levene's test, in the form of Brown & Forsythe 1974, stays the "
+    "default.",
     ("hartley1950", "brown1974"), "P3", "Groups of the same size only; groups with no spread stop with advice.",
-    "published")
+    "convention")
 
 # book gaps, batch D (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
 REFERENCES.update({
@@ -9661,7 +9762,7 @@ BASIS['table.find_columns_that_predict test_method="step by step"'] = _b(
     "lasso; and the columns it keeps can change a lot from sample to sample (Austin & Tu 2004).",
     ("akaike1974", "venables2002", "whittingham2006", "harrell2015", "austin2004"), "P3",
     "At least two columns in using=; with_seed= stops (there is no random part); a text column goes in or out as "
-    "one term.", "published")
+    "one term.", "convention")
 # the statistics book's entries for batch D (chapter 2): the textbook sources of the power set and the length of a curve
 BASIS['sdata.list_ways_to_choose how_many="all sizes"'] = _b(
     "Every subset, from the empty one to the whole, in SymPy's order: subsets(things, k) for k = 0 to n (the "
@@ -9672,7 +9773,7 @@ BASIS['sdata.list_ways_to_choose how_many="all sizes"'] = _b(
     "and FiniteSet.powerset() list them (Meurer et al. 2017).",
     ("kirk2023", "meurer2017"), "P3",
     "More than 100,000 ways stop, with the count words named; a table of more than 1,000,000 cells (16 things) "
-    "stops, asking for fewer things.", "published")
+    "stops, asking for fewer things.", "convention")
 BASIS["f.find_length_of_curve"] = _b(
     "The exact length of y = f(x) between the two ends: SymPy line_integrate of 1 along Curve([x, f(x)]), which "
     "adds up the length element sqrt(1 + f'(x)**2).",
@@ -9682,4 +9783,4 @@ BASIS["f.find_length_of_curve"] = _b(
     "(Strang & Herman 2016, theorem 2.4); SymPy builds and integrates that element itself (Meurer et al. 2017).",
     ("strang2016", "meurer2017"), "P3",
     "One letter; between= with the low end first and finite ends; breaks, corners and ends where the formula is not "
-    "a real number stop with advice.", "published")
+    "a real number stop with advice.", "convention")

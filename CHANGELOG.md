@@ -72,6 +72,24 @@ No default and no number changes; only what is said. Tests: tests/test_method_ba
   only when the Ljung-Box test they print is below 0.05 too. When it is not, they say that one correlation outside the
   band can come from chance alone when many are looked at. No number changes. Tests: tests/test_time_series.py.
 
+### Fixed: "How simplydata chooses methods" (2026-12-30)
+
+No default, word, option or number changes. Tests: tests/test_method_basis_says_what_is_true.py.
+
+- 74 entries gave one fixed sentence instead of a reason. Each now says what the choice is good for, when to take it and
+  when not, or that it is simplydata's own choice.
+- "Convention" now only means that the package named does this. 88 defaults of simplydata's own (Holm's method for
+  percents against one group, day before month in `table.turn_into_dates()`, the look of the charts ...) are labelled as its own
+  choice, and tests known only from the paper of their inventor no longer count as a published comparison.
+- The text no longer promises an option for every default; it says "we know of no study" instead of "no study fixes this".
+- Corrected: a normality pre-test (Rochon et al. 2012), epsilon squared (Okada 2013), Conover after Friedman, "missing at
+  random", the window of 3 rows of `table.add_rolling_column()`, `spread_power=2`, tolerances of the solvers, and R
+  `splinefun(...)(x)`.
+- Modified Poisson regression "rarely fails to converge"; the text and the message of `show="risk ratios"` said "always".
+- What simplydata does differently from WRS2, epiR, irr, BayesFactor and statsmodels was run again with the versions
+  named; the entries and the printed lines say what differs, not that a package is wrong.
+- Every work named in a reason is in its references, and the other way round; Yates 1934a and 1934b are told apart.
+
 ### Fixed: a repeating pattern in random noise; the statistics book, pages 599 to 797 (2026-12-30)
 
 Only what is said changes; every number is the same as before. Tests: tests/test_time_series.py, tests/test_stats_book.py.
