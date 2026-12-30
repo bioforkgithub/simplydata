@@ -246,7 +246,7 @@ def test_reflected_symbols_and_numbers_with_numbers():
         nums + [1, 2]
     with pytest.raises(SimplydataError, match="without quotes"):
         nums.add("5")
-    with pytest.raises(SimplydataError, match="v0.7"):
+    with pytest.raises(SimplydataError, match="multiply_as_matrix_by"):
         nums @ nums
 
 

@@ -16,7 +16,8 @@ NOTE = re.compile(
     r"\bManish\b(?! Prakash)|\bapproved\b|\b(?:his|her|owner's) approval\b|\bowner(?:'s)?\s+decision|\bbatch(?:es)?\s+\d+"
     r"|\b(?:numbers|charts|tables|statistics)\s+phase\b|\breflex\s+names\b|\bfamilies\s+for\s+100\b"
     r"|\bplan\s+(?:section\s+)?\d+\.\d|\b(?:book|matplotlib)\s+gaps\b|\breal-chains\b|\bmissing-pieces\b"
-    r"|\bNumPy\s+brief\b|\bchain\s+sweep\b|\bsyntax\s+register\b|\(decision\s+\d+\)|\bBOOK_GAPS\w*|\bG1\d\b", re.I)
+    r"|\bNumPy\s+brief\b|\bchain\s+sweep\b|\bsyntax\s+register\b|\(decision\s+\d+\)|\bBOOK_GAPS\w*|\bG1\d\b"
+    r"|\bNumPy\s+gaps\b|\(J\d+\)|,\s*J\d+\)", re.I)
 PUBLIC = {key.rpartition(".")[2] for key in learn._all_keys()}
 
 
@@ -39,7 +40,7 @@ def _texts(path):
 @pytest.mark.parametrize("text", [
     "undo() took back (reflex names #21, approved by Manish 2026-12-02).", "(numbers phase, batch 4)",
     "Batch 29 (SymPy's kinds of matrix)", "(owner's decision, 2026-12-01)", "(families for 100 %)", "(book gaps, batch C)",
-    "The NumPy words of plan section 2.4"])
+    "The NumPy words of plan section 2.4", "block.find_average(over=) (NumPy gaps B5)", "of a grid (J3)"])
 def test_the_pattern_finds_the_notes_that_were_there(text):
     assert NOTE.search(text)
 

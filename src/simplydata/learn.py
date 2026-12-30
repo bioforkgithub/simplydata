@@ -126,7 +126,8 @@ GROUPS = [
                     "draw_triangles_between_points"]),
     # Table words: "table.name" is a step on a table (table.name(...)).
     ("Tables: start and look", ["sdata.table", "table.show_first_rows", "table.show_last_rows",
-                                "table.show", "table.get_column_names", "table.describe_columns", "table.get_column",
+                                "table.show", "table.get_column_names", "table.describe_columns",
+                                "table.find_memory_used", "table.get_column",
                                 "table.get_row", "table.get_cell_at",
                                 "table.get_cell_where",  # pilot finding 5 (standing approval, 2026-12-03)
                                 "table.count_columns", "table.show_differences_from",
@@ -401,7 +402,6 @@ GROUPS = [
                                                  # standing approval): kinds of numbers and the memory they take
                                                  "nums.find_kind_of_numbers", "nums.turn_into_whole_numbers",
                                                  "nums.turn_into_decimal_numbers", "nums.find_memory_used",
-                                                 "table.find_memory_used",
                                                  "nums.take_sin", "nums.take_cos", "nums.take_tan",
                                                  "nums.change_angles_to", "nums.change_unit",
                                                  "nums.find_where_biggest",
@@ -591,7 +591,8 @@ EXTRA_NOTES = {
     ),
     "grid.find_determinant": (
         'For a grid of 2 rows and 2 columns, [[a, b], [c, d]], it is a*d - b*c. A picture of it: the grid moves every '
-        'point of a flat page, and the determinant says how many times bigger an area becomes. 0 means everything is '
+        'point of a flat page, and the size of the determinant says how many times bigger an area becomes (a minus '
+        'sign means that the picture is also mirrored). 0 means everything is '
         'squashed onto a line, so no inverse can bring it back.'
     ),
     "grid.take_inverse": (
@@ -600,7 +601,8 @@ EXTRA_NOTES = {
     ),
     "grid.find_eigenvalues": (
         'Most directions are turned when a grid multiplies them. A few special ones keep their line and only become '
-        'longer or shorter: the eigenvalue says how many times. [[2, 1], [1, 2]] makes the direction [1, 1] '
+        'longer or shorter: the eigenvalue says how many times. An eigenvalue below 0 also turns the direction round, '
+        'so that it points the opposite way. [[2, 1], [1, 2]] makes the direction [1, 1] '
         '3 times as long, so 3 is an eigenvalue.'
     ),
     "grid.find_rank": (
