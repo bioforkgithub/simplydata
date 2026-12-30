@@ -1033,7 +1033,7 @@ def _draw_pole_zero(ctx, poles, zeros, circle):
                    zorder=3)
     ax.set_xlabel("real part")
     ax.set_ylabel("imaginary part")
-    ax.legend()
+    ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))  # outside: inside, its x and o look like one more pole
 
 
 def _draw_nyquist(ctx, h):
