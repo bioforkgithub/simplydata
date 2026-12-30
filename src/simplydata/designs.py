@@ -252,6 +252,7 @@ def make_design_table(factors=None, repeats=None, of_kind="completely random", w
     The table has a "plot" column (do the plots in this order) and, for the full factorial, the "standard order"
     (R expand.grid() order, the first factor changing fastest).
     Underneath: R agricolae (needs R, see sdata.help("make_design_table")).
+    factors= is that first thing: a dict with the levels of each factor.
     """
     step = "make_design_table"
     example = 'sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)'

@@ -2235,6 +2235,7 @@ def formula(text=None, letters_are=None) -> Formula:
     and chart.draw_curve. lgamma(x) is the log of the size of gamma(x), as R lgamma and SciPy gammaln (real also
     where gamma is negative). Powers of numbers with more than 1000 digits are refused. In Jupyter a formula is
     shown typeset.
+    text= is the formula as text, the first thing in the brackets.
     """
     if text is None:
         raise SimplydataError(f"sdata.formula() needs a formula in quotes.\nFor example:  {FORMULA_EXAMPLE}")

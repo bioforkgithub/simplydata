@@ -2232,6 +2232,7 @@ def show_day(number=None, track=None) -> None:
     sdata.show_day() on its own lists all 30 days and the two extra days (31 and 32, optional), with a tick
     for each day you have opened. The track is
     the one you started, else "python": sdata.show_day(1, track="beginner") shows the other one.
+    number= is the number of the day, the first thing in the brackets.
     """
     track = _chosen_track(track)
     if number is not None:
@@ -2267,6 +2268,7 @@ def show_answers(number=None, track=None) -> None:
 
     sdata.show_answers() on its own gives the answers to the day you opened last. The track is the one you
     started, else "python": sdata.show_answers(5, track="beginner").
+    number= is the number of the day, the first thing in the brackets.
     """
     track = _chosen_track(track)
     if number is None:

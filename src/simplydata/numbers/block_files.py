@@ -674,6 +674,7 @@ def show_whats_inside(file_name=None) -> None:
     and number type (NumPy reads the headers). .xlsx: each sheet with its rows and columns (openpyxl, read only).
     .mat (MATLAB): each variable with its size and kind (SciPy io.whosmat).
     Nothing is written: simplydata opens only the file you name; it never downloads or sends anything.
+    file_name= is the name of the file, the first thing in the brackets.
     """
     step = "sdata.show_whats_inside()"
     if file_name is None:

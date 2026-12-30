@@ -137,6 +137,7 @@ def run_sql(query=None) -> Table:
     (pip install "simplydata[sql]"; duckdb.sql(query).df()). It may only read (one SELECT): it can
     never read a web address, install or load an extension, or write a file, so the data stay on
     this computer. A table you already have: table.run_sql("SELECT ... FROM data").
+    query= is the SQL text, the first thing in the brackets.
     """
     from .table import Table
 

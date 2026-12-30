@@ -213,6 +213,7 @@ def polynomial(name=None, degree=None, letter="x", alpha=None, beta=None, roots=
     (legendre_poly, chebyshevt_poly, jacobi_poly ...); scipy.special (legendre, chebyt, eval_legendre ...) and
     numpy.polynomial (Legendre, Chebyshev, Hermite ...) give the same polynomial in decimals. letter= the letter to use
     (x when not given).
+    name= is the name of the polynomial, the first thing in the brackets.
     """
     from ._formula import Formula, _show, need_sympy
 

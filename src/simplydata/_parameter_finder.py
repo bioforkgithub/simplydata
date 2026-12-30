@@ -69,6 +69,7 @@ def find_parameter_that_gives(distribution=None, chance_below=None, chance_at_mo
     negative binomial, poisson, normal, noncentral chi-square, noncentral F, noncentral t. scipy.special's inverse
     functions do the work (stdtridf, bdtri, nrdtrisd ...). Gives back the number; check it with
     sdata.distribution(...).find_chance_that_value(...).
+    distribution= is the name of the distribution, the first thing in the brackets.
     """
     from scipy import special
 

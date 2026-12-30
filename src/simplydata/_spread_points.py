@@ -178,6 +178,7 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
     qmc.geometric_discrepancy, from spatial.KDTree), both in the unit square or cube. with_seed=1 gives the same points
     every time. At most 1,000,000 points, and at most 10,000,000 numbers in all. Gives back a grid with one row per
     point and one column per direction (a list of numbers for dimensions=1).
+    kind= is the first thing in the brackets ("sobol" unless you say).
     """
     from scipy.stats import qmc
 

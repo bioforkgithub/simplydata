@@ -545,6 +545,7 @@ def get_example(name: str | None = None, from_r_package: str | None = None) -> T
     level is the baseline of explain() and the other words), R's NA empty cells, and row names that
     carry information become a first column, "row name". Needs simplydata[r] and the R package already
     installed: nothing is downloaded or installed.
+    name= is the name of the table, the first thing in the brackets.
     """
     if from_r_package is not None:
         from .from_r import from_r_package as _load_from_r

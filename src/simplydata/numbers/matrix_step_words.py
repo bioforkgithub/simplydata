@@ -163,7 +163,7 @@ class GridWords29:
         minor_submatrix, charpoly, rowspace, left_eigenvects, normalized and jacobian, on the numbers as exact
         fractions (NumPy and SciPy have none of them), for grids up to 12 x 12 (6 x 6 for left eigenvectors); the
         exact answer is printed, a grid or a number comes back in decimals. Nothing changes in the grid. Also on an
-        exact grid, where every answer stays exact. As R pracma::adjoint, MATLAB adjoint, charpoly.
+        exact grid, where every answer stays exact. As MATLAB adjoint, charpoly.
         """
         from .._formula import EXACTLY_HINT, Formula, _result_rows, float_of
         from .._matrix_steps import decimals

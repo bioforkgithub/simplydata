@@ -1591,5 +1591,6 @@ def draw_all_pairs(data, colour=None, columns=None, with_fit_lines=False):
     with_fit_lines=True also draws the straight line of best fit (least squares) on each panel of dots, one for each
     group with colour= (seaborn pairplot(kind="reg") without the band, as chart.fit_line()):
       sdata.draw_all_pairs(sdata.get_example("marks"), colour="class", with_fit_lines=True)
+    data= is the table, the first thing in the brackets.
     """
     return PairsChart(data, colour=colour, columns=columns, with_fit_lines=with_fit_lines)

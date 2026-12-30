@@ -146,6 +146,20 @@ ENTRIES = [
                 "\"mirror\" keep SciPy's edges of those names.",)),
     _e("grid.smooth", """
             grid = sdata.number_grid([[1.0, 4, 2, 8, 5], [3, 9, 7, 1, 6], [2, 2, 8, 4, 3], [6, 5, 1, 9, 2]])
+            grid.smooth(window=3)
+        """, {"SciPy": """
+            import numpy as np
+            from scipy import ndimage
+            grid = np.array([[1.0, 4, 2, 8, 5], [3, 9, 7, 1, 6], [2, 2, 8, 4, 3], [6, 5, 1, 9, 2]])
+            # grid.smooth(window=3)
+            out = ndimage.uniform_filter(grid, size=3, mode="reflect", axes=(0, 1))
+            out[[0, -1], :] = np.nan  # (1)
+            out[:, [0, -1]] = np.nan
+            out
+        """}, "Without over= a grid is smoothed along its rows and its columns, as a picture is blurred.",
+       choices=('ends="empty": the cells without a full window are left empty, as numbers.smooth.',)),
+    _e("grid.smooth", """
+            grid = sdata.number_grid([[1.0, 4, 2, 8, 5], [3, 9, 7, 1, 6], [2, 2, 8, 4, 3], [6, 5, 1, 9, 2]])
             grid.smooth(test_method="gaussian", width=1)
         """, {"SciPy": """
             import numpy as np
@@ -154,6 +168,7 @@ ENTRIES = [
             # grid.smooth(test_method="gaussian", width=1)
             ndimage.gaussian_filter(grid, sigma=1, truncate=4.0, mode="reflect", axes=(0, 1))  # (1)
         """}, "Without over= a grid is smoothed along its rows and its columns, as a picture is blurred.",
+       option='test_method="gaussian"',
        choices=('the bell curve is cut at 4 standard deviations and the edge number is repeated (mode "reflect"), '
                 "SciPy's own defaults.",)),
     _e("block.change_size_to", _ours("""

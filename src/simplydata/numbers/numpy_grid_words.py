@@ -304,6 +304,7 @@ class NumPyGridWords:
         below (NumPy triu), "lower triangle" the other way (tril); as_list=True gives those numbers as a list instead,
         row by row (NumPy triu_indices, tril_indices). The total of the diagonal (the trace) is
         grid.get_part("diagonal").find_total(). Nothing changes.
+        name= is the name of the part, the first thing in the brackets.
         """
         if name not in PARTS:
             raise choice_error("get_part", "name", name, list(PARTS))

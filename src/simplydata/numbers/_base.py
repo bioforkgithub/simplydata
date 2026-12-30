@@ -671,6 +671,7 @@ class BaseNumbers:
         colour scale: grid.save("heights.png") (matplotlib pyplot.imsave). .npy writes NumPy's own file (NumPy np.save;
         sdata.number_list("x.npy") reads it back) and .npz a compressed NumPy file of one array named after the numbers
         (np.savez_compressed).
+        file_name= is the name of the file, the first thing in the brackets.
         """
         if not isinstance(file_name, (str, Path)):
             raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
@@ -809,9 +810,9 @@ class BaseNumbers:
 
     def __matmul__(self, other):
         raise SimplydataError(
-            "Matrix multiplication (@) is planned for a later version of simplydata (v0.7, with "
-            "matrices and linear algebra).\nFor now use as_numpy() to get a NumPy array: "
-            f"{self._name}.as_numpy() @ other.as_numpy()"
+            "The sign @ does not multiply here; a word does. For grids (each row times each column, totalled):  "
+            "grid.multiply_as_matrix_by(other)\nFor two lists of numbers:  numbers.find_dot_product_with(other)\n"
+            'For blocks:  block.find_dot_product_with(other, over=["row"])'
         )
 
     __rmatmul__ = __matmul__

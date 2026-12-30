@@ -196,9 +196,10 @@ class NumberTheoryWords:
         numbers = sdata.number_list([12, 35]), then numbers.find_prime_factors() gives the table 12: 2 (2 times) and
         3 (once); 35: 5 and 7 (SymPy factorint). show="different primes" lists each prime once, without times
         (SymPy primefactors). A number with a decimal part is taken as the fraction it stands for, and the primes of
-        its bottom get a minus number of times (0.75 = 3/4: 2 -2 times, 3 once; SymPy factorrat). A number below 0
-        has the primes of its size (its minus sign is said, not listed as a prime); 0 is refused, as every prime
+        its bottom get times below 0: 0.75 = 3/4 = 3 / (2 * 2) gives the prime 2 with times -2 and 3 with times 1
+        (SymPy factorrat). A number below 0 has the primes of its size (its minus sign is said, not listed as a prime); 0 is refused, as every prime
         divides it, and 1 has none. Gives a table: number, prime, times. As SymPy factorint; R gmp::factorize.
+        fast=True gives a Polars table.
         """
         from .._formula import _guarded, _result_rows, need_sympy
         from .._formula_algebra import _value
@@ -264,9 +265,20 @@ class NumberTheoryWords:
         base_repr; base=2 is np.binary_repr), "trailing zero bits", "continued fraction", "continued fraction
         convergents" and "egyptian fraction". Of the whole list: "greatest common divisor", "least common multiple", "number from
         continued fraction", "periodic continued fraction" ([p, q, d]) and "quadratic congruence" ([a, b, c],
-        modulo=). SymPy's names work too ("divisor_count", "totient" is in formula text). A yes-or-no fact gives
+        modulo=). "Modulo" is about what is left over after dividing: 8 is 1 modulo 7. The less common words:
+        "abundance" is the sum of the divisors minus twice the number (above 0 "abundant", below 0 "deficient", 0
+        "perfect", as 6 = 1 + 2 + 3); "amicable with": each is the sum of the other's proper divisors (220 and 284);
+        "carmichael": a number that is not prime but passes Fermat's test for primes (561); "mersenne prime": a prime
+        one below a power of 2 (7); "primorial": the product of the first n primes; "partitions": the ways to write n
+        as a sum; "multinomial coefficients": the numbers in front when (x + y + z)**n is multiplied out; "quadratic
+        residues": what squares leave over; "discrete log": the power of base= that gives the number modulo modulo=;
+        "primitive root": a number whose powers give everything that shares no factor with modulo=; "egyptian
+        fraction": the number as a sum of different fractions 1/a. SymPy's names work too ("divisor_count"); Euler's
+        totient has no name here, but works in formula text: sdata.formula("totient(36)"). A yes-or-no fact gives
         yes or no values; a one-number fact gives numbers (a table with exact digits when one is above 2**53); a
         fact with several answers gives a table: number, answer.
+        name= is the name of the fact, the first thing in the brackets. fast=True gives a Polars table, when the
+        answer is a table.
         """
         from .._formula import _guarded, _result_rows, _show, need_sympy
         from .._formula_algebra import _value, other_names

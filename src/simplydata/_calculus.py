@@ -263,6 +263,7 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     Readings instead of a formula give the whole area under them: x= the place of each reading, not evenly spaced
     (SciPy integrate.trapezoid(y, x=x); test_method="simpson" for integrate.simpson(y, x=x)):
       x = sdata.number_list([1, 3, 4]); sdata.find_area_under(x ** 2, x=x)
+    formula= is the first thing in the brackets: the formula as text, or a list of readings with x=.
     """
     from scipy import integrate
 
@@ -484,6 +485,7 @@ def find_volume_under(formula=None, between=None, known=None, exactly=False, tes
     between= first), as a formula (simplydata[exact]). test_method="cubature" (SciPy integrate.cubature, all letters
     at once, as R cubature::hcubature()) or "quasi monte carlo" (integrate.qmc_quad, with_seed=1; ends must be
     numbers) instead of the letter-in-letter "quad" (the default).
+    formula= is the first thing in the brackets: the formula as text. known= fixes other letters: known={"a": 2}.
     """
     from scipy import integrate
 
@@ -682,6 +684,7 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
     of R deSolve (1e-6). One second-order equation, "d2x/dt2 = -k*x - c*dx/dt", needs at_start={"x": 1,
     "dx/dt": 0}; the table then has dx/dt too. exactly=True gives the formula from SymPy dsolve (one equation;
     simplydata[exact]); without at_start= it gives the general formula, with free constants C1 (and C2).
+    equations= is the first thing in the brackets: one equation as text, or a list of them.
     """
     from scipy import integrate
 
@@ -1125,6 +1128,7 @@ def find_sum_of_series(formula=None, between=None, for_letter=None, known=None):
     |r| < 1) keeps the condition in its formula. for_letter= says which letter counts when there are several;
     known= fixes others. As SymPy summation(); MATLAB symsum. Gives a formula (or a number when only the decimal is
     known).
+    formula= is the first thing in the brackets: the formula of one term, as text.
     """
     from ._formula import Formula, _guarded, _show as show, about_words, float_of, need_sympy, parse
 

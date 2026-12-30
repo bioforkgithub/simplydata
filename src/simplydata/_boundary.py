@@ -38,6 +38,7 @@ def find_path_between_ends(equations=None, at_ends=None, between=None, known=Non
     evenly spaced places). SciPy integrate.solve_bvp (collocation, tolerance 1e-8, as MATLAB bvp4c and R
     bvpSolve::bvpcol()); the sentence says whether it settled, after how many steps and on how many points.
     Gives back a table: the place, then each value that changes.
+    equations= is the first thing in the brackets: one equation as text, or a list of them.
     """
     from scipy import integrate
 

@@ -1070,6 +1070,7 @@ def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, wi
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
     (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
+    same_x=True gives them all the same x range.
     """
     charts = _page_charts("put_side_by_side", charts)
     _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
@@ -1099,6 +1100,7 @@ def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False,
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
     (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
+    same_y=True gives them all the same y range.
     """
     charts = _page_charts("put_one_above_other", charts)
     _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend, with_no_gaps)

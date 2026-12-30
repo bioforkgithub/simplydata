@@ -96,5 +96,8 @@ class PeakNumberWords:
 
         As find_each_peak_that, turned upside down: is_at_most= the highest value a dip may have. SciPy
         signal.find_peaks on minus the numbers, as R pracma::findpeaks(-x).
+        stands_out_by= is how far a dip goes below the lower of the two highest points beside it, wide_at_least= its
+        smallest width at half that depth, and time_step= the time between readings: apart= and wide_at_least= are
+        then in that unit.
         """
         return self._peaks_word(True, None, is_at_most, apart, stands_out_by, wide_at_least, time_step, experts)

@@ -108,6 +108,7 @@ class FunctionWords:
         big to hold is inf. simplydata numbers are real numbers: a function whose answers are complex numbers
         (hankel H1, faddeeva, spherical harmonic) gives their real part, or part="imaginary", "size" or "angle".
         It changes the numbers (undo() takes it back); a grid or block keeps its shape.
+        name= is the name of the function, the first thing in the brackets.
         """
         from .. import _maths_functions as table
 

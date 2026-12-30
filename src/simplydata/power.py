@@ -803,6 +803,8 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
     for_test="compare_rates", rates=[0.3, 0.2], time=1 (same_within=, outcome="counts that vary a lot",
     extra_spread=, rates=[0.3], difference=0.1); for_test="compare_averages", groups=3, same_within=0.5 (Wellek);
     test_method="cohen's h" or "z" (statsmodels NormalIndPower).
+    sides=1 looks for a difference in one direction only (2 looks in both). against= is for for_test="compare_models":
+    the columns of the second model, beside using= for the first.
     """
     step = "find_chance_of_finding"
     clusters = _clusters_of(step, in_clusters_of, alike_within_clusters)
