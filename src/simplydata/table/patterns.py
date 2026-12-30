@@ -600,8 +600,10 @@ class PatternWords:
         in the order they first appear in the table. Prints the size of each cluster, the share
         of the spread that lies between clusters (straight-line distances), and the average
         silhouette width (R cluster::silhouette, when R is there) with Kaufman and Rousseeuw's
-        guide: clusters always appear, even in random data, and the width says whether they are
-        real. show="silhouette" gives each row's width instead of the table. Rows with an empty
+        guide. Clusters always appear, even in random data: the width says how clearly the clusters
+        are apart, and it does not prove that they are real. how_many="automatic" starts at 2, so it can
+        never say that there is only one group. show="silhouette" gives each row's width instead of the table. Rows
+        with an empty
         cell get an empty cluster cell.
         More linkages (SciPy cluster.hierarchy): "centroid" (the distance between the clusters' centres) and
         "median" (the centre of a joined cluster halfway between its two parts), for straight-line distances only,
@@ -762,7 +764,7 @@ class PatternWords:
                   f"(Kaufman & Rousseeuw's guide: {SILHOUETTE_GUIDE}; R cluster::silhouette). Clusters "
                   "always appear, even in random data.")
         else:
-            print("Note: the silhouette width, which says whether the clusters are real, needs R (cluster package).")
+            print("Note: the silhouette width, which says how clearly the clusters are apart, needs R (cluster package).")
         if chose_linkage:
             print(f'simplydata chooses linkage="{linkage}" for {MEASURES[measure or "euclidean"]} distances (the same '
                   "as chart.draw_cluster_tree).")
@@ -1064,6 +1066,8 @@ class PatternWords:
         and column, with the permutation p-value of each column from permutations= shuffles (as
         vegan::simper's default): columns with large and variable counts rise to the top even
         when they do not differ, so read it as a description.
+        Shuffling is fair only between rows that could change places: when plots of the same field are more alike, the
+        p-value can be too small.
         """
         step = "compare_profiles_of"
         example = (f'with sdata.get_example("meadow"): table.compare_profiles_of(columns={MEADOW_PLANTS}, '
