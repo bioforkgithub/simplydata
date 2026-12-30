@@ -470,3 +470,17 @@ def test_every_panel_reads_inset_axes_too():
     inner.set_visible(False)
     assert len(chart_facts(ax)["every_panel"]) == 1
     plt.close("all")
+
+
+def test_the_underneath_line_names_packages_and_no_function():
+    """The line gives package names only. It used to put every function of the tested code behind one name, such as
+    "matplotlib barplot()": barplot is seaborn's, so a reader found nothing under matplotlib."""
+    manual = _docs_module("make_manual")
+    for entry in ENTRIES:
+        if entry.option or entry.compare == "none":
+            continue
+        line = manual.underneath_name(entry.key)
+        assert "()" not in line and "::" not in line, f"{entry.key}: {line}"
+        assert line, entry.key
+    assert manual.underneath_name("save") == "matplotlib"
+    assert manual.underneath_name("draw_richness_curves").startswith("R (vegan)")

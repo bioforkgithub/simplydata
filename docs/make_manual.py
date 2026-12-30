@@ -1441,9 +1441,13 @@ def underneath_entry(key: str):
     return TESTED.get(key)
 
 
+R_ITSELF = ("base", "stats", "utils", "methods", "graphics", "grDevices")  # come with R, so not named beside it
+
+
 def underneath_name(key: str) -> str:
-    """The one-line "Underneath" field as LaTeX: read from the tested code where the word has an entry
-    ("seaborn barplot()"), else the name from the tables above."""
+    """The one-line "Underneath" field as LaTeX: the packages of the tested code where the word has an entry
+    ("seaborn", "R (vegan)"), else the name from the tables above. Names only: the tested code also opens the table and
+    draws with other packages, so a list of its functions would put some behind the wrong package."""
     from simplydata._underneath import library_calls
 
     entry = underneath_entry(key)
@@ -1451,7 +1455,12 @@ def underneath_name(key: str) -> str:
         return rich(_underneath(key))
     if entry.compare == "none":
         return rich(entry.note)
-    parts = [esc(library) + " " + ", ".join(code(c) for c in calls) for library, calls in library_calls(entry) if calls]
+    parts = []
+    for library, calls in library_calls(entry):
+        packages = dict.fromkeys(c.split("::")[0] for c in calls if "::" in c)
+        packages = [p for p in packages if p not in R_ITSELF]
+        if calls:
+            parts.append(esc(library + (f" ({', '.join(packages)})" if packages else "")))
     return r" \textperiodcentered{} ".join(parts)
 
 

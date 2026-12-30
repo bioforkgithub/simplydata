@@ -6,6 +6,14 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the exercise book, the chaining book and the "Underneath" line (2026-12-30)
+
+- Exercise 2.6 now takes back one step and counts 18 Maths rows (it counted all 54 rows); a shop keeps its colour in both
+  charts of 2.10; seven answers also say in words what the numbers mean. The chaining book fills empty sales shop by shop,
+  says that its island picture is turned against a real map, and takes its version from the library.
+- The "Underneath" line of the manual, the dictionary and the cheat sheet names packages only; it gave "matplotlib barplot()",
+  which is seaborn's.
+
 ### Fixed: the statistics book, pages 401 to 600 (2026-12-30)
 
 No result, default or word changes. Tests: tests/test_stats_book.py.
