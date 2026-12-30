@@ -13,6 +13,8 @@ tests/test_s3a3_checking.py.
 
 - `draw_area(stacked=...)` prints a note when it averaged several rows at one x: its top edge is then not the total. The
   help text says so too. The book's example adds the rows up first, so its top edge is the total of each day.
+- A legend that is moved (`put_legend_at_bottom()` and its family) names the line of `add_second_y()` and `add_third_y()`
+  once, by its `labelled=` name; it stood there a second time by its column. Test: tests/test_mpl_gallery_batches_3_4.py.
 - The sentence of `draw_interaction_lines()` says that crossing lines are a possible sign, which a test must check.
 - The job lines name the package that does the job: pandas reads the tables in every chapter, undo() is simplydata's own.
 - Wind is in km/h; the arrow is inside its chart; the forest plot shows studies; the yearly cycle comes from 12 years of data.

@@ -180,6 +180,8 @@ def _collect_entries(ctx):
             group_title = group_title or leg.get_title().get_text()
             leg.remove()
         more_h, more_l = ax.get_legend_handles_labels()
+        names = getattr(ax, "simplydata_names", {})  # a second or third y-axis: labelled= names its line
+        more_l = [names.get(label, label) for label in more_l]
         for h, label in zip(found_h + more_h, found_l + more_l):
             if not label or label.startswith("_") or label in labels:
                 continue
