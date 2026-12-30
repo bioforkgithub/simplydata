@@ -323,7 +323,8 @@ QUOTED_ELSEWHERE = {
                                             # p-value with 158 df: validation case "school: does an hour of study ..."
                                             # checks all three (NumPy, and R car with sandwich::vcovCL)
         17: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
-    10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
+    10: {2: {"5.80"},                       # the odds ratio of ward B in entry 1, beside its risk ratio
+         10: {"2.70", "13.6"}},             # the averages of the thistle counts above 0, grazed and not (meadow table)
     12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
@@ -339,7 +340,8 @@ QUOTED_ELSEWHERE = {
          7: {"8.67"}},                      # sigma of the model without the schools (entry 6)
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
-ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")
+ABOUT = re.compile(r"about (\d+) (?:study |studies |such studies )?(?:of|in) (\d[\d,]*)")
+PRINTED_ABOUT = re.compile(r"about (\d+) of (\d+) studies[^\n]*?\(p = (\d*\.\d+)\)")
 
 
 @pytest.mark.parametrize("chapter", [c for c in plan.CHAPTERS if c.number >= 7], ids=lambda c: c.folder)
@@ -363,9 +365,14 @@ def test_the_numbers_a_reading_quotes_are_the_printed_ones(chapter):
         p_values = [float(x) for x in re.findall(r"p = (\d*\.\d+)", text)]
         # a p-value the reading quotes from elsewhere (listed in QUOTED_ELSEWHERE) is the one its "about N of M" fits
         p_values += [float(x) for x in re.findall(r"p = (\d*\.\d+)", e.reading) if x in allowed]
+        # the printout works its own "about N of M" out from the full p-value, so it is the one to quote: 0.21450 is
+        # printed as "p = 0.215" and "about 21 of 100", and the reading said 22 (final check, 2026-12-30)
+        counted = {float(p): (times, out_of) for times, out_of, p in PRINTED_ABOUT.findall(text)}
         for times, out_of in ABOUT.findall(e.reading):
-            assert any(round(p * int(out_of)) == int(times) for p in p_values), \
-                f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"
+            out_of = out_of.replace(",", "")
+            fits = [p for p in p_values if (counted[p] == (times, out_of) if counted.get(p, ("", ""))[1] == out_of
+                                            else round(p * int(out_of)) == int(times))]
+            assert fits, f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"
 
 
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
@@ -470,3 +477,110 @@ def test_the_figures_of_an_entry_follow_the_order_of_its_code():
             shown = re.findall(re.escape(f"figures/{chapter.folder}_entry{n:02d}_") + r"([^}.]+)\.pdf", tex)
             assert set(shown) <= set(saved), f"{e.title}: a figure the code does not save: {shown}"
             assert shown == sorted(shown, key=saved.index), f"{e.title}: figures {shown}, code saves {saved}"
+
+
+# ---------------------------------------------------------------- the final check of the book (2026-12-30)
+def _all_entries() -> list[tuple]:
+    return [(c, n, e) for c in plan.CHAPTERS if c.built for n, e in enumerate(plan.entries(c), 1)]
+
+
+def _printed(chapter: plan.Chapter, n: int) -> str:
+    path = make_stats_book.BOOK / make_stats_book._output_name(chapter, n)
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+# "In 1994", "April 2025": a capital letter and a year, but not a work
+NOT_A_WORK = {"In", "With", "Of", "From", "Before", "Since", "At", "The", "CI", "January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December"}
+# statsmodels names a report of 2002 that is no longer at its address; the entry lists the paper it became (2005)
+PUBLISHED_LATER = {"9.10 Guo 2002": "guo2005"}
+FULL_NAME = {"EMA": "European Medicines Agency"}
+
+
+def test_every_work_an_entry_names_has_its_full_reference_in_its_sources():
+    """17 works named as "Woolf 1955" in "Why simplydata chose this" had no full reference anywhere in the book."""
+    name = r"[A-Z][^\W\d_]+(?:['’-][A-Z][^\W\d_]+)*"
+    cited = re.compile(rf"\b({name})(?:(?:, and |, & |, | and | & )(?:(?:van|de|der|den|von) )*(?:{name} )?{name})*(?: et al\.)?"
+                       r"(?:['’]s?)? \(?((?:1[89]|20)\d\d)\b")
+    missing = []
+    for c, n, e in _all_entries():
+        words = [e.question, e.idea, *e.use_when, *e.not_when, e.reading, *e.further, _printed(c, n),
+                 *(f"{BASIS[k].default} {BASIS[k].why}" for k in e.keys if k in BASIS)]
+        sources = make_stats_book._entry_tex(c, n, e).split(r"\textbf{Sources.}", 1)[1]
+        listed = [r.text for r in REFERENCES.values() if make_stats_book.esc(make_stats_book.source_text(r.text))
+                  in sources]
+        for author, year in cited.findall("\n".join(words)):
+            if author not in NOT_A_WORK and not any(FULL_NAME.get(author, author) in t.split("(")[0] and f"({year}" in t for t in listed):
+                where = f"{c.number}.{n} {author} {year}"
+                if PUBLISHED_LATER.get(where) not in e.references:
+                    missing.append(where)
+    assert not missing, f"named, but not in the Sources of the entry: {sorted(set(missing))}"
+
+
+def test_no_work_note_of_the_makers_is_in_the_book():
+    tex = make_stats_book.make()
+    assert "fix batch" not in tex
+
+
+def test_no_number_of_the_book_can_break_at_its_decimal_point():
+    """Code may break after a dot or a comma, and "-6.8" was cut into "-6." and "8" at the end of a line."""
+    found = re.findall(r"\S*\d[.,]\\allowbreak\{\}\d\S*", make_stats_book.make())
+    assert not found, found[:5]
+
+
+def test_an_adjusted_p_value_is_explained_for_all_the_pairs_together():
+    """0.056 after Holm's method is 3 times the p-value of North against South alone (0.0186): "in about 6 studies of
+    100" is true of any of the 3 pairs, not of that one pair."""
+    wrong = []
+    for c, n, e in _all_entries():
+        if "adjusted p" not in _printed(c, n):
+            continue
+        # a p-value that is not adjusted has its own "about N of M" in the printout
+        printed = {about[:2] for about in PRINTED_ABOUT.findall(_printed(c, n))}
+        for s in _sentences(e.reading):
+            if printed & set(ABOUT.findall(s)):
+                continue
+            if re.search(r"stud(?:y|ies) (?:of|in) \d|\d+ (?:studies|in 1000)", s) and not re.search(
+                    r"pairs|comparisons|(?:the|all) (?:\w+ )?(?:subjects|weeks|fields|groups|classes)", s):
+                wrong.append(f"{c.number}.{n}: {s}")
+    assert not wrong, "\n".join(wrong)
+
+
+# the words and options that compare matched columns, or allow for rows of the same people
+MATCHED = re.compile(r"compare_before_and_after|matched_by=|compare_matched_columns|grouped_by=|"
+                     r"not in simplydata|needs its own plan|add_distance|use_survey_design")
+
+
+def test_every_signpost_for_paired_rows_names_a_word_for_paired_rows():
+    """"The counts then need a paired test; see table.compare_counts_of" sent the reader to the test of separate rows."""
+    paired = re.compile(r"rows come in pairs|asked twice|(?:measured|counted|answer) twice", re.IGNORECASE)
+    wrong = [f"{c.number}.{n}: {line}" for c, n, e in _all_entries() for line in e.not_when
+             if paired.search(line) and not MATCHED.search(line)]
+    assert not wrong, "\n".join(wrong)
+
+
+def test_the_note_about_lesson_14_is_explained_where_it_is_printed():
+    """The book has no lessons: the note means a lesson of simplydata itself."""
+    for c, n, e in _all_entries():
+        for number in set(re.findall(r"\(see lesson (\d+)\)", _printed(c, n))):
+            assert f"sdata.show_lesson({number})" in e.reading, f"{c.number}.{n} ({e.title})"
+
+
+def test_the_way_out_of_the_first_two_group_example_works_on_its_table(capsys):
+    """Entry 4.1 tests 180 pupils of 12 schools as separate rows; its advice for such rows stopped with an error."""
+    from simplydata import get_example
+
+    entry = plan.entries(plan.chapter(4))[0]
+    advice = next(line for line in entry.not_when if "same school" in line)
+    assert "grouped_by= in table.explain" in advice and "12 schools" in entry.idea
+    get_example("school").explain("marks", using=["breakfast"], grouped_by="school")
+    out = capsys.readouterr().out
+    numbers = re.search(r"gap of ([\d.]+) marks \(95 % CI ([\d.]+) to ([\d.]+), p = ([\d.]+)\)", advice).groups()
+    assert re.search(r'"marks" is {} higher \(95 % CI {} to {}\).*p = {}\)'.format(*map(re.escape, numbers)), out)
+
+
+def test_a_picture_with_panels_side_by_side_gets_the_width_of_the_page():
+    tex = make_stats_book.make()
+    for wide in ("ch09_checking_models_entry02_bends_in_each_column", "ch09_checking_models_entry01_model_checks"):
+        assert re.search(r"\[width=\\textwidth,[^]]*\]\{figures/" + wide, tex), wide
+    assert re.search(r"\[width=0\.62\\textwidth,[^]]*\]\{figures/ch01_describing_data_entry17_draw_histogram", tex)

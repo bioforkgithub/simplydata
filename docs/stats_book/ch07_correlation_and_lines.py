@@ -113,7 +113,7 @@ ENTRIES = [
             "stretches r onto a scale where its interval is easy to find, then turns the ends back. The entry on "
             "comparing two correlations says more. The numbers come from R's DescTools. The p-value is "
             "below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 "
-            "in 1000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from "
+            "in 10,000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from "
             "0.429 to 0.918. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because "
             "tau runs closer to 0 than rho for the same link. It is not a weaker link. All three measures agree "
             "here: Pearson's r was 0.88. The dots lie close to a straight line, with no far-out child. So Pearson's "
@@ -357,8 +357,9 @@ ENTRIES = [
         further=(
             "Think of two friends on a walk. When one speeds up, does the other speed up too? If so, their speeds "
             "vary together.",
-            "The covariance measures this in the units you used, such as kilometres per hour. That makes it hard "
-            "to read. Measure in metres per second, and the number changes, though the walk is the same.",
+            "The covariance measures this in the units you used. It multiplies the units of the two columns. That "
+            "makes it hard to read. Change kilometres per hour to metres per second, and the number changes, though "
+            "the walk is the same.",
             "The correlation fixes that. It is the covariance put on a scale from minus one to one. So most "
             "people read the correlation. Many methods still work with the covariance inside.",
             "A robust covariance gives a few strange rows little or no say. Picture one friend stopping to tie a shoe. A robust "
@@ -531,7 +532,8 @@ ENTRIES = [
             "graph correlation is 0.797, with p = 0.0010 from 1000 shuffles. With 1000 shuffles, 0.0010 is about "
             "the smallest p-value possible. The weighted Kendall's tau is 0.596. The last part "
             "uses the practice table \"school\". It skips 19 pupils with an empty cell. The normal-scores "
-            "correlation of hours and sleep is 0.0684 for the other 161 pupils, a very weak link. Xi is "
+            "correlation of hours and sleep is 0.0684 for the other 161 pupils: very weak. Their 12 schools are left "
+            "out. Xi is "
             "smaller than Pearson's r of 0.88. Do not compare the two: they are on different scales. Xi is built "
             "to find links of any shape. The price is that it finds a plain straight link less easily than r. In "
             "a report, write: \"Marks followed from hours of study (Chatterjee's xi = 0.42, "
@@ -1042,9 +1044,9 @@ ENTRIES = [
         terms=("dose-response curve", "ED50", "log scale"),
         further=(
             "Give plants a little of a weed killer, and they barely notice. Give a lot, and they die. In between, "
-            "the effect grows with the dose.",
-            "Spread the doses so that each step doubles the dose: 1, 2, 4, 8 and so on. This is a log scale. On "
-            "it, the effect often makes an S shape. It is flat at first, then falls fast, then flattens again.",
+            "more dose does more harm.",
+            "Spread the doses so that each step doubles the dose: 1, 2, 4, 8 and so on. This is a log scale. On it, "
+            "the root length often makes an S shape. It is flat at first, then falls fast, then flattens again.",
             "The middle of the S is the dose that gives half the effect. It is a handy single number to compare "
             "chemicals. A smaller one means a stronger chemical.",
             "Find it from the whole curve, not from one dish. The curve uses all the dishes at once, so it is "

@@ -199,7 +199,8 @@ CHAPTERS = [
             "them together are the population. You want to learn about the population from the sample. Two tools "
             "do most of this work. A confidence interval gives a range of values for the population that fit your "
             "sample well. A test asks whether one chosen value, such as an average of 60, fits your sample. Its "
-            "answer is a p-value: how often data this far from the chosen value would turn up by chance alone. "
+            "answer is a p-value: how often data this far from the chosen value, or further, would turn up by chance "
+            "alone, if that value were true. "
             "Both rest on one idea. A number from a sample wobbles: another sample would give another number. The "
             "first entries measure this wobble and turn it into intervals. Then come tests of one column: its "
             "average, its percent, its shape, its order and its counts. Chapter 4 compares two groups. The "
@@ -285,9 +286,11 @@ CHAPTERS = [
             "test for each column, also on trimmed averages, and an ANCOVA without straight lines. Model averages compare groups with other columns held fixed, and predictions "
             "say what the model expects. The middle entries handle rows that are not all alike: weights, uneven "
             "spread, groups and neighbours in time. Then come lines that far-out rows cannot drag, lines for the "
-            "top of the values, and curves. The last entries model several outcomes at once, split a gap "
-            "between two groups, and fill empty cells many times over. Most examples use the practice table "
-            "\"school\". Chapter 9 checks, compares and chooses models."),
+            "top of the values, and curves. The last entries model several outcomes at once, split a gap between two "
+            "groups, and fill empty cells many times over. Most examples use the practice table \"school\". Its "
+            "pupils come from 12 schools, and pupils of one school are alike. To keep them simple, most examples "
+            "leave the schools out; with real data like these, use grouped_by= (chapter 12). Chapter 9 checks, "
+            "compares and chooses models."),
         built=True),
     Chapter(9, "ch09_checking_models", "Checking, comparing and choosing models", (
         "table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",

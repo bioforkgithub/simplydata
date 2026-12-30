@@ -605,6 +605,9 @@ REFERENCES: dict[str, Reference] = {
     "cole2008": _ref("Cole & Hernán 2008", "Cole SR, Hernán MA (2008). Constructing inverse probability weights for marginal structural models. American Journal of Epidemiology 168(6):656-664.", doi="10.1093/aje/kwn164"),
     "schisterman2009": _ref("Schisterman et al. 2009", "Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495.", doi="10.1097/EDE.0b013e3181a819a1"),
     "cole2010": _ref("Cole et al. 2010", "Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420.", doi="10.1093/ije/dyp334"),
+    # looked up on 2026-12-30: the book in the NLM Catalog, the working paper at IDEAS/RePEc (neither has a DOI)
+    "rothman2008": _ref("Rothman et al. 2008", "Rothman KJ, Greenland S, Lash TL (2008). Modern Epidemiology. 3rd ed. Wolters Kluwer Health/Lippincott Williams & Wilkins, Philadelphia.", url="https://search.worldcat.org/oclc/169455558"),
+    "mackinnon2010": _ref("MacKinnon 2010", "MacKinnon JG (2010). Critical Values for Cointegration Tests. Queen's Economics Department Working Paper No. 1227.", url="https://ideas.repec.org/p/qed/wpaper/1227.html"),
     "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19.", doi="10.2105/AJPH.88.1.15"),
     "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
     "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
@@ -704,7 +707,8 @@ BASIS["error="] = _b(
     "No error bars or band unless you ask; when you ask for the confidence interval, it is the 95 % t interval "
     "of the average (as R t.test()), not seaborn's bootstrap.",
     "error=\"standard deviation\" (the spread of the values), \"standard error\", \"confidence interval\".",
-    "Researchers misread error bars when the kind is not said (Belia et al. 2005), and every figure should say "
+    "Many researchers misjudge what error bars show and mix up the kinds (Belia et al. 2005), and every figure "
+    "should say "
     "which bars it shows (Cumming et al. 2007). simplydata prints the kind for the caption, and its t interval "
     "does not change from run to run. Having no default kind is simplydata's own choice: you must name one.",
     ("belia2005", "cumming2007"), "P5",
@@ -1883,7 +1887,7 @@ BASIS["table.explain outcome=\"yes or no\""] = _b(
     "\"cloglog\".",
     "Wald intervals and z-tests are what R's summary() and confint.default() give. Profile-likelihood intervals "
     "and likelihood-ratio tests are more accurate with few rows or large effects (Venzon & Moolgavkar 1988; Hosmer, "
-    "Lemeshow & Sturdivant 2013), and R's confint() now gives profile intervals; both are one option away. With "
+    "Lemeshow & Sturdivant 2013), and R's confint() of a glm gives profile intervals; both are one option away. With "
     "few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff & McCulloch 2007), and with "
     "separation the estimates do not exist (Albert & Anderson 1984): both are checked. Firth's penalised "
     "likelihood, which gives finite estimates under separation (Heinze & Schemper 2002), is not in simplydata yet.",
@@ -2051,7 +2055,7 @@ BASIS["table.explain interval_by=\"profile\""] = _b(
     "Profile-likelihood intervals, R's confint() of a glm.",
     "interval_by=\"wald\" (the default) or \"bootstrap\".",
     "Profile intervals are safer than Wald intervals with few rows or effects far from 1 (Venzon & Moolgavkar 1988); "
-    "since R 4.4 they are what confint() gives for a glm.",
+    "R's confint() gives them for a glm (in stats since R 4.4; before, in MASS).",
     ("venzon1988",), "P2", "Yes/no and count outcomes only.")
 BASIS["table.explain p_value_by=\"likelihood ratio\""] = _b(
     "Each column left out in turn and the deviances compared (chi-square, 1 df), as R drop1(m, test = \"LRT\").",
@@ -3593,7 +3597,7 @@ BASIS['table.compare_risks show="attributable fractions"'] = _b(
     "These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the "
     "population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when "
     "confounding is present (Rockhill et al. 1998), so the printout says \"crude\".",
-    ("rockhill1998",), "P5",
+    ("rockhill1998", "rothman2008"), "P5",
     "Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that "
     "the fractions are causal only if the exposure causes the events.", "convention")
 BASIS["table.find_rate_of standard_population="] = _b(
@@ -4309,8 +4313,8 @@ BASIS["dist.show_summary"] = _b(
 BASIS["dist.make_random_numbers"] = _b(
     "NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's rvs() and R's rnorm().",
     "with_seed= any whole number for the same numbers every time; rows= and columns= for a grid.",
-    "A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch "
-    "\"silent wrong answers\", 2026-11-30); the printout says whether a seed was used, and that R's generator "
+    "A fixed default seed made every draw the same, so a loop of draws silently reused one sample; the printout says "
+    "whether a seed was used, and that R's generator "
     "differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a "
     "distribution from numbers drawn at random is the Monte Carlo method (Metropolis & Ulam 1949).",
     ("harris2020", "metropolis1949"), "P3", "", "starting value")
@@ -8294,7 +8298,7 @@ BASIS["table.check_steady_over_time a list of columns"] = _b(
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; "
     "the picture of a drunk and her dog (Murray 1994) explains wandering together.",
-    ("engle1987", "mackinnon1994", "murray1994", "sm_coint"), "P3", "", "convention")
+    ("engle1987", "mackinnon1994", "mackinnon2010", "murray1994", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
     "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
     "CanCorr.corr_test() (as R cancor() for the correlations).",

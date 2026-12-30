@@ -3553,14 +3553,16 @@ class ModelWords:
         sstat, sp = np.atleast_1d(out["sstat"]).astype(float), np.atleast_1d(out["sp"]).astype(float)
         test_name = "F" if numbers else "chi-square"
         rows = []
+        cyclic = model.get("cyclic") or {}
         for name, e, s, pv in zip(out["sname"], edf, sstat, sp):
-            print(f'  "{name}" as a smooth curve: {_num(e)} effective degrees of freedom (1 would be a straight line); '
+            # a cyclic curve joins its own start, so it cannot be a straight line: its simplest form is flat
+            simplest = "0 would be flat" if name in cyclic else "1 would be a straight line"
+            print(f'  "{name}" as a smooth curve: {_num(e)} effective degrees of freedom ({simplest}); '
                   f"is the curve flat? {test_name} = {_num(s)}: "
                   f"{_p_clause(pv, 'the curve were truly flat')}.")
             rows.append({"term": f"s({name})", "effective degrees of freedom": float(e),
                          "statistic name": test_name, "statistic": float(s), "p-value": float(pv)})
         family = {"numbers": "gaussian", "yes or no": "binomial", "counts": "poisson"}[model["outcome"]]
-        cyclic = model.get("cyclic") or {}
         right = [(f"s({_r_name(x)}, bs = \"cc\")" if x in cyclic else f"s({_r_name(x)})") if x in smooth else x
                  for x in pieces]
         for name, (low, high) in cyclic.items():
@@ -3584,7 +3586,8 @@ class ModelWords:
             how = "deviance explained as R summary.gam()"
         print(fit_line({"aic": float(np.atleast_1d(out["aic"])[0]), "bic": float(np.atleast_1d(out["bic"])[0])},
                        start=start, method=how))
-        print("Note: a curve's shape is best seen in a picture: chart.draw_dots(...) with chart.draw_smooth_line() shows it.")
+        print("Note: chart.draw_dots(...) with chart.draw_smooth_line() gives a rough idea of a curve's shape; it is "
+              "another smoother, drawn through the dots as they are, not this model's curve.")
         self._closing(list(p[1:]) + list(sp))
         return self._term_table(part, coef, [], more_rows=rows)
 

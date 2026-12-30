@@ -6,6 +6,22 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.
+
+- The "school" table has 180 pupils of 12 schools. The examples that test its pupils as separate rows (chapters 3 to 7)
+  now say so, and point to `table.explain(..., grouped_by="school")`, which gives an interval that allows for it.
+- An adjusted p-value is explained for all the pairs together, not for one pair.
+- Every work named in an entry has its full reference in that entry's Sources (it was missing about 160 times).
+- Signposts for paired rows name a word for paired rows; the reading of 8.10 quotes 21 of 100, as printed, not 22.
+- A number no longer breaks at its decimal point at the end of a line; pictures with panels side by side are larger.
+- `explain(..., outcome="counts in two steps")` says that its rate ratios are about the expected count as if 0 could
+  happen, not the average of the counts above 0; `outcome="counts above zero"` uses the same words.
+- A curve with `repeats_every=` is compared with a flat line (0 effective degrees of freedom), not with a straight line,
+  and the note says that `chart.draw_smooth_line()` is another smoother than the model's curve.
+- The cut-points of ordered groups say that group columns are at their baseline.
+
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
