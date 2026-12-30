@@ -2236,191 +2236,193 @@ class ModelWords:
 
         table = sdata.get_example("school")
         table.explain("marks", using=["hours", "breakfast"])
-        outcome="numbers" (the default): linear model by least squares (R lm()).
-        outcome="yes or no": logistic regression, odds ratios (R glm(family = binomial)).
-        outcome="counts": Poisson regression, rate ratios (R glm(family = poisson));
-        outcome="counts (overdispersed)": quasi-Poisson (R glm(family = quasipoisson));
-        outcome="counts that vary a lot": negative binomial (R MASS::glm.nb()).
-        outcome="positive numbers": Gamma regression with a log link, for positive, skewed numbers
-        such as times or amounts (R glm(family = Gamma(link = "log"))); effects multiply the average.
-        time="years" with counts: rates, the count per unit of time (R offset = log(years)).
-        out_of="tries" with outcome="yes or no": the column holds the number of yes out of that many
-        tries (R glm(cbind(yes, tries - yes) ~ ..., family = binomial)). With out_of=,
-        outcome="yes or no (overdispersed)" is quasi-binomial (R glm(family = quasibinomial)), for
-        yes counts that vary more than the binomial allows.
-        test_whether="hours = sleep" tests an equation of the effects after the model: are the effects of hours
-        and sleep the same size? (a test of a linear hypothesis, statsmodels f_test() for numbers, an F test, and
+
+        outcome="numbers" (the default): linear model by least squares (R lm()). outcome="yes or no": logistic
+        regression, odds ratios (R glm(family = binomial)). outcome="counts": Poisson regression, rate ratios (R
+        glm(family = poisson)). A text column in using= is a group column: each group is compared with the first
+        group in sorted order (the baseline), or the first in the order turn_into_categories gave (as R uses the
+        order of a factor's levels). "hours * breakfast" adds both columns and their interaction (does the effect of
+        hours depend on breakfast?). Prints each effect with its 95 % confidence interval (interval=90 sets the
+        level, see below) and p-value in words, and how well the model fits: R squared (numbers), McFadden's pseudo
+        R squared (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R squared
+        (grouped_by=, R performance, needs R), with AIC and BIC (R AIC(), BIC()). Gives back a table with one row
+        per term. A link does not show that one thing causes the other.
+
+        What the answer rests on: every row is a case of its own (rows that belong together, such as the pupils of
+        one school in the example, need grouped_by="school"); the column goes up or down with each number column
+        along a straight line (for yes or no and counts on the log scale; curve_for= lets it bend); and there are
+        enough rows, as a rough guide 10 or more for each column in using=, and for yes or no 10 or more of the
+        rarer answer. table.check_model_of(...) helps to look at it.
+
+        Other kinds of columns to explain: outcome="counts that vary a lot": negative binomial (R MASS::glm.nb()).
+        outcome="positive numbers": Gamma regression with a log link, for positive, skewed numbers such as times or
+        amounts (R glm(family = Gamma(link = "log"))); effects multiply the average. time="years" with counts:
+        rates, the count per unit of time (R offset = log(years)). out_of="tries" with outcome="yes or no": the
+        column holds the number of yes out of that many tries (R glm(cbind(yes, tries - yes) ~ ..., family =
+        binomial)). With out_of=, outcome="yes or no (overdispersed)" is quasi-binomial (R glm(family =
+        quasibinomial)), for yes counts that vary more than the binomial allows. outcome="ordered groups": ordered
+        logistic regression (R MASS::polr()); give the order of text groups, lowest first, with in_order=["low",
+        "middle", "high"]. outcome="groups": multinomial logistic regression, each group against the first (R
+        nnet::multinom()). outcome="shares": beta regression for shares between 0 and 1 (R betareg). outcome="counts
+        with many zeros": zero-inflated Poisson regression (R pscl::zeroinfl()); "counts with many zeros that vary a
+        lot": zero-inflated negative binomial (pscl::zeroinfl(dist = "negbin")). outcome="counts in two steps" (a
+        hurdle model; "hurdle" works too): first zero or not, then how many among the counts above 0 (R
+        pscl::hurdle()); "counts in two steps that vary a lot" with a negative binomial second step.
+        zero_part_using=["distance"] gives the zero part its own columns (R pscl's y ~ x | z).
+
+        More to ask of the same model: show="risk ratios" with outcome="yes or no": risk ratios instead of odds
+        ratios, by modified Poisson regression (Zou 2004; R glm(family = poisson) with sandwich::vcovHC(type =
+        "HC0")); test_method="log-binomial" fits a log-binomial model instead (R glm(family = binomial(link =
+        "log")), which may not converge). show="standardised effects" (also "standardized effects"): each effect per
+        standard deviation, from the model fitted again on z-scores (R effectsize::standardize_parameters(method =
+        "refit")). show="how well it fits" gives back the fit measures instead, one row each with "measure" and
+        "value": R squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or
+        the deviance and a pseudo R squared, the variances of a mixed model ...), as R broom::glance() and
+        statsmodels res.rsquared, res.aic; the effects table itself has one row per term:
+          table = sdata.get_example("school")
+          table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        table_of_tests="type 2" adds a table with one test for each column (an ANOVA table): "type 2" (the usual
+        choice, R car::Anova(type = 2)), "type 3" (sum-to-zero coding, R car::Anova(type = 3)) or "in order" (R
+        anova(); the order of using= matters), with partial eta-squared for numbers (R effectsize).
+
+        Rows that belong together: grouped_by="school": a mixed model with its own starting level for each school (R
+        lme4::lmer()), for rows that belong together; grouped_by=["school", "class"] for classes inside schools ((1
+        | school/class)). own_slope_for="hours" gives each school its own slope for hours too (R lme4::lmer()
+        itself, (1 + hours | school)). matched_by="set" with outcome="yes or no": conditional logistic regression
+        for matched case-control sets (R survival::clogit(); statsmodels ConditionalLogit).
+
+        Curves, odd values, empty cells and time: curve_for="hours" lets "hours" follow a curve instead of a
+        straight line (a generalised additive model with a smooth term s(hours), R mgcv::gam(marks ~ s(hours) +
+        ..., method = "REML")). giving_outliers_less_weight=True: robust regression (Huber's M-estimation, R
+        MASS::rlm(); statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the same
+        as robust_errors=True, which keeps the effects and only changes their standard errors. empty_cells="multiple
+        imputation" fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes the
+        random filling. for_percentile=90 (outcome="numbers") fits the line under which 90 % of the values fall
+        instead of the average line (quantile regression, R quantreg::rq(tau = 0.9), needs R); a list such as [10,
+        50, 90] gives one block per percentile. changes_at={"month": 37} adds a jump in level and a change of slope
+        at month 37 (an interrupted time series), with the lag-1 autocorrelation of the leftovers.
+
+        Under a survey design (table.use_survey_design) it fits a survey-weighted model, R survey::svyglm (outcome=
+        "numbers", "yes or no" or "counts").
+
+        For experts: outcome="counts (overdispersed)": quasi-Poisson (R glm(family = quasipoisson)); link=
+        (experts): "probit" or "cloglog" for yes or no, "identity" or "sqrt" for counts, "inverse" or "identity" for
+        positive numbers; the effects are then on that scale, not ratios. weights="precision": each row counts as
+        much as its weight says (precision weights, R lm(weights =) and glm(weights =); statsmodels WLS and
+        GLM(var_weights=)); rows with weight 0 are left out, as R does. The field term of the robust
+        estimator: giving_outliers_less_weight="M" is the same as True; "S" the S-estimator (statsmodels RLMDetS)
+        and "MM" the MM-estimator (statsmodels RLMDetSMM, as R robustbase::lmrob()), which also resist unusual
+        values in the using= columns, up to half of the rows. curve_for="hours" with with_knots=3: "hours" follows a
+        natural cubic spline whose pieces join at 3 knots, the points where the pieces of the curve join (R
+        splines::ns(hours, df = 4); patsy cr()); the printout gives the test of the whole curve, which asks whether
+        "hours" matters at all (is the curve flat?), not whether it bends. repeats_every=12 with curve_for="month"
+        makes the curve cyclic, its end joined to its start (hour of day, month of year): R mgcv's cyclic cubic
+        spline s(month, bs = "cc") with its ends one cycle apart, starting half the smallest gap between the values
+        before the first value (knots = list(month = c(0.5, 12.5)) for months 1 to 12); the printout says the ends.
+        interval_by="profile" (or "profile likelihood"): profile-likelihood 95 % intervals for yes or no and counts
+        (R confint() of the glm; needs R); interval_by="bootstrap": BCa intervals from resamples=9999 resamples of
+        the rows (with_seed=1; SciPy bootstrap, as R boot::boot.ci()). A group with only a few rows can be missing
+        from a resample; explain() then stops, and whether that happens depends on with_seed=. Fewer resamples are
+        not the fix: merge the rare group, or use interval_by="profile" (yes or no and counts).
+        p_value_by="likelihood ratio": a likelihood-ratio test for each column (R drop1(m, test = "LRT")) instead of
+        the Wald z-test.
+
+        test_whether="hours = sleep" tests an equation of the effects after the model: are the effects of hours and
+        sleep the same size? (a test of a linear hypothesis, statsmodels f_test() for numbers, an F test, and
         wald_test(scalar=True) for yes or no, counts and positive numbers, a Wald chi-square test, as R
         car::linearHypothesis()). Write the equations in the names of the "term" column of the result: "hours = 2",
         "hours = 2 * sleep", "hours + sleep = 0", "class (green) = class (red)", "(intercept) = 30"; a list,
         test_whether=["hours = 0", "sleep = 0"], tests them together (one joint test). A number always means the
         number; write spaces around + and - (a column named "x-1" is read as that column), and "hours" alone means
-        "hours = 0". With robust_errors="school" the F test takes the number of schools - 1 as its second degrees
-        of freedom, as statsmodels does (R linearHypothesis() takes the rows less the effects). For yes or no and
-        counts the equations are about the effects on the model's own scale (log odds, log rates), so "hours = 0" means an odds
-        or rate ratio of 1. With robust_errors= the test uses the robust errors (R linearHypothesis(vcov. =)); it
-        works with weights= too. Compare effects measured in the same unit (hours against hours, not hours against
-        kilograms), or test the standardised effects with show="standardised effects". The test is printed after the
-        model and added to the result as one row, "hours = sleep (test)", with its statistic, degrees of freedom 1
-        and 2 and p-value:
+        "hours = 0". With robust_errors="school" the F test takes the number of schools - 1 as its second degrees of
+        freedom, as statsmodels does (R linearHypothesis() takes the rows less the effects). For yes or no and
+        counts the equations are about the effects on the model's own scale (log odds, log rates), so "hours = 0"
+        means an odds or rate ratio of 1. With robust_errors= the test uses the robust errors (R
+        linearHypothesis(vcov. =)); it works with weights= too. Compare effects measured in the same unit (hours
+        against hours, not hours against kilograms), or test the standardised effects with show="standardised
+        effects". The test is printed after the model and added to the result as one row, "hours = sleep (test)",
+        with its statistic, degrees of freedom 1 and 2 and p-value:
           table = sdata.get_example("school")
           table.explain("marks", using=["hours", "sleep"], test_whether="hours = sleep")
-        outcome="ordered groups": ordered logistic regression (R MASS::polr()); give the order of
-        text groups, lowest first, with in_order=["low", "middle", "high"]. outcome="groups":
-        multinomial logistic regression, each group against the first (R nnet::multinom()).
-        outcome="shares": beta regression for shares between 0 and 1 (R betareg). outcome="counts
-        with many zeros": zero-inflated Poisson regression (R pscl::zeroinfl()); "counts with many
-        zeros that vary a lot": zero-inflated negative binomial (pscl::zeroinfl(dist = "negbin")).
-        outcome="counts in two steps" (a hurdle model; "hurdle" works too): first zero or not, then
-        how many among the counts above 0 (R pscl::hurdle()); "counts in two steps that vary a lot"
-        with a negative binomial second step. zero_part_using=["distance"] gives the zero part its own
-        columns (R pscl's y ~ x | z). link= (experts):
-        "probit" or "cloglog" for yes or no, "identity" or "sqrt" for counts, "inverse" or
-        "identity" for positive numbers; the effects are then on that scale, not ratios.
-        table_of_tests="type 2" adds a table with one test for each column (an ANOVA table): "type 2"
-        (the usual choice, R car::Anova(type = 2)), "type 3" (sum-to-zero coding, R
-        car::Anova(type = 3)) or "in order" (R anova(); the order of using= matters), with partial
-        eta-squared for numbers (R effectsize).
-        A text column in using= is a group column: each group is compared with the first group
-        in sorted order (the baseline), or the first in the order turn_into_categories gave (as R
-        uses the order of a factor's levels). "hours * breakfast" adds both columns and their
-        interaction (does the effect of hours depend on breakfast?).
-        weights="precision": each row counts as much as its weight says (precision weights, R
-        lm(weights =) and glm(weights =); statsmodels WLS and GLM(var_weights=)); rows with weight 0
-        are left out, as R does.
-        show="risk ratios" with outcome="yes or no": risk ratios instead of odds ratios, by modified
-        Poisson regression (Zou 2004; R glm(family = poisson) with sandwich::vcovHC(type = "HC0"));
-        test_method="log-binomial" fits a log-binomial model instead (R glm(family = binomial(link =
-        "log")), which may not converge). show="standardised effects" (also "standardized effects"):
-        each effect per standard deviation, from the model fitted again on z-scores (R
-        effectsize::standardize_parameters(method = "refit")).
-        matched_by="set" with outcome="yes or no": conditional logistic regression for matched
-        case-control sets (R survival::clogit(); statsmodels ConditionalLogit).
-        giving_outliers_less_weight=True: robust regression (Huber's M-estimation, R MASS::rlm();
-        statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the
-        same as robust_errors=True, which keeps the effects and only changes their standard errors.
-        For experts, the field term of the robust estimator: giving_outliers_less_weight="M" is the same as True;
-        "S" the S-estimator (statsmodels RLMDetS) and "MM" the MM-estimator (statsmodels RLMDetSMM, as R
-        robustbase::lmrob()), which also resist unusual values in the using= columns, up to half of the rows.
-        curve_for="hours" with with_knots=3: "hours" follows a natural cubic spline whose pieces join
-        at 3 knots, the points where the pieces of the curve join (R splines::ns(hours, df = 4); patsy
-        cr()); the printout gives the test of the whole curve, which asks whether "hours" matters at all
-        (is the curve flat?), not whether it bends.
-        interval_by="profile" (or "profile likelihood"): profile-likelihood 95 % intervals for yes or
-        no and counts (R confint() of the glm; needs R); interval_by="bootstrap": BCa intervals from
-        resamples=9999 resamples of the rows (with_seed=1; SciPy bootstrap, as R boot::boot.ci()). A
-        group with only a few rows can be missing from a resample; explain() then stops, and whether that
-        happens depends on with_seed=. Fewer resamples are not the fix: merge the rare group, or use
-        interval_by="profile" (yes or no and counts).
-        p_value_by="likelihood ratio": a likelihood-ratio test for each column (R drop1(m, test =
-        "LRT")) instead of the Wald z-test.
-        grouped_by="school": a mixed model with its own starting level for each school
-        (R lme4::lmer()), for rows that belong together; grouped_by=["school", "class"] for
-        classes inside schools ((1 | school/class)). own_slope_for="hours" gives each school
-        its own slope for hours too (R lme4::lmer() itself, (1 + hours | school)).
-        crossed_with="item" with grouped_by="subject": a second grouping crossed with the first,
-        (1 | subject) + (1 | item) (R lme4 itself), when each subject meets several items.
-        p_value_by="satterthwaite" (or "few groups") gives t-tests with Satterthwaite degrees of
-        freedom (R lmerTest) instead of Wald z-tests; p_value_by="kenward-roger" (or "few groups, adjusted errors")
-        t-tests with Kenward-Roger degrees of freedom and adjusted standard errors (R lmerTest with pbkrtest; slow
-        above about 3000 rows, which a note says). effects="for the whole population" fits
-        GEE instead (statsmodels, as R geepack::geeglm()): effects averaged over all groups, with
-        within_groups="alike" (the default), "in time order" (rows in table order, R geepack) or
-        "independent"; GEE takes time=, out_of= (R geepack) and link= for yes or no too.
-        within_groups="each pair its own" gives each pair of positions in a group its own correlation
-        (statsmodels Unstructured; "unstructured" works too), "by gap in time" one correlation for each
-        gap between rows up to rows_back= rows (1 unless given; statsmodels Stationary; "stationary"
-        works too); the rows of each group are taken in table order. grouped_by=["school", "class"]
-        with effects="for the whole population" is GEE with classes inside schools (statsmodels
-        Nested). outcome="ordered groups" with grouped_by= and effects="for the whole population" is
-        ordinal GEE (statsmodels OrdinalGEE): within_groups="alike" one odds ratio for every pair of
-        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence. interval=90 sets the
-        level of the Wald intervals of the ordered groups, with or without GEE (statsmodels
-        OrderedModel and GEEResults conf_int(alpha=)); the cut-points stay log-odds.
-        curve_for="hours" lets "hours" follow a curve instead of a straight line (a generalised
-        additive model with a smooth term s(hours), R mgcv::gam(marks ~ s(hours) + ..., method =
-        "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
-        sandwich::vcovHC()), which stay right when the spread is not the same everywhere; it does
-        not make the model resistant to outliers (giving_outliers_less_weight=True does).
-        repeats_every=12 with curve_for="month" makes the curve cyclic, its end joined to its start (hour of day,
-        month of year): R mgcv's cyclic cubic spline s(month, bs = "cc") with its ends one cycle apart, starting
-        half the smallest gap between the values before the first value (knots = list(month = c(0.5, 12.5)) for
-        months 1 to 12); the printout says the ends.
-        robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
-        (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
-        ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
-        robust_errors="in time order" (outcome="numbers") gives errors that allow rows near each other in table order
-        to be alike (Newey-West, statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE,
-        adjust = FALSE)); rows_back=4 sets how many rows back they may be alike, and without it Newey and West's
-        rule floor(4 (n / 100) ^ (2 / 9)) is used and printed. Sort the table first (table.sort_by("week")) when
-        its rows are not in time order. A list combines two: robust_errors=["firm", "year"] allows rows of the same
-        firm and rows of the same year to be alike (two-way clusters, statsmodels cov_type="cluster" with both
-        columns, as R sandwich::vcovCL(m, cluster = ~firm + year)); robust_errors=["firm", "in time order"] allows
-        rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels
-        cov_type="hac-panel"); the rows of each firm must then come together in the table. With weights= every kind
-        of robust_errors= is the sandwich of the weighted model (statsmodels WLS(weights=).fit(cov_type=) for
-        least squares, R sandwich of glm(weights =) for the other outcomes).
-        empty_cells="multiple imputation"
-        fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
-        the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
-        below) and p-value in
-        words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared
-        (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R
-        squared (grouped_by=, R performance, needs R), with AIC and BIC (R AIC(), BIC()). Gives back
-        a table with one row per term.
-        A link does not show that one thing causes the other.
-        for_percentile=90 (outcome="numbers") fits the line under which 90 % of the values fall
-        instead of the average line (quantile regression, R quantreg::rq(tau = 0.9), needs R); a
-        list such as [10, 50, 90] gives one block per percentile. changes_at={"month": 37} adds a
-        jump in level and a change of slope at month 37 (an interrupted time series), with the
-        lag-1 autocorrelation of the leftovers.
-        spread_changes_with="site" lets each site have its own spread (a number column: the spread
-        grows as a power of it), and neighbours_alike_in_order_of="date" lets rows next to each
-        other in date order be alike (AR(1)): generalised least squares, R nlme::gls() (needs R).
-        through="job_seeking" with using="treatment" (one column with two values) splits the effect of
-        treatment into the part that goes through job_seeking (the indirect effect) and the rest (the
-        direct effect): causal mediation analysis (statsmodels Mediation, as R mediation::mediate()), with
-        allowing_for= the columns to take into account in both models and against= the starting value of
-        using=. The printout says what the answer rests on.
-        Under a survey design (table.use_survey_design) it fits a survey-weighted model, R
-        survey::svyglm (outcome= "numbers", "yes or no" or "counts").
+
+        crossed_with="item" with grouped_by="subject": a second grouping crossed with the first, (1 | subject) + (1
+        | item) (R lme4 itself), when each subject meets several items. p_value_by="satterthwaite" (or "few groups")
+        gives t-tests with Satterthwaite degrees of freedom (R lmerTest) instead of Wald z-tests;
+        p_value_by="kenward-roger" (or "few groups, adjusted errors") t-tests with Kenward-Roger degrees of freedom
+        and adjusted standard errors (R lmerTest with pbkrtest; slow above about 3000 rows, which a note says).
+        effects="for the whole population" fits GEE instead (statsmodels, as R geepack::geeglm()): effects averaged
+        over all groups, with within_groups="alike" (the default), "in time order" (rows in table order, R geepack)
+        or "independent"; GEE takes time=, out_of= (R geepack) and link= for yes or no too. within_groups="each pair
+        its own" gives each pair of positions in a group its own correlation (statsmodels Unstructured;
+        "unstructured" works too), "by gap in time" one correlation for each gap between rows up to rows_back= rows
+        (1 unless given; statsmodels Stationary; "stationary" works too); the rows of each group are taken in table
+        order. grouped_by=["school", "class"] with effects="for the whole population" is GEE with classes inside
+        schools (statsmodels Nested). outcome="ordered groups" with grouped_by= and effects="for the whole
+        population" is ordinal GEE (statsmodels OrdinalGEE): within_groups="alike" one odds ratio for every pair of
+        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence. interval=90 sets the level of the Wald
+        intervals of the ordered groups, with or without GEE (statsmodels OrderedModel and GEEResults
+        conf_int(alpha=)); the cut-points stay log-odds.
+
+        robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R sandwich::vcovHC()), which
+        stay right when the spread is not the same everywhere; it does not make the model resistant to outliers
+        (giving_outliers_less_weight=True does). robust_errors="school" (a column) gives errors that allow rows of
+        the same school to be alike (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R
+        sandwich::vcovCL(m, cluster = ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich
+        kind (statsmodels cov_type=). robust_errors="in time order" (outcome="numbers") gives errors that allow rows
+        near each other in table order to be alike (Newey-West, statsmodels cov_type="HAC", as R
+        sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = FALSE)); rows_back=4 sets how many rows back they
+        may be alike, and without it Newey and West's rule floor(4 (n / 100) ^ (2 / 9)) is used and printed. Sort
+        the table first (table.sort_by("week")) when its rows are not in time order. A list combines two:
+        robust_errors=["firm", "year"] allows rows of the same firm and rows of the same year to be alike (two-way
+        clusters, statsmodels cov_type="cluster" with both columns, as R sandwich::vcovCL(m, cluster = ~firm +
+        year)); robust_errors=["firm", "in time order"] allows rows of the same firm near each other in table order
+        to be alike (Newey-West within each firm, statsmodels cov_type="hac-panel"); the rows of each firm must then
+        come together in the table. With weights= every kind of robust_errors= is the sandwich of the weighted model
+        (statsmodels WLS(weights=).fit(cov_type=) for least squares, R sandwich of glm(weights =) for the other
+        outcomes). spread_changes_with="site" lets each site have its own spread (a number column: the spread grows
+        as a power of it), and neighbours_alike_in_order_of="date" lets rows next to each other in date order be
+        alike (AR(1)): generalised least squares, R nlme::gls() (needs R).
+
+        through="job_seeking" with using="treatment" (one column with two values) splits the effect of treatment
+        into the part that goes through job_seeking (the indirect effect) and the rest (the direct effect): causal
+        mediation analysis (statsmodels Mediation, as R mediation::mediate()), with allowing_for= the columns to
+        take into account in both models and against= the starting value of using=. The printout says what the
+        answer rests on.
+
         test_method="bayesian" fits the model the Bayesian way: R rstanarm::stan_glm() (outcome="numbers", "yes or
-        no" or "counts"), or stan_glmer() with grouped_by="school", with 4 chains of 2000 iterations and
-        seed = with_seed. It prints the prior used (rstanarm's default weakly informative priors, scaled to
-        the data, from prior_summary()), each effect as the posterior median with its 95 % credible
-        interval (odds or rate ratios for yes/no and counts), and R-hat and effective draws from the
-        posterior package; it warns, with what to do, before any estimate when the chains do not agree
-        (R-hat not below 1.01), when there are too few effective draws (below 400) or divergent transitions.
-        check_model_of(..., test_method="bayesian") draws the posterior predictive check. Needs R (rstanarm, a large
-        optional package).
-        show="how well it fits" gives back the fit measures instead, one row each with "measure" and "value": R
-        squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance
-        and a pseudo R squared, the variances of a mixed model ...), as R broom::glance() and statsmodels
-        res.rsquared, res.aic; the effects table itself has one row per term:
-          table = sdata.get_example("school")
-          table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        no" or "counts"), or stan_glmer() with grouped_by="school", with 4 chains of 2000 iterations and seed =
+        with_seed. It prints the prior used (rstanarm's default weakly informative priors, scaled to the data, from
+        prior_summary()), each effect as the posterior median with its 95 % credible interval (odds or rate ratios
+        for yes/no and counts), and R-hat and effective draws from the posterior package; it warns, with what to do,
+        before any estimate when the chains do not agree (R-hat not below 1.01), when there are too few effective
+        draws (below 400) or divergent transitions. check_model_of(..., test_method="bayesian") draws the posterior
+        predictive check. Needs R (rstanarm, a large optional package).
+
         A list of columns, table.explain(["marks", "hours"], using=["sleep", "class"]), explains them together (a
         multivariate linear model, statsmodels MultivariateLS): one row for each column and term, with "column"
         first, then one row for each term with Pillai's trace from its mv_test(), which tests the term on all the
         columns at once (as R car::Manova() when there is no interaction). It takes using= and no other option.
+
         split_gap_between="sex" splits the gap between the averages of two groups into the explained part (the
         groups differ in the using= columns) and the part not explained (the same values bring a different average):
         the two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold() (the pooled model; the
         group with the higher average first). It gives back the rows "gap", "explained part" and "part not
         explained", and takes using= and no other option:
           table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
-        sorted_by="time" with rows_back=2 explains a column from its own last 2 rows and the using= columns now and in
-        their last 2 rows, the rows taken in time order (an autoregressive distributed lag model, statsmodels ARDL,
-        a constant and least squares); rows_back="automatic" lets statsmodels ardl_select_order choose the rows back
-        by AIC. show="long run" gives the error-correction form instead (statsmodels UECM): the long-run relation
-        and the bounds test of whether there is a long-run link. It takes using= and no other option:
+
+        sorted_by="time" with rows_back=2 explains a column from its own last 2 rows and the using= columns now and
+        in their last 2 rows, the rows taken in time order (an autoregressive distributed lag model, statsmodels
+        ARDL, a constant and least squares); rows_back="automatic" lets statsmodels ardl_select_order choose the
+        rows back by AIC. show="long run" gives the error-correction form instead (statsmodels UECM): the long-run
+        relation and the bounds test of whether there is a long-run link. It takes using= and no other option:
           table = sdata.get_example("sensor")
           table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
+
         GLM families and count models (statsmodels): outcome="positive numbers or zero" is Tweedie regression for
         amounts that are often exactly 0, otherwise positive (catch, biomass, claims; statsmodels GLM Tweedie, as R
         glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))), spread_power=1.5 by default (between 1 and
-        2), link= a number for a power link (link=1/3). outcome="positive numbers with a long tail": inverse Gaussian
-        regression (a longer tail than Gamma's "positive numbers"; statsmodels InverseGaussian, R
+        2), link= a number for a power link (link=1/3). outcome="positive numbers with a long tail": inverse
+        Gaussian regression (a longer tail than Gamma's "positive numbers"; statsmodels InverseGaussian, R
         glm(family = inverse.gaussian(link = "log"))), link="inverse squared", "inverse" or "identity".
         outcome="counts with any spread": generalised Poisson (statsmodels GeneralizedPoisson), for counts that vary
         less, or more, than Poisson allows. outcome="counts that vary a lot" with spread_power=1 is NB1 (statsmodels
