@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
 # their height.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
@@ -79,9 +79,11 @@ chart.hide_frame()
 chart.save("no_frame.png")
 
 # ---- Step 11: Show the frame again
-# show_frame() brings the usual chart back. With the names of sides, such as "top" and "right", it also draws
-# those lines, which a simplydata chart normally leaves out.
+# show_frame() brings the usual chart back (the first picture). With the names of sides, such as "top" and
+# "right", it also draws those lines, which a simplydata chart normally leaves out.
 # matplotlib job: showing the axes and their frame.
+chart.show_frame()
+chart.save("frame_again.png")
 chart.show_frame("top", "right")
 chart.save("full_frame.png")
 

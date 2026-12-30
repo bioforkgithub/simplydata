@@ -16,13 +16,13 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in three subjects.
-# seaborn job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
 # ---- Step 2: Start a chart
 # A chart starts with sdata.chart() and a table. Then a draw word draws on it, and save() keeps the picture in
-# a file. Here each dot is one student's hours of homework and mark.
+# a file. Here each dot is one student's hours of study and mark.
 # seaborn job: starting a chart from a table.
 chart = sdata.chart(table)
 chart.draw_dots(x="hours", y="marks")

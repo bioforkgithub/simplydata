@@ -19,7 +19,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
 # their height.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
@@ -54,7 +54,7 @@ chart.save("caption.png")
 # The x-axis is the line along the bottom. label_x() writes a clear name under it, in place of the column
 # name.
 # matplotlib job: writing the name of the x-axis.
-chart.label_x("Hours of study in a week")
+chart.label_x("Hours of study for the test")
 chart.save("label_x.png")
 
 # ---- Step 7: Name the y-axis
@@ -72,8 +72,10 @@ chart.write_note("Each dot is one mark", where="bottom right")
 chart.save("note.png")
 
 # ---- Step 9: Make the letters bigger
-# use_font_size(14) makes all the text 14 points high, and title=18 makes the title bigger still.
+# This writes a title again. use_font_size(14) makes all the text 14 points high, and title=18 makes the title
+# bigger still.
 # matplotlib job: setting the size of the text.
+chart.write_title_on_top("Hours and marks")
 chart.use_font_size(14, title=18)
 chart.save("bigger.png")
 

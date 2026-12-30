@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of the ground at each point of a map, east and north. Then
 # it puts each point into a group, sea below 0 and land from 0, so the charts have groups to colour.
-# seaborn job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])
 table.show_first_rows(3)
@@ -32,10 +32,11 @@ chart.save("one_colour.png")
 
 # ---- Step 3: Use your own colours for the groups
 # With colour= the groups get colours in order. use_colours() gives your own colours: here blue for the sea
-# and green for the land.
+# and green for the land. set_range_y() makes room above the dots for the legend.
 # seaborn job: choosing the colours of the groups (a palette).
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.use_colours("blue", "green")
 chart.save("two_colours.png")
 
@@ -46,12 +47,14 @@ chart.save("two_colours.png")
 sdata.use_colours("Set2")
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.save("set2.png")
 sdata.use_style(None)
 
 # ---- Step 5: Choose the colours for numbers
 # On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a
-# height of 0. The land is red, and the darker the red, the higher the ground.
+# height of 0: the land is red, and the darker the red, the higher the ground. A heatmap counts its rows
+# downwards, so north 0 is at the top.
 # seaborn job: choosing a colour map, here with its centre at 0.
 chart = sdata.chart(table)
 chart.draw_heatmap(x="east", y="north", value="height")
@@ -63,6 +66,7 @@ chart.save("scale.png")
 # seaborn job: choosing the marker shape of each group.
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.use_shapes("circle", "triangle")
 chart.save("shapes.png")
 
@@ -71,6 +75,7 @@ chart.save("shapes.png")
 # seaborn job: showing the legend of the groups.
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.hide_legend()
 chart.show_legend()
 chart.save("legend.png")
@@ -83,7 +88,7 @@ chart.save("legend_inside.png")
 
 # ---- Step 9: Add your own entry to the legend
 # This draws a red line at north 7 and adds it to the legend with a name of your own.
-# seaborn job: adding an entry of your own to the legend.
+# matplotlib job: adding an entry of your own to the legend.
 chart.draw_line_at_y(7, colour="red")
 chart.add_to_legend("Middle line", colour="red")
 chart.save("legend_entry.png")

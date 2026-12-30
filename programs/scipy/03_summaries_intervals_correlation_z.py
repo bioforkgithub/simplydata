@@ -18,14 +18,14 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
 # their height.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
 # ---- Step 2: Several summaries at once
 # show= lists the summaries you want. Here you get the average, the standard deviation and the count of the
 # marks in each subject.
-# SciPy job: working out several summary numbers at once (describe).
+# pandas job: working out several summary numbers at once (describe).
 table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])
 
 # ---- Step 3: An interval for any summary

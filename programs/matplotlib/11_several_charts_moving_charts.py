@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -55,8 +55,11 @@ windy.draw_dots(x="wind_speed", y="rain")
 sdata.put_in_rows_and_columns([[warm, warm], [wet, windy]]).save("rows_and_columns.png")
 
 # ---- Step 6: Add a close-up box
-# add_zoom_box() shows a part of the chart bigger, in a small box: here the summer months.
+# add_zoom_box() shows a part of the chart bigger, in a small box: here the summer months. set_range_y() and
+# put_legend_at_bottom() first make room for the box.
 # matplotlib job: adding a zoomed inset.
+warm.set_range_y(-15, 75)
+warm.put_legend_at_bottom()
 warm.add_zoom_box(x_between=[6, 8], y_between=[15, 27])
 warm.save("zoom.png")
 
@@ -72,7 +75,7 @@ moving.save("months.gif")
 # ---- Step 8: Choose what a web page shows when you point
 # A chart can also be a web page. Saved with a name that ends in .html, it opens in a web browser with no
 # internet. show_when_pointing() says which columns appear when the pointer rests on a line.
-# matplotlib job: setting the hover text of an interactive figure.
+# plotly job: setting the hover text of an interactive figure.
 web = sdata.chart(table)
 web.draw_lines(x="month_number", y="temperature", colour="city")
 web.show_when_pointing("month", "rain")
@@ -81,14 +84,14 @@ web.save("temperature.html")
 # ---- Step 9: Add a bar to choose part of the x-axis
 # add_range_bar_x() adds a small bar under the x-axis of the web page. You drag its ends to look at a part of
 # the year.
-# matplotlib job: adding a range slider to an interactive figure.
+# plotly job: adding a range slider to an interactive figure.
 web.add_range_bar_x()
 web.save("temperature_bar.html")
 
 # ---- Step 10: Open the chart as a web page
 # show_in_web_page() opens the chart as a web page at once: in Jupyter below the cell, from a script in your
 # web browser. The book cannot open a browser, so the line starts with #. Take away the # to try it.
-# matplotlib job: showing an interactive figure.
+# plotly job: showing an interactive figure.
 # web.show_in_web_page()
 
 

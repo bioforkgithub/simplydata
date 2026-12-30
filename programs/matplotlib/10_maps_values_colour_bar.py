@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -38,29 +38,34 @@ land.save("bar_name.png")
 
 # ---- Step 4: Put the colour bar inside the map
 # put_colour_bar_inside() puts a small colour bar in a corner of the map, and the map gets the room back.
+# use_colour_scale() makes the low land and the sea pale, so the numbers can be read there.
 # matplotlib job: placing the colour bar inside the plot.
+land.use_colour_scale("blue to red", middle=0)
 land.put_colour_bar_inside("bottom right")
 land.save("bar_inside.png")
 
 # ---- Step 5: Count the places of each colour
 # show_counts_on_colour_bar() draws a small histogram along the colour bar: how many places have each colour.
+# This is a new map, with the colour bar beside it again.
 # matplotlib job: adding a histogram to the colour bar.
-land.show_counts_on_colour_bar()
-land.save("bar_counts.png")
+heights = sdata.chart(table)
+heights.draw_contour(x="east", y="north", z="height")
+heights.show_counts_on_colour_bar()
+heights.save("bar_counts.png")
 
 # ---- Step 6: Take the counts away
 # hide_counts_on_colour_bar() is the opposite.
 # matplotlib job: removing the histogram from the colour bar.
-land.hide_counts_on_colour_bar()
-land.save("bar_no_counts.png")
+heights.hide_counts_on_colour_bar()
+heights.save("bar_no_counts.png")
 
 # ---- Step 7: Draw arrows that show a direction
 # draw_flow_arrows() draws an arrow at each place. slope_of="height" makes each arrow point the way the ground
-# goes up, as long as the slope is steep.
+# goes up, and a longer arrow means a steeper slope.
 # matplotlib job: drawing a field of arrows (a quiver plot).
 slope = sdata.chart(table)
 slope.draw_contour(x="east", y="north", z="height")
-slope.draw_flow_arrows(x="east", y="north", slope_of="height")
+slope.draw_flow_arrows(x="east", y="north", slope_of="height", colour="white")
 slope.save("arrows.png")
 
 # ---- Step 8: Draw the island as a landscape
@@ -71,8 +76,8 @@ hill.draw_surface(x="east", y="north", z="height")
 hill.save("surface.png")
 
 # ---- Step 9: Count dots in hexagons
-# When many dots fall on each other, draw_hexagon_bins() counts them in small hexagons: the darker, the more
-# dots. Here the dots are the heights of the island from west to east.
+# When many dots fall on each other, draw_hexagon_bins() counts them in small hexagons: the lighter
+# (yellower), the more dots. Here the dots are the heights of the island from west to east.
 # matplotlib job: drawing a hexagonal binning plot.
 hexes = sdata.chart(table)
 hexes.draw_hexagon_bins(x="east", y="height", with_bins=10)
@@ -81,7 +86,7 @@ hexes.save("hexagons.png")
 # ---- Step 10: Pick colours with sliders
 # In a Jupyter notebook this shows sliders, and the colours change as you move them. Outside Jupyter, as when
 # the book is built, it says what it needs.
-# matplotlib job: choosing a palette with sliders (seaborn widgets).
+# seaborn job: choosing a palette with sliders (its widgets).
 sdata.pick_colours_with_sliders(kind="dark")
 
 # ---- Step 11: Draw bands that flow

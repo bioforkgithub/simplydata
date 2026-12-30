@@ -1,4 +1,4 @@
-Interaction picture: parallel lines, no sign that the effect of "class" depends on "breakfast"; lines that cross or spread apart: it depends on "breakfast" (check with table.explain("marks", using=["class * breakfast"])).
+Interaction picture: parallel lines, no sign that the effect of "class" depends on "breakfast"; lines that cross or spread apart: a possible sign that it does, but chance can cross lines too (check with table.explain("marks", using=["class * breakfast"])).
 Error bars: the 95 % confidence interval of the average (where the true average very likely is).
 Explaining "marks" from "class" and "breakfast" (180 rows). Each effect below holds the other columns fixed:
   intercept: 44.0, the expected "marks" when every number column is 0 and every group column is at its baseline.

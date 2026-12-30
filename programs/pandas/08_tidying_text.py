@@ -60,7 +60,7 @@ table.undo()
 
 # ---- Step 8: Write text backwards
 # This writes each fruit backwards, from the last letter to the first.
-# pandas job: reversing text.
+# Polars job: reversing text.
 table.turn_into_backwards_text("fruit")
 table.get_different_values_in("fruit")
 table.undo()

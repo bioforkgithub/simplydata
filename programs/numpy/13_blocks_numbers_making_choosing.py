@@ -18,14 +18,14 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
 # ---- Step 2: Make a block of numbers from the table
 # A block can have any number of directions, each with a name. sdata.number_block() places each height of the
 # table by its east and its north, so the block has two named directions.
-# NumPy job: making an n-D array from a table.
+# pandas and NumPy job: making an n-D array from a table.
 block = sdata.number_block(table, directions_named=["east", "north"], values="height")
 
 # ---- Step 3: Find the shape
@@ -80,7 +80,7 @@ one.find_shape()
 # ---- Step 11: Save the block
 # save() writes the block to a file. A name that ends in .nc makes a netCDF file, which keeps the names of the
 # directions.
-# NumPy job: saving an n-D array to a file.
+# xarray job: saving an n-D array to a file.
 block.save("island.nc")
 
 

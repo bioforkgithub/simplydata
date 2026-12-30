@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests,
 # pain scores and infections.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("clinic")
 table.show_first_rows(3)
 

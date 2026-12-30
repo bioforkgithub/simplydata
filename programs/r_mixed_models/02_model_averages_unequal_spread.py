@@ -16,15 +16,15 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
+# days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
 
 # ---- Step 2: The average of each class, other columns allowed for
-# Classes differ in homework too. This gives the average mark each class would have with the same hours, and
-# compares every pair of classes.
+# Classes differ in hours of study too. This gives the average mark each class would have with the same hours,
+# and compares every pair of classes.
 # R (emmeans) job: estimated marginal means and their pairs (emmeans, pairs).
 table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
 
@@ -40,7 +40,7 @@ table.find_model_averages_of("marks", for_each_group_in="class", using=["hours",
 table.find_model_averages_of("marks", for_each_group_in="class", using=["class * breakfast"], within_each_group_in="breakfast")
 
 # ---- Step 5: Averages along a range of hours
-# over_range_of= gives the expected mark at several numbers of homework hours, with breakfast held even.
+# over_range_of= gives the expected mark at several numbers of study hours, with breakfast held even.
 # R (emmeans) job: model averages at chosen values of a number column (emmeans at=).
 table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])
 

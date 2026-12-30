@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
+# days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -28,9 +28,9 @@ table.show_first_rows(3)
 # R (WRS2) job: the two-way ANOVA on trimmed averages (t2way).
 table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")
 
-# ---- Step 3: Compare two groups at several hours of homework
-# Pupils who eat breakfast may also do more homework. This compares the two groups at up to 5 values of the
-# hours, each time only among pupils with about that many hours, so the groups need not follow straight lines.
+# ---- Step 3: Compare two groups at several hours of study
+# Pupils who eat breakfast may also study longer. This compares the two groups at up to 5 values of the hours,
+# each time only among pupils with about that many hours, so the groups need not follow straight lines.
 # R (WRS2) job: the ANCOVA on trimmed averages (ancova).
 table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
 

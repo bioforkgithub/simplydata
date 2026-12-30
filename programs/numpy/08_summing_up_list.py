@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what
 # price.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
 
@@ -59,29 +59,29 @@ sold.find_percentile(90)
 
 # ---- Step 9: Count the different numbers
 # count_different_values() counts each different number once.
-# NumPy job: counting the unique items of an array.
+# pandas job: counting the unique items of an array.
 sold.count_different_values()
 
 # ---- Step 10: Find the most common number
 # find_most_common() gives the number that comes most often, the mode.
-# NumPy job: finding the most common item (the mode).
+# pandas job: finding the most common item (the mode).
 sold.find_most_common()
 
 # ---- Step 11: Find several measures at once
 # find_summary() gives the usual measures together, as a table of one row.
-# NumPy job: summing up an array with several measures.
+# pandas job: summing up an array with several measures.
 sold.find_summary()
 
 # ---- Step 12: Find the median of a column for each group
 # The table words do the same on a column. This finds the median sold by each shop, in a copy of the table,
 # because the answer takes the place of the rows.
-# NumPy job: taking the median of each group.
+# pandas job: taking the median of each group.
 shops = table.make_copy()
 shops.find_median_of("count", for_each_group_in="shop")
 
 # ---- Step 13: Find a percentile of a column
 # find_percentile_of() gives a percentile of a column of the table.
-# NumPy job: taking a percentile of a column.
+# pandas job: taking a percentile of a column.
 table.find_percentile_of("count", 90)
 
 

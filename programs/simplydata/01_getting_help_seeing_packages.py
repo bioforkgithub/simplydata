@@ -17,7 +17,7 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in three subjects.
-# simplydata job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 

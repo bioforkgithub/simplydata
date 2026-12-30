@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -49,7 +49,7 @@ slopes.show()
 # convolve_with() slides a small list along the numbers and adds up the products. With three thirds it gives
 # the average of each month and its two neighbours; the first and last have only one neighbour, so they come
 # out lower.
-# NumPy job: convolving two arrays.
+# SciPy job: convolving two arrays.
 smooth = table.get_column("temperature").keep_first_numbers(12)
 smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")
 smooth.show()

@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants
 # in each plot.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("meadow")
 table.show_first_rows(3)
 

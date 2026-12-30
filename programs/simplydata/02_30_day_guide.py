@@ -33,8 +33,8 @@ sdata.show_today()
 sdata.show_day(5)
 
 # ---- Step 4: See the answers
-# This gives the answers to the warm-up questions of day 1, and a worked answer to its task. Try the task
-# yourself first.
+# This gives a worked answer to the task of day 1. From day 2 on there are also answers to the warm-up
+# questions. Try the task yourself first.
 # simplydata's own job: showing the answers of one day.
 sdata.show_answers(1)
 

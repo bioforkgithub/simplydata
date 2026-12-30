@@ -16,15 +16,15 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
+# days away from school.
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
 
 # ---- Step 2: Explain one column by others
-# explain() fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says
-# how much the marks change, with its interval and p-value.
+# explain() fits a model: the marks are explained by the hours of study and by breakfast. Each effect says how
+# much the marks change, with its interval and p-value.
 # statsmodels job: a linear model by least squares (OLS), from a formula made by patsy.
 table.explain("marks", using=["hours", "breakfast"])
 

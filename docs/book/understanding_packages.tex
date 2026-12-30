@@ -261,7 +261,7 @@ This book teaches 103 packages: 11 Python packages (pandas, Polars, DuckDB, seab
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 117 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)), Chapter 10 (simplydata and SymPy), Chapter 11 (simplydata and R: Tests, pairs and effect sizes), Chapter 12 (simplydata and R: Mixed models and model averages), Chapter 13 (simplydata and R: More kinds of models, lines and dose-response), Chapter 14 (simplydata and R: Bayesian answers), Chapter 15 (simplydata and R: Agreement, diagnostic tests and questionnaires), Chapter 16 (simplydata and R: Risks, rates, cause and effect, and combining studies), Chapter 17 (simplydata and R: Survival and competing risks), Chapter 18 (simplydata and R: Planning studies, experiments and surveys), Chapter 19 (simplydata and R: Ecology, communities and resistomes), Chapter 20 (simplydata and R: Places, directions and extremes) and Chapter 21 (simplydata and R: Time series and signals). The other chapters come next, in this order: .
+The plan of the book has 22 chapters with 117 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)), Chapter 10 (simplydata and SymPy), Chapter 11 (simplydata and R: Tests, pairs and effect sizes), Chapter 12 (simplydata and R: Mixed models and model averages), Chapter 13 (simplydata and R: More kinds of models, lines and dose-response), Chapter 14 (simplydata and R: Bayesian answers), Chapter 15 (simplydata and R: Agreement, diagnostic tests and questionnaires), Chapter 16 (simplydata and R: Risks, rates, cause and effect, and combining studies), Chapter 17 (simplydata and R: Survival and competing risks), Chapter 18 (simplydata and R: Planning studies, experiments and surveys), Chapter 19 (simplydata and R: Ecology, communities and resistomes), Chapter 20 (simplydata and R: Places, directions and extremes) and Chapter 21 (simplydata and R: Time series and signals).
 
 \tableofcontents
 
@@ -285,7 +285,7 @@ It shows how to find your way in simplydata: every word, help on one word, the l
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in three subjects.
-\par\noindent{\sffamily\small\color{inkgrey}simplydata job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -377,7 +377,7 @@ sdata.show_day(5)
 \printedoutput{output/simplydata/02_30_day_guide/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: See the answers}\par\nopagebreak
-This gives the answers to the warm-up questions of day 1, and a worked answer to its task. Try the task yourself first.
+This gives a worked answer to the task of day 1. From day 2 on there are also answers to the warm-up questions. Try the task yourself first.
 \par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: showing the answers of one day.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.show_answers(1)
@@ -832,7 +832,7 @@ table.undo()
 It finds and removes repeated rows, repeats rows by a count, finds and removes unusual values, and keeps or removes whole groups.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -867,7 +867,7 @@ table.undo()
 \printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Show unusual values}\par\nopagebreak
-This shows the rows whose hours of homework are unusually high or low, and says why. An outlier here is a value far outside the middle half of the values. The table does not change.
+This shows the rows whose hours of study are unusually high or low, and says why. An outlier here is a value far outside the middle half of the values. The table does not change.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: finding outliers in a column.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.show_rows_with_outliers("hours")
@@ -1052,7 +1052,7 @@ days.show()
 \printedoutput{output/pandas/07_changing_kinds_of_values/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Turn numbers into lengths of time}\par\nopagebreak
-The column \code{\textquotedbl{}hours\textquotedbl{}} holds hours of homework as plain numbers. \code{counted\_\allowbreak{}in=\textquotedbl{}hours\textquotedbl{}} turns them into lengths of time, which can be added to dates. Then \code{undo()} makes them plain numbers again.
+The column \code{\textquotedbl{}hours\textquotedbl{}} holds hours of study as plain numbers. \code{counted\_\allowbreak{}in=\textquotedbl{}hours\textquotedbl{}} turns them into lengths of time, which can be added to dates. Then \code{undo()} makes them plain numbers again.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: converting a column to lengths of time (durations).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.turn_into_lengths_of_time("hours", counted_in="hours")
@@ -1183,7 +1183,7 @@ table.undo()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Write text backwards}\par\nopagebreak
 This writes each fruit backwards, from the last letter to the first.
-\par\noindent{\sffamily\small\color{inkgrey}pandas job: reversing text.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: reversing text.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.turn_into_backwards_text("fruit")
 table.get_different_values_in("fruit")
@@ -1246,7 +1246,7 @@ table.count_each("grade")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Add z-scores}\par\nopagebreak
 A z-score says how far a value is from the average, counted in standard deviations. This adds the z-score of each mark within its subject.
-\par\noindent{\sffamily\small\color{inkgrey}pandas job: standardising a column (z-scores).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: standardising a column (z-scores).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
 table.show_first_rows(4)
@@ -1603,7 +1603,7 @@ table.find_average_of("marks", for_each_group_in="subject")
 \printedoutput{output/pandas/13_summing_up/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the total}\par\nopagebreak
-This adds up the hours of homework of each class.
+This adds up the hours of study of each class.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: the sum of a column, for each group.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_total_of("hours", for_each_group_in="class")
@@ -1979,7 +1979,7 @@ rain.save("rain.csv")
 \end{lstlisting}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Put a fitted distribution in a table}\par\nopagebreak
-This fits a gamma distribution, a curve often used for rain, to the rain values. Then \code{turn\_\allowbreak{}into\_\allowbreak{}table()} puts the fit into a table of one row: the name, its parameters and how well it fits. Here the table keeps four of its columns, so it fits on the page.
+This fits a gamma distribution, a curve often used for rain, to the rain values. Then \code{turn\_\allowbreak{}into\_\allowbreak{}table()} puts the fit into a table of one row: the name, its parameters and measures such as AIC, which only compares fits to the same numbers (lower is better). Here the table keeps four of its columns, so it fits on the page.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: putting results into a table of one row.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 fit = rain.fit_distribution("gamma")
@@ -2041,7 +2041,7 @@ table.show_first_rows(3)
 \printedoutput{output/polars/01_same_table_fast_engine/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Add the weekday of each date}\par\nopagebreak
-This adds the name of the weekday of each date. Then \code{count\_\allowbreak{}each()} counts the days of each weekday.
+This adds the name of the weekday of each date. Then \code{count\_\allowbreak{}each()} counts the rows of each weekday: each day has two rows, one for each shop.
 \par\noindent{\sffamily\small\color{inkgrey}Polars job: taking a part out of each date.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
@@ -2055,9 +2055,9 @@ table.count_each("weekday")
 
 \chapter{simplydata and DuckDB}\label{chapter:duckdb}
 
-\begin{goodtoknow}What DuckDB is for: DuckDB answers questions about tables written in SQL, the language of databases. It works on this computer only, on a table you have or on files.\end{goodtoknow}
+\begin{goodtoknow}What DuckDB is for: DuckDB answers questions about tables written in SQL, the language of databases. simplydata lets it read a table you have or files on this computer.\end{goodtoknow}
 
-DuckDB is a small database that runs inside Python, on this computer only. It answers questions written in SQL, about a table you have or about files, without a server.
+DuckDB is a small database that runs inside Python, without a server. It answers questions written in SQL. simplydata lets it read a table you have or files on this computer, and nothing from the web.
 
 \section{Asking a table questions in SQL}
 
@@ -2067,7 +2067,7 @@ It asks questions in SQL, the language of databases: first of a table, then of a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table river: the water level and the nitrate of a river, measured every day for two years at two stations.
-\par\noindent{\sffamily\small\color{inkgrey}DuckDB job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("river")
 table.show_first_rows(3)
@@ -2078,7 +2078,7 @@ table.show_first_rows(3)
 Inside the query the table is called data. This asks for the average nitrate at each station, and gives the answer as a new table. The table itself does not change.
 \par\noindent{\sffamily\small\color{inkgrey}DuckDB job: running an SQL query on a table.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")
+table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station").show()
 \end{lstlisting}
 \printedoutput{output/duckdb/01_asking_table_questions_sql/step02.txt}
 
@@ -2087,7 +2087,7 @@ SQL can also read a file without reading it into a table first. This saves the t
 \par\noindent{\sffamily\small\color{inkgrey}DuckDB job: running an SQL query on a file.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.save("river.csv")
-sdata.run_sql("SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station")
+sdata.run_sql("SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station").show()
 \end{lstlisting}
 \printedoutput{output/duckdb/01_asking_table_questions_sql/step03.txt}
 
@@ -2109,7 +2109,7 @@ It makes the first charts: it starts a chart from a table or from a list of numb
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in three subjects.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -2117,7 +2117,7 @@ table.show_first_rows(3)
 \printedoutput{output/seaborn/01_first_charts_bars_lines/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Start a chart}\par\nopagebreak
-A chart starts with \code{sdata.\allowbreak{}chart()} and a table. Then a draw word draws on it, and \code{save()} keeps the picture in a file. Here each dot is one student's hours of homework and mark.
+A chart starts with \code{sdata.\allowbreak{}chart()} and a table. Then a draw word draws on it, and \code{save()} keeps the picture in a file. Here each dot is one student's hours of study and mark.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: starting a chart from a table.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -2189,7 +2189,7 @@ It draws how the values spread: a histogram, boxes, violins, a heatmap and dashe
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -2207,7 +2207,7 @@ chart.save("histogram.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step02_histogram.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw boxes}\par\nopagebreak
-Each box holds the middle half of the temperatures of a city, and the line in it is the median. The whiskers reach the rest of the values.
+Each box holds the middle half of the temperatures of a city, and the line in it is the median. The whiskers reach the furthest value that is not more than 1.5 box lengths from the box. A value further away stands alone as a small circle; here there is none.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing the median and quartiles of each group (a box plot).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -2256,7 +2256,7 @@ It draws charts that sum up the data: bars of other summaries and with error bar
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in three subjects.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -2318,7 +2318,7 @@ chart.save("cumulative.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step06_cumulative.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Show every value on top of the boxes}\par\nopagebreak
-This draws boxes, and then every mark as a dot on top, spread out so no dot hides another.
+This draws boxes, and then every mark as a dot on top, spread out so no dot hides another. An empty circle is the box's own mark for a value far from its box.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing every value of each group spread out sideways (a swarm plot).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -2340,7 +2340,7 @@ chart.save("rug.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step08_rug.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Draw the averages of two groupings together}\par\nopagebreak
-Each dot is the average mark of one class in one subject, and the lines join the subjects. Lines that cross show that the classes differ in a different way in each subject.
+Each dot is the average mark of one class in one subject, and each line joins the classes of one subject. Lines that cross or spread apart can be a sign that the classes differ in another way in each subject. But averages of 6 marks also cross by chance, so a test must check it, with the word in the printed line.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing group averages with their intervals, joined by lines (a point plot).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -2379,7 +2379,7 @@ It chooses colours and shapes, for one chart or for every chart, and places and 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of the ground at each point of a map, east and north. Then it puts each point into a group, sea below 0 and land from 0, so the charts have groups to colour.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])
@@ -2399,11 +2399,12 @@ chart.save("one_colour.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step02_one_colour.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Use your own colours for the groups}\par\nopagebreak
-With \code{colour=} the groups get colours in order. \code{use\_\allowbreak{}colours()} gives your own colours: here blue for the sea and green for the land.
+With \code{colour=} the groups get colours in order. \code{use\_\allowbreak{}colours()} gives your own colours: here blue for the sea and green for the land. \code{set\_\allowbreak{}range\_\allowbreak{}y()} makes room above the dots for the legend.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing the colours of the groups (a palette).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.use_colours("blue", "green")
 chart.save("two_colours.png")
 \end{lstlisting}
@@ -2416,6 +2417,7 @@ chart.save("two_colours.png")
 sdata.use_colours("Set2")
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.save("set2.png")
 sdata.use_style(None)
 \end{lstlisting}
@@ -2423,7 +2425,7 @@ sdata.use_style(None)
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step04_set2.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Choose the colours for numbers}\par\nopagebreak
-On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a height of 0. The land is red, and the darker the red, the higher the ground.
+On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a height of 0: the land is red, and the darker the red, the higher the ground. A heatmap counts its rows downwards, so north 0 is at the top.
 \par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing a colour map, here with its centre at 0.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -2439,6 +2441,7 @@ Shapes as well as colours help readers who do not see some colours, and charts p
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.use_shapes("circle", "triangle")
 chart.save("shapes.png")
 \end{lstlisting}
@@ -2450,6 +2453,7 @@ chart.save("shapes.png")
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_dots(x="east", y="north", colour="ground")
+chart.set_range_y(-1, 20)
 chart.hide_legend()
 chart.show_legend()
 chart.save("legend.png")
@@ -2467,7 +2471,7 @@ chart.save("legend_inside.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add your own entry to the legend}\par\nopagebreak
 This draws a red line at north 7 and adds it to the legend with a name of your own.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: adding an entry of your own to the legend.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding an entry of your own to the legend.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.draw_line_at_y(7, colour="red")
 chart.add_to_legend("Middle line", colour="red")
@@ -2501,7 +2505,7 @@ It moves, hides and marks the colour bar, writes the numbers of an axis your way
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -2557,7 +2561,7 @@ chart.save("bar_again.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Choose the marks on the colour bar}\par\nopagebreak
 This puts marks on the colour bar at 0, 50, 100 and 150 mm of rain.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: setting the ticks of the colour bar.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the ticks of the colour bar.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.put_ticks_colour_bar(0, 50, 100, 150)
 chart.save("bar_ticks.png")
@@ -2566,7 +2570,7 @@ chart.save("bar_ticks.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Write the numbers of the y-axis your way}\par\nopagebreak
 This draws the total rain of each city as bars, and writes \code{\textquotedbl{} mm\textquotedbl{}} after every number beside the y-axis.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: formatting the tick labels of the y-axis.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: formatting the tick labels of the y-axis.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_bars(x="city", y="rain", show="total")
@@ -2576,20 +2580,21 @@ chart.save("mm.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step08_mm.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add a second and a third y-axis}\par\nopagebreak
-Temperature, rain and wind have different units, so each gets its own y-axis. The third axis is set a little apart on the right.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing more columns against extra y-axes (twin axes).}\par\nopagebreak
+Temperature, rain and wind have different units, so each gets its own y-axis. Each line is the average of the three cities. The axes on the right have the colours of their lines, so \code{hide\_\allowbreak{}legend()} leaves the legend out.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing more columns against extra y-axes (twin axes).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_lines(x="month_number", y="temperature")
 chart.add_second_y("rain")
-chart.add_third_y("wind_speed", labelled="Wind (m/s)")
+chart.add_third_y("wind_speed", labelled="Wind (km/h)")
+chart.hide_legend()
 chart.save("three_axes.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step09_three_axes.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Name each line at its end}\par\nopagebreak
 Instead of a legend, this writes the name of each city at the right end of its line, in the line's colour.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: labelling each line at its end instead of a legend.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: labelling each line at its end instead of a legend.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_lines(x="month", y="temperature", colour="city")
@@ -2599,19 +2604,21 @@ chart.save("line_names.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step10_line_names.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Let the axes cross at zero}\par\nopagebreak
-In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a formula, and puts the axes through 0 with arrows.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: moving the axis lines to cross at 0.}\par\nopagebreak
+In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a formula, puts the axes through 0 with arrows, and writes x and y at their ends.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: moving the axis lines to cross at 0.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart()
 chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
 chart.put_axes_through_zero(with_arrows=True)
+chart.label_x("x", where="right")
+chart.label_y("y", where="top")
 chart.save("through_zero.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step11_through_zero.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Leave out a part of the y-axis}\par\nopagebreak
 When one bar is far above the others, the small bars are hard to read. This leaves out the part of the y-axis between two values, and marks the break.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: breaking the y-axis into two panels.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: breaking the y-axis into two panels.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_bars(x="city", y="rain", show="total")
@@ -2622,13 +2629,15 @@ chart.save("broken_axis.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step12_broken_axis.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Put a small chart inside a big one}\par\nopagebreak
-This makes a small chart of the total rain of each city, and puts it in the top right corner of the temperature chart.
-\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a small chart inside another (an inset).}\par\nopagebreak
+This makes a small chart of the total rain of each city, and puts it in the top right corner of the temperature chart. \code{set\_\allowbreak{}range\_\allowbreak{}y()} and \code{put\_\allowbreak{}legend\_\allowbreak{}at\_\allowbreak{}bottom()} first make room there.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a small chart inside another (an inset).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 detail = sdata.chart(table)
 detail.draw_bars(x="city", y="rain", show="total")
 chart = sdata.chart(table)
 chart.draw_lines(x="month", y="temperature", colour="city")
+chart.set_range_y(-15, 75)
+chart.put_legend_at_bottom()
 chart.put_chart_inside(detail, where="top right")
 chart.save("inside.png")
 \end{lstlisting}
@@ -2652,7 +2661,7 @@ It draws a first chart, shows it, saves it, gives it a size and a look, and then
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -2677,7 +2686,7 @@ chart.save("dots.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step03_dots.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Choose the size}\par\nopagebreak
-\code{set\_\allowbreak{}size()} makes the chart 12 cm wide and 8 cm high. The saved file has exactly this size, which helps when a journal asks for a fixed width.
+\code{set\_\allowbreak{}size()} makes the chart 12 cm wide and 8 cm high. The saved file has this size, which helps when a journal asks for a fixed width.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the size of a figure.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.set_size(width=12, height=8, unit="cm")
@@ -2708,7 +2717,7 @@ sdata.use_style("paper")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step06_presentation.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Ask for the size}\par\nopagebreak
-\code{get\_\allowbreak{}size()} gives back the width and the height of the saved chart, here in centimetres. It is the size that \code{set\_\allowbreak{}size()} asked for, a tiny bit smaller, because a saved picture is made of whole dots.
+\code{get\_\allowbreak{}size()} gives back the width and the height of the saved chart, here in centimetres. It is the size that \code{set\_\allowbreak{}size()} asked for, up to one dot smaller, because a saved picture is made of whole dots.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading the size of a figure.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.get_size(unit="cm")
@@ -2751,7 +2760,7 @@ look.show_first_rows(5)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Say in words what the chart shows}\par\nopagebreak
 \code{say\_\allowbreak{}what\_\allowbreak{}it\_\allowbreak{}shows()} writes a few sentences about the chart: what is drawn, and the name and the range of each axis. You can use them as a caption, or for a reader who cannot see the picture.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: describing a figure in words.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: describing a chart in words.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.say_what_it_shows()
 \end{lstlisting}
@@ -2774,7 +2783,7 @@ It takes steps back and puts them back, copies a chart, starts it again, draws a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -2783,7 +2792,7 @@ table.show_first_rows(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Take a step back}\par\nopagebreak
 This draws dots and writes a title. Then \code{undo()} takes back the last step, so the title goes again.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the last thing added to a figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: taking back the last step.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_dots(x="hours", y="marks")
@@ -2796,7 +2805,7 @@ chart.save("undone.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put the step back}\par\nopagebreak
 \code{redo()} is the opposite of \code{undo()}, as in every editor: the title comes back.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding back what was removed.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: doing the step again.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.redo()
 chart.save("redone.png")
@@ -2806,7 +2815,7 @@ chart.save("redone.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Make a copy of the chart}\par\nopagebreak
 \code{make\_\allowbreak{}copy()} gives a second chart that is free of the first. Here the copy gets a new title, and the first chart keeps its own title.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: copying a figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: copying a chart with its steps.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 copy = chart.make_copy()
 copy.write_title_on_top("A copy with its own title")
@@ -2818,7 +2827,7 @@ chart.save("first.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Start the chart again}\par\nopagebreak
 \code{start\_\allowbreak{}again()} takes every step off the chart, but keeps its table. Then the same chart can draw something else: here, bars of the average mark of each class.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: clearing a figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: taking every step off a chart.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart.start_again()
 chart.draw_bars(x="class", y="marks")
@@ -2859,7 +2868,7 @@ It writes the words of a chart: the title, a small title, a caption, the names o
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -2908,7 +2917,7 @@ chart.save("caption.png")
 The x-axis is the line along the bottom. \code{label\_\allowbreak{}x()} writes a clear name under it, in place of the column name.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the name of the x-axis.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-chart.label_x("Hours of study in a week")
+chart.label_x("Hours of study for the test")
 chart.save("label_x.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step06_label_x.pdf}\end{center}
@@ -2932,9 +2941,10 @@ chart.save("note.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step08_note.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Make the letters bigger}\par\nopagebreak
-\code{use\_\allowbreak{}font\_\allowbreak{}size(14)} makes all the text 14 points high, and \code{title=18} makes the title bigger still.
+This writes a title again. \code{use\_\allowbreak{}font\_\allowbreak{}size(14)} makes all the text 14 points high, and \code{title=18} makes the title bigger still.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the size of the text.}\par\nopagebreak
 \begin{lstlisting}[style=py]
+chart.write_title_on_top("Hours and marks")
 chart.use_font_size(14, title=18)
 chart.save("bigger.png")
 \end{lstlisting}
@@ -2995,7 +3005,7 @@ It chooses where each axis starts and ends, turns axes around, uses log scales a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -3124,7 +3134,7 @@ It chooses where the ticks go and how their numbers are written, turns the names
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -3222,7 +3232,7 @@ It hides and shows the ticks, the small ticks and the frame of a chart. Each wor
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -3313,12 +3323,15 @@ chart.save("no_frame.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step10_no_frame.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Show the frame again}\par\nopagebreak
-\code{show\_\allowbreak{}frame()} brings the usual chart back. With the names of sides, such as \code{\textquotedbl{}top\textquotedbl{}} and \code{\textquotedbl{}right\textquotedbl{}}, it also draws those lines, which a simplydata chart normally leaves out.
+\code{show\_\allowbreak{}frame()} brings the usual chart back (the first picture). With the names of sides, such as \code{\textquotedbl{}top\textquotedbl{}} and \code{\textquotedbl{}right\textquotedbl{}}, it also draws those lines, which a simplydata chart normally leaves out.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the axes and their frame.}\par\nopagebreak
 \begin{lstlisting}[style=py]
+chart.show_frame()
+chart.save("frame_again.png")
 chart.show_frame("top", "right")
 chart.save("full_frame.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step11_frame_again.pdf}\end{center}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step11_full_frame.pdf}\end{center}
 
 \begin{learnedbox}You can hide and show the ticks of each axis, add and remove small ticks, and hide and show the frame. Each \code{show\_\allowbreak{}} word has a \code{hide\_\allowbreak{}} word, so you can always go back.\end{learnedbox}
@@ -3331,7 +3344,7 @@ It draws and hides grid lines, names the legend and moves it round the chart, hi
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -3431,7 +3444,7 @@ It adds lines and shaded bands to a chart, draws error bars, a line with a slope
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("growth")
 table.show_first_rows(3)
@@ -3439,7 +3452,7 @@ table.show_first_rows(3)
 \printedoutput{output/matplotlib/08_lines_shading_error_bars/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw an upright line at one year}\par\nopagebreak
-This draws the population of each country over the years. \code{draw\_\allowbreak{}line\_\allowbreak{}at\_\allowbreak{}x()} adds a dashed line at the year 2010, with a name in the legend.
+This draws the population of each country over the years. \code{draw\_\allowbreak{}line\_\allowbreak{}at\_\allowbreak{}x()} adds a dashed line at the year 2010, with the year written on it.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a vertical line.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -3486,7 +3499,7 @@ chart.save("shade_where.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step06_shade_where.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw error bars}\par\nopagebreak
-This draws one dot for the average population of each year. \code{draw\_\allowbreak{}error\_\allowbreak{}bars()} adds a bar that shows the standard error, which says how sure the average is.
+This draws a dot for each country and year. \code{draw\_\allowbreak{}error\_\allowbreak{}bars()} adds the average of each year as a short black line, and a bar one standard error up and down from it. The bars are long because an average of only four countries, which differ a lot, is not sure.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing error bars.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 mean = sdata.chart(table)
@@ -3510,7 +3523,7 @@ dots.save("slope.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Draw a smooth line through the dots}\par\nopagebreak
 \code{draw\_\allowbreak{}smooth\_\allowbreak{}line()} draws a curve that follows the dots of each country, so a trend shows even when it is not straight.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a smoothed line (LOWESS).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: drawing a smoothed line (LOWESS).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 dots.draw_smooth_line()
 dots.save("smooth.png")
@@ -3549,7 +3562,7 @@ It draws more kinds of chart: a pie, areas, sticks, event lines, a band, a round
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what price.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
@@ -3567,13 +3580,16 @@ pie.save("pie.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step02_pie.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw areas}\par\nopagebreak
-An area is a line with the space under it coloured in. \code{stacked=True} puts the fruits on top of each other, so the top edge is the total sold each day.
+An area is a line with the space under it coloured in. The table has several sales of a fruit on one day, so \code{find\_\allowbreak{}total\_\allowbreak{}of()} first adds them up, and \code{order\_\allowbreak{}x()} puts the days in order. \code{stacked=True} puts the fruits on top of each other, so the top edge is the total sold each day.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a stacked area chart.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-area = sdata.chart(table)
+daily = table.find_total_of("count", for_each_group_in=["day", "fruit"])
+area = sdata.chart(daily)
+area.order_x("Mon", "Tue", "Wed", "Thu", "Fri")
 area.draw_area(x="day", y="count", colour="fruit", stacked=True)
 area.save("area.png")
 \end{lstlisting}
+\printedoutput{output/matplotlib/09_more_kinds_chart_shapes/step03.txt}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step03_area.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw sticks}\par\nopagebreak
@@ -3675,7 +3691,7 @@ shapes.save("polygon.png")
 \code{draw\_\allowbreak{}arrow()} draws an arrow from \code{start=} to \code{end=}, both as [x, y]. \code{labelled=} writes words at its start.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing an arrow on a chart.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-shapes.draw_arrow(start=[0.3, 55], end=[0.5, 55], labelled="dearer")
+shapes.draw_arrow(start=[0.35, 34], end=[0.52, 34], labelled="dearer")
 shapes.save("arrow.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step13_arrow.pdf}\end{center}
@@ -3691,10 +3707,12 @@ mesh.save("triangles.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step14_triangles.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: Circles that share their values}\par\nopagebreak
-Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both shops sold, and each part has its count written in.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).}\par\nopagebreak
+This keeps, in a copy, the sales of more than 20 pieces. Each shop is a circle holding the kinds of fruit it sold in such big sales. Where the circles overlap are the kinds both shops have, and each part has its count written in.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib-venn job: drawing a Venn diagram (venn2), on matplotlib's axes.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-circles = sdata.chart(table)
+big_sales = table.make_copy()
+big_sales.keep_rows_where("count", is_above=20)
+circles = sdata.chart(big_sales)
 circles.draw_shared_circles("fruit", colour="shop")
 circles.save("shared_circles.png")
 \end{lstlisting}
@@ -3711,7 +3729,7 @@ It draws maps of heights, changes their colour bar, draws arrows and a landscape
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -3738,20 +3756,23 @@ land.save("bar_name.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step03_bar_name.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put the colour bar inside the map}\par\nopagebreak
-\code{put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside()} puts a small colour bar in a corner of the map, and the map gets the room back.
+\code{put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside()} puts a small colour bar in a corner of the map, and the map gets the room back. \code{use\_\allowbreak{}colour\_\allowbreak{}scale()} makes the low land and the sea pale, so the numbers can be read there.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the colour bar inside the plot.}\par\nopagebreak
 \begin{lstlisting}[style=py]
+land.use_colour_scale("blue to red", middle=0)
 land.put_colour_bar_inside("bottom right")
 land.save("bar_inside.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step04_bar_inside.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Count the places of each colour}\par\nopagebreak
-\code{show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()} draws a small histogram along the colour bar: how many places have each colour.
+\code{show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()} draws a small histogram along the colour bar: how many places have each colour. This is a new map, with the colour bar beside it again.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a histogram to the colour bar.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-land.show_counts_on_colour_bar()
-land.save("bar_counts.png")
+heights = sdata.chart(table)
+heights.draw_contour(x="east", y="north", z="height")
+heights.show_counts_on_colour_bar()
+heights.save("bar_counts.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step05_bar_counts.pdf}\end{center}
 
@@ -3759,18 +3780,18 @@ land.save("bar_counts.png")
 \code{hide\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()} is the opposite.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the histogram from the colour bar.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-land.hide_counts_on_colour_bar()
-land.save("bar_no_counts.png")
+heights.hide_counts_on_colour_bar()
+heights.save("bar_no_counts.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step06_bar_no_counts.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw arrows that show a direction}\par\nopagebreak
-\code{draw\_\allowbreak{}flow\_\allowbreak{}arrows()} draws an arrow at each place. \code{slope\_\allowbreak{}of=\textquotedbl{}height\textquotedbl{}} makes each arrow point the way the ground goes up, as long as the slope is steep.
+\code{draw\_\allowbreak{}flow\_\allowbreak{}arrows()} draws an arrow at each place. \code{slope\_\allowbreak{}of=\textquotedbl{}height\textquotedbl{}} makes each arrow point the way the ground goes up, and a longer arrow means a steeper slope.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a field of arrows (a quiver plot).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 slope = sdata.chart(table)
 slope.draw_contour(x="east", y="north", z="height")
-slope.draw_flow_arrows(x="east", y="north", slope_of="height")
+slope.draw_flow_arrows(x="east", y="north", slope_of="height", colour="white")
 slope.save("arrows.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step07_arrows.pdf}\end{center}
@@ -3786,7 +3807,7 @@ hill.save("surface.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step08_surface.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count dots in hexagons}\par\nopagebreak
-When many dots fall on each other, \code{draw\_\allowbreak{}hexagon\_\allowbreak{}bins()} counts them in small hexagons: the darker, the more dots. Here the dots are the heights of the island from west to east.
+When many dots fall on each other, \code{draw\_\allowbreak{}hexagon\_\allowbreak{}bins()} counts them in small hexagons: the lighter (yellower), the more dots. Here the dots are the heights of the island from west to east.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a hexagonal binning plot.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 hexes = sdata.chart(table)
@@ -3797,7 +3818,7 @@ hexes.save("hexagons.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Pick colours with sliders}\par\nopagebreak
 In a Jupyter notebook this shows sliders, and the colours change as you move them. Outside Jupyter, as when the book is built, it says what it needs.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing a palette with sliders (seaborn widgets).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing a palette with sliders (its widgets).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.pick_colours_with_sliders(kind="dark")
 \end{lstlisting}
@@ -3826,7 +3847,7 @@ It puts several charts on one page, adds a close-up box, makes a moving chart, a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -3878,9 +3899,11 @@ sdata.put_in_rows_and_columns([[warm, warm], [wet, windy]]).save("rows_and_colum
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step05_rows_and_columns.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add a close-up box}\par\nopagebreak
-\code{add\_\allowbreak{}zoom\_\allowbreak{}box()} shows a part of the chart bigger, in a small box: here the summer months.
+\code{add\_\allowbreak{}zoom\_\allowbreak{}box()} shows a part of the chart bigger, in a small box: here the summer months. \code{set\_\allowbreak{}range\_\allowbreak{}y()} and \code{put\_\allowbreak{}legend\_\allowbreak{}at\_\allowbreak{}bottom()} first make room for the box.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a zoomed inset.}\par\nopagebreak
 \begin{lstlisting}[style=py]
+warm.set_range_y(-15, 75)
+warm.put_legend_at_bottom()
 warm.add_zoom_box(x_between=[6, 8], y_between=[15, 27])
 warm.save("zoom.png")
 \end{lstlisting}
@@ -3899,7 +3922,7 @@ moving.save("months.gif")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Choose what a web page shows when you point}\par\nopagebreak
 A chart can also be a web page. Saved with a name that ends in .html, it opens in a web browser with no internet. \code{show\_\allowbreak{}when\_\allowbreak{}pointing()} says which columns appear when the pointer rests on a line.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the hover text of an interactive figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}plotly job: setting the hover text of an interactive figure.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 web = sdata.chart(table)
 web.draw_lines(x="month_number", y="temperature", colour="city")
@@ -3910,7 +3933,7 @@ web.save("temperature.html")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add a bar to choose part of the x-axis}\par\nopagebreak
 \code{add\_\allowbreak{}range\_\allowbreak{}bar\_\allowbreak{}x()} adds a small bar under the x-axis of the web page. You drag its ends to look at a part of the year.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a range slider to an interactive figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}plotly job: adding a range slider to an interactive figure.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 web.add_range_bar_x()
 web.save("temperature_bar.html")
@@ -3918,9 +3941,9 @@ web.save("temperature_bar.html")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Open the chart as a web page}\par\nopagebreak
 \code{show\_\allowbreak{}in\_\allowbreak{}web\_\allowbreak{}page()} opens the chart as a web page at once: in Jupyter below the cell, from a script in your web browser. The book cannot open a browser, so the line starts with \#. Take away the \# to try it.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing an interactive figure.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}plotly job: showing an interactive figure.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-
+# web.show_in_web_page()
 \end{lstlisting}
 
 \begin{learnedbox}You can draw one small chart for each group, put charts side by side, one above the other or in rows and columns, add a close-up box, make a moving chart, and save a chart as a web page with what it shows when you point and a bar to choose part of the x-axis.\end{learnedbox}
@@ -3933,7 +3956,7 @@ It draws charts in 3D: heights, dots, lines, sticks, bars, cubes and arrows, and
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -4096,7 +4119,7 @@ It draws the special charts of other fields: survival curves, a forest plot, a d
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was followed, and whether they died.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("trial")
 table.show_first_rows(3)
@@ -4114,13 +4137,13 @@ curves.save("survival.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step02_survival.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw a forest plot}\par\nopagebreak
-A forest plot shows many results with their intervals, one line each. This compares the marks of each pair of subjects, and draws each difference as a dot with its 95 \% interval as a line.
+A forest plot shows many results with their intervals, one line each. This reads 37 made-up studies, each with its odds ratio (how many times higher the odds of an illness are in one group), and keeps the first 10. Each study is a dot with its 95 \% interval, and the dashed line at 1 means no difference.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a forest plot.}\par\nopagebreak
 \begin{lstlisting}[style=py]
-marks = sdata.get_example("marks")
-pairs = marks.compare_each_pair_of("marks", for_each_group_in="subject")
-forest = pairs.start_chart()
-forest.draw_forest_plot(x="difference", y="group 1")
+studies = sdata.get_example("passive_smoking")
+studies.keep_first_rows(10)
+forest = studies.start_chart()
+forest.draw_forest_plot(x="odds ratio", y="study")
 forest.save("forest.png")
 \end{lstlisting}
 \printedoutput{output/matplotlib/13_charts_survival_studies_time/step03.txt}
@@ -4224,7 +4247,7 @@ response.save("step.png")
 
 \begin{goodtoknow}What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers (rows and columns) or a block of numbers with more directions. It does maths on all the numbers at once, very fast.\end{goodtoknow}
 
-NumPy works with numbers outside a table: a list, a grid of rows and columns, or a block with more directions. Its 16 programs go from a first list to grids, blocks, curves and simple systems. A program takes its numbers from a practice table, so the numbers are real, and then works on them with NumPy.
+NumPy works with numbers outside a table: a list, a grid of rows and columns, or a block with more directions. Its 16 programs go from a first list to grids, blocks, curves and simple systems. A program takes its numbers from a practice table, so you know what they mean, and then works on them with NumPy.
 
 \section{Making a list of numbers and looking at it}
 
@@ -4234,7 +4257,7 @@ It makes lists of numbers, takes a column of the table as numbers, and looks at 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -4331,7 +4354,7 @@ It does maths on every number of a list at once, in words: add, subtract, multip
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -4450,7 +4473,7 @@ It makes running totals, changes and slopes, slides a small list along the numbe
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -4489,7 +4512,7 @@ slopes.show()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Slide a small list along the numbers}\par\nopagebreak
 \code{convolve\_\allowbreak{}with()} slides a small list along the numbers and adds up the products. With three thirds it gives the average of each month and its two neighbours; the first and last have only one neighbour, so they come out lower.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: convolving two arrays.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: convolving two arrays.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 smooth = table.get_column("temperature").keep_first_numbers(12)
 smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")
@@ -4549,7 +4572,7 @@ It rounds in different ways, changes the kind of numbers, works with angles, dra
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth, current direction and the zinc in the mud.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("stations")
 table.show_first_rows(3)
@@ -4647,7 +4670,7 @@ slope.show_first_numbers(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw a rose of directions}\par\nopagebreak
 \code{draw\_\allowbreak{}wind\_\allowbreak{}rose()} draws a bar round a compass for each 30 degrees, as long as the number of stations whose current goes that way.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: drawing directions as bars round a compass (a polar bar chart).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing directions as bars round a compass (a polar bar chart).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 rose = sdata.chart(table)
 rose.draw_wind_rose(direction="current_direction")
@@ -4691,7 +4714,7 @@ It chooses numbers from a list: by a test, the first and last, at random, by pos
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -4769,7 +4792,7 @@ seasons.show()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Remove numbers that repeat}\par\nopagebreak
 \code{remove\_\allowbreak{}duplicate\_\allowbreak{}numbers()} keeps each number once, where it first comes.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: keeping the unique items of an array.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the unique items of an array.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 once = table.get_column("rain")
 once.remove_duplicate_numbers()
@@ -4806,7 +4829,7 @@ It sorts and reverses numbers, turns them into places, counts them in bins, find
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -4834,7 +4857,7 @@ rain.show_first_numbers(5)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn numbers into places}\par\nopagebreak
 \code{turn\_\allowbreak{}into\_\allowbreak{}ranks()} gives each number its place, where 1 is the biggest. Numbers that tie share the best place.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: ranking the items of an array (NumPy has no ranking word with ties, so simplydata uses pandas rank here).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: ranking the items of a list (rank; NumPy has no ranking word with ties).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 places = table.get_column("temperature")
 places.turn_into_ranks()
@@ -4922,7 +4945,7 @@ It says yes or no for each number, keeps, removes and replaces numbers with thos
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -5011,7 +5034,7 @@ It sums up a list of numbers with the usual measures, and does the same on a col
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what price.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
@@ -5077,7 +5100,7 @@ sold.find_percentile(90)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count the different numbers}\par\nopagebreak
 \code{count\_\allowbreak{}different\_\allowbreak{}values()} counts each different number once.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: counting the unique items of an array.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting the unique items of an array.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sold.count_different_values()
 \end{lstlisting}
@@ -5085,7 +5108,7 @@ sold.count_different_values()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Find the most common number}\par\nopagebreak
 \code{find\_\allowbreak{}most\_\allowbreak{}common()} gives the number that comes most often, the mode.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the most common item (the mode).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the most common item (the mode).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sold.find_most_common()
 \end{lstlisting}
@@ -5093,7 +5116,7 @@ sold.find_most_common()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Find several measures at once}\par\nopagebreak
 \code{find\_\allowbreak{}summary()} gives the usual measures together, as a table of one row.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: summing up an array with several measures.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: summing up an array with several measures.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sold.find_summary()
 \end{lstlisting}
@@ -5101,7 +5124,7 @@ sold.find_summary()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Find the median of a column for each group}\par\nopagebreak
 The table words do the same on a column. This finds the median sold by each shop, in a copy of the table, because the answer takes the place of the rows.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the median of each group.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: taking the median of each group.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 shops = table.make_copy()
 shops.find_median_of("count", for_each_group_in="shop")
@@ -5110,7 +5133,7 @@ shops.find_median_of("count", for_each_group_in="shop")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Find a percentile of a column}\par\nopagebreak
 \code{find\_\allowbreak{}percentile\_\allowbreak{}of()} gives a percentile of a column of the table.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking a percentile of a column.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: taking a percentile of a column.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_percentile_of("count", 90)
 \end{lstlisting}
@@ -5126,7 +5149,7 @@ It picks numbers at random, takes steps back and puts them back, lists the steps
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -5145,7 +5168,7 @@ picks.show()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Take a step back}\par\nopagebreak
 This adds 100 to every temperature, and \code{undo()} takes that step back.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: going back to the array before the last change.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: taking back the last step.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 temperatures.add(100)
 temperatures.undo()
@@ -5155,7 +5178,7 @@ temperatures.show_first_numbers(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put the step back}\par\nopagebreak
 \code{redo()} puts back the step that \code{undo()} took back.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: doing the last change again.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: doing the step again.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 temperatures.redo()
 temperatures.show_first_numbers(3)
@@ -5164,7 +5187,7 @@ temperatures.show_first_numbers(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: List the steps}\par\nopagebreak
 \code{show\_\allowbreak{}steps()} lists every change made to the numbers, in order.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: listing the changes made to an array.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: listing the steps.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 temperatures.show_steps()
 \end{lstlisting}
@@ -5172,7 +5195,7 @@ temperatures.show_steps()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Start again}\par\nopagebreak
 \code{start\_\allowbreak{}again()} goes back to the numbers as they were at the start.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: going back to the first array.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: taking back every step.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 temperatures.start_again()
 temperatures.show_first_numbers(3)
@@ -5206,7 +5229,7 @@ It makes grids of numbers, turns the heights of the island into a grid, and look
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5312,7 +5335,7 @@ It changes a grid: keeps and removes rows and columns, by position or by a test,
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5390,16 +5413,17 @@ land.show_first_rows(2)
 On a grid, \code{find\_\allowbreak{}positions\_\allowbreak{}where()} gives a table with the row and the column of each number that passes: here the places higher than 125 metres.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the indexes of items that pass a test (argwhere).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-grid.find_positions_where(is_above=125)
+grid.find_positions_where(is_above=125).show()
 \end{lstlisting}
 \printedoutput{output/numpy/11_changing_grid/step09.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Swap rows and columns}\par\nopagebreak
-\code{swap\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns()} turns each row into a column, the transpose in maths. A grid of 4 rows and 3 columns becomes 3 rows and 4 columns.
+\code{swap\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns()} turns each row into a column, the transpose in maths. The grid here has 4 rows and 4 columns, so its size stays the same, but each number changes places.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: transposing a 2-D array.}\par\nopagebreak
 \begin{lstlisting}[style=py]
+middle.show_first_rows(4)
 middle.swap_rows_and_columns()
-print(middle.find_shape())
+middle.show_first_rows(4)
 \end{lstlisting}
 \printedoutput{output/numpy/11_changing_grid/step10.txt}
 
@@ -5450,7 +5474,7 @@ It does grid maths: multiplies grids as matrices, finds the determinant, rank, s
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5469,14 +5493,14 @@ answer.show_first_rows()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the determinant}\par\nopagebreak
 The determinant is one number of a square grid. When it is 0, the grid has no inverse.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the determinant of a matrix.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: taking the determinant of a matrix.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 square.find_determinant()
 \end{lstlisting}
 \printedoutput{output/numpy/12_grid_maths_matrices_pairs/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the rank}\par\nopagebreak
-The rank says how many rows are not made from the other rows.
+The rank says how many rows are left when you take away every row that can be made from the rows before it. Here no row can, so both are left.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the rank of a matrix.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 square.find_rank()
@@ -5484,7 +5508,7 @@ square.find_rank()
 \printedoutput{output/numpy/12_grid_maths_matrices_pairs/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Find the size of a grid}\par\nopagebreak
-\code{find\_\allowbreak{}size()} gives the size of the whole grid as one number: the square root of the sum of all the squares.
+\code{find\_\allowbreak{}size()} gives the size of the whole grid as one number: the square root of the sum of all the squares. In maths this is the Frobenius norm.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the norm of a matrix.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 square.find_size()
@@ -5500,7 +5524,7 @@ square.find_condition_number()
 \printedoutput{output/numpy/12_grid_maths_matrices_pairs/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Sum up each row with your own measure}\par\nopagebreak
-\code{find\_\allowbreak{}summary()} runs a small function you write on each row. This one gives the last height of the row minus the first, so you see how much higher the north end of each line is than its south end.
+\code{find\_\allowbreak{}summary()} runs a small function you write on each row. This one gives the last height of the row minus the first, so you see how much higher the north end of each line is than its south end. \code{in\_\allowbreak{}each=\textquotedbl{}row\textquotedbl{}} runs it along each row.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: applying a function along each row (\code{apply\_\allowbreak{}along\_\allowbreak{}axis}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 island = table.get_column("height").make_number_grid(columns=15)
@@ -5572,7 +5596,7 @@ It makes a block of numbers with named directions from the table, looks at it, k
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5581,7 +5605,7 @@ table.show_first_rows(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a block of numbers from the table}\par\nopagebreak
 A block can have any number of directions, each with a name. \code{sdata.\allowbreak{}number\_\allowbreak{}block()} places each height of the table by its east and its north, so the block has two named directions.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making an n-D array from a table.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas and NumPy job: making an n-D array from a table.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 block = sdata.number_block(table, directions_named=["east", "north"], values="height")
 \end{lstlisting}
@@ -5661,7 +5685,7 @@ one.find_shape()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Save the block}\par\nopagebreak
 \code{save()} writes the block to a file. A name that ends in .nc makes a netCDF file, which keeps the names of the directions.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: saving an n-D array to a file.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: saving an n-D array to a file.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 block.save("island.nc")
 \end{lstlisting}
@@ -5677,7 +5701,7 @@ It turns, moves, repeats, joins and splits blocks of numbers, and stacks them up
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5812,7 +5836,7 @@ It shows how two blocks line up, stretches them to one shape, hides and shows th
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5850,7 +5874,7 @@ small.find_shape()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Hide the notes about stretching}\par\nopagebreak
 When blocks are combined, a note says which numbers were used again. \code{sdata.\allowbreak{}hide\_\allowbreak{}stretching\_\allowbreak{}notes()} stops those notes.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: switching off the broadcasting notes.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: switching off the broadcasting notes.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.hide_stretching_notes()
 \end{lstlisting}
@@ -5858,7 +5882,7 @@ sdata.hide_stretching_notes()
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Show the notes again}\par\nopagebreak
 \code{sdata.\allowbreak{}show\_\allowbreak{}stretching\_\allowbreak{}notes()} brings them back. They are on unless you hide them.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: switching on the broadcasting notes.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: switching on the broadcasting notes.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.show_stretching_notes()
 \end{lstlisting}
@@ -5878,7 +5902,7 @@ block.find_summary(by_running=rise, over="north").show()
 \code{find\_\allowbreak{}dot\_\allowbreak{}product\_\allowbreak{}with()} multiplies the two blocks where north matches and adds up over north. It gives one number for each east.
 \par\noindent{\sffamily\small\color{inkgrey}NumPy job: multiplying and summing over named axes (einsum).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-block.find_dot_product_with(weights, over=["north"])
+block.find_dot_product_with(weights, over=["north"]).show()
 \end{lstlisting}
 \printedoutput{output/numpy/15_stretching_blocks_fit_each/step08.txt}
 
@@ -5892,7 +5916,7 @@ It fits a curve through dots, finds the cycles in a column, and joins simple sys
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("weather")
 table.show_first_rows(3)
@@ -5911,10 +5935,11 @@ chart.save("curve.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/numpy_16_curves_spectra_joined_systems_step02_curve.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the cycles in a column}\par\nopagebreak
-\code{find\_\allowbreak{}spectrum\_\allowbreak{}of()} finds which cycles a column holds over time, for each city. The strongest one repeats every 12 months: the year.
-\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the frequencies of a series (Fourier transform).}\par\nopagebreak
+\code{find\_\allowbreak{}spectrum\_\allowbreak{}of()} finds which cycles a column holds over time. This reads the visitors of two museums in each month of 12 years. The strongest cycle repeats every 12 months: the year.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding the frequencies of a series (Fourier transform).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_spectrum_of("temperature", sorted_by="month_number", for_each_group_in="city")
+visitors = sdata.get_example("visitors")
+visitors.find_spectrum_of("visitors", sorted_by="month", for_each_group_in="museum")
 \end{lstlisting}
 \printedoutput{output/numpy/16_curves_spectra_joined_systems/step03.txt}
 
@@ -5970,7 +5995,7 @@ It works with directions by name and label: it gives labels, chooses by label, f
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}xarray job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -5987,10 +6012,10 @@ block.find_direction_names()
 \printedoutput{output/xarray/01_blocks_named_directions/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Give a direction labels}\par\nopagebreak
-Each position of a direction can have a label, such as a date or a distance. Here east gets the distance in metres: 0, 100, 200 and so on.
+Each position of a direction can have a label, such as a date or a distance. Here east gets the distance in metres: 0, 1000, 2000 and so on.
 \par\noindent{\sffamily\small\color{inkgrey}xarray job: assigning coordinates (\code{assign\_\allowbreak{}coords}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))
+block.add_labels_to("east", sdata.number_list(0, to=14000, step=1000))
 \end{lstlisting}
 \printedoutput{output/xarray/01_blocks_named_directions/step03.txt}
 
@@ -6003,11 +6028,11 @@ block.get_labels_of("east").show()
 \printedoutput{output/xarray/01_blocks_named_directions/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Keep a part by its labels}\par\nopagebreak
-\code{keep\_\allowbreak{}where()} chooses by label instead of position: here the part from 200 to 500 metres east.
+\code{keep\_\allowbreak{}where()} chooses by label instead of position: here the part from 2000 to 5000 metres east.
 \par\noindent{\sffamily\small\color{inkgrey}xarray job: choosing by coordinate values (sel).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 part = block.make_copy()
-part.keep_where("east", is_between=[200, 500])
+part.keep_where("east", is_between=[2000, 5000])
 part.find_shape()
 \end{lstlisting}
 \printedoutput{output/xarray/01_blocks_named_directions/step05.txt}
@@ -6022,16 +6047,17 @@ part.find_shape()
 \printedoutput{output/xarray/01_blocks_named_directions/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Get the number nearest to a place}\par\nopagebreak
-\code{get\_\allowbreak{}numbers\_\allowbreak{}nearest\_\allowbreak{}to()} finds the labels nearest to the ones you give, as for the grid cell nearest a station: here 730 metres east and north 6.8.
-\par\noindent{\sffamily\small\color{inkgrey}xarray job: choosing the nearest coordinate (sel with method nearest).}\par\nopagebreak
+\code{get\_\allowbreak{}numbers\_\allowbreak{}nearest\_\allowbreak{}to()} finds the labels nearest to the ones you give, as for the grid cell nearest a station: here 7300 metres east and north 6.8.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing the nearest coordinate (sel with method nearest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-block.get_numbers_nearest_to(east=730, north=6.8)
+height = block.get_numbers_nearest_to(east=7300, north=6.8)
+print(height)
 \end{lstlisting}
 \printedoutput{output/xarray/01_blocks_named_directions/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the average along a direction}\par\nopagebreak
 \code{find\_\allowbreak{}average(over=\textquotedbl{}north\textquotedbl{})} averages over north, so one number is left for each east.
-\par\noindent{\sffamily\small\color{inkgrey}xarray job: taking the mean over a named dimension.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the mean over a named dimension.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 block.find_average(over="north").show()
 \end{lstlisting}
@@ -6075,7 +6101,7 @@ It compares the averages of two groups, before and after, an average with a numb
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("clinic")
 table.show_first_rows(3)
@@ -6132,7 +6158,7 @@ It compares counts between groups, counts with the shares you expect, a table of
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("clinic")
 table.show_first_rows(3)
@@ -6181,7 +6207,7 @@ It finds several summaries at once, an interval for any summary, how strongly tw
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -6190,7 +6216,7 @@ table.show_first_rows(3)
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Several summaries at once}\par\nopagebreak
 \code{show=} lists the summaries you want. Here you get the average, the standard deviation and the count of the marks in each subject.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: working out several summary numbers at once (describe).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: working out several summary numbers at once (describe).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])
 \end{lstlisting}
@@ -6259,7 +6285,7 @@ It fits straight lines, bending curves and your own formulas to the points, draw
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("growth")
 table.show_first_rows(3)
@@ -6287,7 +6313,7 @@ chart.save("forest_lines.png")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Fit a curve that can bend}\par\nopagebreak
 \code{of\_\allowbreak{}degree=2} adds a squared term, so the line can bend once. Here it follows the population of each country.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a polynomial curve by least squares.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: fitting a polynomial curve by least squares.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")
 \end{lstlisting}
@@ -6479,7 +6505,7 @@ It estimates values between known points, in two directions and along one line, 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -6543,7 +6569,7 @@ It puts a smooth curve through points and asks it for values, slopes, areas and 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("growth")
 table.show_first_rows(3)
@@ -6746,7 +6772,7 @@ It fits a distribution to numbers, draws and checks the fit, finds the best dist
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -6828,7 +6854,7 @@ It finds how different the rows are from each other, sorts them into groups and 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("meadow")
 table.show_first_rows(3)
@@ -6886,7 +6912,7 @@ It finds the nearest places, the average direction, the fence round the points, 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth, current direction and the zinc in the mud.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("stations")
 table.show_first_rows(3)
@@ -6953,7 +6979,7 @@ It finds the peaks and dips of a signal, which cycles it holds, and smooths it a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("sensor")
 table.show_first_rows(3)
@@ -7041,7 +7067,7 @@ It filters a signal to keep or remove some cycles, finds its envelope, and check
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("sensor")
 table.show_first_rows(3)
@@ -7134,7 +7160,7 @@ It makes waves and windows, turns numbers and grids into sums of waves and back,
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("sensor")
 table.show_first_rows(3)
@@ -7469,7 +7495,7 @@ It treats a grid as a picture: it smooths it, finds its edges, finds and splits 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -7537,7 +7563,7 @@ It finds distances in a picture, resizes, turns and moves it, filters it with we
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -7613,7 +7639,7 @@ It estimates and smooths values in a block, gives it a new size, turns chances i
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
-\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("island")
 table.show_first_rows(3)
@@ -7701,8 +7727,8 @@ statsmodels fits statistical models and runs the tests that go with them. Its 6 
 It explains one column by others with a model, adds the values the model expects, checks the model, finds the rows that pull it, and compares two models.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -7710,7 +7736,7 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/01_explaining_one_column_others/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Explain one column by others}\par\nopagebreak
-\code{explain()} fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says how much the marks change, with its interval and p-value.
+\code{explain()} fits a model: the marks are explained by the hours of study and by breakfast. Each effect says how much the marks change, with its interval and p-value.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a linear model by least squares (OLS), from a formula made by patsy.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("marks", using=["hours", "breakfast"])
@@ -7759,8 +7785,8 @@ table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
 It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution to a column, and finds likely values for readings below a limit.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -7777,7 +7803,7 @@ table.compare_each_pair_of("marks", for_each_group_in="class")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare the spreads of groups}\par\nopagebreak
 Do the marks spread out more in one class than in another? This tests the spreads, not the averages.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: Levene's test of equal spreads.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Levene's test of equal spreads.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_spreads_of("marks", for_each_group_in="class")
 \end{lstlisting}
@@ -7785,14 +7811,14 @@ table.compare_spreads_of("marks", for_each_group_in="class")
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Compare a percent with a number}\par\nopagebreak
 Did really more or fewer than half of the pupils pass?
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the exact binomial test (binomtest).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the exact binomial test (binomtest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_percent_to("passed", value="yes", percent=50)
 \end{lstlisting}
 \printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Fit a distribution to a column}\par\nopagebreak
-This fits a gamma distribution to the hours of homework. The fit is a distribution, so you can ask it chances, here the chance of more than 8 hours.
+This fits a gamma distribution to the hours of study. The fit is a distribution, so you can ask it chances, here the chance of more than 8 hours.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: fitting a distribution by maximum likelihood.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 fit = table.fit_distribution_to("hours", "gamma")
@@ -7831,7 +7857,7 @@ It compares risks, finds rates, checks a test against the truth and two raters a
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("clinic")
 table.show_first_rows(3)
@@ -7906,7 +7932,7 @@ It follows patients until they die or the study ends: survival curves, survival 
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was followed, and whether they died.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("trial")
 table.show_first_rows(3)
@@ -7964,7 +7990,7 @@ It splits a series into trend and season, finds how much it is like itself month
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table visitors: the visitors of two made-up museums in each month for 12 years.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("visitors")
 table.show_first_rows(3)
@@ -8028,7 +8054,7 @@ It turns many columns into a few principal components, and plans a study: how ma
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("meadow")
 table.show_first_rows(3)
@@ -8603,7 +8629,7 @@ It checks the kind of a grid, finds its staircase form, its permanent and its ad
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Check what kind of grid it is}\par\nopagebreak
 A symmetric grid is the same when its rows become its columns.
-\par\noindent{\sffamily\small\color{inkgrey}SymPy job: checking a matrix for symmetry.}\par\nopagebreak
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: checking a matrix for symmetry.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 grid = sdata.number_grid([[2, 1], [1, 2]])
 grid.check_if_grid_is("symmetric")
@@ -8984,7 +9010,7 @@ sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the biggest spread by the smallest.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9000,8 +9026,8 @@ table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], bas
 \end{lstlisting}
 \printedoutput{output/r_tests/04_trimmed_averages_more_designs/step02.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare two groups at several hours of homework}\par\nopagebreak
-Pupils who eat breakfast may also do more homework. This compares the two groups at up to 5 values of the hours, each time only among pupils with about that many hours, so the groups need not follow straight lines.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare two groups at several hours of study}\par\nopagebreak
+Pupils who eat breakfast may also study longer. This compares the two groups at up to 5 values of the hours, each time only among pupils with about that many hours, so the groups need not follow straight lines.
 \par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the ANCOVA on trimmed averages (ancova).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
@@ -9077,7 +9103,7 @@ Its 2 programs fit models for rows that belong together, such as pupils in the s
 It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and count outcomes, finds each school's level and the schools that pull the model, then compares the same patients over three weeks.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9094,7 +9120,7 @@ table.explain("marks", using=["hours"], grouped_by="school")
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Each school with its own slope}\par\nopagebreak
-\code{own\_\allowbreak{}slope\_\allowbreak{}for=} lets the effect of homework be a little different in each school. With these data the schools hardly differ in slope, and simplydata says the fit is singular.
+\code{own\_\allowbreak{}slope\_\allowbreak{}for=} lets the effect of the hours of study be a little different in each school. With these data the schools hardly differ in slope, and simplydata says the fit is singular.
 \par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: random slopes (lmer).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")
@@ -9214,7 +9240,7 @@ bars.save("within_bars.png")
 It finds the average of each class with other columns allowed for, and fits models where the spread changes or neighbouring rows are alike.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9223,7 +9249,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The average of each class, other columns allowed for}\par\nopagebreak
-Classes differ in homework too. This gives the average mark each class would have with the same hours, and compares every pair of classes.
+Classes differ in hours of study too. This gives the average mark each class would have with the same hours, and compares every pair of classes.
 \par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: estimated marginal means and their pairs (emmeans, pairs).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
@@ -9247,7 +9273,7 @@ table.find_model_averages_of("marks", for_each_group_in="class", using=["class *
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Averages along a range of hours}\par\nopagebreak
-\code{over\_\allowbreak{}range\_\allowbreak{}of=} gives the expected mark at several numbers of homework hours, with breakfast held even.
+\code{over\_\allowbreak{}range\_\allowbreak{}of=} gives the expected mark at several numbers of study hours, with breakfast held even.
 \par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: model averages at chosen values of a number column (emmeans \code{at=}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])
@@ -9407,7 +9433,7 @@ weather.explain("temperature", using=["month_number"], curve_for="month_number",
 It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models when some cells are empty.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9637,7 +9663,7 @@ table.find_correlation_between("crp", "procalcitonin", test_method="bayesian")
 It fits Bayesian models, also for pupils in schools, and checks them against the data and against the priors.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")

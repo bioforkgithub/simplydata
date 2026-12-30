@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# xarray job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -31,9 +31,9 @@ block.find_direction_names()
 
 # ---- Step 3: Give a direction labels
 # Each position of a direction can have a label, such as a date or a distance. Here east gets the distance in
-# metres: 0, 100, 200 and so on.
+# metres: 0, 1000, 2000 and so on.
 # xarray job: assigning coordinates (assign_coords).
-block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))
+block.add_labels_to("east", sdata.number_list(0, to=14000, step=1000))
 
 # ---- Step 4: Get the labels of a direction
 # get_labels_of() gives the labels of one direction back.
@@ -41,10 +41,10 @@ block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))
 block.get_labels_of("east").show()
 
 # ---- Step 5: Keep a part by its labels
-# keep_where() chooses by label instead of position: here the part from 200 to 500 metres east.
+# keep_where() chooses by label instead of position: here the part from 2000 to 5000 metres east.
 # xarray job: choosing by coordinate values (sel).
 part = block.make_copy()
-part.keep_where("east", is_between=[200, 500])
+part.keep_where("east", is_between=[2000, 5000])
 part.find_shape()
 
 # ---- Step 6: Remove a part by its labels
@@ -55,13 +55,14 @@ part.find_shape()
 
 # ---- Step 7: Get the number nearest to a place
 # get_numbers_nearest_to() finds the labels nearest to the ones you give, as for the grid cell nearest a
-# station: here 730 metres east and north 6.8.
-# xarray job: choosing the nearest coordinate (sel with method nearest).
-block.get_numbers_nearest_to(east=730, north=6.8)
+# station: here 7300 metres east and north 6.8.
+# pandas job: choosing the nearest coordinate (sel with method nearest).
+height = block.get_numbers_nearest_to(east=7300, north=6.8)
+print(height)
 
 # ---- Step 8: Find the average along a direction
 # find_average(over="north") averages over north, so one number is left for each east.
-# xarray job: taking the mean over a named dimension.
+# NumPy job: taking the mean over a named dimension.
 block.find_average(over="north").show()
 
 # ---- Step 9: Take away the usual value of each month

@@ -17,7 +17,7 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table visitors: the visitors of two made-up museums in each month for 12 years.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("visitors")
 table.show_first_rows(3)
 

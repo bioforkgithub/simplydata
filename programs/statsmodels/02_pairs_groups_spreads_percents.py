@@ -16,9 +16,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
+# days away from school.
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
 
@@ -30,17 +30,17 @@ table.compare_each_pair_of("marks", for_each_group_in="class")
 
 # ---- Step 3: Compare the spreads of groups
 # Do the marks spread out more in one class than in another? This tests the spreads, not the averages.
-# statsmodels job: Levene's test of equal spreads.
+# SciPy job: Levene's test of equal spreads.
 table.compare_spreads_of("marks", for_each_group_in="class")
 
 # ---- Step 4: Compare a percent with a number
 # Did really more or fewer than half of the pupils pass?
-# statsmodels job: the exact binomial test (binomtest).
+# SciPy job: the exact binomial test (binomtest).
 table.compare_percent_to("passed", value="yes", percent=50)
 
 # ---- Step 5: Fit a distribution to a column
-# This fits a gamma distribution to the hours of homework. The fit is a distribution, so you can ask it
-# chances, here the chance of more than 8 hours.
+# This fits a gamma distribution to the hours of study. The fit is a distribution, so you can ask it chances,
+# here the chance of more than 8 hours.
 # statsmodels job: fitting a distribution by maximum likelihood.
 fit = table.fit_distribution_to("hours", "gamma")
 fit.find_chance_that_value(is_above=8)

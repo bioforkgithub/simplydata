@@ -23,8 +23,9 @@ class InteractionChartWords:
         chart = sdata.chart(sdata.get_example("school"))
         chart.draw_interaction_lines(x="class", y="marks", colour="breakfast")
         Parallel lines: no sign that the effect of x depends on the colour groups. Lines that
-        cross or spread apart: the effect of x depends on them, an interaction (test it with
-        table.explain("marks", using=["class * breakfast"])). Each dot is a group average with its
+        cross or spread apart: a possible sign that it does (an interaction), but chance can
+        cross lines too, so test it with
+        table.explain("marks", using=["class * breakfast"]). Each dot is a group average with its
         95 % confidence interval (t distribution); the groups are moved a little apart so they
         do not hide each other. Other names: interaction plot (R interaction.plot), pointplot
         (seaborn).
@@ -53,7 +54,7 @@ class InteractionChartWords:
                                       "number column, put it into groups first with table.add_group_column(cut_at=[...]), "
                                       "or use draw_dots() with fit_line().")
         print(f'Interaction picture: parallel lines, no sign that the effect of "{x}" depends on "{colour}"; lines that '
-              f'cross or spread apart: it depends on "{colour}" (check with table.explain("{y}", using=["{x} * '
-              f'{colour}"])).')
+              f'cross or spread apart: a possible sign that it does, but chance can cross lines too (check with '
+              f'table.explain("{y}", using=["{x} * {colour}"])).')
         return self.draw_lines(x=x, y=y, colour=colour, show="average", with_dots=True).draw_error_bars(
             "confidence interval")

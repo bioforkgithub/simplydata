@@ -46,7 +46,8 @@ table.add_column("sales_per_customer", "sales / customers")
 table.show_first_rows(3)
 
 # ---- Step 5: Add the weekday of each date
-# This adds the name of the weekday of each date. Then count_each() counts the days of each weekday.
+# This adds the name of the weekday of each date. Then count_each() counts the rows of each weekday: each day
+# has two rows, one for each shop.
 # Polars job: taking a part out of each date.
 table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
 table.count_each("weekday")

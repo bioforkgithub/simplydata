@@ -32,7 +32,7 @@ table.find_average_of("marks")
 table.find_average_of("marks", for_each_group_in="subject")
 
 # ---- Step 4: Find the total
-# This adds up the hours of homework of each class.
+# This adds up the hours of study of each class.
 # pandas job: the sum of a column, for each group.
 table.find_total_of("hours", for_each_group_in="class")
 

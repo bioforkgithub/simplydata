@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was
 # followed, and whether they died.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("trial")
 table.show_first_rows(3)
 

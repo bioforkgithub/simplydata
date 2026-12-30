@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table growth: the population and the share of forest in four made-up countries over
 # 25 years.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("growth")
 table.show_first_rows(3)
 
@@ -37,7 +37,7 @@ chart.save("forest_lines.png")
 
 # ---- Step 4: Fit a curve that can bend
 # of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country.
-# SciPy job: fitting a polynomial curve by least squares.
+# statsmodels job: fitting a polynomial curve by least squares.
 table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")
 
 # ---- Step 5: Fit your own formula

@@ -52,8 +52,8 @@ rain.save("rain.csv")
 
 # ---- Step 6: Put a fitted distribution in a table
 # This fits a gamma distribution, a curve often used for rain, to the rain values. Then turn_into_table() puts
-# the fit into a table of one row: the name, its parameters and how well it fits. Here the table keeps four of
-# its columns, so it fits on the page.
+# the fit into a table of one row: the name, its parameters and measures such as AIC, which only compares fits
+# to the same numbers (lower is better). Here the table keeps four of its columns, so it fits on the page.
 # pandas job: putting results into a table of one row.
 fit = rain.fit_distribution("gamma")
 fit_table = fit.turn_into_table()

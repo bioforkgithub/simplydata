@@ -16,7 +16,7 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in three subjects.
-# seaborn job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
@@ -61,7 +61,8 @@ chart.draw_cumulative_share(x="marks", colour="class")
 chart.save("cumulative.png")
 
 # ---- Step 7: Show every value on top of the boxes
-# This draws boxes, and then every mark as a dot on top, spread out so no dot hides another.
+# This draws boxes, and then every mark as a dot on top, spread out so no dot hides another. An empty circle
+# is the box's own mark for a value far from its box.
 # seaborn job: drawing every value of each group spread out sideways (a swarm plot).
 chart = sdata.chart(table)
 chart.draw_boxes(x="class", y="marks")
@@ -77,8 +78,9 @@ chart.draw_rug_lines(x="marks")
 chart.save("rug.png")
 
 # ---- Step 9: Draw the averages of two groupings together
-# Each dot is the average mark of one class in one subject, and the lines join the subjects. Lines that cross
-# show that the classes differ in a different way in each subject.
+# Each dot is the average mark of one class in one subject, and each line joins the classes of one subject.
+# Lines that cross or spread apart can be a sign that the classes differ in another way in each subject. But
+# averages of 6 marks also cross by chance, so a test must check it, with the word in the printed line.
 # seaborn job: drawing group averages with their intervals, joined by lines (a point plot).
 chart = sdata.chart(table)
 chart.draw_interaction_lines(x="class", y="marks", colour="subject")

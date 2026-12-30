@@ -447,17 +447,19 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
     _remember(ctx, "bars", table, n, sideways=sideways)
 
 
-def _say_rows_averaged(table, n):
+def _say_rows_averaged(table, n, key=None, words=None):
     """draw_bars without show=: each bar is the average of its rows (as seaborn's barplot). When some bar stands
-    for more than one row, a note says so and how many rows a bar holds (all small charts together)."""
+    for more than one row, a note says so and how many rows a bar holds (all small charts together).
+    draw_area(stacked=) uses it too, with its own key and words(how many rows)."""
     from .._core import _NOTES, chart_note
 
+    key = key or _AVERAGED
     keys = [k for k in (n["x"], n["colour"]) if k is not None]
     rows = table.dropna(subset=[n["y"]]).groupby(keys, sort=False, dropna=True, observed=True).size()
     if not len(rows):
         return
     low, high = int(rows.min()), int(rows.max())
-    old = _NOTES["lines"].get(_AVERAGED) if _NOTES["depth"] else None
+    old = _NOTES["lines"].get(key) if _NOTES["depth"] else None
     if old is not None:  # another small chart: the note covers them all
         low, high = min(low, old[1].low), max(high, old[1].high)
     if high < 2:
@@ -465,14 +467,30 @@ def _say_rows_averaged(table, n):
 
     def line(_count):
         many = f"{low} to {high} rows" if low != high else f"{high} rows"
+        if words:
+            return words(many)
         return (f"Note: each bar is the average of its rows ({many} per bar), as in seaborn. show= says what a bar "
                 'stands for instead ("median", "total", "count" ...); error= adds error bars.')
 
     line.low, line.high = low, high
-    chart_note(_AVERAGED, line)
+    chart_note(key, line)
 
 
 _AVERAGED = "bars averaged"
+
+
+def _say_stacked_areas_averaged(table, n, stacked):
+    """draw_area(stacked=): the areas are averages of the rows at the same x, so the pile is not the total. When some
+    x has more than one row of a group, a note says so and how to draw totals."""
+    def words(many):
+        x, y, colour = n["x"], n["y"], n["colour"]
+        so = {True: "the top edge is not the total", "percent": "these are not shares of the total"}.get(
+            stacked, "the whole height is not the total")
+        return (f'Note: each area is the average of its rows at each "{x}" ({many} each), so {so}. '
+                f'To draw totals, add the rows up first: table.find_total_of("{y}", '
+                f'for_each_group_in=["{x}", "{colour}"]) gives a table for the chart.')
+
+    _say_rows_averaged(table, n, key="stacked areas averaged", words=words)
 
 
 BARS_DRAWN_AS = ("bars", "hats")  # draw_bars(drawn_as=) (matplotlib gallery batch 2: the hat graph)
@@ -1125,6 +1143,8 @@ def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, ha
     before = list(ax.collections)
     keys = [n["x"]] + ([n["colour"]] if n["colour"] else [])
     # several values at the same x are averaged (like .draw_lines())
+    if stacked:
+        _say_stacked_areas_averaged(table, n, stacked)
     mean = table.groupby(keys, sort=False)[n["y"]].mean()
     colours = _group_colours(table, n["colour"], ctx, fixed)
     if n["colour"]:
@@ -2974,10 +2994,12 @@ class ChartWords:
         chart.draw_area(x="year", y="population", colour="country")
 
         colour="country" gives each group its own area; stacked=True piles the groups on top
-        of each other, so the top edge shows the total; stacked="percent" makes each x 100 %, so the
-        areas show shares. stacked="around the middle" piles them on both sides of a middle line, and
-        stacked="stream" lets the piles flow around a wavy middle line (a streamgraph, matplotlib stackplot
-        baseline="weighted_wiggle").
+        of each other, so with one row for each x and group the top edge shows the total. Several rows at the same
+        x are averaged first, as in draw_lines(), and then the top edge is not the total: add the rows up first,
+        for example with table.find_total_of("count", for_each_group_in=["day", "fruit"]).
+        stacked="percent" makes each x 100 %, so the areas show shares. stacked="around the middle" piles them on both
+        sides of a middle line, and stacked="stream" lets the piles flow around a wavy middle line (a streamgraph,
+        matplotlib stackplot baseline="weighted_wiggle").
         joined_by="steps" draws each value as a flat step until the next x (as draw_lines does), and down_to=10
         fills down to 10 instead of 0 (matplotlib stairs(fill=True, baseline=)).
         transparency=0.3 sets how see-through the coloured space is (0 is solid);

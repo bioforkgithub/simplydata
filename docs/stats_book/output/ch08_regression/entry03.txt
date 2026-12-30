@@ -1,4 +1,4 @@
-Interaction picture: parallel lines, no sign that the effect of "class" depends on "breakfast"; lines that cross or spread apart: it depends on "breakfast" (check with table.explain("marks", using=["class * breakfast"])).
+Interaction picture: parallel lines, no sign that the effect of "class" depends on "breakfast"; lines that cross or spread apart: a possible sign that it does, but chance can cross lines too (check with table.explain("marks", using=["class * breakfast"])).
 Error bars: the 95 % confidence interval of the average (where the true average very likely is).
 Model averages of "marks" for each "class" (180 rows), within each "breakfast":
 Does the effect of "class" depend on "breakfast"? The interaction class : breakfast: F = 1.48, df = 2 and 174; about 23 of 100 studies would show this much if the effect were truly the same in every group (p = 0.230).

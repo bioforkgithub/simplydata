@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth,
 # current direction and the zinc in the mud.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("stations")
 table.show_first_rows(3)
 

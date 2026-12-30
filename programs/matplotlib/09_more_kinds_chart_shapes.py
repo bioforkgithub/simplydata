@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what
 # price.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
 
@@ -30,10 +30,13 @@ pie.draw_pie(labels="fruit", values="count")
 pie.save("pie.png")
 
 # ---- Step 3: Draw areas
-# An area is a line with the space under it coloured in. stacked=True puts the fruits on top of each other, so
-# the top edge is the total sold each day.
+# An area is a line with the space under it coloured in. The table has several sales of a fruit on one day, so
+# find_total_of() first adds them up, and order_x() puts the days in order. stacked=True puts the fruits on
+# top of each other, so the top edge is the total sold each day.
 # matplotlib job: drawing a stacked area chart.
-area = sdata.chart(table)
+daily = table.find_total_of("count", for_each_group_in=["day", "fruit"])
+area = sdata.chart(daily)
+area.order_x("Mon", "Tue", "Wed", "Thu", "Fri")
 area.draw_area(x="day", y="count", colour="fruit", stacked=True)
 area.save("area.png")
 
@@ -114,7 +117,7 @@ shapes.save("polygon.png")
 # ---- Step 13: Draw an arrow
 # draw_arrow() draws an arrow from start= to end=, both as [x, y]. labelled= writes words at its start.
 # matplotlib job: drawing an arrow on a chart.
-shapes.draw_arrow(start=[0.3, 55], end=[0.5, 55], labelled="dearer")
+shapes.draw_arrow(start=[0.35, 34], end=[0.52, 34], labelled="dearer")
 shapes.save("arrow.png")
 
 # ---- Step 14: Join the dots into triangles
@@ -126,10 +129,13 @@ mesh.draw_triangles_between_points(x="price", y="count")
 mesh.save("triangles.png")
 
 # ---- Step 15: Circles that share their values
-# Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both shops
-# sold, and each part has its count written in.
-# matplotlib job: a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).
-circles = sdata.chart(table)
+# This keeps, in a copy, the sales of more than 20 pieces. Each shop is a circle holding the kinds of fruit it
+# sold in such big sales. Where the circles overlap are the kinds both shops have, and each part has its count
+# written in.
+# matplotlib-venn job: drawing a Venn diagram (venn2), on matplotlib's axes.
+big_sales = table.make_copy()
+big_sales.keep_rows_where("count", is_above=20)
+circles = sdata.chart(big_sales)
 circles.draw_shared_circles("fruit", colour="shop")
 circles.save("shared_circles.png")
 

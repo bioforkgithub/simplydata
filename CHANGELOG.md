@@ -6,6 +6,18 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: "Understanding 103 Packages", chapters 0 to 7 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_book.py, tests/test_charts.py,
+tests/test_s3a3_checking.py.
+
+- `draw_area(stacked=...)` prints a note when it averaged several rows at one x: its top edge is then not the total. The
+  help text says so too. The book's example adds the rows up first, so its top edge is the total of each day.
+- The sentence of `draw_interaction_lines()` says that crossing lines are a possible sign, which a test must check.
+- The job lines name the package that does the job: pandas reads the tables in every chapter, undo() is simplydata's own.
+- Wind is in km/h; the arrow is inside its chart; the forest plot shows studies; the yearly cycle comes from 12 years of data.
+- Steps that asked for a table now show it, and charts drawn over their own data or legend have room.
+
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 
 A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.

@@ -36,16 +36,17 @@ class ProgramText(NamedTuple):
 
 
 def _read(name: str, about: str, extra: str = "") -> Step:
-    """The first step of most programs: read the practice table."""
+    """The first step of most programs: read the practice table. Reading a table is pandas' job in every chapter."""
     return Step("Read the practice table",
                 f"This reads the practice table {name}: {about}" + (" " + extra if extra else ""),
                 "reading a table from a file (here, a file that comes with simplydata).",
-                f'table = sdata.get_example("{name}")' + ("\ntable.show_first_rows(3)" if not extra else ""))
+                f'table = sdata.get_example("{name}")' + ("\ntable.show_first_rows(3)" if not extra else ""),
+                who="pandas")
 
 
 def _read_r(name: str, about: str) -> Step:
     """The first step of an R chapter's program: reading the table is pandas' job, the rest is R's."""
-    return _read(name, about)._replace(who="pandas")
+    return _read(name, about)
 
 
 # ------------------------------------------------------------------------------------------------ the front matter
@@ -85,8 +86,8 @@ CHAPTERS = {
         "Polars works with tables, as pandas does, but it is made for speed and for very big tables. simplydata "
         "uses the same words for a Polars table, so the only new thing is how to choose the fast engine."),
     "duckdb": (
-        "DuckDB is a small database that runs inside Python, on this computer only. It answers questions written "
-        "in SQL, about a table you have or about files, without a server."),
+        "DuckDB is a small database that runs inside Python, without a server. It answers questions written in "
+        "SQL. simplydata lets it read a table you have or files on this computer, and nothing from the web."),
     "seaborn": (
         "seaborn draws the everyday charts of statistics from a table. You name the columns, and it makes the "
         "groups, sums them up and chooses the colours. The 5 programs of this chapter go from a first chart to "
@@ -99,7 +100,7 @@ CHAPTERS = {
     "numpy": (
         "NumPy works with numbers outside a table: a list, a grid of rows and columns, or a block with more "
         "directions. Its 16 programs go from a first list to grids, blocks, curves and simple systems. A program "
-        "takes its numbers from a practice table, so the numbers are real, and then works on them with NumPy."),
+        "takes its numbers from a practice table, so you know what they mean, and then works on them with NumPy."),
     "xarray": (
         "xarray gives the directions of a block names and labels, such as time, depth or place. Its one program "
         "chooses by label, averages along a named direction, and reads and saves netCDF files, the usual files of "
@@ -406,7 +407,7 @@ STEPS = {
         'table.repeat_each_row_by("days_absent")\ntable.undo()'),
     "table.show_rows_with_outliers": Step(
         "Show unusual values",
-        "This shows the rows whose hours of homework are unusually high or low, and says why. An outlier here is a "
+        "This shows the rows whose hours of study are unusually high or low, and says why. An outlier here is a "
         "value far outside the middle half of the values. The table does not change.",
         "finding outliers in a column.",
         'table.show_rows_with_outliers("hours")'),
@@ -512,7 +513,7 @@ STEPS = {
         'days.turn_into_dates("when")\ndays.show()'),
     "table.turn_into_lengths_of_time": Step(
         "Turn numbers into lengths of time",
-        "The column \"hours\" holds hours of homework as plain numbers. counted_in=\"hours\" turns them into "
+        "The column \"hours\" holds hours of study as plain numbers. counted_in=\"hours\" turns them into "
         "lengths of time, which can be added to dates. Then undo() makes them plain numbers again.",
         "converting a column to lengths of time (durations).",
         'table.turn_into_lengths_of_time("hours", counted_in="hours")\ntable.show_first_rows(3)\ntable.undo()'),
@@ -583,7 +584,7 @@ STEPS = {
         "Write text backwards",
         "This writes each fruit backwards, from the last letter to the first.",
         "reversing text.",
-        'table.turn_into_backwards_text("fruit")\ntable.get_different_values_in("fruit")\ntable.undo()'),
+        'table.turn_into_backwards_text("fruit")\ntable.get_different_values_in("fruit")\ntable.undo()', who="Polars"),
     "table.turn_into_standard_characters": Step(
         "Write accented letters one way",
         "A letter with an accent, such as \"é\", can be stored in two ways that look the same but do not match. "
@@ -618,7 +619,7 @@ STEPS = {
         "z-score of each mark within its subject.",
         "standardising a column (z-scores).",
         'table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")\n'
-        "table.show_first_rows(4)"),
+        "table.show_first_rows(4)", who="SciPy"),
     "table.add_row_summary_column": Step(
         "Add a summary across each row",
         "This step needs several marks in one row. So it makes a second table with one row for each student and "
@@ -812,7 +813,7 @@ STEPS = {
         'table.find_average_of("marks")\ntable.find_average_of("marks", for_each_group_in="subject")'),
     "table.find_total_of": Step(
         "Find the total",
-        "This adds up the hours of homework of each class.",
+        "This adds up the hours of study of each class.",
         "the sum of a column, for each group.",
         'table.find_total_of("hours", for_each_group_in="class")'),
     "table.find_smallest_of": Step(
@@ -1009,7 +1010,8 @@ STEPS = {
     "dist.turn_into_table": Step(
         "Put a fitted distribution in a table",
         "This fits a gamma distribution, a curve often used for rain, to the rain values. Then turn_into_table() "
-        "puts the fit into a table of one row: the name, its parameters and how well it fits. Here the table "
+        "puts the fit into a table of one row: the name, its parameters and measures such as AIC, which only "
+        "compares fits to the same numbers (lower is better). Here the table "
         "keeps four of its columns, so it fits on the page.",
         "putting results into a table of one row.",
         'fit = rain.fit_distribution("gamma")\nfit_table = fit.turn_into_table()\n'
@@ -1076,8 +1078,8 @@ STEPS = {
         "sdata.show_day(5)", own=True),
     "sdata.show_answers": Step(
         "See the answers",
-        "This gives the answers to the warm-up questions of day 1, and a worked answer to its task. Try the task "
-        "yourself first.",
+        "This gives a worked answer to the task of day 1. From day 2 on there are also answers to the warm-up "
+        "questions. Try the task yourself first.",
         "showing the answers of one day.",
         "sdata.show_answers(1)", own=True),
     "sdata.go_to_next_day": Step(
@@ -1107,7 +1109,8 @@ STEPS = {
         'table.add_column("sales_per_customer", "sales / customers")\ntable.show_first_rows(3)'),
     "table.add_column_with_part_of_date": Step(
         "Add the weekday of each date",
-        "This adds the name of the weekday of each date. Then count_each() counts the days of each weekday.",
+        "This adds the name of the weekday of each date. Then count_each() counts the rows of each "
+        "weekday: each day has two rows, one for each shop.",
         "taking a part out of each date.",
         'table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")\n'
         'table.count_each("weekday")'),
@@ -1118,20 +1121,20 @@ STEPS = {
         "Inside the query the table is called data. This asks for the average nitrate at each station, and gives "
         "the answer as a new table. The table itself does not change.",
         "running an SQL query on a table.",
-        'table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")'),
+        'table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station").show()'),
     "sdata.run_sql": Step(
         "Ask a file a question in SQL",
         "SQL can also read a file without reading it into a table first. This saves the table as a CSV file, and "
         "then asks the file for the highest water level at each station. The file name goes in single quotes.",
         "running an SQL query on a file.",
         'table.save("river.csv")\n'
-        "sdata.run_sql(\"SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station\")"),
+        "sdata.run_sql(\"SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station\").show()"),
 
     # ---------------------------------------------------------------- 4.1 Your first charts
     "sdata.chart": Step(
         "Start a chart",
         "A chart starts with sdata.chart() and a table. Then a draw word draws on it, and save() keeps the "
-        "picture in a file. Here each dot is one student's hours of homework and mark.",
+        "picture in a file. Here each dot is one student's hours of study and mark.",
         "starting a chart from a table.",
         'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.save("first_chart.png")'),
     "table.start_chart": Step(
@@ -1175,7 +1178,8 @@ STEPS = {
     "draw_boxes": Step(
         "Draw boxes",
         "Each box holds the middle half of the temperatures of a city, and the line in it is the median. The "
-        "whiskers reach the rest of the values.",
+        "whiskers reach the furthest value that is not more than 1.5 box lengths from the box. A value further "
+        "away stands alone as a small circle; here there is none.",
         "drawing the median and quartiles of each group (a box plot).",
         'chart = sdata.chart(table)\nchart.draw_boxes(x="city", y="temperature")\nchart.save("boxes.png")'),
     "draw_violins": Step(
@@ -1231,7 +1235,8 @@ STEPS = {
         'chart.save("cumulative.png")'),
     "draw_all_dots": Step(
         "Show every value on top of the boxes",
-        "This draws boxes, and then every mark as a dot on top, spread out so no dot hides another.",
+        "This draws boxes, and then every mark as a dot on top, spread out so no dot hides another. An empty circle "
+        "is the box's own mark for a value far from its box.",
         "drawing every value of each group spread out sideways (a swarm plot).",
         'chart = sdata.chart(table)\nchart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")\n'
         'chart.save("all_dots.png")'),
@@ -1242,8 +1247,9 @@ STEPS = {
         'chart = sdata.chart(table)\nchart.draw_density(x="marks")\nchart.draw_rug_lines(x="marks")\nchart.save("rug.png")'),
     "draw_interaction_lines": Step(
         "Draw the averages of two groupings together",
-        "Each dot is the average mark of one class in one subject, and the lines join the subjects. Lines that "
-        "cross show that the classes differ in a different way in each subject.",
+        "Each dot is the average mark of one class in one subject, and each line joins the classes of one subject. "
+        "Lines that cross or spread apart can be a sign that the classes differ in another way in each subject. But "
+        "averages of 6 marks also cross by chance, so a test must check it, with the word in the printed line.",
         "drawing group averages with their intervals, joined by lines (a point plot).",
         'chart = sdata.chart(table)\nchart.draw_interaction_lines(x="class", y="marks", colour="subject")\n'
         'chart.save("interaction.png")'),
@@ -1270,21 +1276,22 @@ STEPS = {
     "use_colours": Step(
         "Use your own colours for the groups",
         "With colour= the groups get colours in order. use_colours() gives your own colours: here blue for the sea "
-        "and green for the land.",
+        "and green for the land. set_range_y() makes room above the dots for the legend.",
         "choosing the colours of the groups (a palette).",
         'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
-        'chart.use_colours("blue", "green")\nchart.save("two_colours.png")'),
+        'chart.set_range_y(-1, 20)\nchart.use_colours("blue", "green")\nchart.save("two_colours.png")'),
     "sdata.use_colours": Step(
         "Use the same colours on every chart",
         "sdata.use_colours() chooses the colours for every chart made after it in the program. Here it is the set "
         "of colours \"Set2\". Then sdata.use_style(None) goes back to simplydata's own colours.",
         "setting the colours of every chart from now on.",
         'sdata.use_colours("Set2")\nchart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
-        'chart.save("set2.png")\nsdata.use_style(None)'),
+        'chart.set_range_y(-1, 20)\nchart.save("set2.png")\nsdata.use_style(None)'),
     "use_colour_scale": Step(
         "Choose the colours for numbers",
         "On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a "
-        "height of 0. The land is red, and the darker the red, the higher the ground.",
+        "height of 0: the land is red, and the darker the red, the higher the ground. A heatmap "
+        "counts its rows downwards, so north 0 is at the top.",
         "choosing a colour map, here with its centre at 0.",
         'chart = sdata.chart(table)\nchart.draw_heatmap(x="east", y="north", value="height")\n'
         'chart.use_colour_scale("blue to red", middle=0)\nchart.save("scale.png")'),
@@ -1294,12 +1301,13 @@ STEPS = {
         "white.",
         "choosing the marker shape of each group.",
         'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
-        'chart.use_shapes("circle", "triangle")\nchart.save("shapes.png")'),
+        'chart.set_range_y(-1, 20)\nchart.use_shapes("circle", "triangle")\nchart.save("shapes.png")'),
     "show_legend": Step(
         "Show the legend again",
         "hide_legend() takes the legend away, and show_legend() puts it back in its usual place.",
         "showing the legend of the groups.",
-        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\nchart.hide_legend()\n'
+        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
+        'chart.set_range_y(-1, 20)\nchart.hide_legend()\n'
         'chart.show_legend()\nchart.save("legend.png")'),
     "put_legend_inside": Step(
         "Put the legend inside the chart",
@@ -1311,7 +1319,7 @@ STEPS = {
         "This draws a red line at north 7 and adds it to the legend with a name of your own.",
         "adding an entry of your own to the legend.",
         'chart.draw_line_at_y(7, colour="red")\nchart.add_to_legend("Middle line", colour="red")\n'
-        'chart.save("legend_entry.png")'),
+        'chart.save("legend_entry.png")', who="matplotlib"),
     "sdata.show_colours": Step(
         "Look at a set of colours",
         "Before you use a set of colours, you can look at it. This draws the set \"deep\" as a row of squares and "
@@ -1355,48 +1363,52 @@ STEPS = {
         "Choose the marks on the colour bar",
         "This puts marks on the colour bar at 0, 50, 100 and 150 mm of rain.",
         "setting the ticks of the colour bar.",
-        'chart.put_ticks_colour_bar(0, 50, 100, 150)\nchart.save("bar_ticks.png")'),
+        'chart.put_ticks_colour_bar(0, 50, 100, 150)\nchart.save("bar_ticks.png")', who="matplotlib"),
     "write_ticks_y_as": Step(
         "Write the numbers of the y-axis your way",
         "This draws the total rain of each city as bars, and writes \" mm\" after every number beside the y-axis.",
         "formatting the tick labels of the y-axis.",
         'chart = sdata.chart(table)\nchart.draw_bars(x="city", y="rain", show="total")\n'
-        'chart.write_ticks_y_as("plain", ending_with=" mm")\nchart.save("mm.png")'),
+        'chart.write_ticks_y_as("plain", ending_with=" mm")\nchart.save("mm.png")', who="matplotlib"),
     "add_third_y": Step(
         "Add a second and a third y-axis",
-        "Temperature, rain and wind have different units, so each gets its own y-axis. The third axis is set a "
-        "little apart on the right.",
+        "Temperature, rain and wind have different units, so each gets its own y-axis. Each line is the "
+        "average of the three cities. The axes on the right have the colours of their lines, so hide_legend() leaves "
+        "the legend out.",
         "drawing more columns against extra y-axes (twin axes).",
         'chart = sdata.chart(table)\nchart.draw_lines(x="month_number", y="temperature")\nchart.add_second_y("rain")\n'
-        'chart.add_third_y("wind_speed", labelled="Wind (m/s)")\nchart.save("three_axes.png")'),
+        'chart.add_third_y("wind_speed", labelled="Wind (km/h)")\n'
+        'chart.hide_legend()\nchart.save("three_axes.png")', who="matplotlib"),
     "write_names_at_end_of_lines": Step(
         "Name each line at its end",
         "Instead of a legend, this writes the name of each city at the right end of its line, in the line's colour.",
         "labelling each line at its end instead of a legend.",
         'chart = sdata.chart(table)\nchart.draw_lines(x="month", y="temperature", colour="city")\n'
-        'chart.write_names_at_end_of_lines()\nchart.save("line_names.png")'),
+        'chart.write_names_at_end_of_lines()\nchart.save("line_names.png")', who="matplotlib"),
     "put_axes_through_zero": Step(
         "Let the axes cross at zero",
         "In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a "
-        "formula, and puts the axes through 0 with arrows.",
+        "formula, puts the axes through 0 with arrows, and writes x and y at their ends.",
         "moving the axis lines to cross at 0.",
         'chart = sdata.chart()\nchart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])\n'
-        'chart.put_axes_through_zero(with_arrows=True)\nchart.save("through_zero.png")'),
+        'chart.put_axes_through_zero(with_arrows=True)\n'
+        'chart.label_x("x", where="right")\nchart.label_y("y", where="top")\nchart.save("through_zero.png")', who="matplotlib"),
     "break_between_y": Step(
         "Leave out a part of the y-axis",
         "When one bar is far above the others, the small bars are hard to read. This leaves out the part of the "
         "y-axis between two values, and marks the break.",
         "breaking the y-axis into two panels.",
         'chart = sdata.chart(table)\nchart.draw_bars(x="city", y="rain", show="total")\n'
-        'chart.break_between_y(550, 1250)\nchart.save("broken_axis.png")'),
+        'chart.break_between_y(550, 1250)\nchart.save("broken_axis.png")', who="matplotlib"),
     "put_chart_inside": Step(
         "Put a small chart inside a big one",
         "This makes a small chart of the total rain of each city, and puts it in the top right corner of the "
-        "temperature chart.",
+        "temperature chart. set_range_y() and put_legend_at_bottom() first make room there.",
         "drawing a small chart inside another (an inset).",
         'detail = sdata.chart(table)\ndetail.draw_bars(x="city", y="rain", show="total")\n'
         'chart = sdata.chart(table)\nchart.draw_lines(x="month", y="temperature", colour="city")\n'
-        'chart.put_chart_inside(detail, where="top right")\nchart.save("inside.png")'),
+        'chart.set_range_y(-15, 75)\nchart.put_legend_at_bottom()\n'
+        'chart.put_chart_inside(detail, where="top right")\nchart.save("inside.png")', who="matplotlib"),
 
     # ---------------------------------------------------------------- 5.1 Starting, showing, saving and reading back
     "show": Step(
@@ -1414,7 +1426,7 @@ STEPS = {
         'chart.save("dots.png")'),
     "set_size": Step(
         "Choose the size",
-        "set_size() makes the chart 12 cm wide and 8 cm high. The saved file has exactly this size, which helps "
+        "set_size() makes the chart 12 cm wide and 8 cm high. The saved file has this size, which helps "
         "when a journal asks for a fixed width.",
         "setting the size of a figure.",
         'chart.set_size(width=12, height=8, unit="cm")\nchart.save("small.png")'),
@@ -1435,7 +1447,7 @@ STEPS = {
     "get_size": Step(
         "Ask for the size",
         "get_size() gives back the width and the height of the saved chart, here in centimetres. It is the size "
-        "that set_size() asked for, a tiny bit smaller, because a saved picture is made of whole dots.",
+        "that set_size() asked for, up to one dot smaller, because a saved picture is made of whole dots.",
         "reading the size of a figure.",
         'chart.get_size(unit="cm")'),
     "get_numbers_drawn": Step(
@@ -1466,8 +1478,8 @@ STEPS = {
         "Say in words what the chart shows",
         "say_what_it_shows() writes a few sentences about the chart: what is drawn, and the name and the range of "
         "each axis. You can use them as a caption, or for a reader who cannot see the picture.",
-        "describing a figure in words.",
-        'chart.say_what_it_shows()'),
+        "describing a chart in words.",
+        'chart.say_what_it_shows()', own=True),
     "as_matplotlib": Step(
         "Hand the chart to matplotlib",
         "Every simplydata chart is a matplotlib figure underneath. as_matplotlib() gives that figure back, for the "
@@ -1480,27 +1492,27 @@ STEPS = {
     "undo": Step(
         "Take a step back",
         "This draws dots and writes a title. Then undo() takes back the last step, so the title goes again.",
-        "removing the last thing added to a figure.",
+        "taking back the last step.",
         'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Hours and marks")'
-        '\nchart.undo()\nchart.save("undone.png")'),
+        '\nchart.undo()\nchart.save("undone.png")', own=True),
     "redo": Step(
         "Put the step back",
         "redo() is the opposite of undo(), as in every editor: the title comes back.",
-        "adding back what was removed.",
-        'chart.redo()\nchart.save("redone.png")'),
+        "doing the step again.",
+        'chart.redo()\nchart.save("redone.png")', own=True),
     "make_copy": Step(
         "Make a copy of the chart",
         "make_copy() gives a second chart that is free of the first. Here the copy gets a new title, and the first "
         "chart keeps its own title.",
-        "copying a figure.",
+        "copying a chart with its steps.",
         'copy = chart.make_copy()\ncopy.write_title_on_top("A copy with its own title")\ncopy.save("copy.png")\n'
-        'chart.save("first.png")'),
+        'chart.save("first.png")', own=True),
     "start_again": Step(
         "Start the chart again",
         "start_again() takes every step off the chart, but keeps its table. Then the same chart can draw "
         "something else: here, bars of the average mark of each class.",
-        "clearing a figure.",
-        'chart.start_again()\nchart.draw_bars(x="class", y="marks")\nchart.save("again.png")'),
+        "taking every step off a chart.",
+        'chart.start_again()\nchart.draw_bars(x="class", y="marks")\nchart.save("again.png")', own=True),
     "draw_border_round_page": Step(
         "Draw a line round the page",
         "This draws a black line, 2 points thick, round the whole picture. It helps when the picture sits on a "
@@ -1545,7 +1557,7 @@ STEPS = {
         "The x-axis is the line along the bottom. label_x() writes a clear name under it, in place of the column "
         "name.",
         "writing the name of the x-axis.",
-        'chart.label_x("Hours of study in a week")\nchart.save("label_x.png")'),
+        'chart.label_x("Hours of study for the test")\nchart.save("label_x.png")'),
     "label_y": Step(
         "Name the y-axis",
         "The y-axis is the line up the side. where=\"top\" puts its name at the top end of the axis instead of "
@@ -1560,9 +1572,10 @@ STEPS = {
         'chart.write_note("Each dot is one mark", where="bottom right")\nchart.save("note.png")'),
     "use_font_size": Step(
         "Make the letters bigger",
-        "use_font_size(14) makes all the text 14 points high, and title=18 makes the title bigger still.",
+        "This writes a title again. use_font_size(14) makes all the text 14 points high, and title=18 makes the title "
+        "bigger still.",
         "setting the size of the text.",
-        'chart.use_font_size(14, title=18)\nchart.save("bigger.png")'),
+        'chart.write_title_on_top("Hours and marks")\nchart.use_font_size(14, title=18)\nchart.save("bigger.png")'),
     "use_font": Step(
         "Choose the font",
         "A font is the shape of the letters. \"serif\" asks for letters with small feet, as in many books. You can "
@@ -1758,10 +1771,10 @@ STEPS = {
         'chart.hide_frame()\nchart.save("no_frame.png")'),
     "show_frame": Step(
         "Show the frame again",
-        "show_frame() brings the usual chart back. With the names of sides, such as \"top\" and \"right\", it "
-        "also draws those lines, which a simplydata chart normally leaves out.",
+        "show_frame() brings the usual chart back (the first picture). With the names of sides, such as \"top\" "
+        "and \"right\", it also draws those lines, which a simplydata chart normally leaves out.",
         "showing the axes and their frame.",
-        'chart.show_frame("top", "right")\nchart.save("full_frame.png")'),
+        'chart.show_frame()\nchart.save("frame_again.png")\nchart.show_frame("top", "right")\nchart.save("full_frame.png")'),
 
     # ---------------------------------------------------------------- 5.7 Grid lines, legend and background
     "show_grid": Step(
@@ -1817,7 +1830,7 @@ STEPS = {
     "draw_line_at_x": Step(
         "Draw an upright line at one year",
         "This draws the population of each country over the years. draw_line_at_x() adds a dashed line at the "
-        "year 2010, with a name in the legend.",
+        "year 2010, with the year written on it.",
         "drawing a vertical line.",
         'chart = sdata.chart(table)\nchart.draw_lines(x="year", y="population", colour="country")\n'
         'chart.draw_line_at_x(2010, labelled="2010")\nchart.save("line_x.png")'),
@@ -1844,8 +1857,9 @@ STEPS = {
         'chart.shade_where("population > 46")\nchart.save("shade_where.png")'),
     "draw_error_bars": Step(
         "Draw error bars",
-        "This draws one dot for the average population of each year. draw_error_bars() adds a bar that shows the "
-        "standard error, which says how sure the average is.",
+        "This draws a dot for each country and year. draw_error_bars() adds the average of each year as a short "
+        "black line, and a bar one standard error up and down from it. The bars are long because an average of only "
+        "four countries, which differ a lot, is not sure.",
         "drawing error bars.",
         'mean = sdata.chart(table)\nmean.draw_dots(x="year", y="population")\nmean.draw_error_bars("standard error")'
         '\nmean.save("error_bars.png")'),
@@ -1861,7 +1875,7 @@ STEPS = {
         "draw_smooth_line() draws a curve that follows the dots of each country, so a trend shows even when it "
         "is not straight.",
         "drawing a smoothed line (LOWESS).",
-        'dots.draw_smooth_line()\ndots.save("smooth.png")'),
+        'dots.draw_smooth_line()\ndots.save("smooth.png")', who="statsmodels"),
     "draw_side_histograms": Step(
         "Add small histograms at the edges",
         "draw_side_histograms() adds a small histogram along the top and the right edge, so you also see how each "
@@ -1887,10 +1901,12 @@ STEPS = {
         'pie = sdata.chart(table)\npie.draw_pie(labels="fruit", values="count")\npie.save("pie.png")'),
     "draw_area": Step(
         "Draw areas",
-        "An area is a line with the space under it coloured in. stacked=True puts the fruits on top of each "
-        "other, so the top edge is the total sold each day.",
+        "An area is a line with the space under it coloured in. The table has several sales of a fruit on one day, so "
+        "find_total_of() first adds them up, and order_x() puts the days in order. stacked=True puts the fruits on "
+        "top of each other, so the top edge is the total sold each day.",
         "drawing a stacked area chart.",
-        'area = sdata.chart(table)\narea.draw_area(x="day", y="count", colour="fruit", stacked=True)\narea.save("area.png")'),
+        'daily = table.find_total_of("count", for_each_group_in=["day", "fruit"])\narea = sdata.chart(daily)\n'
+        'area.order_x("Mon", "Tue", "Wed", "Thu", "Fri")\narea.draw_area(x="day", y="count", colour="fruit", stacked=True)\narea.save("area.png")'),
     "draw_sticks": Step(
         "Draw sticks",
         "draw_sticks() draws a thin line from 0 up to each value, with a dot on top. Here each stick is the number "
@@ -1954,7 +1970,7 @@ STEPS = {
         "Draw an arrow",
         "draw_arrow() draws an arrow from start= to end=, both as [x, y]. labelled= writes words at its start.",
         "drawing an arrow on a chart.",
-        'shapes.draw_arrow(start=[0.3, 55], end=[0.5, 55], labelled="dearer")\nshapes.save("arrow.png")'),
+        'shapes.draw_arrow(start=[0.35, 34], end=[0.52, 34], labelled="dearer")\nshapes.save("arrow.png")'),
     "draw_triangles_between_points": Step(
         "Join the dots into triangles",
         "draw_triangles_between_points() joins the dots into triangles, so that no dot is inside the circle "
@@ -1964,10 +1980,13 @@ STEPS = {
 
     "draw_shared_circles": Step(
         "Circles that share their values",
-        "Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both "
-        "shops sold, and each part has its count written in.",
-        "a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).",
-        'circles = sdata.chart(table)\ncircles.draw_shared_circles("fruit", colour="shop")\ncircles.save("shared_circles.png")'),
+        "This keeps, in a copy, the sales of more than 20 pieces. Each shop is a circle holding the kinds of fruit "
+        "it sold in such big sales. Where the circles overlap are the kinds both shops have, and each part has its "
+        "count written in.",
+        "drawing a Venn diagram (venn2), on matplotlib's axes.",
+        'big_sales = table.make_copy()\nbig_sales.keep_rows_where("count", is_above=20)\n'
+        'circles = sdata.chart(big_sales)\ncircles.draw_shared_circles("fruit", colour="shop")\ncircles.save("shared_circles.png")',
+        who="matplotlib-venn"),
     # ---------------------------------------------------------------- 5.10 Maps of values and the colour bar
     "draw_contour": Step(
         "Draw a map of heights",
@@ -1982,27 +2001,29 @@ STEPS = {
         'land.label_colour_bar("Height (m)")\nland.save("bar_name.png")'),
     "put_colour_bar_inside": Step(
         "Put the colour bar inside the map",
-        "put_colour_bar_inside() puts a small colour bar in a corner of the map, and the map gets the room back.",
+        "put_colour_bar_inside() puts a small colour bar in a corner of the map, and the map gets the room back. "
+        "use_colour_scale() makes the low land and the sea pale, so the numbers can be read there.",
         "placing the colour bar inside the plot.",
-        'land.put_colour_bar_inside("bottom right")\nland.save("bar_inside.png")'),
+        'land.use_colour_scale("blue to red", middle=0)\nland.put_colour_bar_inside("bottom right")\nland.save("bar_inside.png")'),
     "show_counts_on_colour_bar": Step(
         "Count the places of each colour",
         "show_counts_on_colour_bar() draws a small histogram along the colour bar: how many places have each "
-        "colour.",
+        "colour. This is a new map, with the colour bar beside it again.",
         "adding a histogram to the colour bar.",
-        'land.show_counts_on_colour_bar()\nland.save("bar_counts.png")'),
+        'heights = sdata.chart(table)\nheights.draw_contour(x="east", y="north", z="height")\n'
+        'heights.show_counts_on_colour_bar()\nheights.save("bar_counts.png")'),
     "hide_counts_on_colour_bar": Step(
         "Take the counts away",
         "hide_counts_on_colour_bar() is the opposite.",
         "removing the histogram from the colour bar.",
-        'land.hide_counts_on_colour_bar()\nland.save("bar_no_counts.png")'),
+        'heights.hide_counts_on_colour_bar()\nheights.save("bar_no_counts.png")'),
     "draw_flow_arrows": Step(
         "Draw arrows that show a direction",
         "draw_flow_arrows() draws an arrow at each place. slope_of=\"height\" makes each arrow point the way the "
-        "ground goes up, as long as the slope is steep.",
+        "ground goes up, and a longer arrow means a steeper slope.",
         "drawing a field of arrows (a quiver plot).",
         'slope = sdata.chart(table)\nslope.draw_contour(x="east", y="north", z="height")\n'
-        'slope.draw_flow_arrows(x="east", y="north", slope_of="height")\nslope.save("arrows.png")'),
+        'slope.draw_flow_arrows(x="east", y="north", slope_of="height", colour="white")\nslope.save("arrows.png")'),
     "draw_surface": Step(
         "Draw the island as a landscape",
         "draw_surface() draws the heights as a landscape in 3D, coloured by height.",
@@ -2018,8 +2039,8 @@ STEPS = {
         "Pick colours with sliders",
         "In a Jupyter notebook this shows sliders, and the colours change as you move them. Outside Jupyter, as "
         "when the book is built, it says what it needs.",
-        "choosing a palette with sliders (seaborn widgets).",
-        'sdata.pick_colours_with_sliders(kind="dark")'),
+        "choosing a palette with sliders (its widgets).",
+        'sdata.pick_colours_with_sliders(kind="dark")', who="seaborn"),
     "draw_flow_bands": Step(
         "Draw bands that flow",
         "A Sankey diagram shows how an amount splits up. This reads the fruit table and keeps the market stall, "
@@ -2059,8 +2080,10 @@ STEPS = {
         'sdata.put_in_rows_and_columns([[warm, warm], [wet, windy]]).save("rows_and_columns.png")'),
     "add_zoom_box": Step(
         "Add a close-up box",
-        "add_zoom_box() shows a part of the chart bigger, in a small box: here the summer months.",
+        "add_zoom_box() shows a part of the chart bigger, in a small box: here the summer months. set_range_y() and "
+        "put_legend_at_bottom() first make room for the box.",
         "adding a zoomed inset.",
+        'warm.set_range_y(-15, 75)\nwarm.put_legend_at_bottom()\n'
         'warm.add_zoom_box(x_between=[6, 8], y_between=[15, 27])\nwarm.save("zoom.png")'),
     "animate": Step(
         "Make a moving chart",
@@ -2075,19 +2098,19 @@ STEPS = {
         "internet. show_when_pointing() says which columns appear when the pointer rests on a line.",
         "setting the hover text of an interactive figure.",
         'web = sdata.chart(table)\nweb.draw_lines(x="month_number", y="temperature", colour="city")\n'
-        'web.show_when_pointing("month", "rain")\nweb.save("temperature.html")'),
+        'web.show_when_pointing("month", "rain")\nweb.save("temperature.html")', who="plotly"),
     "add_range_bar_x": Step(
         "Add a bar to choose part of the x-axis",
         "add_range_bar_x() adds a small bar under the x-axis of the web page. You drag its ends to look at a part "
         "of the year.",
         "adding a range slider to an interactive figure.",
-        'web.add_range_bar_x()\nweb.save("temperature_bar.html")'),
+        'web.add_range_bar_x()\nweb.save("temperature_bar.html")', who="plotly"),
     "show_in_web_page": Step(
         "Open the chart as a web page",
         "show_in_web_page() opens the chart as a web page at once: in Jupyter below the cell, from a script in your "
         "web browser. The book cannot open a browser, so the line starts with #. Take away the # to try it.",
         "showing an interactive figure.",
-        '# web.show_in_web_page()'),
+        '# web.show_in_web_page()', who="plotly"),
 
     # ---------------------------------------------------------------- 5.12 Charts in 3D
     "draw_contour_3d": Step(
@@ -2182,11 +2205,12 @@ STEPS = {
         'curves.save("survival.png")'),
     "draw_forest_plot": Step(
         "Draw a forest plot",
-        "A forest plot shows many results with their intervals, one line each. This compares the marks of each "
-        "pair of subjects, and draws each difference as a dot with its 95 % interval as a line.",
+        "A forest plot shows many results with their intervals, one line each. This reads 37 made-up "
+        "studies, each with its odds ratio (how many times higher the odds of an illness are in one group), and keeps "
+        "the first 10. Each study is a dot with its 95 % interval, and the dashed line at 1 means no difference.",
         "drawing a forest plot.",
-        'marks = sdata.get_example("marks")\npairs = marks.compare_each_pair_of("marks", for_each_group_in="subject")\n'
-        'forest = pairs.start_chart()\nforest.draw_forest_plot(x="difference", y="group 1")\nforest.save("forest.png")'),
+        'studies = sdata.get_example("passive_smoking")\nstudies.keep_first_rows(10)\nforest = studies.start_chart()\n'
+        'forest.draw_forest_plot(x="odds ratio", y="study")\nforest.save("forest.png")'),
     "dist.draw_chart": Step(
         "Draw a distribution",
         "sdata.distribution() makes a named distribution, such as the normal curve. draw_chart() draws its curve "
@@ -2386,7 +2410,7 @@ STEPS = {
         "out lower.",
         "convolving two arrays.",
         'smooth = table.get_column("temperature").keep_first_numbers(12)\n'
-        'smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")\nsmooth.show()'),
+        'smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")\nsmooth.show()', who="SciPy"),
     "nums.find_product": Step(
         "Multiply all the numbers together",
         "find_product() multiplies every number of the list: 1 x 2 x 3 x 4 x 5 = 120.",
@@ -2473,7 +2497,8 @@ STEPS = {
         "draw_wind_rose() draws a bar round a compass for each 30 degrees, as long as the number of stations whose "
         "current goes that way.",
         "drawing directions as bars round a compass (a polar bar chart).",
-        'rose = sdata.chart(table)\nrose.draw_wind_rose(direction="current_direction")\nrose.save("rose.png")'),
+        'rose = sdata.chart(table)\nrose.draw_wind_rose(direction="current_direction")\nrose.save("rose.png")',
+        who="matplotlib"),
     "nums.find_where_biggest": Step(
         "Find where the biggest number is",
         "find_where_biggest() gives the position of the biggest zinc value, counting from 0.",
@@ -2532,7 +2557,7 @@ STEPS = {
         "Remove numbers that repeat",
         "remove_duplicate_numbers() keeps each number once, where it first comes.",
         "keeping the unique items of an array.",
-        'once = table.get_column("rain")\nonce.remove_duplicate_numbers()\nonce.count()'),
+        'once = table.get_column("rain")\nonce.remove_duplicate_numbers()\nonce.count()', who="pandas"),
     "nums.replace_each_number_that": Step(
         "Replace numbers that pass a test",
         "Say the rain gauge could not measure more than 100 mm. replace_each_number_that() makes those months empty.",
@@ -2560,8 +2585,9 @@ STEPS = {
         "Turn numbers into places",
         "turn_into_ranks() gives each number its place, where 1 is the biggest. Numbers that tie share the best "
         "place.",
-        "ranking the items of an array (NumPy has no ranking word with ties, so simplydata uses pandas rank here).",
-        'places = table.get_column("temperature")\nplaces.turn_into_ranks()\nplaces.show_first_numbers(5)'),
+        "ranking the items of a list (rank; NumPy has no ranking word with ties).",
+        'places = table.get_column("temperature")\nplaces.turn_into_ranks()\nplaces.show_first_numbers(5)',
+        who="pandas"),
     "nums.count_in_bins": Step(
         "Count the numbers in bins",
         "count_in_bins() counts how many temperatures fall between each pair of edges: below 0, 0 to 10, 10 to 20 "
@@ -2687,28 +2713,28 @@ STEPS = {
         "Count the different numbers",
         "count_different_values() counts each different number once.",
         "counting the unique items of an array.",
-        "sold.count_different_values()"),
+        "sold.count_different_values()", who="pandas"),
     "nums.find_most_common": Step(
         "Find the most common number",
         "find_most_common() gives the number that comes most often, the mode.",
         "finding the most common item (the mode).",
-        "sold.find_most_common()"),
+        "sold.find_most_common()", who="pandas"),
     "nums.find_summary": Step(
         "Find several measures at once",
         "find_summary() gives the usual measures together, as a table of one row.",
         "summing up an array with several measures.",
-        "sold.find_summary()"),
+        "sold.find_summary()", who="pandas"),
     "table.find_median_of": Step(
         "Find the median of a column for each group",
         "The table words do the same on a column. This finds the median sold by each shop, in a copy of the table, "
         "because the answer takes the place of the rows.",
         "taking the median of each group.",
-        'shops = table.make_copy()\nshops.find_median_of("count", for_each_group_in="shop")'),
+        'shops = table.make_copy()\nshops.find_median_of("count", for_each_group_in="shop")', who="pandas"),
     "table.find_percentile_of": Step(
         "Find a percentile of a column",
         "find_percentile_of() gives a percentile of a column of the table.",
         "taking a percentile of a column.",
-        'table.find_percentile_of("count", 90)'),
+        'table.find_percentile_of("count", 90)', who="pandas"),
 
     # ---------------------------------------------------------------- 6.9 Random picks, going back, and handing over
     "nums.make_random_picks": Step(
@@ -2721,23 +2747,23 @@ STEPS = {
     "nums.undo": Step(
         "Take a step back",
         "This adds 100 to every temperature, and undo() takes that step back.",
-        "going back to the array before the last change.",
-        "temperatures.add(100)\ntemperatures.undo()\ntemperatures.show_first_numbers(3)"),
+        "taking back the last step.",
+        "temperatures.add(100)\ntemperatures.undo()\ntemperatures.show_first_numbers(3)", own=True),
     "nums.redo": Step(
         "Put the step back",
         "redo() puts back the step that undo() took back.",
-        "doing the last change again.",
-        "temperatures.redo()\ntemperatures.show_first_numbers(3)"),
+        "doing the step again.",
+        "temperatures.redo()\ntemperatures.show_first_numbers(3)", own=True),
     "nums.show_steps": Step(
         "List the steps",
         "show_steps() lists every change made to the numbers, in order.",
-        "listing the changes made to an array.",
-        "temperatures.show_steps()"),
+        "listing the steps.",
+        "temperatures.show_steps()", own=True),
     "nums.start_again": Step(
         "Start again",
         "start_again() goes back to the numbers as they were at the start.",
-        "going back to the first array.",
-        "temperatures.start_again()\ntemperatures.show_first_numbers(3)"),
+        "taking back every step.",
+        "temperatures.start_again()\ntemperatures.show_first_numbers(3)", own=True),
     "nums.make_copy": Step(
         "Make a copy",
         "make_copy() gives a second list that is free of the first: doubling the temperatures leaves the copy as it "
@@ -2852,13 +2878,13 @@ STEPS = {
         "On a grid, find_positions_where() gives a table with the row and the column of each number that passes: "
         "here the places higher than 125 metres.",
         "finding the indexes of items that pass a test (argwhere).",
-        "grid.find_positions_where(is_above=125)"),
+        "grid.find_positions_where(is_above=125).show()"),
     "grid.swap_rows_and_columns": Step(
         "Swap rows and columns",
-        "swap_rows_and_columns() turns each row into a column, the transpose in maths. A grid of 4 rows and 3 "
-        "columns becomes 3 rows and 4 columns.",
+        "swap_rows_and_columns() turns each row into a column, the transpose in maths. The grid here "
+        "has 4 rows and 4 columns, so its size stays the same, but each number changes places.",
         "transposing a 2-D array.",
-        "middle.swap_rows_and_columns()\nmiddle.find_shape()"),
+        "middle.show_first_rows(4)\nmiddle.swap_rows_and_columns()\nmiddle.show_first_rows(4)"),
     "grid.add_border": Step(
         "Add a border",
         "add_border() puts a border of numbers round the grid, here one row and one column of 0 on each side.",
@@ -2893,15 +2919,17 @@ STEPS = {
         "Find the determinant",
         "The determinant is one number of a square grid. When it is 0, the grid has no inverse.",
         "taking the determinant of a matrix.",
-        "square.find_determinant()"),
+        "square.find_determinant()", who="SciPy"),
     "grid.find_rank": Step(
         "Find the rank",
-        "The rank says how many rows are not made from the other rows.",
+        "The rank says how many rows are left when you take away every row that can be made from the rows before it. "
+        "Here no row can, so both are left.",
         "taking the rank of a matrix.",
         "square.find_rank()"),
     "grid.find_size": Step(
         "Find the size of a grid",
-        "find_size() gives the size of the whole grid as one number: the square root of the sum of all the squares.",
+        "find_size() gives the size of the whole grid as one number: the square root of the sum of all the squares. "
+        "In maths this is the Frobenius norm.",
         "taking the norm of a matrix.",
         "square.find_size()"),
     "grid.find_condition_number": Step(
@@ -2912,7 +2940,8 @@ STEPS = {
     "grid.find_summary": Step(
         "Sum up each row with your own measure",
         "find_summary() runs a small function you write on each row. This one gives the last height of the row "
-        "minus the first, so you see how much higher the north end of each line is than its south end.",
+        "minus the first, so you see how much higher the north end of each line is than its south "
+        "end. in_each=\"row\" runs it along each row.",
         "applying a function along each row (apply_along_axis).",
         'island = table.get_column("height").make_number_grid(columns=15)\n'
         'def rise(numbers):\n    return numbers[-1] - numbers[0]\n'
@@ -2956,7 +2985,8 @@ STEPS = {
         "A block can have any number of directions, each with a name. sdata.number_block() places each height of the "
         "table by its east and its north, so the block has two named directions.",
         "making an n-D array from a table.",
-        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")'),
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")',
+        who="pandas and NumPy"),
     "block.find_shape": Step(
         "Find the shape",
         "find_shape() gives the size of each direction, in words and as NumPy's shape.",
@@ -3003,7 +3033,7 @@ STEPS = {
         "save() writes the block to a file. A name that ends in .nc makes a netCDF file, which keeps the names of "
         "the directions.",
         "saving an n-D array to a file.",
-        'block.save("island.nc")'),
+        'block.save("island.nc")', who="xarray"),
 
     # ---------------------------------------------------------------- 6.14 Blocks: turning, moving and joining
     "block.swap_directions": Step(
@@ -3095,12 +3125,12 @@ STEPS = {
         "When blocks are combined, a note says which numbers were used again. sdata.hide_stretching_notes() stops "
         "those notes.",
         "switching off the broadcasting notes.",
-        "sdata.hide_stretching_notes()"),
+        "sdata.hide_stretching_notes()", own=True),
     "sdata.show_stretching_notes": Step(
         "Show the notes again",
         "sdata.show_stretching_notes() brings them back. They are on unless you hide them.",
         "switching on the broadcasting notes.",
-        "sdata.show_stretching_notes()"),
+        "sdata.show_stretching_notes()", own=True),
     "block.find_summary": Step(
         "Sum up each line with your own measure",
         "find_summary() runs a function you write along a direction. This one gives the last height along north "
@@ -3112,7 +3142,7 @@ STEPS = {
         "find_dot_product_with() multiplies the two blocks where north matches and adds up over north. It gives one "
         "number for each east.",
         "multiplying and summing over named axes (einsum).",
-        'block.find_dot_product_with(weights, over=["north"])'),
+        'block.find_dot_product_with(weights, over=["north"]).show()'),
 
     # ---------------------------------------------------------------- 6.16 Curves, spectra and joined systems
     "fit_curve": Step(
@@ -3124,10 +3154,11 @@ STEPS = {
         'chart.fit_curve(of_degree=2, show_equation=True)\nchart.save("curve.png")'),
     "table.find_spectrum_of": Step(
         "Find the cycles in a column",
-        "find_spectrum_of() finds which cycles a column holds over time, for each city. The strongest one repeats "
-        "every 12 months: the year.",
+        "find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two museums in "
+        "each month of 12 years. The strongest cycle repeats every 12 months: the year.",
         "finding the frequencies of a series (Fourier transform).",
-        'table.find_spectrum_of("temperature", sorted_by="month_number", for_each_group_in="city")'),
+        'visitors = sdata.get_example("visitors")\n'
+        'visitors.find_spectrum_of("visitors", sorted_by="month", for_each_group_in="museum")', who="SciPy"),
     "system.find_steady_gain": Step(
         "Find where a system settles",
         "A system turns an input into an output, as a heater turns power into warmth. find_steady_gain() says where "
@@ -3162,9 +3193,9 @@ STEPS = {
     "block.add_labels_to": Step(
         "Give a direction labels",
         "Each position of a direction can have a label, such as a date or a distance. Here east gets the distance "
-        "in metres: 0, 100, 200 and so on.",
+        "in metres: 0, 1000, 2000 and so on.",
         "assigning coordinates (assign_coords).",
-        'block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))'),
+        'block.add_labels_to("east", sdata.number_list(0, to=14000, step=1000))'),
     "block.get_labels_of": Step(
         "Get the labels of a direction",
         "get_labels_of() gives the labels of one direction back.",
@@ -3172,9 +3203,9 @@ STEPS = {
         'block.get_labels_of("east").show()'),
     "block.keep_where": Step(
         "Keep a part by its labels",
-        "keep_where() chooses by label instead of position: here the part from 200 to 500 metres east.",
+        "keep_where() chooses by label instead of position: here the part from 2000 to 5000 metres east.",
         "choosing by coordinate values (sel).",
-        'part = block.make_copy()\npart.keep_where("east", is_between=[200, 500])\npart.find_shape()'),
+        'part = block.make_copy()\npart.keep_where("east", is_between=[2000, 5000])\npart.find_shape()'),
     "block.remove_where": Step(
         "Remove a part by its labels",
         "remove_where() removes the north labels 0 and 1.",
@@ -3183,14 +3214,14 @@ STEPS = {
     "block.get_numbers_nearest_to": Step(
         "Get the number nearest to a place",
         "get_numbers_nearest_to() finds the labels nearest to the ones you give, as for the grid cell nearest a "
-        "station: here 730 metres east and north 6.8.",
+        "station: here 7300 metres east and north 6.8.",
         "choosing the nearest coordinate (sel with method nearest).",
-        "block.get_numbers_nearest_to(east=730, north=6.8)"),
+        "height = block.get_numbers_nearest_to(east=7300, north=6.8)\nheight", who="pandas"),
     "block.find_average": Step(
         "Find the average along a direction",
         "find_average(over=\"north\") averages over north, so one number is left for each east.",
         "taking the mean over a named dimension.",
-        'block.find_average(over="north").show()'),
+        'block.find_average(over="north").show()', who="NumPy"),
     "block.turn_into_change_from_average": Step(
         "Take away the usual value of each month",
         "This reads the visitors of two museums each month and makes a block by museum and month. "
@@ -3268,7 +3299,8 @@ STEPS = {
         "show= lists the summaries you want. Here you get the average, the standard deviation and the count of the "
         "marks in each subject.",
         "working out several summary numbers at once (describe).",
-        'table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])'),
+        'table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])',
+        who="pandas"),
     "table.find_interval_of": Step(
         "An interval for any summary",
         "Each student is in the table three times, once for each subject, so this first keeps only Maths. Then it "
@@ -3322,7 +3354,7 @@ STEPS = {
         "Fit a curve that can bend",
         "of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country.",
         "fitting a polynomial curve by least squares.",
-        'table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")'),
+        'table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")', who="statsmodels"),
     "table.fit_formula": Step(
         "Fit your own formula",
         "You can write the formula yourself. Names that are not columns, here a and b, are the values to find: a is "
@@ -4067,7 +4099,7 @@ STEPS = {
     # ---------------------------------------------------------------- 9.1 Explaining one column by others
     "table.explain": Step(
         "Explain one column by others",
-        "explain() fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says "
+        "explain() fits a model: the marks are explained by the hours of study and by breakfast. Each effect says "
         "how much the marks change, with its interval and p-value.",
         "a linear model by least squares (OLS), from a formula made by patsy.",
         'table.explain("marks", using=["hours", "breakfast"])'),
@@ -4105,15 +4137,15 @@ STEPS = {
         "Compare the spreads of groups",
         "Do the marks spread out more in one class than in another? This tests the spreads, not the averages.",
         "Levene's test of equal spreads.",
-        'table.compare_spreads_of("marks", for_each_group_in="class")'),
+        'table.compare_spreads_of("marks", for_each_group_in="class")', who="SciPy"),
     "table.compare_percent_to": Step(
         "Compare a percent with a number",
         "Did really more or fewer than half of the pupils pass?",
         "the exact binomial test (binomtest).",
-        'table.compare_percent_to("passed", value="yes", percent=50)'),
+        'table.compare_percent_to("passed", value="yes", percent=50)', who="SciPy"),
     "table.fit_distribution_to": Step(
         "Fit a distribution to a column",
-        "This fits a gamma distribution to the hours of homework. The fit is a distribution, so you can ask it "
+        "This fits a gamma distribution to the hours of study. The fit is a distribution, so you can ask it "
         "chances, here the chance of more than 8 hours.",
         "fitting a distribution by maximum likelihood.",
         'fit = table.fit_distribution_to("hours", "gamma")\nfit.find_chance_that_value(is_above=8)'),
@@ -4547,7 +4579,7 @@ STEPS = {
         "Check what kind of grid it is",
         "A symmetric grid is the same when its rows become its columns.",
         "checking a matrix for symmetry.",
-        "grid = sdata.number_grid([[2, 1], [1, 2]])\ngrid.check_if_grid_is(\"symmetric\")"),
+        "grid = sdata.number_grid([[2, 1], [1, 2]])\ngrid.check_if_grid_is(\"symmetric\")", who="SciPy"),
     "grid.find_staircase_form": Step(
         "The staircase form",
         "Row steps leave zeros below the first number of each row, like a staircase.",
@@ -4816,8 +4848,8 @@ STEPS = {
         'table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")',
         who="R (WRS2)"),
     "table.compare_averages_of allowing_for=": Step(
-        "Compare two groups at several hours of homework",
-        "Pupils who eat breakfast may also do more homework. This compares the two groups at up to 5 values of the "
+        "Compare two groups at several hours of study",
+        "Pupils who eat breakfast may also study longer. This compares the two groups at up to 5 values of the "
         "hours, each time only among pupils with about that many hours, so the groups need not follow straight "
         "lines.",
         "the ANCOVA on trimmed averages (ancova).",
@@ -4884,7 +4916,7 @@ STEPS = {
         who="R (lme4, performance)"),
     "table.explain own_slope_for=": Step(
         "Each school with its own slope",
-        "own_slope_for= lets the effect of homework be a little different in each school. With these data the "
+        "own_slope_for= lets the effect of the hours of study be a little different in each school. With these data the "
         "schools hardly differ in slope, and simplydata says the fit is singular.",
         "random slopes (lmer).",
         'table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")',
@@ -4994,7 +5026,7 @@ STEPS = {
     # ---------------------------------------------------------------- 12.2 Model averages
     "table.find_model_averages_of": Step(
         "The average of each class, other columns allowed for",
-        "Classes differ in homework too. This gives the average mark each class would have with the same hours, "
+        "Classes differ in hours of study too. This gives the average mark each class would have with the same hours, "
         "and compares every pair of classes.",
         "estimated marginal means and their pairs (emmeans, pairs).",
         'table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])',
@@ -5016,7 +5048,7 @@ STEPS = {
         who="R (emmeans)"),
     "table.find_model_averages_of over_range_of=": Step(
         "Averages along a range of hours",
-        "over_range_of= gives the expected mark at several numbers of homework hours, with breakfast held even.",
+        "over_range_of= gives the expected mark at several numbers of study hours, with breakfast held even.",
         "model averages at chosen values of a number column (emmeans at=).",
         'table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])',
         who="R (emmeans)"),
@@ -6056,7 +6088,7 @@ PROGRAMS = {
     "pandas/05_repeated_unusual_rows_and_groups": ProgramText(
         "It finds and removes repeated rows, repeats rows by a count, finds and removes unusual values, and keeps "
         "or removes whole groups.",
-        _read("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
         "You can remove and show repeated rows, repeat each row by a count, show and remove outliers (also group "
         "by group), and keep or remove whole groups by a summary of the group."),
     "pandas/06_empty_cells": ProgramText(
@@ -6234,7 +6266,8 @@ PROGRAMS = {
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("island")\n'
              'table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])\n'
-             "table.show_first_rows(3)"),
+             "table.show_first_rows(3)",
+             who="pandas"),
         "You can choose one colour, your own colours for the groups, colours for every chart, a colour scale for "
         "numbers and the shapes of the dots. You can show the legend, put it inside the chart, add your own entry, "
         "look at a set of colours and make a colour lighter."),
@@ -6566,13 +6599,13 @@ PROGRAMS = {
     "statsmodels/01_explaining_one_column_others": ProgramText(
         "It explains one column by others with a model, adds the values the model expects, checks the model, finds "
         "the rows that pull it, and compares two models.",
-        _read("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
         "You can explain a column by others, add the predicted values, check the model, see the rows that pull it "
         "most, and compare a smaller model with a bigger one."),
     "statsmodels/02_pairs_groups_spreads_percents": ProgramText(
         "It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution "
         "to a column, and finds likely values for readings below a limit.",
-        _read("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
         "You can compare every pair of groups, compare spreads, compare a percent with a number, fit a distribution "
         "to a column, and find likely values for readings below a detection limit."),
     "statsmodels/03_risks_rates_agreement_many": ProgramText(
@@ -6671,21 +6704,24 @@ PROGRAMS = {
         "It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap "
         "p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the "
         "biggest spread by the smallest.",
-        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+                "school."),
         "You can compare trimmed averages in two-way, ANCOVA, bootstrap, repeated and mixed designs, find the "
         "correlation of two hidden scales behind ordered answers, and run Hartley's test of spreads."),
     "r_mixed_models/01_groups_pupils_schools_patients": ProgramText(
         "It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and "
         "count outcomes, finds each school's level and the schools that pull the model, then compares the same "
         "patients over three weeks.",
-        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+                "school."),
         "You can fit a mixed model, with own slopes, nested or crossed groups, safer tests, model comparisons and "
         "yes/no or count outcomes, see each group's level and the groups that pull the model, and compare "
         "measurements of the same people over time."),
     "r_mixed_models/02_model_averages_unequal_spread": ProgramText(
         "It finds the average of each class with other columns allowed for, and fits models where the spread "
         "changes or neighbouring rows are alike.",
-        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+                "school."),
         "You can find model averages and compare them in pairs, against the first group or within other groups, "
         "follow them along a number column, and allow for unequal spread and for neighbours that are alike."),
     "r_more_models/01_counts_many_zeros_shares": ProgramText(
@@ -6697,7 +6733,8 @@ PROGRAMS = {
     "r_more_models/02_choosing_columns_checking_model": ProgramText(
         "It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models "
         "when some cells are empty.",
-        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+                "school."),
         "You can let the lasso choose columns, check a model on rows it did not see, get better intervals and an "
         "ANOVA table, check the columns, find the best power, and work with empty cells by multiple imputation."),
     "r_more_models/03_lines_two_methods_lines": ProgramText(
@@ -6717,7 +6754,8 @@ PROGRAMS = {
     "r_bayesian/02_bayesian_models": ProgramText(
         "It fits Bayesian models, also for pupils in schools, and checks them against the data and against the "
         "priors.",
-        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+                "school."),
         "You can fit a Bayesian model, with groups too, read its credible intervals and priors, and check the "
         "model and its priors with new made-up data."),
     "r_agreement/01_test_right": ProgramText(

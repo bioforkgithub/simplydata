@@ -17,8 +17,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
+# days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -30,8 +30,8 @@ table.show_first_rows(3)
 table.explain("marks", using=["hours"], grouped_by="school")
 
 # ---- Step 3: Each school with its own slope
-# own_slope_for= lets the effect of homework be a little different in each school. With these data the schools
-# hardly differ in slope, and simplydata says the fit is singular.
+# own_slope_for= lets the effect of the hours of study be a little different in each school. With these data
+# the schools hardly differ in slope, and simplydata says the fit is singular.
 # R (lme4) job: random slopes (lmer).
 table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")
 

@@ -46,7 +46,7 @@ table.count_each("grade")
 # ---- Step 5: Add z-scores
 # A z-score says how far a value is from the average, counted in standard deviations. This adds the z-score of
 # each mark within its subject.
-# pandas job: standardising a column (z-scores).
+# SciPy job: standardising a column (z-scores).
 table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
 table.show_first_rows(4)
 

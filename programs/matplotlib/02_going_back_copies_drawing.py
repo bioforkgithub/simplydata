@@ -18,13 +18,13 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
 # their height.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
 # ---- Step 2: Take a step back
 # This draws dots and writes a title. Then undo() takes back the last step, so the title goes again.
-# matplotlib job: removing the last thing added to a figure.
+# simplydata's own job: taking back the last step.
 chart = sdata.chart(table)
 chart.draw_dots(x="hours", y="marks")
 chart.write_title_on_top("Hours and marks")
@@ -33,14 +33,14 @@ chart.save("undone.png")
 
 # ---- Step 3: Put the step back
 # redo() is the opposite of undo(), as in every editor: the title comes back.
-# matplotlib job: adding back what was removed.
+# simplydata's own job: doing the step again.
 chart.redo()
 chart.save("redone.png")
 
 # ---- Step 4: Make a copy of the chart
 # make_copy() gives a second chart that is free of the first. Here the copy gets a new title, and the first
 # chart keeps its own title.
-# matplotlib job: copying a figure.
+# simplydata's own job: copying a chart with its steps.
 copy = chart.make_copy()
 copy.write_title_on_top("A copy with its own title")
 copy.save("copy.png")
@@ -49,7 +49,7 @@ chart.save("first.png")
 # ---- Step 5: Start the chart again
 # start_again() takes every step off the chart, but keeps its table. Then the same chart can draw something
 # else: here, bars of the average mark of each class.
-# matplotlib job: clearing a figure.
+# simplydata's own job: taking every step off a chart.
 chart.start_again()
 chart.draw_bars(x="class", y="marks")
 chart.save("again.png")

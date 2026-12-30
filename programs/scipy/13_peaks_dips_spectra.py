@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5
 # seconds.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("sensor")
 table.show_first_rows(3)
 
