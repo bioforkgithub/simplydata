@@ -34,5 +34,6 @@ Try it yourself
          table = sdata.table(sdata.get_example("weather"))
          table.keep_rows_where("temperature", is_above=15)
          table.find_average_of("rain", for_each_group_in="city")
-       keep_rows_where says how many warm months are left; find_average_of
-       gives one average for each city.
+       keep_rows_where says that 10 warm months are left. Their average rain
+       is 68.7 in Rainbridge and 32.4 in Sunnyvale. Frostby has no month that
+       warm, so it is not in the answer.
