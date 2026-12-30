@@ -25,8 +25,8 @@ Unlike R lpSolve::lp(), names are NOT assumed to be 0 or more: give the rule "x 
 between=) when they must be. find_biggest finds the smallest value of minus the formula.
 
 solve(): one name and between=: the difference of the two sides on 1000 steps across the
-range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign, so
-every solution that crosses is found (R rootSolve::uniroot.all()). One name and start=:
+range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign, as R
+rootSolve::uniroot.all(); solutions closer together than one step can be missed. One name and start=:
 the secant method from the start. A polynomial without between= or start=: all its
 solutions, complex ones too (R polyroot()). Several equations: solved exactly when they are
 all straight-line (R solve()), otherwise Powell's hybrid method from start= (R
@@ -1332,12 +1332,13 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
         if chosen == "secant":
             raise SimplydataError('test_method="secant" searches from start=; with between= use test_method="brent".')
         if start is not None:
-            print("Note: start= is not used when between= gives a range with two ends: every solution in the "
-                  "range is searched for.")
+            print("Note: start= is not used when between= gives a range with two ends: the whole range is "
+                  "searched.")
         roots, jumps = _solve_one_range(text, name, gap, low, high, chosen or "brent")
         if not roots:
             raise SimplydataError(
-                f"The two sides of {text} never cross between {_show(low)} and {_show(high)}; try a wider between=.\n"
+                f"No crossing of the two sides of {text} was found on {SOLVE_STEPS} steps between {_show(low)} and "
+                f"{_show(high)}; try a wider between=, or a narrower one around a place where you expect a solution.\n"
                 f"(A solution where the curve only touches, like x**2 = 0, has no crossing: "
                 f'sdata.find_where_smallest("abs({formula.left_text} - ({formula.right_text}))", between=...) finds it.)'
             )
@@ -1345,12 +1346,12 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
         if len(roots) == 1:
             print(f"{text} between {_show(low)} and {_show(high)} when {name} = {values}.")
         else:
-            print(f"{text} has {len(roots)} solutions between {_show(low)} and {_show(high)}: {name} = {values}.")
+            print(f"{len(roots)} solutions of {text} were found between {_show(low)} and {_show(high)}: {name} = {values}.")
         words = SOLVE_ONE_METHODS[chosen or "brent"]
         r_words = "R uniroot()" if (chosen or "brent") == "brent" else "R uniroot() (Brent's method) for the same answer"
         print(f"Method: {words}, as {r_words}; every sign change on {SOLVE_STEPS} steps across the range was "
-              "searched, so all solutions that cross were found (one where the curve only touches, like x**2 = 0, "
-              "can be missed).")
+              "searched. Solutions closer together than one step can be missed (a narrower between= looks closer), and so "
+              "can one where the curve only touches, like x**2 = 0.")
         if jumps:
             print(f"Note: {jumps} sign change{'s were jumps' if jumps > 1 else ' was a jump'} (such as a division by "
                   "0), not a solution, and left out.")
