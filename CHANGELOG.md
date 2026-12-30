@@ -6,6 +6,11 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the example sentence in "Writing it up" (2026-12-30)
+
+- The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
+  children in a class). It is now a sentence in which each pupil counts once, with its interval, test, p-value and n.
+
 ### Fixed: sentences that promised too much (2026-12-30)
 
 Only what is said changes; every number is the same as before. Tests: tests/test_clear_sentences.py.
