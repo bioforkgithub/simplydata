@@ -23,6 +23,14 @@ Only what is said changes; every number is the same as before. Tests: tests/test
   letters. An answer that SymPy leaves as an equation no longer sounds as if no formula exists.
 - `sdata.find_where_biggest()` and `find_where_smallest()` say "a peak" or "a dip", and where a better value stands,
   when one of the points checked first is better. "After 1 steps" is now "after 1 step".
+- The strongest cycles of a spectrum no longer name one that is only rounding (below NumPy's limit, n * eps).
+- `grid.solve_for()` no longer says "exactly" when LAPACK's own limit for the error reaches the digits shown.
+- `grid.break_down(test_method="diagonal form")` says when its order is not that of `grid.find_eigenvalues()`;
+  `grid.find_null_space(exactly=True)` says "whole-number" only of whole numbers; `grid.find_angles_to()` says that the
+  columns are the directions when they look like rows.
+- `formula.find_where_undefined()` says "none among the real numbers", and an endless set of solutions is said in words:
+  b = 2*pi*n or b = 2*pi*n + pi, for every whole number n.
+
 
 ### Fixed: a number where a formula has no value (2026-12-25)
 

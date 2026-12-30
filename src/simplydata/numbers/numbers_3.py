@@ -550,8 +550,9 @@ class GridWords3:
                       "no columns.")
                 return NumberGrid(np.zeros((values.shape[1], 0)))
             said = "; ".join("[" + ", ".join(str(v) for v in vector) + "]" for vector in vectors)
+            whole = "simplest whole-number" if all(v.is_integer for vector in vectors for v in vector) else "exact"
             print(f"The null space has {amount(len(vectors), 'direction')}, exactly: {said}   (SymPy nullspace, exact). "
-                  "These are SymPy's simplest whole-number directions, not of length 1 as without exactly=True.")
+                  f"These are SymPy's {whole} directions, not of length 1 as without exactly=True.")
             return NumberGrid(np.array([[float(v) for v in vector] for vector in vectors], dtype=float).T)
         out = linalg.null_space(values)
         if out.shape[1]:

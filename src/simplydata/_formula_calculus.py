@@ -618,7 +618,8 @@ class _CalculusWords:
         points = [] if empty else list(found)
         # from small to big, as the rows of the table
         points.sort(key=lambda p: (float_of(p), "") if p.is_real else (math.inf, str(p)))
-        said = ", ".join(_show(p) for p in points) or "none"
+        said = ", ".join(_show(p) for p in points) or \
+            ("none among the real numbers" if function_name == "singularities" and not ends else "none")
         print(f"The {what} of {_show(self._expr)}{where}: {said}   (SymPy {function_name})")
         kind_of = (lambda point: _turning_kind(sp, self._expr, x, point)) if with_value else None
         return _points_table(sp, points, what, fast, value_of if with_value else None, kind_of)

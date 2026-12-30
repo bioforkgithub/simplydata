@@ -482,7 +482,8 @@ class TimeChartWords:
         for name, part in ([] if angles else [(None, got)] if group is None else list(got.groupby(group, sort=False))):
             # the same cycles as the printed sentence: the strongest local peaks, not the 3 biggest values (which
             # can sit side by side on one broad peak)
-            at = strongest_cycles(part["frequency"].to_numpy(dtype=float), part[column].to_numpy(dtype=float))
+            at = strongest_cycles(part["frequency"].to_numpy(dtype=float), part[column].to_numpy(dtype=float),
+                                  show=show)
             for _, row in part.iloc[at].iterrows():
                 peaks.append((row["frequency"], row[column], row["repeats every"], rcParams["text.color"]))
         if self._steps and any(s.name == "spectrum" for s in self._steps):

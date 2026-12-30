@@ -344,6 +344,9 @@ class MatrixWords:
         print(f"{amount(len(angles), 'angle')} between the directions of the two grids' columns, biggest first, in "
               f"{unit}: " + ", ".join(f"{v:.6g}" for v in shown[:8]) + (" ..." if len(shown) > 8 else "")
               + " (SciPy linalg.subspace_angles).")
+        if max(mine.shape[0] / mine.shape[1], theirs.shape[0] / theirs.shape[1]) < 1:
+            print(f"Note: the columns are the directions, and here each has {amount(mine.shape[0])}. If your "
+                  "directions are the rows, turn both grids first with grid.swap_rows_and_columns().")
         return Numbers(np.asarray(shown, dtype=float))
 
 

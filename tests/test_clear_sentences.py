@@ -259,3 +259,83 @@ def test_one_step_is_not_one_steps(capsys):
     path = said_by(capsys, lambda: sdata.find_path_between_ends("d2y/dx2 = 2", at_ends={"y": [0, 1]},
                                                                 between=[0, 1]))[1]
     assert " 1 steps" not in path and "after 1 step on" in path
+
+
+# ---- frequencies, grids and sets
+def test_a_peak_of_rounding_is_not_named_as_a_cycle(capsys):
+    t = np.arange(256) / 256
+    out = said_by(capsys, lambda: sdata.number_list(list(np.sin(2 * np.pi * 10 * t))).find_spectrum(
+        time_step=1 / 256))[1]
+    assert "has frequency 10 per" in out and "next" not in out
+    small = np.sin(2 * np.pi * 10 * t) + 1e-9 * np.sin(2 * np.pi * 40 * t)  # small, but far above the rounding
+    out = said_by(capsys, lambda: sdata.number_list(list(small)).find_spectrum(time_step=1 / 256))[1]
+    assert "; next: 40 per" in out
+
+
+@pytest.mark.parametrize("show, change", [("power", lambda p: p), ("amplitude", np.sqrt),
+                                          ("decibels", lambda p: 10 * np.log10(p))])
+def test_the_chart_and_the_sentence_leave_out_the_same_rounding(show, change):
+    from simplydata._signals import strongest_cycles
+
+    freq = np.arange(9.0)
+    power = np.array([1e-32, 1e-32, 5.0, 1e-32, 1e-30, 1e-32, 2.0, 1e-32, 1e-33])
+    assert list(strongest_cycles(freq, change(power), show=show)) == [2, 6]
+
+
+def test_an_answer_with_unsure_digits_is_not_called_exact(capsys):
+    from scipy import linalg
+
+    grid = sdata.number_grid([[1, 1], [1, 1.0000000000001]])
+    x, out = said_by(capsys, lambda: grid.solve_for([2, 2.0000000000001]))
+    np.testing.assert_array_equal(x.as_numpy(), linalg.solve(grid.as_numpy(), [2, 2.0000000000001]))
+    assert "but not all its digits are sure: " in out and " exactly:" not in out
+    assert "grid.find_condition_number()" in out and "exactly=True" in out
+    out = said_by(capsys, lambda: sdata.number_grid(linalg.hilbert(13)).solve_for([1.0] * 13))[1]
+    assert "but not all its digits are sure: " in out and "Note from SciPy" in out and "exactly=True" not in out
+
+
+def test_an_ordinary_grid_is_solved_exactly_as_before(capsys):
+    numbers = np.random.default_rng(1)
+    grids = [numbers.normal(size=(n, n)) for n in range(1, 31)]
+    grids += [np.diag([1.0, 1e12]), np.array([[1e9, 2e9], [3.0, 1.0]]), np.array([[2.0, 1.0], [1.0, 3.0]])]
+    for values in grids:
+        out = said_by(capsys, lambda: sdata.number_grid(values).solve_for(list(range(1, len(values) + 1))))[1]
+        assert out.startswith("x solves grid times x = b exactly: ") and "Note" not in out
+
+
+def test_the_diagonal_form_says_when_its_order_is_another_one(capsys):
+    out = said_by(capsys, lambda: sdata.number_grid([[80, 30, 0], [30, -20, 0], [0, 0, 40]]).break_down(
+        test_method="diagonal form"))[1]
+    assert "The eigenvalues in D are in SciPy's order (88.3095, -28.3095, 40); grid.find_eigenvalues() lists them " \
+           "biggest first" in out
+    out = said_by(capsys, lambda: sdata.number_grid([[3, 0], [0, 1]]).break_down(test_method="diagonal form"))[1]
+    assert "The eigenvalues in D" not in out
+
+
+def test_exact_directions_with_fractions_are_not_called_whole_numbers(capsys, needs_sympy):
+    out = said_by(capsys, lambda: sdata.number_grid([[1, 2, 3], [4, 5, 7]]).find_null_space(exactly=True))[1]
+    assert "1/3" in out and "whole-number" not in out and "These are SymPy's exact directions" in out
+    out = said_by(capsys, lambda: sdata.number_grid([[1, 1]]).find_null_space(exactly=True))[1]
+    assert "SymPy's simplest whole-number directions" in out
+
+
+def test_directions_given_as_rows_get_a_hint(capsys):
+    angles, out = said_by(capsys, lambda: sdata.number_grid([[3, 1, -8]]).find_angles_to(
+        sdata.number_grid([[0, 0, -1]])))
+    assert list(angles.as_numpy()) == [0]
+    assert "If your directions are the rows, turn both grids first with grid.swap_rows_and_columns()." in out
+    angles, out = said_by(capsys, lambda: sdata.number_grid([[3], [1], [-8]]).find_angles_to(
+        sdata.number_grid([[0], [0], [-1]])))
+    assert angles.as_numpy()[0] == pytest.approx(21.5681, abs=1e-4) and "Note" not in out
+
+
+def test_no_real_place_does_not_mean_no_place(capsys, needs_sympy):
+    out = said_by(capsys, sdata.formula("1/(z**2 + 2*z + 5)").find_where_undefined)[1]
+    assert "none among the real numbers" in out
+
+
+def test_an_endless_set_is_said_in_words(capsys, needs_sympy):
+    out = said_by(capsys, lambda: sdata.solve("sin(b) = 0", for_letter="b", exactly=True))[1]
+    assert "there are more. The whole set, which repeats without end, is b = 2*pi*n or b = 2*pi*n + pi, for every " \
+           "whole number n (SymPy solveset)." in out
+    assert "ImageSet" not in out

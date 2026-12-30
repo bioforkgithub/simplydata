@@ -2656,6 +2656,19 @@ def _all_are_listed(sp, polynomials, letters, symbols, listed: int) -> bool:
                 if all(_said_kinds_allow(s, value) for s, value in zip(symbols, place))]) == listed
 
 
+def _endless_words(sp, whole, symbol) -> str:
+    """An endless, repeating set in plain words: "x = 2*pi*n or x = 2*pi*n + pi, for every whole number n"; "" for a
+    set of another kind, which is shown as SymPy writes it."""
+    parts = whole.args if isinstance(whole, sp.Union) else (whole,)
+    if not all(isinstance(p, sp.ImageSet) and p.base_sets == (sp.S.Integers,) and len(p.lamda.variables) == 1
+               for p in parts):
+        return ""
+    taken = {str(s) for s in whole.free_symbols | {symbol}}
+    n = sp.Symbol(next(letter for letter in ("n", "k", "m", "whole_number") if letter not in taken))
+    said = [f"{symbol} = {_show(p.lamda.expr.xreplace({p.lamda.variables[0]: n}))}" for p in parts]
+    return f"{' or '.join(said)}, for every whole number {n}"
+
+
 def _completeness(sp, equations, symbols, listed: int) -> str:
     """Whether the solutions listed are all of them: SymPy solveset gives the whole set for one equation in one
     letter (an endless, repeating set for sin(x) = 0); for several equations, see _all_are_listed."""
@@ -2669,6 +2682,10 @@ def _completeness(sp, equations, symbols, listed: int) -> str:
             return "SymPy found these solutions; there may be more that it cannot write down."
         if whole.free_symbols - set(symbols):
             return "SymPy found these solutions; some hold only for some values of the other letters."
+        endless = _endless_words(sp, whole, symbols[0])
+        if endless:
+            return ("SymPy found these solutions; there are more. The whole set, which repeats without end, is "
+                    f"{endless} (SymPy solveset).")
         return (f"SymPy found these solutions; there are more. The whole set (SymPy solveset) is {whole}"
                 + (", which repeats without end." if whole.has(sp.ImageSet) else "."))
     found = _polynomials_of(sp, equations, symbols)
