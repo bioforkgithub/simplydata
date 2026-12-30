@@ -262,7 +262,7 @@ ENTRIES += [
             df = pd.DataFrame({"price": ["12.5", "1,200", "12,5", " 3 ", "n/a", None]})
             # turn_into_numbers("price")
             text = df["price"].str.replace(r"\\s", "", regex=True)
-            thousands = text.str.fullmatch(r"[+-]?\\d{1,3}(,\\d{3})+(\\.\\d+)?", na=False)   # (1)
+            thousands = text.str.fullmatch(r"[+-]?[1-9]\\d{0,2}(,\\d{3})+(\\.\\d+)?", na=False)  # (1)
             comma = text.str.fullmatch(r"[+-]?\\d*,\\d+", na=False) & ~thousands          # (2)
             text = text.where(~thousands, text.str.replace(",", ""))
             text = text.where(~comma, text.str.replace(",", "."))
@@ -270,7 +270,8 @@ ENTRIES += [
             df.assign(price=text.where(number).astype(float))                          # (3)
         """},
         compare="table",
-        choices=("a comma between groups of three digits is a thousands mark: 1,200 is twelve hundred.",
+        choices=("a comma between groups of three digits is a thousands mark: 1,200 is twelve hundred. After a lone 0 "
+                 "it is a decimal comma: 0,125 is an eighth.",
                  "any other single comma is a decimal comma: 12,5 is twelve and a half.",
                  "a cell that is not a number after that becomes empty, as pd.to_numeric(errors=\"coerce\"); "
                  "simplydata says how many and shows up to 3 of them. Blank text is simply empty.",),
@@ -777,13 +778,13 @@ ENTRIES += [
             df = pd.read_csv("shop.csv", parse_dates=["date"])
             # show()
             shown = df.copy()                                      # (1)
-            for name in shown.select_dtypes("float").columns:      # (3)
+            for name in shown.select_dtypes("float").columns:      # (2)
                 filled = shown[name].dropna()
                 if shown[name].isna().any() and len(filled) and (filled == filled.round()).all():
                     shown[name] = pd.Series([v if v != v else int(v) for v in shown[name]],
                                             index=shown.index, dtype=object)
             with pd.option_context("display.max_rows", None, "display.max_columns", None,
-                                   "display.width", None):        # (2)
+                                   "display.width", None):        # (3)
                 print(shown)
         """},
         compare="printed",
@@ -1341,7 +1342,8 @@ ENTRIES += [
         compare="table",
         choices=("dates are written year-month-day (2026-01-01), with the time of day only when some date has one; "
                  "Polars' own cast to text would add 00:00:00.000000 to every cell.",),
-        also="Numbers become their text (astype(str), cast(pl.String)); True/False become \"True\" and \"False\"; "
+        also="Numbers become their text (astype(str), cast(pl.String)), whole numbers without a point also when a cell "
+             "is empty (\"1\", where pandas would write \"1.0\"); True/False become \"True\" and \"False\"; "
              "empty cells stay empty (pandas' astype(str) would write \"nan\"). " + SAID,
     ),
     Entry(
@@ -2737,16 +2739,18 @@ ENTRIES += [
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
                 # keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
-                df[df["subject"].str.lower() == "maths"]
+                df[df["subject"].str.casefold() == "maths"]           # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
                 # keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
-                df.filter(pl.col("subject").str.to_lowercase() == "maths")
+                df.filter(pl.col("subject").str.to_lowercase() == "maths")        # (1)
             """,
         },
         compare="table",
+        choices=("simplydata compares by pandas str.casefold() on both engines; Polars has only to_lowercase(), which "
+                 "gives the same here but not for every letter (Straße and STRASSE).",),
         also="matches_pattern= takes a regular expression (pandas and Polars str.contains), and capitals_matter=False "
              "puts (?i) in front of it. " + SAID,
     ),

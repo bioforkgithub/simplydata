@@ -2785,7 +2785,8 @@ class ColumnWords:
 
         window="7 days" (or "12 hours", "2 weeks") is a window of time ending at this row's date: this
         day and the 6 days before, with whatever readings fall in it (sorted_by= a date column; empty
-        cells are left out), as pandas rolling("7D"). centre=True puts the window's middle on the row (an odd window such
+        cells are left out), as pandas rolling("7D"). centre=True
+        puts the window's middle on the row (an odd window such
         as 7), as R stats::filter(x, rep(1/7, 7), sides = 2). center= is the same option in American spelling.
 
         show="first", "last", "count of different values", "rank" (the place of this row's value in its window, 1 for

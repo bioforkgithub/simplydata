@@ -6,6 +6,26 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the dictionary of words and `sdata.help()`, from the last check before the launch (2026-12-30)
+
+Texts only; every number is the same as before.
+
+- `sdata.help()`, the manual and the dictionary say "needed" for each option a word stops without. It stood only beside a
+  few; now it is found by calling every word without each option. Where one of several is enough, such as `is_above=` or
+  `is_below=`, they say "one of these is needed".
+- Words that take a value for each letter (`formula.find_value_at(x=2)`, `formula.put_in(x=2)`) say so, not "none: just write
+  the empty brackets".
+- Examples in the entries of the manual can be typed as they stand. Code over several lines is set whole as code, and a
+  sentence that only starts like code is set as a sentence. A new test runs every line of code in the texts of all words.
+- The non-inferiority test (`same_within=` with `not_lower=` or `not_higher=`) names the right R line, `t.test()`. It named
+  TOSTER with `hypothesis = "MET"`, which answers the opposite question.
+- `sdata.solve()` and `sdata.find_where_smallest()` say what they do not see: a pair of solutions close together, and a
+  narrow dip.
+- Clearer warnings: filling empty cells and later p-values, small samples and ranks, a cut-off judged on its own rows,
+  "about 95 %" limits, columns that were not measured.
+- The boxes "The same with the packages underneath" say when their picture belongs to the code below it, and name R
+  psych for the intraclass correlation, as the word itself does.
+
 ### Fixed: tables and files, from the last check before the launch (2026-12-30)
 
 - A save that fails no longer damages the file that was there before. The new file is written whole beside the old one

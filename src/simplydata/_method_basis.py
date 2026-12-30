@@ -3926,7 +3926,8 @@ BASIS["table.fill_empty_cells_in"] = _b(
     "Filling with one value makes the spread look smaller; multiple imputation (empty_cells=\"multiple "
     "imputation\" on the analysis words) keeps that uncertainty.", (), "P5", "", "convention")
 BASIS["table.turn_into_numbers"] = _b(
-    "A comma between groups of three digits is a thousands mark, any other single comma a decimal comma; cells "
+    "A comma between groups of three digits is a thousands mark, but not after a lone 0 (0,125); any other single comma "
+    "is a decimal comma; cells "
     "that are not numbers become empty and are reported.",
     "sdata.table(..., decimal_mark=\",\", thousands_mark=\".\") when reading a file.",
     "Data preparation: the rule reads both English and European writing of numbers, and every cell that could not "
@@ -4251,13 +4252,13 @@ BASIS["table.compare_to_truth a column of numbers"] = _b(
     "with the condition scores higher than one without (Hanley & McNeil 1982).",
     ("delong1988", "youden1950", "hanley1982"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
 BASIS["table.find_agreement_between columns of numbers"] = _b(
-    "The intraclass correlation from R irr::icc(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
+    "The intraclass correlation from R psych::ICC(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
     "Fleiss' ICC(2,1)).",
     "raters=\"these only\" or \"different per row\"; checking_for=\"consistency\"; of=\"average of raters\"; "
     "test_method=\"lin\".",
     "The ICC form must be chosen and named; ICC(A,1) is the form for raters who are a sample of possible raters "
-    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). irr's own "
-    "default, the one-way model, would ignore that the same raters scored every row.",
+    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). The "
+    "one-way form would ignore that the same raters scored every row.",
     ("shrout1979", "mcgraw1996", "koo2016"), "P1", "The form is always printed beside the value.")
 BASIS["dist.find_density_at"] = _b(
     "The height of the SciPy density (pdf) at the value, with the parameters under R's names (shape, rate) turned "

@@ -2842,7 +2842,8 @@ class StatTestWords:
         table.spread_into_columns(names_from="subject", values_from="marks")
         table.compare_before_and_after("Maths", "Science")
         The marks table has one row for each child and subject; spread_into_columns gives each child one row, with
-        the columns "Maths", "Science" and "English". For two measurements of the same thing, such as each child's mark before and after
+        the columns "Maths", "Science" and "English". For two measurements
+        of the same thing, such as each child's mark before and after
         a course. Uses the change in each row (after minus before): a paired t-test, or the
         Wilcoxon signed-rank test with based_on="ranks". Rows with an empty cell in either
         column are skipped. Effect size: Cohen's d_z, the average change in standard
@@ -3045,7 +3046,8 @@ class StatTestWords:
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         A one-sample t-test, or the Wilcoxon signed-rank test with based_on="ranks" (about the middle of the
-        values; that is the median when they lie evenly on both sides of it). Empty cells are skipped. Effect size: Cohen's d, the difference
+        values; that is the median when they lie evenly on both sides of it).
+        Empty cells are skipped. Effect size: Cohen's d, the difference
         in standard deviations. Gives back a one-row table of results.
         test_method="z" with standard_deviation=10: the z-test, for when the spread of the values is
         known beforehand (not worked out from these values), run in R (BSDA::z.test()).

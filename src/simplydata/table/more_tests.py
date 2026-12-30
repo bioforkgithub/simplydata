@@ -102,7 +102,8 @@ class MoreTestWords:
         table.spread_into_columns(names_from="subject", values_from="marks")
         table.compare_matched_columns("Maths", "Science", "English")
         It needs one column per measurement: the marks table has one row for each child and subject, so
-        spread_into_columns first gives each child one row. Each row is one person (or plant, or field) measured in every column. The kind of
+        spread_into_columns first gives each child one row. Each row is one
+        person (or plant, or field) measured in every column. The kind of
         column decides the test, and the sentence says which:
         numbers: the Friedman test (R friedman.test(), SciPy friedmanchisquare), which compares
         the ranks within each row, so it needs no bell shape; effect size Kendall's W (0: the
@@ -465,6 +466,7 @@ class MoreTestWords:
     def check_random_order(self: _Same, column=None, sorted_by=None) -> _Same:
         """Do the values come in a random order, or in clumps or waves?
 
+        table = sdata.get_example("marks")
         table.check_random_order("marks")   (the rows in table order)
         table = sdata.get_example("river")
         table.keep_rows_where("station", is_equal_to="Station A")

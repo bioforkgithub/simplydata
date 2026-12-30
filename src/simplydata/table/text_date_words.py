@@ -210,7 +210,7 @@ class TextDateWords:
         only for one Timestamp at a time: Timestamp.replace(year=2027)).
         """
         step = "change_part_of_date_in"
-        example = _example(f'table.{step}("date", part="year", to=2026)', "shop")
+        example = _example(f'table.{step}("date", part="year", to=2027)', "shop")
         if not isinstance(column, str):
             raise SimplydataError(f".{step}() needs the date column in quotes first." + example)
         self._need_columns(column)

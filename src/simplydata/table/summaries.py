@@ -2792,7 +2792,8 @@ class SummaryWords:
         table.keep_rows_where("subject", is_equal_to="Maths")
         table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
         One subject gives one row per child: each child is in the marks table three times, and an interval needs
-        rows that are independent. With a condition (the same words as keep_rows_where: is_above, is_below, is_at_least, is_at_most,
+        rows that are independent. With a condition (the same words as
+        keep_rows_where: is_above, is_below, is_at_least, is_at_most,
         is_equal_to, is_not_equal_to, is_between, is_one_of, contains, starts_with, ends_with, is_empty):
         the percent of rows that meet it, out of the rows with a value in the column, with
         its 95 % confidence interval (Clopper-Pearson exact interval, as R binom.test).

@@ -393,7 +393,8 @@ class MoreTableWords2:
         table = sdata.get_example("weather")
         table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
         table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")
-        Temperatures need nothing more; lengths, speeds and the other units need simplydata[exact]. The values change in place (table.undo() takes them back), and the sentence shows one value before and after.
+        Temperatures need nothing more; lengths, speeds and the other units need simplydata[exact]. The values
+        change in place (table.undo() takes them back), and the sentence shows one value before and after.
         Temperatures (celsius, fahrenheit, kelvin, rankine; also C, F, K, degC, degF, in any letter case) by SciPy
         scipy.constants.convert_temperature: these are readings, so the zero point moves too (x 1.8 + 32); a column
         of temperature differences, such as a rise of 2 celsius, is multiplied by 1.8 instead
