@@ -36,6 +36,22 @@ BIG = [10**18 + 50 * i for i in range(12)]  # as decimals only 5 different numbe
 SMALL = [100 + i for i in range(12)]  # the same order as text
 
 
+def test_groups_inside_groups_keep_big_ids_apart(engine):
+    found = []
+    for ids in (BIG, SMALL):
+        data = in_groups(ids)
+        data["inside"] = [ids[i % 2] for i in range(len(data))]
+        found.append(make(data, engine).explain("y", using=["x"], grouped_by=["id", "inside"]).as_pandas())
+    pd.testing.assert_frame_equal(*found)
+
+
+@pytest.mark.parametrize("method", ["satterthwaite", "kenward-roger"])
+def test_other_p_values_keep_big_ids_apart(engine, needs_r, method):
+    found = [make(in_groups(ids), engine).explain("y", using=["x"], grouped_by="id", p_value_by=method).as_pandas()
+             for ids in (BIG, SMALL)]
+    pd.testing.assert_frame_equal(*found)
+
+
 # ---------------------------------------------------------------- ids above 2**53
 def test_mixed_model_keeps_big_ids_apart(engine, capsys):
     import statsmodels.formula.api as smf

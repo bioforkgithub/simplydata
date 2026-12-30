@@ -224,6 +224,31 @@ def _meeting(model, grouped_by, crossed) -> str:
     return f'crossed: each "{grouped_by}" group meets several "{crossed}" groups'
 
 
+def _no_variance_note(model, grouped_by) -> str | None:
+    """The note for a variance of about 0 between groups: only the groups it is true of are named, and only when it is
+    true of all of them is the model the same as without them. Own slopes have their own note, see _print_slopes()."""
+    fit, grouping = model["fit"], model.get("grouping") or {}
+    if grouping.get("slopes") or (model["kind"] == "glmm" and not fit["singular"]):
+        return None
+    inner, crossed = grouping.get("inner"), grouping.get("crossed")
+    parts = [(f'the groups in "{grouped_by}"', fit["between"])]
+    if inner:
+        parts.append((f'the "{inner}" groups inside the "{grouped_by}" groups', fit["inner"]))
+    if crossed:
+        parts.append((f'the groups in "{crossed}"', fit["crossed"]))
+    about_0 = 1e-6 * fit.get("within", 1)  # R isSingular(): a spread below 1e-4 of the spread within, 1 without one
+    none = [name for name, variance in parts if variance <= about_0]
+    if not none:
+        return None
+    without = "without grouped_by= and crossed_with=" if crossed else "without grouped_by="
+    if len(none) == len(parts):
+        return (f"Note: the variance between groups is about 0 (R calls this a singular fit): {_list_words(none)} "
+                f"cannot be told apart by these data, so the model is the same as {without}.")
+    rest = next(name for name, variance in parts if variance > about_0)
+    return (f"Note: the variance between {none[0]} is about 0 (R calls this a singular fit): they cannot be told apart by "
+            f"these data. The variance between {rest} is not 0, so the model is not the same as {without}.")
+
+
 def _quoted(name) -> str:
     return f'"{name}"'
 
@@ -1906,10 +1931,9 @@ class ModelWords:
                 print(f'{groups} groups in "{grouped_by}". Variance between groups {_num(fit["between"])} (on the '
                       f"{scale} scale).")
             self._print_slopes(model, scale)
-            fit = dict(fit, singular=fit["singular"] and not (model.get("grouping") or {}).get("slopes"))
-            if fit["singular"]:
-                print(f'Note: the variance between groups is about 0 (R calls this a singular fit): the groups in '
-                      f'"{grouped_by}" cannot be told apart by these data, so the model is the same as without grouped_by=.')
+            note = _no_variance_note(model, grouped_by)
+            if note:
+                print(note)
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:
@@ -1957,7 +1981,6 @@ class ModelWords:
                 if count < 5:
                     print(f'Note: only {count} groups in "{crossed}"; with fewer than 5 its variance is poorly '
                           "estimated.")
-                fit = dict(fit, singular=fit.get("singular", False))
             elif fit.get("inner") is not None:
                 inner = model["grouping"]["inner"]
                 total = between + fit["inner"] + within
@@ -1966,11 +1989,9 @@ class ModelWords:
                       f'{round(between / total * 100)} % of the differences in "{column}" that the columns do not '
                       f'explain lies between the "{grouped_by}" groups and {round(fit["inner"] / total * 100)} % '
                       f'between the "{inner}" groups inside them.')
-                fit = dict(fit, singular=fit["inner"] <= 1e-6 * within)
             elif (model.get("grouping") or {}).get("slopes"):
                 print(f'{groups} groups in "{grouped_by}". Variance of the starting levels between groups '
                       f"{_num(between)} (where the number columns are 0), within groups {_num(within)}.")
-                fit = dict(fit, singular=False)
             else:
                 print(f'{groups} groups in "{grouped_by}". Variance between groups {_num(between)}, within groups '
                       f'{_num(within)}: about {round(icc * 100)} % of the differences in "{column}" that the columns '
@@ -1989,9 +2010,9 @@ class ModelWords:
                 print("P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R "
                       'confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R '
                       "lmerTest) instead, which give slightly larger p-values when there are few groups.")
-            if between <= 1e-6 * within or fit.get("singular"):
-                print(f'Note: the variance between groups is about 0 (R calls this a singular fit): the groups in '
-                      f'"{grouped_by}" cannot be told apart by these data, so the model is the same as without grouped_by=.')
+            note = _no_variance_note(model, grouped_by)
+            if note:
+                print(note)
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:

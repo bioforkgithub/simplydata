@@ -45,6 +45,9 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   to infinite" was written where R gives no interval; it now says that it cannot be worked out, and the cells are empty.
 - `outcome="shares"` calls numbers percents only when one is above 1: a share of exactly 1 no longer gets the advice to
   divide by 100. `crossed_with=` says when the two columns are not crossed.
+- Mixed models with two groupings (`grouped_by=` with two columns, or `crossed_with=`): the note about a variance of
+  about 0 names the grouping it is true of. It said for either one that the model is the same as without `grouped_by=`,
+  also when the other grouping has a variance. The numbers are the same.
 - Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
 - `formula.find_value_at()` with lists of different lengths names the lengths. A limit such as that of log(x) at 0 says
   that it comes from above. A normal distribution fitted to numbers near 1e200 stops with the reason; a t distribution

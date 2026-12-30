@@ -195,6 +195,70 @@ def test_columns_that_are_not_crossed_are_not_called_crossed(make, needs_r, caps
     assert 'crossed: each "id" group meets several "it" groups' in capsys.readouterr().out
 
 
+def grouped_rows(outer, second, crossed):
+    """12 groups, each with 3 groups inside (or crossed with 8), and outcomes in which outer and second differ or not."""
+    rng = np.random.default_rng(8)
+    a = np.repeat(np.arange(12), 24)
+    b = np.tile(np.arange(8), 36) if crossed else np.tile(np.repeat(np.arange(3), 8), 12)
+    eighth = np.tile(np.repeat(np.arange(3), 8), 12) if crossed else np.tile(np.arange(8), 36)  # the rows inside a cell
+    level = outer * rng.permutation(np.linspace(-1.5, 1.5, 12))[a]
+    level = level + second * (np.linspace(-1.5, 1.5, 8)[b] if crossed else np.array([-1.5, 0, 1.5])[b])
+    even = ((a + b + 3 * eighth) % 8 + 0.5) / 8 if crossed else (eighth + 0.5) / 8  # spread alike in every group
+    noise = pd.Series(rng.normal(size=len(a)))
+    for group in ([a, b] if crossed else [a * 3 + b]):  # nothing is left between the groups
+        noise = noise - noise.groupby(group).transform("mean")
+    return pd.DataFrame({"a": [f"a{i}" for i in a], "b": [f"b{i}" for i in b], "x": rng.permutation(len(a)) / 100.0,
+                         "y": level + noise, "count": np.floor(3 * np.exp(level) + 2 * even).astype(int),
+                         "yes": np.where(even < 1 / (1 + np.exp(-level)), "yes", "no")})
+
+
+@pytest.mark.parametrize("crossed", [False, True], ids=["inside", "crossed"])
+@pytest.mark.parametrize("outcome", ["numbers", "counts", "yes or no"])
+@pytest.mark.parametrize("outer, second", [(1, 0), (0, 1), (0, 0), (1, 1)])
+def test_only_the_grouping_without_a_variance_is_named(make, needs_r, outcome, crossed, outer, second, capsys):
+    if (outcome, crossed, outer, second) == ("yes or no", False, 0, 1):
+        pytest.skip("lme4 stops at a variance of 1e-8 here, just above what R calls singular; see the next test")
+    column = {"numbers": "y", "counts": "count", "yes or no": "yes"}[outcome]
+    how = dict(grouped_by="a", crossed_with="b") if crossed else dict(grouped_by=["a", "b"])
+    make(grouped_rows(outer, second, crossed)).explain(column, using=["x"], outcome=outcome, **how)
+    out = capsys.readouterr().out
+    notes = [line for line in out.splitlines() if "singular fit" in line]
+    if outer and second:
+        assert not notes, notes
+        return
+    assert len(notes) == 1, out
+    first, other = 'the groups in "a"', 'the groups in "b"' if crossed else 'the "b" groups inside the "a" groups'
+    without = "without grouped_by= and crossed_with=" if crossed else "without grouped_by="
+    if not outer and not second:
+        assert f"{first} and {other} cannot be told apart by these data, so the model is the same as {without}." in notes[0]
+    else:
+        none, rest = (other, first) if outer else (first, other)
+        assert f"the variance between {none} is about 0" in notes[0]
+        assert notes[0].endswith(f"The variance between {rest} is not 0, so the model is not the same as {without}.")
+
+
+@pytest.mark.parametrize("kind, about_0", [("mixed", 1e-7), ("glmm", 1e-9)])
+@pytest.mark.parametrize("second", ["inner", "crossed"])
+def test_the_note_about_no_variance_for_each_kind_of_model(kind, about_0, second):
+    from simplydata.table.models import _no_variance_note
+
+    def note(first, other):
+        fit = {"between": first, second: other, "singular": min(first, other) < 1e-8}
+        return _no_variance_note(dict(kind=kind, grouping={second: "b"}, fit=dict(fit, within=2.0) if kind == "mixed" else fit), "a")
+
+    name = 'the "b" groups inside the "a" groups' if second == "inner" else 'the groups in "b"'
+    assert note(0.5, 0.5) is None
+    assert f"the variance between {name} is about 0" in note(0.5, about_0) and "is not the same as" in note(0.5, about_0)
+    assert 'the variance between the groups in "a" is about 0' in note(about_0, 0.5) and "is not the same as" in note(about_0, 0.5)
+    assert f'the groups in "a" and {name} cannot be told apart' in note(0.0, about_0) and "is the same as" in note(0.0, about_0)
+
+
+def test_own_slopes_keep_their_own_note(make, needs_r, capsys):
+    make(grouped_rows(0, 0, False)).explain("y", using=["x"], grouped_by="a", own_slope_for="x")
+    out = capsys.readouterr().out
+    assert "the same as without grouped_by=" not in out and "the model without own_slope_for= may be enough" in out
+
+
 def test_an_infinite_group_is_named(make):
     with pytest.raises(SimplydataError, match='"id" holds 1 infinite value'):
         make(with_one("id", np.inf)).explain("y", using=["x"], grouped_by="id")
