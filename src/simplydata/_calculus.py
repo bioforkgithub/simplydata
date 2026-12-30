@@ -810,8 +810,9 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
 
 
 def _switches(text: str, time: str, known, low: float, high: float) -> set:
-    """The times between low and high where a Heaviside() or sign() of the time alone switches (SciPy brentq)."""
-    from scipy.optimize import brentq
+    """The times between low and high where a Heaviside() or sign() of the time alone switches, found as
+    sdata.solve finds the solutions of one equation."""
+    from .finding import _solve_one_range
 
     out = set()
     for node in ast.walk(_tree_of(text)):
@@ -825,11 +826,9 @@ def _switches(text: str, time: str, known, low: float, high: float) -> set:
             continue
         if read.names != [time]:  # a switch that depends on a changing value has no time of its own
             continue
-        places = np.union1d(np.linspace(low, high, 2001), _own_numbers(inside, read.known, low, high))
-        ys = np.asarray(read({time: places}), dtype=float) * np.ones_like(places)
-        out.update(float(t) for t in places[ys == 0])
-        for i in np.flatnonzero(ys[:-1] * ys[1:] < 0):
-            out.add(float(brentq(lambda t: float(read({time: t})), places[i], places[i + 1])))
+        ends = [low, *_own_numbers(inside, read.known, low, high), high]
+        for a, b in zip(ends, ends[1:]):
+            out.update(_solve_one_range(inside, time, lambda t: float(read({time: t})), a, b, "brent")[0])
     return {t for t in out if low < t < high}
 
 
