@@ -480,9 +480,9 @@ ENTRIES += [
         choices=("one frequency is removed by a notch filter whose width is 1 (width=1), so its quality factor is "
                  "50 / 1.",
                  "run forwards and backwards (both_ways=True), so nothing moves in time.",),
-        also="and_multiples=True also removes 100, 150 ... (SciPy iircomb with pass_zero=False), and that comb also "
-             "removes frequency 0, the average of the numbers. is_between= removes a band. simplydata also says what "
-             "it removed.",
+        also="and_multiples=True also removes the multiples (100, 150 ...) that lie below half the readings per unit "
+             "of time, with one SciPy iirnotch each, so the average stays (SciPy's own comb filter, iircomb, would "
+             "take it away too). is_between= removes a band. simplydata also says what it removed.",
     ),
     Entry(
         word="table.add_filtered_column",

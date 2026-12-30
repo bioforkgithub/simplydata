@@ -55,11 +55,12 @@ class SurvivalMoreWords:
         of for_each_group_in=, the chance of having had each event by the last event time (or by each time of
         at_time_points=); gives back one row per group, kind of event and time: at risk, events, risk and its
         95 % CI (Aalen-Johansen, as R survfit(Surv(time, factor(event)) ~ group); needs R).
-        This is the chance of having had relapse by a time (a risk by a time), not the risk at any moment of
+        This is the chance of having had the event by a time (a risk by a time), not the risk at any moment of
         explain_survival's hazard ratios. With one kind of event (a yes/no column, or value= in a two-valued
         column) it is 1 minus the Kaplan-Meier survival and needs no R. A column with three or more kinds is
-        refused without competing_with=: counting death as the end of follow-up would make the risk of relapse
-        too high (the printout shows by how much). Draw it with chart.draw_risk_curves(...).
+        refused without competing_with=: counting the other event as the end of follow-up would make the risk
+        too high (the printout shows by how much). It is right only if the people whose follow-up ended early had the
+        same risk as those who stayed. Draw it with chart.draw_risk_curves(...).
         """
         step = "find_risk_over_time"
         if for_each_group_in is not None:

@@ -1650,13 +1650,20 @@ def _method_basis() -> str:
            "the published evidence), and what simplydata checks in your data before it uses the method. "
            f"{counts['published']} defaults rest on published guidelines or method comparisons, "
            f"{counts['convention']} follow the convention of the package named so that results match it, and "
-           f"{counts['starting value']} are simplydata's own starting values, each changed with the option named. "
+           f"{counts['starting value']} are simplydata's own choices, marked as \"starting value\". Nearly all of them "
+           "can be changed with the option named; where one cannot, the entry says so. "
            "Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of "
            "the later batches were read by an automated review pass when they were designed, and in November 2026 "
            "every entry, with its references, was read again by automated review passes told to act as hostile "
            "statistical referees (AI review, not named human reviewers); their findings were applied. The same "
-           "text is in "
+           "text, with the section 'How the defaults were reviewed', is in "
            + code("docs/how_simplydata_chooses.md") + ".",
+           "Some words come back often. A test is conservative when it finds too little, and anti-conservative (too "
+           "liberal) when it finds too much. A robust (sandwich) standard error is worked out from the spread the data "
+           "show, not from the model. Sphericity means that the differences between any two repeated measurements vary "
+           "equally. A winsorised average moves the most extreme values to the nearest value kept. The jackknife works "
+           "a number out again with each row left out in turn. The canonical link is the link that belongs to a family "
+           "of models by its mathematics.",
            r"\unsection{The five principles}{basis:principles}",
            r"\begin{enumerate}"]
     for key, text in PRINCIPLES.items():
@@ -1952,7 +1959,8 @@ def _index(aliases: dict) -> str:
             entries.append((alias.lower(), f"{start}.{alias}()", key))
     entries.sort(key=lambda e: (e[0].strip("="), e[1]))
     lines = [r"\unchapter{Index of words}{index}",
-             "Every word and option, A to Z, with the page of its dictionary entry. Other spellings of a "
+             "Every word, A to Z, with the page of its dictionary entry; of the options, only " + code("error=") + " and "
+             + code("show=") + " have an entry of their own. Other spellings of a "
              "word (such as " + code("chart.use_color()") + " for " + code("chart.use_colour()") + ") point to the same entry. The functions a formula can use, such as "
              + code("sine_of_degrees(x)") + ", have a list of their own: \\hyperref[" + MATHS_LABEL + "]{" + MATHS_TITLE
              + "}, page~\\pageref{" + MATHS_LABEL + "}.",

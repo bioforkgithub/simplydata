@@ -89,6 +89,8 @@ class DistributionTableWords:
         censored_by="still_alive" names a yes/no column that is yes for the rows whose value
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
+          table = sdata.get_example("trial")
+          table.add_group_column("still_alive", rules={'died == "no"': "yes"}, otherwise="no")
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
         With "kernel density": smoothness=4 sets the bandwidth, how far each value's small bell
         curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
@@ -96,11 +98,12 @@ class DistributionTableWords:
           density = table.fit_distribution_to(["east", "north"], "kernel density")
           density.find_density_at({"east": 4, "north": 7})
         (statsmodels KDEMultivariate, the normal-reference bandwidths; find_chance_that_value(is_at_most={...}) gives
-        the chance that every column is at most its value). given="hours" gives the density of the column for each
+        the chance that every column is at most its value). given="hours" (the marks table) gives the density of the
+        column for each
         value of "hours" (statsmodels KDEMultivariateConditional): density.find_density_at({"marks": 60, "hours": 5})
         is the density of marks at 60 when hours is 5. smoothness= then takes one number per column, the given ones
-        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so no density falls
-        below 0 (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
+        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so values below 0
+        get no density (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
         for it: table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20).
         """
         step = "fit_distribution_to"
@@ -372,8 +375,11 @@ class DistributionTableWords:
         Gives back statsmodels' own result: a new table with one column of the values, in the order statsmodels
         gives them (the values below a limit first, then the measured ones, each part from small to large; in
         the order of the rows when it uses half the limit). The values are not put back into the rows of the table, because ROS gives likely values for
-        the set, not for each row. Use them for averages, spreads and tests: for example
-        sdata.table(...).find_average_of("arsenic").
+        the set, not for each row. Use them for the average and the spread of the whole set, not in a test: the values
+        below the limit were not
+        measured but read off a line, and a test would take them as measured and be too sure of its answer.
+          likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+          average = likely.find_average_of("arsenic")
         """
         import pandas as pd
         from statsmodels.imputation.ros import impute_ros

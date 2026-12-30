@@ -478,7 +478,7 @@ def _area_exactly(formula, text, name, low, high, known):
 def find_volume_under(formula=None, between=None, known=None, exactly=False, test_method="quad"):
     """The volume under a formula of two or more letters, over a range of each (a double or triple integral).
 
-    sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]})   (1)
+    sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]}) gives 1
     between= gives a range for each letter; the first letter is the outer one. Two letters: SciPy
     integrate.dblquad; three: tplquad; more: nquad (the total under the surface). Ends can be "infinity".
     exactly=True gives the exact answer from SymPy integrate (one letter after the other, the last letter of

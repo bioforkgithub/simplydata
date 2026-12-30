@@ -6,6 +6,24 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: sentences of the manual that were not true (2026-12-30)
+
+- Three "The same underneath" boxes now say what the program does: `join_with()` keeps the order of the rows on Polars too,
+  `remove_each_frequency_that(and_multiples=True)` leaves the average alone, and `add_rows_from()` keeps a column that only
+  one table has.
+- The box of `sdata.number_list()` names an example where `np.arange` really goes past the end: `np.arange(1, 1.3, 0.1)`.
+- The example with `censored_by=` in `fit_distribution_to()` can be typed as it stands; it makes the column it uses.
+- `add_clusters()` no longer says that the silhouette width shows whether clusters are real. It says how clearly they are
+  apart; and `how_many="automatic"` can never answer "one group".
+- `forecast(show="what helps predict")` says, in the help and in the printout, that the columns must be steady over time.
+- Conditions that were missing are said: the survival words (people whose follow-up ended early), `find_return_levels_of()`
+  (no trend over the years), `combine_studies(p_values=)` (the direction of the effects), `find_change_points_in()`,
+  `compare_profiles_of()` and `add_axes_that_separate_groups()`.
+- Values filled in by `find_likely_values_below_limit_of()` are for averages and spreads, not for tests.
+- The help of `explain()` starts with the everyday part and what the answer rests on; the rest follows in short parts, with
+  the part for experts at the end.
+- The help of the words for samples and genes shows `measure="aitchison"` for reads whose totals differ much.
+
 ### Fixed: tables and files, from the last check before the launch (2026-12-30)
 
 - A save that fails no longer damages the file that was there before. The new file is written whole beside the old one

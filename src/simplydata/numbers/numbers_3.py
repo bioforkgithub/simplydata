@@ -223,7 +223,9 @@ class NumberWords3:
 
         numbers.find_coherence_with(other, time_step=0.01)
         Gives back a table: frequency, coherence. 1 means the two always move together at that frequency
-        (with a fixed delay), 0 that they are unrelated there. Welch's method: SciPy signal.coherence with its own
+        (with a fixed delay), 0 that they are unrelated there. The answer is an estimate: two short recordings with nothing
+        in common still give values above 0 (500 readings: 0.15 on average, the biggest about 0.5). Welch's method:
+        SciPy signal.coherence with its own
         settings (Hann window, segments half overlapping, no padding). The segments are SciPy's 256 readings for a
         recording of 1152 readings or more; a shorter one is cut into eight half-overlapping segments of n / 4.5
         readings (only this rule follows MATLAB mscohere), so the coherence is always an average.

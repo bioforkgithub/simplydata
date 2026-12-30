@@ -8390,7 +8390,7 @@ BASIS["table.find_correlation_between two lists"] = _b(
     ("hotelling1936", "sm_cancorr"), "P3", "", "convention")
 BASIS["table.explain a list of columns"] = _b(
     "One least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
-    'using= column (mv_test(), as R anova(test = "Pillai")).',
+    'using= column (mv_test(), as R car::Manova() when there is no interaction).',
     "One column name gives the model of that column alone.",
     "It answers with one test whether a using= column matters for any of the outcomes, instead of one test for each "
     "outcome (Pillai 1955). The effects are the same as in separate models. It does not say which outcome differs: "
@@ -8535,7 +8535,7 @@ BASIS["table.forecast a list of columns"] = _b(
     ("lutkepohl2005", "sm_var"), "P3", "", "convention")
 BASIS['table.forecast show="what helps predict"'] = _b(
     'The F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
-    "lmtest::grangertest()).",
+    "lmtest::grangertest()); the columns should be steady over time.",
     "Leave show= out for the forecast itself.",
     "It asks whether the past of one column improves the forecast of another beyond that column's own past (Granger "
     "1969). That is not proof of a cause: a third column can drive both.",
@@ -8738,7 +8738,7 @@ BASIS["table.fit_distribution_to given="] = _b(
     ("hall2004", "sm_kde_conditional"), "P3", "", "convention")
 BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
     "Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
-    'kernel_type="gamma"), so no density falls below 0.',
+    'kernel_type="gamma"), so values below 0 get no density.',
     "Leave window_shape= out for the bell-shaped kernel.",
     "Take it for values that cannot be below 0 and lie close to it, such as waiting times: the usual curve runs over "
     "the edge at 0 and is too low just above it (Chen 2000). statsmodels has no rule for this bandwidth, so you must "

@@ -386,14 +386,16 @@ ENTRIES += [
                 df = pl.read_csv("marks.csv")
                 ages = pl.DataFrame({"name": ["Asha", "Ben"], "age": [12, 13]})
                 # join_with(ages, using="name", keep="all rows from this table")
-                df.join(ages, on="name", how="left", suffix="_other")   # (1)
+                df.join(ages, on="name", how="left", suffix="_other",
+                        maintain_order="left_right")                    # (1)
             """,
         },
         compare="table",
         choices=("a column found in both tables (other than using=) keeps its name in this table and gets "
                  "\"_other\" in the other table's copy.",),
         also="keep=\"matching rows\" (the default) is an inner join and \"all rows from both\" a full join. On a "
-             "Polars table the order of the rows is Polars' own (the join is given no maintain_order=). "
+             "Polars table the rows keep this table's order too, each with its matches in the other table's order: "
+             "Polars promises that only with maintain_order=\"left_right\". "
              "simplydata also says how many rows found a match, and warns when a name appears twice in the "
              "other table (rows would be repeated).",
     ),
@@ -1892,8 +1894,9 @@ ENTRIES += [
         choices=("columns are matched by their names, so the other table's columns may come in any order; pandas' "
                  "concat matches them by name itself, Polars' needs them put in the same order first "
                  "(select(df.columns)).",),
-        also="simplydata stops with a message that names the columns found in only one of the two tables, or the "
-             "columns that hold different kinds of values. The new rows go under, numbered on from the last. "
+        also="A column that only one of the two tables has is kept, with empty cells in the rows of the other and a "
+             "note that names it. simplydata stops when a column would mix different kinds of values, such as text "
+             "and numbers. The new rows go under, numbered on from the last. "
              + SAID,
     ),
     Entry(
@@ -1955,7 +1958,8 @@ ENTRIES += [
         choices=("rows and new columns stay in the order they first appear (Jan, Feb ...; Sunnyvale first), on both "
                  "engines; pandas' pivot sorts them (Apr, Aug ...; Frostby first).",),
         also="All the other columns say which row is which. When two rows would fill the same cell simplydata "
-             "stops and suggests find_average_of() first, instead of choosing one. When another column differs "
+             "stops, names one such pair and says how to combine them with show=, instead of choosing one. When "
+             "another column differs "
              "between rows that would merge, so that the new columns get empty cells, a note names that column. "
              + SAID,
     ),

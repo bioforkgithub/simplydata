@@ -1528,14 +1528,15 @@ HELP_EXAMPLES = {
         table.compare_averages_of("shannon", for_each_group_in="site")"""),
     "table.add_log_ratio_columns": _tx("resistome", f'table.add_log_ratio_columns(columns={_SIX_GENES})'),
     "table.add_principal_coordinates": _tx("resistome", f"""\
-        table.add_principal_coordinates(columns={_SIX_GENES})
+        table.add_principal_coordinates(columns={_SIX_GENES}, measure="aitchison")
         chart = table.start_chart()
         chart.draw_dots(x="PCo1", y="PCo2", colour="site")
         chart.save("resistome_pcoa.png")"""),
     "table.explain_profiles_of": _tx("resistome", f'table.explain_profiles_of({_SIX_GENES}, using=["temperature", '
-                                                  '"salinity"])'),
+                                                  '"salinity"], measure="aitchison")'),
     "table.find_correlation_between_profiles": _tx("resistome", f'table.find_correlation_between_profiles(first={_SIX_GENES}, '
-                                                                'second=["temperature", "salinity"])'),
+                                                                'second=["temperature", "salinity"], '
+                                                                'measure="aitchison")'),
     "table.add_axes_that_separate_groups": _tx("resistome", 'table.add_axes_that_separate_groups(columns=["temperature", '
                                                             '"salinity"], for_each_group_in="site")'),
     "table.add_correspondence_axes": _tx("resistome", f'table.add_correspondence_axes(columns={_SIX_GENES})'),

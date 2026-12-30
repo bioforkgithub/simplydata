@@ -16,7 +16,8 @@ class SignalNumberWords2:
         The numbers are the times of the events, such as the moments a nerve cell fires; period= is the length of
         the cycle in the same unit (a list of periods gives a table, one row each). Each event becomes a point on
         a circle at its phase in the cycle; the strength is the length of the average of those points (1: every
-        event at the same phase, near 0: no link to the cycle) and the phase is where they gather (degrees, 0 at
+        event at the same phase, near 0: no link to the cycle; even with no link, 6 events give about 0.4 by chance
+        and 100 events about 0.1) and the phase is where they gather (degrees, 0 at
         the start of the cycle). SciPy signal.vectorstrength. Gives back the strength (a table for several
         periods: period, strength, phase (degrees)).
         """
