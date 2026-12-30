@@ -58,6 +58,22 @@ Only what is said changes; every number is the same as before. Tests: tests/test
   both steps. Each typed line is now a line of its own; a chain on one line is still taken back whole. Programs in a file
   were right before. Tests: tests/test_undo_at_the_prompt.py.
 
+### Fixed: the 30-day course (2026-12-30)
+
+Only the texts, tasks and worked answers of the days and lessons change; every word works as before. Tests:
+tests/test_learn_days.py and tests/test_learn.py.
+
+- The worked answers now give the answer itself, so you can check your own: 90 rows for each shop, V = 0.074, b = -0.819.
+- The note on the forest chart names Cherria, which loses the most. A sudden drop in the river's nitrate is no longer
+  taught as a steady trend, and seasons are no longer taken for one.
+- The cities of the weather table share their 12 months, so they are compared as matched columns. The project (days 25 to
+  29) allows for the 12 schools with `grouped_by="school"`, and the small project keeps all 180 marks.
+- "The data cannot tell" replaces "No" and "close enough" where the p-value is large.
+- The hexagon chart was described the wrong way round ("the darker, the more dots"): with the usual colours, dark means few
+  and yellow means many. Corrected in `chart.draw_hexagon_bins()`, lesson 8 and the book of packages.
+- A day says which example needs R or an extra (`simplydata[web]`, `simplydata[xarray]`). The tasks of lesson 14 are
+  shared between its two days.
+
 ### Fixed: a number where a formula has no value (2026-12-25)
 
 - `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of

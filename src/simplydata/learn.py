@@ -3811,7 +3811,9 @@ LESSONS = [
                 ("chart.fit_line(with_confidence_band=True, show_equation=True)", "Add the best straight "
                  "line (also called linear regression). with_confidence_band=True shades where the true "
                  "line very likely is (the 95 % confidence interval). show_equation=True writes its "
-                 "equation and R² (1 means the dots sit right on the line, 0 means no pattern at all)."),
+                 "equation and R² (1 means the dots sit right on the line, 0 means no pattern at all). "
+                 "The 54 dots come from 18 children, three each, so this line is a picture, not a test: the "
+                 "band would be right for 54 different children."),
                 ('chart.save("lesson5_fit.png")', "Save it."),
             ]),
             ("A density curve is a smooth histogram: high where many values are.", [
@@ -4014,7 +4016,8 @@ LESSONS = [
                 ('marks = sdata.get_example("marks")', "Get the marks table."),
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_dots(x="hours", y="marks")', "Dots of hours and marks."),
-                ("chart.fit_line()", "Add a fit line."),
+                ("chart.fit_line()", "Add a fit line. Each child has three dots here (one for each subject), so "
+                                     "read the line as a picture, not as a test."),
                 ('chart.draw_one_chart_for_each_group_in("class")', "Make one small chart for each class, with the same "
                                                  "axes so they are easy to compare."),
                 ('chart.save("lesson7_one_chart_per.png")', "Save it."),
@@ -4169,7 +4172,8 @@ LESSONS = [
                                              "colour bar, read from the chart itself."),
                 ('chart.save("lesson8_true_shape.png")', "Save it."),
             ]),
-            ("A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the "
+            ("Leave this out, or first install the extra: pip install \"simplydata[web]\". "
+             "A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the "
              "legend to hide a group. The numbers are the picture's own: matplotlib draws the chart, and the web "
              "page shows what it drew.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -4187,7 +4191,7 @@ LESSONS = [
                 ('marks = sdata.get_example("marks")', "Get the marks table."),
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_hexagon_bins(x="hours", y="height", with_bins=8)',
-                 "About 8 hexagons across; the darker, the more students."),
+                 "About 8 hexagons across; the lighter (yellower), the more students. The colour bar gives the numbers."),
                 ("chart.draw_rectangle(x_between=[5, 7], y_between=[145, 155], hollow=True)",
                  "An outline round the busiest part."),
                 ('chart.use_background_colour("ivory")', "A soft colour behind the hexagons."),
@@ -4266,7 +4270,7 @@ LESSONS = [
                 chart.write_title_on_top("Forest in four countries")
                 chart.label_x("Year")
                 chart.label_y("Forest (% of the land)")
-                chart.write_note("Applia loses the most", x=2016, y=50, with_arrow=True)
+                chart.write_note("Cherria loses the most", x=2004, y=71, with_arrow=True)
                 chart.save("lesson8_forest.png")"""),
              "Another table, with a title, both axis names and a note with an arrow."),
             (_sx("""\
@@ -4559,7 +4563,7 @@ LESSONS = [
             "what long and wide tables are",
         ],
         parts=[
-            ("Real data often has empty cells. The practice tables have none, so we make some first.", [
+            ("Real data often has empty cells. The marks table has none, so we make some first.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("marks"))', "Make a table of the marks."),
                 ('table.replace_values_in("marks", [61, 73], with_value=None)', "Make every mark of 61 "
@@ -4925,9 +4929,10 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
+                table.keep_rows_where("subject", is_equal_to="Maths")
                 table.find_correlation_between("height", "marks")"""),
-             "No: r = 0.03, very close to 0. Even with truly no link, a link this strong would turn up in "
-             "about 83 of 100 studies (p = 0.83)."),
+             "Keep the Maths rows, so that each child counts once. The data show no clear link: r = -0.02 (95 % CI "
+             "-0.49 to 0.45, p = 0.93). With only 18 children they cannot rule one out."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
@@ -5031,7 +5036,8 @@ LESSONS = [
                 ('chart.draw_heatmap()', "One square for each well."),
                 ('chart.save("lesson13_wells.png")', "Save it."),
             ]),
-            ("Sea temperatures by month: a block with dates, saved and read as a netCDF file.", [
+            ("Leave this out, or first install the extra: pip install \"simplydata[xarray]\". "
+             "Sea temperatures by month: a block with dates, saved and read as a netCDF file.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('dates = sdata.make_run_of_dates("2010-01", how_many=36, every="month")', "36 months, one date each."),
                 ("temps = sdata.make_random_numbers(of_shape=(36, 4, 5), average=12, standard_deviation=2, "
@@ -5236,7 +5242,9 @@ LESSONS = [
                  "p = 0.31)."),
                 ('school = sdata.table(sdata.get_example("school"))', "A table of pupils."),
                 ('school.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})',
-                 "Did 60 % eat breakfast, as a survey said? 115 of 180 is close enough (p = 0.29)."),
+                 "Did 60 % eat breakfast, as a survey said? 115 of 180 is 63.9 %. If 60 % were true, a difference "
+                 "this big would turn up in about 29 of 100 studies (p = 0.29), so the data cannot tell it from "
+                 "60 %."),
                 ('school.compare_percent_to("passed", value="yes", percent=50)',
                  "Did half the pupils pass? 43.3 % did; if truly half passed, a difference this big would "
                  "turn up in about 9 of 100 studies (p = 0.086), so the data cannot tell."),
@@ -5299,7 +5307,8 @@ LESSONS = [
         task=[
             'Compare the classes on the science marks only (keep_rows_where("subject", is_equal_to="Science")). '
             "Could the differences be chance?",
-            'Is the average temperature different between the cities of sdata.get_example("weather")?',
+            'Is the temperature different between the cities of sdata.get_example("weather")? The same 12 months were '
+            "measured in each city.",
             'Fit a straight line of "forest" against "year" in sdata.get_example("growth") for one country.',
             'Make the table of one average mark per child (children, as in part 3), remove the rows with outliers '
             'in "marks" for_each_group_in="class", then compare the classes again. Did the answer '
@@ -5317,11 +5326,13 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
-                table.compare_averages_of("temperature", for_each_group_in="city")
-                table.compare_each_pair_of("temperature", for_each_group_in="city")"""),
-             "Yes: if the cities truly had the same average, differences this big would turn up in "
-             "fewer than 1 in 1000 studies (p = 0.0002). compare_each_pair_of then shows which "
-             "cities differ from each other."),
+                table.keep_columns("month", "city", "temperature")
+                table.spread_into_columns(names_from="city", values_from="temperature")
+                table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")"""),
+             "Yes. The same 12 months were measured in each city, so the months are matched: make one column "
+             "for each city, then compare them within each month, as in example 8. If the cities truly did not "
+             "differ, differences this big would turn up in fewer than 1 in 10,000 studies (chi-square = 24.0, "
+             "p < 0.0001). The median is 17.0 degrees in Sunnyvale, 10.3 in Rainbridge and 1.00 in Frostby."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("growth"))
@@ -5354,9 +5365,8 @@ LESSONS = [
             "how to hand your table to pandas or Polars, and back",
         ],
         parts=[
-            ("A whole analysis with one question: do children who study longer get better marks, "
-             "and do the classes differ? One table feeds two charts, and the two charts become "
-             "one figure.", [
+            ("A whole analysis with one question: do the marks differ between the classes? The chart also shows "
+             "the hours of study. One table feeds two charts, and the two charts become one figure.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("marks"))', "Open the data. For your own file: "
                                                           'sdata.table("results.xlsx").'),
@@ -5436,8 +5446,9 @@ LESSONS = [
             "simplydata words never need as_pandas(); it is only for other tools.",
         ],
         task=[
-            'Do a whole analysis of sdata.get_example("weather"): look at it, compare the average rain '
-            'for_each_group_in="city", draw the rain of each city as boxes, and save the chart and the table.',
+            'Do a whole analysis of sdata.get_example("weather"): look at it, find the average rain '
+            'for_each_group_in="city", draw the rain of each city as boxes, and save the chart and the table. Then '
+            "test whether the rain of the cities differs: the same 12 months were measured in each city.",
             "Make a second chart of the temperature, then put the two charts together with "
             "sdata.put_side_by_side(..., with_letters=True).",
             "Read the show_steps() of your table out loud. Would someone else understand what you did?",
@@ -5449,16 +5460,19 @@ LESSONS = [
                 table.describe_columns()
                 table.remove_columns("wind_direction", "wind_speed")
                 table.find_average_of("rain", for_each_group_in="city")
-                table.compare_averages_of("rain", for_each_group_in="city")
                 chart = table.start_chart()
                 chart.draw_boxes(x="city", y="rain")
                 chart.draw_all_dots(x="city", y="rain")
                 chart.label_y("Rain (mm)")
                 chart.save("lesson15_rain_boxes.png")
-                table.save("lesson15_weather.xlsx")"""),
+                table.save("lesson15_weather.xlsx")
+                table.keep_columns("month", "city", "rain")
+                table.spread_into_columns(names_from="city", values_from="rain")
+                table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")"""),
              "Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale "
-             "(26); if the cities truly had the same rain, differences this big would turn up in fewer "
-             "than 1 in 10,000 studies (p < 0.0001)."),
+             "(26). The same 12 months were measured in each city, so the months are matched: one column for each "
+             "city, then compare_matched_columns. If the cities truly had the same rain, differences this big would "
+             "turn up in fewer than 1 in 10,000 studies (chi-square = 20.7, p < 0.0001)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
@@ -5970,7 +5984,7 @@ LESSONS = [
                 import simplydata as sdata
                 sdata.find_where_biggest("x * (10 - x)", between=[0, 10])
                 sdata.solve("x**2 = 2", between=[0, 2])"""),
-             "find_biggest gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2."),
+             "find_where_biggest gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("toxicity"))
@@ -6121,7 +6135,9 @@ LESSONS = [
                  "Four pictures of the same model. Here the residuals lie in an even band around 0, the dots "
                  "follow the Q-Q line, the scale-location line is flat, and the dashed Cook's distance lines lie "
                  "outside the leverage picture: no row comes near them. The variance inflation factors are "
-                 "1.00: hours and breakfast are not linked."),
+                 "1.00: hours and breakfast are not linked. The printout also flags the straight line (Harvey-Collier "
+                 "test, p = 0.007). That test reads the rows in table order, and this table is sorted by school, so "
+                 "the flag can come from the schools: picture 1 shows no curve."),
                 ('charts.save("lesson21_checks.png")', "Save the page of pictures."),
             ]),
             ("Some rows pull a model more than others. show_rows_that_pull_model lists them, the strongest "
@@ -6224,7 +6240,8 @@ LESSONS = [
                 table.check_model_of("marks", using=["hours", "breakfast"])
                 table.compare_models("marks", using=["hours", "breakfast"], against=["hours", "breakfast", "sleep"])"""),
              "Yes: on the 161 rows with every value, sleep helps (F = 10.2, p = 0.002) and the AIC drops by "
-             "8.17."),
+             "8.17. The printout of the check flags the straight line (Harvey-Collier test, p = 0.007), but that "
+             "test follows the order of the rows, which are sorted by school; picture 1 shows no curve."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
@@ -6453,7 +6470,8 @@ LESSONS = [
                  "window, so they are empty (as R stats::filter(x, rep(1 / 31, 31), sides = 2))."),
                 ("chart = table.start_chart()", "Start a chart."),
                 ('chart.draw_lines(x="date", y="nitrate_smoothed", colour="station")',
-                 "The smoothed nitrate, one line per station: Station A creeps up, Station B goes down."),
+                 "The smoothed nitrate, one line per station: Station A creeps up; Station B drops suddenly in "
+                 "spring 2025."),
                 ('chart.save("nitrate.png")', "Save it."),
             ]),
             ("Is there a steady trend? find_trend_of gives the slope (Sen's slope, the middle of the "
@@ -6461,7 +6479,9 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("river"))', "The river table."),
                 ('table.find_trend_of("nitrate", sorted_by="date", for_each_group_in="station")',
-                 "Station A rises by 0.0708 a year (p = 0.003); Station B falls by 0.927 a year (p < 0.0001). "
+                 "Station A rises by 0.0708 a year (p = 0.003). For Station B the word prints a fall of 0.927 a year, "
+                 "but look at the chart: the nitrate fell in one step in spring 2025, so a yearly slope does not "
+                 "describe it. Always draw a series before you test its trend. "
                  "R's trend::sens.slope() and trend::mk.test() give the same numbers."),
             ]),
         ],

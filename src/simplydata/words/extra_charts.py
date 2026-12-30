@@ -635,7 +635,7 @@ class ExtraChartWords:
     # -------------------------------------------------------------- chart types
     @friendly(others={"gridsize": "with_bins"})
     def draw_hexagon_bins(self: _Same, x=None, y=None, with_bins=HEXAGONS_ACROSS, transparency=None) -> _Same:
-        """Many dots counted in hexagons: the darker, the more dots.
+        """Many dots counted in hexagons: the lighter (yellower), the more dots.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_hexagon_bins(x="hours", y="height")
 

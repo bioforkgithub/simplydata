@@ -743,3 +743,115 @@ def test_new_numbers_words_are_exported():
     assert callable(sdata.show_all_words) and callable(sdata.table)  # functions, not the subpackages
     for name in ("number_list", "number_grid", "make_random_numbers", "Numbers", "NumberGrid"):
         assert name in sdata.__all__
+
+
+# ---------------------------------------------------------------- the lessons say what the data say
+def _lesson(title):
+    return next(lesson for lesson in learn.LESSONS if lesson["title"].startswith(title))
+
+
+def _printed_by_lesson(code, folder, monkeypatch, capsys):
+    capsys.readouterr()
+    _run(code, folder, monkeypatch)
+    return " ".join(capsys.readouterr().out.split())
+
+
+def _example(lesson, start):
+    """(intro, program, comments) of the example whose intro or comments hold a sentence."""
+    for intro, steps in lesson["parts"]:
+        comments = " ".join(comment for _, comment in steps)
+        if start in intro + " " + comments:
+            return intro, "\n".join(code for code, _ in steps), comments
+    raise AssertionError(f"no example says {start!r}")
+
+
+def test_the_note_on_the_forest_chart_names_the_country_that_loses_the_most():
+    code = _lesson("Hard tricks")["solutions"][1][0]
+    named = re.search(r'write_note\("(\w+) loses the most"', code)[1]
+    growth = sdata.table(sdata.get_example("growth")).as_pandas().sort_values("year").groupby("country")["forest"]
+    assert named == (growth.first() - growth.last()).idxmax()
+
+
+def test_the_drop_of_station_b_is_a_step_and_the_lesson_says_so():
+    river = sdata.table(sdata.get_example("river")).as_pandas()
+    river = river[river["station"] == "Station B"].assign(date=lambda d: pd.to_datetime(d["date"]))
+    before, after = river[river["date"] < "2025-03-15"], river[river["date"] >= "2025-05-01"]
+    assert before["nitrate"].mean() - after["nitrate"].mean() > 1.4, "one big step"
+    for part in (before, after):  # and no fall before or after it
+        year = (part["date"] - part["date"].min()).dt.days / 365.25
+        assert year.corr(part["nitrate"]) > 0
+    _, _, comments = _example(_lesson(learn.TIME_SERIES_LESSON), "0.927")
+    assert "fell in one step in spring 2025" in comments and "Always draw a series" in comments
+    assert "drops suddenly in spring 2025" in _example(_lesson(learn.TIME_SERIES_LESSON), "The smoothed nitrate")[2]
+
+
+@pytest.mark.parametrize("title, which, said, printed", [
+    ("Tables: summaries", 2, "r = -0.02 (95 % CI -0.49 to 0.45, p = 0.93)", "r = -0.02 (Pearson, 18 rows)"),
+    ("Statistical tests", 1, "chi-square = 24.0, p < 0.0001", "chi-square = 24.0"),
+    ("Statistical tests", 1, "17.0 degrees in Sunnyvale, 10.3 in Rainbridge and 1.00 in Frostby",
+     '17.0 in "Sunnyvale", 10.3 in "Rainbridge" and 1.00 in "Frostby"'),
+    ("A whole analysis", 0, "chi-square = 20.7, p < 0.0001", "chi-square = 20.7"),
+    ("Working with a model", 0, "Harvey-Collier test, p = 0.007", "(p = 0.007)"),
+])
+def test_lesson_answers_give_the_numbers_that_are_printed(title, which, said, printed, tmp_path, monkeypatch, capsys):
+    code, explain = _lesson(title)["solutions"][which]
+    assert said in explain
+    assert printed in _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+
+
+def test_a_large_p_value_is_not_read_as_a_good_fit(tmp_path, monkeypatch, capsys):
+    _, code, comments = _example(_lesson("Statistical tests"), "as a survey said?")
+    assert "close enough" not in comments and "the data cannot tell it from 60 %" in comments
+    assert "115 of 180 is 63.9 %" in comments and round(100 * 115 / 180, 1) == 63.9
+    assert "about 29 of 100 studies" in comments
+    assert "about 29 of 100 studies" in _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+
+
+def test_the_whole_analysis_asks_the_question_it_answers():
+    intro, code, _ = _example(_lesson("A whole analysis"), "with one question")
+    assert "do the marks differ between the classes?" in intro and "study longer" not in intro
+    assert 'compare_averages_of("marks", for_each_group_in="class")' in code
+
+
+def test_the_lesson_on_empty_cells_says_which_table_has_none():
+    intro, code, _ = _example(_lesson("Tables: clean the data"), "Real data often has empty cells")
+    assert "The marks table has none" in intro and 'get_example("marks")' in code
+    assert not sdata.table(sdata.get_example("marks")).as_pandas().isna().any().any()
+    assert sdata.table(sdata.get_example("shop")).as_pandas().isna().any().any(), "so 'the practice tables' was false"
+
+
+def test_words_named_in_an_answer_are_the_words_of_its_program():
+    code, explain = _lesson("Fitting curves")["solutions"][2]
+    assert "sdata.find_where_biggest(" in code and explain.startswith("find_where_biggest gives 25")
+
+
+def test_a_line_through_three_dots_per_child_is_called_a_picture():
+    """The marks table has 54 rows of 18 children: a line through them is no test on 54 children."""
+    marks = sdata.table(sdata.get_example("marks")).as_pandas()
+    assert (len(marks), marks["name"].nunique()) == (54, 18)
+    assert "The 54 dots come from 18 children" in _example(_lesson("Statistics: averages"), "Add the best straight")[2]
+    assert "Each child has three dots" in _example(_lesson("Several charts together"), "Add a fit line")[2]
+
+
+@pytest.mark.parametrize("title, extra", [("Hard tricks", "web"), ("Numbers: lists and grids", "xarray")])
+def test_an_example_that_needs_an_extra_says_so_first(title, extra):
+    number, (intro, _) = next((i, part) for i, part in enumerate(_lesson(title)["parts"], 1) if f"simplydata[{extra}]" in part[0])
+    assert number == 6 and intro.startswith("Leave this out, or first install the extra: pip install ")
+
+
+def test_the_hexagon_texts_follow_the_real_colours():
+    """With the usual colours the fullest hexagon is the lightest: the word, lesson 8 and the book say so."""
+    marks = sdata.table(sdata.get_example("marks"))
+    figure = sdata.chart(marks).draw_hexagon_bins(x="hours", y="height", with_bins=8).as_matplotlib()
+    hexagons = next(c for axes in figure.axes for c in axes.collections if type(c).__name__ == "PolyCollection")
+    counts = hexagons.get_array()
+    red, green, blue, _ = hexagons.cmap(hexagons.norm([counts.min(), counts.max()])).T
+    few, many = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    plt.close("all")
+    assert counts.max() > counts.min() and many > few + 0.3
+    assert red[1] > 0.8 and green[1] > 0.8 and blue[1] < 0.4, "the fullest is yellow"
+    texts = [sdata.Chart.draw_hexagon_bins.__doc__, _example(_lesson("Hard tricks"), "hexagons across")[2],
+             re.sub(r'"\s+"', "", (ROOT / "docs" / "book" / "steps.py").read_text(encoding="utf-8")
+                    .split("small hexagons: ")[1][:90])]
+    for text in texts:
+        assert "the lighter (yellower), the more" in text and "the darker, the more" not in text

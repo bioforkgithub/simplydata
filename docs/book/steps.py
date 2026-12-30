@@ -2010,8 +2010,8 @@ STEPS = {
         'hill = sdata.chart(table)\nhill.draw_surface(x="east", y="north", z="height")\nhill.save("surface.png")'),
     "draw_hexagon_bins": Step(
         "Count dots in hexagons",
-        "When many dots fall on each other, draw_hexagon_bins() counts them in small hexagons: the darker, the more "
-        "dots. Here the dots are the heights of the island from west to east.",
+        "When many dots fall on each other, draw_hexagon_bins() counts them in small hexagons: the lighter "
+        "(yellower), the more dots. Here the dots are the heights of the island from west to east.",
         "drawing a hexagonal binning plot.",
         'hexes = sdata.chart(table)\nhexes.draw_hexagon_bins(x="east", y="height", with_bins=10)\nhexes.save("hexagons.png")'),
     "sdata.pick_colours_with_sliders": Step(
