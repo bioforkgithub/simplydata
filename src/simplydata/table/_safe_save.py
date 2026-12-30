@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import gc
+import math
 import os
 import re
 import secrets
@@ -188,6 +189,17 @@ def note_short_seconds(frame, file_kind):
               "are not in the file; a .csv or .parquet file keeps them.")
 
 
+def note_infinite_numbers(frame):
+    """JSON has no infinite numbers: pandas to_json writes null for them, as for an empty cell."""
+    import narwhals as nw
+
+    names = [n for n, kind in frame.schema.items() if (kind.is_float() or kind == nw.Object)
+             and any(isinstance(v, float) and math.isinf(v) for v in frame[n].to_list())]
+    if names:
+        print(f"Note: {_some(names)} hold{'s' if len(names) == 1 else ''} infinite numbers, which a JSON file cannot "
+              "hold, so those cells are empty in the file; a .csv or .parquet file keeps them.")
+
+
 def note_shortened_numbers(frame, coloured=False):
     """A web page shows decimals in pandas' own form, about 6 digits after the point (a coloured table: always 6)."""
     import pandas as pd
@@ -197,7 +209,7 @@ def note_shortened_numbers(frame, coloured=False):
         if kind.is_float():
             cells = frame[name].drop_nulls().to_pandas().dropna()
             shown = (cells.map("{:.6f}".format) if coloured else
-                     cells.to_string(index=False, header=False).splitlines()) if len(cells) else []
+                     [line.strip() for line in cells.to_string(index=False, header=False).splitlines()]) if len(cells) else []
             if (pd.to_numeric(pd.Series(list(shown), dtype=object), errors="coerce").to_numpy(dtype=float)
                     != cells.to_numpy(dtype=float)).any():
                 names.append(name)

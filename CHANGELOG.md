@@ -31,7 +31,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - `sdata.find_where_smallest()` and `find_where_biggest()` say that a narrow dip or peak would be missed when the formula
   gave one value everywhere.
 - New notes, for what pandas, Polars, Excel or Stata do: a total or formula past the biggest whole number; long IDs that lose
-  digits next to an empty cell, in Excel and in Stata; text that begins with "=" and becomes a formula in Excel; the results
+  digits next to an empty cell, in Excel and in Stata; text that begins with "=" and becomes a formula in Excel; infinite
+  numbers, which are empty cells in .json and .jsonl files; the results
   of formulas on the other sheets of a workbook; dates read back as text; parts of a second; time zones in DuckDB.
 - Plain advice instead of an error of the parent package: an empty file, a file in another encoding (the encoding is looked
   up in the file), text and numbers in one column, two columns of one name. `undo()` says when its 30 steps are used up.

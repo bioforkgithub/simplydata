@@ -837,6 +837,29 @@ def test_a_web_page_table_keeps_letters_and_says_shortened_numbers(fast, tmp_pat
     assert "shortened" not in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("ending", ["json", "jsonl"])
+def test_infinite_numbers_that_json_leaves_empty_are_said(fast, ending, tmp_path, capsys):
+    df = pd.DataFrame({"p": [float("inf"), -float("inf"), 1.0], "q": [1.5, None, 2.0]})
+    table = sdata.table(df, fast=fast)
+    table.save(tmp_path / f"p.{ending}")
+    said = capsys.readouterr().out
+    assert 'Note: "p" holds infinite numbers' in said and '"q"' not in said
+    assert sdata.table(tmp_path / f"p.{ending}").as_pandas()["p"].isna().tolist() == [True, True, False]  # as pandas
+    for kept in ("csv", "parquet"):  # the two file types the note names
+        table.save(tmp_path / f"p.{kept}")
+        assert sdata.table(tmp_path / f"p.{kept}", fast=fast).as_pandas()["p"].tolist() == df["p"].tolist()
+    capsys.readouterr()
+    table.keep_columns("q").save(tmp_path / f"q.{ending}")
+    assert "infinite" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_web_page_shows_infinite_numbers_whole(fast, tmp_path, capsys):
+    sdata.table({"p": [float("inf"), -float("inf"), 1.0]}, fast=fast).save(tmp_path / "p.html")
+    assert "shortened" not in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("ending", ["xlsx", "dta"])
 def test_digits_and_parts_of_a_second_a_file_cannot_keep_are_said(ending, tmp_path, capsys):  # S7, SMALL 7
     df = pd.DataFrame({"id": [9007199254740993], "t": pd.to_datetime(["2026-01-01 10:00:00.123456"])})
