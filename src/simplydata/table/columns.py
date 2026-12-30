@@ -1721,7 +1721,7 @@ class ColumnWords:
           table.add_column("study_and_marks", by_adding=["hours", "marks"])
           table.add_column("half", from_column="marks", divide_by=2)
           table.add_column("school", value="Hill School")         same value in every row
-          table.add_column("id", value=[1, 2, 3])                 one value for each row (a list, a range or numbers)
+          table.add_column("id", value=range(1, 55))              one value for each row (a list, a range or numbers)
           table.add_column("notes", value=None)                   an empty column
           table.add_column("marks_per_hour", "marks / hours")     calculator style
           table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")
@@ -1737,6 +1737,8 @@ class ColumnWords:
         interval(start, end) %/% months(1); for a decimal number of months, divide the days by 30.44); "milliseconds",
         "microseconds" and "nanoseconds" count the parts of a second (Polars dt.total_milliseconds() ..., on both
         engines, in whole numbers):
+          table = sdata.table({"start": ["2026-03-01 08:00"], "end": ["2026-03-02 09:30"]})
+          table.turn_into_dates(["start", "end"])
           table.add_column("hours", by_subtracting=["end", "start"], counted_in="hours")
         A date some time later or earlier: from_column= a date column with plus= or minus= a number
         and a unit, "30 days", "2 weeks", "1 month", "1 year" or "12 hours" (pandas + pd.DateOffset(months=1),
@@ -1754,6 +1756,7 @@ class ColumnWords:
         every="month" (or "hour", "day", "week", "quarter", "year") groups a date column in for_each_group_in= by its
         month, as find_summary_of(every=) does, and gives each row a value from its own month (pandas
         resample("MS").transform, Polars over(dt.truncate("1mo"))):
+          table = sdata.get_example("shop")
           table.add_column("share", "sales / total(sales) * 100", for_each_group_in="date", every="month")
 
         by_running= runs a function you wrote once for each row. This is ordinary Python:
@@ -2366,9 +2369,11 @@ class ColumnWords:
         file), and a list its values joined with ";". A record (struct) column, as Parquet files and Polars keep
         them, splits the same way without written_as=. As Polars str.json_decode() and unnest() on both engines
         (pandas json_normalize gives the same columns):
+          table = sdata.table({"raw": ['{"site": "N1", "depth": 5}', '{"site": "N2", "depth": 10}']})
           table.split_column("raw", written_as="json")
         from_the_end=True splits at the last separators instead, so the first new column keeps the rest of the
         text (pandas str.rsplit, on both engines; with two columns it is str.rpartition without the separator):
+          table = sdata.table({"file": ["fjord.2026.csv", "rain.csv"]})
           table.split_column("file", separator=".", into=["name", "ending"], from_the_end=True)
         """
         step = "split_column"
@@ -2578,16 +2583,20 @@ class ColumnWords:
         every_match=True with matches_pattern= keeps every piece that fits, not only the first, joined with ";"
         (separator= for another mark), as pandas str.findall and Polars str.extract_all; split_into_rows then
         gives one row for each piece:
+          table = sdata.table({"note": ["blaTEM1 and blaCTX", "none"]})
           table.add_column_with_part_of_text("genes", from_column="note", matches_pattern=r"bla[A-Z]+\\d*",
                                              every_match=True)
         position_of="an" gives where a piece of text starts, counting from 0 as in Python, and an empty cell where
         it is not found (pandas str.find and Python str.find, which give -1 there; capital letters matter):
+          table = sdata.get_example("marks")
           table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")
         from_json_path="site.name" gives one value out of JSON text in each cell (the field names joined with dots),
         as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
         engines):
+          table = sdata.table({"raw": ['{"site": {"name": "Inner fjord"}}']})
           table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
         from_the_end=True with position_of= gives where the last one starts (pandas str.rfind):
+          table = sdata.get_example("marks")
           table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
         """
         step = "add_column_with_part_of_text"
@@ -2774,23 +2783,30 @@ class ColumnWords:
           table = sdata.get_example("weather")
           table.add_rolling_column("rain_3_months", from_column="rain", window=3, show="total",
                                    for_each_group_in="city", sorted_by="month_number")
+
         window="7 days" (or "12 hours", "2 weeks") is a window of time ending at this row's date: this
         day and the 6 days before, with whatever readings fall in it (sorted_by= a date column; empty
-        cells are left out), as pandas rolling("7D"). centre=True puts the window's middle on the row (an odd window such as 7), as R
-        stats::filter(x, rep(1/7, 7), sides = 2).
+        cells are left out), as pandas rolling("7D"). centre=True
+        puts the window's middle on the row (an odd window such
+        as 7), as R stats::filter(x, rep(1/7, 7), sides = 2). center= is the same option in American spelling.
+
         show="first", "last", "count of different values", "rank" (the place of this row's value in its window, 1 for
         the smallest, ties sharing the average place) and "standard error" (pandas rolling().first(), last(),
-        nunique(), rank(), sem(); Polars rolling_rank and, with window="7 days", rolling_rank_by):
+        nunique(), rank(), sem(); Polars rolling_rank and, with window="7 days", rolling_rank_by). With the shop table:
+          table = sdata.get_example("shop")
           table.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank", sorted_by="date")
+
         by_running= runs a function you wrote on each window: it gets the window's filled values as NumPy numbers
         (values.mean() works) and gives back one number (pandas rolling().apply(f, raw=True), Polars rolling_map):
           def my_range(values):
               return max(values) - min(values)
           table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)
+
         window_shape="hann" (or "triangle", "hamming", ("gaussian", 2) ...: the windows of sdata.make_window_shape)
         weighs the rows of each window, high in the middle (pandas rolling(win_type=) with SciPy's windows), with
         show="average", "total", "variance" or "standard deviation". Give centre=True too, so the high middle sits
         on the row itself (a trailing hann window of 3 rows weighs only the row before).
+
         weights="exponential" with half_life=, span= or alpha= (as on add_smoothed_column) gives the exponentially
         weighted "standard deviation", "variance", "total", "correlation" or "covariance" of all the rows so far
         (pandas ewm(), Polars ewm_std, ewm_var, ewm_sum); the weighted average itself is add_smoothed_column(
@@ -2803,13 +2819,16 @@ class ColumnWords:
         Polars ewm_sum_by).
           table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10,
                                    show="standard deviation", sorted_by="date")
+
         needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
         without it a window of rows must be full, and a window of time or exponential weights needs one value.
+
         show="slope" (with from_column= and with_column=) gives the slope of the straight line of from_column on
         with_column in each window of rows, how much from_column changes for one more of with_column, as fit_line
         (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); weight_of_each_row="w"
         lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
-          table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
+          table.add_rolling_column("sales_per_customer", from_column="sales", with_column="customers", window=60,
+                                   show="slope", for_each_group_in="shop")
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
@@ -3616,6 +3635,7 @@ class ColumnWords:
         table.gather_into_rows(["temperature", "rain"])
         Instead of a list, starts_with=, ends_with= or matches_pattern= (a regular expression) choose
         the columns by their names, as in keep_columns:
+          table = sdata.get_example("clinic")
           table.gather_into_rows(starts_with="pain_week_", names_to="week", values_to="pain")
         (pandas melt(value_vars=[the columns whose names start so]), Polars unpivot(on=cs.starts_with(...))).
         """
@@ -3685,13 +3705,17 @@ class ColumnWords:
         shops), simplydata stops and names them, and nothing is averaged without your word. show=
         says how to combine them: "average", "total", "median", "smallest", "biggest" or "count" (the filled cells)
         (pandas pivot_table(aggfunc=), Polars pivot(aggregate_function=)):
+          table = sdata.get_example("fruit")
           table.spread_into_columns(names_from="fruit", values_from="count", show="total")
         A pair that never appears stays an empty cell, for every show=. The values of rows with an
         empty cell in names_from go into a new column called "(empty)" (as in the cross tables of
         across=), and a note says how many rows that was.
         How it differs from swap_rows_and_columns: swap flips the whole table; spread turns one
         column's values into new columns. For a table of name, subject and marks:
+          table = sdata.get_example("marks")
+          table.keep_columns("name", "subject", "marks")
           table.spread_into_columns(names_from="subject", values_from="marks")   one row per name, a column per subject
+          table.undo()
           table.swap_rows_and_columns()                                          a column per row, a row per column
         """
         example = ('For example: table.spread_into_columns(names_from="city", values_from="temperature")'
@@ -3855,7 +3879,10 @@ class ColumnWords:
         The same word flips a grid of numbers: grid.swap_rows_and_columns().
         How it differs from spread_into_columns: swap flips the whole table; spread turns one
         column's values into new columns. For a table of name, subject and marks:
+          table = sdata.get_example("marks")
+          table.keep_columns("name", "subject", "marks")
           table.swap_rows_and_columns()                                          a column per row, a row per column
+          table.undo()
           table.spread_into_columns(names_from="subject", values_from="marks")   one row per name, a column per subject
         Undo with table.undo().
         """

@@ -99,6 +99,10 @@ def test_non_inferiority(groups, engine, capsys):
     assert got["answer"] == "the data cannot tell"
     out = capsys.readouterr().out
     assert "b is not lower than a by more than 1" in out
+    # the printed R line is the same test: R 4.6.2 t.test(b, a, mu = -1, alternative = "greater") gives this p too. TOSTER
+    # 0.8.6 t_TOST(b, a, eqb = 1) gives it as "TOST Lower" with hypothesis = "EQU"; with "MET", which the line named
+    # before, that row is 0.036267965704670, the opposite question (is b lower by MORE than 1?)
+    assert 't.test(mu = 1, alternative = "less") on a minus b' in out and "MET" not in out
     # the side must be chosen beforehand; simplydata cannot know that it was (review of chapter 14, 2026-12-16)
     assert "one-sided, which must be chosen before seeing the data." in out and "as you asked" not in out
     t = make(pd.DataFrame({"x": A}), engine)

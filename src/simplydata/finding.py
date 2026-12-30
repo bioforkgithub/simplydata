@@ -25,8 +25,8 @@ Unlike R lpSolve::lp(), names are NOT assumed to be 0 or more: give the rule "x 
 between=) when they must be. find_biggest finds the smallest value of minus the formula.
 
 solve(): one name and between=: the difference of the two sides on 1000 steps across the
-range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign, as R
-rootSolve::uniroot.all(); solutions closer together than one step can be missed. One name and start=:
+range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign (as R
+rootSolve::uniroot.all()); two solutions inside one step can be missed. One name and start=:
 the secant method from the start. A polynomial without between= or start=: all its
 solutions, complex ones too (R polyroot()). Several equations: solved exactly when they are
 all straight-line (R solve()), otherwise Powell's hybrid method from start= (R
@@ -1139,7 +1139,7 @@ def find_where_smallest(formula=None, between=None, start=None, rules=None, whol
     (with a straight-line formula and rules). search="whole range" looks everywhere in
     between= instead of near the start. known={"a": 2.1} (or a one-row result table from
     table.fit_formula) fixes some names. The method is decided by what you give and printed
-    (R optimize(), optim(), lpSolve::lp(); see the module notes); test_method= lets experts choose
+    (R optimize(), optim(), lpSolve::lp()); test_method= lets experts choose
     ("nelder-mead", "bfgs", "l-bfgs-b", "conjugate gradient", "powell", "trust region",
     "slsqp", "cobyla", "newton conjugate gradient", "truncated newton"; one name: "brent",
     "golden section"; with search="whole range": "differential evolution", "dual annealing",
@@ -1160,7 +1160,7 @@ def find_where_biggest(formula=None, between=None, start=None, rules=None, whole
     """Find where a formula is biggest, and its value there.
 
     sdata.find_where_biggest("3*x + 2*y", rules=["x + y <= 4", "x + 3*y <= 6", "x >= 0", "y >= 0"])   (12, at x = 4, y = 0)
-    The same options as find_smallest(): between=, start=, rules=, whole_numbers=,
+    The same options as sdata.find_where_smallest(): between=, start=, rules=, whole_numbers=,
     search="whole range", test_method=, known= (a dict, or a one-row result table from
     table.fit_formula, so a fitted curve can be handed straight over). It works by finding
     the smallest value of minus the formula, and prints the biggest. Gives back a one-row
@@ -1283,10 +1283,12 @@ def solve(equations=None, between=None, start=None, test_method=None, known=None
     """Find the values that make an equation true.
 
     sdata.solve("x**3 - 2*x = 5", between=[0, 3])   (x = 2.09455)
-    One equation with one name: between=[low, high] looks on 1000 steps of the range
-    for places where the two sides cross (Brent's method, R uniroot() on each sign change, as
-    rootSolve::uniroot.all(); a narrower range looks closer); start= finds one solution by searching from the start (secant
-    method); a polynomial (only + - * and whole powers) needs neither and gives all its
+    One equation with one name: between=[low, high] finds the solutions in the range
+    where the two sides cross (Brent's method, R uniroot() on each sign change, as
+    rootSolve::uniroot.all()). It looks at 1000 steps across the range, so two solutions closer
+    together than one step can be missed: give a narrower range to look there. start= finds one
+    solution by searching from the start (secant method); a polynomial
+    (only + - * and whole powers) needs neither and gives all its
     solutions, complex ones too (R polyroot()). Several equations in a list:
     sdata.solve(["x + y = 3", "x * y = 2"], start={"x": 0, "y": 1}) (Powell's hybrid method, as
     R nleqslv::nleqslv()); straight-line equations are solved exactly (R solve()).
@@ -1414,7 +1416,9 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
                 f"No crossing of the two sides of {text} was found on {SOLVE_STEPS} steps between {_show(low)} and "
                 f"{_show(high)}; try a wider between=, or a narrower one around a place where you expect a solution.\n"
                 f"(A solution where the curve only touches, like x**2 = 0, has no crossing: "
-                f'sdata.find_where_smallest("abs({formula.left_text} - ({formula.right_text}))", between=...) finds it.)'
+                f'sdata.find_where_smallest("abs({formula.left_text} - ({formula.right_text}))", between=...) finds it. '
+                f"Two crossings closer together than 1 step of {SOLVE_STEPS} across the range can also be missed: give "
+                "a narrower between= where you expect them.)"
             )
         values = ", ".join(_show(r) for r in roots)
         if len(roots) == 1:

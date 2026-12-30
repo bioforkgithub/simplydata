@@ -148,8 +148,8 @@ def check_solution(equation=None, solution=None, known=None):
     """Whether a solution makes an equation true, checked by SymPy.
     answer = sdata.check_solution("dy/dx = y", "y = 3*exp(x)")
 
-    sdata.check_solution("dy/dx = y", "y = 3*exp(x)") gives True: put into the equation, the solution leaves 0 (SymPy
-    checkodesol). An equation with slopes in two letters ("du/dx + du/dy = 0", "u = (x - y)**2") is a partial
+    This gives True: put into the equation, the solution leaves 0 (SymPy checkodesol). An
+    equation with slopes in two letters ("du/dx + du/dy = 0", "u = (x - y)**2") is a partial
     differential equation (checkpdesol); any other equation is checked with checksol: sdata.check_solution("x**2 = 4",
     "x = 2") or with several letters sdata.check_solution("x + y = 3", {"x": 1, "y": 2}). Gives True or False, and
     None when SymPy cannot tell (which simplydata says); what is left over is printed when it is not 0. known= fixes

@@ -5,6 +5,7 @@ from . import Entry
 
 TOLD = "simplydata also says the answer in a sentence, with the method it used."
 TESTED = "simplydata also prints the answer in words, with the test it used, and gives back a one-row result table."
+PAIRS = "simplydata also prints the answer in words, with the test it used, and gives back a table with one row per pair."
 
 
 def _summary(option, measure, call, data="marks", column="marks", tolerance=1e-12, choices=(), also=TOLD,
@@ -323,14 +324,14 @@ ENTRIES = [
                          "test_method=\"epps-singleton\")",
           choices=("SciPy's two points t = (0.4, 0.8) and its small-sample correction.",)),
     _test("table.compare_shape_to", 'test_method="skewness"',
-          'result = table.compare_shape_to("marks", "normal", test_method="skewness")',
-          "stats.skewtest(df[\"marks\"].dropna()).pvalue            # (1)",
-          setup='# compare_shape_to("marks", "normal", test_method="skewness")',
+          MATHS + '\n            result = table.compare_shape_to("marks", "normal", test_method="skewness")',
+          "stats.skewtest(maths[\"marks\"].dropna()).pvalue         # (1)",
+          setup=MATHS_DF + '\n            # compare_shape_to("marks", "normal", test_method="skewness")',
           choices=("D'Agostino's test of the skewness alone, from 8 values (as SciPy skewtest).",)),
     _test("table.compare_shape_to", 'test_method="kurtosis"',
-          'result = table.compare_shape_to("marks", "normal", test_method="kurtosis")',
-          "stats.kurtosistest(df[\"marks\"].dropna()).pvalue        # (1)",
-          setup='# compare_shape_to("marks", "normal", test_method="kurtosis")',
+          MATHS + '\n            result = table.compare_shape_to("marks", "normal", test_method="kurtosis")',
+          "stats.kurtosistest(maths[\"marks\"].dropna()).pvalue     # (1)",
+          setup=MATHS_DF + '\n            # compare_shape_to("marks", "normal", test_method="kurtosis")',
           choices=("the Anscombe-Glynn test of the kurtosis alone (SciPy kurtosistest; its warning below 20 values "
                    "is left out).",)),
     _test("table.compare_counts_to", 'test_method="g"',
@@ -1081,7 +1082,8 @@ ENTRIES += [
         fields=("statistic", "p-value"),
         tolerance=1e-10,
         choices=("McNemar's test with continuity correction, as R mcnemar.test(); p_value_by=\"exact\" gives the "
-                 "exact binomial test on the rows that changed.",),
+                 "exact binomial test on the rows that changed. With as many changes one way as the other nothing is "
+                 "corrected (statistic 0, p-value 1), as in R.",),
         also="simplydata also gives the change in the percent of yes, with its 95 % interval from R exact2x2 "
              "(mcnemarExactDP). " + TESTED,
     ),
@@ -1090,7 +1092,8 @@ ENTRIES += [
 MEADOW_DF = ('df = pd.read_csv("meadow.csv")\n'
              '            north, river, south = (df.loc[df["field"] == f, "buttercup"].astype(float)\n'
              '                                   for f in ("North field", "River field", "South field"))   # (1)')
-MEADOW_ORDER = "the fields in sorted order (North, River, South), so a difference is the first minus the second."
+MEADOW_ORDER = "the fields in sorted order (North, River, South)."
+MEADOW_PAIRS = "the fields in sorted order (North, River, South), so a difference is the first minus the second."
 MEADOW_R = """
     import pandas as pd
     df = pd.read_csv("meadow.csv")
@@ -1257,7 +1260,7 @@ ENTRIES += [
         compare="result",
         fields=("statistic", "p-value", "p-value (Holm)"),
         tolerance=1e-10,
-        choices=(MEADOW_ORDER + " The pairs come in that order too.",
+        choices=(MEADOW_PAIRS + " The pairs come in that order too.",
                  "Welch's t-test for each pair, each with its own spread, as R pairwise.t.test(pool.sd = FALSE).",
                  "Holm's adjustment for the number of pairs, as R pairwise.t.test(p.adjust.method = \"holm\")."),
         also="simplydata also gives each difference with its 95 % interval, and says the result for each pair in a "
@@ -1287,7 +1290,7 @@ ENTRIES += [
         choices=(MEADOW_ORDER,
                  "Tukey's honest significant difference with one pooled spread (the Tukey-Kramer form when the groups "
                  "differ in size), as R TukeyHSD(aov())."),
-        also="simplydata also notes when the biggest standard deviation is more than twice the smallest. " + TESTED,
+        also="simplydata also notes when the biggest standard deviation is more than twice the smallest. " + PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",
@@ -1314,7 +1317,7 @@ ENTRIES += [
         choices=("the groups in sorted order; rstatix gives the second group minus the first, so its difference and "
                  "interval are turned round to give the first minus the second.",),
         python_note=POST_HOC_NOTE,
-        also=TESTED,
+        also=PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",
@@ -1341,7 +1344,7 @@ ENTRIES += [
         choices=("the groups in sorted order; DescTools gives the second group minus the first, so its difference and "
                  "interval are turned round.",),
         python_note=POST_HOC_NOTE,
-        also=TESTED,
+        also=PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",
@@ -1367,7 +1370,7 @@ ENTRIES += [
         choices=("the groups in sorted order; DescTools gives the second group minus the first, so its difference and "
                  "interval are turned round. The p-values are not adjusted for the number of pairs.",),
         python_note=POST_HOC_NOTE,
-        also="simplydata also says in its sentence that the p-values are NOT adjusted. " + TESTED,
+        also="simplydata also says in its sentence that the p-values are NOT adjusted. " + PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",
@@ -1396,7 +1399,7 @@ ENTRIES += [
                  "Holm's adjustment from R's own p.adjust(), as PMCMRplus::kwAllPairsDunnTest(p.adjust.method = "
                  "\"holm\"); FSA's own \"holm\" leaves out Holm's running maximum."),
         python_note=POST_HOC_NOTE,
-        also="simplydata also gives the difference in medians of each pair. " + TESTED,
+        also="simplydata also gives the difference in medians of each pair. " + PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",
@@ -1422,7 +1425,7 @@ ENTRIES += [
                  "SciPy works the p-values out with random numbers, so they are seeded (with_seed=1, printed); R "
                  "multcomp::glht(mcp(group = \"Dunnett\")) can differ in the last digit."),
         also="simplydata also gives each difference with its interval that holds for all the comparisons at once. "
-             + TESTED,
+             + PAIRS,
     ),
     Entry(
         word="table.compare_each_pair_of",

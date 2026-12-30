@@ -323,6 +323,8 @@ class DistributionTableWords:
         of the values must move how far to turn one group into the other (in the column's units; SciPy
         wasserstein_distance, or wasserstein_distance_nd for a list of columns). show="energy distance" gives the
         energy distance (SciPy energy_distance). One row per pair of groups.
+          table = sdata.get_example("marks")
+          table.keep_rows_where("subject", is_equal_to="Maths")
           table.compare_distributions_for("marks", for_each_group_in="class", show="wasserstein distance")
         """
         step = "compare_distributions_for"

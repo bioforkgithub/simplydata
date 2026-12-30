@@ -405,6 +405,15 @@ def test_solve_linear_system(capsys):
         solve(["x + y = 3", "2*x + 2*y = 6"])
 
 
+def test_two_solutions_inside_one_step_are_missed_and_the_message_says_so():
+    """x = 1.0001 and 1.0002 lie inside one of the 1000 steps from 0 to 3: solve() does not see them, and says so."""
+    pair = "sin(x - 1.0001) * sin(x - 1.0002) = 0"
+    with pytest.raises(SimplydataError, match="closer together than 1 step of 1000 across the range can also be missed"):
+        solve(pair, between=[0, 3])
+    assert solve(pair, between=[1, 1.00031]).count_rows() == 2
+    assert "every solution" not in sdata.solve.__doc__
+
+
 def test_solve_errors():
     with pytest.raises(SimplydataError, match="needs an = sign"):
         solve("x**2 + 1")

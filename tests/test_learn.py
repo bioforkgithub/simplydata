@@ -272,7 +272,7 @@ def test_help_finds_number_words(typed, expected, capsys):
 def test_help_table_word_options_hide_internal_details(capsys):
     sdata.help("keep_rows_where")
     out = capsys.readouterr().out
-    assert "  is_above=\n" in out and "not given" not in out and "extra" not in out
+    assert re.search("  is_above= +one of these is needed", out) and "not given" not in out and "extra" not in out
 
 
 def test_help_unknown_word_says_did_you_mean(capsys):

@@ -492,6 +492,7 @@ class MoreTableWords:
         across=["q1", "q2", "q3"] goes from left to right along each row instead, one new column for each
         ("so_far_q1", "so_far_q2", "so_far_q3"), with show="total", "product", "smallest" or "biggest" (pandas
         cumsum(axis=1), Polars cum_sum_horizontal and cum_fold):
+          table = sdata.table({"shop": ["Northgate", "Harbour"], "q1": [10, 7], "q2": [12, 9], "q3": [8, 11]})
           table.add_running_column("so_far", across=["q1", "q2", "q3"], show="total")
         """
         from .windows_groups import running_across, window_function

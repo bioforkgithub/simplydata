@@ -39,7 +39,8 @@ ENTRIES = [
         tolerance=1e-12,
         choices=("in decimals, so a product of whole numbers never wraps round (pandas prod() of int64 would); empty "
                  "cells are left out (pandas prod() and Polars product() skip them).",),
-        also="The product of many values gets big fast: entropy= and the geometric mean are often what is wanted.",
+        also="The product of many values gets big fast; the geometric mean (show=\"geometric mean\") says the "
+             "same on the scale of the values.",
     ),
     Entry(
         word="table.find_summary_of",

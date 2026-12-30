@@ -4216,12 +4216,15 @@ class ModelWords:
         A formula with one = sign is fitted as table.fit_formula() (with its options start=,
         between=, weights= and for_each_group_in=) and its value is added for every row, also rows
         whose left-hand column is empty (as R predict(nls(...), newdata)):
+        table = sdata.get_example("growth")
         table.add_predicted_column("population = a * exp(b * (year - 2000))", for_each_group_in="country")
         using= a fit_formula() result takes its values instead of fitting again.
         using= an explain() result predicts from that model for the rows of this table, new rows included, without
         fitting again (statsmodels res.predict(new) and get_prediction(new).summary_frame(), R predict(m, newdata));
         interval= and for_new_rows= work as above:
-          result = table.explain("marks", using=["hours"]); new = sdata.table({"hours": [2, 6, 10]})
+          table = sdata.get_example("school")
+          result = table.explain("marks", using=["hours"])
+          new = sdata.table({"hours": [2, 6, 10]})
           new.add_predicted_column("marks", using=result)
         show="residuals" adds what is left over after the prediction instead, "residual of marks": the value minus
         the predicted value (statsmodels res.resid, R residuals(m, type = "response")); "left over" means the same:

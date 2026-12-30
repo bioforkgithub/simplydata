@@ -41,6 +41,7 @@ The .tex has no dates in it, so it only changes when the code changes; a test
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import inspect
 import io
@@ -1097,7 +1098,8 @@ def esc(text: str) -> str:
         else:
             out.append(ch)
     text = "".join(out)
-    return text.replace("--", "-{}-").replace("``", "`{}`").replace("''", "'{}'")
+    # one {} between every two of them: a run of four dashes has three such places
+    return re.sub(r"-(?=-)", "-{}", text).replace("``", "`{}`").replace("''", "'{}'")
 
 
 def code(text: str) -> str:
@@ -1373,59 +1375,148 @@ def _lesson(number: int, aliases_lookup) -> str:
 def _options_table(key: str) -> str:
     """The options in the brackets, as sdata.help shows them: "needed", "normally ..." or nothing
     (no fixed value: the text above says what it does)."""
-    func = learn._function(key)
-    if func is None:
+    if learn._function(key) is None:
         return ""
-    params = [p for p in inspect.signature(func).parameters.values()
-              if p.name != "self" and p.kind is not p.VAR_KEYWORD
-              and not (p.kind is p.VAR_POSITIONAL and p.name == "extra")]
-    if not params:
+    rows = learn._option_rows(key)
+    if not rows:
         return r"\wordfield{Options}{none: just write the empty brackets.}"
-    rows = []
-    for p in params:
-        if p.kind is p.VAR_POSITIONAL:
-            rows.append((p.name + "...", "as many as you like, separated by commas"))
-        elif p.default is p.empty:
-            rows.append((p.name, "needed"))
-        elif p.default is None or type(p.default).__name__ == "_NotGiven":
-            rows.append((p.name + "=", ""))
-        else:
-            normal = f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)
-            rows.append((p.name + "=", "normally " + code(normal)))
-    body = "\n".join(f"{code(name)} & {what}\\\\" for name, what in rows)
+    body = "\n".join(f"{code(name)} & " + ("normally " + code(normal) if normal else what) + r"\\"
+                     for name, what, normal in rows)
     return ("\\wordfield{Options}{}\\par\\nopagebreak\n\\begin{optiontable}\n" + body + "\n\\end{optiontable}")
+
+
+_STARTS_LIKE_CODE = re.compile(r"(?:\w+ = )?(?:sdata|charts?|table|numbers|nums|grid|block|page|distribution|formula|system"
+                               r"|curve|density|result|new|everything)"
+                               r"\.\w+\(|\w+ = |def \w+\(|with sdata\.|(?:import|from) \w")
+
+
+def _is_python(text: str) -> bool:
+    try:
+        ast.parse(text)
+    except SyntaxError:
+        return False
+    return True
+
+
+def _end_of_call(text: str) -> int:
+    """Where the code at the start of a text ends: after the last bracket of a call and of the calls joined to it with a
+    dot. 0 when a bracket stays open."""
+    depth, quote, i = 0, None, 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0 and not re.match(r"\s*\.\w+\(|[\[(]", text[i + 1:]):
+                return i + 1
+        i += 1
+    return 0
+
+
+def _code_at(lines: list[str]) -> tuple[str, str, int] | None:
+    """(code, the words after it on its last line, how many lines) when the text starts with code, else None. A call
+    goes on over the lines until its brackets close; a sentence that only starts like code is not code."""
+    first = lines[0].strip()
+    if not _STARTS_LIKE_CODE.match(first):
+        return None
+    if first.endswith(":") and first.startswith(("def ", "with ")):
+        indent = len(lines[0]) - len(lines[0].lstrip())
+        count = 1
+        while count < len(lines) and len(lines[count]) - len(lines[count].lstrip()) > indent:
+            count += 1
+        text = "\n".join(line[indent:] for line in lines[:count])
+        return (text, "", count) if count > 1 and _is_python(text) else None
+    if not re.match(r"(?:\w+ = )?[\w.]+\(", first):
+        return (first, "", 1) if _is_python(first) else None
+    for count in range(1, min(len(lines), 12) + 1):
+        text = "\n".join(line.strip() for line in lines[:count])
+        end = _end_of_call(text)
+        if end:
+            main, rest = text[:end], text[end:]
+            if "\n" in rest or not _is_python(main) or not re.match(r"$| {2,}\S| \(with sdata\.get_example", rest):
+                return None
+            return main, rest.strip(), count
+    return None
+
+
+def doc_pieces(doc: str) -> list[list[tuple[str, str, str]]]:
+    """A docstring as paragraphs of pieces, in order: ("code", the code, the words beside it), ("columns", the left
+    column, the right one) or ("prose", the words, ""). tests/test_docstring_code.py runs the code pieces."""
+    paragraphs = []
+    for block in doc.split("\n\n"):
+        pieces, prose = [], []
+        lines = block.splitlines()
+        i, right_from = 0, None  # right_from: where the right column of the line before starts
+
+        def close():
+            if prose:
+                pieces.append(("prose", " ".join(prose), ""))
+                prose.clear()
+
+        while i < len(lines):
+            stripped = lines[i].strip()
+            indent = len(lines[i]) - len(lines[i].lstrip())
+            if right_from is not None and indent >= right_from:  # the right column goes on
+                kind, left, right = pieces[-1]
+                pieces[-1] = (kind, left, right + " " + stripped)
+                i += 1
+                continue
+            right_from = None
+            code_here = _code_at(lines[i:])
+            columns = re.search(r"\S( {3,})\S", re.sub(r'" +"', lambda m: "_" * len(m[0]), stripped))  # not " " itself
+            if code_here:
+                close()
+                main, beside, count = code_here
+                i += count
+                if beside and beside.count("(") > beside.count(")"):  # words that go on in the next line
+                    pieces.append(("code", main, ""))
+                    prose.append(beside)
+                else:
+                    pieces.append(("code", main, beside))
+                continue
+            i += 1
+            if columns:  # a line set out in two columns: code on the left, what it means on the right
+                close()
+                left, right = stripped[: columns.start(1)], stripped[columns.end(1):]
+                right_from = indent + columns.end(1)
+                pieces.append(("columns", left, " ".join(right.split())))
+            else:
+                prose.append(stripped)
+        close()
+        paragraphs.append(pieces)
+    return paragraphs
+
+
+def _code_lines(source: str) -> str:
+    """Code set line by line as code, each line with its indent."""
+    shown = []
+    for line in source.split("\n"):
+        indent = len(line) - len(line.lstrip())
+        space = rf"\hspace*{{{indent}ex}}" if indent else ""
+        shown.append(space + r"\codeline{" + esc(line.strip()) + "}")
+    return "\\\\{}\n".join(shown)
 
 
 def _doc_text(doc: str) -> str:
     """A docstring as LaTeX: paragraphs of prose, with lines that are only code set as code."""
     paragraphs = []
-    for block in doc.split("\n\n"):
-        pieces, prose = [], []
-        for line in block.splitlines():
-            stripped = line.strip()
-            columns = re.search(r"\S( {3,})\S", stripped)
-            if columns and "(with sdata.get_example" not in stripped:
-                # a line set out in two columns: code on the left, what it means on the right
-                if prose:
-                    pieces.append(rich(" ".join(prose)))
-                    prose = []
-                left, right = stripped[: columns.start(1)], stripped[columns.end(1):]
-                pieces.append(r"\codeline{" + esc(left) + r"}\enspace " + rich(" ".join(right.split())))
-                continue
-            if re.match(r"^(?:sdata|chart|table|numbers|nums|grid|page|distribution|formula)\.\w+\(|^\w+ = ", stripped):
-                if prose:
-                    pieces.append(rich(" ".join(prose)))
-                    prose = []
-                m = re.match(r"^(.*?)\s*(\(with sdata\.get_example\(.*\))?$", stripped)
-                main, with_table = m.group(1), m.group(2)
-                text = r"\codeline{" + esc(main) + "}"
-                if with_table:
-                    text += " " + rich(with_table)
-                pieces.append(text)
+    for found in doc_pieces(doc):
+        pieces = []
+        for kind, text, beside in found:
+            if kind == "prose":
+                pieces.append(rich(text))
+            elif kind == "columns":
+                pieces.append(r"\codeline{" + esc(text) + r"}\enspace " + rich(beside))
             else:
-                prose.append(stripped)
-        if prose:
-            pieces.append(rich(" ".join(prose)))
+                pieces.append(_code_lines(text) + (" " + rich(beside) if beside else ""))
         # {} after the line break: a piece that starts with "[" (a list in an example) is not read as \\[length]
         paragraphs.append("\\\\{}\n".join(pieces))
     return "\n\n".join(p for p in paragraphs if p)
@@ -1450,6 +1541,8 @@ def underneath_entry(key: str):
     return TESTED.get(key)
 
 
+# packages that often only open the table or draw the chart a word works on: named when the box is about them
+SET_THE_STAGE = ("pandas", "Polars", "NumPy", "matplotlib", "seaborn")
 R_ITSELF = ("base", "stats", "utils", "methods", "graphics", "grDevices")  # come with R, so not named beside it
 
 
@@ -1465,7 +1558,9 @@ def underneath_name(key: str) -> str:
     if entry.compare == "none":
         return rich(entry.note)
     parts = []
-    for library, calls in library_calls(entry):
+    found = library_calls(entry)
+    about = [found[0]] + [f for f in found[1:] if f[0] in entry.code or f[0] not in SET_THE_STAGE]
+    for library, calls in about:
         packages = dict.fromkeys(c.split("::")[0] for c in calls if "::" in c)
         packages = [p for p in packages if p not in R_ITSELF]
         if calls:
@@ -1524,6 +1619,39 @@ def _checked(entry) -> str:
     return listed + " (the chart's data, not its pixels)"
 
 
+def option_heading(option: str) -> tuple[str, str]:
+    """The heading of an option's box as LaTeX and the words after it: 'With test_method="tukey"', "the same job with this
+    option."; an entry for something else than an option says what it is: "With two groups", "After use_survey_design()"."""
+    first, _, rest = option.partition(" ")
+    if first in ("after", "on") and rest:
+        return f"{first.capitalize()} {code(rest)}", "the same job there." if first == "on" else "the same job after that step."
+    name = rest if first == "with" and rest else option
+    if "=" in name:
+        return "With " + code(name), "the same job with this option."
+    return "With " + rich(name), "the same job."
+
+
+BOX_PICTURE = "Picture of the code in the grey box above, not of the example before it: the chart simplydata draws."
+# said once, at the start of the dictionary, and not in each of the 250 boxes of the chart words
+_PAPER_LOOK = re.compile(r"simplydata also gives the charts? (?:its|their) paper look(?: \([^)]*\))?; that is left out here\. ?")
+
+
+def _as_sentences(text: str) -> str:
+    """The closing note of a box as whole sentences: without the sentence on the paper look, with a capital at the start,
+    and "It also" where "simplydata also" was just said."""
+    text = _PAPER_LOOK.sub("", text).strip()
+    first = re.match(r"[a-z]+(?=[ ,])", text)
+    if first and first.group(0) not in _KEEP_SMALL:
+        text = text[0].upper() + text[1:]
+    head, said, rest = text.partition("simplydata also ")
+    return head + said + re.sub(r"(?<=[.:] )simplydata also ", "It also ", rest)
+
+
+# words that keep their small letter at the start of a sentence: names of packages
+_KEEP_SMALL = {"simplydata", "pandas", "statsmodels", "matplotlib", "seaborn", "scipy", "numpy", "psych", "vegan",
+               "lavaan"}
+
+
 def _same_underneath(key: str, entry=None) -> str:
     """The grey box "The same underneath" (and, for a chart word, the one picture both programs draw). entry= an
     option's own entry: its box says which option it shows."""
@@ -1533,19 +1661,16 @@ def _same_underneath(key: str, entry=None) -> str:
     if entry is None:
         return ""
     if entry.compare == "none":  # an option with nothing underneath still says which option it is
-        lead = r"\textbf{With " + code(entry.option) + "}: " if entry.option else ""
-        return r"\undertext{" + lead + r"\textit{Nothing underneath:} " + rich(entry.note) + "}"
+        if not entry.option:  # the note stands in the line "Underneath" already
+            return ""
+        return (r"\undertext{\textbf{" + option_heading(entry.option)[0] + r"}: \textit{no code to compare.} "
+                + rich(_as_sentences(entry.note)) + "}")
     out = []
-    if entry.compare == "chart":
-        out.append(r"\begin{center}\begin{minipage}{\linewidth}\centering" + "\n"
-                   + r"\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]"
-                   + "{" + underneath_figure(entry.key) + "}\n"
-                   + r"\captionof*{figure}{The chart simplydata draws. The code below draws the same "
-                   + esc(_FACT_WORDS[entry.check[0]].replace("the ", "", 1)) + ", without simplydata's paper look.}" + "\n" + r"\end{minipage}\end{center}")
     badges = "".join(r"\libbadge{" + esc(library) + "}" for library in entry.code)
     out.append(r"\needspace{10\baselineskip}\begin{underneathbox}{" + badges + "}")
     if entry.option:
-        out.append(r"\undertext{\textbf{With " + code(entry.option) + "}: the same job with this option.}")
+        lead, says = option_heading(entry.option)
+        out.append(r"\undertext{\textbf{" + lead + "}: " + says + "}")
     for library, language, source in entry.blocks():
         if language == "r":
             out.append(r"\underlib{" + esc(R_LABEL) + "}")
@@ -1560,12 +1685,18 @@ def _same_underneath(key: str, entry=None) -> str:
             out.append(r"\undertext{" + f"({number}) " + rich(choice) + "}")
     if entry.python_note:
         out.append(r"\undertext{\textit{In Python only:} " + rich(entry.python_note) + "}")
-    if entry.also:
-        out.append(r"\undertext{" + rich(entry.also) + "}")
+    also = _as_sentences(entry.also)
+    if also:
+        out.append(r"\undertext{" + rich(also) + "}")
     engines = " (on a pandas and on a Polars table)" if key.startswith("table.") else ""
     out.append(r"\undertext{\textit{Checked:} a test runs both and compares " + esc(_checked(entry) + engines)
                + ".}")
     out.append(r"\end{underneathbox}")
+    if entry.compare == "chart":  # under the box: the example of the word can draw another chart
+        out.append(r"\begin{center}\begin{minipage}{\linewidth}\centering" + "\n"
+                   + r"\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]"
+                   + "{" + underneath_figure(entry.key) + "}\n"
+                   + r"\captionof*{figure}{" + BOX_PICTURE + "}\n" + r"\end{minipage}\end{center}")
     return "\n".join(out)
 
 
@@ -2030,11 +2161,15 @@ def make() -> str:
         "for charts, SciPy or statsmodels for statistics, and R where simplydata runs R for you. The box is for "
         "readers who know one of these packages or want to learn it; if you are learning simplydata, you can "
         "skip it. Each setting that simplydata chooses for you is marked in the code with a number, (1), (2) "
-        "and so on, and explained under the code. A test runs the code in each box next to the simplydata word "
-        "and checks that both give the same result, so the box cannot drift from simplydata. The code in the box "
+        "and so on, and explained under the code. A test runs the code in each box next to the simplydata word, and "
+        "the line that begins with \\textit{Checked} names what it compares. simplydata also gives each chart its "
+        "paper look (fonts, colours, no top and right lines); the boxes leave that out. The code in the box "
         "reads the practice table from its file with the package itself, for example "
         + code('pd.read_csv("marks.csv")') + "; " + code('sdata.get_example("marks").save("marks.csv")')
-        + " writes that file, to run the box yourself. simplydata runs "
+        + " writes that file, to run the box yourself. The code for R starts from the columns it needs, under short "
+        "names such as x, y or g that the box does not make: give them your own columns first. "
+        "A box, and the picture under it, often use another practice table or other values than the example above: "
+        "the line that starts with \\# in the box is the simplydata step it matches. simplydata runs "
         "its table steps on pandas and Polars through narwhals; narwhals is only the link between the two and "
         "is not shown.",
         _dictionary(aliases),

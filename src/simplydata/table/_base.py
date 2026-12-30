@@ -671,10 +671,10 @@ class BaseTable:
         value, light for small and dark for big, each column on its own scale
         (pandas Styler.background_gradient; pip install "simplydata[files]" for jinja2):
             table.save("report.html", colour_scale_on=["marks", "hours"])
-        one_file_for_each="site" writes one file for each group, each in a folder named after its group
-        (by_site/site=N1/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
-        write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_site/sales.csv":
-            table.save("by_site/", one_file_for_each="site")
+        one_file_for_each="class" writes one file for each group, each in a folder named after its group
+        (by_class/class=A/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
+        write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_class/marks.csv":
+            table.save("by_class/", one_file_for_each="class")
         Nothing is written outside that folder.
         """
         from .._data import CLIPBOARD, _file_suffix

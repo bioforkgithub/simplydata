@@ -123,6 +123,7 @@ class MoreTableWordsThree:
         """Add zeros in front of the text in a column until it has a length: "7" becomes "007".
 
         table = sdata.get_example("fjord_samples")
+        table.turn_into_text("sample_id")
         table.add_zeros_in_front_of("sample_id", to_length=3)
         Sample IDs typed as 7 in one file and 007 in another then match in a join. A longer text
         is never cut ("1234" stays "1234"), the sentence says how many there were, and an empty

@@ -3977,7 +3977,8 @@ BASIS["table.fill_empty_cells_in"] = _b(
     "Filling with one value makes the spread look smaller; multiple imputation (empty_cells=\"multiple "
     "imputation\" on the analysis words) keeps that uncertainty.", (), "P5", "", "starting value")
 BASIS["table.turn_into_numbers"] = _b(
-    "A comma between groups of three digits is a thousands mark, any other single comma a decimal comma; cells "
+    "A comma between groups of three digits is a thousands mark, but not after a lone 0 (0,125); any other single comma "
+    "is a decimal comma; cells "
     "that are not numbers become empty and are reported.",
     "sdata.table(..., decimal_mark=\",\", thousands_mark=\".\") when reading a file.",
     "Data preparation: the rule reads both English and European writing of numbers, and every cell that could not "

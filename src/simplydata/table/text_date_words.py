@@ -174,7 +174,8 @@ class TextDateWords:
         An "é" can be stored as one character or as "e" followed by an accent; they look the same but do not
         match in a join, a count or keep_rows_where. form= "NFC" (the default, the form most systems store: one
         character where Unicode has one), "NFD" (letters and accents apart), "NFKC" (as NFC, and look-alike
-        characters made plain too: the ligature "ﬁ" becomes "fi", "²" becomes "2") or "NFKD". As pandas
+        characters made plain too: "ﬁ", the f and i joined in one character (U+FB01), becomes the two letters f and
+        i, and "²" becomes "2") or "NFKD". As pandas
         str.normalize("NFC") (Python unicodedata), on both engines, so both give one answer (Polars
         str.normalize("NFC") gives the same for the characters of its own Unicode version).
         """
@@ -197,19 +198,19 @@ class TextDateWords:
     # ================================================================== T6: set one part of each date
     @friendly(others={"replace": "to"})
     def change_part_of_date_in(self: _Same, column=None, part=None, to=None) -> _Same:
-        """Set one part of each date and keep the rest. table.change_part_of_date_in("date", part="year", to=2026)
+        """Set one part of each date and keep the rest. table.change_part_of_date_in("date", part="year", to=2027)
 
         table = sdata.get_example("shop")
-        table.change_part_of_date_in("date", part="year", to=2026)
+        table.change_part_of_date_in("date", part="year", to=2027)
         part= "year", "month", "day", "hour", "minute", "second" or "microsecond"; to= a whole number. Every other
-        part of each date stays as it was (2025-03-14 10:30 becomes 2026-03-14 10:30). A date the new part makes
+        part of each date stays as it was (2026-03-14 10:30 becomes 2027-03-14 10:30). A date the new part makes
         impossible (31 April, or 29 February in a year that is not a leap year) stops with a sentence that names
         it, before anything changes; an empty cell stays empty. A column with a time zone keeps its zone, and the
-        clock time is set on that zone's clock. As Polars dt.replace(year=2026), on both engines (pandas has it
-        only for one Timestamp at a time: Timestamp.replace(year=2026)).
+        clock time is set on that zone's clock. As Polars dt.replace(year=2027), on both engines (pandas has it
+        only for one Timestamp at a time: Timestamp.replace(year=2027)).
         """
         step = "change_part_of_date_in"
-        example = _example(f'table.{step}("date", part="year", to=2026)', "shop")
+        example = _example(f'table.{step}("date", part="year", to=2027)', "shop")
         if not isinstance(column, str):
             raise SimplydataError(f".{step}() needs the date column in quotes first." + example)
         self._need_columns(column)

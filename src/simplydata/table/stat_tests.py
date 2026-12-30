@@ -1022,8 +1022,19 @@ class StatTestWords:
         child is in the marks table three times, and a test needs rows that are independent.
         Two groups: Welch's t-test (the R t.test() default). Three or more: Welch's one-way
         ANOVA (the R oneway.test() default). Neither needs the groups to have the same spread.
-        based_on="ranks" uses ranks instead (Mann-Whitney U or Kruskal-Wallis): safer when
-        groups are small and their values are not bell-shaped. test_method= chooses another test:
+        based_on="ranks" uses ranks instead (Mann-Whitney U or Kruskal-Wallis), for values that are not
+        bell-shaped or have a few extreme ones. It answers another question: does one group tend to have
+        higher values than another, not whether the averages differ. With very small groups it can hardly find
+        anything: 3 values against 3 never give a two-sided p-value below 0.1.
+        Prints the answer in words (with the test used and why) and gives back a one-row
+        table of results. The effect size says how big the difference is: Hedges' g (the
+        difference in standard deviations) for 2 groups, omega-squared (the share of the
+        differences explained by the groups) for 3 or more. Each group is checked for a
+        bell shape (Shapiro-Wilk) and a note says if it does not look like one; with 30 or
+        more values that matters little (the central limit theorem).
+        To see which groups differ, use compare_each_pair_of().
+
+        test_method= chooses another test:
         "welch", "student", "welch anova", "anova", "mann-whitney" or "kruskal-wallis"; and
         "yuen" (Yuen's test of 20 % trimmed averages, R WRS2::yuen, SciPy ttest_ind(trim=0.2)),
         "brunner-munzel" (R brunnermunzel.test, SciPy brunnermunzel), "alexander-govern" (3 or
@@ -1032,13 +1043,10 @@ class StatTestWords:
         not above the overall median), "wilcoxon rank sum" (2 groups, the rank sum against the normal
         curve, SciPy ranksums) or "baumgartner-weiss-schindler" (2 groups, a rank test that weighs the
         ends more, SciPy bws_test, its p-value from shuffling: every way, or 9999 ways with seed 1).
-        Prints the answer in words (with the test used and why) and gives back a one-row
-        table of results. The effect size says how big the difference is: Hedges' g (the
-        difference in standard deviations) for 2 groups, omega-squared (the share of the
-        differences explained by the groups) for 3 or more. Each group is checked for a
-        bell shape (Shapiro-Wilk) and a note says if it does not look like one; with 30 or
-        more values that matters little (the central limit theorem).
-        To see which groups differ, use compare_each_pair_of().
+        test_method="jonckheere" with in_order=["low", "middle", "high"] (every group, in the order you expect) is
+        the Jonckheere-Terpstra trend test: do the values rise, or fall, step by step along that order?
+        (statsmodels jonckheere_terpstra, two-sided, on ranks).
+
         based_on="trimmed averages" sets aside the lowest and highest 20 % of each group ("trimmed averages 10":
         10 %), so a few extreme values matter less: 2 groups get Yuen's test (as test_method="yuen"), 3 or more
         Wilcox's one-way ANOVA on trimmed averages, R WRS2::t1way (needs R), with its explanatory measure of effect
@@ -1055,11 +1063,14 @@ class StatTestWords:
         p-value from resamples=599 bootstrap resamples (with_seed=1, R set.seed): R WRS2::yuenbt for 2 groups,
         WRS2::t1waybt for 3 or more and WRS2::ancboot with allowing_for= (ancboot always uses its own fixed seed,
         so with_seed= has no effect there and stops); the printout says that it is random.
+          table = sdata.get_example("school")
           table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
+
         sides=1, higher="B" (or lower="A") tests in one direction only (2 groups): that B is
         higher, as decided before seeing the data (R t.test(alternative = ...), wilcox.test(
         alternative = ...)); the 95 % interval is then one-sided too. R's and SciPy's
         alternative= is accepted.
+
         p_value_by="shuffling" (2 groups, averages): the p-value comes from shuffling the group
         labels shuffles=9999 times (with_seed=1) and counting how often the difference in averages is
         as big as the one in the data (SciPy permutation_test, as R perm::permTS()). When there
@@ -1069,14 +1080,19 @@ class StatTestWords:
         with_picture=True (with p_value_by="shuffling") gives back a chart instead of the result table: a histogram
         of the shuffled results, the ones as far out as the result found in their own colour, and a line at the
         result found (as R infer visualize() + shade_p_value()); the sentences are printed as always:
+          table = sdata.get_example("school")
           table.compare_averages_of("marks", for_each_group_in="breakfast", p_value_by="shuffling", with_picture=True)
+
         same_within=5 (2 groups) asks whether the averages are the same within 5 (or within
         [-3, 5]): two one-sided tests (TOST, Welch; statsmodels ttost_ind, as R TOSTER::t_TOST()),
         with the 90 % interval. The answer is one of three: the same within the margin,
         different, or the data cannot tell. same_within=5, not_lower="B" is a non-inferiority
-        test: is B lower than A by no more than 5? (one-sided; as R TOSTER::t_TOST(hypothesis =
-        "MET")). not_higher="B" asks whether B is higher by no more than 5, for outcomes where
-        lower is better, such as pain.
+        test: is B lower than A by no more than 5? (one one-sided test against the margin, as R t.test(b, a,
+        mu = -5, alternative = "greater")). not_higher="B" asks whether B is higher by no more than 5, for
+        outcomes where lower is better, such as pain. With 3 or more groups same_within= is not in the units of
+        the column: it is Wellek's psi, how far the averages lie apart in standard deviations (0.25 strict, 0.5
+        liberal; statsmodels equivalence_oneway), so write same_within=0.5, not 5.
+
         matched_by="name" is for repeated measures: the same person (or plot, animal ...) in every
         group of for_each_group_in=, for example compare_averages_of("marks", for_each_group_in="subject",
         matched_by="name"). It runs a repeated-measures ANOVA with the Greenhouse-Geisser
@@ -1088,23 +1104,28 @@ class StatTestWords:
         form of the Huynh-Feldt epsilon, so their Huynh-Feldt df can differ from SPSS's, which used the 1976 formula
         at least up to 2007 (Dalgaard 2007, R News 7(2)). Huynh-Feldt suits a mild lack of sphericity; with
         Greenhouse-Geisser's epsilon below about 0.75, keep Greenhouse-Geisser (Girden 1992).
+
         grouped_by="tank" is for several rows from each tank, each tank in one group (nested): a
         nested ANOVA that tests the groups against the differences between tanks, R aov(length ~
         diet + Error(tank)) (needs R). A list of columns, compare_averages_of(["length", "width"],
         for_each_group_in="species"), compares them all at once: a MANOVA with Pillai's trace
         (statsmodels MANOVA, as R summary(manova())).
+
         period="visit" with matched_by="subject" is the 2 x 2 crossover (bioequivalence): each subject had
         both formulations of for_each_group_in=, one in each of two periods. The EMA model on the log scale
         (statsmodels OLS of log(column) on sequence, subject, period and formulation, as R lm()) gives the
         ratio of the geometric means with its 90 % interval and the within-subject CV; same_within=[0.8, 1.25]
         says whether the interval lies inside the limits. against= names the reference formulation
         (default: the first in sorted order).
+
         Under a survey design (table.use_survey_design) two groups are compared by the design-based t
         test, R survey::svyttest.
+
         test_method="bayesian" (two groups) gives the Bayes factor and a 95 % credible interval of the difference
         instead of a p-value: R BayesFactor::ttestBF() with the JZS prior (Rouder et al. 2009), whose width
         prior_width= sets: "medium" (0.707, the default), "wide" (1), "ultrawide" (1.414) or a number. The
         interval comes from 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
+
         interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the
         difference (SciPy confidence_interval(confidence_level=)), of the effect size (R effectsize ci =) and of the
         Hodges-Lehmann shift (R wilcox.test(conf.level =)); the column names follow it ("difference 90 % CI low").
@@ -1710,6 +1731,7 @@ class StatTestWords:
         table.compare_each_pair_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
+
         Each pair gets Welch's t-test (or Mann-Whitney U with based_on="ranks"). Testing many
         pairs makes a false alarm more likely, so the p-values are adjusted with Holm's
         method: the chance of at least one false alarm is at most 5 %. This is the same as R
@@ -1717,25 +1739,30 @@ class StatTestWords:
         pairwise.wilcox.test(p.adjust.method = "holm") as R 4.6 gives it: exact p-values below 50
         values per group, also with tied values (those from R wilcox.test(); without R the normal
         approximation, and the printout says which). Gives back a table with one row per pair.
+
         test_method="tukey" gives Tukey's honest significant difference instead (R
         TukeyHSD(aov(marks ~ class)), the Tukey-Kramer form when the groups differ in size):
         the textbook follow-up to a one-way ANOVA, with 95 % confidence intervals that hold
         for all pairs at once. It assumes the groups have the same spread; the default does
         not. test_method="welch" and test_method="mann-whitney" name the other two choices.
+
         More follow-up tests, each run in R (simplydata[r]): test_method="games-howell" (like Tukey, but
         for groups with different spreads; R rstatix::games_howell_test()), "scheffe" (R
         DescTools::ScheffeTest()), "lsd" (Fisher's least significant difference, NOT adjusted for
         the number of pairs; R DescTools::PostHocTest(method = "lsd")), and for ranks "dunn" (R
         FSA::dunnTest(), adjusted with R p.adjust(method = "holm")) and "conover" (R PMCMRplus::kwAllPairsConoverTest(
         p.adjust.method = "holm")).
+
         against="A" compares every group with one control group only: Dunnett's test (SciPy
         stats.dunnett, as R multcomp::glht(mcp(group = "Dunnett"))), with intervals that hold for
         all the comparisons at once. SciPy works it out with random numbers, so with_seed=1 is used
         (printed); the last digit can differ from R's.
+
         show="letters" gives each group letters instead (a compact letter display, R
         multcompView::multcompLetters()): groups that share a letter have an adjusted p-value of
         0.05 or more between them. It works with every test_method= above, and gives back one row per
         group.
+
         matched_by="patient": the same rows (patients) were measured in every group, such as pain
         at week 0, 4 and 8 in long form. Each pair is then compared within the patients: paired
         t-tests, or with based_on="ranks" (after compare_matched_columns's Friedman test) the Wilcoxon
@@ -1744,20 +1771,24 @@ class StatTestWords:
         test (R PMCMRplus::frdAllPairsNemenyiTest(), which allows for all the pairs itself: no further
         adjustment) and test_method="conover" Conover's test (R PMCMRplus::frdAllPairsConoverTest(
         p.adjust.method = "holm")); both work on the ranks within each matched row.
+
         based_on="percents" with a column of two values (value="yes" names the one counted)
         compares the percent of each pair of groups: the 2 x 2 chi-square test with Yates'
         correction that compare_counts_of uses (SciPy), or test_method="fisher" (Fisher's exact test), then
         Holm's correction; each pair also gets its difference in percentage points with Newcombe's
         95 % interval, as compare_risks (statsmodels). The same as R pairwise.prop.test().
-        table.compare_each_pair_of("resistant", for_each_group_in="farm", based_on="percents", value="yes")
+        table = sdata.get_example("school")
+        table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes")
         With against="A" each group's percent is compared with the control group A only: statsmodels
         proportions_chisquare_pairscontrol (the chi-square test without Yates' correction), Holm's correction over
         those comparisons, and the same columns as above (group 1 is the control).
+
         interval=90 sets the level of the intervals (95 by default), as on compare_risks, where the parent takes it:
         Welch's and the paired t-tests and Dunnett (SciPy confidence_interval(confidence_level=)), Tukey (SciPy
         tukey_hsd), Games-Howell (R rstatix conf.level =), Scheffe and LSD (R DescTools conf.level =), the
         rank-biserial correlation (R effectsize ci =) and Newcombe's interval (statsmodels alpha=); the column names
         follow it. Dunn, Conover, Nemenyi, the signed-rank pairs and show="letters" have no interval and stop.
+
         based_on="trimmed averages" ("trimmed averages 10" for 10 %) compares the trimmed averages of each pair with
         Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
         adjusted by Hochberg's method, WRS2's own default (the printout says so: the default pair tests here use
@@ -2737,13 +2768,15 @@ class StatTestWords:
                 answer = (f"so the data cannot show that {up} is not {worse} than {other} by more than {amount}; "
                           "more data would narrow the interval")
             where = "lies above" if looks_up else "lies below"
+            side = "greater" if looks_up else "less"
+            in_r = f't.test(mu = {edge:g}, alternative = "{side}") on {first} minus {second}'
             lines = [f"The difference ({first} minus {second}) is {_num(result['difference'])}; the one-sided 95 % "
                      f"interval, {ends}, {where if clear else 'does not lie ' + where.split()[1]} {edge:g}, "
                      f"{answer}.",
                      _p_sentence(result["p"], f"{up} were truly {worse} than {other} by {amount} or more",
                                  "a difference this far from that", f"that {up} is {worse} by more than {amount}"),
                      f"Method: one one-sided test against the margin (non-inferiority, {method}), as R "
-                     f'TOSTER::t_TOST(hypothesis = "MET"); one-sided, which must be chosen before seeing the data.']
+                     f"{in_r}; one-sided, which must be chosen before seeing the data."]
             row.update({"test": f"non-inferiority test ({method})", "difference": result["difference"],
                         "difference one-sided 95 % CI low": ci_low, "difference one-sided 95 % CI high": ci_high,
                         "p-value": result["p"], "margin": edge, "answer": verdict,
@@ -2957,8 +2990,12 @@ class StatTestWords:
         """Did the values really change from one column to the other, row by row?
 
         table = sdata.get_example("marks")
+        table.keep_columns("name", "subject", "marks")
+        table.spread_into_columns(names_from="subject", values_from="marks")
         table.compare_before_and_after("Maths", "Science")
-        For two measurements of the same thing, such as each child's mark before and after
+        The marks table has one row for each child and subject; spread_into_columns gives each child one row, with
+        the columns "Maths", "Science" and "English". For two measurements
+        of the same thing, such as each child's mark before and after
         a course. Uses the change in each row (after minus before): a paired t-test, or the
         Wilcoxon signed-rank test with based_on="ranks". Rows with an empty cell in either
         column are skipped. Effect size: Cohen's d_z, the average change in standard
@@ -2970,7 +3007,8 @@ class StatTestWords:
         DescTools::SignTest()).
         The kind of column decides the test, and the sentence says so:
         yes/no columns (two values, such as "yes"/"no", True/False or 0/1): McNemar's test with
-        continuity correction (statsmodels mcnemar, as R mcnemar.test()), with the change in the
+        continuity correction (statsmodels mcnemar, as R mcnemar.test()), which uses only the rows that
+        changed (R makes no correction when as many rows changed one way as the other), with the change in the
         percent and its 95 % interval from R exact2x2::mcnemarExactDP(); p_value_by="exact" gives
         the exact binomial test on the rows that changed (as R exact2x2::exact2x2(paired = TRUE)).
         columns of 3 or more categories (such as mild / moderate / severe): Bowker's test of
@@ -3159,8 +3197,9 @@ class StatTestWords:
         table.compare_average_to("marks", 60)
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
-        A one-sample t-test, or the Wilcoxon signed-rank test (on the median) with
-        based_on="ranks". Empty cells are skipped. Effect size: Cohen's d, the difference
+        A one-sample t-test, or the Wilcoxon signed-rank test with based_on="ranks" (about the middle of the
+        values; that is the median when they lie evenly on both sides of it).
+        Empty cells are skipped. Effect size: Cohen's d, the difference
         in standard deviations. Gives back a one-row table of results.
         test_method="z" with standard_deviation=10: the z-test, for when the spread of the values is
         known beforehand (not worked out from these values), run in R (BSDA::z.test()).
@@ -3393,9 +3432,9 @@ class StatTestWords:
                           alternative=None):
         """Does how often each value turns up really differ between groups?
 
-        table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
         table = sdata.get_example("marks")
         table.keep_rows_where("subject", is_equal_to="Maths")
+        table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
         table.compare_counts_of("result", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
@@ -4234,13 +4273,14 @@ class StatTestWords:
         group; empty cells are skipped. A small p-value says a shape this far from a bell
         shape would rarely turn up if the values were bell-shaped. A large p-value does not
         prove the values are normal: with few values the test can miss a different shape, and
-        with many values (30 or more) it flags even tiny, harmless differences, while tests on
-        averages are then usually fine anyway (the central limit theorem). Gives back a table
-        with one row per group.
+        with hundreds or thousands it flags even tiny, harmless differences. From about 30
+        values in each group, tests on averages are usually fine anyway (the central limit
+        theorem). Gives back a table with one row per group.
         test_method= chooses another test of a bell shape: "lilliefors" (Kolmogorov-Smirnov with the
         average and standard deviation taken from the data, run in R: nortest::lillie.test()),
         "dagostino" (D'Agostino-Pearson, from skewness and kurtosis, SciPy normaltest, as R
-        fBasics::dagoTest()), "jarque-bera" (SciPy jarque_bera, as R tseries::jarque.bera.test()),
+        fBasics::dagoTest()), "jarque-bera" (its p-value is right only for large samples, SciPy says more than 2000
+        values; SciPy jarque_bera, as R tseries::jarque.bera.test()),
         "skewness" (D'Agostino's test of the skewness alone, 8 values or more, SciPy skewtest, as R
         moments::agostino.test()), "kurtosis" (the Anscombe-Glynn test of the kurtosis alone, SciPy kurtosistest,
         as R moments::anscombe.test()) or "anderson-darling" (the Anderson-Darling test with the average and
@@ -4490,7 +4530,9 @@ class StatTestWords:
     def add_adjusted_p_value_column(self: _Same, name=None, from_column="p-value", test_method="holm") -> _Same:
         """Adjust p-values for testing many things at once, in a new column.
 
-        table = sdata.table(sdata.get_example("marks")).find_correlation_between("hours", "marks", "height", show="each pair")
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table = table.find_correlation_between("hours", "marks", "height", show="each pair")
         table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")
         (table is now one row per pair of columns, with its p-value)
         The more tests you run, the more likely one of them looks real by chance; adjusted

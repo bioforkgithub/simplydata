@@ -1431,7 +1431,7 @@ _DATES = [
     ('table.add_column("check_on", from_column="date", plus="1 month")', "offset_by"),
     ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days")',
      "days total_days total_hours total_minutes total_seconds"),
-    ('table.change_part_of_date_in("date", part="year", to=2026) sets one part of each date', "replace"),
+    ('table.change_part_of_date_in("date", part="year", to=2027) sets one part of each date', "replace"),
 ]
 
 # groupby.<name>: pandas DataFrame.groupby() and Polars group_by(); the names not here mean the same as on a table

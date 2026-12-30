@@ -1431,11 +1431,14 @@ class RowWords:
         both included, on any day (pandas between_time, Polars dt.time().is_between()); ["22:00", "06:00"]
         goes past midnight. Seconds work too ("08:00:30"), and ["08:00", "08:00"] keeps one clock time (pandas
         at_time):
-          table.keep_rows_where("time", time_of_day_between=["08:00", "17:00"])
+          table = sdata.get_example("fjord_samples")
+          table.turn_into_dates("sampled_local")
+          table.keep_rows_where("sampled_local", time_of_day_between=["08:00", "17:00"])
         is_one_of_most_common=5 keeps the rows of the 5 values that turn up most often (the 5 biggest groups); values
         tied at 5th place are all kept, and the sentence says so (as R forcats fct_lump_n; pandas
         df[df["country"].isin(df["country"].value_counts().index[:5])] keeps exactly 5). Empty cells are not
         counted and not kept:
+          table = sdata.get_example("marks")
           table.keep_rows_where("subject", is_one_of_most_common=2)
         """
         if time_of_day_between is not _NOT_GIVEN:  # families for 100 %, batches 1-2
@@ -1846,6 +1849,9 @@ class RowWords:
 
         table = sdata.get_example("shop")
         table.fill_empty_cells_in("customers", with_the="median")
+        Many cells filled with the average or the median make the values look less spread out than they are, so
+        later intervals come out too narrow and p-values too small; for tests and models leave the cells empty, or
+        see empty_cells="multiple imputation" of explain().
         A list of columns fills each of them: table.fill_empty_cells_in(["sales", "customers"], with_value=0).
         with_the="line between neighbours" fills each gap on the straight line between the
         filled cells just before and just after it (linear interpolation). It follows the rows
@@ -1857,16 +1863,19 @@ class RowWords:
         cells instead (a natural cubic spline, as R zoo::na.spline(method = "natural")), and
         with_the="curve without overshoot" on a smooth curve that never goes above or below
         its neighbours (PCHIP); both take sorted_by= and for_each_group_in= the same way.
+
         in_rows_where= fills only the empty cells of the rows that meet a written condition (the
         average or median is still that of the whole column):
           table.fill_empty_cells_in("customers", with_value=0, in_rows_where="shop == 'Northgate'")
         from_column= fills each empty cell with the value of another column in the same row, such as
         a phone number from the mobile number; filled cells never change (pandas
         df["phone"].fillna(df["mobile"]), Polars pl.coalesce("phone", "mobile")):
+          table = sdata.table({"phone": ["55 12 34 56", None], "mobile": ["911 22 333", "922 33 444"]})
           table.fill_empty_cells_in("phone", from_column="mobile")
         with_the="value above" (or "value below") with for_each_group_in= fills each gap from the row above (below)
         in its own group, and sorted_by= in the order of a column such as a date (the rows keep their place; pandas
         groupby().ffill() and bfill(), Polars forward_fill().over()):
+          table = sdata.get_example("shop")
           table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
         with_the="average" with for_each_group_in= fills each gap with the average of its own group
         (pandas fillna(df.groupby("shop")["customers"].transform("mean")), Polars fill_null(pl.col().mean().over())):
@@ -2162,10 +2171,11 @@ class RowWords:
 
         table = sdata.get_example("marks")
         table.turn_into_numbers("marks")
-        Understands 12.5, -3, 1e3, 1 200 and 1,200 (thousands) and 12,5 (decimal comma).
+        Understands 12.5, -3, 1e3, 1 200 and 1,200 (thousands) and 12,5 and 0,125 (decimal comma).
         show_problems=True first shows the cells that would become empty, with their row and text (such as
-        "<0.5" or "n.d."), and leaves the table as it is, so you can fix them first (as pandas
-        str.isnumeric() or to_numeric(errors="coerce").isna() find them):
+        "<0.5" or "n.d."), and leaves the table as it is, so you can fix them first (pandas
+        to_numeric(errors="coerce").isna() finds such cells too, but also counts 1,200 and 12,5 among them):
+          table = sdata.table({"dose": ["12.5", "<0.5", "n.d.", "3"]})
           table.turn_into_numbers("dose", show_problems=True)
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
@@ -2367,6 +2377,7 @@ class RowWords:
         03/04/2026 is read day first, as 3 April (month first only when day first cannot work).
         order= says how the dates are written, so nothing is guessed: "day month year"
         (15/03/2026), "month day year" (03/15/2026) or "year month day" (2026/03/15).
+          table = sdata.table({"when": ["03/04/2026", "05/06/2026"]})
           table.turn_into_dates("when", order="month day year")
         written_like= gives an example date written the way the column writes them, so any layout
         can be read: written_like="03/15/2026 14:30" (the day must be above 12, so it is not taken for
@@ -2374,10 +2385,12 @@ class RowWords:
         example uses. Cells written another way become empty, and the sentence counts them. % codes
         (written_like="%d.%m.%y") work too. As pandas pd.to_datetime(format="%m/%d/%Y %H:%M") and
         Polars str.strptime(pl.Datetime, "%m/%d/%Y %H:%M"):
+          table = sdata.table({"when": ["03/04/2026", "05/06/2026"]})
           table.turn_into_dates("when", written_like="03/15/2026")
         from_unix_seconds=True reads a column of numbers as seconds since 1 January 1970 (Unix time, as computers
         and loggers often write it) and gives dates and times on the UTC clock (pandas to_datetime(unit="s"),
         Polars from_epoch(unit="s")):
+          table = sdata.table({"logged": [1773571500, 1773575100]})
           table.turn_into_dates("logged", from_unix_seconds=True)
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)

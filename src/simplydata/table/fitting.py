@@ -1050,7 +1050,7 @@ class FittingWords:
         """Find the values in a formula that make it follow the data best.
 
         table = sdata.get_example("growth")
-        table.fit_formula("population = a * exp(b * (year - 2000))")
+        table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="country")
         Write the column to fit on the left of =. On the right, names that are columns are
         data; any other name (such as a, b or rate) is a value to find. Uses nonlinear least
         squares (trust region reflective, SciPy least_squares method="trf"). Every value to find starts at 1; give

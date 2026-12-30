@@ -2928,6 +2928,9 @@ def _summary(key: str) -> str:
         return OPTIONS[key]["about"]
     doc = inspect.getdoc(_function(key)) or ""
     first = doc.split("\n\n")[0].replace("\n", " ")
+    # an example after the first sentence is not part of it: "top, bottom = ...", "with sdata...", "numbers.find_size()"
+    first = re.sub(r"(?<=[.:!?)]) +(?:with sdata\.|\w+(?:, \w+)* = |(?:sdata|table|chart|numbers|grid)\.\w+\().*$", "",
+                   first)
     call = _find_call(first, _word(key), _prefixes(key))
     if call:
         first = first.split(call)[0]
@@ -3204,30 +3207,61 @@ def _print_other_option(word) -> bool:
     return True
 
 
-def _options_text(key: str) -> list[str]:
-    func = _function(key)
-    if func is None:
-        return []
-    params = [p for p in inspect.signature(func).parameters.values()
-              if p.name != "self" and not (p.kind is p.VAR_POSITIONAL and p.name == "extra")]
-    if not params:
-        return ["  (nothing: just write the empty brackets)"]
-    width = max(len(p.name) for p in params) + 4
-    lines = []
-    for p in params:
-        if p.kind is p.VAR_POSITIONAL:
-            lines.append(f"  {p.name + '...':<{width}}as many as you like, separated by commas")
-        elif p.kind is p.VAR_KEYWORD:
+# what a word takes by any name you give (its ** parameter): the name shown and what to give. A ** that only catches a
+# wrong call, to stop with advice, is not shown
+_BY_ANY_NAME = {"values": ("letter=", "a value for each letter"),
+                "parameters": ("name=", "the numbers the distribution needs, each by its name"),
+                "options": ("name=", "what the function needs besides the numbers, each by its name"),
+                "by_name": ("direction=", "a place on each direction, by the name of the direction"),
+                "at": ("direction=", "a value on each direction, by the name of the direction")}
+
+
+def _option_rows(key: str) -> list[tuple[str, str, str]]:
+    """(name, what to know, the value it normally has) for each option of a word, as sdata.help, the manual and the
+    dictionary show them. "needed": the word stops without it (simplydata._needed_options, found by calling it)."""
+    from ._needed_options import NEEDED, ONE_OF
+
+    first, more = {g[0] for g in ONE_OF.get(key, ())}, {name for g in ONE_OF.get(key, ()) for name in g[1:]}
+    text = " ".join((inspect.getdoc(_function(key)) or "").split())
+    rows = []
+    for p in inspect.signature(_function(key)).parameters.values():
+        if p.name == "self" or (p.kind is p.VAR_POSITIONAL and p.name in ("extra", "args")):
             continue
+        if p.kind is p.VAR_POSITIONAL:
+            if key != "sdata.distribution":  # its ** says how to give them
+                rows.append((p.name + "...", "as many as you like, separated by commas", ""))
+        elif p.kind is p.VAR_KEYWORD:
+            if p.name in _BY_ANY_NAME:
+                rows.append((*_BY_ANY_NAME[p.name], ""))
         elif p.default is p.empty:
-            lines.append(f"  {p.name:<{width}}needed")
+            rows.append((p.name, "needed", ""))
+        elif p.name in NEEDED.get(key, ()):
+            rows.append((p.name + "=", "needed", ""))
+        elif p.name in first or p.name in more:
+            one = "one of these is needed"
+            if p.name.startswith("is_") and "written condition" in text:  # keep_rows_where("marks > 50")
+                one += ", or a written condition"
+            rows.append((p.name + "=", one if p.name in first else "or this one", ""))
         elif p.default is None or type(p.default).__name__ == "_NotGiven":
-            lines.append(f"  {p.name}=")
+            said = re.search(rf'\b{p.name}=("[^"]*"|[\w.-]+),? \((?:the default|the normal)', text)
+            rows.append((p.name + "=", "" if said else "not set", said.group(1) if said else ""))
         else:
-            normal = f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)
-            lines.append(f"  {p.name + '=':<{width}}normally {normal}")
-        if p.name in SHARED_OPTIONS:
-            lines[-1] = f"{lines[-1]:<{width + 2 + 24}}({SHARED_OPTIONS[p.name].split('= ', 1)[1]})"
+            rows.append((p.name + "=", "", f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)))
+    return rows
+
+
+def _options_text(key: str) -> list[str]:
+    if _function(key) is None:
+        return []
+    rows = _option_rows(key)
+    if not rows:
+        return ["  (nothing: just write the empty brackets)"]
+    width = max(len(name) for name, _, _ in rows) + 3
+    lines = []
+    for name, what, normal in rows:
+        lines.append(f"  {name:<{width}}{'normally ' + normal if normal else what}".rstrip())
+        if name.rstrip("=") in SHARED_OPTIONS:
+            lines[-1] = f"{lines[-1] + ' ':<{width + 2 + 24}}({SHARED_OPTIONS[name.rstrip('=')].split('= ', 1)[1]})"
     return lines
 
 
