@@ -96,7 +96,7 @@ from .._maths_functions import formula_hint
 from .columns import (CONSTANTS, FORMULA_HELP, FUNCTION_SPELLINGS, FUNCTIONS, SPECIAL_FUNCTIONS, TABLE_FUNCTIONS,
                       _formula_error, _FormulaReader, _is_number, special_function)
 from .summaries import GROUPS_IN_SENTENCE as GROUPS_SHOWN
-from .effect_sizes import effect_size, interval_only, interval_text
+from .effect_sizes import NO_SPREAD, effect_size, interval_only, interval_text, outside_note
 from .post_hoc import R_PAIR_TESTS, dunnett_pairs, pair_letters, r_pairs
 from .small_r import FRIEDMAN_PAIR_TESTS
 from .summaries import _key, _order, _p_clause, _p_sentence, _p_shown, _plain, _say_label
@@ -1457,7 +1457,8 @@ class StatTestWords:
                            'calculate(stat = "F")).')
             if k > 2:
                 second += f' To see which groups differ: table.compare_each_pair_of("{column}", for_each_group_in="{for_each_group_in}").'
-            notes = ([es["note"]] if es["note"] else []) + _shape_notes([(f'group "{n}"', v) for n, v in groups])
+            notes = ([es["note"]] if es["note"] else outside_note("omega-squared", es)) + _shape_notes(
+                [(f'group "{n}"', v) for n, v in groups])
         elif test_method == "mann-whitney":
             a, b = arrays
             u, p, how = _mann_whitney(a, b, alt)
@@ -1493,7 +1494,8 @@ class StatTestWords:
                                       "there is nothing to compare. Check the data.")
             result = stats.kruskal(*arrays)
             h, p = float(result.statistic), float(result.pvalue)
-            es = effect_size("rank_epsilon_squared", level, y=np.concatenate(arrays),
+            spread = any((v != v[0]).any() for v in arrays)  # without it every bootstrap sample is the same
+            es = effect_size("rank_epsilon_squared", level, with_interval=spread, y=np.concatenate(arrays),
                              g=np.repeat(np.array(names, dtype=object), [len(v) for v in arrays]))
             eps = es["value"]
             medians = [float(np.median(v)) for v in arrays]
@@ -1509,6 +1511,9 @@ class StatTestWords:
                 first += (f" Epsilon-squared = {_num(eps)}{boot}: the groups explain "
                           f"about {_percent(eps)} of the differences in the ranks.")
             notes = [es["note"]] if es["note"] else []
+            notes += outside_note("epsilon-squared", es)
+            if not notes and not spread:
+                notes = [NO_SPREAD.format(name="epsilon-squared", why="inside every group all values are the same")]
             second = (f"Test: Kruskal-Wallis test (H = {_num(h)}, df = {k - 1}), which compares ranks rather than "
                       "averages, so it does not need bell-shaped values.")
             if k > 2:

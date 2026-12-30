@@ -185,7 +185,11 @@ class MoreTestWords:
         from scipy import stats
 
         from .._r import RMissing, r_call
+        from .effect_sizes import NO_SPREAD
 
+        if (matrix == matrix[:, :1]).all():  # R friedman.test() gives NaN
+            raise SimplydataError("In every row the columns hold the same value, so there is nothing to compare. Check "
+                                  "the data.")
         n, k = matrix.shape
         medians = [float(np.median(matrix[:, j])) for j in range(k)]
         quoted = _list_words(f'"{c}"' for c in names)
@@ -211,9 +215,13 @@ class MoreTestWords:
             second = (f"Test: Quade test (F = {_num(stat)}, df = {_whole(df1)} and {_whole(df2)}), chosen with test_method=; "
                       "like Friedman's it ranks within each row, and it gives more weight to rows that vary more. "
                       "Run in R: stats::quade.test().")
+        ranks = stats.rankdata(matrix, axis=1)
+        same_order = bool((ranks == ranks[0]).all())  # every bootstrap sample is then the same: no interval in R
+        ci, limits = (("NULL", "low = NA_real_, high = NA_real_") if same_order
+                      else ("0.95", "low = es$CI_low, high = es$CI_high"))
         try:
-            w = r_call("set.seed(1); es <- as.data.frame(effectsize::kendalls_w(y, ci = 0.95, alternative = "
-                       '"two.sided")); list(value = es$Kendalls_W, low = es$CI_low, high = es$CI_high)',
+            w = r_call(f"set.seed(1); es <- as.data.frame(effectsize::kendalls_w(y, ci = {ci}, alternative = "
+                       f'"two.sided")); list(value = es$Kendalls_W, {limits})',
                        packages=("effectsize",), what="Kendall's W with its 95 % interval (R effectsize)", y=matrix)
             w = {key: float(np.asarray(w[key])[0]) for key in ("value", "low", "high")}
             note = ""
@@ -230,12 +238,15 @@ class MoreTestWords:
         listed = _list_words(f'{_num(m)} in "{c}"' for c, m in zip(names, medians))
         first = f"The median is {listed} ({n} rows, each measured {k} times)."
         if not note:
-            first += (f" Kendall's W = {_num(w['value'])} (95 % bootstrap CI, R seed 1, {_num(w['low'])} to "
-                      f"{_num(w['high'])}): how alike the rows rank the columns, from 0 (no common order) to 1 "
+            interval = "" if same_order else (f" (95 % bootstrap CI, R seed 1, {_num(w['low'])} to "
+                                              f"{_num(w['high'])})")
+            first += (f" Kendall's W = {_num(w['value'])}{interval}: how alike the rows rank the columns, from 0 (no common order) to 1 "
                       "(every row the same).")
         print(first)
         print(_p_sentence(p, "the columns truly did not differ", ALIKE[1], "that the columns are alike"))
         print(second)
+        if same_order and not note:
+            note = NO_SPREAD.format(name="Kendall's W", why="every row puts the columns in the same order")
         if note:
             print(note)
         return self._result_table(row)

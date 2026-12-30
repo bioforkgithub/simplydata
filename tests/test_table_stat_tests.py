@@ -882,3 +882,41 @@ def test_a_value_written_another_way_is_pointed_out(engine, capsys):
     assert got["matching rows"][0] == 5  # the value asked for, as before
     assert "5 rows hold 'Yes', written another way than 'yes', and are not counted as 'yes'" in said
     assert 'table.turn_into_lowercase("passed")' in said
+
+
+def test_an_interval_that_does_not_hold_the_effect_size_is_explained(engine, capsys, needs_r):
+    # R 4.6.2, effectsize 1.0.3, two-sided intervals. omega_squared(aov(y ~ g)): 0.00305, CI 0 to 0, because the
+    # interval is made from omega-squared itself; its F is below the 2.5 % point of F(3, 28), so ncp is set to 0.
+    # rank_epsilon_squared(1:12, rep(1:3, each = 4)) after set.seed(1): 0.895105, CI 0.901408 to 0.941084 (bootstrap)
+    y = [64, 64, 67, 82, 55, 73, 84, 71, 84, 88, 75, 74, 46, 46, 64, 66,
+         69, 70, 52, 48, 52, 48, 49, 77, 41, 87, 78, 67, 85, 55, 76, 40]
+    got = row(make({"y": y, "g": list(np.repeat(list("abcd"), 8))}, engine).compare_averages_of(
+        "y", for_each_group_in="g", test_method="anova"))
+    assert got["effect size"] == pytest.approx(0.00305, abs=5e-6)
+    assert got["effect size 95 % CI low"] == got["effect size 95 % CI high"] == 0
+    out = capsys.readouterr().out
+    assert "does not hold the value of omega-squared" in out and "not a sign of precision" in out
+
+    got = row(make({"y": list(range(1, 13)), "g": list(np.repeat(list("abc"), 4))}, engine).compare_averages_of(
+        "y", for_each_group_in="g", based_on="ranks"))
+    assert got["effect size"] == pytest.approx(0.895104895104895)
+    assert got["effect size 95 % CI low"] > got["effect size"]
+    out = capsys.readouterr().out
+    assert "does not hold the value of epsilon-squared" in out and "not a sign of precision" in out
+
+    # an interval that holds its value: no such note
+    make({"y": list(range(12)), "g": ["a", "b", "c"] * 4}, engine).compare_averages_of(
+        "y", for_each_group_in="g", based_on="ranks")
+    assert "does not hold" not in capsys.readouterr().out
+
+
+def test_groups_of_one_value_each_give_epsilon_squared_without_an_interval(engine, capsys, needs_r):
+    # R effectsize::rank_epsilon_squared(y ~ factor(g), ci = 0.95) stops here: every bootstrap sample is the same.
+    # With ci = NULL it gives 1. kruskal.test(): 11, df 2, p = exp(-5.5).
+    t = make({"y": [1] * 4 + [2] * 4 + [3] * 4, "g": ["a"] * 4 + ["b"] * 4 + ["c"] * 4}, engine)
+    got = row(t.compare_averages_of("y", for_each_group_in="g", based_on="ranks"))
+    assert got["statistic"] == pytest.approx(11) and got["p-value"] == pytest.approx(np.exp(-5.5))
+    assert got["effect size"] == pytest.approx(1) and np.isnan(got["effect size 95 % CI low"])
+    out = capsys.readouterr().out
+    assert "Epsilon-squared = 1" in out and "bootstrap CI" not in out
+    assert "Note: no interval for epsilon-squared: inside every group all values are the same" in out

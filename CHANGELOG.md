@@ -37,6 +37,11 @@ and test_power.py.
 - `check_model_of()`: the p-value of the Goldfeld-Quandt test is R `lmtest::gqtest()`'s. statsmodels takes its two
   degrees of freedom the wrong way round, which changed the p-value when the number of rows is odd (stackloss, 21 rows:
   0.920 before, 0.931 now). Test: tests/test_statsmodels_batch2.py; the explained difference in validation/ is gone.
+- `compare_matched_columns()` when every row puts the columns in the same order, and `compare_averages_of(based_on="ranks")`
+  when all values inside every group are the same: the test runs with its effect size, and a note says why there is no
+  interval (before, a raw R error from effectsize's bootstrap). Tests: tests/test_s1_part_a.py, test_table_stat_tests.py.
+- `compare_averages_of()` with three or more groups: a note when R effectsize's interval does not hold the value of
+  omega-squared or epsilon-squared itself (for example 0.00305 with 0 to 0). The numbers are R's and have not changed.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
