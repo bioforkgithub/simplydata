@@ -58,7 +58,7 @@ with Python 3.11 to 3.13 for every change.
    R differ. In the last two, R must give simplydata's number when it works by simplydata's rule, or the
    check fails.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1622 entries,
+2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1623 entries,
    counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their

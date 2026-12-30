@@ -3042,10 +3042,10 @@ class ChartWords:
     def draw_area(self: _Same, x=None, y=None, colour=None, stacked=False, transparency=None, thickness=None,
                   hatched=False, joined_by="straight lines", down_to=None, pattern_colour=None) -> _Same:
         """A line with the space under it coloured in.
-        chart = sdata.chart(sdata.get_example("growth"))
-        chart.draw_area(x="year", y="population", colour="country")
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_area(x="month_number", y="temperature")
 
-        colour="country" gives each group its own area; stacked=True piles the groups on top
+        colour="city" gives each group its own area; stacked=True piles the groups on top
         of each other, so with one row for each x and group the top edge shows the total. Several rows at the same
         x are averaged first, as in draw_lines(), and then the top edge is not the total: add the rows up first,
         for example with table.find_total_of("count", for_each_group_in=["day", "fruit"]).
