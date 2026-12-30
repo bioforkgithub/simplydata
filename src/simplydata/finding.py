@@ -402,10 +402,13 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
     whole = _whole_names(step, names, whole_numbers)
     sign = -1.0 if biggest else 1.0
     calls = [0]  # how many times the formula is worked out, said in the sentence (families for 100 %, batch 14)
+    seen = []  # every value the search has met
 
     def objective(theta):
         calls[0] += 1
         value = float(goal_formula(dict(zip(names, np.atleast_1d(theta)))))
+        if math.isfinite(value):
+            seen.append(value)
         return sign * value if math.isfinite(value) else math.inf
 
     linear_goal = goal_formula.linear_parts()
@@ -451,8 +454,10 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
                 if start is not None:
                     print(f"Note: start= is not used when one name has a range with two ends: {searcher} "
                           "searches the whole of between=.")
-                answer = (_golden_range(names[0], low, high, objective, biggest) if golden else
-                          _brent_range(names[0], low, high, objective, biggest))
+                with warnings.catch_warnings():  # SciPy's on places where the formula has no value
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    answer = (_golden_range(names[0], low, high, objective, biggest) if golden else
+                              _brent_range(names[0], low, high, objective, biggest))
             else:
                 if start is None:
                     raise SimplydataError(f"{step}() needs between=[low, high] or start=... for {names[0]}, for "
@@ -519,7 +524,20 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
               f"{_places(names, answer.place)}, but it is not the {word} value: {names[0]} = {_show(place)} gives a "
               f"{'higher' if biggest else 'lower'} one, {_show(at)}.")
     else:
-        print(f"The {word} value of {formula}{where} is {_show(value)}, at {_places(names, answer.place)}.")
+        also = ""
+        # one value nearly everywhere, as sdata.find_area_under says it: the same number at most of the places, and no
+        # other further away than the digits shown
+        if evaluations > 1 and max(seen) - min(seen) <= 1e-9 * (1 + abs(value)) and \
+                max(np.unique(seen, return_counts=True)[1]) > len(seen) / 2:
+            from ._calculus import _may_hide_a_peak
+
+            if _may_hide_a_peak(goal_formula):
+                bump = "peak" if biggest else "dip"
+                also = (f", if the curve has no narrow {bump}: the formula gave {_show(value)} (to 9 decimals) at "
+                        f"every one of the {evaluations:,} places it was worked out, and a narrow {bump} between them "
+                        "would be missed. "
+                        "If you expect one, give a narrower between= around it")
+        print(f"The {word} value of {formula}{where} is {_show(value)}, at {_places(names, answer.place)}{also}.")
     print(answer.method_words)
     settled_words = "it settled (converged)" if answer.settled else "it did not settle (did not converge)"
     steps_words = (f" after {answer.iterations:,} step{'' if answer.iterations == 1 else 's'}"

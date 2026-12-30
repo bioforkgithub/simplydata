@@ -557,3 +557,22 @@ def test_review5_a_lowest_point_between_floating_point_numbers_gives_a_true_boun
     out = capsys.readouterr().out
     bound = float(out.split("is at least ")[1].split(",")[0])
     assert r["biggest value"] == -np.abs(r["x"] - 1 / 3) ** 0.5 >= bound
+
+
+def test_one_value_everywhere_says_that_a_narrow_dip_would_be_missed(capsys):  # final check S19
+    find_where_smallest("1 - exp(-100000*(x-3.333)**2)", between=[0, 10])
+    first = capsys.readouterr().out.splitlines()[0]
+    assert "if the curve has no narrow dip" in first and "give a narrower between=" in first
+    find_where_biggest("exp(-100000*(x-3.333)**2)", between=[0, 10])
+    assert "if the curve has no narrow peak" in capsys.readouterr().out.splitlines()[0]
+    find_where_smallest("(x - 3)**2", between=[0, 10])
+    assert "narrow" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("formula", ["log(x)", "sqrt(x - 0.9)", "9**9**9*x"])
+def test_a_formula_without_a_value_in_places_prints_no_raw_warning(formula, recwarn):  # final check SMALL 8
+    try:
+        find_where_smallest(formula, between=[-1, 1])
+    except SimplydataError:
+        pass
+    assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)]
