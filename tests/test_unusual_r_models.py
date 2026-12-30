@@ -383,9 +383,23 @@ def test_groups_1_and_text_1_give_advice(needs_r, call):  # pandas only: Polars 
     assert "R stopped with" not in str(stopped.value) and '"g"' in str(stopped.value)
 
 
-def test_too_few_rows_for_groups_inside_groups(make):
-    data = pd.DataFrame({"a": list("aabbccdd"), "b": list("ppppqqqq"), "x": [1.0, 2, 3, 4, 5, 6, 7, 8.5],
-                         "y": [1.0, 2, 2, 5, 3, 9, 4, 4]})
+EIGHT = {"x": [1.0, 2, 3, 4, 5, 6, 7, 8.5], "y": [1.0, 2, 2, 5, 3, 9, 4, 4], "a": list("aabbccdd")}
+
+
+def test_groups_inside_groups_that_cannot_be_fitted(make):  # 8 rows; statsmodels stops with "Singular matrix"
+    data = pd.DataFrame(dict(EIGHT, b=list("ppppqqqq")))
+    with pytest.raises(SimplydataError, match="cannot split the variance between the two, and the model cannot be fitted"):
+        make(data).explain("y", using=["x"], grouped_by=["a", "b"])
+
+
+def test_a_singular_matrix_in_groups_inside_groups_gives_advice(make, monkeypatch):
+    from statsmodels.regression.mixed_linear_model import MixedLM
+
+    def stops(*args, **options):
+        raise np.linalg.LinAlgError("Singular matrix")
+
+    monkeypatch.setattr(MixedLM, "fit", stops)
+    data = pd.DataFrame(dict(EIGHT, a=list("aaaabbbb"), b=list("ppqqppqq")))
     with pytest.raises(SimplydataError, match="too few rows for so many groups"):
         make(data).explain("y", using=["x"], grouped_by=["a", "b"])
 
