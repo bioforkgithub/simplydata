@@ -3,13 +3,14 @@ that takes values by name says so."""
 
 import importlib.util
 import inspect
+import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
 
 from simplydata import learn
-from simplydata._needed_options import NEEDED
+from simplydata._needed_options import NEEDED, ONE_OF
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = [k for k in learn._all_keys() if learn._function(k) is not None]
@@ -31,14 +32,27 @@ def test_needed_is_what_the_word_stops_without(key, tmp_path, monkeypatch):
     """Calls the word without each option (docs/make_needed_options.py)."""
     monkeypatch.chdir(tmp_path)
     try:
-        assert NEEDED.get(key, ()) == finder.needed(key), "Run: python docs/make_needed_options.py"
+        found = finder.find_needed(key)
+        assert (NEEDED.get(key, ()), ONE_OF.get(key, ())) == found, "Run: python docs/make_needed_options.py"
     finally:
         plt.close("all")
 
 
 def test_the_list_names_only_words_and_options_there_are():
-    for key, options in NEEDED.items():
+    for key, options in [*NEEDED.items(), *((key, sum(groups, ())) for key, groups in ONE_OF.items())]:
         assert set(options) <= set(inspect.signature(learn._function(key)).parameters), key
+
+
+@pytest.mark.parametrize("key", ["table.check_if_all_values_in", "table.turn_into_yes_or_no",
+                                 "grid.find_distance_to_nearest", "table.keep_rows_where"])
+def test_one_of_several_conditions_is_enough(key, capsys):
+    """is_above= was printed as "needed" where is_below= does as well, and keep_rows_where() named no condition."""
+    (group,) = ONE_OF[key]
+    assert {"is_above", "is_below", "is_equal_to"} <= set(group) and not set(group) & set(NEEDED.get(key, ()))
+    lines = "\n".join(learn._options_text(key))
+    assert re.search(rf"{group[0]}= +one of these is needed", lines) and lines.count("or this one") == len(group) - 1
+    assert "one of these is needed" in manual._options_table(key)
+    assert "one of these is needed: " in _docs("make_dictionary").main_options(key)
 
 
 def test_a_needed_option_is_printed_as_needed(capsys):
@@ -87,6 +101,7 @@ def test_code_over_several_lines_stays_one_piece():
     assert pieces[0][1].count("\n") == 2 and pieces[0][1].endswith('"high"])')
     tex = manual._doc_text(text)
     assert tex.count(r"\codeline{") == 3 and "names=" in tex.split("Next")[0]
+    assert tex.startswith(r"\codeline{") and tex.count("{") == tex.count("}")  # no space before a line without indent
 
 
 @pytest.mark.parametrize("prose", ['table.keep_rows_where("a", is_above=1) and the rest go on as before.',

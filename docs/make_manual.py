@@ -1491,7 +1491,8 @@ def _code_lines(source: str) -> str:
     shown = []
     for line in source.split("\n"):
         indent = len(line) - len(line.lstrip())
-        shown.append(r"\hspace*{" + str(indent) + "ex}" * bool(indent) + r"\codeline{" + esc(line.strip()) + "}")
+        space = rf"\hspace*{{{indent}ex}}" if indent else ""
+        shown.append(space + r"\codeline{" + esc(line.strip()) + "}")
     return "\\\\{}\n".join(shown)
 
 

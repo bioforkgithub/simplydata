@@ -5,8 +5,8 @@ src/simplydata/_needed_options.py, which sdata.help(), the manual and the dictio
 
 A word is called as in its example in sdata.help (simplydata.learn.HELP_EXAMPLES). An option is needed when the word
 stops without it there and no example of the word leaves it out: not its help example, not its docstring and not its
-grey boxes in the manual. When one of several options is enough, such as is_above= or is_below=, none is marked: the
-advice of the word names them, and it works with another one. tests/test_needed_options.py does the same and compares."""
+grey boxes in the manual. When one of several options is enough, such as is_above= or is_below=, they are a group: the
+word stops without all of them and does its work with each. tests/test_needed_options.py does the same and compares."""
 
 from __future__ import annotations
 
@@ -69,109 +69,152 @@ def _calls_in_words(key: str, text: str):
                 break
 
 
-def _all_ways(key: str) -> tuple[list[set], list[set]]:
+def _all_ways(key: str) -> tuple[list[dict], list[dict]]:
     """The options given in each example of a word that gives any: in whole programs, and in the calls inside the
     sentences of its text, which often show one option only."""
     word = learn._word(key)
     programs = [learn.HELP_EXAMPLES[key]] + [textwrap.dedent(e.ours) for e in UNDERNEATH.values() if e.word == key and e.ours]
     calls = [n for source in programs for n in ast.walk(ast.parse(source)) if _is_the_word(n, word)]
     in_words = _calls_in_words(key, inspect.getdoc(learn._function(key)) or "")
-    return tuple([set(way) for way in (_given(key, call) for call in found) if way] for found in (calls, in_words))
+    return tuple([way for way in (_given(key, call) for call in found) if way] for found in (calls, in_words))
 
 
-class _Without(ast.NodeTransformer):
-    """The program with one call written without one option (the options after it by name)."""
+def _conditions() -> set[str]:
+    """The names of the conditions, read from the code of the table and number words: is_above, contains, ..."""
+    from simplydata.numbers.picking import CONDITIONS as OF_NUMBERS
+    from simplydata.table.rows import CONDITIONS as OF_TABLES
+    from simplydata.table.rows import _is
 
-    def __init__(self, call, key, option):
-        self.call, self.key, self.option = call, key, option
+    return {_is(c) for c in (*OF_TABLES, *OF_NUMBERS)}
 
-    def visit_Call(self, node):
-        if node is not self.call:
-            return self.generic_visit(node)
-        given = _given(self.key, node)
+
+class _Probe:
+    """Calls a word as in the first line of its help example that uses it, with options left out or put in."""
+
+    def __init__(self, key: str):
+        self.key, self.word = key, learn._word(key)
+        program = ast.parse(learn.HELP_EXAMPLES[key]).body
+        at, self.line = next((i, line) for i, line in enumerate(program)
+                             if any(_is_the_word(n, self.word) for n in ast.walk(line)))
+        self.after = compile(ast.Module(program[at + 1:], []), "<after>", "exec")
+        self.before = compile(ast.Module(program[:at], []), "<before>", "exec")
+        self.given = _given(key, self._call(self.line)) or {}
+        self.space = None
+
+    def _call(self, tree):
+        return next(n for n in ast.walk(tree) if _is_the_word(n, self.word))
+
+    def stops(self, without=(), other=None, value=None, to_the_end=False) -> str | None:
+        """What the word says when it stops, None when it works. to_the_end: the lines after it must run too, because a
+        chart reads some options only when it is drawn."""
+        tree = copy.deepcopy(self.line)
+        call = self._call(tree)
+        keep = {name: v for name, v in _given(self.key, call).items() if name not in without}
         names = list(inspect.signature(learn._function(self.key)).parameters)
-        at = names.index(self.option)
-        args = [a for name, value in given.items() if names.index(name) < at and name not in self._by_name(node)
-                for a in (value if isinstance(value, tuple) else [value])]
-        used = [name for name in given if names.index(name) < at and name not in self._by_name(node)]
-        keywords = [ast.keyword(arg=name, value=value) for name, value in given.items()
-                    if name not in used and name != self.option and isinstance(value, ast.AST)]
-        return ast.Call(func=node.func, args=args, keywords=keywords)
-
-    @staticmethod
-    def _by_name(node):
-        return {k.arg for k in node.keywords}
-
-
-def _another_does(line, word, key, option, advice, before, in_words) -> bool:
-    """Whether another option that the advice names does instead: is_below= for is_above= (tried), start= for between=
-    (an example in the text of the word gives it alone)."""
-    for other in _can_be_needed(key):
-        if other == option or not re.search(rf"\b{other}=", advice):
-            continue
-        if any(other in way and option not in way for way in in_words):
-            return True
-        for in_a_list in (False, True):
-            tree = copy.deepcopy(line)
-            call = next(n for n in ast.walk(tree) if _is_the_word(n, word))
-            given = _given(key, call)
-            if other in given or option not in given:
-                continue
-            value = ast.List([given[option]], ast.Load()) if in_a_list else given[option]
-            tree = _Without(call, key, option).visit(tree)
-            call = next(n for n in ast.walk(tree) if _is_the_word(n, word))
+        by_name = {k.arg for k in call.keywords} | set(names[min((names.index(w) for w in without), default=len(names)):])
+        call.args = [a for name, v in keep.items() if name not in by_name for a in (v if isinstance(v, tuple) else [v])]
+        call.keywords = [ast.keyword(arg=name, value=v) for name, v in keep.items()
+                         if name in by_name and isinstance(v, ast.AST)]
+        if other:
             call.keywords.append(ast.keyword(arg=other, value=value))
-            space = {"__name__": "__main__"}
-            exec(before, space)
-            with contextlib.suppress(Exception):
-                exec(compile(ast.Module([ast.fix_missing_locations(tree)], []), "<instead>", "exec"), space)
-                return True
-    return False
+        if self.space is None:
+            self.space = {"__name__": "__main__"}
+            exec(self.before, self.space)
+        try:
+            exec(compile(ast.fix_missing_locations(ast.Module([tree], [])), "<probe>", "exec"), self.space)
+            if to_the_end:
+                exec(self.after, self.space)
+        except RMissing:
+            raise
+        except SimplydataError as stop:
+            self.space = None if to_the_end else self.space
+            return str(stop)
+        self.space = None  # the word worked and may have changed the table: start again the next time
+        return None
 
-
-def needed(key: str) -> tuple[str, ...]:
-    """The options a word stops without, found by calling it. Runs in the current folder."""
-    maybe = _can_be_needed(key)
-    if not maybe:
-        return ()
-    ways, in_words = _all_ways(key)
-    maybe = [option for option in maybe if ways and all(option in way for way in ways)]
-    if not maybe:
-        return ()
-    program = ast.parse(learn.HELP_EXAMPLES[key])
-    word = learn._word(key)
-    found = []
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
-        warnings.simplefilter("ignore")
-        for at, line in enumerate(program.body):
-            call = next((n for n in ast.walk(line) if _is_the_word(n, word)), None)
-            if call is not None:
-                break
-        before = compile(ast.Module(program.body[:at], []), "<before>", "exec")
-        space = None
-        for option in maybe:
-            if space is None:
-                space = {"__name__": "__main__"}
-                exec(before, space)
-            tree = copy.deepcopy(line)
-            same = next(n for n in ast.walk(tree) if _is_the_word(n, word))
-            left_out = ast.fix_missing_locations(_Without(same, key, option).visit(tree))
+    def does_instead(self, other: str, without: tuple, in_words: list[dict]) -> bool:
+        """Whether the word works with another option for the ones left out, given the same value, a list of it or a
+        value from an example in the text of the word."""
+        value = self.given[next(o for o in without if o in self.given)]
+        for v in (value, ast.List([value], ast.Load()), *(way[other] for way in in_words if other in way)):
             try:
-                exec(compile(ast.Module([left_out], []), "<without>", "exec"), space)
+                if self.stops(without, other, v, to_the_end=True) is None:
+                    return True
             except RMissing:
                 raise
-            except SimplydataError as stop:
-                if not _another_does(line, word, key, option, str(stop), before, in_words):
-                    found.append(option)
-            else:
-                space = None  # the word worked and may have changed the table: start again for the next option
-    return tuple(found)
+            except Exception:  # noqa: BLE001 - a value of the wrong kind for this option
+                self.space = None
+        return False
+
+    def is_read_as_condition(self, other: str, without: tuple, advice: str) -> bool:
+        """Whether the word takes this condition: it works, or stops for another reason than that none is given, such
+        as a condition on text that got a number."""
+        value = self.given[next(o for o in without if o in self.given)]
+        for v in (value, ast.List([value], ast.Load())):
+            try:
+                if self.stops(without, other, v) != advice:
+                    return True
+            except RMissing:
+                raise
+            except Exception:  # noqa: BLE001 - a value of the wrong kind for this option
+                self.space = None
+        return False
+
+
+def find_needed(key: str) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]:
+    """(the options a word stops without whatever else is given, the groups of which one is enough), found by calling
+    it. Runs in the current folder."""
+    maybe = _can_be_needed(key)
+    if not maybe:
+        return (), ()
+    programs, in_words = _all_ways(key)
+    needed, groups = [], []
+    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
+        warnings.simplefilter("ignore")
+        probe = _Probe(key)
+        conditions = tuple(name for name in maybe if name in _conditions())
+        if any(name in probe.given for name in conditions):
+            advice = probe.stops(without=conditions)
+            if advice is not None:
+                group = {name for name in conditions if probe.is_read_as_condition(name, conditions, advice)}
+                for way in in_words:  # an example in its text gives another option alone
+                    more = set(way) - set(probe.given)
+                    if len(more) == 1 and not set(way) & set(conditions):
+                        group |= more & set(maybe)
+                groups.append(group)
+        for option in maybe:
+            if option in conditions or option not in probe.given:
+                continue
+            advice = probe.stops(without=(option,))
+            if advice is None:
+                continue
+            others = [o for o in maybe if o not in probe.given]
+            alone = [set(way) - set(probe.given) for way in in_words if option not in way]
+            instead = {o for o in others if probe.does_instead(o, (option,), in_words)
+                       or re.search(rf"\b{o}=", advice) and {o} in alone}
+            if instead & set(conditions):  # one condition does: so does each other one the word takes
+                instead |= {o for o in others if o in conditions and probe.is_read_as_condition(o, (option,), advice)}
+            if instead:
+                group = {option} | instead
+                # an example that gives none of them shows one more way: then none is said to be needed
+                if group & set(conditions) or all(group & set(way) for way in programs + in_words):
+                    groups.append(group)
+            elif all(option in way for way in programs + in_words):
+                needed.append(option)
+    needed += [option for group in groups if len(group) == 1 for option in group]
+    in_order = [tuple(name for name in maybe if name in group) for group in groups if len(group) > 1]
+    return tuple(name for name in maybe if name in needed), tuple(dict.fromkeys(in_order))
 
 
 def text(found: dict) -> str:
-    lines = [f"    {key!r}: {options!r},".replace("'", '"') for key, options in found.items() if options]
+    def block(name, which):
+        lines = [textwrap.fill(f"    {key!r}: {value[which]!r},".replace("'", '"'), 118, subsequent_indent=" " * 8)
+                 for key, value in found.items() if value[which]]
+        return f"{name} = {{\n" + "\n".join(lines) + "\n}\n"
+
     return ('"""The options each word stops without. Made by docs/make_needed_options.py, which calls every word without '
-            'each option;\ndo not change it by hand."""\n\nNEEDED = {\n' + "\n".join(lines) + "\n}\n")
+            'each option;\ndo not change it by hand."""\n\n' + block("NEEDED", 0)
+            + "\n# groups of options of which one is enough\n" + block("ONE_OF", 1))
 
 
 def main() -> None:
@@ -186,12 +229,13 @@ def main() -> None:
         try:
             for key in learn._all_keys():
                 if learn._function(key) is not None:
-                    found[key] = needed(key)
+                    found[key] = find_needed(key)
                     pyplot.close("all")
         finally:
             os.chdir(here)
     TARGET.write_text(text(found), encoding="utf-8", newline="\n")
-    print(f"{TARGET.name}: {sum(map(len, found.values()))} options of {sum(map(bool, found.values()))} words")
+    print(f"{TARGET.name}: {sum(len(n) for n, _ in found.values())} needed options, "
+          f"{sum(len(g) for _, g in found.values())} groups of which one is enough")
 
 
 if __name__ == "__main__":

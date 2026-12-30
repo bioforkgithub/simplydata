@@ -3137,8 +3137,9 @@ _BY_ANY_NAME = {"values": ("letter=", "a value for each letter"),
 def _option_rows(key: str) -> list[tuple[str, str, str]]:
     """(name, what to know, the value it normally has) for each option of a word, as sdata.help, the manual and the
     dictionary show them. "needed": the word stops without it (simplydata._needed_options, found by calling it)."""
-    from ._needed_options import NEEDED
+    from ._needed_options import NEEDED, ONE_OF
 
+    first, more = {g[0] for g in ONE_OF.get(key, ())}, {name for g in ONE_OF.get(key, ()) for name in g[1:]}
     text = " ".join((inspect.getdoc(_function(key)) or "").split())
     rows = []
     for p in inspect.signature(_function(key)).parameters.values():
@@ -3154,6 +3155,11 @@ def _option_rows(key: str) -> list[tuple[str, str, str]]:
             rows.append((p.name, "needed", ""))
         elif p.name in NEEDED.get(key, ()):
             rows.append((p.name + "=", "needed", ""))
+        elif p.name in first or p.name in more:
+            one = "one of these is needed"
+            if p.name.startswith("is_") and "written condition" in text:  # keep_rows_where("marks > 50")
+                one += ", or a written condition"
+            rows.append((p.name + "=", one if p.name in first else "or this one", ""))
         elif p.default is None or type(p.default).__name__ == "_NotGiven":
             said = re.search(rf'\b{p.name}=("[^"]*"|[\w.-]+),? \((?:the default|the normal)', text)
             rows.append((p.name + "=", "" if said else "not set", said.group(1) if said else ""))
@@ -3173,7 +3179,7 @@ def _options_text(key: str) -> list[str]:
     for name, what, normal in rows:
         lines.append(f"  {name:<{width}}{'normally ' + normal if normal else what}".rstrip())
         if name.rstrip("=") in SHARED_OPTIONS:
-            lines[-1] = f"{lines[-1]:<{width + 2 + 24}}({SHARED_OPTIONS[name.rstrip('=')].split('= ', 1)[1]})"
+            lines[-1] = f"{lines[-1] + ' ':<{width + 2 + 24}}({SHARED_OPTIONS[name.rstrip('=')].split('= ', 1)[1]})"
     return lines
 
 

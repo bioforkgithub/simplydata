@@ -286,7 +286,8 @@ def _chain(node) -> tuple[str, list, str]:
     return text, inner, node.id if isinstance(node, ast.Name) else ""
 
 
-_PACKAGE_NAMES = {"polars": "Polars", "numpy": "NumPy", "scipy": "SciPy", "mpl_toolkits": "matplotlib", "sympy": "SymPy"}
+_PACKAGE_NAMES = {"polars": "Polars", "numpy": "NumPy", "scipy": "SciPy", "mpl_toolkits": "matplotlib", "sympy": "SymPy",
+                  "matplotlib_venn": "matplotlib-venn"}
 _OWN = "Python"  # Python's own functions and modules, and functions written in the block: no package's work
 
 
@@ -350,6 +351,11 @@ def _python_calls(source: str, library: str) -> dict[str, list[str]]:
     # np.array(...).reshape(...)): that call is the work
     if not any(by_package.values()):
         by_package[library] = stage
+    both = library.split(" and ")  # "SciPy and statsmodels": each one under its own name, or the two together
+    if len(both) > 1:
+        for name in [library] if all(by_package.get(p) for p in both) else both:
+            by_package.pop(name, None)
+        by_package = {name: by_package[name] for name in sorted(by_package, key=lambda n: n not in (library, *both))}
     return {package: calls for package, calls in by_package.items() if calls}
 
 

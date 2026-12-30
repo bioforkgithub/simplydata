@@ -483,5 +483,9 @@ def test_the_underneath_line_names_packages_and_no_function():
         line = manual.underneath_name(entry.key)
         assert "()" not in line and "::" not in line, f"{entry.key}: {line}"
         assert line, entry.key
+        names = line.split(r" \textperiodcentered{} ")
+        assert not [n for n in names for other in names if n != other and n in other.split(" and ")], f"{entry.key}: {line}"
+    assert manual.underneath_name("table.compare_each_pair_of") == r"SciPy \textperiodcentered{} statsmodels"
+    assert manual.underneath_name("draw_shared_circles") == "matplotlib-venn"
     assert manual.underneath_name("save") == "matplotlib"
     assert manual.underneath_name("draw_richness_curves").startswith("R (vegan)")
