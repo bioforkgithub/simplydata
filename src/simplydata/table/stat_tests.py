@@ -1914,6 +1914,7 @@ class StatTestWords:
                                       f'one value per "{matched_by}" in each "{for_each}" group.')
             cells[(who, group)] = value
         groups = sorted({g for _, g in cells}, key=lambda k: (str(type(k)), k))
+        _labels_apart(for_each, groups)
         people = sorted({w for w, _ in cells}, key=lambda k: (str(type(k)), k))
         complete = [w for w in people if all((w, g) in cells for g in groups)]
         if len(complete) < len(people):
@@ -3517,6 +3518,8 @@ class StatTestWords:
         cols_of = kept[for_each_group_in].to_list()
         order = lambda keys: sorted(set(keys), key=lambda k: (str(type(k)), k))  # noqa: E731
         row_keys, col_keys = order(rows_of), order(cols_of)
+        _labels_apart(column, row_keys)
+        _labels_apart(for_each_group_in, col_keys)
         if len(row_keys) < 2 or len(col_keys) < 2:
             few = column if len(row_keys) < 2 else for_each_group_in
             raise SimplydataError(f'{step}() needs at least 2 different values in "{few}".')

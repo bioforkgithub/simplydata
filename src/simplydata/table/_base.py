@@ -1522,11 +1522,11 @@ def _same_but_capitals(path, in_table, there) -> None:
 
 def _stop_at_repeated_names(frame) -> None:
     """A pandas table may hold two columns of one name; no word could tell them apart (narwhals refuses them)."""
-    twice = list(dict.fromkeys(repr(c) for c in frame.columns[frame.columns.duplicated()]))
+    twice = list(dict.fromkeys(f'"{c}"' for c in frame.columns[frame.columns.duplicated()]))
     if twice:
         new = [f'"column {i + 1}"' for i in range(min(len(frame.columns), 3))]
         raise SimplydataError(
-            f"The pandas table has more than one column named {', '.join(twice)}, so a name would not say which column is "
+            f"The pandas table has more than one column called {', '.join(twice)}, so a name would not say which column is "
             "meant. Give each column a name of its own first, for example\n"
             f"  df.columns = [{', '.join(new)}{', ...' if len(frame.columns) > 3 else ''}]")
 

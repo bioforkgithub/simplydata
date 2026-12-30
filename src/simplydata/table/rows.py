@@ -3141,7 +3141,9 @@ class RowWords:
                    nw.col(mid).min().alias("mid"), nw.col(spread).min().alias("spread"),
                    v.count().alias("n"), nw.col(_NEW + "count").sum().alias("found")]
         if groups:
-            limits = frame.group_by(groups, drop_null_keys=False).agg(*summary).sort(groups, nulls_last=True)
+            from .summaries import _in_group_order
+
+            limits = _in_group_order(frame.group_by(groups, drop_null_keys=False).agg(*summary), groups)
         else:
             limits = frame.select(*summary)
 

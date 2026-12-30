@@ -305,7 +305,9 @@ class WindowGroupWords:
         keys = self._group_keys(for_each_group_in, example)
         fname = function_name(function)
         frame = nw.maybe_reset_index(self._frame)
-        groups = frame.select(keys).unique().sort(keys, nulls_last=True)
+        from .summaries import _in_group_order
+
+        groups = _in_group_order(frame.select(keys).unique(), keys)
         answers = []
         for key in groups.iter_rows(named=True):
             mask = None

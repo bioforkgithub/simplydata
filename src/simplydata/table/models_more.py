@@ -36,7 +36,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words, _num, _skipped_note
+from .stat_tests import _label, _labels_apart, _list_words, _num, _skipped_note
 from .summaries import _p_clause
 
 Z95 = 1.959963984540054
@@ -75,6 +75,7 @@ def outcome_codes(column, outcome, values, kind, in_order):
     """(codes 0..K-1 or numbers, level names) for the outcome column."""
     if outcome in ("ordered groups", "groups"):
         found = sorted(set(values.tolist()), key=_sort_key)
+        _labels_apart(column, found)
         if outcome == "ordered groups" and kind != "number":
             if in_order is None:
                 raise SimplydataError(

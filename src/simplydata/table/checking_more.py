@@ -176,7 +176,7 @@ def explain_gls(words, column, using, spread, order, others):
             raise SimplydataError(f'spread_changes_with="{spread}" holds 0 in {int((s == 0).sum())} rows; a spread that '
                                   "grows as a power of a column needs values that are not 0 (R nlme::varPower()).")
         if spread_kind == "group":
-            s = np.array([_label(v) for v in s], dtype=object)
+            s = np.array(_labels_apart(spread, s), dtype=object)
             counts = {g: int(np.sum(s == g)) for g in set(s.tolist())}
             if len(counts) < 2:
                 raise SimplydataError(f'spread_changes_with="{spread}" needs at least 2 groups.')

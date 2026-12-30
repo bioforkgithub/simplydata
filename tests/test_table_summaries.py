@@ -417,9 +417,87 @@ def test_an_interval_with_an_infinite_value_is_not_called_too_few_values(engine,
 
 def test_a_pandas_table_with_two_columns_of_one_name_gets_plain_advice():
     frame = pd.DataFrame([[1, 2], [3, 4]], columns=["a", "a"])
-    with pytest.raises(SimplydataError, match="more than one column named 'a'") as error:
+    with pytest.raises(SimplydataError, match='more than one column called "a"') as error:
         make_table(frame)
-    with pytest.raises(SimplydataError, match="more than one column named 'a'"):
+    with pytest.raises(SimplydataError, match='more than one column called "a"'):
         make_table(frame, fast=True)
     exec(str(error.value).split("\n")[1].strip(), {"df": frame})  # the advice works
     assert make_table(frame).find_total_of("column 1") == 4
+
+
+def mixed_groups():
+    """A pandas column that holds the number 1 and the text "1" (Polars has no such column)."""
+    return sdata.table(pd.DataFrame({
+        "g": pd.Series([1, "1", "b"] * 6, dtype=object), "v": [1.0, 5, 9, 2, 6, 8, 3, 4, 7, 2, 5, 9, 1, 6, 8, 3, 5, 7],
+        "h": ["p", "q"] * 9}))
+
+
+@pytest.mark.parametrize("ask", [
+    lambda t: t.count_each("h", for_each_group_in="g"),
+    lambda t: t.show_rows_with_outliers("v", for_each_group_in="g"),
+    lambda t: t.remove_rows_with_outliers("v", for_each_group_in="g"),
+    lambda t: t.run_on_each_group(lambda rows: rows.keep_first_rows(1), for_each_group_in="g"),
+    lambda t: t.check_if_any_value_in("v", is_above=4, for_each_group_in="g"),
+    lambda t: t.check_if_all_values_in("v", is_above=4, for_each_group_in="g"),
+    lambda t: t.find_summary_of("h", show=["joined text"], for_each_group_in="g"),
+    lambda t: t.add_run_number_column("run", from_column="h", for_each_group_in="g"),
+    lambda t: t.add_run_number_column("run", from_column="g"),
+], ids=["count_each", "show outliers", "remove outliers", "run_on_each_group", "any", "all", "joined text",
+        "run number", "run number of g"])
+def test_groups_of_numbers_and_text_get_advice(ask):  # a raw TypeError or ArrowInvalid of the parent package before
+    with pytest.raises(SimplydataError, match=r'"g" holds .*[\s\S]*table\.turn_into_text\("g"\)'):
+        ask(mixed_groups())
+    fixed = mixed_groups()
+    fixed.turn_into_text("g")  # as the advice says
+    ask(fixed)
+
+
+def test_a_mixed_column_that_is_not_used_does_not_stop_a_word():
+    joined = mixed_groups().find_summary_of("h", show=["joined text"])
+    assert joined.as_pandas()["joined text"].tolist() == ["; ".join(["p", "q"] * 9)]
+    runs = mixed_groups().add_run_number_column("run", from_column="h")
+    assert runs.as_pandas()["run"].tolist() == list(range(18))  # Polars rle_id(): every value differs from the last
+
+
+def test_running_totals_too_big_for_whole_numbers_are_pointed_out(engine, capsys):
+    frame = pd.DataFrame({"g": ["a", "a", "a", "b"], "v": [2 ** 62] * 3 + [5]})
+    table = make(frame, engine)
+    table.add_running_column("so_far", from_column="v")
+    # the numbers are the engine's own: pandas cumsum() and Polars cum_sum() give them too
+    native = make(frame, engine)._frame["v"].to_native()
+    parent = native.cum_sum() if engine == "polars" else native.cumsum()
+    assert table._frame["so_far"].to_list() == parent.to_list()
+    said = capsys.readouterr().out
+    assert 'do not use this running total of "v": the true running total, about 1.38e+19' in said
+    assert "(3 of the running totals are wrong in this way)" in said
+    make(frame, engine).add_running_column("so_far", from_column="v", for_each_group_in="g")
+    assert "(2 of the running totals are wrong in this way)" in capsys.readouterr().out
+    make(frame, engine).add_running_column("so_far", from_column="v", show="product", for_each_group_in="g")
+    assert 'do not use this running product of "v"' in capsys.readouterr().out
+    fixed = make(frame, engine)
+    fixed.add_column("v", "`v` * 1.0")  # as the note advises
+    fixed.add_running_column("so_far", from_column="v")
+    assert fixed._frame["so_far"].to_list()[2] == 3 * 2.0 ** 62
+    make({"v": [2 ** 61, None, 2 ** 61, -5]}, engine).add_running_column("so_far", from_column="v")
+    make(frame, engine).add_running_column("so_far", from_column="v", show="biggest")
+    assert "do not use" not in capsys.readouterr().out
+
+
+def test_totals_too_big_in_a_summary_a_condition_and_a_total_row_are_pointed_out(engine, capsys):
+    frame = pd.DataFrame({"g": ["a", "a", "a", "b"], "h": ["p", "q", "r", "q"], "v": [2 ** 62] * 3 + [5]})
+    note = 'do not use this total of "v": the true total, about 1.38e+19'
+    got = make(frame, engine).find_summary_of("v", show=["total"], for_each_group_in="g")
+    native = make(frame, engine)._frame["v"].to_native()
+    assert got._frame["total"].to_list() == [native[:3].sum(), 5]  # the engine's own number
+    assert note in capsys.readouterr().out
+    make(frame, engine).find_summary_of("v", show=["total", "average"])
+    assert note in capsys.readouterr().out
+    make(frame, engine).find_summary_of(show={"v": ["total"]}, for_each_group_in="g")
+    assert note in capsys.readouterr().out
+    make(frame, engine).keep_groups_where("total(v) > 0", for_each_group_in="g")
+    assert note in capsys.readouterr().out
+    make(frame, engine).find_total_of("v", for_each_group_in="g", across="h", with_totals=True)
+    assert capsys.readouterr().out.count("do not use this total") == 1  # the cells fit, the total row does not
+    make(frame, engine).find_summary_of("v", show=["average", "biggest"], for_each_group_in="g")
+    make({"v": [2 ** 61, 2 ** 61, -5]}, engine).find_summary_of("v", show=["total"])
+    assert "do not use" not in capsys.readouterr().out

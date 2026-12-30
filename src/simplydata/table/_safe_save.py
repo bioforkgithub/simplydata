@@ -55,6 +55,12 @@ def mixed_columns(native, columns=None) -> list:
             and len({_kind_of_value(v) for v in native[name].dropna()}) > 1]
 
 
+def stop_if_mixed(frame) -> None:
+    """Advice when a column of this frame holds text and numbers: Polars, which works out the answer, cannot hold it."""
+    for name in [] if frame.implementation.is_polars() else mixed_columns(frame.to_native()):
+        raise SimplydataError(mixed_words(name))
+
+
 def _lists_in(name) -> str:
     return (f'"{name}" holds lists or groups of values, which this file type cannot store. Leave that column out first: '
             f'table.remove_columns("{name}").')

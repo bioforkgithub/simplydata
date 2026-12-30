@@ -793,7 +793,8 @@ def _one_as_number_and_text(extra=()):
     return make_table(pd.DataFrame({"g": pd.Series([n for n in names for _ in range(6)], dtype=object),
                                     "v": np.concatenate([rng.normal(5 * i, 1, 6) for i in range(len(names))]),
                                     "w": rng.normal(size=6 * len(names)), "b": ["a", "b"] * (3 * len(names)),
-                                    "days": np.arange(1.0, 6 * len(names) + 1), "event": [1, 1, 0] * (2 * len(names))}))
+                                    "days": np.arange(1.0, 6 * len(names) + 1), "event": [1, 1, 0] * (2 * len(names)),
+                                    "who": list(range(6)) * len(names)}))
 
 
 @pytest.mark.parametrize("call", [
@@ -808,9 +809,18 @@ def _one_as_number_and_text(extra=()):
     lambda t: t.explain("v", using=["w"], grouped_by="g"),
     lambda t: t.explain("v", using=["w"], robust_errors="g"),
     lambda t: t.explain("v", using=["g", "b"], table_of_tests="type 2"),
-    lambda t: t.compare_counts_of("b", for_each_group_in=["g", "event"])],
+    lambda t: t.compare_counts_of("b", for_each_group_in=["g", "event"]),
+    lambda t: t.compare_counts_of("g", for_each_group_in="b"),
+    lambda t: t.compare_counts_of("event", for_each_group_in="g", test_method="bayesian"),
+    lambda t: t.compare_each_pair_of("v", for_each_group_in="g", matched_by="who", based_on="averages"),
+    lambda t: t.explain("g", using=["w"], outcome="groups"),
+    lambda t: t.keep_first_rows(12).explain("g", using=["w"], outcome="yes or no"),
+    lambda t: t.explain("v", using=["w"], spread_changes_with="g"),
+    lambda t: t.compare_balanced_groups_of("v", for_each_group_in="b", allowing_for=["g"])],
     ids=["averages", "ranks", "manova", "box m", "counts to", "survival", "strata", "cox", "mixed model", "robust errors",
-         "table of tests", "loglinear"])
+         "table of tests", "loglinear",
+         "counts", "counts bayesian", "matched pairs", "outcome groups", "outcome yes or no", "spread",
+         "balanced groups"])
 def test_groups_that_are_written_the_same_way_stop(call):
     with pytest.raises(SimplydataError, match="written the same way"):
         call(_one_as_number_and_text(extra=["x"]))

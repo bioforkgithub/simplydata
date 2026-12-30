@@ -907,6 +907,7 @@ class ModelWords:
                 print(f'Note: "{column}" holds only 0 and 1; for a yes/no outcome use outcome="yes or no".')
             return y, None
         distinct = sorted(set(values.tolist()), key=_sort_key)
+        _labels_apart(column, distinct)
         if len(distinct) != 2:
             found = ("only " + _list_words(f'"{_label(v)}"' for v in distinct)) if len(distinct) < 2 else (
                 f"{len(distinct)} different values")
