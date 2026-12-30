@@ -31,7 +31,6 @@ Only what is said changes; every number is the same as before. Tests: tests/test
 - `formula.find_where_undefined()` says "none among the real numbers", and an endless set of solutions is said in words:
   b = 2*pi*n or b = 2*pi*n + pi, for every whole number n.
 
-
 ### Fixed: a number where a formula has no value (2026-12-25)
 
 - `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of
