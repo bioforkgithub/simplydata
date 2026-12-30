@@ -2739,19 +2739,18 @@ ENTRIES += [
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
                 # keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
-                df[df["subject"].str.casefold() == "maths"]           # (1)
+                df[df["subject"].str.casefold() == "maths"]
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
                 # keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
-                df.filter(pl.col("subject").str.to_lowercase() == "maths")        # (1)
+                df.filter(pl.col("subject").str.to_lowercase() == "maths")
             """,
         },
         compare="table",
-        choices=("simplydata compares by pandas str.casefold() on both engines; Polars has only to_lowercase(), which "
-                 "gives the same here but not for every letter (Straße and STRASSE).",),
-        also="matches_pattern= takes a regular expression (pandas and Polars str.contains), and capitals_matter=False "
+        also="simplydata compares by str.casefold() on both engines; Polars has only to_lowercase(), which gives the "
+             "same here but not for every letter (Straße and STRASSE). matches_pattern= takes a regular expression (pandas and Polars str.contains), and capitals_matter=False "
              "puts (?i) in front of it. " + SAID,
     ),
     Entry(
