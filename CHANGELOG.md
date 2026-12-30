@@ -17,6 +17,8 @@ Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
 - `p_value_by="shuffling"` and `"bootstrap"` give no p-value when a column holds an infinite value (p < 0.0001 before).
 - `sdata.solve(between=)` says what was searched: no longer "all solutions that cross were found" or "never cross", as
   solutions closer together than one of the 1000 steps can be missed.
+- `sdata.solve(between=)` no longer lists a jump as a solution when the sides are far apart elsewhere in the range
+  (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
 
 ### Fixed: statistics on unusual data (2026-12-30)
 

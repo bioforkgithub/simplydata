@@ -1179,13 +1179,67 @@ def _complex_words(z) -> str:
     return f"{real} {sign} {imaginary}i" if real != "0" else (f"{'-' if z.imag < 0 else ''}{imaginary}i")
 
 
+def _is_a_jump(difference, a, b, root, small) -> bool:
+    """Whether the sign change between a and b is a jump over 0 (floor(x) = 4.5, 1 / x = 0) and not a solution.
+
+    The step is halved until its ends are neighbouring computer numbers. At a solution the gap changes there about as
+    much as between the next numbers on both sides, however steep the curve is; at a jump it changes far more.
+    small: a gap that counts as 0 beside the biggest one in the range, for curves that rounding makes a staircase."""
+    def gap(x):
+        return difference(np.float64(x))  # NumPy gives inf or nan where Python stops at a division by 0
+
+    if gap(root) == 0:
+        return False
+    below, above = gap(a), gap(b)
+    if not below * above < 0:
+        return abs(gap(root)) > small
+    ends = max(abs(below), abs(above))
+    while True:  # about 50 halvings; up to 1100 for a solution very close to 0
+        middle = a + (b - a) / 2
+        if not a < middle < b:
+            break
+        value = gap(middle)
+        if value == 0:
+            return False
+        if not math.isfinite(value):
+            return True
+        a, b, below, above = (middle, b, value, above) if below * value > 0 else (a, middle, below, value)
+    size = abs(above - below)
+    change = 0.0
+    for way, x, value in ((-1, a, below), (1, b, above)):
+        near = [value]
+        for _ in range(16):
+            x = float(np.nextafter(x, way * math.inf))
+            near.append(gap(x))
+        steps = np.abs(np.diff(near))
+        change = max(change, float(np.max(steps[np.isfinite(steps)], initial=0.0)))
+    if max(abs(below), abs(above)) > max(ends, small):  # it grows towards the place: a division by 0
+        return True
+    if size <= 100 * change:
+        return False
+    if max(abs(below), abs(above)) > small:
+        return True
+    for way, start, value in ((-1, a, below), (1, b, above)):  # flat beside the place: the next change is as big when
+        distance = abs(start) * 2.0 ** -48 or 5e-324  # rounding makes the stairs, and tiny when it is a jump
+        for _ in range(60):
+            step = abs(gap(start + way * distance) - value)
+            if step:
+                if step * 16 < size:
+                    return True
+                break
+            distance *= 2
+        else:
+            return True
+    return False
+
+
 def _solve_one_range(text, name, gap, low, high, chosen):
     from scipy import optimize
 
     xs = np.linspace(low, high, SOLVE_STEPS + 1)
     with np.errstate(all="ignore"):
         ys = np.array([gap(x) for x in xs])
-    roots, jumps = [], 0
+    roots, jumps = [], 0  # inside one step, _is_a_jump tells a solution from a jump
     scale = np.nanmax(np.abs(ys[np.isfinite(ys)])) if np.isfinite(ys).any() else 1.0
     finder = {"brent": optimize.brentq, "bisection": optimize.bisect, "ridder": optimize.ridder,
               "toms748": optimize.toms748}[chosen]
@@ -1195,10 +1249,12 @@ def _solve_one_range(text, name, gap, low, high, chosen):
             continue
         if i + 1 < len(xs) and np.isfinite(ys[i]) and np.isfinite(ys[i + 1]) and ys[i] * ys[i + 1] < 0:
             root = finder(gap, xs[i], xs[i + 1], xtol=ROOT_TOL, maxiter=1000)
-            if abs(gap(root)) <= 1e-6 * (1 + scale):
-                roots.append(float(root))
-            else:
+            with np.errstate(all="ignore"):
+                jump = _is_a_jump(gap, float(xs[i]), float(xs[i + 1]), root, 1e-6 * (1 + scale))
+            if jump:
                 jumps += 1
+            else:
+                roots.append(float(root))
     roots = sorted(set(roots))
     return roots, jumps
 
@@ -1209,9 +1265,9 @@ def solve(equations=None, between=None, start=None, test_method=None, known=None
     """Find the values that make an equation true.
 
     sdata.solve("x**3 - 2*x = 5", between=[0, 3])   (x = 2.09455)
-    One equation with one name: between=[low, high] finds every solution in the range
-    where the two sides cross (Brent's method, R uniroot() on each sign change, as
-    rootSolve::uniroot.all()); start= finds one solution by searching from the start (secant
+    One equation with one name: between=[low, high] looks on 1000 steps of the range
+    for places where the two sides cross (Brent's method, R uniroot() on each sign change, as
+    rootSolve::uniroot.all(); a narrower range looks closer); start= finds one solution by searching from the start (secant
     method); a polynomial (only + - * and whole powers) needs neither and gives all its
     solutions, complex ones too (R polyroot()). Several equations in a list:
     sdata.solve(["x + y = 3", "x * y = 2"], start={"x": 0, "y": 1}) (Powell's hybrid method, as
