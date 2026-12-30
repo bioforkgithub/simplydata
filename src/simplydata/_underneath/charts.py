@@ -17,8 +17,7 @@ ENTRIES = [
         data="marks",
         ours="""
             chart = sdata.chart(sdata.get_example("marks"))
-            chart.draw_bars(x="name", y="marks", colour="class")
-            chart.rotate_labels_x()
+            chart.draw_bars(x="subject", y="marks", colour="class")
         """,
         code={"seaborn": """
             import matplotlib.pyplot as plt
@@ -26,14 +25,12 @@ ENTRIES = [
             import pandas as pd
             df = pd.read_csv("marks.csv")
             fig, ax = plt.subplots()
-            # draw_bars(x="name", y="marks", colour="class")
-            sns.barplot(df, x="name", y="marks", hue="class",
+            # draw_bars(x="subject", y="marks", colour="class")
+            sns.barplot(df, x="subject", y="marks", hue="class",
                         errorbar=None, ax=ax)           # (1)
-            # rotate_labels_x(): the names turned, so that they do not run into each other
-            plt.setp(ax.get_xticklabels(), rotation=45, ha="right", va="top", rotation_mode="anchor")
         """},
         compare="chart",
-        check=("bars", "bar_colour_groups", "lines", "labels", "ticks", "tick_angles", "legend", "limits"),
+        check=("bars", "bar_colour_groups", "lines", "labels", "ticks", "legend", "limits"),
         choices=("simplydata draws no error bars unless you ask (error=); seaborn's own default draws a "
                  "bootstrap 95 % interval on each bar.",),
         also="Each bar is the average of its rows, as in seaborn. " + LOOK,

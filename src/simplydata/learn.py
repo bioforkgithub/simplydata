@@ -828,7 +828,7 @@ HELP_EXAMPLES = {
     "use_shapes": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class")\n'
                                'chart.use_shapes("circle", "square", "triangle")', "use_shapes"),
     # chart types
-    "draw_bars": _ex("marks", 'chart.draw_bars(x="name", y="marks", colour="class")\nchart.rotate_labels_x()', "draw_bars"),
+    "draw_bars": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")', "draw_bars"),
     "draw_lines": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)', "draw_lines"),
     "draw_dots": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class", size="height")', "draw_dots"),
     "draw_area": _ex("growth", 'chart.draw_area(x="year", y="population", colour="country", stacked=True)', "draw_area"),

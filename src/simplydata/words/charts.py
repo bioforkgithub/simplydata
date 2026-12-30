@@ -2548,7 +2548,7 @@ class ChartWords:
                   thickness=None) -> _Same:
         """Bars.
         chart = sdata.chart(sdata.get_example("marks"))
-        chart.draw_bars(x="name", y="marks", colour="class")
+        chart.draw_bars(x="subject", y="marks", colour="class")
 
         colour="class" gives each group its own colour, or colour="blue" one colour (also "Sky Blue", or
         colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
