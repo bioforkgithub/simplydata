@@ -693,12 +693,13 @@ def test_values_that_are_all_the_same_decimal_stop(engine):
     for call in (lambda: two.compare_averages_of("v", for_each_group_in="g"),
                  lambda: two.compare_averages_of("v", for_each_group_in="g", test_method="student"),
                  lambda: two.compare_each_pair_of("v", for_each_group_in="g"),
+                 lambda: two.compare_averages_of("v", for_each_group_in="g", test_method="yuen"),  # R WRS2::yuen: NaN
                  lambda: three.compare_averages_of("v", for_each_group_in="g"),
                  lambda: three.compare_averages_of("v", for_each_group_in="g", test_method="anova"),
                  lambda: three.compare_each_pair_of("v", for_each_group_in="g", test_method="tukey"),
                  lambda: three.compare_spreads_of("v", for_each_group_in="g"),
                  lambda: make(pd.DataFrame({"v": [0.1] * 3}), engine).compare_average_to("v", 0.2)):
-        with pytest.raises(SimplydataError, match="is the same"):
+        with pytest.raises(SimplydataError, match="(is|are all) the same"):
             call()
 
 

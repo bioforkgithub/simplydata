@@ -1585,6 +1585,11 @@ class StatTestWords:
         row = {"test": None, "what it compares": f'"{column}" in each "{for_each}" ({", ".join(names)})'}
         if test == "yuen":
             a, b = arrays
+            inner = [np.sort(v)[int(trim * len(v)):len(v) - int(trim * len(v))] for v in arrays]
+            if all(len(v) and v[0] == v[-1] for v in inner):  # R WRS2::yuen() gives NaN; SciPy infinite, p = 0
+                raise SimplydataError(f"In both groups the values are all the same once the lowest and highest "
+                                      f"{trim * 100:g} % are set aside, so Yuen's test cannot measure the spread there. "
+                                      'Use a smaller trim=, based_on="ranks", or check the data.')
             result = stats.ttest_ind(a, b, trim=trim, equal_var=False, alternative=alt)
             low, high = result.confidence_interval(level / 100)
             t, p, df = float(result.statistic), float(result.pvalue), float(result.df)
