@@ -833,7 +833,7 @@ HELP_EXAMPLES = {
     "draw_bars": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")', "draw_bars"),
     "draw_lines": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)', "draw_lines"),
     "draw_dots": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class", size="height")', "draw_dots"),
-    "draw_area": _ex("growth", 'chart.draw_area(x="year", y="population", colour="country", stacked=True)', "draw_area"),
+    "draw_area": _ex("weather", 'chart.draw_area(x="month_number", y="temperature")', "draw_area"),
     "draw_histogram": _ex("marks", 'chart.draw_histogram(x="marks")', "draw_histogram"),
     "draw_boxes": _ex("marks", 'chart.draw_boxes(x="class", y="marks")', "draw_boxes"),
     "draw_violins": _ex("marks", 'chart.draw_violins(x="subject", y="marks")', "draw_violins"),
