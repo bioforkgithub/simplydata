@@ -2669,13 +2669,19 @@ def _endless_words(sp, whole, symbol) -> str:
     return f"{' or '.join(said)}, for every whole number {n}"
 
 
+def _is_no_solution(sp, equation, symbol, value) -> bool:
+    """solveset can keep a number that does not fit (log(x) + log(x - 3) = log(4) at -1): SymPy checksol says so."""
+    return _guarded(sp.checksol, equation, {symbol: value}, what="SymPy checksol", hint=EXACTLY_HINT) is False
+
+
 def _completeness(sp, equations, symbols, listed: int) -> str:
     """Whether the solutions listed are all of them: SymPy solveset gives the whole set for one equation in one
     letter (an endless, repeating set for sin(x) = 0); for several equations, see _all_are_listed."""
     if len(equations) == 1 and len(symbols) == 1:
         whole = _guarded(sp.solveset, equations[0], symbols[0], what="SymPy solveset", hint=EXACTLY_HINT)
         if isinstance(whole, sp.FiniteSet):  # solveset leaves out what letters_are= says; keep what fits
-            whole = sp.FiniteSet(*[v for v in whole if _said_kinds_allow(symbols[0], v)])
+            whole = sp.FiniteSet(*[v for v in whole if _said_kinds_allow(symbols[0], v)
+                                   and not _is_no_solution(sp, equations[0], symbols[0], v)])
         if isinstance(whole, sp.FiniteSet) and len(whole) == listed:
             return "These are all the solutions (SymPy solveset gives the same set)."
         if isinstance(whole, sp.ConditionSet):

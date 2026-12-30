@@ -77,3 +77,23 @@ def test_the_words_claim_no_more_than_the_search(capsys):
     with pytest.raises(SimplydataError, match="No crossing .* found on 1000 steps") as stopped:
         sdata.solve("(x-1)*(x-1.0001) = 0", between=[0.0005, 3])
     assert "never" not in str(stopped.value)
+
+
+@pytest.mark.parametrize("equation, answer", [("log(x)+log(x-3)=log(4)", 4), ("log(x)+log(x-2)=log(3)", 3),
+                                              ("log(x)+log(x-5)=log(6)", 6)])
+def test_the_whole_set_holds_no_false_solution(equation, answer, capsys):
+    found = sdata.solve(equation, exactly=True).as_pandas()
+    assert found["x"].tolist() == [answer]
+    out = capsys.readouterr().out
+    assert "These are all the solutions" in out and "-1" not in out
+
+
+@pytest.mark.parametrize("equation, answers", [
+    ("x**2 = 4", [-2, 2]), ("log(x**2) = 0", [-1, 1]), ("sqrt(x+2) = x", [2]), ("x**3 - 6*x**2 + 11*x = 6", [1, 2, 3]),
+    ("(x**2-1)/(x-1) = 0", [-1]), ("x**4 = 16", None),
+    ("sqrt(x) = 3", [9]), ("x**2 = 2", [-math.sqrt(2), math.sqrt(2)])])
+def test_exact_solutions_stay(equation, answers, capsys):
+    found = sdata.solve(equation, exactly=True).as_pandas()["x"]
+    assert "These are all the solutions" in capsys.readouterr().out
+    if answers is not None:
+        np.testing.assert_allclose(sorted(found), answers, atol=1e-12)

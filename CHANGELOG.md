@@ -19,6 +19,8 @@ Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
   solutions closer together than one of the 1000 steps can be missed.
 - `sdata.solve(between=)` no longer lists a jump as a solution when the sides are far apart elsewhere in the range
   (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
+- `sdata.solve(exactly=True)` no longer names a number that does not make the equation true (`log(x)+log(x-3)=log(4)`
+  is true at 4 only, not at -1).
 
 ### Fixed: statistics on unusual data (2026-12-30)
 
