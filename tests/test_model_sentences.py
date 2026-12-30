@@ -68,3 +68,18 @@ def test_the_cut_points_name_the_baseline_of_group_columns(capsys):
         "would_recommend", using=["programme"], outcome="ordered groups",
         in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
     assert "when every number column is 0 and every group column is at its baseline): " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", [False, True], ids=["pandas", "polars"])
+def test_the_note_on_counts_that_vary_more_looks_at_robust_errors(fast, monkeypatch, capsys):
+    """Robust errors allow for counts that vary more than Poisson: the note after them said the intervals are too narrow."""
+    monkeypatch.setattr(models_r, "robust_cov", lambda model, kind, groups=None: np.eye(model["X"].shape[1]) * 0.05)
+    table = sdata.table(sdata.get_example("meadow"), fast=fast)
+    vary = "Note: the counts vary more than a Poisson model allows (residual deviance / df = 7.54, above 1.5)"
+    table.explain("clover", using=["grazed"], outcome="counts")
+    out = capsys.readouterr().out
+    assert f"{vary}, so the intervals are too narrow and the p-values too small. Safer: " in out
+    for robust in (True, "field"):
+        table.explain("clover", using=["grazed"], outcome="counts", robust_errors=robust)
+        out = capsys.readouterr().out
+        assert f"{vary}; the robust standard errors allow for that." in out and "too narrow" not in out

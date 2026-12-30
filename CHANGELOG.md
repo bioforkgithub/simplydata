@@ -6,6 +6,13 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: "Understanding 103 Packages", chapters 8 to 21 (2026-12-30)
+
+- `explain()` with `robust_errors=` no longer says, for counts that vary more than a Poisson model allows, that the
+  intervals are too narrow: robust errors allow for that, and the note now says so.
+- `formula.find_turning_points()` calls a point such as 0 of `x**3` a flat step in its sentence, not a turning point.
+  The table it gives back is the same.
+
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 
 A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.

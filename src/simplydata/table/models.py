@@ -2198,10 +2198,14 @@ class ModelWords:
         if kind == "poisson" and fit["df"] > 0:
             ratio = fit["deviance"] / fit["df"]
             if ratio > OVERDISPERSION:
-                notes.append(f"Note: the counts vary more than a Poisson model allows (residual deviance / df = "
-                             f"{_num(ratio)}, above {OVERDISPERSION}), so the intervals are too narrow and the "
-                             'p-values too small. Safer: outcome="counts that vary a lot" (negative binomial) or '
-                             'outcome="counts (overdispersed)" (quasi-Poisson).')
+                more = (f"Note: the counts vary more than a Poisson model allows (residual deviance / df = "
+                        f"{_num(ratio)}, above {OVERDISPERSION})")
+                if fit.get("robust"):
+                    notes.append(f"{more}; the robust standard errors allow for that.")
+                else:
+                    notes.append(f"{more}, so the intervals are too narrow and the "
+                                 'p-values too small. Safer: outcome="counts that vary a lot" (negative binomial) or '
+                                 'outcome="counts (overdispersed)" (quasi-Poisson).')
         main = [j for j in range(1, X.shape[1]) if len(model["parts_of"][j]) == 1 and not ModelWords._is_curve(model, j)]
         if len(main) >= 2:
             with np.errstate(all="ignore"):
