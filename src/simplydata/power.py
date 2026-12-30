@@ -40,6 +40,7 @@ d 0.2 small, 0.5 medium, 0.8 large; f 0.1, 0.25, 0.4; w 0.1, 0.3, 0.5; r 0.1, 0.
 from __future__ import annotations
 
 import math
+import numbers
 
 from ._errors import SimplydataError, choice_error, friendly
 
@@ -119,13 +120,13 @@ def _plan(step, test, effect_size, difference, spread, significance, groups, sid
     if test == "compare_counts":
         k, kinds = (tuple(groups) if isinstance(groups, (tuple, list)) and len(groups) == 2 else (groups, 2))
         for value in (k, kinds):
-            if isinstance(value, bool) or not isinstance(value, int) or value < 2:
+            if isinstance(value, bool) or not isinstance(value, numbers.Integral) or value < 2:
                 raise SimplydataError(
                     f"{step}() needs groups= as a whole number of 2 or more (groups compared on a yes/no "
                     "outcome), or as (groups, kinds of outcome), for example groups=(3, 4).")
         kind, df = "w", (k - 1) * (kinds - 1)
     elif test == "compare_averages":
-        if isinstance(groups, bool) or not isinstance(groups, int) or groups < 2:
+        if isinstance(groups, bool) or not isinstance(groups, numbers.Integral) or groups < 2:
             raise SimplydataError(f"{step}() needs groups= as a whole number of 2 or more, for example groups=3.")
         k = groups
         kind = "d" if k == 2 else "f"
@@ -414,7 +415,7 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
         route = "rates"
     elif method in ("cohen's h", "z"):  # 6.5
         route = "normal"
-    elif (test == "compare_averages" and same_within is not None and isinstance(groups, int)
+    elif (test == "compare_averages" and same_within is not None and isinstance(groups, numbers.Integral)
           and not isinstance(groups, bool) and groups >= 3):  # 6.4
         route = "oneway_same_within"
     elif test in ("explain", "compare_models"):

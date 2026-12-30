@@ -177,3 +177,13 @@ def test_friendly_errors(call, words):
     with pytest.raises(SimplydataError) as caught:
         call()
     assert words in str(caught.value)
+
+
+def test_groups_takes_a_numpy_whole_number():  # final check, 2026-12-30: it was refused on 365a97a
+    import numpy as np
+
+    plain, from_numpy = (find_how_many_needed(effect_size=0.25, groups=g) for g in (3, np.int64(3)))
+    assert from_numpy.as_pandas().equals(plain.as_pandas())
+    plain, from_numpy = (find_how_many_needed(for_test="compare_counts", effect_size=0.3, groups=g)
+                         for g in ((3, 4), (np.int64(3), np.int64(4))))
+    assert from_numpy.as_pandas().equals(plain.as_pandas())
