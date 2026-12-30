@@ -339,3 +339,28 @@ def test_an_endless_set_is_said_in_words(capsys, needs_sympy):
     assert "there are more. The whole set, which repeats without end, is b = 2*pi*n or b = 2*pi*n + pi, for every " \
            "whole number n (SymPy solveset)." in out
     assert "ImageSet" not in out
+
+
+def test_ordinary_readings_keep_all_their_cycles(capsys):
+    numbers = np.random.default_rng(3)
+    for n in range(30, 70):
+        out = said_by(capsys, lambda: sdata.number_list(list(numbers.normal(size=n))).find_spectrum(time_step=0.5))[1]
+        assert "; next: " in out and " and " in out.splitlines()[0]  # noise has many cycles: the 3 strongest
+
+
+def test_ordinary_grids_get_no_hint_about_rows_or_order(capsys):
+    numbers = np.random.default_rng(4)
+    for n in range(30):
+        tall = [sdata.number_grid(numbers.normal(size=(3 + n % 5, 1 + n % 3))) for _ in range(2)]
+        assert "Note" not in said_by(capsys, lambda: tall[0].find_angles_to(tall[1]))[1]
+        in_order = sdata.number_grid(np.diag(np.sort(numbers.uniform(1, 9, 2 + n % 5))[::-1]))
+        out = said_by(capsys, lambda: in_order.break_down(test_method="diagonal form"))[1]
+        assert "The eigenvalues in D" not in out
+
+
+def test_a_stop_without_even_times_is_always_in_the_table(capsys):
+    for n in range(1, 31):
+        table, out = said_by(capsys, lambda: sdata.find_path_over_time(
+            "dy/dt = 2", at_start={"y": 0}, between=[0, 100], stop_when=f"y >= {n / 3}"))
+        assert "not in the table" not in out
+        assert table.as_pandas()["y"].iloc[-1] == pytest.approx(n / 3)
