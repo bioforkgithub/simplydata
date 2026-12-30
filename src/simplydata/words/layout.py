@@ -271,6 +271,7 @@ class LayoutWords:
                                          gap=None, same_z=True) -> _Same:
         """One small chart for each group.
         chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
         chart.draw_one_chart_for_each_group_in("class", per_row=3)
 
         per_row=3 puts 3 small charts in each row.
@@ -343,6 +344,7 @@ class LayoutWords:
         """A small box showing part of the chart close up.
 
         chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
         chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])
         x_between= and y_between= are the part to show: [low, high] on each axis.
         where="top right" (default), "top left", "bottom right" or "bottom left".
@@ -384,6 +386,7 @@ class LayoutWords:
         """A moving chart with one picture for each value of a column.
 
         chart = sdata.chart(sdata.get_example("growth"))
+        chart.draw_bars(x="country", y="population")
         chart.animate(over="year")
         chart.save("growth.gif")
         build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= stopped
@@ -1068,7 +1071,7 @@ def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, wi
     lines join it to the close-up (its x range must sit inside the chart before; add_zoom_box does the same inside
     one chart).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     same_x=True gives them all the same x range.
     """
@@ -1098,7 +1101,7 @@ def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False,
     lines join it to the close-up: sdata.put_one_above_other(year, january, with_close_up_lines=True) (its x range
     must sit inside the chart above; add_zoom_box does the same inside one chart).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     same_y=True gives them all the same y range.
     """
@@ -1179,7 +1182,7 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
     with_no_gaps=True lets the charts touch, with no room between them (with same_x=True and same_y=True; only the
     charts at the bottom and on the left keep their numbers).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend, with_no_gaps)

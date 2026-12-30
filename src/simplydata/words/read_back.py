@@ -44,7 +44,7 @@ class ReadBackWords:
                   "tick second y", "number on bar" or "name on dot"
           text    the words as drawn
           where   for a legend, its place ("inside top left", "bottom" ...); for a note, its place
-                  ("top left") or the x, y it was written at
+                  ("top left") or the x, y it was written at.
         Read one part with table words: text.keep_rows_where("part", is_equal_to="title").
         """
         from .._read_back import text_drawn, text_summary

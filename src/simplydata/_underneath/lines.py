@@ -80,11 +80,12 @@ ENTRIES = [
             tox = sdata.get_example("toxicity")
             tox.keep_rows_where("chemical", is_equal_to="A")
             chart = sdata.chart(tox)
-            chart.draw_dots(x="concentration", y="root_length").fit_dose_response()
+            chart.draw_dots(x="concentration", y="root_length")
+            chart.fit_dose_response()
         """,
         code={
             "R": """
-                # fit_dose_response()
+                # fit_dose_response(); root_length and concentration: the rows of chemical A
                 m <- drc::drm(root_length ~ concentration, fct = drc::LL.4(),
                               control = drc::drmc(relTol = 1e-15,
                                                   maxIt = 10000))      # (1)
@@ -458,12 +459,14 @@ OPTION_ENTRIES = [
         ours="""
             culture = sdata.get_example("culture")
             culture.keep_rows_where("flask", is_equal_to="A")
-            chart = sdata.chart(culture).draw_dots(x="hour", y="density")
+            chart = sdata.chart(culture)
+            chart.draw_dots(x="hour", y="density")
             chart.draw_smooth_line(test_method="loess", with_confidence_band=True)
         """,
         code={
             "R": """
                 # draw_smooth_line(test_method="loess", with_confidence_band=True)
+                # hour and density: the rows of flask A in the culture table
                 m <- stats::loess(density ~ hour, span = 0.75, degree = 2)          # (1)
                 at <- seq(min(hour), max(hour), length.out = 200)
                 list(at = at, fitted = unname(stats::predict(m, newdata = data.frame(hour = at))))
@@ -666,7 +669,8 @@ ENTRIES += [
         ours="""
             culture = sdata.get_example("culture")
             culture.keep_rows_where("flask", is_equal_to="A")
-            chart = sdata.chart(culture).draw_dots(x="hour", y="density")
+            chart = sdata.chart(culture)
+            chart.draw_dots(x="hour", y="density")
             chart.draw_smooth_line()
         """,
         code={"statsmodels": """
@@ -696,12 +700,14 @@ ENTRIES += [
         ours="""
             culture = sdata.get_example("culture")
             culture.keep_rows_where("flask", is_equal_to="A")
-            chart = sdata.chart(culture).draw_dots(x="hour", y="density")
+            chart = sdata.chart(culture)
+            chart.draw_dots(x="hour", y="density")
             chart.draw_smooth_line(test_method="spline")
         """,
         code={
             "R": """
                 # draw_smooth_line(test_method="spline")
+                # hour and density: the rows of flask A in the culture table
                 f <- stats::smooth.spline(hour, density, all.knots = TRUE)        # (1)
                 list(lam = f$lambda, hour = hour, density = density)
             """,

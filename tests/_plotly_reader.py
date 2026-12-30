@@ -106,6 +106,13 @@ def _group_reader(axis):
     return read
 
 
+def _hover_name(text, axis_name, place):
+    """The name of a group that has no tick under it (put_ticks_x("A", "C") leaves B out): the page still says it when
+    the mouse is on its mark ("class: B<br>marks: 64.28")."""
+    start = f"{axis_name}: "
+    return next((part[len(start):] for part in text.split("<br>") if part.startswith(start)), place)
+
+
 def _has_data(trace) -> bool:
     for name in ("x", "y", "z", "values", "theta"):
         values = getattr(trace, name, None)
@@ -259,10 +266,13 @@ def numbers_from_web(fig) -> pd.DataFrame:
                     low, high = min(base, end), max(base, end)
                 else:
                     low, high = min(base, base + length), max(base, base + length)
+                at, axis, read = _num(place), x_axis if upright else y_axis, now["x" if upright else "y"]
+                if read is not same and isinstance(at, float) and at.is_integer() and read(at) == at:
+                    at = _hover_name(trace.text[i], axis.title.text or ("x" if upright else "y"), at)
                 if upright:
-                    add(x=_num(place), y=length, low=low, high=high, colour=_colour_of(trace, i))
+                    add(x=at, y=length, low=low, high=high, colour=_colour_of(trace, i))
                 else:
-                    add(x=length, y=_num(place), low=low, high=high, colour=_colour_of(trace, i))
+                    add(x=length, y=at, low=low, high=high, colour=_colour_of(trace, i))
         elif t == "heatmap":
             for y, row in zip(trace.y, trace.z):
                 for x, v in zip(trace.x, row):
@@ -406,7 +416,10 @@ def text_from_web(fig) -> pd.DataFrame:
                 rows += [(panel, "tick y", w) for w in layout.radialaxis.ticktext or ()]
     for trace in fig.data:
         if trace.showlegend and trace.name and trace.type != "pie":
-            rows.append((legends.get(trace.legend or "legend", 0), "legend entry", trace.name))
+            # "city:" in front of a one-row legend is its title, moved: get_text_drawn() reads it so too
+            title = trace.name.endswith(":")
+            rows.append((legends.get(trace.legend or "legend", 0), "legend title" if title else "legend entry",
+                         trace.name[:-1] if title else trace.name))
         if trace.type == "pie" and trace.showlegend:
             rows += [(legends.get(trace.legend or "legend", 0), "legend entry", label) for label in trace.labels]
         bar = getattr(getattr(trace, "marker", None), "colorbar", None)

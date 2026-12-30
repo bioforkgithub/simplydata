@@ -98,8 +98,8 @@ class PlaceChartWords:
         chart.draw_variogram("zinc", x="east", y="north")
         Each dot is a bin of pairs of places: their distance apart (across) and the semivariance,
         half the average squared difference of their values (up). The curve is fitted through
-        the dots (of_kind="spherical", "exponential", "gaussian" or "matern"); where it levels
-        off, the values are unrelated. between=[0, 1500] sets the largest distance. The numbers
+        the dots (of_kind= its shape: "spherical" levels off at one distance, "exponential", "gaussian" and "matern"
+        come close to their top little by little); where it levels off, the values are unrelated. between=[0, 1500] sets the largest distance. The numbers
         are those of table.find_variogram_of, from R gstat. Needs R (gstat).
         """
         from ..table.places import VARIOGRAM_KINDS, VARIOGRAM_SPELLINGS

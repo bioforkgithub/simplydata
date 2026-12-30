@@ -123,14 +123,17 @@ class CommunityChartWords:
     def draw_richness_curves(self: _Same, columns=None, names=None, colour=None) -> _Same:
         """Richness curves: how many kinds each row would show at each total count (rarefaction curves).
 
-        chart = sdata.chart(sdata.get_example("resistome"))
-        chart.draw_richness_curves(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], colour="site")
+        chart = sdata.chart(sdata.get_example("meadow"))
+        chart.draw_richness_curves(columns=["clover", "daisy", "buttercup", "dandelion",
+                                            "nettle", "thistle", "moss", "fern", "orchid", "yarrow"],
+                                   colour="grazed")
+
         One curve per row: the expected number of kinds present (richness) in a sample of each
         size, drawn up to the row's own total (R vegan::rarecurve, the expected values of
         vegan::rarefy). Curves that still climb at their end would find more kinds with more
         counts. The dotted line marks the smallest row total: compare richness at or below it
         (table.add_diversity_columns(at_total_count=...)). columns= is required and must hold raw
-        counts (whole numbers). colour="site" gives each group its own colour; names= writes each
+        counts (whole numbers). colour="grazed" gives each group its own colour; names= writes each
         row's name at the end of its curve. Needs R (vegan).
         """
         word = "draw_richness_curves"
@@ -183,6 +186,7 @@ class CommunityChartWords:
 
         chart = sdata.chart(sdata.get_example("meadow"))
         chart.draw_cluster_tree(columns=["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"], measure="bray-curtis", names="plot")
+
         Hierarchical clustering joins the two closest rows (or groups of rows) step by step; the
         tree shows each join at the height of its distance. measure= takes the measures of
         table.find_distances_between_rows ("bray-curtis", "aitchison" ...); without it the
@@ -192,7 +196,8 @@ class CommunityChartWords:
         matches the clusters; linkage= chooses "average", "complete", "single" or "ward". names=
         labels the leaves. Prints the cophenetic correlation: how well the heights of the tree keep
         the distances (1 = exactly). SciPy (cluster.hierarchy); measure="aitchison", "robust
-        aitchison" and "hellinger" need R (vegan). linkage="centroid", "median" (straight-line distances only) and
+        aitchison" and "hellinger" need R (vegan): Aitchison distances compare the ratios between the kinds, Hellinger
+        distances the square roots of their shares. linkage="centroid", "median" (straight-line distances only) and
         "weighted" work as in table.add_clusters. order_leaves_best=True turns the branches so that neighbouring
         leaves are as similar as possible (SciPy optimal_leaf_ordering); the tree and its heights stay the same.
         """

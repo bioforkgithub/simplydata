@@ -459,9 +459,11 @@ OPTIONS = {
             'there are. show="median" is the middle value when they are put in order. '
             'show="total" adds them all up. show="count" counts the rows (bars only). '
             'show="smallest", "biggest" and "standard deviation" work too. The names are '
-            'the same as the table words: find_average_of, find_median_of, find_total_of, find_smallest_of ...'
+            'the same as the table words: find_average_of, find_median_of, find_total_of, find_smallest_of ... '
+            'On draw_histogram, draw_count_bars and draw_curve show= means something else: what the height shows '
+            '(such as "percent"); see the help of those words.'
         ),
-        words=["draw_bars", "draw_lines"],
+        words=["draw_bars", "draw_lines", "draw_dots"],
         example='chart.draw_bars(x="class", y="marks", show="median")',
     ),
     "error=": dict(
@@ -476,7 +478,7 @@ OPTIONS = {
             'is printed saying which one was drawn, so your figure caption can say it too. '
             'The short forms "sd", "se" and "ci" also work.'
         ),
-        words=["draw_bars", "draw_lines"],
+        words=["draw_bars", "draw_lines", "draw_dots"],
         example='chart.draw_bars(x="class", y="marks", error="standard deviation")',
     ),
 }
@@ -771,7 +773,9 @@ HELP_EXAMPLES = {
         sdata.get_example()
         marks = sdata.get_example("marks")
         print(marks)"""),
-    "show": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.show()', "marks"),
+    "show": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks")
+        chart.show()""", "marks"),
     "get_numbers_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.fit_line()\n'
                                       'drawn = chart.get_numbers_drawn()\nprint(drawn)', "numbers_drawn"),
     "save": textwrap.dedent("""\
@@ -797,18 +801,23 @@ HELP_EXAMPLES = {
     "redo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()\nchart.redo()',
                 "redo"),
     "draw_onto": "\n".join([
-        "import simplydata as sdata", "import matplotlib.pyplot as plt", 'marks = sdata.get_example("marks")',
-        "chart = sdata.chart(marks)", 'chart.draw_dots(x="hours", y="marks")',
-        "figure, (left, right) = plt.subplots(1, 2)", "chart.draw_onto(left)",
-        'sdata.chart(marks).draw_histogram(x="marks").draw_onto(right)', 'figure.savefig("draw_onto.png", dpi=300)']),
-    "draw_border_round_page": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_border_round_page()',
-                                  "draw_border_round_page"),
+        "import simplydata as sdata", "import matplotlib.pyplot as plt",
+        "figure, (left, right) = plt.subplots(1, 2)",
+        'sdata.chart(sdata.get_example("marks")).draw_histogram(x="marks").draw_onto(right)',
+        'chart = sdata.chart(sdata.get_example("marks"))', 'chart.draw_dots(x="hours", y="marks")',
+        "chart.draw_onto(left)", 'figure.savefig("draw_onto.png", dpi=300)']),
+    "draw_border_round_page": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_border_round_page(colour="grey", thickness=1)""", "draw_border_round_page"),
     "get_look_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks", transparency=0.5)\n'
                                    'chart.use_background_colour("ivory")\nlook = chart.get_look_drawn()\n'
                                    'print(look.keep_rows_where("look", is_equal_to="background colour"))',
                           "get_look_drawn"),
-    "start_again": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Marks")\n'
-                                'chart.start_again()\nchart.draw_bars(x="class", y="marks")', "start_again"),
+    "start_again": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.write_title_on_top("Marks")
+        chart.start_again()
+        chart.draw_dots(x="hours", y="height")""", "start_again"),
     # charts finishing: hand the chart to matplotlib for a job no word does, then save it with matplotlib
     "as_matplotlib": "\n".join([
         "import simplydata as sdata", 'marks = sdata.get_example("marks")', "chart = sdata.chart(marks)",
@@ -821,14 +830,15 @@ HELP_EXAMPLES = {
     "use_shapes": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class")\n'
                                'chart.use_shapes("circle", "square", "triangle")', "use_shapes"),
     # chart types
-    "draw_bars": _ex("marks", 'chart.draw_bars(x="name", y="marks", colour="class")\nchart.rotate_labels_x()', "draw_bars"),
+    "draw_bars": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")', "draw_bars"),
     "draw_lines": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)', "draw_lines"),
     "draw_dots": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class", size="height")', "draw_dots"),
     "draw_area": _ex("growth", 'chart.draw_area(x="year", y="population", colour="country", stacked=True)', "draw_area"),
-    "draw_histogram": _ex("marks", 'chart.draw_histogram(x="marks", with_bins=10)', "draw_histogram"),
+    "draw_histogram": _ex("marks", 'chart.draw_histogram(x="marks")', "draw_histogram"),
     "draw_boxes": _ex("marks", 'chart.draw_boxes(x="class", y="marks")', "draw_boxes"),
     "draw_violins": _ex("marks", 'chart.draw_violins(x="subject", y="marks")', "draw_violins"),
-    "draw_heatmap": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)', "draw_heatmap"),
+    "draw_heatmap": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="temperature", with_numbers=True)""", "draw_heatmap"),
     "draw_pie": _ex("fruit", 'chart.draw_pie(labels="fruit", values="count")', "draw_pie"),
     "draw_polar": _ex("weather", 'chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")', "draw_polar"),
     "draw_contour": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")', "draw_contour"),
@@ -836,32 +846,46 @@ HELP_EXAMPLES = {
     "draw_dots_3d": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")', "draw_dots_3d"),
     "draw_band": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("weather"))
-        table.keep_rows_where("city", is_equal_to="Sunnyvale")
+        table = sdata.get_example("weather")
         table.add_column("lowest", "temperature - 4")
         table.add_column("highest", "temperature + 4")
         chart = table.start_chart()
-        chart.draw_band(x="month", between=["lowest", "highest"], labelled="4 degrees either side")
-        chart.draw_lines(x="month", y="temperature")
-        chart.save("band.png")"""),
-    "draw_map_of_empty_cells": _ex("shop", 'chart.draw_map_of_empty_cells()\nchart.write_title_on_top("Where the empty cells are")', "draw_map_of_empty_cells"),
+        chart.draw_band(x="month", between=["lowest", "highest"], colour="city")
+        chart.save("draw_band.png")"""),
+    "draw_map_of_empty_cells": _ex("shop", 'chart.draw_map_of_empty_cells()', "draw_map_of_empty_cells"),
     # statistics
     "show=": _ex("marks", 'chart.draw_bars(x="class", y="marks", show="median")', "median"),
     "error=": _ex("marks", 'chart.draw_bars(x="class", y="marks", error="standard deviation")', "error"),
-    "draw_error_bars": _ex("marks", 'chart.draw_lines(x="subject", y="marks", colour="class")\n'
-                      'chart.draw_error_bars("standard error")', "draw_error_bars"),
-    "fit_line": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\nchart = table.start_chart()\n'
-                             'chart.draw_dots(x="hours", y="marks")\n'
-                             'chart.fit_line(with_confidence_band=True, show_equation=True)\nchart.save("fit_line.png")'),
-    "fit_curve": _ex("weather", 'chart.draw_dots(x="month_number", y="temperature", colour="city")\nchart.fit_curve(of_degree=2)', "fit_curve"),
+    "draw_error_bars": _ex("marks", """\
+        chart.draw_dots(x="class", y="marks")
+        chart.draw_error_bars()""", "draw_error_bars"),
+    "fit_line": textwrap.dedent("""\
+        import simplydata as sdata
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        chart = table.start_chart()
+        chart.draw_dots(x="hours", y="marks")
+        chart.fit_line()
+        chart.save("fit_line.png")"""),
+    "fit_curve": _ex("weather", """\
+        chart.draw_dots(x="month_number", y="temperature")
+        chart.fit_curve()""", "fit_curve"),
     "fit_formula": _ex("growth", 'chart.draw_dots(x="year", y="population", colour="country")\n'
                        'chart.fit_formula("population = a * exp(b * (year - 2000))")', "fit_formula"),
-    "fit_distribution": _ex("marks", 'chart.draw_histogram(x="marks", show="density")\nchart.fit_distribution("normal")',
-                            "fit_distribution"),
-    "draw_curve": _ex("marks", 'chart.draw_histogram(x="marks", show="density")\n'
-                 'chart.draw_curve(sdata.distribution("normal", average=60, standard_deviation=15), labelled="a bell curve")',
-                 "draw_curve"),
-    "draw_smooth_line": _ex("weather", 'chart.draw_dots(x="month_number", y="rain", colour="city")\nchart.draw_smooth_line()', "draw_smooth_line"),
+    "fit_distribution": _ex("marks", """\
+        chart.draw_histogram(x="marks")
+        chart.fit_distribution("normal")""", "fit_distribution"),
+    "draw_curve": _ex("marks", """\
+        chart.draw_histogram(x="marks")
+        chart.draw_curve(sdata.distribution("normal", average=60, standard_deviation=15))""", "draw_curve"),
+    "draw_smooth_line": textwrap.dedent("""\
+        import simplydata as sdata
+        culture = sdata.get_example("culture")
+        culture.keep_rows_where("flask", is_equal_to="A")
+        chart = sdata.chart(culture)
+        chart.draw_dots(x="hour", y="density")
+        chart.draw_smooth_line()
+        chart.save("draw_smooth_line.png")"""),
     "draw_density": _ex("marks", 'chart.draw_density(x="marks", colour="class")', "draw_density"),
     "draw_qq_dots": _ex("marks", 'chart.draw_qq_dots("marks")', "draw_qq_dots"),
     "draw_cumulative_share": _ex("marks", 'chart.draw_cumulative_share(x="marks", colour="class")', "draw_cumulative_share"),
@@ -869,10 +893,10 @@ HELP_EXAMPLES = {
     "draw_share_tiles": _ex("clinic", 'chart.draw_share_tiles(x="ward", colour="infected")', "draw_share_tiles"),
     "draw_shared_circles": textwrap.dedent("""\
         import simplydata as sdata
-        fruit = sdata.get_example("fruit")
-        fruit.keep_rows_where("day", is_one_of=["Mon", "Tue", "Fri"])
-        chart = sdata.chart(fruit)
-        chart.draw_shared_circles("fruit", colour="day")
+        clubs = sdata.table({"pupil": ["Asha", "Ben", "Chen", "Dina", "Chen", "Dina", "Emil"],
+                             "club": ["chess", "chess", "chess", "chess", "music", "music", "music"]})
+        chart = sdata.chart(clubs)
+        chart.draw_shared_circles("pupil", colour="club")
         chart.save("draw_shared_circles.png")"""),
     "draw_all_dots": _ex("marks", 'chart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")', "draw_all_dots"),
     "draw_side_histograms": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_side_histograms()', "draw_side_histograms"),
@@ -880,16 +904,20 @@ HELP_EXAMPLES = {
         import simplydata as sdata
         marks = sdata.get_example("marks")
         chart = sdata.draw_all_pairs(marks, colour="class")
-        chart.write_title_on_top("Every number column against every other")
         chart.save("pairs.png")"""),
     # lines and shading
-    "draw_line_at_x": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.draw_line_at_x(2010, labelled="2010")', "draw_line_at_x"),
+    "draw_line_at_x": _ex("growth", """\
+        chart.draw_dots(x="year", y="population")
+        chart.draw_line_at_x(2010, labelled="2010")""", "draw_line_at_x"),
     "draw_line_at_y": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.draw_line_at_y(50, labelled="pass mark")\nchart.rotate_labels_x()', "draw_line_at_y"),
-    "draw_line_with_slope": _ex("marks", 'chart.draw_dots(x="hours", y="hours")\nchart.draw_line_with_slope(1, through=(0, 0))', "draw_line_with_slope"),
+    "draw_line_with_slope": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_line_with_slope(10, labelled="10 marks an hour")""", "draw_line_with_slope"),
     "shade_between_x": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\nchart.shade_between_x(6, 8)', "shade_between_x"),
     "shade_between_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.shade_between_y(40, 60)', "shade_between_y"),
-    "shade_where": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
-                                  'chart.shade_where("rain > 100")', "shade_where"),
+    "shade_where": _ex("weather", """\
+        chart.draw_lines(x="month_number", y="temperature")
+        chart.shade_where("rain > 100")""", "shade_where"),
     "write_names_at_end_of_lines": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
                                                   "chart.write_names_at_end_of_lines()",
                                        "write_names_at_end_of_lines"),
@@ -904,33 +932,46 @@ HELP_EXAMPLES = {
     "write_caption_at_bottom": _ex("marks",'chart.draw_bars(x="class", y="marks")\nchart.write_caption_at_bottom("Made-up data from sdata.get_example")', "write_caption_at_bottom"),
     "label_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_x("Hours of study")', "label_x"),
     "label_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_y("Marks (out of 100)")', "label_y"),
-    "write_note": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.write_note("Cherria grows fastest", x=2020, y=12, with_arrow=True)', "write_note"),
+    "write_note": _ex("growth", """\
+        chart.draw_lines(x="year", y="population", colour="country")
+        chart.write_note("Cherria nearly triples", x=2010, y=9.5)""", "write_note"),
     "write_names_on_dots": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("marks"))
+        table = sdata.get_example("marks")
         table.keep_rows_where("subject", is_equal_to="Maths")
+        table.keep_rows_where("class", is_equal_to="A")
         chart = table.start_chart()
         chart.draw_dots(x="hours", y="marks")
         chart.write_names_on_dots("name")
         chart.save("names_on_dots.png")"""),
     "write_numbers_on_bars": _ex("fruit", 'chart.draw_bars(x="fruit", y="count", show="total")\nchart.write_numbers_on_bars()', "write_numbers_on_bars"),
-    "use_font_size": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_title_on_top("Big text")\nchart.use_font_size(18)', "use_font_size"),
+    "use_font_size": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks", colour="subject")
+        chart.write_title_on_top("Big text")
+        chart.use_font_size(18)""", "use_font_size"),
     "use_font": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.use_font("DejaVu Serif")', "use_font"),
     # axes
-    "set_range_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.set_range_x(0, 10)', "set_range_x"),
+    "set_range_x": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.set_range_x(0, None)""", "set_range_x"),
     "set_range_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.set_range_y(0, 100)', "set_range_y"),
     "use_log_scale_x": _ex("growth", 'chart.draw_dots(x="population", y="forest", colour="country")\nchart.use_log_scale_x()', "use_log_scale_x"),
     "use_log_scale_y": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.use_log_scale_y()', "use_log_scale_y"),
-    "write_ticks_x_as": _ex("growth", 'chart.draw_dots(x="population", y="forest")\nchart.write_ticks_x_as("thousands")', "write_ticks_x_as"),
+    "write_ticks_x_as": _ex("stations", """\
+        chart.draw_dots(x="east", y="north")
+        chart.write_ticks_x_as("thousands")""", "write_ticks_x_as"),
     "write_ticks_y_as": _ex("growth", 'chart.draw_lines(x="year", y="forest", colour="country")\nchart.write_ticks_y_as("percent")', "write_ticks_y_as"),
-    "put_ticks_x": _ex("weather", 'chart.draw_lines(x="month_number", y="rain", colour="city")\n'
-                   'chart.put_ticks_x(1, 4, 7, 10, labels=["Jan", "Apr", "Jul", "Oct"])', "put_ticks_x"),
+    "put_ticks_x": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks")
+        chart.put_ticks_x("A", "C")""", "put_ticks_x"),
     "put_ticks_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.put_ticks_y(0, 25, 50, 75)', "put_ticks_y"),
     "rotate_labels_x": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.rotate_labels_x(45)', "rotate_labels_x"),
     "rotate_labels_y": _ex("fruit", 'chart.draw_bars(x="fruit", y="count", sideways=True)\nchart.rotate_labels_y(30)', "rotate_labels_y"),
     "add_second_y": _ex("weather", 'chart.draw_lines(x="month", y="temperature")\nchart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")', "add_second_y"),
     "flip_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.flip_x()', "flip_x"),
-    "flip_y": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")\nchart.flip_y()', "flip_y"),
+    "flip_y": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.flip_y()""", "flip_y"),
     # colours and look
     "use_colour": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.use_colour("purple")', "use_colour"),
     "use_colour_scale": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\nchart.use_colour_scale("magma")', "use_colour_scale"),
@@ -944,11 +985,16 @@ HELP_EXAMPLES = {
     "sdata.pick_colours_with_sliders": "\n".join(["import simplydata as sdata",
                                                   "# in Jupyter, with ipywidgets: sliders; anywhere else: a sentence",
                                                   'colours = sdata.pick_colours_with_sliders(kind="dark")']),
-    "use_style": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")\nchart.use_style("school")', "use_style"),
+    "use_style": _ex("weather", """\
+        chart.draw_lines(x="month", y="temperature", colour="city")
+        chart.use_style("school")""", "use_style"),
     "set_size": _ex("weather", 'chart.draw_lines(x="month", y="rain", colour="city")\nchart.set_size(width=17, height=8, unit="cm")', "set_size"),
     "show_grid": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_grid()', "show_grid"),
     "hide_grid": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_grid()', "hide_grid"),
-    "put_legend_at_top": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_at_top()', "put_legend_at_top"),
+    "put_legend_at_top": _ex("weather", """\
+        chart.draw_lines(x="month", y="temperature", colour="city")
+        chart.write_title_on_top("Temperature")
+        chart.put_legend_at_top()""", "put_legend_at_top"),
     "put_legend_at_bottom": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_at_bottom()', "put_legend_at_bottom"),
     "put_legend_on_left": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_on_left()', "put_legend_on_left"),
     "put_legend_on_right": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_on_right()', "put_legend_on_right"),
@@ -990,14 +1036,14 @@ HELP_EXAMPLES = {
         charts = sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)
         charts.write_title_on_top("Four ways to look at the marks")
         charts.save("grid.png")"""),
-    "add_zoom_box": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                    'chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60], where="top left")', "add_zoom_box"),
+    "add_zoom_box": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])""", "add_zoom_box"),
     "animate": textwrap.dedent("""\
         import simplydata as sdata
         growth = sdata.get_example("growth")
         chart = sdata.chart(growth)
         chart.draw_bars(x="country", y="population")
-        chart.set_range_y(0, 50)
         chart.animate(over="year")
         chart.save("growth.gif")"""),
     # tables: start and look
@@ -1542,8 +1588,9 @@ HELP_EXAMPLES = {
     "table.add_axes_that_separate_groups": _tx("resistome", 'table.add_axes_that_separate_groups(columns=["temperature", '
                                                             '"salinity"], for_each_group_in="site")'),
     "table.add_correspondence_axes": _tx("resistome", f'table.add_correspondence_axes(columns={_SIX_GENES})'),
-    "draw_richness_curves": _ex("resistome", f'chart.draw_richness_curves(columns={_SIX_GENES}, colour="site")',
-                                "resistome_richness"),
+    "draw_richness_curves": _ex("meadow", 'chart.draw_richness_curves(columns=["clover", "daisy", "buttercup", '
+                                          '"dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"], '
+                                          'colour="grazed")', "meadow_richness"),
     # the plants of the meadow plots: Bray-Curtis on raw counts suits them (the read totals of the resistome differ
     # up to 55-fold, and its own note asks for shares or Aitchison distances there; statistics book, chapter 17)
     "draw_cluster_tree": _ex("meadow", 'chart.draw_cluster_tree(columns=["clover", "daisy", "buttercup", "dandelion", '
@@ -2061,8 +2108,14 @@ HELP_EXAMPLES = {
                                                'out_of="seedlings", doses_for_effect=[10, 50])'),
     "table.find_best_power_of": _tx("clinic", 'table.find_best_power_of("crp")\n'
                                               'table.find_best_power_of("crp", test_method="yeo-johnson")'),
-    "fit_dose_response": _ex("toxicity", 'chart.draw_dots(x="concentration", y="root_length", colour="chemical")\n'
-                                         'chart.fit_dose_response()', "fit_dose_response"),
+    "fit_dose_response": textwrap.dedent("""\
+        import simplydata as sdata
+        tox = sdata.get_example("toxicity")
+        tox.keep_rows_where("chemical", is_equal_to="A")
+        chart = sdata.chart(tox)
+        chart.draw_dots(x="concentration", y="root_length")
+        chart.fit_dose_response()
+        chart.save("fit_dose_response.png")"""),
     # S3a-3: checking and comparing (the two table words need R)
     "table.find_columns_that_predict": _tx("school", """\
         table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "class"])
@@ -2102,19 +2155,29 @@ HELP_EXAMPLES.update({
     "draw_rug_lines": _ex("marks", 'chart.draw_density(x="marks")\nchart.draw_rug_lines(x="marks")', "draw_rug_lines"),
     "draw_wind_rose": _ex("weather", 'chart.draw_wind_rose(direction="wind_direction", speed="wind_speed")',
                           "draw_wind_rose"),
-    "draw_arrow": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                      'chart.draw_arrow(start=[2, 40], end=[4, 60], labelled="more hours")', "draw_arrow"),
-    "put_chart_inside": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
-                            'detail = sdata.chart(weather).draw_bars(x="city", y="rain")\n'
-                            'detail.write_title_on_top("Rain")\n'
-                            'chart.put_chart_inside(detail, where="bottom right", size=0.35)', "put_chart_inside"),
+    "draw_arrow": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_arrow(start=[2, 40], end=[4, 60])""", "draw_arrow"),
+    "put_chart_inside": textwrap.dedent("""\
+        import simplydata as sdata
+        weather = sdata.get_example("weather")
+        chart = sdata.chart(weather)
+        chart.draw_lines(x="month_number", y="temperature", colour="city")
+        detail = sdata.chart(weather).draw_bars(x="city", y="rain")
+        chart.put_chart_inside(detail, where="bottom right", size=0.35)
+        chart.save("put_chart_inside.png")"""),
     "add_second_x": _ex("weather", 'chart.draw_dots(x="temperature", y="rain")\n'
                         'chart.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature (°F)")', "add_second_x"),
     "hide_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()', "hide_frame"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29)
-    "put_axes_through_zero": _ex("weather", 'chart = sdata.chart()\n'
-                                 'chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])\n'
-                                 "chart.put_axes_through_zero(with_arrows=True)", "put_axes_through_zero"),
+    "put_axes_through_zero": textwrap.dedent("""\
+        import simplydata as sdata
+        chart = sdata.chart()
+        chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+        chart.label_x("x", where="right")
+        chart.label_y("y", where="top")
+        chart.put_axes_through_zero(with_arrows=True)
+        chart.save("put_axes_through_zero.png")"""),
     "use_frame_colour": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
                             'chart.use_background_colour("black")\nchart.use_frame_colour("white")',
                             "use_frame_colour"),
@@ -2123,7 +2186,7 @@ HELP_EXAMPLES.update({
                          'chart.add_to_legend("10 degrees", colour="black")', "add_to_legend"),
     "add_third_y": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature")\n'
                        'chart.add_second_y("rain")\n'
-                       'chart.add_third_y("wind_speed", labelled="Wind (m/s)")', "add_third_y"),
+                       'chart.add_third_y("wind_speed", labelled="Wind (km/h)")', "add_third_y"),
     "hide_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()', "hide_ticks_x"),
     "hide_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_y()', "hide_ticks_y"),
     "show_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()\nchart.show_frame()',
@@ -2154,23 +2217,31 @@ HELP_EXAMPLES.update({
                                  'chart.put_colour_bar_at_top()', "put_colour_bar_at_top"),
     "put_colour_bar_at_left": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
                                   'chart.put_colour_bar_at_left()', "put_colour_bar_at_left"),
-    "hide_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)\n'
-                           'chart.hide_colour_bar()', "hide_colour_bar"),
-    "put_ticks_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
-                                'chart.put_ticks_colour_bar(0, 10, 20, 30)', "put_ticks_colour_bar"),
-    "put_colour_bar_inside": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
-                                 'chart.put_colour_bar_inside("top right")', "put_colour_bar_inside"),
+    "hide_colour_bar": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="rain")
+        chart.hide_colour_bar()""", "hide_colour_bar"),
+    "put_ticks_colour_bar": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="rain")
+        chart.put_ticks_colour_bar(50, 100, 150)""", "put_ticks_colour_bar"),
+    "put_colour_bar_inside": _ex("island", """\
+        chart.draw_contour(x="east", y="north", z="height")
+        chart.use_colour_scale("YlGnBu")
+        chart.put_colour_bar_inside("bottom right")""", "put_colour_bar_inside"),
     "show_counts_on_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
                                      "chart.show_counts_on_colour_bar()", "show_counts_on_colour_bar"),
     "draw_lines_3d": _ex("island", 'chart.draw_lines_3d(x="east", y="north", z="height")', "draw_lines_3d"),
-    "label_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\nchart.label_z("Height (m)")',
-                   "label_z"),
-    "set_range_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\nchart.set_range_z(-10, 20)',
-                       "set_range_z"),
-    "put_ticks_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\n'
-                       'chart.put_ticks_z(-10, 0, 10, 20)', "put_ticks_z"),
-    "look_from": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\n'
-                     'chart.look_from(height=20, around=45)', "look_from"),
+    "label_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.label_z("Height (m)")""", "label_z"),
+    "set_range_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.set_range_z(-10, 150)""", "set_range_z"),
+    "put_ticks_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.put_ticks_z(0, 50, 100)""", "put_ticks_z"),
+    "look_from": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.look_from(height=20, around=45)""", "look_from"),
     "say_what_it_shows": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.say_what_it_shows()',
                              "say_what_it_shows"),
 })
@@ -2190,8 +2261,13 @@ HELP_EXAMPLES.update({
                                   'chart.show_when_pointing("name", "class")', "marks_pointing"),
     "add_range_bar_x": _web_ex("visitors", 'chart.draw_lines(x="month", y="visitors", colour="museum")\n'
                                "chart.add_range_bar_x()", "visitors_range_bar"),
-    "break_between_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.break_between_y(5, 50)',
-                           "break_between_y"),
+    "break_between_y": textwrap.dedent("""\
+        import simplydata as sdata
+        shops = sdata.table({"shop": ["North", "South", "Harbour"], "sales": [12, 18, 240]})
+        chart = sdata.chart(shops)
+        chart.draw_bars(x="shop", y="sales")
+        chart.break_between_y(30, 200)
+        chart.save("break_between_y.png")"""),
     "use_scale_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_scale_x("square root")',
                        "use_scale_x"),
     "use_scale_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_scale_y("square root")',
@@ -2208,8 +2284,10 @@ HELP_EXAMPLES.update({
                        "chart.draw_circle(centre=[5, 70], radius=1)", "draw_circle"),
     "draw_oval": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
                      "chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30)", "draw_oval"),
-    "draw_polygon": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                        "chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])", "draw_polygon"),
+    "draw_polygon": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])
+        chart.draw_polygon(sides=6, centre=[5, 70], radius=1)""", "draw_polygon"),
     "draw_residual_dots": _ex("marks", 'chart.draw_residual_dots(x="hours", y="marks")', "draw_residual_dots"),
     "draw_event_lines": _ex("marks", 'chart.draw_event_lines(x="hours", y="class")', "draw_event_lines"),
     "draw_bars_3d": _ex("weather", 'chart.draw_bars_3d(x="month", y="city", z="rain")', "draw_bars_3d"),
@@ -2448,9 +2526,7 @@ HELP_EXAMPLES.update({
 
 # Families for 100 %, batches 1-2 (approved by Manish 2026-11-28): the table words for the pandas and Polars gaps
 HELP_EXAMPLES.update({
-    "draw_dashes": _ex("marks", 'chart.draw_dashes(x="class", y="marks", transparency=0.4)\n'
-                                   'chart.draw_dots(x="class", y="marks", show="average", move_layer_by=0.45)',
-                       "draw_dashes"),
+    "draw_dashes": _ex("marks", 'chart.draw_dashes(x="class", y="marks")', "draw_dashes"),
     "table.get_different_values_in": _tx("marks", 'classes = table.get_different_values_in("class")\n'
                                                   "print(classes)"),
     "table.check_if_all_values_in": _tx("marks", 'answer = table.check_if_all_values_in("marks", is_above=0)\n'
@@ -2587,15 +2663,16 @@ HELP_EXAMPLES.update({
 
 # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29): 3D charts, triangle meshes, flow arrows and bands
 HELP_EXAMPLES.update({
-    "draw_contour_3d": _ex("island", 'chart.draw_contour_3d(x="east", y="north", z="height", filled=False)',
-                           "draw_contour_3d"),
+    "draw_contour_3d": _ex("island", 'chart.draw_contour_3d(x="east", y="north", z="height")', "draw_contour_3d"),
     "draw_sticks_3d": _ex("stations", 'chart.draw_sticks_3d(x="east", y="north", z="zinc")', "draw_sticks_3d"),
-    "draw_cubes_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
-                                'island.add_column("level", "height // 30")', "chart = sdata.chart(island)",
-                                'chart.draw_cubes_3d(x="east", y="north", z="level", colour="level")',
-                                'chart.save("draw_cubes_3d.png")']),
-    "draw_flow_arrows": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")\n'
-                            'chart.draw_flow_arrows(x="east", y="north", slope_of="height")', "draw_flow_arrows"),
+    "draw_cubes_3d": textwrap.dedent("""\
+        import simplydata as sdata
+        island = sdata.get_example("island")
+        island.add_column("level", "height // 30")
+        chart = sdata.chart(island)
+        chart.draw_cubes_3d(x="east", y="north", z="level")
+        chart.save("draw_cubes_3d.png")"""),
+    "draw_flow_arrows": _ex("island", 'chart.draw_flow_arrows(x="east", y="north", slope_of="height")', "draw_flow_arrows"),
     "draw_flow_arrows_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
                                       'island.add_column("u", "7 - north")', 'island.add_column("v", "east - 7")',
                                       'island.add_column("w", "height / 50")', "chart = sdata.chart(island)",
@@ -2604,17 +2681,18 @@ HELP_EXAMPLES.update({
     "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
                            "use_log_scale_z"),
     "flip_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.flip_z()', "flip_z"),
-    "use_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()\n'
-                       'chart.use_scale_z("even")', "use_scale_z"),
+    "use_scale_z": _ex("marks", """\
+        chart.draw_dots_3d(x="hours", y="height", z="marks")
+        chart.use_scale_z("asinh")""", "use_scale_z"),
     "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',
                                          "draw_triangles_between_points"),
-    "draw_flow_bands": "\n".join(["import simplydata as sdata",
-                                  'flows = sdata.table({"source": ["coal", "gas", "power", "power", "power"],',
-                                  '                     "use": ["power", "power", "homes", "industry", "lost"],',
-                                  '                     "kWh": [60, 40, 45, 35, 20]})',
-                                  "chart = sdata.chart(flows)",
-                                  'chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")',
-                                  'chart.save("draw_flow_bands.png")']),
+    "draw_flow_bands": textwrap.dedent("""\
+        import simplydata as sdata
+        flows = sdata.table({"source": ["coal", "gas", "power", "power"],
+                             "use": ["power", "power", "homes", "lost"], "kWh": [60, 40, 70, 30]})
+        chart = sdata.chart(flows)
+        chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")
+        chart.save("draw_flow_bands.png")"""),
 })
 
 # missing-pieces names (approved by Manish 2026-11-30, design_evidence_private/missing_pieces_names_2026-11-30.md)

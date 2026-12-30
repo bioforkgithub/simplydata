@@ -532,7 +532,10 @@ class ExtraChartWords:
     @friendly
     def break_between_y(self: _Same, low, high) -> _Same:
         """Leave out the part of the y-axis between two values, with break marks.
-        chart.break_between_y(5, 50) (with chart.draw_bars(x="class", y="marks") on sdata.get_example("marks"))
+        shops = sdata.table({"shop": ["North", "South", "Harbour"], "sales": [12, 18, 240]})
+        chart = sdata.chart(shops)
+        chart.draw_bars(x="shop", y="sales")
+        chart.break_between_y(30, 200)
 
         The chart is drawn on two panels that share the x-axis: the lower one up to low, the upper one
         from high. Use it when one value is far above the others; say in the caption what is left out.
@@ -595,6 +598,7 @@ class ExtraChartWords:
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it (matplotlib asinh scale). Pictures only.
+        A square root scale puts each number at its square root, a logit scale each share p at log(p / (1 - p)).
         A formula of one letter is a scale of your own: chart.use_scale_x(sdata.formula("x**0.5")) (matplotlib's
         "function" scale; the way back comes from SymPy solve, so the formula must go one way only over the data).
         "leave out missing dates" sets the dates of the rows one step apart, so days with no rows (weekends,
@@ -613,6 +617,7 @@ class ExtraChartWords:
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        A square root scale puts each number at its square root, a logit scale each share p at log(p / (1 - p)).
         A formula of one letter is a scale of your own, as on use_scale_x: chart.use_scale_y(sdata.formula("x**0.5")).
         "leave out missing dates" works on a y-axis of dates as on use_scale_x.
         """
@@ -663,7 +668,7 @@ class ExtraChartWords:
         chart.draw_time_bars(start=[1, 3, 6], end=[4, 7, 9], y=["plan", "build", "test"])
 
         start= and end= are columns of dates (or numbers), or lists; y= names the row each bar goes on
-        (the first row of the table at the top). Several bars can share a row. colour="ship" gives each
+        (the first row of the table at the top). Several bars can share a row. colour= a column of groups gives each
         group its own colour, or colour="teal" one colour.
         """
         transparency = check_transparency("draw_time_bars", transparency)
@@ -845,8 +850,8 @@ class ExtraChartWords:
 
         Each group of x= is a column of tiles: its width is that group's share of the rows, and the
         tiles inside it are as tall as the share of each colour= group there. So a wide column is a big
-        group, and tiles at different heights from column to column mean the two columns are linked
-        (compare_counts_of tests it). Drawn by statsmodels graphics.mosaicplot.mosaic on the chart (as R
+        group, and tiles at different heights from column to column can be a sign that the two columns are linked
+        (chance alone gives small differences too; compare_counts_of tests it). Drawn by statsmodels graphics.mosaicplot.mosaic on the chart (as R
         mosaicplot()); rows with an empty cell in either column are left out. colour= is a column of
         groups. For a third column, draw one chart for each of its groups:
         chart.draw_one_chart_for_each_group_in("age_group").
@@ -878,11 +883,13 @@ class ExtraChartWords:
     @friendly
     def draw_shared_circles(self: _Same, column=None, colour=None, transparency=None) -> _Same:
         """Circles that show which values two or three groups share (a Venn diagram).
-        chart = sdata.chart(sdata.get_example("fruit"))
-        chart.draw_shared_circles("fruit", colour="shop")
+        clubs = sdata.table({"pupil": ["Asha", "Ben", "Chen", "Dina", "Chen", "Dina", "Emil"],
+                             "club": ["chess", "chess", "chess", "chess", "music", "music", "music"]})
+        chart = sdata.chart(clubs)
+        chart.draw_shared_circles("pupil", colour="club")
 
         Each group of colour= is a circle holding the different values of the column in that group (here the
-        fruits each shop sells); where circles overlap are the values the groups share, and each part has its
+        pupils in each club); where circles overlap are the values the groups share, and each part has its
         count written in. The sizes follow the counts (for three groups, as near as circles allow). Drawn by
         matplotlib-venn (venn2, venn3) on the chart, from the different values pandas or Polars find in each
         group; rows with an empty cell are left out. 2 or 3 groups; more stop with advice. Needs the extra

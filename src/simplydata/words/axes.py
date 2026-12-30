@@ -900,7 +900,7 @@ class AxesWords:
     def set_range_x(self: _Same, low=None, high=None) -> _Same:
         """From where to where the x-axis goes. chart.set_range_x(0, 10)
 
-        Use None to fix only one end: chart.set_range_x(0, None) starts at 0 and lets the top choose itself.
+        Use None to fix only one end: chart.set_range_x(0, None) starts at 0 and lets the right end choose itself.
         On a round chart (draw_polar) the ends are angles in the chart's own turn: chart.set_range_x(0, 180) shows
         half a circle (matplotlib set_thetalim).
         """
@@ -1281,8 +1281,8 @@ class AxesWords:
     def add_second_y(self: _Same, y=None, drawn_as="lines", labelled=None, colour=None, formula=None) -> _Same:
         """A second y-axis on the right, for a column measured in other units.
 
-        chart.draw_lines(x="month", y="temperature")
         chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_lines(x="month", y="temperature")
         chart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")
 
         drawn_as= can be "lines", "bars" or "dots". It shares the x-axis with the chart before it.
@@ -1313,10 +1313,10 @@ class AxesWords:
     def add_third_y(self: _Same, y=None, drawn_as="lines", labelled=None, colour=None) -> _Same:
         """A third y-axis, set a little apart on the right, for a third column in its own units.
 
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_lines(x="month_number", y="temperature")
         chart.add_second_y("rain")
-        chart = sdata.chart(sdata.get_example("weather"))
-        chart.add_third_y("wind_speed", labelled="Wind (m/s)")
+        chart.add_third_y("wind_speed", labelled="Wind (km/h)")
 
         It comes after add_second_y and takes the same options: drawn_as= "lines", "bars" or "dots", labelled=
         names its axis and colour= colours it (normal: a colour the other two do not use).

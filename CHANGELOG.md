@@ -84,6 +84,20 @@ No default and no number changes; only what is said. Tests: tests/test_method_ba
   Hosmer 1997, Anderson & Walsh 2013, Noether 1987. MATLAB and scikit-image count corners when they label patches.
 - 17 references have their pages, and 8 lose a doubled full stop. New: Kaiser & Rice 1974, Moritz 2000.
 
+### Fixed: the texts of the chart words (2026-12-30)
+
+No word, option or result changes. Tests: tests/test_chart_texts.py, tests/test_underneath.py.
+
+- The help example of a chart word now draws the chart that its manual entry shows. Before, about 55 examples drew another
+  one. The examples in the docstrings that make their own chart run as they are printed.
+- The reasons for draw_boxes, draw_violins and draw_density said that options were missing which exist (whiskers_reach=,
+  smoothness=). The entries of fit_formula and animate named options those words do not have.
+- Notches that do not overlap are evidence that two medians differ, not proof; tiles at different heights can come from
+  chance.
+- The box of draw_threshold_check now draws the curves with their intervals, and the tests compare the curves, the
+  letter, the shape of the plot and the hidden frame.
+- The wind of the weather table is in km/h; the example of add_third_y called it m/s.
+
 ### Fixed: fewer false patterns in random noise (2026-12-30)
 
 - `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"

@@ -131,7 +131,7 @@ ENTRIES = [
         note="The values of the three faces of the box seen from the usual angle, filled smoothly: matplotlib "
              "Axes3D.contourf on the top face (zdir=\"z\", offset= the highest z), the front face (zdir=\"y\", "
              "offset= the lowest y) and the right face (zdir=\"x\", offset= the highest x), with one colour scale "
-             "and its bar. chart_facts reads no filled level bands thrown onto the faces of a 3D box, so nothing is "
+             "and its bar. Filled level bands on the faces of a 3D box are not read back from the chart, so nothing is "
              "compared here; simplydata's own tests check the three filled sets.",
     ),
     # ------------------------------------------------------------------ flow arrows
@@ -434,8 +434,8 @@ ENTRIES = [
         ''',
         compare="none",
         note="matplotlib tripcolor(shading=\"gouraud\"): the colour is blended across each triangle from its three "
-             "corners, instead of one colour per triangle. The blend is only in the pixels, which chart_facts does "
-             "not compare; simplydata's own tests check that the blended mesh is drawn.",
+             "corners, instead of one colour per triangle. The blend is only in the pixels, which are "
+             "not compared; simplydata's own tests check that the blended mesh is drawn.",
     ),
     # ------------------------------------------------------------------ Sankey
     Entry(
@@ -685,7 +685,7 @@ ENTRIES = [
         compare="none",
         note="matplotlib Axes3D.set_proj_type(\"ortho\") after view_init(elev=20, azim=30): the chart is drawn as "
              "seen from very far away, so lines that are parallel stay parallel. The perspective is a setting of the "
-             "drawing that chart_facts does not read; simplydata's own tests check it.",
+             "drawing, not a number of the chart; simplydata's own tests check it.",
     ),
     Entry(
         word="write_note",
@@ -774,7 +774,7 @@ ENTRIES = [
             from matplotlib.collections import PatchCollection
             from matplotlib.patches import Rectangle
             df = pd.read_csv("island.csv")
-            # draw_heatmap(x="east", y="north", value="height - 30", drawn_as="squares by size")
+            # draw_heatmap(x="east", y="north", value="change", drawn_as="squares by size"); change = height - 30
             values = df.pivot(index="north", columns="east", values="height").to_numpy(dtype=float) - 30
             ends, big = plt.get_cmap("RdBu_r"), np.nanmax(np.abs(values))
             cells = [(i, j, np.sqrt(abs(values[i, j]) / big) * 0.95) for i, j in zip(*np.nonzero(values))]  # (1)
@@ -797,6 +797,7 @@ ENTRIES = [
         ours='''
             chart = sdata.chart(sdata.get_example("weather"))
             chart.draw_heatmap(x="month", y="city", value="rain", in_rings=True)
+            chart.use_colour_scale("Wistia")
         ''',
         code={"matplotlib": _code(_IMPORT, '''
             from matplotlib.colors import Normalize
@@ -809,8 +810,8 @@ ENTRIES = [
                 ring = df[df["city"] == city]
                 width = 2 * np.pi / len(ring)                                                  # (2)
                 ax.bar(np.arange(len(ring)) * width + width / 2, 1, width=width, bottom=k,
-                       color=plt.get_cmap("viridis")(norm(ring["rain"])), edgecolor="white", linewidth=1.0)
-            ax.figure.colorbar(plt.cm.ScalarMappable(norm, "viridis"), ax=ax, shrink=0.8, pad=0.1, label="rain")''')},
+                       color=plt.get_cmap("Wistia")(norm(ring["rain"])), edgecolor="white", linewidth=1.0)
+            ax.figure.colorbar(plt.cm.ScalarMappable(norm, "Wistia"), ax=ax, shrink=0.8, pad=0.1, label="rain")''')},
         compare="chart",
         check=("bars", "polar_start", "colour_bars"),
         choices=("the first y is the ring in the middle, the next ones further out (numbers from small to big, "

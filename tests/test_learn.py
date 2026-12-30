@@ -192,7 +192,7 @@ def test_words_prints_every_word_in_its_group(capsys):
         assert group in out
         for key in keys:
             assert f"  {learn._display(key)} " in out
-    assert 'chart.draw_bars(x="name", y="marks")' in out
+    assert 'chart.draw_bars(x="subject", y="marks", colour="class")' in out
     assert 'table.keep_rows_where("marks", is_above=50)' in out
     assert "(also: use_color)" in out
 

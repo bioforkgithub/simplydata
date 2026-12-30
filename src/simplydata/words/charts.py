@@ -2568,7 +2568,7 @@ class ChartWords:
                   thickness=None) -> _Same:
         """Bars.
         chart = sdata.chart(sdata.get_example("marks"))
-        chart.draw_bars(x="name", y="marks")
+        chart.draw_bars(x="subject", y="marks", colour="class")
 
         colour="class" gives each group its own colour, or colour="blue" one colour (also "Sky Blue", or
         colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
@@ -2674,7 +2674,7 @@ class ChartWords:
                    empty_cells="leave out", interval=None, one_line_for_each=None) -> _Same:
         """Lines.
         chart = sdata.chart(sdata.get_example("weather"))
-        chart.draw_lines(x="month", y="temperature", colour="city")
+        chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)
 
         colour="city" draws one line per group; colour= a number column with more different numbers than there
         are colours for groups gives a colour scale with a colour bar instead (as seaborn does), and
@@ -2693,8 +2693,8 @@ class ChartWords:
         "steps" (each value stays until the next point), "nearest"; experts: "akima",
         "makima", "not-a-knot", "periodic". Curves need numbers on x and y.
         in_row_order=True joins the points in the order of the rows, not from the smallest x, and draws every row
-        (no average): a path, such as a ship's track by longitude and latitude (seaborn so.Path, lineplot(
-        sort=False, estimator=None)):
+        (no average): a path, such as a ship's track in a table of your own with the columns longitude and latitude
+        (seaborn so.Path, lineplot(sort=False, estimator=None)):
           chart.draw_lines(x="longitude", y="latitude", in_row_order=True)
         move_layer_by=0.2 moves the lines 0.2 along x (a group on a group axis is 1 wide), so two layers sit
         side by side (seaborn so.Shift).
@@ -2709,8 +2709,10 @@ class ChartWords:
         the middle 50 %, and interval=99 makes error="confidence interval" a 99 % interval (seaborn
         errorbar=("pi", 50) and ("ci", 99)).
         one_line_for_each="subject" draws one line for each subject, as it is (no average), coloured by colour= and
-        with no legend entry for each subject (seaborn lineplot(units="subject", estimator=None)):
-          chart.draw_lines(x="timepoint", y="signal", colour="region", one_line_for_each="subject")
+        with no legend entry for each subject (seaborn lineplot(units="subject", estimator=None)); on the "marks" table,
+        one line for each pupil:
+          chart = sdata.chart(sdata.get_example("marks"))
+          chart.draw_lines(x="subject", y="marks", colour="class", one_line_for_each="name")
         """
         from ..table.between import join_choice
 
@@ -2838,14 +2840,14 @@ class ChartWords:
         columns are normal (a confidence ellipse; with_ellipse= means the same); with_oval=0.68 holds about 68 %.
         It is the matplotlib gallery's confidence ellipse, from the averages, the spreads and the correlation of
         x and y, stretched to sqrt(chi2.ppf(0.95, 2)) = 2.45 standard deviations for 95 %:
-          chart.draw_dots(x="flipper", y="mass", colour="species", with_oval=True)
+          chart.draw_dots(x="hours", y="marks", colour="class", with_oval=True)
         packed_together=True (with size= a column, and no x= or y=) draws a circle for each row, as big as its
         size, packed together without axes (packed bubbles); chart.write_names_on_dots("country") writes the names
         in the circles.
         sizes_between=[15, 200] (with size= a column) makes the smallest value the smallest dot and the biggest
         value the biggest, in seaborn's units: the area of a dot in square points (seaborn scatterplot(sizes=(15,
         200)); size=10 on its own is a dot 10 points wide, an area of 100):
-          chart.draw_dots(x="total_bill", y="tip", size="size", sizes_between=[15, 200])
+          chart.draw_dots(x="hours", y="marks", size="height", sizes_between=[15, 200])
         edge_colour="black" draws a line of that colour round each dot, and thickness=0.5 sets its width in points
         (matplotlib scatter(edgecolors=, linewidths=)): chart.draw_dots(x="hours", y="marks", edge_colour="black",
         thickness=0.5).
@@ -3074,18 +3076,20 @@ class ChartWords:
         y="hours" counts pairs of values instead: a grid of squares coloured by how many rows fall in
         each, with a colour bar (a two-way histogram).
         weights="how_many" counts each row as many times as the number in that column (seaborn histplot weights=),
-        for a table that already holds counts: chart.draw_histogram(x="length", weights="how_many").
+        for a table of your own that already holds counts: chart.draw_histogram(x="length", weights="how_many").
         back_to_back=True with colour= a column of two groups draws the first group's bars upwards and the second
         group's downwards from one line, in the same bins (a back-to-back histogram, or population pyramid; the
-        numbers on the y axis have no minus sign): chart.draw_histogram(x="marks", colour="sex", back_to_back=True).
+        numbers on the y axis have no minus sign); on the "school" table:
+          chart = sdata.chart(sdata.get_example("school"))
+          chart.draw_histogram(x="marks", colour="breakfast", back_to_back=True)
         The first group is the one listed first: numbers from small to big, words in the order they first appear.
         side_by_side=True with colour= puts the bars of the groups next to each other in each bin, instead of over
         each other (seaborn histplot(multiple="dodge")):
-          chart.draw_histogram(x="flipper_length_mm", colour="sex", side_by_side=True)
+          chart.draw_histogram(x="marks", colour="class", side_by_side=True)
         out_of="all rows" with colour= and show="density" works out every group out of all the rows,
         so the groups' bars together have an area of 1 and a small group stays small (seaborn
         common_norm=True); normally each group is worked out on its own (show="percent" is always of all the rows):
-          chart.draw_histogram(x="flipper_length_mm", colour="species", show="density", out_of="all rows")
+          chart.draw_histogram(x="marks", colour="class", show="density", out_of="all rows")
         sideways=True lays the bars down, as draw_bars does: the values go up the y-axis and the counts along the
         x-axis (seaborn histplot(y=...)): chart.draw_histogram(x="marks", sideways=True)
         """
@@ -3339,15 +3343,17 @@ class ChartWords:
         y=["Jan", "Feb", "Mar"], names of columns of a wide table, draws one box for each column (as seaborn does
         with a wide table); with x= too, the columns are colour groups beside each other.
         transparency=0.5 makes the boxes half see-through; thickness= sets the width of their lines.
-        notched=True cuts a notch round the median that shows how sure it is (about a 95 % interval; McGill,
-        Tukey and Larsen 1978): when the notches of two boxes do not overlap, their medians differ.
+        notched=True cuts a notch round the median that shows how sure it is (McGill, Tukey and Larsen 1978):
+        when the notches of two boxes do not overlap, that is evidence that their medians differ (roughly at the 5 %
+        level, for two boxes; it is no proof, and not a test of many boxes at once).
         with_average_mark=True also marks the average of each box.
         whiskers_reach= says how far the whiskers may reach: 1.5 times the box height (the normal), two percents
         such as [5, 95], or "all values" (from the smallest to the largest, so no lone dots); each whisker ends at
         the furthest value inside that reach, as in matplotlib:
           chart.draw_boxes(x="class", y="marks", notched=True, with_average_mark=True, whiskers_reach=[5, 95])
         median=, middle_half= and whisker_ends= draw the boxes from numbers already worked out (one row per box,
-        no values), with matplotlib Axes.bxp: the median, the two edges of the box and the two ends of the whiskers:
+        no values), with matplotlib Axes.bxp: the median, the two edges of the box and the two ends of the whiskers;
+        with a table of your own that has these columns:
           chart.draw_boxes(x="site", median="med", middle_half=["q1", "q3"], whisker_ends=["low", "high"])
         drawn_as="boxes in boxes" draws a box inside a box, each one smaller: the middle half, then the middle
         three quarters, and so on outwards (letter values, Hofmann, Wickham and Kafadar 2017; seaborn boxenplot,
@@ -3595,11 +3601,11 @@ class ChartWords:
                      light_from=None, drawn_as="cells", in_rings=False) -> _Same:
         """A grid of coloured squares, one colour for each number.
         chart = sdata.chart(sdata.get_example("weather"))
-        chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)
+        chart.draw_heatmap(x="month", y="city", value="temperature", with_numbers=True)
 
         With no columns named, every number column of the table is used (rows are the
         table's rows): chart.draw_heatmap(with_numbers=True). x= and value= without y= draw one strip of
-        squares (a barcode): chart.draw_heatmap(x="position", value="signal").
+        squares (a barcode): chart.draw_heatmap(x="month", value="rain").
         with_numbers=True writes the number in each square. cluster=True puts similar rows
         and columns next to each other and draws a tree of how alike they are.
         chart.use_colour_scale(...) chooses the colours. transparency=0.3 lets grid lines show through;
@@ -3751,12 +3757,14 @@ class ChartWords:
         hole=0.4 leaves the middle empty (0.4 of the circle), so the pie becomes a ring (a donut chart).
         pattern_colour="white" (with hatched=True) draws the patterns in that colour (normally black or white).
         break_down="Approve" with by="age group" breaks that slice down into a bar beside the pie, one piece for
-        each age group, as shares of the slice, joined to the slice by two lines (a bar of pie):
+        each age group, as shares of the slice, joined to the slice by two lines (a bar of pie); with a table
+        of your own that has these columns:
           chart.draw_pie(labels="answer", values="count", break_down="Approve", by="age group")
         with_lines_to_names=True writes each name outside the pie with a line to its slice (leader lines), so
         small slices can be read: chart.draw_pie(labels="fruit", values="count", with_lines_to_names=True).
         grouped_by="continent" draws two rings (a nested pie): inside, one slice for each continent; outside, each
-        label beside its continent, in lighter shades of the continent's colour:
+        label beside its continent, in lighter shades of the continent's colour; with a table of your own that has these
+        columns:
           chart.draw_pie(labels="country", values="people", grouped_by="continent", hole=0.3)
         with_shadow=True draws a shadow under the pie (matplotlib pie(shadow=True)).
         A pie has no x or y axis, so it goes on a chart of its own (not with dots, bars, lines or a log scale); put
@@ -3847,8 +3855,9 @@ class ChartWords:
         angles wide, at most a quarter turn):
           chart.draw_polar(angle="wind_direction", distance="wind_speed", drawn_as="bars")
         A column of names in angle= gives each name its own spoke, evenly spaced from the top, going round
-        clockwise: chart.draw_polar(angle="skill", distance="score", colour="player", drawn_as="area") is a radar
-        (spider, star) chart. drawn_as="area" joins each group's points round the circle into a closed shape and
+        clockwise: chart.draw_polar(angle="skill", distance="score", colour="player", drawn_as="area"), with a table
+        of your own that has these columns, is a radar (spider, star) chart. drawn_as="area" joins each group's
+        points round the circle into a closed shape and
         fills it; with names, drawn_as="lines" closes the loop the same way without the fill, and drawn_as="bars"
         draws one bar per spoke.
         hole=0.3 leaves the middle empty (0.3 of the radius), as draw_pie(hole=) does (matplotlib set_rorigin).
@@ -4053,12 +4062,16 @@ class ChartWords:
     def draw_band(self: _Same, x=None, between=None, colour=None, labelled=None, transparency=None,
                   y=None) -> _Same:
         """A shaded band between a low and a high column, along x.
-        chart.draw_band(x="month", between=["lowest", "highest"]) (with a table that has those columns)
+        table = sdata.get_example("weather")
+        table.add_column("lowest", "temperature - 4")
+        table.add_column("highest", "temperature + 4")
+        chart = table.start_chart()
+        chart.draw_band(x="month", between=["lowest", "highest"], colour="city")
 
         between=["low column", "high column"] gives the bottom and the top edge at each x:
         a range of temperatures, a confidence band you worked out, or a smallest-to-biggest
         band around a line. Draw .draw_lines() as well to show the middle.
-        y="depth" instead of x= turns the band on its side: it runs up the chart along depth, between the left
+        y="depth" instead of x= turns the band on its side: it runs up the chart along that column, between the left
         and the right edge (matplotlib fill_betweenx): chart.draw_band(y="depth", between=["lowest", "highest"]).
         colour="city" draws one band per group (in the group's colour), or colour="blue" one
         colour. labelled="Range" names the band in the legend. Empty cells leave a gap.

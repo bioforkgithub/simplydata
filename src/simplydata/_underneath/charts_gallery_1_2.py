@@ -124,11 +124,12 @@ ENTRIES = [
         ours='''
             chart = sdata.chart(sdata.get_example("island"))
             chart.draw_contour(x="east", y="north", z="height")
+            chart.use_colour_scale("YlGnBu")
             chart.put_colour_bar_inside("bottom right")
         ''',
         code={"matplotlib": _ISLAND + '''
             gx, gy = np.meshgrid(wide.columns, wide.index)
-            bands = ax.contourf(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="viridis")
+            bands = ax.contourf(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="YlGnBu")
             ax.contour(bands, colors="white", linewidths=0.5, alpha=0.6, linestyles="solid")
             # put_colour_bar_inside("bottom right")
             inside = ax.inset_axes([0.90, 0.05, 0.035, 0.40])                   # (1)
@@ -294,8 +295,8 @@ ENTRIES = [
         compare="none",
         note="The same cells drawn as a picture that matplotlib smooths between their centres: Axes.imshow(values, "
              "interpolation=\"bilinear\", extent=(0, columns, rows, 0)) with the heat map's colour map and scale, "
-             "over the hidden cells (kept for the colour bar). The smoothing is only in the pixels, which chart_facts "
-             "does not compare; simplydata's own tests check the picture's numbers and its "
+             "over the hidden cells (kept for the colour bar). The smoothing is only in the pixels, which are "
+             "not compared; simplydata's own tests check the picture's numbers and its "
              "interpolation.",
     ),
     Entry(
@@ -479,7 +480,7 @@ ENTRIES = [
         compare="none",
         note="The bands of matplotlib contourf(..., hatches=[\"//\", \"\\\\\\\\\", \"xx\", ...]) get a pattern each "
              "(simplydata's set of patterns, as hatched= on bars), so the map reads in black and white. The bands "
-             "are the same as without it; the patterns are pixels, which chart_facts does not compare, and "
+             "are the same as without it; the patterns are pixels, which are not compared here, and "
              "simplydata's own tests check the patterns.",
     ),
     Entry(
@@ -513,7 +514,7 @@ ENTRIES = [
         note="Short ticks along the line on its lower side: the line set gets matplotlib's path effect "
              "patheffects.withTickedStroke(angle=-135, length=1) (\"above\": angle=135), since matplotlib walks a "
              "level line with the higher side on its left. The ticks are pixels drawn by the path effect, which "
-             "chart_facts does not compare; simplydata's own tests check the side.",
+             "are not compared here; simplydata's own tests check the side.",
     ),
     Entry(
         word="draw_surface",
@@ -526,7 +527,7 @@ ENTRIES = [
         note="The surface is drawn with lit colours: LightSource(azdeg=315, altdeg=45).shade(z, cmap=, norm=, "
              "blend_mode=\"overlay\") gives a colour for each piece, passed as plot_surface(x, y, z, facecolors=those "
              "colours, shade=False), and the colour bar is made from the colour map and scale. The light is only in "
-             "the colours of the pieces, which chart_facts does not compare.",
+             "the colours of the pieces, which are not compared here.",
     ),
     # ------------------------------------------------------------------ draw_lines: the new options
     Entry(

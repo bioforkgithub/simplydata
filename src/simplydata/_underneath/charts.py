@@ -17,7 +17,7 @@ ENTRIES = [
         data="marks",
         ours="""
             chart = sdata.chart(sdata.get_example("marks"))
-            chart.draw_bars(x="name", y="marks", colour="class")
+            chart.draw_bars(x="subject", y="marks", colour="class")
         """,
         code={"seaborn": """
             import matplotlib.pyplot as plt
@@ -25,8 +25,8 @@ ENTRIES = [
             import pandas as pd
             df = pd.read_csv("marks.csv")
             fig, ax = plt.subplots()
-            # draw_bars(x="name", y="marks", colour="class")
-            sns.barplot(df, x="name", y="marks", hue="class",
+            # draw_bars(x="subject", y="marks", colour="class")
+            sns.barplot(df, x="subject", y="marks", hue="class",
                         errorbar=None, ax=ax)           # (1)
         """},
         compare="chart",
@@ -77,7 +77,7 @@ ENTRIES = [
         compare="chart",
         check=("dots", "dot_size_shares", "dot_colour_groups", "labels", "legend", "limits"),
         also="simplydata's paper look draws every dot a little bigger; the sizes keep the same proportions. "
-             + LOOK,
+             + LOOK_BUT_COLOURS,
     ),
     Entry(
         word="draw_trade_off_curve",
@@ -528,26 +528,26 @@ ENTRIES += [
 ENTRIES += [
     Entry(
         word="draw_lines",
-        data="marks",
+        data="weather",
         ours="""
-            chart = sdata.chart(sdata.get_example("marks"))
-            chart.draw_lines(x="class", y="marks", colour="subject", with_dots=True)
+            chart = sdata.chart(sdata.get_example("weather"))
+            chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)
         """,
         code={"seaborn": """
             import pandas as pd
             import matplotlib.pyplot as plt
             import seaborn as sns
-            df = pd.read_csv("marks.csv")
+            df = pd.read_csv("weather.csv")
             fig, ax = plt.subplots()
-            # draw_lines(x="class", y="marks", colour="subject", with_dots=True)
-            sns.lineplot(df, x="class", y="marks", hue="subject",
+            # draw_lines(x="month", y="temperature", colour="city", with_dots=True)
+            sns.lineplot(df, x="month", y="temperature", hue="city",
                          estimator="mean", errorbar=None,                # (1)
                          marker="o", ax=ax)
         """},
         compare="chart",
         check=("lines", "shapes", "labels", "ticks", "legend", "limits"),
-        choices=("each point is the average of its rows (here 6 pupils), with no band around the line unless you "
-                 "ask (error=); seaborn's own default shades a bootstrap 95 % interval.",),
+        choices=("each point is the average of its rows (here one row for each city and month), with no band "
+                 "around the line unless you ask (error=); seaborn's own default shades a bootstrap 95 % interval.",),
         also="Month and weekday names come in calendar order. joined_by= draws smooth curves or steps instead of "
              "straight lines. " + LOOK,
     ),
@@ -717,7 +717,9 @@ ENTRIES += [
         word="fit_line",
         data="marks",
         ours="""
-            chart = sdata.chart(sdata.get_example("marks"))
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            chart = table.start_chart()
             chart.draw_dots(x="hours", y="marks")
             chart.fit_line()
         """,
@@ -728,6 +730,7 @@ ENTRIES += [
             import seaborn as sns
             from scipy import stats
             df = pd.read_csv("marks.csv")
+            df = df[df["subject"] == "Maths"]                             # one dot for each pupil
             fig, ax = plt.subplots()
             sns.scatterplot(df, x="hours", y="marks", ax=ax)
             # fit_line()
@@ -803,6 +806,7 @@ ENTRIES += [
             chart = sdata.chart(sdata.get_example("marks"))
             chart.draw_bars(x="name", y="marks")
             chart.draw_line_at_y(50, labelled="pass mark")
+            chart.rotate_labels_x()
         """,
         code={"matplotlib": """
             import pandas as pd
@@ -816,6 +820,7 @@ ENTRIES += [
             ax.text(1.01, 50, "pass mark", transform=ax.get_yaxis_transform(),
                     ha="left", va="center", color="grey", clip_on=False,           # (2)
                     fontsize=plt.rcParams["legend.fontsize"])
+            plt.setp(ax.get_xticklabels(), rotation=45, ha="right", va="top", rotation_mode="anchor")
         """},
         compare="chart",
         check=("lines", "line_styles", "texts", "text_places", "bars"),
@@ -958,7 +963,7 @@ ENTRIES += [
         ours="""
             chart = sdata.chart(sdata.get_example("growth"))
             chart.draw_lines(x="year", y="population", colour="country")
-            chart.write_note("Cherria grows fastest", x=2020, y=12)
+            chart.write_note("Cherria nearly triples", x=2010, y=9.5)
         """,
         code={"matplotlib": """
             import pandas as pd
@@ -967,8 +972,8 @@ ENTRIES += [
             df = pd.read_csv("growth.csv")
             fig, ax = plt.subplots()
             sns.lineplot(df, x="year", y="population", hue="country", errorbar=None, ax=ax)
-            # write_note("Cherria grows fastest", x=2020, y=12)
-            ax.annotate("Cherria grows fastest", xy=(2020, 12), xytext=(0, 4),
+            # write_note("Cherria nearly triples", x=2010, y=9.5)
+            ax.annotate("Cherria nearly triples", xy=(2010, 9.5), xytext=(0, 4),
                         textcoords="offset points", ha="center", va="bottom",
                         bbox=dict(boxstyle="round,pad=0.2", fc="white",
                                   ec="none", alpha=0.85))                # (1)
@@ -1243,8 +1248,8 @@ ENTRIES += [
         choices=("every picture keeps the axis ranges of the chart with all the data, so the bars do not jump "
                  "about, and is named by its value.",
                  "0.8 seconds for each picture (seconds_per_frame=), saved as a .gif at 100 dots per inch.",
-                 "one picture for each value, smallest first (month names in calendar order); keep=True keeps the "
-                 "values before it in each picture.",),
+                 "one picture for each value, smallest first (month names in calendar order); build_up=True keeps "
+                 "the values before it in each picture.",),
         also="Shown as a still picture (in Jupyter or saved as .png) the chart is its last frame, which the test "
              "compares. " + LOOK,
     ),
@@ -1276,8 +1281,9 @@ ENTRIES += [
         check=("lines", "dots"),
         tolerance=1e-7,
         choices=("every value to find starts at 1 unless start= says otherwise.",
-                 "trust region reflective (SciPy least_squares method=\"trf\") with tight "
-                 "stopping rules; test_method=\"levenberg-marquardt\" gives SciPy's method=\"lm\".",),
+                 "trust region reflective (SciPy least_squares method=\"trf\": each step of the search stays within a "
+                 "distance where its approximation can be trusted) with tight stopping rules. The chart word has no "
+                 "other search method; table.fit_formula has (test_method=).",),
         also="Each colour group gets its own curve, over the range of its own dots, and the values found are "
              "printed once with their 95 % intervals. The curves agree to 7 digits: the search stops at a "
              "tolerance, not at an exact answer. " + LOOK,
@@ -1530,9 +1536,9 @@ ENTRIES += [
     ),
     Entry(
         word="draw_map_of_empty_cells",
-        data="made-up",
+        data="shop",
         ours="""
-            chart = sdata.chart({"sales": [3.0, None, 5.0, 2.0], "shop": ["North", "  ", None, "East"]})
+            chart = sdata.chart(sdata.get_example("shop"))
             chart.draw_map_of_empty_cells()
         """,
         code={"pandas": """
@@ -1540,13 +1546,13 @@ ENTRIES += [
             import pandas as pd
             from matplotlib.colors import ListedColormap
             from matplotlib.patches import Patch
-            df = pd.DataFrame({"sales": [3.0, None, 5.0, 2.0], "shop": ["North", "  ", None, "East"]})
+            df = pd.read_csv("shop.csv")
             # draw_map_of_empty_cells()
             empty = df.isna() | df.map(lambda v: isinstance(v, str) and not v.strip())  # (1)
             fig, ax = plt.subplots()
             ax.imshow(empty.to_numpy(dtype=float), aspect="auto", interpolation="nearest", vmin=0, vmax=1,
-                      cmap=ListedColormap(["#E3E3E3", "#D55E00"]), extent=(-0.5, 1.5, 4.5, 0.5))  # (2)
-            ax.set_xticks([0, 1], labels=[f"{c}\\n{n} empty" for c, n in empty.sum().items()])  # (3)
+                      cmap=ListedColormap(["#E3E3E3", "#D55E00"]), extent=(-0.5, 3.5, 180.5, 0.5))  # (2)
+            ax.set_xticks(range(4), labels=[f"{c}\\n{n} empty" for c, n in empty.sum().items()])  # (3)
             ax.set_ylabel("row (in table order)")
             ax.legend(handles=[Patch(color="#D55E00", label=f"empty ({empty.sum().sum()} cells)"),
                                Patch(color="#E3E3E3", label="filled")], loc="upper left", bbox_to_anchor=(1.01, 1))
@@ -2064,10 +2070,10 @@ ENTRIES += [
     ),
     Entry(
         word="write_ticks_x_as",
-        data="shop",
+        data="stations",
         ours="""
-            chart = sdata.chart(sdata.get_example("shop"))
-            chart.draw_dots(x="sales", y="customers")
+            chart = sdata.chart(sdata.get_example("stations"))
+            chart.draw_dots(x="east", y="north")
             chart.write_ticks_x_as("thousands")
         """,
         code={"matplotlib": """
@@ -2075,9 +2081,9 @@ ENTRIES += [
             import matplotlib.pyplot as plt
             import seaborn as sns
             from matplotlib import ticker
-            df = pd.read_csv("shop.csv", parse_dates=["date"])
+            df = pd.read_csv("stations.csv")
             fig, ax = plt.subplots()
-            sns.scatterplot(df, x="sales", y="customers", ax=ax)
+            sns.scatterplot(df, x="east", y="north", ax=ax)
             # write_ticks_x_as("thousands")
             ax.xaxis.set_major_formatter(ticker.StrMethodFormatter("{x:,.0f}"))  # (1)
         """},

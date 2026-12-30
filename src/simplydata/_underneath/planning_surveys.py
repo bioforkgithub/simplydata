@@ -329,7 +329,7 @@ ENTRIES = [
         data="course_feedback",
         ours=f"""
             chart = sdata.chart(sdata.get_example("course_feedback"))
-            chart.draw_answer_bars(columns=["teaching", "pace"],
+            chart.draw_answer_bars(columns=["teaching", "materials", "pace"],
                                    in_order={LEVELS})
         """,
         code={"matplotlib": f"""
@@ -339,13 +339,13 @@ ENTRIES = [
             df = pd.read_csv("course_feedback.csv")
             levels = {LEVELS}
             fig, ax = plt.subplots()
-            # draw_answer_bars(columns=["teaching", "pace"], in_order=levels)
+            # draw_answer_bars(columns=["teaching", "materials", "pace"], in_order=levels)
             p = np.array([df[q].dropna().value_counts(normalize=True).reindex(levels, fill_value=0) * 100
-                          for q in ["teaching", "pace"]])
+                          for q in ["teaching", "materials", "pace"]])
             start = -(p[:, 0] + p[:, 1] + p[:, 2] / 2)                     # (1)
             left = start[:, None] + np.cumsum(p, axis=1) - p
             for j in range(5):
-                ax.barh([1, 0], p[:, j], left=left[:, j], height=0.7)
+                ax.barh([2, 1, 0], p[:, j], left=left[:, j], height=0.7)
         """},
         compare="chart", check=("bars",), tolerance=1e-9,
         choices=("diverging bars (Heiberger & Robbins 2014): the answers below the middle to the left of 0, the middle "
