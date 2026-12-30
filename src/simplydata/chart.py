@@ -43,6 +43,7 @@ def chart(data=None, sheet=None, fast: bool = False) -> Chart:
     sdata.chart("my_file.xlsx", sheet="2026") one sheet of an Excel file
     sdata.chart()                             no table: give lists to each step instead
     fast=True                              always use the fast engine (Polars) to read the file
+    data= is the first thing in the brackets: the table or the name of the file.
     """
     if not isinstance(fast, bool):
         raise SimplydataError("fast= should be True or False.")

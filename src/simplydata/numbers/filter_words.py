@@ -213,6 +213,12 @@ class FilterNumberWords:
         average stays); is_below= and is_above= remove the slow or the fast cycles.
         The options are those of keep_each_frequency_that (the FIR test_method= values, how_many_weights=,
         transition_width=, find_steepness_for=, start_from=, show_filter= too). Undo with numbers.undo().
+        steepness= is the order of the filter (4). both_ways=True (the normal way) runs it forwards and backwards, so
+        nothing moves in time; both_ways=False runs it forwards only. ripple= (0.5) and removed_by= (40) are in
+        decibels: how much the "chebyshev" and "elliptic" filters may wobble where they keep, and how much "chebyshev
+        2" and "elliptic" take away where they remove. window_shape= is the window of "fir" ("hamming"), and
+        with_least_delay=True gives an FIR filter the least delay. sampling_rate= (fs= is the same) gives the readings
+        per unit of time instead of time_step=.
         """
         return self._filter_word(False, is_below, is_above, is_between, is_equal_to, time_step, test_method,
                                  steepness, both_ways, ripple, removed_by, how_many_weights, window_shape, width,

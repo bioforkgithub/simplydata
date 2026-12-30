@@ -166,6 +166,7 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
     64-bit whole numbers (bit64) stops with advice. A folder is read without its .rds files. .RData and .rda
     files (R workspaces) are not read: save the one data frame with saveRDS in R.
     sdata.table("results.rds")
+    data= is the first thing in the brackets: the table, rows or name of the file.
     """
     if not isinstance(fast, bool):
         raise SimplydataError("fast= should be True or False.")

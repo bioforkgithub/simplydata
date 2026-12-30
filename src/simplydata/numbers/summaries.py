@@ -268,6 +268,7 @@ class SummaryWords(SummaryCore):
 
         numbers.find_percentile(90)
         Uses NumPy's usual "linear" method, the same as pandas and R. Empty values are skipped.
+        percent= is a number from 0 to 100, the first thing in the brackets.
         """
         return self._summary("percentile", np.nanpercentile, q=self._check_percent(percent))
 
@@ -353,6 +354,7 @@ class SummaryWords(SummaryCore):
         the same test_method= ("pearson", "spearman", "kendall") and show= ("r", "result table"), and the same
         parents (SciPy pearsonr, spearmanr, kendalltau). The two lists are paired by position, so they need the same
         length; a pair with an empty value is left out.
+        other_numbers= are the other numbers, the first thing in the brackets.
         """
         import pandas as pd
 
@@ -385,6 +387,7 @@ class SummaryWords(SummaryCore):
         The same as table.find_interval_of("marks", "median"): summary= is the measure ("average", "median",
         "standard deviation" ...), interval= the level, resamples= and with_seed= the bootstrap (SciPy
         stats.bootstrap, BCa).
+        test_method="bootstrap" is the way the interval is found.
         """
         return self._as_column().find_interval_of("numbers", summary=summary, interval=interval,
                                                   test_method=test_method, resamples=resamples, with_seed=with_seed)
@@ -398,8 +401,9 @@ class GridSummaryWords(SummaryCore):
         """Your own summary of each row or column: a function you wrote gives one number for each.
 
         def spread(x): return x.max() - x.min()
+
         grid.find_summary(by_running=spread, in_each="row")
-        The numbers' word with the grid's in_each= (NumPy gaps B5): the function gets each line as a NumPy array
+        The numbers' word with the grid's in_each=: the function gets each line as a NumPy array
         (empty numbers as they are, NaN) and gives back one number (NumPy apply_along_axis). Without in_each= or over=,
         one number from all the numbers. For the usual measures: grid.get_all_numbers().find_summary(show=[...]).
         """
@@ -432,5 +436,6 @@ class GridSummaryWords(SummaryCore):
 
         grid.find_percentile(90)   or   grid.find_percentile(90, in_each="column")
         Uses NumPy's usual "linear" method, the same as pandas and R. Empty values are skipped.
+        percent= is a number from 0 to 100, the first thing in the brackets.
         """
         return self._summary("percentile", np.nanpercentile, in_each, q=self._check_percent(percent))

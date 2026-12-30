@@ -50,9 +50,12 @@ def solve_matrix_equation(kind=None, a=None, b=None, q=None, r=None):
     "discrete lyapunov" (a X at - X + q = 0; solve_discrete_lyapunov), "sylvester" (a X + X b = q;
     solve_sylvester), "riccati" (the continuous algebraic Riccati equation of control, with b, q and r;
     solve_continuous_are) or "discrete riccati" (solve_discrete_are). Give the grids with a=, b=, q= and r=. Gives
-    back X as a grid and says how far it is from fitting the equation. Lyapunov equations give the variance of a
-    system driven by noise and Riccati equations the best feedback of a controller (R control::lyap, dlyap, care;
-    MATLAB lyap, dlyap, sylvester, icare, idare). SciPy's names (solve_lyapunov ...) work too.
+    back X as a grid and says how far it is from fitting the equation. Mind the sign of q: "lyapunov" has q on the
+    right, as SciPy, so MATLAB lyap(A, Q), which solves A X + X A' + Q = 0, is q= minus Q here; "discrete lyapunov"
+    has the sign of MATLAB dlyap. Lyapunov equations give the variance of a system driven by noise (q= is minus the
+    variance of the noise in "lyapunov", and that variance itself in "discrete lyapunov"), and Riccati equations the
+    best feedback of a controller (R control::care; MATLAB sylvester, icare, idare). SciPy's names (solve_lyapunov
+    ...) work too.
     """
     from scipy import linalg
 

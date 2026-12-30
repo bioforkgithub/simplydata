@@ -238,7 +238,11 @@ class System:
     # ------------------------------------------------------------------ basics
     @classmethod
     def from_coefficients(cls, numerator, denominator, time_step=None, sos=None, label=None):
-        """A System from its coefficients (highest power first); used by sdata.frequency_filter."""
+        """A System from its coefficients (highest power first); used by sdata.frequency_filter.
+
+        numerator= and denominator= are the coefficients; time_step= is the time between steps (none: continuous
+        time); sos= are second-order sections of the same system, and label= is a name for a filter.
+        """
         return cls(numerator, denominator, time_step, sos, label,
                    units="cycles per second" if sos is not None or label else "radians per second", designed=True)
 
@@ -448,6 +452,7 @@ class System:
         system.find_impulse_response(until=10)
         Gives back a table: time, output. Options as find_step_response. SciPy signal.impulse (dimpulse in
         steps: a 1 at the first step), as R control::impulse(sys, t).
+        how_many= is how many time points (200), and time_points= your own evenly spaced times, starting at 0.
         """
         t, y = self._response("impulse", until, how_many, time_points, "find_impulse_response")
         biggest = int(np.argmax(np.abs(y)))
@@ -779,6 +784,7 @@ class System:
 
         system.feed_into(sdata.system("1 / s"))
         The formulas multiply, as R control::series(sys1, sys2).
+        other= is the system that comes after, the first thing in the brackets.
         """
         other = self._other(other, "then")
         return self._joined(np.polymul(self._num, other._num), np.polymul(self._den, other._den),
@@ -789,7 +795,9 @@ class System:
         """This system and another side by side, their outputs added (in parallel): both get the same input.
 
         system.add(sdata.system("1 / (s + 3)"))
-        The formulas add, as R control::parallel(sys1, sys2). (To put one after the other, use then.)
+        The formulas add, as R control::parallel(sys1, sys2). (To put one after the other, use
+        feed_into.)
+        other= is the other system, the first thing in the brackets.
         """
         other = self._other(other, "add")
         num = np.polyadd(np.polymul(self._num, other._den), np.polymul(other._num, self._den))
@@ -963,7 +971,8 @@ class System:
         show= says which chart: "bode" (gain in decibels and phase against frequency on a log scale,
         two panels; "gain and phase" is accepted), "step", "impulse", "poles and zeros" (x for poles, o for
         zeros; the unit circle for a system in steps; "pole-zero" is accepted) or "nyquist" (the frequency
-        response as one curve; a feedback loop is stable when it stays clear of -1).
+        response as one curve; when the system is stable by itself, the feedback loop round it is stable if the curve
+        does not go round -1).
 
         between= (frequencies, with "bode") and unit= as in find_frequency_response; until= (the last time, with
         "step" and "impulse") as in find_step_response. Gives back a chart (or a page of two charts for "bode"):
@@ -1123,6 +1132,7 @@ def system(formula=None, numerator=None, denominator=None, poles=None, zeros=Non
     find_zeros, check_if_stable, find_steady_gain, turn_into_steps, feed_into, add, add_feedback, move_poles_to,
     turn_into_table, draw_chart. SciPy signal.lti /
     dlti, as R control::tf.
+    formula= is the first thing in the brackets. B= and C= are b= and c=.
     """
     from scipy import signal
 
@@ -1268,6 +1278,11 @@ def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove
     .find_response_to(numbers) (forwards only, from rest, as both_ways=False). continuous_time=True gives the
     continuous (analog) filter instead, with no time_step=: SciPy's design with analog=True (the prototypes buttap,
     cheb1ap, cheb2ap, ellipap, besselap moved to the cutoff by lp2lp, lp2hp, lp2bp or lp2bs).
+    width= is how wide the band round remove_at= is (1), and and_multiples=True also removes 2, 3 ... times that
+    frequency. ripple= (0.5) and removed_by= (40) are in decibels: how much the "chebyshev" and "elliptic" filters may
+    wobble where they keep, and how much "chebyshev 2" and "elliptic" take away where they remove. window_shape= is
+    the window of "fir" ("hamming"), and with_least_delay=True gives an FIR filter the least delay. sampling_rate=
+    (fs= is the same) gives the readings per unit of time instead of time_step=.
     """
     from . import _filters
     from ._time_axis import read_time_step

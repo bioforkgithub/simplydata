@@ -146,9 +146,11 @@ class ReplacingWords:
 
         numbers.replace_each_number_that(-999, with_value=None)   a code for "missing" becomes empty
         numbers.replace_each_number_that(is_above=100, with_value=100)   every number above 100 becomes 100
-        The conditions are those of keep_each_number_that (one at a time): is_above, is_below,
-        is_at_least, is_at_most, is_equal_to, is_not_equal_to, is_between, is_one_of, is_empty. A grid keeps its rows and columns.
-        As NumPy np.where(a > 100, 100, a) and pandas s.mask(s > 100, 100).
+        A grid keeps its rows and columns. As NumPy np.where(a > 100, 100, a) and pandas s.mask(s > 100, 100).
+        old= is the number to replace, the first thing in the brackets. The conditions, one at a time: is_above=,
+        is_below=, is_at_least= and is_at_most= take a number (the last two include it), is_equal_to= and
+        is_not_equal_to= one value, is_between=[low, high] a range with both ends, is_one_of=[...] a list, and
+        is_empty=True finds the empty ones.
         """
         name = self._name
         example = f"{name}.replace_each_number_that(is_above=100, with_value=100)"
@@ -246,12 +248,16 @@ class PickingWords(ReplacingWords):
         numbers.get_number_at(0)
         Positions count from 0, as in Python and NumPy a[0]; -1 is the last, as a[-1].
         get_number_at("last") is the last number too.
+        position= is the first thing in the brackets, from 0.
         """
         return plain(self._values[self._check_position("get_number_at", position)])
 
     @friendly
     def show_first_numbers(self, how_many=5):
-        """Show the first numbers and give them back as new numbers (as NumPy x[:5]). numbers.show_first_numbers(5)"""
+        """Show the first numbers and give them back as new numbers (as NumPy x[:5]). numbers.show_first_numbers(5)
+
+        how_many= is how many numbers, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("show_first_numbers", "show_first_numbers()", how_many, "numbers.show_first_numbers(5)")
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
@@ -262,7 +268,10 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def show_last_numbers(self, how_many=5):
-        """Show the last numbers and give them back as new numbers (as NumPy x[-5:]). numbers.show_last_numbers(5)"""
+        """Show the last numbers and give them back as new numbers (as NumPy x[-5:]). numbers.show_last_numbers(5)
+
+        how_many= is how many numbers, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("show_last_numbers", "show_last_numbers()", how_many, "numbers.show_last_numbers(5)")
         last = np.array(self._values[self._values.size - min(n, self._values.size):])
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
@@ -304,6 +313,7 @@ class PickingWords(ReplacingWords):
         step=2 keeps every 2nd number; -1 is the last; a list such as [0, 3] keeps those numbers in that
         order (positions, not values:
         keep_each_number_that(is_between=[2, 4]) keeps the values from 2 to 4).
+        positions= is the first position of the run, or the list, the first thing in the brackets.
         """
         example = "numbers.keep_numbers_by_position(3, to=8)"
         self._no_value_conditions("keep_numbers_by_position", conditions)
@@ -322,6 +332,8 @@ class PickingWords(ReplacingWords):
 
         numbers.remove_numbers_by_position("last")
         The opposite of keep_numbers_by_position, with the same positions. As NumPy np.delete(a, -1).
+        positions= is the first position of the run, or a list, the first thing in the brackets. to= is the last
+        position of the run (included), and step=2 removes every 2nd one of it.
         """
         example = 'numbers.remove_numbers_by_position("last")'
         self._no_value_conditions("remove_numbers_by_position", conditions)
@@ -348,6 +360,9 @@ class PickingWords(ReplacingWords):
         Conditions (the same as table.keep_rows_where): is_above, is_below, is_at_least, is_at_most, is_equal_to,
         is_not_equal_to, is_between=[low, high] (both ends included), is_one_of=[...], is_empty=True.
         Empty values only match is_empty.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, is_empty=is_empty)
@@ -364,6 +379,9 @@ class PickingWords(ReplacingWords):
 
         numbers.remove_each_number_that(is_below=0)
         Same conditions as keep_each_number_that; is_between=[low, high] includes both ends.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, is_empty=is_empty)
@@ -372,14 +390,20 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def keep_first_numbers(self: _Same, how_many=5) -> _Same:
-        """Keep only the first numbers. numbers.keep_first_numbers(10)"""
+        """Keep only the first numbers. numbers.keep_first_numbers(10)
+
+        how_many= is how many numbers, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("keep_first_numbers", "keep_first_numbers()", how_many, "numbers.keep_first_numbers(10)")
         mask = np.arange(self._values.size) < n
         return self._keep(f"keep the first {amount(n)}", mask)
 
     @friendly
     def keep_last_numbers(self: _Same, how_many=5) -> _Same:
-        """Keep only the last numbers. numbers.keep_last_numbers(10)"""
+        """Keep only the last numbers. numbers.keep_last_numbers(10)
+
+        how_many= is how many numbers, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("keep_last_numbers", "keep_last_numbers()", how_many, "numbers.keep_last_numbers(10)")
         mask = np.arange(self._values.size) >= self._values.size - n
         return self._keep(f"keep the last {amount(n)}", mask)
@@ -389,6 +413,7 @@ class PickingWords(ReplacingWords):
         """Keep some numbers picked at random (they keep their order); a seed gives the same pick every time.
 
         numbers.keep_random_numbers(10, with_seed=1)
+        how_many= is how many numbers, the first thing in the brackets (5 unless you say).
         """
         example = "numbers.keep_random_numbers(10, with_seed=1)"
         n = check_whole("keep_random_numbers", "keep_random_numbers()", how_many, example)

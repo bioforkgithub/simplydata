@@ -567,7 +567,7 @@ ENTRIES = [
         """,
         code={"SymPy": """
             import sympy as sp
-            # on the numbers: find_number_fact("divisors")
+            # on the number 28: find_number_fact("divisors")
             [float(d) for d in sp.divisors(28)]
         """},
         compare="value",
@@ -583,7 +583,7 @@ ENTRIES = [
         """,
         code={"SymPy": """
             import sympy as sp
-            # on the numbers: find_number_fact("amicable with", other=284)
+            # on the number 220: find_number_fact("amicable with", other=284)
             [sp.is_amicable(220, 284)]
         """},
         compare="value",
@@ -596,7 +596,7 @@ ENTRIES = [
         """,
         code={"SymPy": """
             import sympy as sp
-            # on the numbers: find_number_fact("inverse modulo", modulo=7)
+            # on the number 3: find_number_fact("inverse modulo", modulo=7)
             [float(sp.mod_inverse(3, 7))]
         """},
         compare="value",
@@ -611,7 +611,7 @@ ENTRIES = [
         """,
         code={"SymPy": """
             import sympy as sp
-            # on the numbers: find_number_fact("whole nth root", power=2)
+            # on the number 17: find_number_fact("whole nth root", power=2)
             [float(sp.integer_nthroot(17, 2)[0])]
         """},
         compare="value",
@@ -625,7 +625,7 @@ ENTRIES = [
         """,
         code={"SymPy": """
             import sympy as sp
-            # on the numbers: find_number_fact("discrete log", modulo=41, base=7)
+            # on the number 12: find_number_fact("discrete log", modulo=41, base=7)
             [float(sp.discrete_log(41, 12, 7))]
         """},
         compare="value",

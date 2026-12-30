@@ -87,6 +87,8 @@ class TimeSeriesNumberWords:
         As table.find_autocorrelation_of: R acf (show="correlation"), pacf ("partial") or the
         covariance, the white-noise or Bartlett band, and the Ljung-Box test, from statsmodels with
         R's options. The numbers are taken in order, evenly spaced, with no empty values.
+        band= is the noise band: "white noise" (1.96 / sqrt(n) on both sides, the dashed lines of R's plot) or
+        "bartlett" (wider further back).
         """
         import pandas as pd
 
@@ -119,6 +121,9 @@ class TimeSeriesNumberWords:
         time", "average", "straight on", "arima" (with order=) or "season removed first" (R stlf); trend="automatic"
         and season="automatic" let R forecast::ets choose the form; repeats_every= is a whole number of
         readings here. Needs simplydata[r] and R with the forecast package. Gives back a table.
+        seasonal_order= is order= for the season (arima). interval= is the level of the interval (95 %).
+        check_on_last=12 leaves out the last 12 numbers, forecasts them and says how far off it was. show="model"
+        gives the fitted weights or estimates instead of the forecast.
         """
         import pandas as pd
 

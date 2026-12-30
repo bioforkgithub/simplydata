@@ -170,7 +170,7 @@ ENTRIES = [
             np.load(path, allow_pickle=False)["values"]
         """},
         compare="value", tolerance=0.0,
-        choices=("compressed (np.savez_compressed, J6): the same arrays as np.savez, smaller; np.load reads both. The "
+        choices=("compressed (np.savez_compressed): the same arrays as np.savez, smaller; np.load reads both. The "
                  "array is named as in the file the block came from, or \"values\".",),
         also="values= names the array of a .npz file that holds several, as for a MATLAB file; " + SAID,
     ),
@@ -303,7 +303,7 @@ ENTRIES = [
         """},
         compare="value", tolerance=1e-12,
         choices=("one number for each line; a function that gives several numbers or text stops with the advice to "
-                 "use np.apply_along_axis on block.as_numpy() (J3). Empty numbers go to the function as they are.",),
+                 "use np.apply_along_axis on block.as_numpy(). Empty numbers go to the function as they are.",),
         also="Numbers take it alone (one number), grids with in_each= or over=, blocks with over= or in_each=; over "
              "several directions they are joined first (np.moveaxis, reshape), as np.apply_over_axes is used. " + SAID,
     ),

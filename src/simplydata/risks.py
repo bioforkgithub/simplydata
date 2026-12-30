@@ -87,6 +87,9 @@ def compare_risks(events=None, out_of=None, names=None, against=None, interval=9
     it. R's epiR::epi.2by2() puts the first group given on top instead, and prop.test() takes the
     first group minus the second; against= with the second group gives R's way round (the note
     says which).
+    interval=95 is the level of the intervals. p_value_by="exact" gives Fisher's exact test instead of the "formula".
+    With two groups, sides=1 with higher="new" or lower="new" asks the question in one direction only; alternative= is
+    the same question in R's and SciPy's words ("greater", "less").
     """
     from .table.risk_words import _level, pick_against, risk_engine
 
@@ -129,6 +132,9 @@ def compare_rates(events=None, time=None, names=None, against=None, per=1000, in
     Without against=, the first group given is the reference: the rate ratio is the other group
     over it. R's poisson.test() puts the first group given on top instead; against= with the
     second group gives R's way round (the note says which).
+    per=1000 is the amount of time each rate is given for. interval=95 is the level of the intervals. With two groups,
+    sides=1 with higher="ward A" or lower="ward A" asks the question in one direction only; alternative= is the same
+    question in R's and SciPy's words ("greater", "less").
     """
     from .table.risk_words import _level, pick_against, rate_engine
 
@@ -210,6 +216,7 @@ def compare_to_truth(*extra, found=None, missed=None, false_alarms=None, correct
     epiR::epi.tests() reads them as true positives, false positives, false negatives, true
     negatives, while the options here are in the order found, missed, false_alarms,
     correct_negatives, so read in their places they would give another sensitivity without a word.
+    interval=95 is the level of the intervals.
     """
     from .table.accuracy_words import _check_prevalence, _natural_sentence, accuracy_engine, at_prevalence
 

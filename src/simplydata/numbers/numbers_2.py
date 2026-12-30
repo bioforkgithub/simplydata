@@ -247,14 +247,16 @@ class BlockLabelWords:
         """The labels of one direction (numbers, or a table of dates or text). block.get_labels_of("time")
 
         Numbers come back as numbers; dates and text as a table with one column named after the direction.
-        A direction without labels has only positions (1, 2, 3 ...): add_labels_to gives it some. xarray coords.
+        A direction without labels has only positions (0, 1, 2 ...): add_labels_to gives it some. xarray coords.
+        direction= is the first thing in the brackets, by name.
         """
         from ..table import Table
         from .numbers import Numbers
 
         name = self._names[self._axis("get_labels_of", direction, "direction")]
         if name not in self._labels:
-            raise SimplydataError(f'{name} has no labels, only positions 1 to {self._values.shape[self._names.index(name)]}.'
+            last = self._values.shape[self._names.index(name)] - 1
+            raise SimplydataError(f'{name} has no labels, only positions 0 to {last}.'
                                   f' Give it labels:  {self._name}.add_labels_to("{name}", [...])')
         labels = np.asarray(self._labels[name])
         print(f"The labels of {name}: {labels.size} of them (xarray: block.coords[\"{name}\"]).")
@@ -270,6 +272,7 @@ class BlockLabelWords:
 
         labels= are numbers, dates (a list of dates, or a table such as sdata.make_run_of_dates(...)), or text.
         They replace any labels the direction had; undo() takes them back. xarray assign_coords.
+        direction= is the first thing in the brackets, by name.
         """
         axis = self._axis("add_labels_to", direction, "direction")
         name = self._names[axis]
@@ -851,6 +854,7 @@ def count_ways_to_choose(how_many=None, *more, out_of=None) -> int:
     bigger than out_of gives 0 ways, with a note.
     sdata.count_ways_to_choose("all sizes", out_of=10) counts the ways of every size from none to all: 2**10 =
     1024 (the power set; SymPy Pow, simplydata[exact]; R 2^10).
+    how_many= is how many things are chosen (or "all sizes"), the first thing in the brackets.
     """
     if isinstance(how_many, str):  # book gaps, batch D (S4): "all sizes", the power set, counted by SymPy
         return _count_all_sizes(how_many, out_of, more)
@@ -900,6 +904,7 @@ def count_ways_to_order(how_many=None, *more, out_of=None) -> int:
     10 x 9 x 8 = 720: the orders of 3 that can be made from 10. Exact whole numbers. SciPy special.perm(10, 3,
     exact=True); R factorial(10) / factorial(7). Two numbers by position in SciPy's order, count_ways_to_order(10, 3),
     are read as 3 out of 10, with a note saying so.
+    how_many= is how many things are picked, the first thing in the brackets.
     """
     k, n = _two_counts("count_ways_to_order", how_many, out_of, more)
     from scipy import special

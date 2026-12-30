@@ -5637,7 +5637,7 @@ BASIS['block.save ".npz"'] = _b(
     "A .npz file is written compressed (np.savez_compressed) with one array, named as in the file the block came "
     "from (or \"values\").",
     ".npy writes the one array without the archive (np.save).",
-    "Compression loses nothing, and np.load reads compressed and plain .npz files the same way (J6).", (), "P5",
+    "Compression loses nothing, and np.load reads compressed and plain .npz files the same way.", (), "P5",
     "Web addresses are refused: simplydata writes only the file you name.", "convention")
 BASIS["sdata.number_block keep_on_disk= (a .npy file)"] = _b(
     "Off: the numbers are read at once. keep_on_disk=True maps the .npy file read-only (np.load(mmap_mode=\"r\")) "
@@ -5659,7 +5659,7 @@ BASIS["block.find_summary by_running="] = _b(
     "function as they are (NaN).",
     "in_each= names the directions kept instead; numbers.find_summary(by_running=) gives one number.",
     "Which empty numbers to drop is the function's business, so none are dropped without being asked, and the "
-    "sentence says how many there were (J3).", (), "P5",
+    "sentence says how many there were.", (), "P5",
     "A function giving several numbers or text stops with the advice to use np.apply_along_axis on as_numpy().",
     "starting value")
 BASIS["nums.turn_into_whole_numbers"] = _b(
@@ -5669,7 +5669,7 @@ BASIS["nums.turn_into_whole_numbers"] = _b(
     "replace_each_number_that(is_empty=True, with_value=0) for the empty ones.",
     "Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, "
     "an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow "
-    "(127 + 1 = -128), so simplydata keeps 64 bits (J7).", (), "P4",
+    "(127 + 1 = -128), so simplydata keeps 64 bits.", (), "P4",
     "Numbers beyond the 64-bit range stay decimal numbers, with a sentence.", "starting value")
 BASIS["block.find_values_at"] = _b(
     "Straight lines between the neighbouring labels (test_method=\"linear\"), along each direction named; places "
@@ -5687,7 +5687,8 @@ BASIS["block.smooth"] = _b(
     "direction gives what each list of numbers would give.", (), "P3",
     "window= is odd, so it is centred; empty values are refused.", "convention")
 BASIS["grid.smooth"] = _b(
-    "Along the rows and the columns together (a picture blurred); for \"gaussian\" and \"median\" the edge "
+    "Along the rows and the columns together (a picture blurred): a moving average of window=5 cells each way, with "
+    "empty edges; for \"gaussian\" and \"median\" the edge "
     "number is repeated (SciPy mode \"reflect\"), and the bell curve is cut at 4 standard deviations.",
     "over=\"row\" or \"column\" for one direction; window=, width=; ends=\"mirror\" (SciPy mode \"mirror\").",
     "SciPy ndimage's own defaults, so the grid equals gaussian_filter and median_filter in scipy.ndimage.", (), "P3",
@@ -5964,16 +5965,16 @@ BASIS["grid.solve_for"] = _b(
     "with_best_fit=True for least squares on a square grid too; between= for limits; exactly=True for SymPy's exact "
     "answer.",
     "LAPACK's LU solver is what R solve(), MATLAB a \\ b and NumPy use (Anderson et al. 1999); a grid with more rows "
-    "than columns has no exact answer, and least squares is the standard best fit (Lawson & Hanson 1995), as MATLAB "
-    "a \\ b gives for a grid that is not square.", ("anderson1999", "lawson1995"), "P3",
+    "than columns usually has no exact answer, and least squares is the standard best fit (Lawson & Hanson 1995), as "
+    "MATLAB a \\ b gives for a grid that is not square.", ("anderson1999", "lawson1995"), "P3",
     "A grid with no empty cells; b needs one number per row; a square grid with determinant 0 is refused with "
     "with_best_fit=True named.", "published")
 BASIS["grid.solve_for between="] = _b(
     "between=[0, None]: non-negative least squares, SciPy optimize.nnls (the active-set method of Lawson & Hanson). "
     "Other limits: SciPy optimize.lsq_linear with method=\"bvls\" (bounded-variable least squares).",
     "Without between=: least squares with no limits (linalg.lstsq).",
-    "The active-set methods end at the exact answer of the problem with limits (no iteration tolerance to choose), as "
-    "R nnls and MATLAB lsqnonneg (Lawson & Hanson 1995).", ("lawson1995",), "P3",
+    "The active-set methods find which limits x touches one at a time and end after a limited number of steps, at the "
+    "best answer up to rounding, as R nnls and MATLAB lsqnonneg (Lawson & Hanson 1995).", ("lawson1995",), "P3",
     "Two values, each a number or None, the low one first; one right side only; not with exactly=True.", "published")
 BASIS["grid.solve_for exactly="] = _b(
     "The numbers become the fractions they stand for (SymPy nsimplify, rational=True: 0.2 is 1/5), then SymPy LUsolve "

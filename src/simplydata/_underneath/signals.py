@@ -817,7 +817,8 @@ ENTRIES += [
         """},
         compare="table",
         tolerance=1e-9,
-        choices=("200 frequencies spaced evenly on a log scale, in radians per second (unit=).",
+        choices=("the system here is 1 / (s + 1)**3, not the one of the example above. 200 frequencies spaced evenly "
+                 "on a log scale, in radians per second (unit=).",
                  "the phase is unwrapped, so it runs on past -180 degrees (to -270 here) without jumping back to +180.",),
         also="simplydata also prints the gain and phase margins (python-control stability_margins, with "
              "simplydata[systems]).",
@@ -859,7 +860,7 @@ ENTRIES += [
         """},
         compare="table",
         tolerance=1e-12,
-        also="The table has the columns of poles(). simplydata also lists the zeros in a sentence.",
+        also="The table has the columns of find_poles(). simplydata also lists the zeros in a sentence.",
     ),
     Entry(
         word="system.check_if_stable",
@@ -1288,7 +1289,8 @@ ENTRIES += [
         compare="chart",
         check=("every_panel", "scales"),
         tolerance=1e-9,
-        choices=("show=\"bode\": 200 frequencies SciPy picks from the poles and zeros (findfreqs), in radians per "
+        choices=("the system here is 1 / (s + 1)**3, not the one of the example above. show=\"bode\": 200 frequencies "
+                 "SciPy picks from the poles and zeros (findfreqs), in radians per "
                  "second (unit=).",
                  "two panels sharing a log x-axis: the gain in decibels above, the phase in degrees below, unwrapped so it "
                  "runs on past -180 degrees.",),

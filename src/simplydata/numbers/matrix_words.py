@@ -290,6 +290,7 @@ class MatrixWords:
         linalg.orthogonal_procrustes (from the singular value decomposition), as R vegan::procrustes and MATLAB
         procrustes without the scaling. table.find_correlation_between_profiles compares two tables this way.
         Nothing changes in the grid.
+        other_grid= is the other grid, the first thing in the brackets.
         """
         from scipy import linalg
 
@@ -318,10 +319,10 @@ class MatrixWords:
 
         Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the
         two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the
-        angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=; its old
-        spelling in_radians=True stopped working in version 0.4.0), one for each column of the grid with
-        fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
+        angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=), one
+        for each column of the grid with fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
         (its biggest angle). Nothing changes in the grid.
+        other_grid= is the other grid, the first thing in the brackets.
         """
         from scipy import linalg
 

@@ -179,6 +179,7 @@ class NumberWords3:
         straight lines between readings) or "simpson" (cumulative_simpson). Undo with numbers.undo().
         x= gives the place of each reading when they are not evenly spaced (SciPy cumulative_trapezoid(y, x=x)):
           x = sdata.number_list([1, 3, 4]); y = x ** 2; y.turn_into_running_area(x=x)
+        sampling_rate= (fs= is the same) gives the readings per unit of time instead of time_step=.
         """
         from scipy import integrate
 
@@ -226,6 +227,8 @@ class NumberWords3:
         settings (Hann window, segments half overlapping, no padding). The segments are SciPy's 256 readings for a
         recording of 1152 readings or more; a shorter one is cut into eight half-overlapping segments of n / 4.5
         readings (only this rule follows MATLAB mscohere), so the coherence is always an average.
+        other= is the other recording, the first thing in the brackets. sampling_rate= (fs= is the same) gives the
+        readings per unit of time instead of time_step=.
         """
         import pandas as pd
         from scipy import signal
@@ -404,6 +407,9 @@ class GridWords3:
         labeled_comprehension with NumPy ptp), "positions" (every cell of the patch, from 0; value_indices) and
         "counts in bins" with bins= a number of equal bins from the smallest to the biggest cell of the patches
         (ndimage.histogram).
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list.
         """
         import pandas as pd
         from scipy import ndimage

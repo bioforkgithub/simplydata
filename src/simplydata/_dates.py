@@ -194,6 +194,7 @@ def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=Fals
     skipping_dates= leaves out the dates you give too, such as public holidays (NumPy busdaycalendar(holidays=)):
     sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day",
                             skipping_dates=["2026-12-25", "2026-12-26"])
+    start= is the first date.
     """
     import pandas as pd
 

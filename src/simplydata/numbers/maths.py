@@ -24,6 +24,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         """Add a number to every number (or add numbers one by one). numbers.add(5)
 
         For new numbers, write bigger = numbers + 5 instead.
+        number= is the first thing in the brackets: a number, or as many numbers as these.
         """
         return self._sum_word("add", number)
 
@@ -32,6 +33,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         """Take a number away from every number. numbers.subtract(2)
 
         For new numbers, write smaller = numbers - 2 instead.
+        number= is the first thing in the brackets: a number, or as many numbers as these.
         """
         return self._sum_word("subtract", number)
 
@@ -40,6 +42,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         """Multiply every number by a number. numbers.times(2)
 
         For new numbers, write double = numbers * 2 instead.
+        number= is the first thing in the brackets: a number, or as many numbers as these.
         """
         return self._sum_word("times", number)
 
@@ -50,6 +53,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         Dividing by 0 has no answer, so those values become empty and a note says how many.
         rounding_down=True keeps the whole part, rounded down, also for minus numbers: -7 divided by 2 gives -4
         (NumPy floor_divide, Python's //). For new numbers, write quarter = numbers / 4 instead.
+        number= is the first thing in the brackets: a number, or as many numbers as these.
         """
         if rounding_down is True:
             return self._floor_divide(number)
@@ -62,6 +66,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         """Raise every number to a power: raise_to_power(2) squares, raise_to_power(3) cubes. numbers.raise_to_power(2)
 
         raise_to_power(0.5) is the same as the square root. For new numbers, write squares = numbers ** 2.
+        number= is the power, the first thing in the brackets.
         """
         return self._sum_word("power", number)
 
@@ -95,6 +100,7 @@ class MathsWords(FunctionWords):  # take_function and work_on_bits: families for
         A number exactly halfway goes to the even neighbour (2.5 becomes 2, 3.5 becomes 4),
         like R and NumPy; this stops a run of halves from always pushing totals up.
         round_to(0) gives whole numbers; round_to(-1) rounds to tens.
+        with_decimals= is the number of decimal places, the first thing in the brackets (0 unless you say).
         """
         if not isinstance(with_decimals, _nb.Integral) or isinstance(with_decimals, bool):
             raise SimplydataError(

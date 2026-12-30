@@ -456,7 +456,8 @@ TABLE: list[MathsFunction] = [
        names="gcd", sample={"other": 12}, numbers=(-8.0, 0.0, 9.0, 18.0), whole=("x", "other")),
     _f("least common multiple", "np.lcm", "x other", "the smallest whole number both divide", WHOLE, names="lcm",
        sample={"other": 4}, numbers=(-6.0, 0.0, 3.0, 10.0), whole=("x", "other")),
-    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose). SciPy can miss a whole "
+    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (R choose() rounds k to a "
+       "whole number first). SciPy can miss a whole "
        "number by a hair; for x below 50, round() of the answer gives it exactly", WHOLE,
        names="binomial", sympy="binomial(x, k)", sample={"k": 2.0}, numbers=(-1.5, 0.0, 3.0, 6.0)),
     _f("rising factorial", "special.poch", "x steps", "x (x + 1) ... (x + steps - 1), the Pochhammer symbol",
@@ -556,7 +557,8 @@ TABLE: list[MathsFunction] = [
        part=1, complex_answer=True, formula=False),
     _f("sine integral", "special.sici", "x", "Si(x): the area under sin(t) / t from 0 to x", ERROR, part=0,
        sympy="Si(x)"),
-    _f("cosine integral", "special.sici", "x", "Ci(x): Euler's gamma + log(x) + the area under (cos(t) - 1) / t; "
+    _f("cosine integral", "special.sici", "x", "Ci(x): Euler's gamma + log(x) + the area under "
+       "(cos(t) - 1) / t from 0 to x; "
        "for x above 0 (below 0 Ci is a complex number: empty, everywhere)", ERROR, part=1, sympy="Ci(x)",
        numbers=(-1.5, 0.0, 0.5, 2.0), compute=lambda x: _above_zero(_sp().sici, x, 1), domain="above 0"),
     _f("hyperbolic sine integral", "special.shichi", "x", "Shi(x): the area under sinh(t) / t from 0 to x", ERROR,
@@ -709,10 +711,14 @@ TABLE: list[MathsFunction] = [
     _f("airy Ai slope", "special.airy", "x", "the slope of Ai", AIRY, part=1, sympy="airyaiprime(x)"),
     _f("airy Bi", "special.airy", "x", "the Airy function Bi", AIRY, part=2, sympy="airybi(x)"),
     _f("airy Bi slope", "special.airy", "x", "the slope of Bi", AIRY, part=3, sympy="airybiprime(x)"),
-    _f("airy Ai scaled", "special.airye", "x", "Ai(x) * e**(2/3 x**1.5)", AIRY, part=0, numbers=ABOVE_ZERO),
-    _f("airy Ai slope scaled", "special.airye", "x", "Ai'(x) * e**(2/3 x**1.5)", AIRY, part=1, numbers=ABOVE_ZERO),
-    _f("airy Bi scaled", "special.airye", "x", "Bi(x) * e**(-|2/3 x**1.5|)", AIRY, part=2, numbers=ABOVE_ZERO),
-    _f("airy Bi slope scaled", "special.airye", "x", "Bi'(x) * e**(-|2/3 x**1.5|)", AIRY, part=3,
+    _f("airy Ai scaled", "special.airye", "x", "Ai(x) * e**(2/3 x**1.5), for x of 0 or more", AIRY, part=0,
+       numbers=ABOVE_ZERO),
+    _f("airy Ai slope scaled", "special.airye", "x", "Ai'(x) * e**(2/3 x**1.5), for x of 0 or more", AIRY, part=1,
+       numbers=ABOVE_ZERO),
+    _f("airy Bi scaled", "special.airye", "x", "Bi(x) * e**(-2/3 x**1.5) for x of 0 or more; below 0 it is "
+       "Bi(x) itself", AIRY, part=2, numbers=ABOVE_ZERO),
+    _f("airy Bi slope scaled", "special.airye", "x", "Bi'(x) * e**(-2/3 x**1.5) for x of 0 or more; below 0 "
+       "it is Bi'(x) itself", AIRY, part=3,
        numbers=ABOVE_ZERO),
     _f("area under airy Ai", "special.itairy", "x", "the area under Ai from 0 to x, for x of 0 or above", AIRY,
        part=0, numbers=(0.0, 0.5, 1.0, 2.0)),
@@ -783,9 +789,11 @@ TABLE: list[MathsFunction] = [
        part=0, sample={"order": 1.0}),
     _f("parabolic cylinder V slope", "special.pbvv", "order x", "the slope of V_order(x)", HYPER, part=1,
        sample={"order": 1.0}),
-    _f("parabolic cylinder W", "special.pbwa", "a x", "the parabolic cylinder function W(a, x), for x from -5 to 5",
+    _f("parabolic cylinder W", "special.pbwa", "a x", "the parabolic cylinder function W(a, x), for a "
+       "and x between -5 and 5",
        HYPER, part=0, sample={"a": 1.0}),
-    _f("parabolic cylinder W slope", "special.pbwa", "a x", "the slope of W(a, x)", HYPER, part=1,
+    _f("parabolic cylinder W slope", "special.pbwa", "a x", "the slope of W(a, x), for a and x between "
+       "-5 and 5", HYPER, part=1,
        sample={"a": 1.0}),
     # ---------------------------------------------------------------- polynomials and Legendre functions
     _f("legendre polynomial", "special.eval_legendre", "degree x", "the Legendre polynomial P_degree(x)", POLY,
@@ -837,7 +845,8 @@ TABLE: list[MathsFunction] = [
        compute=lambda n, m, t: _first(_sp().sph_legendre_p(np.asarray(n).astype(int), np.asarray(m).astype(int),
                                                            t))),
     _f("spherical harmonic", "special.sph_harm_y", "degree order x phi", "the spherical harmonic Y_degree^order "
-       "(theta, phi): the numbers are theta (complex)", POLY, sample={"degree": 2, "order": 1, "phi": 0.3},
+       "(theta, phi): the numbers are theta, the angle from the pole; phi is the angle round it; "
+       "both in radians (complex)", POLY, sample={"degree": 2, "order": 1, "phi": 0.3},
        whole=("degree", "order"), complex_answer=True, formula=False,
        compute=lambda n, m, t, p: _sp().sph_harm_y(np.asarray(n).astype(int), np.asarray(m).astype(int), t, p)),
     _f("legendre Q", "special.lqn", "degree x", "the Legendre function of the second kind Q_degree(x)", POLY,
@@ -872,10 +881,12 @@ for _plain, _library, _about in [
         ("modified mathieu se second kind", "mathieu_modsem2", "the odd modified Mathieu function of the second "
                                                                "kind")]:
     _angle = "the numbers are x in degrees" if _library in ("mathieu_cem", "mathieu_sem") else "the numbers are x"
+    _unit = " (the numbers are x in degrees; the slope is for each radian)" if _library in (
+        "mathieu_cem", "mathieu_sem") else ""
     _try = (-90.0, 0.0, 30.0, 120.0) if _library in ("mathieu_cem", "mathieu_sem") else ABOVE_ZERO
     for _part, _tail in ((0, ""), (1, " slope")):
         TABLE.append(_f(_plain + _tail, "special." + _library, "order q x",
-                        (_about + f" ({_angle})") if not _part else f"the slope of {_plain}", WAVES, part=_part,
+                        (_about + f" ({_angle})") if not _part else f"the slope of {_plain}{_unit}", WAVES, part=_part,
                         sample={"order": 1, "q": 0.5}, whole=("order",), numbers=_try))
 
 # the spheroidal wave functions: value and slope of each, without and with a characteristic value given
@@ -907,7 +918,8 @@ TABLE += [
     _f("zeta minus 1", "special.zetac", "x", "zeta(x) - 1, exact for big x", OTHER, names="zetac",
        sympy_expr="zeta(x) - 1"),
     _f("lambert W", "special.lambertw", "x branch", "W(x): the w with w e**w = x (branch 0, or branch=-1); "
-       "complex where x is below -1/e", OTHER, names="lambertw LambertW", defaults={"branch": 0}, whole=("branch",),
+       "complex where x is below -1/e, and with branch=-1 also where x is above 0", OTHER,
+       names="lambertw LambertW", defaults={"branch": 0}, whole=("branch",),
        sympy="LambertW(x, branch)", complex_answer=True, compute=_lambertw),
     _f("wright omega", "special.wrightomega", "x", "the Wright Omega function: the w with w + log(w) = x", OTHER,
        names="wrightomega"),

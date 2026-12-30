@@ -305,7 +305,7 @@ again with a seed (NumPy's \code{default\_rng} and its Generator methods). In th
 
 \textbf{In simplydata.} \code{sdata.make\_random\_numbers} makes normal or uniform numbers (and whole
 numbers); \code{sdata.distribution("poisson", average=3).make\_random\_numbers(how\_many=10)} makes them
-from any of 28 distributions. \code{numbers.make\_random\_picks} is \code{choice}. \code{with\_seed=}
+from any distribution of \code{scipy.stats}. \code{numbers.make\_random\_picks} is \code{choice}. \code{with\_seed=}
 is the seed.
 
 \begin{lstlisting}[style=py]
@@ -638,10 +638,11 @@ on purpose. Each one is a hand-over: \code{array = numbers.as\_numpy()} (or \cod
 \code{block.as\_numpy()}), then NumPy or SciPy code, then \code{sdata.number\_list(...)},
 \code{sdata.number\_grid(...)} or \code{sdata.number\_block(...)} to come back.
 \begin{itemize}
-  \item \textbf{Sums over named indices} (\code{np.einsum}, \code{np.linalg.tensorinv}): einsum is its own
-    notation; \code{multiply\_as\_matrix\_by} covers the usual uses.
+  \item \textbf{The order of a big sum, and the inverse of a block} (\code{np.einsum\_path},
+    \code{np.linalg.tensorinv}). The sum itself (\code{np.einsum}) has words: \code{multiply\_as\_matrix\_by} for
+    grids, and \code{block.find\_dot\_product\_with(other, over=["row"])} for blocks whose directions have names.
   \item \textbf{Data types, copies and views, structured arrays and strings in arrays}: simplydata keeps
-    numbers as decimals and makes copies, so these questions do not come up.
+    whole numbers whole, other numbers as decimals (64 bits each), and makes copies, so these questions do not come up.
   \item \textbf{Sparse arrays} (\code{scipy.sparse}) and their eigenvalue and graph routines.
   \item \textbf{The intersection of half-spaces} (\code{scipy.spatial.HalfspaceIntersection}), expert
     geometry with no data job.
@@ -665,8 +666,8 @@ NumPy: the top level, \code{linalg}, \code{fft}, a random Generator and \code{np
 methods of an array, \code{np.polynomial}, \code{np.ma} and \code{np.strings}, 986 names. 748 lead to a simplydata
 word or option, none hands over to NumPy for now, 2 are coming later, and 128 are left to NumPy on purpose, each
 with its reason in \code{sdata.help()}: the masked arrays of \code{np.ma} (simplydata keeps an empty cell where
-NumPy masks a value), memory, storage types and random-number engines, and one-line calls such as \code{einsum}
-and \code{trim\_zeros}; the other 108 are data types, classes and settings, which simplydata chooses by itself.
+NumPy masks a value), memory, storage types and random-number engines, and some one-line calls; the
+other 108 are data types, classes and settings, which simplydata chooses by itself.
 Not checked name by name: \code{np.char}, \code{np.rec}, \code{np.emath}, \code{np.lib} and \code{np.testing}.
 SciPy: \code{stats} (with \code{stats.qmc}), \code{optimize}, \code{integrate}, \code{interpolate},
 \code{signal}, \code{linalg}, \code{special}, \code{fft}, \code{ndimage}, \code{spatial} (with

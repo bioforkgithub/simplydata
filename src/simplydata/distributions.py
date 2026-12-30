@@ -857,6 +857,7 @@ def distribution(name=None, *values, **parameters) -> Distribution:
     hypergeometric, whole number uniform. Parameters are R's with plain names; R's names
     (mean=, sd=, prob=, size=, df=, ...) work too. Any other SciPy distribution by its SciPy
     name and SciPy's parameters: sdata.distribution("burr12", c=2, d=3).
+    name= is the name of the distribution, the first thing in the brackets.
     """
     from ._distribution_names import Named
     from ._distributions_more import kind_of, make

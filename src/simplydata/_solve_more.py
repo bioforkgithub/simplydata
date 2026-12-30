@@ -154,6 +154,7 @@ def check_solution(equation=None, solution=None, known=None):
     "x = 2") or with several letters sdata.check_solution("x + y = 3", {"x": 1, "y": 2}). Gives True or False, and
     None when SymPy cannot tell (which simplydata says); what is left over is printed when it is not 0. known= fixes
     letters that are numbers. As SymPy checksol, checkodesol, checkpdesol.
+    equation= is the first thing in the brackets and solution= the second.
     """
     from ._formula import _guarded, _show, exact_number, need_sympy, parse
     from ._formula_gaps import is_gap
@@ -253,6 +254,7 @@ def find_product_of_series(formula=None, between=None, for_letter=None, known=No
     1/(n + 1)). The ends are whole numbers, "infinity", or a letter; a finite product has up to 1000 terms.
     for_letter= says which letter counts when there are several; known= fixes others. sdata.find_sum_of_series
     adds the terms instead. Gives a formula. As SymPy product (Product); MATLAB symprod.
+    formula= is the formula of one factor, as text, the first thing in the brackets.
     """
     from ._calculus import _check_term_sizes, _exact_expr, _sum_end
     from ._formula import Formula, _guarded, _show, about_words, float_of, need_sympy
@@ -406,6 +408,8 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
     sdata.list_ways_to_choose("all sizes", out_of=["A", "B", "C"]) gives every size at once, from none to all: the
     8 ways (none), A, B, C, AB, AC, BC, ABC, smallest first, in SymPy's order (SymPy subsets for each size; the
     power set). A way of fewer things has empty cells after its last thing. Other names: power set, powerset.
+    how_many= is the size of each way (or "all sizes"), the first thing in the brackets. fast=True gives a Polars
+    table.
     """
     from ._formula import _guarded, need_sympy
 
@@ -457,6 +461,7 @@ def list_ways_to_order(how_many=None, out_of=None, with_repeats=False, fast=Fals
     (SymPy variations). with_repeats=True lets a thing come again (AA ...). out_of= may be a whole number n for 1 to
     n. Up to 100,000 ways; sdata.count_ways_to_order counts them. Gives a table: 1st, 2nd ... As SymPy variations;
     Python itertools.permutations.
+    how_many= is the size of each way, the first thing in the brackets. fast=True gives a Polars table.
     """
     from ._formula import _guarded, need_sympy
 

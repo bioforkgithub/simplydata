@@ -39,6 +39,7 @@ def find_sensitivity_of(formula=None, ranges=None, how_many=HOW_MANY, with_seed=
     how_many=1024 points (a power of 2; more points, steadier indices), with_seed=1 (the same seed gives the same
     indices). Gives back a table with one row per input. As R sensitivity::soboljansen() (another estimator, so its
     numbers differ a little).
+    formula= is the formula as text, the first thing in the brackets.
     """
     from scipy import stats
 
