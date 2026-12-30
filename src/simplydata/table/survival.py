@@ -54,7 +54,8 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
-from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _p_shown, _skipped_note, _whole
+from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _p_shown, _skipped_note,
+                         _whole)
 from .summaries import _p_clause, _p_sentence
 
 Z95 = 1.959963984540054  # qnorm(0.975)
@@ -540,7 +541,11 @@ class SurvivalWords:
             filled = [None if is_empty(v) else v for v in values[c]]
             if c == for_each or not all(v is None or _is_number(v) for v in filled):  # a column of groups
                 _lost_groups_note(c, filled, kept[c])
+            else:
+                _no_infinite(c, np.array(kept[c], dtype=float), "it cannot be used here")
         times = check_time(kept[time], time)
+        if step == "explain_survival":
+            _no_infinite(time, times, "no model can be fitted")
         entries = check_entry(kept[followed_from], times, followed_from, time, keep) if followed_from else None
         return times, kept, entries, keep
 

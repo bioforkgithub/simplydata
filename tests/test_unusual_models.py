@@ -191,3 +191,46 @@ def test_shuffling_without_infinite_values_equals_scipy(engine, capsys):
                                   vectorized=True).pvalue
     assert found["p-value"].iloc[0] == want == 0.1
     assert "the p-value is exact" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- infinite values, no spread, only zeros: advice
+X = [1, 2, 3, 4, 5, 6, 7, 8.0]
+Y = [2, 1, 4, 3, 6, 5, 8, 9.0]
+G = list("aabbccdd")
+
+
+@pytest.mark.parametrize("outcome", ["yes or no", "counts", "counts that vary a lot", "positive numbers"])
+def test_infinite_value_in_other_outcomes_gives_advice(engine, outcome):
+    y = [0, 1, 0, 1, 1, 0, 1, 1] if outcome == "yes or no" else [2, 1, 4, 3, 6, 5, 8, 9]
+    with pytest.raises(SimplydataError, match='"x" holds 1 infinite value'):
+        make({"x": X[:-1] + [np.inf], "y": y}, engine).explain("y", using=["x"], outcome=outcome)
+
+
+@pytest.mark.parametrize("options", [{}, {"test_method": "step by step"}, {"outcome": "yes or no"}])
+def test_choosing_columns_drops_no_column_for_an_infinite_value(engine, options):
+    rng = np.random.default_rng(3)
+    x, z = rng.normal(size=60), rng.normal(size=60)
+    y = 2 * x + rng.normal(size=60)
+    x[4] = np.inf  # glmnet then keeps x out without a word, though it is the column that predicts
+    data = {"x": x, "z": z, "y": (y > 0).astype(int) if options.get("outcome") else y}
+    with pytest.raises(SimplydataError, match='"x" holds 1 infinite value .such as 1 / 0., so no model can be fitted'):
+        make(data, engine).find_columns_that_predict("y", using=["x", "z"], **options)
+
+
+def test_infinite_value_in_a_row_that_is_skipped_stops_nothing(engine, capsys):
+    data = {"x": X + [np.inf], "y": Y + [None]}
+    with_it = make(data, engine).explain("y", using=["x"]).as_pandas()
+    without = make({"x": X, "y": Y}, engine).explain("y", using=["x"]).as_pandas()
+    pd.testing.assert_frame_equal(with_it, without)
+
+
+def test_infinite_value_in_survival_gives_advice(engine):
+    data = {"days": X, "died": [1, 0, 1, 1, 0, 1, 1, 0], "age": [50, 60, np.inf, 40, 55, 65, 45, 70]}
+    with pytest.raises(SimplydataError, match='"age" holds 1 infinite value'):
+        make(data, engine).explain_survival(time="days", event="died", using=["age"])
+
+
+def test_infinite_time_gives_advice(engine):
+    data = {"days": X[:-1] + [np.inf], "died": [1, 0, 1, 1, 0, 1, 1, 0], "age": [50, 60, 44, 40, 55, 65, 45, 70]}
+    with pytest.raises(SimplydataError, match='"days" holds 1 infinite value'):
+        make(data, engine).explain_survival(time="days", event="died", using=["age"])

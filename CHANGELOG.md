@@ -8,7 +8,8 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ### Fixed: models, equations and charts of unusual data (2026-12-30)
 
-Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
+Tests: tests/test_unusual_models.py, tests/test_unusual_r_models.py,
+tests/test_unusual_equations.py and tests/test_unusual_charts.py.
 
 - `grouped_by=`, `matched_by=` and `crossed_with=` read whole-number ids as they are. Ids above 2**53 that lie close
   together (10**18 + 50, 10**18 + 100) became one group, which gave other effects; ordinary ids give the same numbers.
@@ -21,6 +22,8 @@ Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
   (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
 - `sdata.solve(exactly=True)` no longer names a number that does not make the equation true (`log(x)+log(x-3)=log(4)`
   is true at 4 only, not at -1).
+- `find_columns_that_predict()` left out a column that holds one infinite value without a word, also the column that
+  predicts best. It stops now, as the other model words.
 
 ### Fixed: statistics on unusual data (2026-12-30)
 

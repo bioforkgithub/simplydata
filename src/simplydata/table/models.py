@@ -86,7 +86,8 @@ from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
-from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _shape_notes, _skipped_note, _whole
+from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _shape_notes, _skipped_note,
+                         _spread, _whole)
 from .summaries import _p_clause, _p_shown
 
 OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot", "positive numbers")
@@ -810,6 +811,12 @@ class ModelWords:
         for option, value in extra:
             if option in ("matched_by=", "crossed_with="):
                 kinds[value] = "group"
+        used = np.ones(len(frame), dtype=bool)
+        if empty_cells != "multiple imputation":  # rows with an empty cell are left out, so they stop nothing here
+            used = ~np.any([missing[name] for name in names], axis=0)
+        for name in names:
+            if raw[name].dtype.kind == "f":  # also a grouped_by= column, where it would be a group of its own
+                _no_infinite(name, raw[name][used], "no model can be fitted")
         return terms, pieces, variables, raw, missing, kinds
 
     @staticmethod
