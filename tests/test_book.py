@@ -331,8 +331,10 @@ def test_a_step_that_draws_has_its_picture_in_the_book(item):
 
 
 def test_no_program_compares_make_up_on_raw_read_counts():
-    """With totals from 1,285 to 59,389 reads the first axis of the map followed the totals, not the make-up."""
+    """With totals from 1,285 to 59,389 reads the first axis of the map followed the totals, not the make-up.
+    (Plants counted in a plot, as in the SciPy chapter, are real amounts: there raw counts are right, as the note says.)"""
     import make_book
 
-    warned = [str(f) for f in make_book.OUTPUT.rglob("*.txt") if "very different totals" in f.read_text(encoding="utf-8")]
+    warned = [f.name for f in (make_book.OUTPUT / "r_ecology").rglob("*.txt")
+              if "very different totals" in f.read_text(encoding="utf-8")]
     assert not warned

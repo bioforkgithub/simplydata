@@ -45,11 +45,12 @@ perfect = sdata.number_list([12, 28])
 perfect.find_number_fact("divisors")
 
 # ---- Step 6: Change miles into kilometres, exactly
-# SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last
-# digit.
+# SymPy knows that a mile is exactly 1.609344 km, so 26.2 miles are exactly 42.1648128 km. A marathon is
+# 42.195 km, so 26.2 miles is a rounded number.
 # SymPy job: changing units with the exact factor (convert_to).
 race = sdata.number_list([1, 13.1, 26.2])
 race.change_unit(to="km", recorded_in="miles")
+race.show()
 
 
 # ---- What you learned

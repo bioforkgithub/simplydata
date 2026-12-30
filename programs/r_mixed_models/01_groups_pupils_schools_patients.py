@@ -17,8 +17,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks
+# and days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -53,10 +53,10 @@ table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class
 # R (lmerTest) job: t-tests with Satterthwaite degrees of freedom (lmerTest).
 table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
 
-# ---- Step 7: Does breakfast help?
+# ---- Step 7: Does breakfast add to the model
 # compare_models fits the two mixed models again by maximum likelihood and compares them with a
-# likelihood-ratio test.
-# R (lme4) job: two mixed models compared (anova of two lmer fits).
+# likelihood-ratio test. A clear answer means that breakfast goes with the marks, not that it raises them.
+# statsmodels job: two mixed models compared (MixedLM), as R's anova() of two lmer fits does.
 table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
 
 # ---- Step 8: Passing or not, pupils in schools
@@ -75,13 +75,14 @@ table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="scho
 table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
 
 # ---- Step 11: Schools that pull the model
-# Each school is left out in turn and the model fitted again. The schools that move it most are shown first.
+# Each school is left out in turn and the model fitted again. A school that moves the model a lot would be
+# listed; here none does, and the answer names the one that moves it most.
 # R (lme4) job: the influence of each group (influence, cooks.distance).
 table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")
 
 # ---- Step 12: The same patients measured three times
-# A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one
-# column. The repeated-measures ANOVA compares the weeks within each patient.
+# A second, made-up practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go
+# into one column. The repeated-measures ANOVA compares the weeks within each patient.
 # R (afex) job: the repeated-measures ANOVA (aov_ez).
 patients = sdata.get_example("clinic")
 patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
@@ -101,8 +102,8 @@ patients.sort_by("patient", "week")
 patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", within_groups="in time order")
 
 # ---- Step 15: Error bars when the same people are measured again
-# Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, so
-# they show how sure the comparison of the subjects is.
+# In the made-up table marks each pupil has a mark in every subject. These bars leave out how much the pupils
+# differ from each other, so they show how sure the comparison of the subjects is.
 # R (Rmisc) job: within-subject intervals (summarySEwithin).
 marks = sdata.get_example("marks")
 bars = sdata.chart(marks)

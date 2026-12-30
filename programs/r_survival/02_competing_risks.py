@@ -30,16 +30,20 @@ table.find_risk_over_time(time="time", event="event", value="first_esbl", compet
 
 # ---- Step 3: Draw risk curves
 # A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends the
-# time a patient is watched.
+# time a patient is watched, so the curves rise too high: at home a patient can no longer catch the bacteria
+# in hospital.
 # R (survival) job: drawing cumulative incidence curves (survfit).
 risk = sdata.chart(table)
 risk.draw_risk_curves(time="time", event="event", value="first_esbl", colour="ward")
+risk.save("risk_without_competing.png")
 
 # ---- Step 4: Draw risk curves with a competing event
-# Now going home counts as an event of its own that can come first, so the curves do not rise too high.
+# Now going home counts as an event of its own that can come first. These curves are lower, and they are the
+# ones to report.
 # R (survival) job: drawing cumulative incidence curves with competing risks (survfit with several events).
 risk = sdata.chart(table)
 risk.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", colour="ward")
+risk.save("risk_with_competing.png")
 
 # ---- Step 5: Compare the risk between wards
 # Gray's test compares the risk curves of the wards, with going home as a competing event.

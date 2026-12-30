@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
-# their height.
+# This reads the practice table marks: the made-up marks of 18 students in 3 subjects, with the hours each
+# studied and their height.
 # SciPy job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -42,8 +42,8 @@ marks = table.get_column("marks")
 marks.find_interval(summary="average", interval=90)
 
 # ---- Step 5: How strongly two columns go together
-# Do students who study more hours get higher Maths marks? An r near 1 means the two rise together, near 0
-# that they are not linked.
+# Do students who study more hours get higher Maths marks? An r near 1 means the two rise together along a
+# straight line. An r near 0 means no straight-line link; a curved one is still possible.
 # SciPy job: Pearson's correlation with its test (pearsonr).
 table.find_correlation_between("hours", "marks")
 
@@ -61,8 +61,8 @@ marks.turn_into_z_scores()
 marks.show_first_numbers(5)
 
 # ---- Step 8: Change the unit of a column
-# The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and
-# undo() would take them back.
+# The temperatures in the made-up table weather are in degrees Celsius. This changes them into Fahrenheit,
+# with SciPy's own formula, and undo() would take them back.
 # SciPy job: changing temperatures (convert_temperature).
 weather = sdata.get_example("weather")
 weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")

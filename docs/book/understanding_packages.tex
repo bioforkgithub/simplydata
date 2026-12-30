@@ -832,7 +832,7 @@ table.undo()
 It finds and removes repeated rows, repeats rows by a count, finds and removes unusual values, and keeps or removes whole groups.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -3786,7 +3786,7 @@ hill.save("surface.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step08_surface.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count dots in hexagons}\par\nopagebreak
-When many dots fall on each other, \code{draw\_\allowbreak{}hexagon\_\allowbreak{}bins()} counts them in small hexagons: the darker, the more dots. Here the dots are the heights of the island from west to east.
+When many dots fall on each other, \code{draw\_\allowbreak{}hexagon\_\allowbreak{}bins()} counts them in small hexagons: the lighter (yellower), the more dots. Here the dots are the heights of the island from west to east.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a hexagonal binning plot.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 hexes = sdata.chart(table)
@@ -6065,7 +6065,7 @@ sdata.show_whats_inside("island.nc")
 
 \begin{goodtoknow}What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like the normal curve), ways to fit lines and curves, to solve equations, to find areas, to filter signals and to work with grids as matrices or as pictures.\end{goodtoknow}
 
-SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths.
+SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths. Some steps let R work out one part of the answer, such as an interval; without R they print the rest and say what is missing.
 
 \section{Comparing averages and shapes}
 
@@ -6140,9 +6140,11 @@ table.show_first_rows(3)
 \printedoutput{output/scipy/02_comparing_counts_rates/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare counts between groups}\par\nopagebreak
-Are infections more common in one ward? This counts the yes and no answers in each ward and tests the difference.
+Are infections more common in one ward? The counts show 30 of 100 patients in ward B and 20 of 100 in ward A, and the test says how often chance alone would make such a difference.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: a chi-square test on a table of counts (\code{chi2\_\allowbreak{}contingency}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
+counts = table.count_each("infected", for_each_group_in="ward")
+counts.show()
 table.compare_counts_of("infected", for_each_group_in="ward")
 \end{lstlisting}
 \printedoutput{output/scipy/02_comparing_counts_rates/step02.txt}
@@ -6180,7 +6182,7 @@ table.compare_rates("infections", time="patient_days", for_each_group_in="ward",
 It finds several summaries at once, an interval for any summary, how strongly two columns go together, and z-scores.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+This reads the practice table marks: the made-up marks of 18 students in 3 subjects, with the hours each studied and their height.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
@@ -6215,7 +6217,7 @@ marks.find_interval(summary="average", interval=90)
 \printedoutput{output/scipy/03_summaries_intervals_correlation_z/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How strongly two columns go together}\par\nopagebreak
-Do students who study more hours get higher Maths marks? An r near 1 means the two rise together, near 0 that they are not linked.
+Do students who study more hours get higher Maths marks? An r near 1 means the two rise together along a straight line. An r near 0 means no straight-line link; a curved one is still possible.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: Pearson's correlation with its test (pearsonr).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_correlation_between("hours", "marks")
@@ -6241,7 +6243,7 @@ marks.show_first_numbers(5)
 \printedoutput{output/scipy/03_summaries_intervals_correlation_z/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Change the unit of a column}\par\nopagebreak
-The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and \code{undo()} would take them back.
+The temperatures in the made-up table weather are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and \code{undo()} would take them back.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: changing temperatures (\code{convert\_\allowbreak{}temperature}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 weather = sdata.get_example("weather")
@@ -6286,7 +6288,7 @@ chart.save("forest_lines.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step03_forest_lines.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Fit a curve that can bend}\par\nopagebreak
-\code{of\_\allowbreak{}degree=2} adds a squared term, so the line can bend once. Here it follows the population of each country.
+\code{of\_\allowbreak{}degree=2} adds a squared term, so the line can bend once. Here it follows the population of each country. The numbers in the printed formula are rounded, too much to work out a population from them by hand.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a polynomial curve by least squares.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")
@@ -6308,18 +6310,20 @@ table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="
 chart = sdata.chart(table)
 chart.draw_dots(x="year", y="population", colour="country")
 chart.fit_formula("population = a * exp(b * (year - 2000))")
+chart.put_legend_on_right()
 chart.save("population_curves.png")
 \end{lstlisting}
 \printedoutput{output/scipy/04_fitting_lines_curves/step06.txt}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step06_population_curves.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw any formula as a curve}\par\nopagebreak
-\code{draw\_\allowbreak{}curve()} draws a formula you write, here your own guess of the growth, as a dashed line over the dots.
+\code{draw\_\allowbreak{}curve()} draws a formula you write, here your own guess for Applia, which had about 12 million people in 2000. It is a dashed line over the dots of all four countries.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: working out the formula at many places along x (for a distribution, from its SciPy curve).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
-chart.draw_dots(x="year", y="population")
+chart.draw_dots(x="year", y="population", colour="country")
 chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)
+chart.put_legend_on_right()
 chart.save("population_guess.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step07_population_guess.pdf}\end{center}
@@ -6399,7 +6403,7 @@ sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x":
 \printedoutput{output/scipy/05_finding_lowest_point_solving/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Pair workers with jobs}\par\nopagebreak
-Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job, for the smallest total cost.
+Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job, for the smallest total cost. The answer counts the workers (rows) and the jobs (columns) from 0.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the assignment problem (\code{linear\_\allowbreak{}sum\_\allowbreak{}assignment}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])
@@ -6704,7 +6708,7 @@ heights.find_middle_range(95)
 \printedoutput{output/scipy/09_distributions_their_names/step08.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The average}\par\nopagebreak
-Waiting times are often not bell-shaped. This makes a gamma distribution, which leans to the right, and finds its average.
+Waiting times are often not bell-shaped: most are short and a few are long. A gamma distribution has such a long tail on the right. Its average is the shape divided by the rate, here 2 / 0.2.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the mean of a distribution (mean).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 waits = sdata.distribution("gamma", shape=2, rate=0.2)
@@ -6745,7 +6749,7 @@ waits.find_variance()
 It fits a distribution to numbers, draws and checks the fit, finds the best distribution, makes random numbers, and finds a parameter from a chance.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+This reads the practice table marks: the made-up marks of 18 students in 3 subjects, with the hours each studied and their height.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
@@ -6785,7 +6789,7 @@ chart.save("marks_qq.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_10_fitting_distribution_random_numbers_step04_marks_qq.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Which distribution fits best}\par\nopagebreak
-This fits several distributions to the marks and puts them in order: the smallest AIC fits best.
+This fits several distributions to the marks and puts the one with the smallest AIC first. A difference in AIC below 2, as between the first two here, is too small to choose between them.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting several distributions by maximum likelihood (fit).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_distributions_for("marks")
@@ -6827,7 +6831,7 @@ sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
 It finds how different the rows are from each other, sorts them into groups and draws the cluster tree.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
+This reads the practice table meadow: 30 made-up plots in three fields, with the count of 10 kinds of plants in each plot.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("meadow")
@@ -6836,7 +6840,7 @@ table.show_first_rows(3)
 \printedoutput{output/scipy/11_distances_between_rows_clusters/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: How different each plot is from each other plot}\par\nopagebreak
-\code{columns=} lists the plants to compare the plots on. The Bray-Curtis distance is 0 for plots with the same plants and 1 for plots with none in common.
+\code{columns=} lists the plants to compare the plots on. The Bray-Curtis distance is 0 for plots with the same count of every plant and 1 for plots with no plant in common.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: distances between rows (pdist).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
@@ -6857,7 +6861,7 @@ to_two.show_first_rows(5)
 \printedoutput{output/scipy/11_distances_between_rows_clusters/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Sort the plots into groups}\par\nopagebreak
-\code{add\_\allowbreak{}clusters()} puts plots with similar plants in the same group, in a new column called cluster. \code{test\_\allowbreak{}method=\textquotedbl{}hierarchical\textquotedbl{}} joins the closest plots step by step.
+\code{add\_\allowbreak{}clusters()} puts plots with similar plants in the same group, in a new column called cluster; \code{test\_\allowbreak{}method=\textquotedbl{}hierarchical\textquotedbl{}} joins the closest plots step by step. It always makes the groups you ask for. The silhouette says whether they are real, and here, at 0.18, they are not clear groups.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: hierarchical clustering (linkage, fcluster).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.add_clusters(columns=plants, how_many=3, test_method="hierarchical")
@@ -6866,7 +6870,7 @@ table.count_each("cluster")
 \printedoutput{output/scipy/11_distances_between_rows_clusters/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw the cluster tree}\par\nopagebreak
-The tree shows which plots join first and at what distance. Plots that join low down are much alike.
+The tree shows which plots join first and at what distance. Plots that join low down are much alike. This tree uses the Bray-Curtis distance, so its groups can differ from those of the last step.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: hierarchical clustering and its tree (linkage, dendrogram).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
@@ -6897,7 +6901,8 @@ table.show_first_rows(3)
 Which 3 stations are nearest to a boat at east 4000 and north 1000? The distance is in the units of the columns.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: a fast search for the nearest points (KDTree).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+nearest = table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+nearest.show()
 \end{lstlisting}
 \printedoutput{output/scipy/12_places_directions_spread_out/step02.txt}
 
@@ -6913,7 +6918,8 @@ table.find_average_direction_of("current_direction", full_turn=360)
 The fence goes round all the stations by the shortest way. The answer gives its corners in order, its length and the area inside.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the convex hull (ConvexHull).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_fence_around(x="east", y="north")
+fence = table.find_fence_around(x="east", y="north")
+fence.show()
 \end{lstlisting}
 \printedoutput{output/scipy/12_places_directions_spread_out/step04.txt}
 
@@ -6939,7 +6945,8 @@ regions.show_first_rows(3)
 Random points clump together and leave gaps. Sobol points fill the space evenly, which helps when you plan where to sample.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: quasi-random points (qmc.Sobol).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)
+points = sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)
+points.show()
 \end{lstlisting}
 \printedoutput{output/scipy/12_places_directions_spread_out/step07.txt}
 
@@ -7049,7 +7056,7 @@ table.show_first_rows(3)
 \printedoutput{output/scipy/14_filters_envelopes/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Look at a filter before you use it}\par\nopagebreak
-This makes a filter that keeps the cycles slower than 10 per second. You can look at it before you use it on your readings.
+This makes a filter that keeps the cycles slower than 10 per second, before you use it on your readings. In the printed formula, dividing by z means one reading back. The answer also says the filter is stable: its output does not grow without end.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: designing a Butterworth filter (butter).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.frequency_filter(keep_below=10, time_step=0.005)
@@ -7253,7 +7260,7 @@ spring.find_step_response(until=10)
 \printedoutput{output/scipy/16_systems_they_answer_push/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The answer to a kick}\par\nopagebreak
-A short kick at time 0: the output jumps, swings and dies away.
+A short kick at time 0: the output starts at 0, swings up to its highest point after about half a second, and dies away.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the impulse response (impulse).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 spring.find_impulse_response(until=10)
@@ -7261,7 +7268,7 @@ spring.find_impulse_response(until=10)
 \printedoutput{output/scipy/16_systems_they_answer_push/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The answer to any input}\par\nopagebreak
-Here the input is a square wave that switches on and off. The output follows it with a delay.
+Here the input is a square wave that jumps between 1 and -1. The output follows it with a delay.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: simulating a system (lsim).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 push = sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400)
@@ -7369,7 +7376,8 @@ tall.solve_for([1, 2, 2], with_best_fit=True)
 Some equations have a whole grid as the unknown. This solves a Lyapunov equation, used to check that a system settles.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Lyapunov equation (\code{solve\_\allowbreak{}continuous\_\allowbreak{}lyapunov}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])
+answer = sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])
+answer.show()
 \end{lstlisting}
 \printedoutput{output/scipy/17_solving_grid_numbers_matrices/step04.txt}
 
@@ -7488,7 +7496,7 @@ smooth.show_first_rows(3)
 \printedoutput{output/scipy/19_grids_as_pictures_smoothing/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the edges}\par\nopagebreak
-Each cell becomes the size of the change round it: big at the coast and on steep slopes, 0 where it is flat.
+Each cell becomes the size of the change round it: big where the height changes fast, as on the sides of the hills, and 0 where it is flat.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Sobel edge filter (sobel).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 edges = grid.find_edges()
@@ -7585,11 +7593,11 @@ moved.show_first_rows(3)
 \printedoutput{output/scipy/20_grids_as_pictures_distances/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Filter the picture with weights}\par\nopagebreak
-A small grid of weights slides over the picture. \code{keep=\textquotedbl{}same\textquotedbl{}} keeps the picture the same size.
+A small grid of weights slides over the picture. The weights add up to 1, so the heights are blurred but stay about as high as they were. \code{keep=\textquotedbl{}same\textquotedbl{}} keeps the picture the same size.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: two-way convolution (convolve2d).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 blurred = grid.make_copy()
-blurred.convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]], keep="same")
+blurred.convolve_with([[0, 0.125, 0], [0.125, 0.5, 0.125], [0, 0.125, 0]], keep="same")
 blurred.show_first_rows(3)
 \end{lstlisting}
 \printedoutput{output/scipy/20_grids_as_pictures_distances/step06.txt}
@@ -7625,7 +7633,8 @@ This makes a block of the heights with the directions east and north. Then it es
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: interpolation on a grid of labels (interpn).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 block = sdata.number_block(table, directions_named=["east", "north"], values="height")
-block.find_values_at(east=6.5, north=7.5)
+height = block.find_values_at(east=6.5, north=7.5)
+sdata.number_list([height]).show()
 \end{lstlisting}
 \printedoutput{output/scipy/21_blocks_chances_counting_ways/step02.txt}
 
@@ -7692,7 +7701,7 @@ sdata.count_ways_to_order(3, out_of=10)
 
 \begin{goodtoknow}What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how sure it is. It also has survival curves, risks and rates, time series and sample sizes. patsy, which comes with statsmodels, turns a short formula into the columns a model needs.\end{goodtoknow}
 
-statsmodels fits statistical models and runs the tests that go with them. Its 6 programs explain one column by others, compare groups, risks and rates, follow people over time, look at time series, and plan a study. patsy works inside it: it turns the columns you name into what a model needs.
+statsmodels fits statistical models and runs the tests that go with them. Its 6 programs explain one column by others, compare groups, risks and rates, follow people over time, look at time series, and plan a study. patsy works inside it: it turns the columns you name into what a model needs. Some steps let R work out one part of the answer; without R they print the rest and say what is missing.
 
 \section{Explaining one column by others}
 
@@ -7701,7 +7710,7 @@ statsmodels fits statistical models and runs the tests that go with them. Its 6 
 It explains one column by others with a model, adds the values the model expects, checks the model, finds the rows that pull it, and compares two models.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -7710,7 +7719,7 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/01_explaining_one_column_others/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Explain one column by others}\par\nopagebreak
-\code{explain()} fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says how much the marks change, with its interval and p-value.
+\code{explain()} fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says how much higher or lower the marks are on average, with its interval and p-value. It does not show that homework or breakfast causes the difference.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a linear model by least squares (OLS), from a formula made by patsy.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("marks", using=["hours", "breakfast"])
@@ -7727,12 +7736,14 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/01_explaining_one_column_others/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check the model}\par\nopagebreak
-A model rests on a few rules: the leftovers should be bell-shaped, with the same spread everywhere. This checks them.
+A model rests on a few rules: the leftovers are bell-shaped and have the same spread everywhere, and the rows do not depend on each other. The four pictures check the first two. The third is not met here, because pupils share schools; chapter 12 has models for that.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the residuals and their checks (OLS influence).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.check_model_of("marks", using=["hours", "breakfast"])
+checks = table.check_model_of("marks", using=["hours", "breakfast"])
+checks.save("model_checks.png")
 \end{lstlisting}
 \printedoutput{output/statsmodels/01_explaining_one_column_others/step04.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/statsmodels_01_explaining_one_column_others_step04_model_checks.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The rows that pull the model most}\par\nopagebreak
 Some pupils change the model more than others. This shows the rows that would move the effects most if they were left out.
@@ -7759,7 +7770,7 @@ table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
 It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution to a column, and finds likely values for readings below a limit.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -7784,8 +7795,8 @@ table.compare_spreads_of("marks", for_each_group_in="class")
 \printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Compare a percent with a number}\par\nopagebreak
-Did really more or fewer than half of the pupils pass?
-\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the exact binomial test (binomtest).}\par\nopagebreak
+Did really more or fewer than half of the pupils pass? The test counts each pupil on its own. Pupils of one school are alike, so the true interval is wider than the printed one.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the exact binomial test (binomtest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_percent_to("passed", value="yes", percent=50)
 \end{lstlisting}
@@ -7801,7 +7812,7 @@ fit.find_chance_that_value(is_above=8)
 \printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Values reported only as below a limit}\par\nopagebreak
-A lab writes the detection limit when a reading is too small to measure. This small table of readings marks those rows, and the word gives likely values for them.
+A lab writes the detection limit when a reading is too small to measure, and this small made-up table marks those rows. The word reads likely values from a line through the measured ones. They are good for averages and spreads, not one by one: two of the three values marked below 1.0 come out above it.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: regression on order statistics (ROS).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
@@ -7871,7 +7882,7 @@ table.compare_to_truth("rapid_test", truth="infected")
 \printedoutput{output/statsmodels/03_risks_rates_agreement_many/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Do two raters agree}\par\nopagebreak
-A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree beyond what chance would give.
+A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree beyond what chance would give. It counts mild against moderate as much a miss as mild against severe.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: Cohen's kappa (\code{cohens\_\allowbreak{}kappa}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_agreement_between("nurse_rating", "doctor_rating")
@@ -7981,15 +7992,18 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/05_time_series_trend_season/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: How much a column is like itself months back}\par\nopagebreak
-A pattern that repeats every year shows as a high correlation 12 months back.
+A pattern that repeats every year shows as a high correlation 12 months back. The answer is a table with one row for each number of months; this shows the row for 12.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the autocorrelation (acf).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")
+alike = table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")
+alike.keep_rows_where("rows back", is_equal_to=12)
+alike.keep_columns("museum", "rows back", "correlation")
+alike.show()
 \end{lstlisting}
 \printedoutput{output/statsmodels/05_time_series_trend_season/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Forecast two museums together}\par\nopagebreak
-First each museum gets a column of its own visitors, one row for each month. Then the two are forecast together for the next 12 months, so the past of each one helps to forecast the other.
+First each museum gets a column of its own visitors, one row for each month. Then the two are forecast together for the next 12 months: each forecast uses the last 12 months of both.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a vector autoregression (VAR).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 museums = table.make_copy()
@@ -8001,10 +8015,15 @@ together.show_first_rows(3)
 \printedoutput{output/statsmodels/05_time_series_trend_season/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Does one museum help to forecast the other}\par\nopagebreak
-\code{show=\textquotedbl{}what helps predict\textquotedbl{}} tests whether the past visitors of one museum help to forecast the other, beyond its own past.
+Two museums with the same busy months seem to predict each other. So each number first becomes the change from the same month a year before, which takes out the season and the steady growth. Then the test asks whether the past of one museum still helps to forecast the other, beyond its own past.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the Granger causality test (grangercausalitytests).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps predict")
+changes = table.make_copy()
+changes.add_change_column("change", from_column="visitors", rows_back=12, for_each_group_in="museum")
+changes.keep_columns("month", "museum", "change")
+changes.spread_into_columns(names_from="museum", values_from="change")
+changes.remove_rows_with_empty_cells_in("Harbour Museum")
+changes.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps predict")
 \end{lstlisting}
 \printedoutput{output/statsmodels/05_time_series_trend_season/step05.txt}
 
@@ -8027,7 +8046,7 @@ harbour.find_autocorrelation(rows_back=12)
 It turns many columns into a few principal components, and plans a study: how many it needs and what chance it has.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
+This reads the practice table meadow: 30 made-up plots in three fields, with the count of 10 kinds of plants in each plot.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("meadow")
@@ -8036,7 +8055,7 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/06_principal_components_many_you/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Add principal components}\par\nopagebreak
-Ten plant counts are many columns to look at. Two principal components hold most of their spread in two new columns, PC1 and PC2.
+Ten plant counts are many columns to look at. The first two principal components put a little less than half of their spread (45.1 \%) into two new columns, PC1 and PC2.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: principal component analysis (PCA).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
@@ -8046,10 +8065,12 @@ table.show_first_rows(3)
 \printedoutput{output/statsmodels/06_principal_components_many_you/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: How much each component holds}\par\nopagebreak
-This gives one row for each component: the share of the spread it holds, and the weight of each plant.
+This gives one row for each component, with the share of the spread it holds. The full answer also has the weight of each plant.
 \par\noindent{\sffamily\small\color{inkgrey}statsmodels job: principal component analysis (PCA).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_principal_components_of(columns=plants)
+parts = table.find_principal_components_of(columns=plants)
+parts.keep_columns("component", "spread explained (%)", "cumulative (%)")
+parts.show()
 \end{lstlisting}
 \printedoutput{output/statsmodels/06_principal_components_many_you/step03.txt}
 
@@ -8331,7 +8352,7 @@ growth.find_taylor_series(around=0, up_to_power=4)
 \printedoutput{output/sympy/03_slopes_areas_limits/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The turning points}\par\nopagebreak
-Where the slope is 0, the curve turns: here a highest point at -1 and a lowest point at 1.
+Where the slope is 0, the curve can turn, or only be flat for a moment. This curve turns twice: at -1 it is higher than just beside it, and at 1 it is lower.
 \par\noindent{\sffamily\small\color{inkgrey}SymPy job: stationary points (\code{stationary\_\allowbreak{}points}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 curve.find_turning_points()
@@ -8585,11 +8606,12 @@ perfect.find_number_fact("divisors")
 \printedoutput{output/sympy/06_exact_fractions_whole_numbers/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Change miles into kilometres, exactly}\par\nopagebreak
-SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last digit.
+SymPy knows that a mile is exactly 1.609344 km, so 26.2 miles are exactly 42.1648128 km. A marathon is 42.195 km, so 26.2 miles is a rounded number.
 \par\noindent{\sffamily\small\color{inkgrey}SymPy job: changing units with the exact factor (\code{convert\_\allowbreak{}to}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 race = sdata.number_list([1, 13.1, 26.2])
 race.change_unit(to="km", recorded_in="miles")
+race.show()
 \end{lstlisting}
 \printedoutput{output/sympy/06_exact_fractions_whole_numbers/step06.txt}
 
@@ -8653,7 +8675,7 @@ grid.find_fact("adjugate")
 
 \begin{goodtoknow}What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of small tables, pair tests after an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes and q-values for many tests.\end{goodtoknow}
 
-From here on the book uses R. The words stay the same simplydata words: for some jobs simplydata runs a package of R underneath, and each step names it. You need R and its packages for these programs (pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}). This chapter's 3 programs give pair tests, exact tests, outlier tests, effect sizes and q-values.
+From here on the book uses R in every program. The words stay the same simplydata words: for some jobs simplydata runs a package of R underneath, and each step names it. You need R and its packages for these programs (pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}). This chapter's 4 programs give pair tests, exact tests, outlier tests, effect sizes and q-values.
 
 \section{Comparing groups in pairs, and effect sizes}
 
@@ -8671,7 +8693,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: How big is the difference, with an interval}\par\nopagebreak
-A p-value says whether a difference is likely real, not how big it is. Next to the test, R adds Hedges' g: the difference between the two wards in standard deviations, with its 95 \% interval.
+A p-value says how often a difference this big would turn up if the wards were truly alike, not how big the difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard deviations, with its 95 \% interval.
 \par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: effect sizes with their intervals (\code{hedges\_\allowbreak{}g}, \code{omega\_\allowbreak{}squared}, \code{cramers\_\allowbreak{}v}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_averages_of("crp", for_each_group_in="ward")
@@ -8710,8 +8732,8 @@ table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="du
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Letters for groups that do not differ}\par\nopagebreak
-Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Letters for groups that are not clearly different}\par\nopagebreak
+Instead of a row for each pair, each group gets letters. Groups that share a letter are not clearly different; that does not show that they are the same.
 \par\noindent{\sffamily\small\color{inkgrey}R (multcompView) job: a compact letter display (multcompLetters).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
@@ -8719,18 +8741,18 @@ table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Compare the spreads of two wards}\par\nopagebreak
-The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It needs bell-shaped values.
+The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It needs bell-shaped values, so it looks at the blood pressures of device A and not at CRP, which has a long tail.
 \par\noindent{\sffamily\small\color{inkgrey}R (stats) job: the F test of two variances (var.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
+table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="f")
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step08.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Compare the spreads by ranks}\par\nopagebreak
-The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the queue of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.
+The Ansari-Bradley test needs no bell shape, only two groups with about the same middle. It scores each value by how near it lies to an end of the queue of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.
 \par\noindent{\sffamily\small\color{inkgrey}R (stats) job: the Ansari-Bradley test with tied values (ansari.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
+table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="ansari")
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step09.txt}
 
@@ -8808,8 +8830,8 @@ sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], co
 \end{lstlisting}
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step02.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: An exact test of a small two-by-two table}\par\nopagebreak
-Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and often finds a real difference more easily.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: An exact test of a two-by-two table}\par\nopagebreak
+Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and often finds a real difference more easily. Choose one test before you look: to run several and keep the smallest p-value is not fair.
 \par\noindent{\sffamily\small\color{inkgrey}R (Exact) job: Barnard's unconditional exact test (exact.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")
@@ -8850,15 +8872,15 @@ table.compare_shape_to("crp", test_method="lilliefors")
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Test the value farthest from the rest}\par\nopagebreak
-Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others. \code{\textquotedbl{}dixon\textquotedbl{}} and \code{\textquotedbl{}rosner\textquotedbl{}} are other outlier tests.
+Grubbs' test checks whether the blood pressure farthest from the average is too far to belong with the others. It needs bell-shaped values: in a column with a long tail, such as CRP, it calls ordinary high values outliers. \code{\textquotedbl{}dixon\textquotedbl{}} and \code{\textquotedbl{}rosner\textquotedbl{}} are other outlier tests.
 \par\noindent{\sffamily\small\color{inkgrey}R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.show_rows_with_outliers("crp", test_method="grubbs")
+table.show_rows_with_outliers("device_a", test_method="grubbs")
 \end{lstlisting}
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step08.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Do two groups have the same shape}\par\nopagebreak
-This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R gives the exact p-value.
+This compares the whole spread of CRP values in the two wards, not only the middle. For groups as large as these the p-value is an approximation, and the answer says so.
 \par\noindent{\sffamily\small\color{inkgrey}R job: the two-sample Kolmogorov-Smirnov test (ks.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_shapes_of("crp", for_each_group_in="ward")
@@ -8882,7 +8904,7 @@ table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step11.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Several columns bell-shaped together}\par\nopagebreak
-Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test looks at them together.
+Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test looks at them together, here in a second practice table: made-up scores of 301 pupils.
 \par\noindent{\sffamily\small\color{inkgrey}R (MVN) job: a multivariate normality test (hz).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 abilities = sdata.get_example("ability_tests")
@@ -8949,7 +8971,7 @@ table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma"
 \printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Q-values for many tests}\par\nopagebreak
-A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of false finds you accept if you call that gene and all lower ones real.
+A second, made-up practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of false finds you accept if you call that gene and all lower ones real.
 \par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: Storey's q-values (qvalue).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 genes = sdata.get_example("many_tests")
@@ -8984,7 +9006,7 @@ sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the biggest spread by the smallest.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9017,7 +9039,7 @@ table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="trim
 \printedoutput{output/r_tests/04_trimmed_averages_more_designs/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The same pupils in every subject}\par\nopagebreak
-A second practice table has each pupil's marks in three subjects. \code{matched\_\allowbreak{}by=} compares the subjects pupil by pupil, on trimmed averages.
+A second, made-up practice table has each pupil's marks in three subjects. \code{matched\_\allowbreak{}by=} compares the subjects pupil by pupil, on trimmed averages.
 \par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: the repeated-measures ANOVA on trimmed averages (rmanova).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 marks = sdata.get_example("marks")
@@ -9042,7 +9064,7 @@ marks.compare_averages_of("marks", for_each_group_in=["subject", "class"], match
 \printedoutput{output/r_tests/04_trimmed_averages_more_designs/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A correlation of answers in order}\par\nopagebreak
-Answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. The correlation is that of the two hidden scales.
+Made-up answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. The correlation is that of the two hidden scales.
 \par\noindent{\sffamily\small\color{inkgrey}R (polycor) job: the polychoric correlation (polychor).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 feedback = sdata.get_example("course_feedback")
@@ -9077,7 +9099,7 @@ Its 2 programs fit models for rows that belong together, such as pupils in the s
 It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and count outcomes, finds each school's level and the schools that pull the model, then compares the same patients over three weeks.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9125,9 +9147,9 @@ table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_valu
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Does breakfast help?}\par\nopagebreak
-\code{compare\_\allowbreak{}models} fits the two mixed models again by maximum likelihood and compares them with a likelihood-ratio test.
-\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: two mixed models compared (anova of two lmer fits).}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Does breakfast add to the model}\par\nopagebreak
+\code{compare\_\allowbreak{}models} fits the two mixed models again by maximum likelihood and compares them with a likelihood-ratio test. A clear answer means that breakfast goes with the marks, not that it raises them.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: two mixed models compared (MixedLM), as R's \code{anova()} of two lmer fits does.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
 \end{lstlisting}
@@ -9158,7 +9180,7 @@ table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step10.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Schools that pull the model}\par\nopagebreak
-Each school is left out in turn and the model fitted again. The schools that move it most are shown first.
+Each school is left out in turn and the model fitted again. A school that moves the model a lot would be listed; here none does, and the answer names the one that moves it most.
 \par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: the influence of each group (influence, cooks.distance).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")
@@ -9166,7 +9188,7 @@ table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step11.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: The same patients measured three times}\par\nopagebreak
-A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one column. The repeated-measures ANOVA compares the weeks within each patient.
+A second, made-up practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one column. The repeated-measures ANOVA compares the weeks within each patient.
 \par\noindent{\sffamily\small\color{inkgrey}R (afex) job: the repeated-measures ANOVA (\code{aov\_\allowbreak{}ez}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 patients = sdata.get_example("clinic")
@@ -9193,7 +9215,7 @@ patients.explain("pain", using=["week"], grouped_by="patient", effects="for the 
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step14.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: Error bars when the same people are measured again}\par\nopagebreak
-Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, so they show how sure the comparison of the subjects is.
+In the made-up table marks each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, so they show how sure the comparison of the subjects is.
 \par\noindent{\sffamily\small\color{inkgrey}R (Rmisc) job: within-subject intervals (summarySEwithin).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 marks = sdata.get_example("marks")
@@ -9214,7 +9236,7 @@ bars.save("within_bars.png")
 It finds the average of each class with other columns allowed for, and fits models where the spread changes or neighbouring rows are alike.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9231,7 +9253,7 @@ table.find_model_averages_of("marks", for_each_group_in="class", using=["hours",
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Each class against the first}\par\nopagebreak
-\code{comparing=} \code{\textquotedbl{}each with the first\textquotedbl{}} compares each class only with the first one, so there are fewer tests.
+\code{comparing=\textquotedbl{}each with the first\textquotedbl{}} compares each class only with the first one, so there are fewer tests. Blue and green have p = 0.048 here and p = 0.065 in the step before. So choose the comparisons before you see the numbers.
 \par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: comparisons against a control group (emmeans contrasts).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"], comparing="each with the first")
@@ -9263,21 +9285,25 @@ table.explain("marks", using=["hours"], spread_changes_with="school")
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Rows next to each other are alike}\par\nopagebreak
-When rows come in an order, such as the order in which pupils sat the test, neighbours can be alike. A row number gives the order, and the model allows for neighbours.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Months next to each other are alike}\par\nopagebreak
+A second, made-up practice table has the visitors of a museum. A month is like the month before it, and the model allows for that: here neighbours have a correlation of 0.80, partly from the season. Without it the interval of the growth would be too narrow.
 \par\noindent{\sffamily\small\color{inkgrey}R (nlme) job: generalised least squares with neighbours alike (gls with corAR1).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_row_number_column("order")
-table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
+museums = sdata.get_example("visitors")
+harbour = museums.make_copy()
+harbour.keep_rows_where("museum", is_equal_to="Harbour Museum")
+harbour.add_row_number_column("month_number")
+harbour.explain("visitors", using=["month_number"], neighbours_alike_in_order_of="month_number")
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Neighbours alike inside each group}\par\nopagebreak
-Each flask is measured every hour, so readings close in time are alike, and each flask has its own level. The mixed model allows for both.
+Now both museums are in one model: each has its own level, and the months next to each other are alike inside each museum. Two museums are few for such a model; in a real study use more groups.
 \par\noindent{\sffamily\small\color{inkgrey}R (nlme) job: a mixed model with \code{AR(1)} inside each group (lme with corAR1).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-culture = sdata.get_example("culture")
-culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")
+museums.add_row_number_column("month_number", for_each_group_in="museum")
+museums.explain("visitors", using=["month_number"], grouped_by="museum",
+                neighbours_alike_in_order_of="month_number")
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step08.txt}
 
@@ -9290,7 +9316,7 @@ table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_valu
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step09.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: A less strict correction}\par\nopagebreak
-\code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} corrects the degrees of freedom with Huynh and Feldt's epsilon instead of Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of the clinic table go into one column again, as in the first program.
+\code{test\_\allowbreak{}method=\textquotedbl{}huynh-feldt\textquotedbl{}} corrects the degrees of freedom with Huynh and Feldt's epsilon instead of Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of the made-up clinic table go into one column again, as in the first program.
 \par\noindent{\sffamily\small\color{inkgrey}R (afex) job: the repeated-measures ANOVA with the Huynh-Feldt correction (\code{anova(correction = \textquotedbl{}HF\textquotedbl{})}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 patients = sdata.get_example("clinic")
@@ -9316,7 +9342,7 @@ Its 3 programs fit models for counts with many zeros, groups, shares and percent
 It explains counts with many zeros, a choice between groups, a share, the high values of a column, and curves, including one that repeats every year.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table meadow: 30 plots in three fields, some grazed, with the number of each kind of plant.
+This reads the practice table meadow: 30 made-up plots in three fields, some grazed, with the number of each kind of plant.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("meadow")
@@ -9325,7 +9351,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Counts with many zeros}\par\nopagebreak
-Thistles are missing from many plots. This model has a part for the extra zeros and a part for the counts, which vary more than a plain count model allows.
+Six of the 30 plots have no thistle. This model has a part for the extra zeros and a part for the counts, which vary more than a plain count model allows. Six zeros are not many: \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}}, without the extra part, fits about as well (AIC 165).
 \par\noindent{\sffamily\small\color{inkgrey}R (pscl) job: the zero-inflated negative binomial model (zeroinfl).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros that vary a lot")
@@ -9349,7 +9375,7 @@ table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many z
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Standard errors that ask less of the model}\par\nopagebreak
-\code{robust\_\allowbreak{}errors=True} keeps the effects and only changes their standard errors, so they hold even when the spread is not what the model expects.
+\code{robust\_\allowbreak{}errors=True} keeps the effects and only changes their standard errors, so they hold even when the spread is not what the model expects. The clover counts vary more than a Poisson model allows, so the intervals become wider.
 \par\noindent{\sffamily\small\color{inkgrey}R (sandwich) job: robust standard errors (vcovHC).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("clover", using=["grazed"], outcome="counts", robust_errors=True)
@@ -9357,7 +9383,7 @@ table.explain("clover", using=["grazed"], outcome="counts", robust_errors=True)
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which field is a plot in}\par\nopagebreak
-The answer is one of three fields. The model gives the chance of each field from the clover and nettle counts, with each field compared with the first.
+The answer is one of three fields. Each field is compared with the first: an odds ratio says how the odds of that field, rather than the first, change with one more clover or one more nettle.
 \par\noindent{\sffamily\small\color{inkgrey}R (nnet) job: the multinomial model (multinom).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("field", using=["clover", "nettle"], outcome="groups")
@@ -9374,7 +9400,7 @@ table.explain("clover_share", using=["grazed"], outcome="shares")
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step07.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A line for the top of the values}\par\nopagebreak
-\code{for\_\allowbreak{}percentile=90} fits the line for the high clover counts instead of the average ones.
+\code{for\_\allowbreak{}percentile=90} fits the line that 90 \% of the clover counts lie below, instead of the average. Only about 3 of the 30 plots lie above it, so the line is not sure, and R's note says that its errors may be unreliable.
 \par\noindent{\sffamily\small\color{inkgrey}R (quantreg) job: quantile regression (rq).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("clover", using=["nettle"], for_percentile=90)
@@ -9382,7 +9408,7 @@ table.explain("clover", using=["nettle"], for_percentile=90)
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step08.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Let a column follow a curve}\par\nopagebreak
-\code{curve\_\allowbreak{}for=} lets daisy follow a smooth curve instead of a straight line. The data decide how much it bends.
+\code{curve\_\allowbreak{}for=} lets the model follow a smooth curve of daisy instead of a straight line. The data decide how much it bends. Here it does not bend at all: 1.00 effective degrees of freedom is a straight line.
 \par\noindent{\sffamily\small\color{inkgrey}R (mgcv) job: a generalised additive model (gam).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("clover", using=["daisy"], curve_for="daisy")
@@ -9390,7 +9416,7 @@ table.explain("clover", using=["daisy"], curve_for="daisy")
 \printedoutput{output/r_more_models/01_counts_many_zeros_shares/step09.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: A curve that joins its end to its start}\par\nopagebreak
-A second practice table has the temperature of each month. \code{repeats\_\allowbreak{}every=12} makes December join January.
+A second, made-up practice table has the temperature of each month in three cities, all put on one curve here. \code{repeats\_\allowbreak{}every=12} makes December join January.
 \par\noindent{\sffamily\small\color{inkgrey}R (mgcv) job: a cyclic smooth curve (gam with a cyclic spline).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 weather = sdata.get_example("weather")
@@ -9407,7 +9433,7 @@ weather.explain("temperature", using=["month_number"], curve_for="month_number",
 It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models when some cells are empty.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9459,9 +9485,11 @@ table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2")
 The pictures check the model, and each column gets a variance inflation factor. A big one means the column is closely linked with the others.
 \par\noindent{\sffamily\small\color{inkgrey}R (car) job: variance inflation factors (vif).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
+checks = table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
+checks.save("column_checks.png")
 \end{lstlisting}
 \printedoutput{output/r_more_models/02_choosing_columns_checking_model/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_more_models_02_choosing_columns_checking_model_step07_column_checks.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The best power for a model}\par\nopagebreak
 \code{using=} finds the power of the marks that makes the leftovers of the model closest to a bell shape.
@@ -9497,7 +9525,7 @@ table.find_correlation_between("sleep", "marks", empty_cells="multiple imputatio
 It fits a dose-response curve, a line that bends and a named curve, then lines for comparing two measuring devices.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table toxicity: seedlings grown in dishes with more and more of three chemicals, and the length of their roots.
+This reads the practice table toxicity: made-up seedlings grown in dishes with more and more of two chemicals, A and B, and the length of their roots.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("toxicity")
@@ -9505,8 +9533,8 @@ table.show_first_rows(3)
 \end{lstlisting}
 \printedoutput{output/r_more_models/03_lines_two_methods_lines/step01.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The dose that halves the roots}\par\nopagebreak
-This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that gives half the effect.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The dose that gives half the effect}\par\nopagebreak
+This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that brings the roots halfway from the upper limit of the curve (41.9) to the lower one (4.05), so to about 23.
 \par\noindent{\sffamily\small\color{inkgrey}R (drc) job: the 4 parameter log-logistic curve and the ED50 (drm, ED).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.keep_rows_where("chemical", is_equal_to="A")
@@ -9520,7 +9548,9 @@ The dots are the dishes and the line is the fitted curve.
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_dots(x="concentration", y="root_length").fit_dose_response()
+chart.save("dose_response.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_more_models_03_lines_two_methods_lines_step03_dose_response.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A line that bends}\par\nopagebreak
 \code{with\_\allowbreak{}bends=1} lets the line change its slope once, and finds where.
@@ -9539,7 +9569,7 @@ table.fit_curve(x="concentration", y="root_length", of_kind="rise or fall to a l
 \printedoutput{output/r_more_models/03_lines_two_methods_lines/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare two devices with a Deming line}\par\nopagebreak
-A second practice table has blood pressure from two devices. Both have errors, so the Deming line allows for errors in x as well as in y.
+A second, made-up practice table has blood pressure from two devices. Both have errors, so the Deming line allows for errors in x as well as in y.
 \par\noindent{\sffamily\small\color{inkgrey}R (mcr) job: Deming regression (mcreg).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 devices = sdata.get_example("clinic")
@@ -9563,7 +9593,7 @@ devices.fit_line(x="device_a", y="device_b", test_method="standardised major axi
 \end{lstlisting}
 \printedoutput{output/r_more_models/03_lines_two_methods_lines/step08.txt}
 
-\begin{learnedbox}You can find the dose that halves an effect and draw its curve, fit a line that bends or a named curve, and compare two methods with Deming, Passing-Bablok and major axis lines.\end{learnedbox}
+\begin{learnedbox}You can find the dose that gives half of an effect and draw its curve, fit a line that bends or a named curve, and compare two methods with Deming, Passing-Bablok and major axis lines.\end{learnedbox}
 
 \setcounter{chapter}{13}
 
@@ -9637,7 +9667,7 @@ table.find_correlation_between("crp", "procalcitonin", test_method="bayesian")
 It fits Bayesian models, also for pupils in schools, and checks them against the data and against the priors.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks and days away from school.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("school")
@@ -9672,7 +9702,7 @@ check.save("predictive_check.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_bayesian_02_bayesian_models_step04_predictive_check.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Check the priors before the data}\par\nopagebreak
-\code{show=\textquotedbl{}prior check\textquotedbl{}} makes marks from the priors alone. They should be possible marks, not wild ones.
+\code{show=\textquotedbl{}prior check\textquotedbl{}} makes marks from the priors alone. Marks go from 0 to 100, but the picture also has marks far below 0 and above 100, so these wide default priors do not know what a mark can be. With 180 pupils the data count far more than the priors; with few rows they would not.
 \par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, posterior) job: the prior predictive check (\code{stan\_\allowbreak{}glm} with \code{prior\_\allowbreak{}PD}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",
@@ -9737,14 +9767,21 @@ The curve shows what you gain in found infections for each extra false alarm.
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_trade_off_curve(score="crp", truth="infected")
+chart.save("roc_curve.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_agreement_01_test_right_step05_roc_curve.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: How true are the chances}\par\nopagebreak
-Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration slope say how close such chances are to what happened; chances from another study are checked the same way.
+A model fitted to 100 patients gives each of the other 100 a chance of infection. The Brier score and the calibration slope say how close these chances are to what happened. Check new rows, as here: on the rows a model was fitted to, this slope is always 1.
 \par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: the Brier score (BrierScore) and the calibration slope and intercept (glm).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")
-table.compare_to_truth("chance", truth="infected", show="how true the chances are")
+seen = table.make_copy()
+seen.keep_random_rows(100, with_seed=1)
+new = table.make_copy()
+new.remove_rows_found_in(seen, using="patient")
+model = seen.explain("infected", using=["crp"], outcome="yes or no")
+new.add_predicted_column("infected", using=model, name="chance")
+new.compare_to_truth("chance", truth="infected", show="how true the chances are")
 \end{lstlisting}
 \printedoutput{output/r_agreement/01_test_right/step06.txt}
 
@@ -9782,7 +9819,7 @@ table.find_agreement_between("nurse_rating", "doctor_rating", test_method="kripp
 \printedoutput{output/r_agreement/02_two_raters_or_two/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Another form of the ICC}\par\nopagebreak
-\code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} asks whether the devices rank the patients the same way, even if one reads higher.
+\code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} asks whether the gap between the two devices stays the same from patient to patient, even if one always reads higher.
 \par\noindent{\sffamily\small\color{inkgrey}R (psych) job: the intraclass correlation in its consistency form (ICC).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_agreement_between("device_a", "device_b", checking_for="consistency")
@@ -9803,7 +9840,9 @@ Each dot is a patient: the average of the two devices across, the difference up,
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_difference_dots(first="device_a", second="device_b")
+chart.save("device_differences.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_agreement_02_two_raters_or_two_step06_device_differences.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Is a questionnaire reliable}\par\nopagebreak
 Five questions should measure the same thing. Cronbach's alpha says how well they hang together.
@@ -9822,7 +9861,7 @@ table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
 It finds the hidden abilities behind nine tests, in several ways, then checks a plan of which tests belong to which ability.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table \code{ability\_\allowbreak{}tests}: 301 pupils of two schools with their scores in nine tests of seeing shapes, words and speed.
+This reads the practice table \code{ability\_\allowbreak{}tests}: 301 made-up pupils of two schools with their scores in nine tests of seeing shapes, words and speed.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("ability_tests")
@@ -9831,7 +9870,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_agreement/03_hidden_factors_behind_many/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find hidden factors behind nine tests}\par\nopagebreak
-Pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test belongs to each.
+Made-up pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test belongs to each.
 \par\noindent{\sffamily\small\color{inkgrey}R (psych, GPArotation) job: exploratory factor analysis with parallel analysis (fa, fa.parallel).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])
@@ -9871,7 +9910,7 @@ table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual":
 \printedoutput{output/r_agreement/03_hidden_factors_behind_many/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A path between two factors}\par\nopagebreak
-\code{formula=} writes the plan in lavaan's short form, and adds a path: speed goes with visual ability.
+\code{formula=} writes the plan in lavaan's short form, and adds a path: speed goes with visual ability. This plan fits less well than the usual guides ask: RMSEA is 0.094 (0.06 or less) and TLI 0.907 (0.95 or more).
 \par\noindent{\sffamily\small\color{inkgrey}R (lavaan) job: a structural equation model (sem).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")
@@ -9895,7 +9934,7 @@ Its 2 programs work on rates and risks the way epidemiology does, make groups al
 It finds death rates as if every county had the same ages, compares observed and expected deaths and two rates, finds attributable fractions, and compares groups made alike.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table \code{deaths\_\allowbreak{}by\_\allowbreak{}age}: made-up deaths and person-years in two counties, by age band.
+This reads the practice table \code{deaths\_\allowbreak{}by\_\allowbreak{}age}: made-up deaths and person-years in four counties, by age band.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("deaths_by_age")
@@ -9929,8 +9968,8 @@ sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A
 \end{lstlisting}
 \printedoutput{output/r_epidemiology/01_rates_age_attributable_fractions/step04.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How many infections the ward explains}\par\nopagebreak
-A second practice table has patients in two wards. The attributable fraction is the share of infections in ward B that would not happen if its risk were that of ward A.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How many infections go with the ward}\par\nopagebreak
+A second, made-up practice table has patients in two wards. The attributable fraction is the share of infections in ward B beyond what ward A's risk would give. It would be the ward's doing only if the ward were the cause, and here the interval includes 0.
 \par\noindent{\sffamily\small\color{inkgrey}R (epiR) job: attributable fractions (epi.2by2).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 clinic = sdata.get_example("clinic")
@@ -9938,17 +9977,17 @@ clinic.compare_risks("infected", for_each_group_in="ward", against="ward A", sho
 \end{lstlisting}
 \printedoutput{output/r_epidemiology/01_rates_age_attributable_fractions/step05.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare groups made alike}\par\nopagebreak
-A third practice table has people who did or did not join a job course. The groups differ in age and schooling, so each person gets a weight that makes the groups alike before their earnings are compared.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare groups made more alike}\par\nopagebreak
+A third, made-up practice table has people who did or did not join a job course, and the two groups differ in age, schooling and earlier earnings. \code{effect\_\allowbreak{}for=\textquotedbl{}1\textquotedbl{}} gives those who did not join weights that make them more like those who did. Look at the balance table before the answer: here the earnings of 1974 (re74) stay 0.2 apart, so the groups are not fully alike.
 \par\noindent{\sffamily\small\color{inkgrey}R (WeightIt, cobalt) job: weighting for balance and checking it (weightit, bal.tab).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 jobs = sdata.get_example("job_training")
-jobs.compare_balanced_groups_of("re78", for_each_group_in="treat",
+jobs.compare_balanced_groups_of("re78", for_each_group_in="treat", effect_for="1",
                                 allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"])
 \end{lstlisting}
 \printedoutput{output/r_epidemiology/01_rates_age_attributable_fractions/step06.txt}
 
-\begin{learnedbox}You can standardise rates directly and indirectly, compare two rates from counts, find attributable fractions, and weight groups so they are alike before you compare them.\end{learnedbox}
+\begin{learnedbox}You can standardise rates directly and indirectly, compare two rates from counts, find attributable fractions, and weight groups so they are more alike, and check it, before you compare them.\end{learnedbox}
 
 \section{Combining studies into one answer}
 
@@ -9957,7 +9996,7 @@ jobs.compare_balanced_groups_of("re78", for_each_group_in="treat",
 It combines trials of a vaccine into one answer in several ways, compares groups of trials, and draws the funnel and forest plots.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table bcg: 13 trials of the BCG vaccine against tuberculosis, with the cases among the vaccinated and the unvaccinated.
+This reads the practice table bcg: 13 made-up trials of the BCG vaccine against tuberculosis, with the cases among the vaccinated and the unvaccinated. The numbers are not real results.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("bcg")
@@ -9966,17 +10005,19 @@ table.show_first_rows(3)
 \printedoutput{output/r_epidemiology/02_combining_studies_into_one/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Combine many studies into one answer}\par\nopagebreak
-Each row is a trial of the BCG vaccine against TB. This gives each trial's risk ratio and one combined risk ratio, with how much the trials differ.
+Each row is a made-up trial of the BCG vaccine against TB. This gives each trial's risk ratio and one combined risk ratio, with how much the trials differ.
 \par\noindent{\sffamily\small\color{inkgrey}R (metafor) job: random-effects meta-analysis (rma).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
                                out_of=["vaccinated", "unvaccinated"])
-result.show()
+short = result.make_copy()
+short.keep_columns("study", "estimate", "estimate 95 % CI low", "estimate 95 % CI high", "weight %")
+short.show()
 \end{lstlisting}
 \printedoutput{output/r_epidemiology/02_combining_studies_into_one/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The Mantel-Haenszel way}\par\nopagebreak
-\code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} combines the trials with one common effect, weighted by their counts.
+\code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} combines the trials with one common effect, weighted by their counts. It takes every trial to have the same true effect. These trials differ a lot (I-squared 87 \%), so its narrow interval is too sure.
 \par\noindent{\sffamily\small\color{inkgrey}R (metafor) job: the Mantel-Haenszel method (rma.mh).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
@@ -9994,7 +10035,7 @@ table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"]
 \printedoutput{output/r_epidemiology/02_combining_studies_into_one/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Do groups of studies differ}\par\nopagebreak
-The trials gave the vaccine in different ways. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} combines each group of trials and tests whether the groups differ.
+The trials chose in different ways who got the vaccine: by chance, by turns, or by a system. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} combines each group of trials and tests whether the groups differ.
 \par\noindent{\sffamily\small\color{inkgrey}R (metafor) job: subgroup analysis (rma with a moderator).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
@@ -10003,13 +10044,15 @@ table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"]
 \printedoutput{output/r_epidemiology/02_combining_studies_into_one/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: A funnel plot}\par\nopagebreak
-Each dot is a trial: its effect across, its standard error up. Small trials missing on one side can mean that some results were never published.
+Each dot is a trial: its effect across, and small trials at the bottom. Small trials missing on one side can mean that some results were never published. Here many dots lie outside the dashed lines, because the trials differ by more than chance.
 \par\noindent{\sffamily\small\color{inkgrey}R (metafor) job: the funnel plot (funnel).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(result)
 chart.draw_funnel_plot(x="estimate", y="standard error")
+chart.save("funnel_plot.png")
 \end{lstlisting}
 \printedoutput{output/r_epidemiology/02_combining_studies_into_one/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_epidemiology_02_combining_studies_into_one_step06_funnel_plot.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A forest plot}\par\nopagebreak
 Each trial is a square with its interval, sized by its weight; the combined effect is a diamond.
@@ -10017,7 +10060,9 @@ Each trial is a square with its interval, sized by its weight; the combined effe
 \begin{lstlisting}[style=py]
 chart = sdata.chart(result)
 chart.draw_forest_plot(x="estimate", y="study", size="weight %")
+chart.save("forest_plot.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_epidemiology_02_combining_studies_into_one_step07_forest_plot.pdf}\end{center}
 
 \begin{learnedbox}You can combine studies with random effects or Mantel-Haenszel, choose the interval, compare groups of studies, and draw funnel and forest plots.\end{learnedbox}
 
@@ -10045,10 +10090,12 @@ table.show_first_rows(3)
 \printedoutput{output/r_survival/01_survival_curves_models/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Survival with age allowed for}\par\nopagebreak
-The groups may differ in age. \code{allowing\_\allowbreak{}for=} gives the survival each group would have if both had the ages of all patients.
+The groups may differ in age. \code{allowing\_\allowbreak{}for=} gives the survival each group would have if both had the ages of all patients, here after 365 days.
 \par\noindent{\sffamily\small\color{inkgrey}R (survival, adjustedCurves, riskRegression) job: adjusted survival curves (adjustedsurv).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", allowing_for=["age"], at_time_points=[365])
+adjusted = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                         allowing_for=["age"], at_time_points=[365])
+adjusted.show()
 \end{lstlisting}
 \printedoutput{output/r_survival/01_survival_curves_models/step02.txt}
 
@@ -10058,7 +10105,9 @@ The same curves with age allowed for, one line for each treatment.
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])
+chart.save("adjusted_survival.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_survival_01_survival_curves_models_step03_adjusted_survival.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A life table}\par\nopagebreak
 A life table counts the patients alive, dying and leaving in each year, instead of at each death.
@@ -10138,20 +10187,24 @@ table.find_risk_over_time(time="time", event="event", value="first_esbl", compet
 \printedoutput{output/r_survival/02_competing_risks/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw risk curves}\par\nopagebreak
-A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends the time a patient is watched.
+A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends the time a patient is watched, so the curves rise too high: at home a patient can no longer catch the bacteria in hospital.
 \par\noindent{\sffamily\small\color{inkgrey}R (survival) job: drawing cumulative incidence curves (survfit).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 risk = sdata.chart(table)
 risk.draw_risk_curves(time="time", event="event", value="first_esbl", colour="ward")
+risk.save("risk_without_competing.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_survival_02_competing_risks_step03_risk_without_competing.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw risk curves with a competing event}\par\nopagebreak
-Now going home counts as an event of its own that can come first, so the curves do not rise too high.
+Now going home counts as an event of its own that can come first. These curves are lower, and they are the ones to report.
 \par\noindent{\sffamily\small\color{inkgrey}R (survival) job: drawing cumulative incidence curves with competing risks (survfit with several events).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 risk = sdata.chart(table)
 risk.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", colour="ward")
+risk.save("risk_with_competing.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_survival_02_competing_risks_step04_risk_with_competing.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Compare the risk between wards}\par\nopagebreak
 Gray's test compares the risk curves of the wards, with going home as a competing event.
@@ -10228,7 +10281,7 @@ sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percent
 \printedoutput{output/r_planning_surveys/01_many_need/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: How many for a yes-or-no model}\par\nopagebreak
-\code{outcome=\textquotedbl{}yes or no\textquotedbl{}} plans a logistic regression: half the people with the outcome, and an odds ratio of 1.5 for the dose.
+\code{outcome=\textquotedbl{}yes or no\textquotedbl{}} plans a logistic regression: half the people have the outcome, and each standard deviation more of the dose multiplies the odds by 1.5. \code{power=0.\allowbreak{}95} asks for a 95 \% chance of finding that.
 \par\noindent{\sffamily\small\color{inkgrey}R (pwrss) job: sample sizes for logistic regression (power.z.logistic).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sdata.find_how_many_needed(for_test="explain", outcome="yes or no", using=["dose"], percents=[50],
@@ -10248,7 +10301,8 @@ It makes design tables for experiments, in blocks, as a Latin square and as a sp
 Two temperatures and two salinities, each pair 3 times, in a random order: this lists every run.
 \par\noindent{\sffamily\small\color{inkgrey}R (agricolae) job: a completely randomised design (design.ab).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)
+plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)
+plan.show()
 \end{lstlisting}
 \printedoutput{output/r_planning_surveys/02_planning_experiment/step01.txt}
 
@@ -10256,8 +10310,9 @@ sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats
 \code{of\_\allowbreak{}kind=\textquotedbl{}randomised blocks\textquotedbl{}} puts each full set of runs in its own block, such as one day, in a random order inside the block.
 \par\noindent{\sffamily\small\color{inkgrey}R (agricolae) job: a randomised complete block design (design.ab with \code{design=\textquotedbl{}rcbd\textquotedbl{}}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,
-                        of_kind="randomised blocks", with_seed=1)
+plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,
+                               of_kind="randomised blocks", with_seed=1)
+plan.show()
 \end{lstlisting}
 \printedoutput{output/r_planning_surveys/02_planning_experiment/step02.txt}
 
@@ -10265,7 +10320,8 @@ sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats
 Four varieties in a grid of rows and columns, each once in every row and every column.
 \par\noindent{\sffamily\small\color{inkgrey}R (agricolae) job: a Latin square design (design.lsd).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)
+plan = sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)
+plan.show()
 \end{lstlisting}
 \printedoutput{output/r_planning_surveys/02_planning_experiment/step03.txt}
 
@@ -10273,16 +10329,18 @@ sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square
 Watering is hard to change, so it goes on big plots, and the varieties on smaller plots inside them.
 \par\noindent{\sffamily\small\color{inkgrey}R (agricolae) job: a split-plot design (design.split).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,
-                        of_kind="split plot", whole_plots="irrigation", with_seed=1)
+plan = sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,
+                               of_kind="split plot", whole_plots="irrigation", with_seed=1)
+plan.show()
 \end{lstlisting}
 \printedoutput{output/r_planning_surveys/02_planning_experiment/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A randomisation list}\par\nopagebreak
-20 people go to group A or B in blocks of 4 or 6, so the groups stay the same size along the way.
+At least 20 people go to group A or B in blocks of 4 or 6, so the groups stay about the same size along the way. The last block is completed, so this list has 22 places.
 \par\noindent{\sffamily\small\color{inkgrey}R (blockrand) job: block randomisation (blockrand).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+places = sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+places.show()
 \end{lstlisting}
 \printedoutput{output/r_planning_surveys/02_planning_experiment/step05.txt}
 
@@ -10295,7 +10353,7 @@ sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6
 It tells simplydata how a sample of schools was drawn, then counts, averages, totals, percentiles, percents, tests and a model all use that design.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table \code{sampled\_\allowbreak{}schools}: 200 schools drawn from the schools of an area by type, each with a weight, its scores and its pupils.
+This reads the practice table \code{sampled\_\allowbreak{}schools}: 200 made-up schools drawn from the schools of an area by type, each with a weight, its scores and its pupils.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("sampled_schools")
@@ -10400,7 +10458,7 @@ Its 3 programs look at many counts at once, such as resistance genes in water sa
 It finds how diverse each sample is, draws richness curves, makes log ratios and finds distances between samples.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table and name the gene columns}\par\nopagebreak
-This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from three sites. The list genes names the count columns, so the next steps can use it.
+This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The list genes names the count columns, so the next steps can use it.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("resistome")
@@ -10423,8 +10481,10 @@ Each line shows how many genes you would find in fewer reads. A line that is sti
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_richness_curves(columns=genes)
+chart.save("richness_curves.png")
 \end{lstlisting}
 \printedoutput{output/r_ecology/01_diverse_each_sample/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_ecology_01_diverse_each_sample_step03_richness_curves.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Log ratios for counts that are parts of a whole}\par\nopagebreak
 Gene counts depend on how many reads a sample got. The centred log ratio compares each gene with the others in its sample; zeros are replaced first.
@@ -10451,67 +10511,80 @@ table.find_distances_between_rows(columns=genes, measure="aitchison")
 
 It makes maps of the samples in several ways, finds clusters and finds the axes that separate the sites.
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table and name the gene columns}\par\nopagebreak
-This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from three sites. The list genes names the count columns.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table and turn the counts into shares}\par\nopagebreak
+This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The samples got very different numbers of reads, so in a copy each count becomes its share of its own sample. Otherwise samples would look different only because they were read more or less.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("resistome")
 genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", "aadA", "mphA",
          "vanA", "mcr1"]
+shares = table.make_copy()
+shares.add_row_summary_column("total", columns=genes, show="total")
+for gene in genes:
+    shares.change_column(gene, f"{gene} / total")
 \end{lstlisting}
+\printedoutput{output/r_ecology/02_maps_samples/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A map of the samples}\par\nopagebreak
-Principal coordinates place the samples on a map so that samples with alike genes are close.
+Principal coordinates place the samples on a map so that samples with alike genes are close. The two new columns, PCo1 and PCo2, are the map: each dot is a sample, coloured by its site.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: principal coordinates analysis (wcmdscale).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_principal_coordinates(columns=genes)
-table.show_first_rows(3)
+shares.add_principal_coordinates(columns=genes)
+chart = sdata.chart(shares)
+chart.draw_dots(x="PCo1", y="PCo2", colour="site")
+chart.save("map_of_samples.png")
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step02.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_ecology_02_maps_samples_step02_map_of_samples.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A map that keeps the order of distances}\par\nopagebreak
-NMDS tries many maps and keeps the one where the order of the distances is best kept.
+NMDS tries many maps and keeps the one where the order of the distances is best kept. The stress says how well: here 0.16, so do not read much into small details.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: non-metric multidimensional scaling (metaMDS).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_nmds(columns=genes, measure="bray-curtis")
+shares.add_nmds(columns=genes, measure="bray-curtis")
+chart = sdata.chart(shares)
+chart.draw_dots(x="NMDS1", y="NMDS2", colour="site")
+chart.save("nmds_map.png")
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_ecology_02_maps_samples_step03_nmds_map.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Correspondence axes}\par\nopagebreak
-Correspondence analysis places samples and genes on the same map.
+Correspondence analysis makes a map from the profile of each sample, the share of each gene in it. This adds its first two axes as columns.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: correspondence analysis (cca).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_correspondence_axes(columns=genes)
+shares.add_correspondence_axes(columns=genes)
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Let the data choose the number of clusters}\par\nopagebreak
-\code{how\_\allowbreak{}many=\textquotedbl{}automatic\textquotedbl{}} tries several numbers of clusters and keeps the best by the silhouette.
+\code{how\_\allowbreak{}many=\textquotedbl{}automatic\textquotedbl{}} tries several numbers of clusters and keeps the best by the silhouette. The best is 3 here, but its silhouette is only 0.26: the clusters are weak.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan, cluster) job: hierarchical clusters and the silhouette (hclust, silhouette).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_clusters(columns=genes, how_many="automatic", test_method="hierarchical", measure="bray-curtis",
-                   name="cluster_auto")
+shares.add_clusters(columns=genes, how_many="automatic", test_method="hierarchical", measure="bray-curtis",
+                    name="cluster_auto")
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Clusters by an ecology distance}\par\nopagebreak
-\code{measure=\textquotedbl{}bray-curtis\textquotedbl{}} uses the distance ecologists use for counts, here with three clusters.
+\code{measure=\textquotedbl{}bray-curtis\textquotedbl{}} uses the distance ecologists use for counts and shares, here with four clusters, as many as there are sites. The count shows that the clusters are not the same as the sites.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: Bray-Curtis distances for clustering (vegdist).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.add_clusters(columns=genes, how_many=3, test_method="hierarchical", measure="bray-curtis")
-table.count_each("cluster")
+shares.add_clusters(columns=genes, how_many=4, test_method="hierarchical", measure="bray-curtis")
+counts = shares.count_each("cluster", for_each_group_in="site")
+counts.show()
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Axes that separate the sites}\par\nopagebreak
-Linear discriminant analysis finds the mixes of temperature, salinity and reads that best tell the sites apart.
+Linear discriminant analysis finds the mixes of temperature, salinity and reads that best tell the sites apart. The reads are how much of each sample was read, so part of the answer can come from the laboratory and not from the site.
 \par\noindent{\sffamily\small\color{inkgrey}R (MASS) job: linear discriminant analysis (lda).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.add_axes_that_separate_groups(columns=["temperature", "salinity", "reads"], for_each_group_in="site")
 \end{lstlisting}
 \printedoutput{output/r_ecology/02_maps_samples/step07.txt}
 
-\begin{learnedbox}You can map samples with principal coordinates, NMDS and correspondence analysis, find clusters with an ecology distance, and find the axes that separate groups.\end{learnedbox}
+\begin{learnedbox}You can turn counts into shares, map samples with principal coordinates, NMDS and correspondence analysis, find clusters with an ecology distance, and find the axes that separate groups.\end{learnedbox}
 
 \section{Do the groups differ in make-up?}
 
@@ -10519,20 +10592,25 @@ table.add_axes_that_separate_groups(columns=["temperature", "salinity", "reads"]
 
 It tests whether the sites differ in their genes, finds the genes that make the difference, and relates the make-up to the water.
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table and name the gene columns}\par\nopagebreak
-This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from three sites. The list genes names the count columns.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table and turn the counts into shares}\par\nopagebreak
+This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The samples got very different numbers of reads, so in a copy each count becomes its share of its own sample. Otherwise samples would look different only because they were read more or less.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("resistome")
 genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", "aadA", "mphA",
          "vanA", "mcr1"]
+shares = table.make_copy()
+shares.add_row_summary_column("total", columns=genes, show="total")
+for gene in genes:
+    shares.change_column(gene, f"{gene} / total")
 \end{lstlisting}
+\printedoutput{output/r_ecology/03_groups_differ_make_up/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Do the sites differ in their genes}\par\nopagebreak
 PERMANOVA tests whether the gene make-up differs between the sites, by shuffling the samples.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: PERMANOVA (adonis2).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.compare_profiles_of(genes, for_each_group_in="site")
+shares.compare_profiles_of(genes, for_each_group_in="site")
 \end{lstlisting}
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step02.txt}
 
@@ -10540,7 +10618,7 @@ table.compare_profiles_of(genes, for_each_group_in="site")
 ANOSIM compares the ranks of the distances within and between sites.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: analysis of similarities (anosim).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
+shares.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
 \end{lstlisting}
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step03.txt}
 
@@ -10548,12 +10626,12 @@ table.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
 \code{show=\textquotedbl{}contributions\textquotedbl{}} lists how much each gene adds to the difference between the sites.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: similarity percentages (simper).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.compare_profiles_of(genes, for_each_group_in="site", show="contributions")
+shares.compare_profiles_of(genes, for_each_group_in="site", show="contributions")
 \end{lstlisting}
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: PERMANOVA on log ratios}\par\nopagebreak
-\code{measure=\textquotedbl{}aitchison\textquotedbl{}} compares the sites on the log ratios, which suits counts that are parts of a whole.
+\code{measure=\textquotedbl{}aitchison\textquotedbl{}} compares the sites on the log ratios, which suits counts that are parts of a whole. It takes the counts themselves, so this step uses the first table again.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan, zCompositions) job: PERMANOVA with the Aitchison distance (adonis2, cmultRepl).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")
@@ -10561,10 +10639,10 @@ table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Explain the make-up by the water}\par\nopagebreak
-Redundancy analysis asks how much of the gene make-up temperature and salinity explain.
-\par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: redundancy analysis (rda).}\par\nopagebreak
+Redundancy analysis asks how much of the gene make-up temperature and salinity explain: together about a third. Each is also tested with the other allowed for: temperature is linked with the make-up (p = 0.034), salinity not clearly (p = 0.138).
+\par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: distance-based redundancy analysis (dbrda).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.explain_profiles_of(genes, using=["temperature", "salinity"])
+shares.explain_profiles_of(genes, using=["temperature", "salinity"])
 \end{lstlisting}
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step06.txt}
 
@@ -10572,7 +10650,7 @@ table.explain_profiles_of(genes, using=["temperature", "salinity"])
 The Mantel test asks whether samples far apart in genes are also far apart in temperature and salinity.
 \par\noindent{\sffamily\small\color{inkgrey}R (vegan) job: the Mantel test (mantel).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])
+shares.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])
 \end{lstlisting}
 \printedoutput{output/r_ecology/03_groups_differ_make_up/step07.txt}
 
@@ -10593,7 +10671,7 @@ Its 2 programs look at extremes, such as the 100-year sea level, and at places a
 It finds the 100-year sea level, fits the extreme value distributions, and chooses a threshold for heavy rain.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
-This reads the practice table \code{sea\_\allowbreak{}levels}: the highest sea level of each year at one place, in metres.
+This reads the practice table \code{sea\_\allowbreak{}levels}: the made-up highest sea level of each year at one place, in metres.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table = sdata.get_example("sea_levels")
@@ -10618,14 +10696,16 @@ table.fit_distribution_to("sea_level", distribution="gev").turn_into_table()
 \printedoutput{output/r_places_extremes/01_100_year_sea_level/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Choose a threshold for heavy rain}\par\nopagebreak
-A second practice table has the daily rain of ten years. The chart helps to choose the level above which rain counts as extreme.
+A second practice table has the made-up daily rain of ten years. The chart helps to choose the level above which rain counts as extreme. From a good level on, the upper line is about straight and the shapes below stay about the same.
 \par\noindent{\sffamily\small\color{inkgrey}R (extRemes) job: threshold choice plots (threshrange.plot).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 rain = sdata.get_example("rain")
 chart = sdata.chart(rain)
 chart.draw_threshold_check(x="rain", between=[10, 30])
+chart.save("rain_threshold.png")
 \end{lstlisting}
 \printedoutput{output/r_places_extremes/01_100_year_sea_level/step04.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_places_extremes_01_100_year_sea_level_step04_rain_threshold.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Fit the rain above the threshold}\par\nopagebreak
 This keeps the days with more than 20 mm and fits the generalised Pareto distribution to the rain above 20 mm.
@@ -10663,7 +10743,7 @@ table.compare_shape_to("current_direction", shape="even around the circle", full
 \printedoutput{output/r_places_extremes/02_directions_nearby_places/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Are nearby stations alike}\par\nopagebreak
-Moran's I asks whether stations close together have similar zinc levels.
+Moran's I asks whether stations close together have similar zinc levels. Here every pair of stations counts, near pairs more than far ones. The answer, 0.174, is above the -0.017 of no pattern.
 \par\noindent{\sffamily\small\color{inkgrey}R (spdep, sf) job: Moran's I (moran.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_autocorrelation_of("zinc", x="east", y="north")
@@ -10671,7 +10751,7 @@ table.find_autocorrelation_of("zinc", x="east", y="north")
 \printedoutput{output/r_places_extremes/02_directions_nearby_places/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Neighbours as the nearest six}\par\nopagebreak
-\code{nearest=6} counts each station's six nearest stations as its neighbours.
+\code{nearest=6} counts only each station's six nearest stations as its neighbours. Moran's I rises from 0.174 to 0.445, because far stations no longer count. So always say which neighbours you chose.
 \par\noindent{\sffamily\small\color{inkgrey}R (spdep, sf) job: k nearest neighbours (knearneigh).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_autocorrelation_of("zinc", x="east", y="north", nearest=6)
@@ -10700,8 +10780,10 @@ The dots rise with distance and level off where nearby places are no longer alik
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table)
 chart.draw_variogram("zinc", x="east", y="north")
+chart.save("zinc_variogram.png")
 \end{lstlisting}
 \printedoutput{output/r_places_extremes/02_directions_nearby_places/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_places_extremes_02_directions_nearby_places_step07_zinc_variogram.pdf}\end{center}
 
 \begin{learnedbox}You can test directions on a circle, measure how alike nearby places are in several ways, and find and draw a variogram.\end{learnedbox}
 
@@ -10717,7 +10799,7 @@ Its 2 programs look at readings in time order: trend, steadiness, change points,
 
 \noindent{\sffamily\small\color{inkgrey}Program 1 of 2: \code{programs/r\_\allowbreak{}time\_\allowbreak{}series/01\_\allowbreak{}trend\_\allowbreak{}steadiness\_\allowbreak{}change\_\allowbreak{}points.\allowbreak{}py}}\par\medskip
 
-It tests a series of monthly visitors for a trend, for steadiness and for change points, and smooths it.
+It tests a series of monthly visitors for a trend and for steadiness, finds the day a river changed, and smooths a series.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table visitors: made-up monthly visitors to two museums over 12 years.
@@ -10729,7 +10811,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_time_series/01_trend_steadiness_change_points/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Is there a trend}\par\nopagebreak
-This keeps one museum. The Mann-Kendall test asks whether visitors go up or down over the years, and Sen's slope says how fast.
+This keeps one museum. The Mann-Kendall test asks whether visitors go up or down over the years, and Sen's slope says how fast. Each month is like the one before it and the season is still in, so the p-value is too small and the interval too narrow, as the answer says.
 \par\noindent{\sffamily\small\color{inkgrey}R (trend) job: the Mann-Kendall test and Sen's slope (mk.test, sens.slope).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.keep_rows_where("museum", is_equal_to="Harbour Museum")
@@ -10746,10 +10828,12 @@ table.check_steady_over_time("visitors", sorted_by="month")
 \printedoutput{output/r_time_series/01_trend_steadiness_change_points/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Where does the series change}\par\nopagebreak
-This finds the months where the average number of visitors jumps to a new level.
+A second, made-up practice table has the nitrate in a river on each day. The word finds the day the average jumps to a new level: at Station B it drops on 1 April 2025, when a new treatment works opened. Take a season out first; on the visitors this word would only find each summer.
 \par\noindent{\sffamily\small\color{inkgrey}R (changepoint) job: change point detection (cpt.mean).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-table.find_change_points_in("visitors", sorted_by="month")
+river = sdata.get_example("river")
+river.keep_rows_where("station", is_equal_to="Station B")
+river.find_change_points_in("nitrate", sorted_by="date")
 \end{lstlisting}
 \printedoutput{output/r_time_series/01_trend_steadiness_change_points/step04.txt}
 
@@ -10764,20 +10848,24 @@ table.show_first_rows(3)
 \printedoutput{output/r_time_series/01_trend_steadiness_change_points/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw the smooth line}\par\nopagebreak
-The dots are the months and the line is the LOESS smooth with its band.
+The dots are the months and the line is the LOESS smooth with its band. The line shows the slow growth and passes through the middle of the seasons.
 \par\noindent{\sffamily\small\color{inkgrey}R job: the LOESS line, for the chart (loess).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")
 chart.draw_smooth_line(test_method="loess", with_confidence_band=True)
+chart.save("visitors_loess.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_time_series_01_trend_steadiness_change_points_step06_visitors_loess.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A smoothing spline}\par\nopagebreak
-\code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}} draws a smoothing spline; \code{smoothness=\textquotedbl{}auto\textquotedbl{}} lets R choose how smooth.
+\code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}} draws a smoothing spline; \code{smoothness=\textquotedbl{}auto\textquotedbl{}} lets R choose how smooth. Here R chooses a line that follows every summer, because the months form a regular wave.
 \par\noindent{\sffamily\small\color{inkgrey}R job: smoothing splines (smooth.spline).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")
 chart.draw_smooth_line(test_method="spline", smoothness="auto")
+chart.save("visitors_spline.png")
 \end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_time_series_01_trend_steadiness_change_points_step07_visitors_spline.pdf}\end{center}
 
 \begin{learnedbox}You can test for a trend and for steadiness, find change points, and smooth a series with LOESS and with a spline.\end{learnedbox}
 
@@ -10806,7 +10894,7 @@ table.forecast("visitors", sorted_by="month", test_method="arima", order="automa
 \printedoutput{output/r_time_series/02_forecasts/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Exponential smoothing chosen by the data}\par\nopagebreak
-This keeps one museum. \code{trend=} and \code{season=} let R choose whether the forecast has a trend and a season.
+This keeps one museum. \code{trend=} and \code{season=} let R choose whether the forecast has a trend and a season. The answer says that the leftover errors still hold a pattern, so another method may do better; step 6 compares some.
 \par\noindent{\sffamily\small\color{inkgrey}R (forecast) job: automatic exponential smoothing (ets).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.keep_rows_where("museum", is_equal_to="Harbour Museum")
@@ -10825,13 +10913,15 @@ table.forecast("visitors", sorted_by="month", repeats_every="year", test_method=
 \printedoutput{output/r_time_series/02_forecasts/step04.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw a forecast}\par\nopagebreak
-The line is the past and the shaded part the next 12 months with their intervals.
+The line is the past. After it come the next 12 months, with their intervals as the shaded part.
 \par\noindent{\sffamily\small\color{inkgrey}R (forecast) job: the forecast, for the chart (forecast).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 chart = sdata.chart(table).draw_lines(x="month", y="visitors")
 chart.draw_forecast(steps_ahead=12, repeats_every="year")
+chart.save("visitors_forecast.png")
 \end{lstlisting}
 \printedoutput{output/r_time_series/02_forecasts/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_time_series_02_forecasts_step05_visitors_forecast.pdf}\end{center}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which forecast was best}\par\nopagebreak
 Each method forecasts the last months from the months before them, and the errors are compared.
@@ -10850,20 +10940,22 @@ numbers.forecast(steps_ahead=12, repeats_every=12)
 \end{lstlisting}
 \printedoutput{output/r_time_series/02_forecasts/step07.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A forecast helped by another column}\par\nopagebreak
-A second practice table has a machine signal and its vibration. \code{using=} lets the vibration help forecast the signal, checked on the last 12 readings.
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A forecast with a second column}\par\nopagebreak
+A second, made-up practice table has a machine signal and its vibration. \code{using=} gives the vibration to the model, and the second forecast leaves it out; both are checked on the last 12 readings. The average error (MAE) is 0.493 with the vibration and 0.466 without it, so here it does not make the forecast better.
 \par\noindent{\sffamily\small\color{inkgrey}R (forecast) job: ARIMA with extra columns (Arima with xreg).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 sensor = sdata.get_example("sensor")
 sensor.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],
                 check_on_last=12)
+sensor.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), check_on_last=12)
 \end{lstlisting}
 \printedoutput{output/r_time_series/02_forecasts/step08.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Cycles in readings at uneven times}\par\nopagebreak
-The Lomb-Scargle method finds the strongest cycles even when the readings are not evenly spaced.
+This keeps a random half of the readings, so the times between them are uneven. The Lomb-Scargle method still finds the strongest cycles, near 5, 20 and 50 a second.
 \par\noindent{\sffamily\small\color{inkgrey}R (lomb) job: the Lomb-Scargle periodogram (lsp).}\par\nopagebreak
 \begin{lstlisting}[style=py]
+sensor.keep_random_rows(500, with_seed=1)
 sensor.find_spectrum_of("signal", sorted_by="time", test_method="lomb-scargle")
 \end{lstlisting}
 \printedoutput{output/r_time_series/02_forecasts/step09.txt}

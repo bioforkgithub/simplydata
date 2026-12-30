@@ -37,6 +37,7 @@ chart.save("forest_lines.png")
 
 # ---- Step 4: Fit a curve that can bend
 # of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country.
+# The numbers in the printed formula are rounded, too much to work out a population from them by hand.
 # SciPy job: fitting a polynomial curve by least squares.
 table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")
 
@@ -52,14 +53,17 @@ table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="
 chart = sdata.chart(table)
 chart.draw_dots(x="year", y="population", colour="country")
 chart.fit_formula("population = a * exp(b * (year - 2000))")
+chart.put_legend_on_right()
 chart.save("population_curves.png")
 
 # ---- Step 7: Draw any formula as a curve
-# draw_curve() draws a formula you write, here your own guess of the growth, as a dashed line over the dots.
+# draw_curve() draws a formula you write, here your own guess for Applia, which had about 12 million people in
+# 2000. It is a dashed line over the dots of all four countries.
 # SciPy job: working out the formula at many places along x (for a distribution, from its SciPy curve).
 chart = sdata.chart(table)
-chart.draw_dots(x="year", y="population")
+chart.draw_dots(x="year", y="population", colour="country")
 chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)
+chart.put_legend_on_right()
 chart.save("population_guess.png")
 
 # ---- Step 8: Find the power that gives a bell shape

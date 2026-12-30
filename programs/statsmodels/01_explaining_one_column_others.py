@@ -16,15 +16,16 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks
+# and days away from school.
 # statsmodels job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
 
 # ---- Step 2: Explain one column by others
 # explain() fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says
-# how much the marks change, with its interval and p-value.
+# how much higher or lower the marks are on average, with its interval and p-value. It does not show that
+# homework or breakfast causes the difference.
 # statsmodels job: a linear model by least squares (OLS), from a formula made by patsy.
 table.explain("marks", using=["hours", "breakfast"])
 
@@ -35,10 +36,12 @@ table.add_predicted_column("marks", using=["hours", "breakfast"])
 table.show_first_rows(3)
 
 # ---- Step 4: Check the model
-# A model rests on a few rules: the leftovers should be bell-shaped, with the same spread everywhere. This
-# checks them.
+# A model rests on a few rules: the leftovers are bell-shaped and have the same spread everywhere, and the
+# rows do not depend on each other. The four pictures check the first two. The third is not met here, because
+# pupils share schools; chapter 12 has models for that.
 # statsmodels job: the residuals and their checks (OLS influence).
-table.check_model_of("marks", using=["hours", "breakfast"])
+checks = table.check_model_of("marks", using=["hours", "breakfast"])
+checks.save("model_checks.png")
 
 # ---- Step 5: The rows that pull the model most
 # Some pupils change the model more than others. This shows the rows that would move the effects most if they

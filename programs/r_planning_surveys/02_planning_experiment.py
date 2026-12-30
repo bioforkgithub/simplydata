@@ -17,30 +17,36 @@ import simplydata as sdata
 # ---- Step 1: A design table for an experiment
 # Two temperatures and two salinities, each pair 3 times, in a random order: this lists every run.
 # R (agricolae) job: a completely randomised design (design.ab).
-sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)
+plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)
+plan.show()
 
 # ---- Step 2: Runs in blocks
 # of_kind="randomised blocks" puts each full set of runs in its own block, such as one day, in a random order
 # inside the block.
 # R (agricolae) job: a randomised complete block design (design.ab with design="rcbd").
-sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,
-                        of_kind="randomised blocks", with_seed=1)
+plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,
+                               of_kind="randomised blocks", with_seed=1)
+plan.show()
 
 # ---- Step 3: A Latin square
 # Four varieties in a grid of rows and columns, each once in every row and every column.
 # R (agricolae) job: a Latin square design (design.lsd).
-sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)
+plan = sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)
+plan.show()
 
 # ---- Step 4: A split-plot design
 # Watering is hard to change, so it goes on big plots, and the varieties on smaller plots inside them.
 # R (agricolae) job: a split-plot design (design.split).
-sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,
-                        of_kind="split plot", whole_plots="irrigation", with_seed=1)
+plan = sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,
+                               of_kind="split plot", whole_plots="irrigation", with_seed=1)
+plan.show()
 
 # ---- Step 5: A randomisation list
-# 20 people go to group A or B in blocks of 4 or 6, so the groups stay the same size along the way.
+# At least 20 people go to group A or B in blocks of 4 or 6, so the groups stay about the same size along the
+# way. The last block is completed, so this list has 22 places.
 # R (blockrand) job: block randomisation (blockrand).
-sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+places = sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+places.show()
 
 
 # ---- What you learned

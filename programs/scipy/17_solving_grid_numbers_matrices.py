@@ -40,7 +40,8 @@ tall.solve_for([1, 2, 2], with_best_fit=True)
 # Some equations have a whole grid as the unknown. This solves a Lyapunov equation, used to check that a
 # system settles.
 # SciPy job: the Lyapunov equation (solve_continuous_lyapunov).
-sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])
+answer = sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])
+answer.show()
 
 # ---- Step 5: The eigenvalues
 # The eigenvalues say how much the grid stretches its special directions.

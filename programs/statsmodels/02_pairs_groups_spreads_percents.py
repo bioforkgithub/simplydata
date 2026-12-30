@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their homework, sleep, marks
+# and days away from school.
 # statsmodels job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -34,8 +34,9 @@ table.compare_each_pair_of("marks", for_each_group_in="class")
 table.compare_spreads_of("marks", for_each_group_in="class")
 
 # ---- Step 4: Compare a percent with a number
-# Did really more or fewer than half of the pupils pass?
-# statsmodels job: the exact binomial test (binomtest).
+# Did really more or fewer than half of the pupils pass? The test counts each pupil on its own. Pupils of one
+# school are alike, so the true interval is wider than the printed one.
+# SciPy job: the exact binomial test (binomtest).
 table.compare_percent_to("passed", value="yes", percent=50)
 
 # ---- Step 5: Fit a distribution to a column
@@ -46,8 +47,9 @@ fit = table.fit_distribution_to("hours", "gamma")
 fit.find_chance_that_value(is_above=8)
 
 # ---- Step 6: Values reported only as below a limit
-# A lab writes the detection limit when a reading is too small to measure. This small table of readings marks
-# those rows, and the word gives likely values for them.
+# A lab writes the detection limit when a reading is too small to measure, and this small made-up table marks
+# those rows. The word reads likely values from a line through the measured ones. They are good for averages
+# and spreads, not one by one: two of the three values marked below 1.0 come out above it.
 # statsmodels job: regression on order statistics (ROS).
 lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
                    "below_limit": [True, True, True, False, True, False, False, True, False, False]})

@@ -22,15 +22,18 @@ table.show_first_rows(3)
 
 # ---- Step 2: Survival with age allowed for
 # The groups may differ in age. allowing_for= gives the survival each group would have if both had the ages of
-# all patients.
+# all patients, here after 365 days.
 # R (survival, adjustedCurves, riskRegression) job: adjusted survival curves (adjustedsurv).
-table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", allowing_for=["age"], at_time_points=[365])
+adjusted = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                         allowing_for=["age"], at_time_points=[365])
+adjusted.show()
 
 # ---- Step 3: Draw the adjusted survival curves
 # The same curves with age allowed for, one line for each treatment.
 # R (survival, adjustedCurves, riskRegression) job: adjusted survival curves, for the chart (adjustedsurv).
 chart = sdata.chart(table)
 chart.draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])
+chart.save("adjusted_survival.png")
 
 # ---- Step 4: A life table
 # A life table counts the patients alive, dying and leaving in each year, instead of at each death.

@@ -42,8 +42,8 @@ sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percent
 sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percents=[30, 40], test_method="freedman")
 
 # ---- Step 6: How many for a yes-or-no model
-# outcome="yes or no" plans a logistic regression: half the people with the outcome, and an odds ratio of 1.5
-# for the dose.
+# outcome="yes or no" plans a logistic regression: half the people have the outcome, and each standard
+# deviation more of the dose multiplies the odds by 1.5. power=0.95 asks for a 95 % chance of finding that.
 # R (pwrss) job: sample sizes for logistic regression (power.z.logistic).
 sdata.find_how_many_needed(for_test="explain", outcome="yes or no", using=["dose"], percents=[50],
                            effect_size=1.5, power=0.95)

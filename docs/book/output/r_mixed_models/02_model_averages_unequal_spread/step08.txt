@@ -1,10 +1,10 @@
-Explaining "density" from "hour" (75 rows in 3 "flask" groups, with neighbouring rows in "hour" order alike inside each group). Each effect below holds the other columns fixed:
-  intercept: 0.0298, the expected "density" when every number column is 0.
-  hour: each 1 more "hour" goes with 0.0510 more "density" (95 % CI 0.0411 to 0.0608); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-Spread (standard deviation) between and within the "flask" groups: the starting level of each group 9.99e-06; what is left over (residual) 0.171.
-Note: a spread between the "flask" groups is about 0, so the data cannot tell the groups apart once neighbouring rows are alike; the model then gives about the same effects as without grouped_by=.
-Neighbours: rows next to each other in "hour" order inside a group have a correlation of 0.947 (R intervals() could not give one: its approximate covariance matrix is not usable, often when a spread of the groups is about 0 or the correlation is near 1 or -1); rows further apart are less alike (AR(1): the correlation to the power of the number of steps).
-Against the same mixed model without this part: AIC -196 against -49.9 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 148, df = 1): fewer than 1 in 10,000 studies would show this much if neighbouring rows were truly not alike (p < 0.0001).
-Method: linear mixed model, as R nlme::lme(density ~ hour, random = ~ 1 | flask, correlation = corAR1(form = ~ hour | flask), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects).
-"hour" is evenly spaced inside the groups, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata would use corCAR1, which allows for the size of each gap.
+"month_number" numbers the rows from 0 (separately for each museum), in the order the rows are in now.
+Explaining "visitors" from "month_number" (288 rows in 2 "museum" groups, with neighbouring rows in "month_number" order alike inside each group). Each effect below holds the other columns fixed:
+  intercept: 915, the expected "visitors" when every number column is 0.
+  month_number: each 1 more "month_number" goes with 4.85 more "visitors" (95 % CI 2.95 to 6.74); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+Spread (standard deviation) between and within the "museum" groups: the starting level of each group 611; what is left over (residual) 225.
+Neighbours: rows next to each other in "month_number" order inside a group have a correlation of 0.836 (95 % CI 0.750 to 0.894); rows further apart are less alike (AR(1): the correlation to the power of the number of steps).
+Against the same mixed model without this part: AIC 3597 against 3913 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 319, df = 1): fewer than 1 in 10,000 studies would show this much if neighbouring rows were truly not alike (p < 0.0001).
+Method: linear mixed model, as R nlme::lme(visitors ~ month_number, random = ~ 1 | museum, correlation = corAR1(form = ~ month_number | museum), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects).
+"month_number" is evenly spaced inside the groups, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata would use corCAR1, which allows for the size of each gap.
 A link does not show that one thing causes the other.
