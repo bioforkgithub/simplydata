@@ -112,3 +112,28 @@ def test_no_such_note_when_the_effect_is_settled(engine, capsys):
     x = np.arange(40.0)  # steep: the first rows are predicted below 1e-8, the last ones settle the slope
     make({"x": x, "y": np.round(np.exp(0.8 * x - 24)).astype(int)}, engine).explain("y", using=["x"], outcome="counts")
     assert "cannot be trusted" not in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- an infinite value has no p-value from resampling
+def test_no_p_value_from_resampling_an_infinite_value(engine, capsys):
+    data = make({"v": [1, 2, np.inf, 4, 5, 6.0], "w": [2, 3, 4, 5, 6, 8.0], "g": list("aaabbb")}, engine)
+    results = [data.make_copy().compare_averages_of("v", for_each_group_in="g", p_value_by="shuffling"),
+               data.make_copy().compare_before_and_after("v", "w", p_value_by="shuffling"),
+               data.make_copy().compare_average_to("v", 3, p_value_by="bootstrap")]
+    out = capsys.readouterr().out
+    assert out.count("The p-value cannot be worked out") == 3
+    assert "p < 0.0001" not in out and "exact" not in out
+    assert all(np.isnan(r.as_pandas()["p-value"].iloc[0]) for r in results)
+    with pytest.raises(SimplydataError, match="nothing to draw"):
+        data.make_copy().compare_average_to("v", 3, p_value_by="bootstrap", with_picture=True)
+
+
+def test_shuffling_without_infinite_values_equals_scipy(engine, capsys):
+    from scipy import stats
+
+    table = make({"v": [1, 2, 3, 4, 5, 6.0], "g": list("aaabbb")}, engine)
+    found = table.compare_averages_of("v", for_each_group_in="g", p_value_by="shuffling").as_pandas()
+    want = stats.permutation_test(([1, 2, 3], [4, 5, 6]), lambda x, y, axis: np.mean(x, axis=axis) - np.mean(y, axis=axis),
+                                  vectorized=True).pvalue
+    assert found["p-value"].iloc[0] == want == 0.1
+    assert "the p-value is exact" in capsys.readouterr().out

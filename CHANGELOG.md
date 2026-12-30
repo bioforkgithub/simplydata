@@ -14,6 +14,7 @@ Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
   together (10**18 + 50, 10**18 + 100) became one group, which gave other effects; ordinary ids give the same numbers.
 - `explain()`: risk ratios with a group without a single yes, and rate ratios with a group whose counts are all 0, have
   no end (1.16e+14 times as high, p < 0.0001). A note now says that they cannot be trusted, as for odds ratios.
+- `p_value_by="shuffling"` and `"bootstrap"` give no p-value when a column holds an infinite value (p < 0.0001 before).
 
 ### Fixed: statistics on unusual data (2026-12-30)
 
