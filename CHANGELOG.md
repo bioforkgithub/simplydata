@@ -190,6 +190,62 @@ A check of every page. No result, default or word changes. Tests: tests/test_sta
   and the note says that `chart.draw_smooth_line()` is another smoother than the model's curve.
 - The cut-points of ordered groups say that group columns are at their baseline.
 
+### Fixed: statistics on unusual data (2026-12-30)
+
+Each repaired case was checked beside R 4.6.2, SciPy or pandas; results that were right are the same as before. Tests:
+tests/test_table_stat_tests.py, test_s1_risks.py, test_s1_equivalence.py, test_table_summaries.py, test_time_series.py
+and test_power.py.
+
+- `compare_before_and_after()` on two yes/no columns in which no row changed said p < 0.0001 (chi-square = infinite). It
+  stops now: there is no change to test (R `mcnemar.test()` gives NaN). With as many changes one way as the other it
+  makes no continuity correction, as R: 5 and 5 changes give chi-square 0 and p = 1, not 0.1 and 0.752.
+- Groups that are written the same way in one pandas column (the number 1 and the text "1") took each other's place, so
+  `compare_risks()`, `compare_rates()`, `find_rate_of()`, the MANOVA, the size of an effect, mixed models, robust errors
+  and strata lost rows or a group. They stop now and say how to make the column one kind.
+- Values that are all the same decimal (0.1, 0.1, 0.1), and changes that differ only by rounding, gave t = -4.56e+15 and
+  "fewer than 1 in 10,000 studies". The t-tests, and `same_within=` on averages, stop where R `t.test()` stops ("data are
+  essentially constant"), and Welch's ANOVA, the one-way ANOVA, Tukey's and Levene's tests stop as they did for whole
+  numbers; Yuen's test stops where R `WRS2::yuen()` gives NaN. Numbers whose squares
+  do not fit a computer number (around 1e200 or 1e-170) stop with that reason.
+- A group that skipping empty cells takes away whole is named in a note ("every row of "C" ...").
+- `compare_counts_to()` names the declared categories that have 0 rows and are not counted; the number is unchanged.
+- `find_rate_of()` and `compare_rates()` stop with advice when the time of a group adds up to 0 (a raw ZeroDivisionError
+  before). An infinite value in a Pearson correlation (also with `rows_back=`), a canonical correlation, a MANOVA, Box's
+  M or a test of a bell shape, columns that repeat each other in a canonical correlation, and a Kruskal-Wallis test on
+  equal values stop with advice too.
+- The correlation with `rows_back=` says that one column "follows" the other only when that shift is outside the band
+  of random noise, and says so when a date column is not in order and `sorted_by=` is not given.
+- `find_total_of()` and `find_percent_of_rows_where()` (shares of a total) say when a total of whole
+  numbers does not fit and pandas or Polars therefore gives a wrong number.
+- `sdata.table()` on a pandas table with two columns of one name gives advice, not a raw DuplicateError.
+- `check_model_of()`: the p-value of the Goldfeld-Quandt test is R `lmtest::gqtest()`'s. statsmodels takes its two
+  degrees of freedom the wrong way round, which changed the p-value when the number of rows is odd (stackloss, 21 rows:
+  0.920 before, 0.931 now). Test: tests/test_statsmodels_batch2.py; the explained difference in validation/ is gone.
+- `compare_matched_columns()` when every row puts the columns in the same order, and `compare_averages_of(based_on="ranks")`
+  when all values inside every group are the same: the test runs with its effect size, and a note says why there is no
+  interval (before, a raw R error from effectsize's bootstrap). Tests: tests/test_s1_part_a.py, test_table_stat_tests.py.
+- `compare_averages_of()` with three or more groups: a note when R effectsize's interval does not hold the value of
+  omega-squared or epsilon-squared itself (for example 0.00305 with 0 to 0). The numbers are R's and have not changed.
+- `find_risk_over_time()` and `chart.draw_risk_curves()` with `competing_with=` and a column that holds only one group:
+  the chances of that group, the same as without groups. Before, an empty table with "no events of any kind", and a
+  flat curve at 0. Test: tests/test_s3b3_survival.py.
+- Survey answers (`use_survey_design()`): the average, total, median, percentile or percent of a group without a filled
+  value stays empty, with a note (before: 0 with 0 to 0); `compare_averages_of()` and `explain()` stop when the values
+  are constant (before: a difference of rounding size with p < 0.0001); in `explain()`, text columns whose values are
+  digits keep their own names, with 11 or more columns no estimate stands under the name of another column, and empty
+  text cells are no longer a group called "nan" (pandas). Tests: tests/test_s3d1_planning_surveys.py.
+- Survey answers: groups such as 1 and "1" stop with advice (they were merged); `explain()` names a column that adds
+  nothing (R leaves it out without a word); a note where no row or every row of a group is a yes, because R's interval
+  then has next to no width; plain advice instead of R's raw text for infinite values, one group, one cluster and
+  population sizes smaller than the sample. Tests: tests/test_s3d1_planning_surveys.py.
+- `find_survival_over_time(allowing_for=)`, `compare_survival(competing_with=)` and `find_risk_over_time()`: plain advice
+  instead of R's raw text for infinite values, a column with one value and a single group. Test:
+  tests/test_s3b3_survival.py.
+- Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
+  that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
+  `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
+  `sdata.find_how_many_needed()` takes a NumPy whole number; the example in a MANOVA message uses a table that exists.
+
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6

@@ -346,7 +346,7 @@ ENTRIES = [
             "flag a problem. The Breusch-Pagan test gives chi-square = 13.9 with 1 degree of freedom. If the spread "
             "were truly even, a chi-square this big or bigger would turn up in fewer than 1 in 1000 studies "
             "(p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: "
-            "Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's "
+            "Goldfeld-Quandt (p = 0.049), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's "
             "specification test asks about the form and the spread together. The Breusch-Godfrey, ARCH and OLS-CUSUM tests do not "
             "flag. So there is no clear sign that next-door days are alike, though that does not prove they are "
             "not. The flags point to uneven spread. The Goldfeld-Quandt and Rainbow tests read the days in date "

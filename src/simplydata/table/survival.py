@@ -54,7 +54,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
-from .stat_tests import _label, _list_words, _num, _p_shown, _skipped_note, _whole
+from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _p_shown, _skipped_note, _whole
 from .summaries import _p_clause, _p_sentence
 
 Z95 = 1.959963984540054  # qnorm(0.975)
@@ -503,15 +503,16 @@ def _r_vector(values) -> str:
 
 # ---------------------------------------------------------------------------- the words
 class SurvivalWords:
-    def _survival_data(self, step, time, event, extra=(), example="", value=None, followed_from=None):
+    def _survival_data(self, step, time, event, extra=(), example="", value=None, followed_from=None,
+                       for_each=None):
         """time (floats), event (bools), the used columns as lists, the value that counts as the event, and the
         start times of followed_from= (None without it). Rows with an empty cell in any of these columns are
         skipped with a note (an empty start time is refused: silence would hide a data error)."""
-        times, kept, entries, rows = self._survival_rows(step, time, event, extra, example, followed_from)
+        times, kept, entries, rows = self._survival_rows(step, time, event, extra, example, followed_from, for_each)
         events, yes = read_event(kept[event], event, value, time)
         return times, events, kept, yes, entries
 
-    def _survival_rows(self, step, time, event, extra, example, followed_from=None):
+    def _survival_rows(self, step, time, event, extra, example, followed_from=None, for_each=None):
         _need(step, "time=", time, example)
         _need(step, "event=", event, example)
         if followed_from is not None:
@@ -535,6 +536,10 @@ class SurvivalWords:
         if not keep:
             raise SimplydataError(f"{step}() found no rows with {_list_words(repr(c) for c in columns)} all filled in.")
         kept = {c: [values[c][i] for i in keep] for c in columns}
+        for c in extra:
+            filled = [None if is_empty(v) else v for v in values[c]]
+            if c == for_each or not all(v is None or _is_number(v) for v in filled):  # a column of groups
+                _lost_groups_note(c, filled, kept[c])
         times = check_time(kept[time], time)
         entries = check_entry(kept[followed_from], times, followed_from, time, keep) if followed_from else None
         return times, kept, entries, keep
@@ -546,7 +551,8 @@ class SurvivalWords:
                 f'followed {start}without the event until their "{time}" (censored).')
 
     @staticmethod
-    def _group_codes(keys):
+    def _group_codes(name, keys):
+        _labels_apart(name, set(keys))
         order = group_order(keys)
         place = {k: i for i, k in enumerate(order)}
         return [_label(k) for k in order], np.array([place[k] for k in keys])
@@ -585,6 +591,8 @@ class SurvivalWords:
     @staticmethod
     def _strata(kept, columns):
         """The stratum of each row: the combination of the allowing_for= columns, and its name."""
+        for c in columns:
+            _labels_apart(c, set(kept[c]))
         labels = [" / ".join(_label(kept[c][i]) for c in columns) for i in range(len(kept[columns[0]]))]
         names = group_order(labels)
         place = {k: i for i, k in enumerate(names)}
@@ -659,9 +667,9 @@ class SurvivalWords:
                                   'for_each_group_in="treatment", allowing_for=["age"])')
         extra = ([for_each_group_in] if for_each_group_in else []) + allowing
         times, events, kept, yes, entries = self._survival_data(step, time, event, extra, example, value,
-                                                                followed_from)
+                                                                followed_from, for_each_group_in)
         if for_each_group_in:
-            names, codes = self._group_codes(kept[for_each_group_in])
+            names, codes = self._group_codes(for_each_group_in, kept[for_each_group_in])
         else:
             names, codes = [None], np.zeros(len(times), dtype=int)
         print(self._event_sentence(event, yes, events, time, followed_from))
@@ -926,8 +934,8 @@ class SurvivalWords:
             raise SimplydataError("average_time_up_to= works without allowing_for= and followed_from= (R survRM2 "
                                   "takes neither).")
         times, events, kept, yes, entries = self._survival_data(step, time, event, [for_each_group_in] + allowing,
-                                                                example, value, followed_from)
-        names, codes = self._group_codes(kept[for_each_group_in])
+                                                                example, value, followed_from, for_each_group_in)
+        names, codes = self._group_codes(for_each_group_in, kept[for_each_group_in])
         k = len(names)
         if k < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in "{for_each_group_in}"; it found only "{names[0]}".')
@@ -1033,9 +1041,9 @@ class SurvivalWords:
         """compare_survival(value=, competing_with=): Gray's test of the chance of the event between groups."""
         from .survival_r import grays_test
 
-        times, kept, _, _ = self._survival_rows(step, time, event, [for_each] + allowing, example)
+        times, kept, _, _ = self._survival_rows(step, time, event, [for_each] + allowing, example, for_each=for_each)
         states, kinds, others = read_states(kept[event], event, value, competing_with, time, step)
-        names, codes = self._group_codes(kept[for_each])
+        names, codes = self._group_codes(for_each, kept[for_each])
         if len(names) < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in "{for_each}"; it found only "{names[0]}".')
         if not (states == 1).any():
@@ -1086,6 +1094,7 @@ class SurvivalWords:
                 columns.append(values)
                 names.append((column, None, None))
                 continue
+            _labels_apart(column, set(values))
             keys = [bool(v) if isinstance(v, (bool, np.bool_)) else str(v) for v in values]
             order = group_order(keys)
             if len(order) < 2:

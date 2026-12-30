@@ -116,3 +116,17 @@ def test_same_within_errors(groups):
         groups.compare_averages_of("v", for_each_group_in="g", same_within=[1, 5])
     with pytest.raises(SimplydataError, match="2 groups"):
         groups.compare_averages_of("v", for_each_group_in="g", same_within=1, based_on="ranks")
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30 (fails on 365a97a)
+def test_constant_values_are_not_called_the_same_within_a_margin():
+    # R stops: t.test(rep(0.1, 3), rep(0.2, 3), mu = -5, alternative = "greater"): "data are essentially constant"
+    before = [1.1, 2.2, 3.3, 4.4, 5.7]
+    groups = make_table({"g": ["A"] * 3 + ["B"] * 3, "v": [0.1] * 3 + [0.2] * 3})
+    changes = make_table({"b": before, "a": [v + 0.1 for v in before]})
+    for call in (lambda: groups.compare_averages_of("v", for_each_group_in="g", same_within=5),
+                 lambda: groups.compare_averages_of("v", for_each_group_in="g", same_within=5, not_lower="A"),
+                 lambda: changes.compare_before_and_after("b", "a", same_within=5),
+                 lambda: make_table({"v": [0.1] * 3}).compare_average_to("v", 0.2, same_within=5)):
+        with pytest.raises(SimplydataError, match="essentially constant"):
+            call()

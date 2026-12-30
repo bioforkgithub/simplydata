@@ -377,7 +377,9 @@ ENTRIES = [
         """},
         compare="result", fields=("value", "p-value"), tolerance=1e-10,
         choices=("statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) "
-                 "+ 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. "
+                 "+ 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle, its "
+                 "p-value as R lmtest::gqtest() (statsmodels 0.15 takes its two degrees of freedom the wrong way "
+                 "round, so its own p-value differs when the number of rows is odd). "
                  "The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive_olsresiduals() "
                  "from row k on, all n - k of them, with a one-sample t-test, the same test). statsmodels 0.15 "
                  "linear_harvey_collier() takes its t-test from index 3 whatever the number of model values k, so its "

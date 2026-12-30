@@ -33,6 +33,13 @@ def _call(code, packages, what, python_note=None, **values):
     return r_call(code, what=what, python_note=python_note, **values)
 
 
+def _no_infinite_time(time) -> None:
+    """R stops with a raw text at an infinite time in these models and tests."""
+    from .stat_tests import _no_infinite
+
+    _no_infinite("time=", time, "it cannot be used here")
+
+
 def _codes(groups):
     """Group labels as text for R, in simplydata's order (factor levels kept as given)."""
     return np.array([str(g) for g in groups], dtype=object)
@@ -44,6 +51,11 @@ def risk_curves(time, state, kinds, groups=None, levels=None, at=None):
     (Aalen-Johansen, log-scale 95 % intervals as R's default). state: 0 = followed without an event
     (censored), 1, 2, ... = the kinds of event, in the order of kinds. at: the times to read (summary(times=,
     extend = TRUE)); None reads every event time."""
+    if at is not None and not np.isfinite(at).all():
+        from .._errors import SimplydataError
+
+        raise SimplydataError("at_time_points= has an infinite time; give times that rows were followed for, for example "
+                              "at_time_points=[365, 730].")
     values = {"time": np.asarray(time, dtype=float), "state": np.asarray(state, dtype=float)}
     labels = ", ".join(f"'k{i}'" for i in range(1, len(kinds) + 1))
     code = (f"st <- factor(state, levels = 0:{len(kinds)}, labels = c('censored', {labels})); ")
@@ -66,11 +78,14 @@ def risk_curves(time, state, kinds, groups=None, levels=None, at=None):
     out = _call(code, SURVIVAL, "The chance of each kind of event over time (R survival::survfit, Aalen-Johansen)",
                 python_note="statsmodels CumIncidenceRight gives the same estimates, without intervals", **values)
     n = len(np.atleast_1d(out["time"]))
+    strata = [str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else []
+    if groups is not None and not strata:  # survfit(... ~ g) names no strata when g has one group
+        strata = [str(levels[0])] * n
     shaped = {k: np.asarray(out[k], dtype=float).reshape(n, len(kinds), order="F") if n else np.zeros((0, len(kinds)))
               for k in ("events", "risk", "low", "high")}
     return dict(time=np.atleast_1d(np.asarray(out["time"], dtype=float)),
                 at_risk=np.atleast_1d(np.asarray(out["at_risk"], dtype=float)),
-                strata=[str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else [], **shaped)
+                strata=strata, **shaped)
 
 
 def grays_test(time, state, groups, levels, strata=None):
@@ -78,6 +93,7 @@ def grays_test(time, state, groups, levels, strata=None):
     strata, cencode = 0)$Tests. Gives {kind code: (statistic, p, df)}."""
     values = {"time": np.asarray(time, dtype=float), "state": np.asarray(state, dtype=float),
               "g": _codes(groups), "g_levels": np.array([str(v) for v in levels], dtype=object)}
+    _no_infinite_time(values["time"])
     code = "g <- factor(g, levels = g_levels); "
     if strata is not None:
         values["s"] = _codes(strata)
@@ -185,6 +201,19 @@ def adjusted_curves(time, event, groups, levels, columns, at=None):
     event time."""
     values = {"time": np.asarray(time, dtype=float), "event": np.asarray(event, dtype=float),
               "g": _codes(groups), "g_levels": np.array([str(v) for v in levels], dtype=object)}
+    from .._errors import SimplydataError
+    from .stat_tests import _no_infinite
+
+    _no_infinite_time(values["time"])
+    if len(levels) < 2:
+        raise SimplydataError(f'allowing_for= adjusts the curves of at least 2 groups; there is only "{levels[0]}". Leave '
+                              "allowing_for= out.")
+    for name, (column, is_text) in columns.items():
+        if len({str(v) for v in column} if is_text else set(column)) < 2:
+            raise SimplydataError(f'"{name}" has the same value in every row, so there is nothing to allow for. Leave it '
+                                  "out of allowing_for=.")
+        if not is_text:
+            _no_infinite(name, np.asarray(column, dtype=float), "the curves cannot be adjusted for it")
     parts = ["time = time", "event = event", "group = factor(g, levels = g_levels)"]
     for i, (_, (column, is_text)) in enumerate(columns.items()):
         values[f"c{i}"] = _codes(column) if is_text else np.asarray(column, dtype=float)

@@ -36,17 +36,42 @@ _R = {
 }
 
 
-def effect_size(kind: str, level=95, **values) -> dict:
+NO_SPREAD = "Note: no interval for {name}: {why}, so there is no spread to make an interval from."
+
+
+# R effectsize 1.0.3 .es_aov_simple() turns omega-squared itself (not the F of the data) into an F for the interval, and
+# .get_ncp_F() sets an end to 0 when that F is below what groups that are truly alike usually give.
+_OUTSIDE = {
+    "omega-squared": "R effectsize works it out from omega-squared itself, and for a share this close to 0 it puts the "
+                     "upper end at or near 0",
+    "epsilon-squared": "it comes from resampling the rows, and repeated rows often make the groups look further apart "
+                       "than they are",
+}
+
+
+def outside_note(name: str, found: dict) -> list:
+    """One sentence, in a list, when R's interval does not hold the value it belongs to; otherwise an empty list."""
+    value, low, high = found["value"], found["low"], found["high"]
+    slack = 1e-9 * max(abs(value), 1.0)
+    if math.isnan(value) or math.isnan(low) or math.isnan(high) or low - slack <= value <= high + slack:
+        return []
+    return [f"Note: this interval does not hold the value of {name} itself: {_OUTSIDE[name]}. It is not a sign of "
+            "precision, so do not read it as exact."]
+
+
+def effect_size(kind: str, level=95, with_interval=True, **values) -> dict:
     """{value, low, high, note}: R effectsize's estimate and two-sided interval at level % (95 by default; R
     effectsize's own ci = level / 100, never rescaled here).
 
     note is "" when R gave the answer, otherwise a one-line note saying how to add it (value,
-    low and high are then NaN)."""
+    low and high are then NaN). with_interval=False: the value alone, for data on which effectsize's bootstrap has no
+    spread (its interval then stops with an R error)."""
     from .._r import RMissing, r_call
 
     expression, column, name = _R[kind]
-    expression = expression.replace("ci = 0.95", f"ci = {level / 100!r}")
-    code = f"es <- as.data.frame({expression}); list(value = es[[{column!r}]], low = es$CI_low, high = es$CI_high)"
+    expression = expression.replace("ci = 0.95", f"ci = {level / 100!r}" if with_interval else "ci = NULL")
+    limits = "low = es$CI_low, high = es$CI_high" if with_interval else "low = NA_real_, high = NA_real_"
+    code = f"es <- as.data.frame({expression}); list(value = es[[{column!r}]], {limits})"
     try:
         found = r_call(code, packages=("effectsize",), what=f"{name} with its {level:g} % interval (R effectsize)",
                        **values)

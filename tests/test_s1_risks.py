@@ -340,3 +340,45 @@ def test_sdata_rates_names(capsys):
     # R: poisson.test(16, 1600)$estimate * 1000
     assert rates.loc["ward B", "rate"] == pytest.approx(10.0, rel=REL)
     assert rates.loc["ward B", "per"] == "1000 units of time"
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30 (each test fails on 365a97a)
+def test_groups_written_the_same_way_stop_instead_of_losing_rows():
+    table = make_table(pd.DataFrame({"g": pd.Series([1] * 5 + ["1"] * 5, dtype=object), "band": ["a", "b"] * 5,
+                                     "yn": ["yes", "no", "yes", "yes", "no"] * 2, "events": [1, 2, 3, 2, 2] * 2,
+                                     "days": [10.0] * 10}))
+    for call in (lambda: table.compare_risks("yn", for_each_group_in="g"),
+                 lambda: table.compare_risks("yn", for_each_group_in="band", allowing_for="g"),
+                 lambda: table.compare_rates("events", time="days", for_each_group_in="g"),
+                 lambda: table.find_rate_of("events", time="days", for_each_group_in="g")):
+        with pytest.raises(SimplydataError, match="written the same way"):
+            call()
+
+
+def test_a_group_followed_for_no_time_stops_with_advice(engine):
+    frame = pd.DataFrame({"g": ["A", "A", "B", "B"], "events": [1, 2, 0, 3], "days": [10, 20, 0, 0]})
+    pl = pytest.importorskip("polars") if engine == "polars" else None
+    table = make_table(frame if pl is None else pl.from_pandas(frame))
+    for word in (table.find_rate_of, table.compare_rates):
+        with pytest.raises(SimplydataError, match='"days" adds up to 0 in "B"'):
+            word("events", time="days", for_each_group_in="g")
+    with pytest.raises(SimplydataError, match='"days" adds up to 0, so there is no rate'):
+        table.keep_rows_where("g", is_equal_to="B").find_rate_of("events", time="days")
+
+
+def test_several_comparisons_say_that_their_p_values_are_not_adjusted(engine, capsys):
+    frame = pd.DataFrame({"g": ["a", "b", "c"] * 10, "yn": ["yes", "no", "yes", "no", "no"] * 6, "events": [1, 2, 3] * 10,
+                          "days": [5.0] * 30})
+    pl = pytest.importorskip("polars") if engine == "polars" else None
+    table = make_table(frame if pl is None else pl.from_pandas(frame))
+    table.compare_risks("yn", for_each_group_in="g", against="a")
+    said = capsys.readouterr().out
+    assert "these are 2 comparisons, each with a p-value of its own; the p-values are not adjusted" in said
+    advice = 'table.compare_each_pair_of("yn", for_each_group_in="g", based_on="percents", value=\'yes\')'
+    assert advice in said
+    eval(advice)
+    rates = table.compare_rates("events", time="days", for_each_group_in="g", against="a")
+    assert "the p-values are not adjusted" in capsys.readouterr().out
+    assert rates.add_adjusted_p_value_column("adjusted").as_pandas()["adjusted"].notna().sum() == 2
+    sdata.compare_risks(events=[5, 9], out_of=[20, 20])
+    assert "not adjusted" not in capsys.readouterr().out

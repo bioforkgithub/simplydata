@@ -8451,8 +8451,9 @@ BASIS["table.check_model_of sorted_by="] = _b(
     ("breusch1978", "godfrey1978", "engle1982", "ploberger1992", "hansen1992", "sm_bg"), "P3", "", "convention")
 BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)'] = _b(
     "statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R "
-    "lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is "
-    "R lmtest::harvtest(); without R the same test is worked out from statsmodels' recursive residuals (a one-sample "
+    "lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle, its p-value as R "
+    "lmtest::gqtest() (statsmodels 0.15 takes its two degrees of freedom the wrong way round, so its own p-value "
+    "differs when the number of rows is odd). The Harvey-Collier test is R lmtest::harvtest(); without R the same test is worked out from statsmodels' recursive residuals (a one-sample "
     "t-test of all n - k of them, k the number of model values). statsmodels 0.15 linear_harvey_collier() leaves out "
     "the first 3 whatever k is, so its answer is the same as R's only for a model with exactly 3 values.",
     "With sorted_by= the rows are put in that order first.",

@@ -13,7 +13,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words
+from .stat_tests import _label, _labels_apart, _list_words
 from .summaries import _p_sentence
 
 AF_SHOW = "attributable fractions"
@@ -155,14 +155,14 @@ def _cells(table, step, events, time, for_each, band_column, example):
     for c in (events, time):
         if not table._frame.schema[c].is_numeric():
             raise SimplydataError(f'{step}() needs numbers in "{c}".\nFor example, {example}')
-    kept = table._two_columns_frame(step, names, example)
+    kept = table._two_columns_frame(step, names, example, groups=for_each)
     ev = kept[events].to_numpy().astype(float)
     tm = kept[time].to_numpy().astype(float)
     if (ev < 0).any() or (ev != np.round(ev)).any():
         raise SimplydataError(f'"{events}" should hold counts of events: whole numbers of 0 or more.')
     if (tm < 0).any():
         raise SimplydataError(f'"{time}" should hold times of 0 or more (such as person-years).')
-    band_of = np.array([_label(b) for b in kept[band_column].to_list()], dtype=object)
+    band_of = np.array(_labels_apart(band_column, kept[band_column].to_list()), dtype=object)
     group_of = (np.array([_label(g) for g in kept[for_each].to_list()], dtype=object) if for_each is not None
                 else np.array(["all rows"] * len(ev), dtype=object))
     order = sorted(set(kept[band_column].to_list()), key=lambda k: (str(type(k)), k))

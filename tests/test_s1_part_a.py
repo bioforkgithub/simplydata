@@ -72,6 +72,28 @@ def test_friedman(wide, capsys, needs_r):
     assert "about 6 of 100 studies" in out and "95 % bootstrap CI, R seed 1" in out
 
 
+@pytest.mark.parametrize("test_method", [None, "quade"])
+def test_rows_in_the_same_order_give_w_without_an_interval(engine, capsys, needs_r, test_method):
+    # R effectsize::kendalls_w(m, ci = 0.95) stops here ("arguments imply differing number of rows: 1, 0"): every
+    # bootstrap sample is the same. With ci = NULL it gives W = 1. friedman.test(m): 12, df 2, p = exp(-6).
+    alike = make({"a": [1, 2, 3, 4, 5, 6], "b": [11, 12, 13, 14, 15, 16], "c": [21, 22, 23, 24, 25, 27]}, engine)
+    got = row(alike.compare_matched_columns("a", "b", "c", **({"test_method": test_method} if test_method else {})))
+    if test_method is None:
+        assert got["statistic"] == pytest.approx(12, rel=REL) and got["p-value"] == pytest.approx(np.exp(-6), rel=REL)
+    assert got["effect size"] == pytest.approx(1, rel=REL)
+    assert np.isnan(got["effect size 95 % CI low"]) and np.isnan(got["effect size 95 % CI high"])
+    out = capsys.readouterr().out
+    assert "Kendall's W = 1" in out and "bootstrap CI" not in out and "nan" not in out.lower()
+    assert ("Note: no interval for Kendall's W: every row puts the columns in the same order, so there is no spread "
+            "to make an interval from.") in out
+
+
+def test_columns_that_are_the_same_in_every_row_stop(engine):
+    # R friedman.test(cbind(1:3, 1:3, 1:3)): chi-squared = NaN
+    with pytest.raises(SimplydataError, match="nothing to compare"):
+        make({"a": [1, 2, 3], "b": [1, 2, 3], "c": [1, 2, 3]}, engine).compare_matched_columns("a", "b", "c")
+
+
 def test_friedman_without_r_still_tests(wide, capsys, monkeypatch):
     from simplydata import _r
 

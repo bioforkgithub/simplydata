@@ -77,7 +77,7 @@ def _cases(Case):
                   "residuals from row k on with a one-sample t-test, the same test): statsmodels' own "
                   "linear_harvey_collier() takes its t-test from index 3 of the recursive residuals whatever the "
                   "number of model values k, so it agrees only when k = 3."),
-        # 2.3 and 2.6: where statsmodels (the parent) and R lmtest differ, and why (explained differences)
+        # 2.3 and 2.6: where statsmodels (the parent) and R lmtest differ, and why (an explained difference)
         Case("table.check_model_of", "show=\"numbers\": Rainbow, Goldfeld-Quandt and Harvey-Collier on Brownlee's "
                                      "21 days of a plant oxidising ammonia, where statsmodels and R lmtest differ",
              "stackloss", "real data", option='show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)',
@@ -94,8 +94,9 @@ def _cases(Case):
                  X = sm.add_constant(data[["air_flow", "water_temp", "acid_conc"]].to_numpy(float))
                  fit = sm.OLS(y, X).fit()
                  from scipy import stats
+                 f, _, _, store = d.het_goldfeldquandt(y, X, store=True)  # its own p has the two df swapped
                  k = X.shape[1]  # Harvey-Collier: the t-test of all n - k recursive residuals, as harvtest
-                 {"Rainbow": d.linear_rainbow(fit)[0], "Goldfeld-Quandt p": d.het_goldfeldquandt(y, X)[1],
+                 {"Rainbow": d.linear_rainbow(fit)[0], "Goldfeld-Quandt p": stats.f.sf(f, *store.df_fval),
                   "Harvey-Collier": abs(stats.ttest_1samp(d.recursive_olsresiduals(fit, skip=k)[3][k:], 0).statistic)}
              """, parent_label="statsmodels linear_rainbow, het_goldfeldquandt, recursive_olsresiduals",
              r="""
@@ -107,19 +108,19 @@ def _cases(Case):
                  list(Rainbow = unname(lmtest::raintest(m)$statistic),
                       `Rainbow (statsmodels' rules)` = unname(lmtest::raintest(m, center = 0.25 + (low - 0.5) / (n - 1))$statistic),
                       `Goldfeld-Quandt p` = g$p.value,
-                      `Goldfeld-Quandt p (statsmodels' rules)` = pf(g$statistic, g$parameter[2], g$parameter[1],
-                                                                     lower.tail = FALSE)[[1]],
+                      `Goldfeld-Quandt p (statsmodels' rules)` = g$p.value,  # the word gives gqtest's own
                       `Harvey-Collier` = unname(h$statistic),
                       `Harvey-Collier (statsmodels' rules)` = unname(h$statistic))  # the word gives harvtest's own
              """, r_packages=("lmtest",), r_tolerance=1e-7,
              r_explained=(" (statsmodels' rules)",
-                          "statsmodels and R lmtest differ in two settings: linear_rainbow starts the middle half "
+                          "statsmodels and R lmtest differ in one setting: linear_rainbow starts the middle half "
                           "at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest "
-                          "center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt "
-                          "takes the p-value with the two degrees of freedom swapped (F of the second half over the "
-                          "first, but pf(F, df first, df second)), which matters when n is odd. simplydata gives "
-                          "statsmodels' numbers, its parent's."),
-             note="The two explained differences are statsmodels' own settings; the word keeps statsmodels' numbers. "
+                          "center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows). simplydata gives "
+                          "statsmodels' number, its parent's."),
+             note="The explained difference is statsmodels' own setting; the word keeps statsmodels' number. "
+                  "Goldfeld-Quandt: F is statsmodels', and the p-value is F's with the degrees of freedom of its "
+                  "store.df_fval, as R gqtest gives it: het_goldfeldquandt() itself takes its p-value with the two "
+                  "degrees of freedom the wrong way round, which matters when n is odd. "
                   "The Harvey-Collier test is R harvtest's (without R, statsmodels' recursive residuals from row k on "
                   "with a one-sample t-test): statsmodels' own linear_harvey_collier() takes its t-test from index 3 "
                   "of the recursive residuals whatever the number of model values k (here 4), so it would hold the "

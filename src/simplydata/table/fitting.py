@@ -713,6 +713,8 @@ class FittingWords:
         groups = [for_each] if for_each is not None else []
         kept = frame.select(*groups, *needed).drop_nulls()
         st._skipped_note(len(frame) - len(kept), needed + groups)
+        if for_each is not None:
+            st._lost_groups_note(for_each, frame[for_each].to_list(), kept[for_each].to_list())
         arrays = {c: kept[c].to_numpy().astype(float) for c in needed}
         if for_each is None:
             return [(None, None, arrays)]

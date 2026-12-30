@@ -383,3 +383,43 @@ def test_cross_correlation_refuses_options_it_does_not_use():
         sensor.find_correlation_between("signal", "vibration", rows_back=10, sorted_by="time", show="p")
     with pytest.raises(SimplydataError, match="higher="):
         sensor.find_correlation_between("signal", "vibration", rows_back=10, sorted_by="time", higher="signal")
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30 (each test fails on 365a97a)
+def test_a_total_too_big_for_whole_numbers_is_pointed_out(engine, capsys):
+    frame = pd.DataFrame({"g": ["a", "a", "a", "b"], "h": ["p", "q", "p", "q"], "v": [2 ** 62] * 3 + [5]})
+    # the number is the engine's own: pandas Series.sum() and Polars Series.sum() give it too
+    parent = make(frame, engine)._frame["v"].to_native().sum()
+    assert make(frame, engine).find_total_of("v") == parent < 0
+    said = capsys.readouterr().out
+    assert 'do not use this total of "v": the true total, about 1.38e+19' in said
+    assert f"{'Polars' if engine == 'polars' else 'pandas'} itself then gives a wrong number" in said
+    make(frame, engine).find_total_of("v", for_each_group_in="g")
+    assert "do not use this total" in capsys.readouterr().out
+    make(frame, engine).find_total_of("v", for_each_group_in="g", across="h")
+    assert "do not use this total" in capsys.readouterr().out
+    make(frame, engine).find_percent_of_rows_where("v", for_each_group_in="g")
+    assert "do not use this total" in capsys.readouterr().out
+    fixed = make(frame, engine)
+    fixed.add_column("v", "`v` * 1.0")  # as the note advises
+    assert fixed.find_total_of("v") == 3 * 2.0 ** 62
+    make({"v": [2 ** 61, 2 ** 61, -5]}, engine).find_total_of("v")
+    assert "do not use this total" not in capsys.readouterr().out
+
+
+def test_an_interval_with_an_infinite_value_is_not_called_too_few_values(engine, capsys):
+    make({"v": [1.0, 2.0, 3.0, math.inf]}, engine).find_average_of("v", interval=95)
+    said = capsys.readouterr().out
+    assert "no interval: the column holds an infinite value" in said and "too few values" not in said
+    make({"v": [1.0]}, engine).find_average_of("v", interval=95)
+    assert "too few values for an interval" in capsys.readouterr().out
+
+
+def test_a_pandas_table_with_two_columns_of_one_name_gets_plain_advice():
+    frame = pd.DataFrame([[1, 2], [3, 4]], columns=["a", "a"])
+    with pytest.raises(SimplydataError, match="more than one column named 'a'") as error:
+        make_table(frame)
+    with pytest.raises(SimplydataError, match="more than one column named 'a'"):
+        make_table(frame, fast=True)
+    exec(str(error.value).split("\n")[1].strip(), {"df": frame})  # the advice works
+    assert make_table(frame).find_total_of("column 1") == 4
