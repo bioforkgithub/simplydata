@@ -84,6 +84,60 @@ def test_crossed_groups_keep_big_ids_apart(engine, needs_r):
     pd.testing.assert_frame_equal(*found)
 
 
+def test_crossed_groups_of_a_yes_no_model_keep_big_ids_apart(engine, needs_r):
+    found = [make(in_groups(ids), engine).explain("yes", using=["x"], outcome="yes or no", grouped_by="id",
+                                                  crossed_with="other").as_pandas() for ids in (BIG, SMALL)]
+    pd.testing.assert_frame_equal(*found)
+
+
+ORDINARY = {
+    "mixed": lambda t: t.explain("y", using=["x"], grouped_by="id"),
+    "compared": lambda t: t.compare_models("y", using=["x"], against=["x", "z"], grouped_by="id"),
+    "predicted": lambda t: t.add_predicted_column("y", using=["x"], grouped_by="id"),
+    "check": lambda t: t.check_model_of("y", using=["x"], grouped_by="id"),
+    "gee": lambda t: t.explain("y", using=["x"], grouped_by="id", effects="for the whole population"),
+    "gee in time order": lambda t: t.explain("y", using=["x"], grouped_by="id", effects="for the whole population",
+                                             within_groups="in time order"),
+    "gee yes or no": lambda t: t.explain("yes", using=["x"], outcome="yes or no", grouped_by="id",
+                                         effects="for the whole population"),
+    "robust": lambda t: t.explain("y", using=["x"], robust_errors="id"),
+    "robust, two columns": lambda t: t.explain("y", using=["x"], robust_errors=["id", "other"]),
+    "robust counts": lambda t: t.explain("n", using=["x"], outcome="counts with any spread", robust_errors="id"),
+    "matched": lambda t: t.explain("yes", using=["x"], outcome="yes or no", matched_by="id"),
+}
+
+
+def said_and_found(call, table, capsys):
+    capsys.readouterr()
+    found = call(table)
+    found = found.as_pandas() if hasattr(found, "as_pandas") else pd.DataFrame()  # check_model_of gives a chart
+    return capsys.readouterr().out.replace(".0 ", " ").replace('.0"', '"').replace(".0,", ","), found
+
+
+@pytest.mark.parametrize("name", ORDINARY)
+def test_ordinary_ids_give_what_they_gave_before(engine, name, capsys):
+    """Ids 1 to 12 in mixed-up rows: as text 10 comes before 2. Ids that are decimals are still read as before, so the
+    same ids as 1.0 to 12.0 are the reference: numbers, order of the rows and words are the same."""
+    data = in_groups([i + 1 for i in range(12)]).sample(frac=1, random_state=4).reset_index(drop=True)
+    data["z"], data["n"] = data["x"] ** 2, np.round(np.exp(data["x"] / 2) * 2).astype(int)
+    whole = said_and_found(ORDINARY[name], make(data, engine), capsys)
+    decimal = said_and_found(ORDINARY[name], make(data.astype({"id": float, "other": float}), engine), capsys)
+    assert whole[0] == decimal[0]
+    pd.testing.assert_frame_equal(whole[1], decimal[1], check_dtype=False)
+
+
+def test_ordinary_crossed_ids_give_what_they_gave_before(engine, needs_r, capsys):
+    data = in_groups([i + 1 for i in range(12)]).sample(frac=1, random_state=4).reset_index(drop=True)
+
+    def crossed(table):
+        return table.explain("y", using=["x"], grouped_by="id", crossed_with="other")
+
+    whole = said_and_found(crossed, make(data, engine), capsys)
+    decimal = said_and_found(crossed, make(data.astype({"id": float, "other": float}), engine), capsys)
+    assert whole[0] == decimal[0]
+    pd.testing.assert_frame_equal(whole[1], decimal[1], check_dtype=False)
+
+
 # ---------------------------------------------------------------- a group without a yes, or with only counts of 0
 def rare(engine, outcome="yes or no"):
     group = ["a"] * 60 + ["b"] * 60
