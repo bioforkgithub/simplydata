@@ -104,7 +104,7 @@ ENTRIES = [
         tolerance=0.0,
         choices=("the end you give is included (0, 25, 50, 75, 100): simplydata counts how many steps fit (with a "
                  "little room for rounding) and multiplies. np.arange(0, 125, 25) gives the same here, but with a "
-                 "decimal step np.arange can overshoot the end: np.arange(1, 1.4, 0.1) has 1.4 in it.",),
+                 "decimal step np.arange can overshoot the end: np.arange(1, 1.3, 0.1) has 1.3 in it.",),
         also="sdata.number_list([3, 5, 2, 8]) is np.array([3, 5, 2, 8]), and how_many= is np.linspace(0, 1, 5). "
              "None in a list becomes an empty value (nan).",
     ),

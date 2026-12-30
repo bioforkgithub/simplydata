@@ -129,7 +129,9 @@ ENTRIES = [
             str(sp.expand(sp.sqrt(k**2) + sp.log(k*t)))
         """},
         compare="value",
-        also="simplydata also names each letter with what it is, and takes \"zero or more\", \"negative\", \"real\", "
+        also="The box shows the formula after formula.turn_into_sum() (SymPy expand), where the two letters make a "
+             "difference. simplydata also names each letter with what it is, and takes \"zero or more\", "
+             "\"negative\", \"real\", "
              "\"whole number\" and \"positive whole number\".",
     ),
     Entry(

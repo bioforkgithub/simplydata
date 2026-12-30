@@ -742,7 +742,7 @@ ENTRIES = [
         compare="table",
         tolerance=1e-10,
         choices=CURVE_CHOICE + ("pieces of no width (the repeated knots at the ends) are left out.",),
-        also="simplydata also gives the pieces in the Bernstein basis (basis=\"bernstein\", SciPy BPoly).",
+        also="simplydata also gives the pieces in the Bernstein basis (written_as=\"bernstein\", SciPy BPoly).",
     ),
     Entry(
         word="curve.show_knots",

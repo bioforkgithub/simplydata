@@ -8305,7 +8305,7 @@ BASIS["table.find_correlation_between two lists"] = _b(
     ("hotelling1936", "sm_cancorr"), "P3", "", "convention")
 BASIS["table.explain a list of columns"] = _b(
     "one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
-    'using= column (mv_test(), as R anova(test = "Pillai")).',
+    'using= column (mv_test(), as R car::Manova() when there is no interaction).',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
@@ -8431,7 +8431,7 @@ BASIS["table.forecast a list of columns"] = _b(
     ("lutkepohl2005", "sm_var"), "P3", "", "convention")
 BASIS['table.forecast show="what helps predict"'] = _b(
     'the F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
-    "lmtest::grangertest()).",
+    "lmtest::grangertest()); the columns should be steady over time.",
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
@@ -8612,7 +8612,7 @@ BASIS["table.fit_distribution_to given="] = _b(
     ("hall2004", "sm_kde_conditional"), "P3", "", "convention")
 BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
     "Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
-    'kernel_type="gamma"), so no density falls below 0.',
+    'kernel_type="gamma"), so values below 0 get no density.',
     'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "

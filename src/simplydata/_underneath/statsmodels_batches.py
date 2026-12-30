@@ -209,7 +209,8 @@ ENTRIES = [
         """},
         compare="result", row="sleep", fields=("estimate", "standard error"), tolerance=1e-10,
         choices=("one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace "
-                 "for each using= column (mv_test(), as R anova(test = \"Pillai\")).",),
+                 "for each using= column (mv_test(), as R car::Manova() when there is no "
+                 "interaction).",),
         also="The row compared is the first column's (marks); simplydata gives the rows of each column, then one test "
              "row for each using= column.",
     ),
@@ -1015,7 +1016,9 @@ ENTRIES = [
         choices=("conditional Poisson regression, each county compared only with itself (statsmodels "
                  "ConditionalPoisson, Newton's method; the same effects as R glm(family = poisson) with one level "
                  "per county).",),
-        also="The row compared is the first age band against the first; simplydata refuses sets over 8 rows for "
+        also="The row compared is the second age band against the first. The numbers of deaths are compared, not "
+             "deaths per person, so it is a ratio of rates only when the groups are the same size. simplydata "
+             "refuses sets over 8 rows for "
              "outcome=\"groups\" (statsmodels ConditionalMNLogit goes through every ordering).",
     ),
     # ================================================================ batch 5
@@ -1184,7 +1187,7 @@ ENTRIES = [
         """},
         compare="value", tolerance=1e-12,
         choices=("Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
-                 "kernel_type=\"gamma\"), so no density falls below 0.",),
+                 "kernel_type=\"gamma\"), so values below 0 get no density.",),
         also="simplydata needs smoothness= with the gamma kernel and refuses values below 0.",
     ),
     Entry(

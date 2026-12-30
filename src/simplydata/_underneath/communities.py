@@ -24,6 +24,8 @@ START = """
 """
 
 
+RAW_READS = ("The row totals of the resistome differ much, so measure=\"aitchison\" suits it better; this box shows the "
+             "word's default.")
 PLANTS = ('["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", '
           '"yarrow"]')
 # the plants of the meadow plots: real amounts, so Bray-Curtis on raw counts suits them (ANOSIM and SIMPER; the read
@@ -348,7 +350,7 @@ ENTRIES = [
                  "the same answer on every computer."),
         python_note="scikit-bio has pcoa, but it is not a simplydata dependency, so the numbers come from R.",
         also="simplydata also gives each axis's share of the positive eigenvalues (cmdscale's GOF), how many "
-             "eigenvalues are negative, and what vegan and ape report instead.",
+             "eigenvalues are negative, and what vegan and ape report instead. " + RAW_READS,
     ),
     Entry(
         word="table.add_principal_coordinates", option='measure="aitchison"',
@@ -403,7 +405,7 @@ ENTRIES = [
                  "the adjusted R squared first (Peres-Neto et al. 2006): the unadjusted one grows with every column.",
                  "999 permutations after set.seed(1)."),
         python_note="Python has no constrained ordination in SciPy or statsmodels, so the numbers come from R vegan.",
-        also=TESTS_ALSO,
+        also=TESTS_ALSO + " " + RAW_READS,
     ),
     Entry(
         word="table.explain_profiles_of", option='measure="hellinger"',

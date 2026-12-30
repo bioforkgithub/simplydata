@@ -2458,7 +2458,8 @@ ENTRIES += [
                  "no effect; other results a plain scale with the line at 0. log_scale= and line_at= choose.",
                  "the x label names the interval's level and the line.",),
         also="It reads the columns \"<x> 95 % CI low\" and \"<x> 95 % CI high\" (any level) of a result table, such "
-             "as compare_each_pair_of's. On the result of combine_studies the studies are squares sized by weight= "
+             "as compare_each_pair_of's. On the result of combine_studies the studies are squares sized by "
+             "their weight (size=) "
              "and the combined effects diamonds. " + LOOK,
     ),
 ]
