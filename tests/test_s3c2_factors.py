@@ -132,6 +132,9 @@ def test_columns_that_share_little_get_the_kmo_note(needs_r, capsys):
     sdata.table(noise).find_hidden_factors_behind(list("abcdef"), how_many=1)
     out = capsys.readouterr().out
     assert "the columns share little (KMO = " in out
+    # 0.6 is not Kaiser's: he and Rice (1974) call only values below 0.50 unacceptable
+    assert "below 0.6; Kaiser & Rice 1974 call the 0.50s miserable and below 0.50 unacceptable" in out
+    assert "Kaiser's guide" not in out
 
 
 def test_parallel_analysis_that_finds_nothing_is_explained(tests_table, monkeypatch):
