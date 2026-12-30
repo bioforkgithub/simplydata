@@ -105,8 +105,12 @@ def _value_counts_by(frame, groups, columns):
                         maintain_order=True))
     else:
         picked = columns[0] if len(columns) == 1 else columns
-        native = _observed(native.groupby(groups, dropna=False, sort=True, observed=True)[picked]
-                           .value_counts(dropna=False).reset_index())
+        try:
+            native = _observed(native.groupby(groups, dropna=False, sort=True, observed=True)[picked]
+                               .value_counts(dropna=False).reset_index())
+        except TypeError:  # groups of numbers and text have no order
+            _stop_without_order(frame, groups)
+            raise
     return nw.from_native(native, eager_only=True)
 
 
@@ -470,9 +474,11 @@ def _say_percent(value) -> str:
     return f"{float(value):.1f} %"
 
 
-def _too_big_totals(frame, columns, groups=()) -> None:
+def _too_big_totals(frame, columns, groups=()) -> bool:
     """A note when a total of whole numbers does not fit the whole numbers of the engine: pandas and Polars then go
-    round to the other end (three times 2**62 gives a number below 0) and say nothing; R sum() gives a decimal."""
+    round to the other end (three times 2**62 gives a number below 0) and say nothing; R sum() gives a decimal. Gives
+    back whether it said so."""
+    said = False
     for column in columns:
         if not frame.schema[column].is_integer():
             continue
@@ -483,11 +489,27 @@ def _too_big_totals(frame, columns, groups=()) -> None:
         wrong = [d for t, d in zip(found[plain].to_list(), found[exact].to_list())
                  if t is not None and abs(t - d) > 2 ** 31]  # going round moves a total by 2**32 or more
         if wrong:
-            engine = "Polars" if frame.implementation.is_polars() else "pandas"
-            more = "" if len(wrong) == 1 else f" ({len(wrong)} of the totals are wrong in this way)"
-            print(f'Note: do not use this total of "{column}": the true total, about {max(wrong, key=abs):.3g}, is too big '
-                  f"for the whole numbers of the column, and {engine} itself then gives a wrong number{more}. Turn the "
-                  f'column into decimals first: table.add_column("{column}", "`{column}` * 1.0")')
+            _say_too_big(frame, column, "total", max(wrong, key=abs), len(wrong))
+            said = True
+    return said
+
+
+def _say_too_big(frame, column, what, true, count) -> None:
+    engine = "Polars" if frame.implementation.is_polars() else "pandas"
+    more = "" if count == 1 else f" ({count} of the {what}s are wrong in this way)"
+    print(f'Note: do not use this {what} of "{column}": the true {what}, about {true:.3g}, is too big '
+          f"for the whole numbers of the column, and {engine} itself then gives a wrong number{more}. Turn the "
+          f'column into decimals first: table.add_column("{column}", "`{column}` * 1.0")')
+
+
+def _too_big_running(frame, column, name, in_decimals, what) -> None:
+    """The same note for a column of running totals or products; in_decimals: the running values from decimals."""
+    if not frame.schema[name].is_integer():
+        return
+    true = in_decimals.cast(nw.Float64)
+    wrong = true.filter(((frame[name].cast(nw.Float64) - true).abs() > 2 ** 31).fill_null(False))
+    if len(wrong):
+        _say_too_big(frame, column, f"running {what}", max(wrong.to_list(), key=abs), len(wrong))
 
 
 def _order(value):
@@ -514,17 +536,18 @@ def _in_group_order(result, groups):
     try:
         return result.sort(groups, nulls_last=True)
     except TypeError:
-        for name in groups:
-            kinds = {isinstance(v, str) for v in result[name].to_list() if not _missing(v)}
-            if len(kinds) > 1:
-                raise SimplydataError(f'"{name}" holds numbers and text, so its groups have no order. Make the column one '
-                                      f'kind first:\n  table.turn_into_text("{name}")') from None
-        from ._safe_save import mixed_columns, mixed_words
+        _stop_without_order(result, groups)
+        raise
 
-        mixed = mixed_columns(result.to_native(), groups)  # other kinds in one column: dates beside numbers
-        if not mixed:
-            raise
-        raise SimplydataError(f"The groups cannot be put in order: {mixed_words(mixed[0])}") from None
+
+def _stop_without_order(frame, groups):
+    """Stops with advice when a group column of a pandas table holds more than one kind of value."""
+    from ._safe_save import mixed_columns, mixed_words
+
+    if frame.implementation.is_polars():
+        return
+    for name in mixed_columns(frame.to_native(), groups):
+        raise SimplydataError(f"The groups cannot be put in order: {mixed_words(name)}") from None
 
 
 def _key(row) -> tuple:
@@ -1537,7 +1560,9 @@ class SummaryWords:
             _period_note(periods)
             _default_note(step)
             if step == "find_total_of":
-                _too_big_totals(frame, columns, groups + [across])
+                for by in ([groups + [across], groups, [across], []] if with_totals else [groups + [across]]):
+                    if _too_big_totals(frame, columns, by):
+                        break
             return result
         if step == "find_total_of":  # each number as a decimal shows whether a total of whole numbers ran over
             from .columns import _too_big_note
@@ -3331,6 +3356,8 @@ class SummaryWords:
         table = self._new_table(result)
         self._note_empty(frame, columns)
         self._say_summary(table, columns, groups, out_names, periods)
+        if "total" in names:
+            _too_big_totals(frame, columns, groups)
         for line in dict.fromkeys(_method_line(n) for n in out_names if isinstance(n, str)):
             if line:
                 print(line)
@@ -3372,8 +3399,11 @@ class SummaryWords:
         self._need_columns(*columns)
         frame, periods = self._periods(step, self._frame, groups or None, every)
         from ._base import polars_text
+        from ._safe_save import stop_if_mixed
 
-        polars = frame.to_polars()
+        needed = frame.select(*dict.fromkeys([*groups, *columns]))
+        stop_if_mixed(needed)
+        polars = needed.to_polars()
         polars = polars.with_columns(polars_text(polars[c]).alias(c) for c in columns)  # dates as 2026-03-01
         parts = []
         for c in columns:
@@ -3418,9 +3448,9 @@ class SummaryWords:
             raise SimplydataError('show= as a dict gives each column its measures: show={"marks": ["average", '
                                   '"count"], "hours": ["total"]}.')
         groups = _as_list(step, "for_each_group_in=", for_each_group_in) if for_each_group_in is not None else []
-        result, periods = None, {}
+        result, periods, printed = None, {}, io.StringIO()
         for name, measures in show.items():
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(printed):
                 part = self.find_summary_of(name, show=measures, for_each_group_in=for_each_group_in, every=every,
                                             separator=separator)._frame
             if every is not None:
@@ -3447,6 +3477,9 @@ class SummaryWords:
             print(("  " + label + ": " if label else "  ") + items)
         if len(result) > SUMMARY_LINES:
             print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        for line in printed.getvalue().splitlines():
+            if line.startswith("Note: do not use this total"):
+                print(line)
         return table
 
     def _ends_in_own_kind(self, result, data, columns, ends):

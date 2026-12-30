@@ -353,6 +353,14 @@ and test_power.py.
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
   `sdata.find_how_many_needed()` takes a NumPy whole number; the example in a MANOVA message uses a table that exists.
+- A pandas column that holds both the number 1 and the text "1" gets advice instead of a raw error as the groups of
+  `count_each()`, `show_rows_with_outliers()`, `remove_rows_with_outliers()`, `run_on_each_group()`,
+  `check_if_any_value_in()`, `check_if_all_values_in()`, `add_run_number_column()` and `find_summary_of(show=["joined text"])`;
+  `compare_counts_of()`, `compare_each_pair_of(matched_by=)` and `explain()` with such an outcome stop with advice, because
+  both groups were printed as "1"; so do `compare_balanced_groups_of(allowing_for=)` and `explain(spread_changes_with=)`,
+  which merged them. Tests: tests/test_table_summaries.py, tests/test_table_stat_tests.py.
+- The note on totals too big for whole numbers now also comes with `add_running_column()`, `find_summary_of()`,
+  `keep_groups_where()`, `remove_groups_where()` and the total row of a cross table. Test: tests/test_table_summaries.py.
 
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
