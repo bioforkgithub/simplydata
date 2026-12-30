@@ -785,6 +785,7 @@ def _draw_second_y(ctx, y, drawn_as, label, colour, third=False):
         title = None
     handles.append(handle)
     labels.append(label or yname)
+    twin.simplydata_names = {yname: label or yname}  # for a legend that is moved (_collect_entries)
     top = max(holders + [twin], key=lambda a: a.get_zorder())
     top.legend(handles, labels, title=title, loc=_emptiest_corner(holders + [twin]))
 

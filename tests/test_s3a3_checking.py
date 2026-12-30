@@ -409,6 +409,14 @@ def test_interaction_lines_are_group_averages_with_t_intervals(capsys):
     assert "parallel lines" in printed and "95 % confidence interval" in printed
 
 
+def test_crossing_lines_are_only_a_possible_sign(capsys):
+    """Averages of small groups cross by chance too (final check 2026-12-30), so the sentence sends the reader to a test."""
+    sdata.chart(sdata.get_example("school")).draw_interaction_lines(x="class", y="marks", colour="breakfast")._render()
+    printed = capsys.readouterr().out
+    assert "a possible sign" in printed and "chance can cross lines" in printed and "table.explain(" in printed
+    assert "apart: it depends on" not in printed
+
+
 def test_interaction_lines_need_three_columns():
     with pytest.raises(SimplydataError, match="colour="):
         sdata.chart(sdata.get_example("school")).draw_interaction_lines(x="class", y="marks")

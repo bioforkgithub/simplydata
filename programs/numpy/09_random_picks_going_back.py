@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -31,25 +31,25 @@ picks.show()
 
 # ---- Step 3: Take a step back
 # This adds 100 to every temperature, and undo() takes that step back.
-# NumPy job: going back to the array before the last change.
+# simplydata's own job: taking back the last step.
 temperatures.add(100)
 temperatures.undo()
 temperatures.show_first_numbers(3)
 
 # ---- Step 4: Put the step back
 # redo() puts back the step that undo() took back.
-# NumPy job: doing the last change again.
+# simplydata's own job: doing the step again.
 temperatures.redo()
 temperatures.show_first_numbers(3)
 
 # ---- Step 5: List the steps
 # show_steps() lists every change made to the numbers, in order.
-# NumPy job: listing the changes made to an array.
+# simplydata's own job: listing the steps.
 temperatures.show_steps()
 
 # ---- Step 6: Start again
 # start_again() goes back to the numbers as they were at the start.
-# NumPy job: going back to the first array.
+# simplydata's own job: taking back every step.
 temperatures.start_again()
 temperatures.show_first_numbers(3)
 

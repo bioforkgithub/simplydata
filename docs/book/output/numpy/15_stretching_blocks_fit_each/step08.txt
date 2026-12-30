@@ -1,1 +1,3 @@
 Multiplied where the directions match and totalled over north; east remain. NumPy einsum("ab,b->a", block, other)
+[ 190, 1199, 2839, 4883, 6714, 7609, 7278, 6097, 4795, 3778, 2975, 2121,
+ 1263,  455, -135]

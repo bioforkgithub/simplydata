@@ -618,11 +618,17 @@ class _CalculusWords:
         points = [] if empty else list(found)
         # from small to big, as the rows of the table
         points.sort(key=lambda p: (float_of(p), "") if p.is_real else (math.inf, str(p)))
-        said = ", ".join(_show(p) for p in points) or \
+        kinds = {p: _turning_kind(sp, self._expr, x, p) for p in points} if with_value else {}
+        said = ", ".join(_show(p) for p in points if kinds.get(p) not in ("flat step", "cannot tell")) or \
             ("none among the real numbers" if function_name == "singularities" and not ends else "none")
+        # the slope is 0 at a flat step too, but the curve does not turn there (x**3 at 0)
+        for kind, words in (("flat step", "flat steps, where the slope is 0 but the curve does not turn"),
+                            ("cannot tell", "the slope is 0, but SymPy cannot tell if the curve turns")):
+            some = [_show(p) for p in points if kinds.get(p) == kind]
+            if some:
+                said += f"; {words if len(some) > 1 else words.replace('flat steps', 'a flat step')}: {', '.join(some)}"
         print(f"The {what} of {_show(self._expr)}{where}: {said}   (SymPy {function_name})")
-        kind_of = (lambda point: _turning_kind(sp, self._expr, x, point)) if with_value else None
-        return _points_table(sp, points, what, fast, value_of if with_value else None, kind_of)
+        return _points_table(sp, points, what, fast, value_of if with_value else None, kinds.get if with_value else None)
 
     @friendly
     def find_period(self, for_letter=None):

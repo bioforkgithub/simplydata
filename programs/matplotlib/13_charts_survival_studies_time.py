@@ -19,7 +19,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was
 # followed, and whether they died.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("trial")
 table.show_first_rows(3)
 
@@ -32,13 +32,14 @@ curves.draw_survival_curves(time="days", event="died", colour="treatment")
 curves.save("survival.png")
 
 # ---- Step 3: Draw a forest plot
-# A forest plot shows many results with their intervals, one line each. This compares the marks of each pair
-# of subjects, and draws each difference as a dot with its 95 % interval as a line.
+# A forest plot shows many results with their intervals, one line each. This reads 37 made-up studies, each
+# with its odds ratio (how many times higher the odds of an illness are in one group), and keeps the first 10.
+# Each study is a dot with its 95 % interval, and the dashed line at 1 means no difference.
 # matplotlib job: drawing a forest plot.
-marks = sdata.get_example("marks")
-pairs = marks.compare_each_pair_of("marks", for_each_group_in="subject")
-forest = pairs.start_chart()
-forest.draw_forest_plot(x="difference", y="group 1")
+studies = sdata.get_example("passive_smoking")
+studies.keep_first_rows(10)
+forest = studies.start_chart()
+forest.draw_forest_plot(x="odds ratio", y="study")
 forest.save("forest.png")
 
 # ---- Step 4: Draw a distribution
@@ -50,8 +51,8 @@ curve = dist.draw_chart()
 curve.save("normal.png")
 
 # ---- Step 5: Split a series into trend and season
-# This reads the visitors of two museums each month and keeps one museum. draw_trend_and_season() draws four
-# panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.
+# This reads the visitors of two made-up museums each month and keeps one museum. draw_trend_and_season()
+# draws four panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.
 # matplotlib job: plotting a seasonal decomposition.
 visitors = sdata.get_example("visitors")
 visitors.keep_rows_where("museum", is_equal_to="Harbour Museum")
@@ -76,8 +77,9 @@ lags.draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12])
 lags.save("lags.png")
 
 # ---- Step 8: Draw how two series follow each other
-# This reads the practice table of a sensor with two signals. draw_cross_correlation_bars() shifts the second
-# signal back and forth: a high stick at a shift means the second follows the first that many rows later.
+# This reads the practice table of a made-up sensor with two signals. draw_cross_correlation_bars() shifts the
+# second signal back and forth: a high stick at a shift means the second follows the first that many rows
+# later.
 # matplotlib job: plotting the cross-correlation function.
 sensor = sdata.get_example("sensor")
 follow = sdata.chart(sensor)

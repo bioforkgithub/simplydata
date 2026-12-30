@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth,
 # current direction and the zinc in the mud.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("stations")
 table.show_first_rows(3)
 
@@ -90,7 +90,7 @@ slope.show_first_numbers(3)
 # ---- Step 11: Draw a rose of directions
 # draw_wind_rose() draws a bar round a compass for each 30 degrees, as long as the number of stations whose
 # current goes that way.
-# NumPy job: drawing directions as bars round a compass (a polar bar chart).
+# matplotlib job: drawing directions as bars round a compass (a polar bar chart).
 rose = sdata.chart(table)
 rose.draw_wind_rose(direction="current_direction")
 rose.save("rose.png")

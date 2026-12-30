@@ -16,7 +16,7 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table river: the water level and the nitrate of a river, measured every day for two
-# years at two stations.
+# years at two made-up stations.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("river")
 table.show_first_rows(3)

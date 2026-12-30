@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth,
 # current direction and the zinc in the mud.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("stations")
 table.show_first_rows(3)
 
@@ -26,7 +26,8 @@ table.show_first_rows(3)
 # Which 3 stations are nearest to a boat at east 4000 and north 1000? The distance is in the units of the
 # columns.
 # SciPy job: a fast search for the nearest points (KDTree).
-table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+nearest = table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+nearest.show()
 
 # ---- Step 3: The average direction
 # Directions cannot be averaged as plain numbers: the average of 350 and 10 degrees is 0, north. full_turn=360
@@ -38,7 +39,8 @@ table.find_average_direction_of("current_direction", full_turn=360)
 # The fence goes round all the stations by the shortest way. The answer gives its corners in order, its length
 # and the area inside.
 # SciPy job: the convex hull (ConvexHull).
-table.find_fence_around(x="east", y="north")
+fence = table.find_fence_around(x="east", y="north")
+fence.show()
 
 # ---- Step 5: Join the stations into triangles
 # This joins the stations into triangles with no station inside any triangle. There is one row for each
@@ -57,7 +59,8 @@ regions.show_first_rows(3)
 # Random points clump together and leave gaps. Sobol points fill the space evenly, which helps when you plan
 # where to sample.
 # SciPy job: quasi-random points (qmc.Sobol).
-sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)
+points = sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)
+points.show()
 
 
 # ---- What you learned

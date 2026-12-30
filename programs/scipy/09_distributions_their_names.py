@@ -56,8 +56,8 @@ heights.find_cut_off(with_chance_above=0.025)
 heights.find_middle_range(95)
 
 # ---- Step 9: The average
-# Waiting times are often not bell-shaped. This makes a gamma distribution, which leans to the right, and
-# finds its average.
+# Waiting times are often not bell-shaped: most are short and a few are long. A gamma distribution has such a
+# long tail on the right. Its average is the shape divided by the rate, here 2 / 0.2.
 # SciPy job: the mean of a distribution (mean).
 waits = sdata.distribution("gamma", shape=2, rate=0.2)
 waits.find_average()

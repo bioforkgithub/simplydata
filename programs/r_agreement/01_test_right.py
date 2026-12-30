@@ -42,13 +42,20 @@ table.compare_accuracy("crp", "procalcitonin", truth="infected")
 # R (pROC) job: the ROC curve, for the chart (roc).
 chart = sdata.chart(table)
 chart.draw_trade_off_curve(score="crp", truth="infected")
+chart.save("roc_curve.png")
 
 # ---- Step 6: How true are the chances
-# Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration
-# slope say how close such chances are to what happened; chances from another study are checked the same way.
+# A model fitted to 100 patients gives each of the other 100 a chance of infection. The Brier score and the
+# calibration slope say how close these chances are to what happened. Check new rows, as here: on the rows a
+# model was fitted to, this slope is always 1.
 # R (DescTools) job: the Brier score (BrierScore) and the calibration slope and intercept (glm).
-table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")
-table.compare_to_truth("chance", truth="infected", show="how true the chances are")
+seen = table.make_copy()
+seen.keep_random_rows(100, with_seed=1)
+new = table.make_copy()
+new.remove_rows_found_in(seen, using="patient")
+model = seen.explain("infected", using=["crp"], outcome="yes or no")
+new.add_predicted_column("infected", using=model, name="chance")
+new.compare_to_truth("chance", truth="infected", show="how true the chances are")
 
 
 # ---- What you learned

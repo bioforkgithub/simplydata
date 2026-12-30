@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -31,7 +31,8 @@ smooth.smooth(window=3)
 smooth.show_first_rows(3)
 
 # ---- Step 3: Find the edges
-# Each cell becomes the size of the change round it: big at the coast and on steep slopes, 0 where it is flat.
+# Each cell becomes the size of the change round it: big where the height changes fast, as on the sides of the
+# hills, and 0 where it is flat.
 # SciPy job: the Sobel edge filter (sobel).
 edges = grid.find_edges()
 edges.show_first_rows(3)

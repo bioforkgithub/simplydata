@@ -1339,7 +1339,7 @@ ENTRIES += [
                  "the space under the line is filled down to 0 in the same colour, see-through (alpha 0.35), so "
                  "areas of several groups show through each other.",),
         also="With colour= each group gets its own area; stacked=True piles them up (matplotlib stackplot, alpha "
-             "0.85) so the top edge is the total. " + LOOK_BUT_COLOURS,
+             "0.85) so with one row for each x and group the top edge is the total. " + LOOK_BUT_COLOURS,
     ),
     Entry(
         word="draw_pie",

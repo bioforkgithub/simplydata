@@ -356,12 +356,15 @@ def program_code_by_step(chapter: plan.Chapter, program: plan.Program) -> list[s
     """The simplydata lines of each step, as the written program has them (with their print(...))."""
     path = PROGRAMS / chapter.folder / f"{program.file}.py"
     found: list[list[str]] = []
+    # a line of code can itself be a comment (a word the reader tries alone): it belongs to the book too
+    comments = [{line for line in textwrap.dedent(step.code).splitlines() if line.startswith("#")}
+                for step in program_steps(chapter, program)]
     for line in path.read_text(encoding="utf-8").splitlines():
         if _STEP.match(line):
             found.append([])
         elif line.startswith("# ---- What you learned"):
             break
-        elif found and line and not line.startswith("#"):
+        elif found and line and (not line.startswith("#") or line in comments[len(found) - 1]):
             found[-1].append(line)
     return ["\n".join(lines) for lines in found]
 
@@ -426,9 +429,9 @@ def _front_matter() -> str:
                   f"file are not counted. The R packages are named in the chapters about R."),
              r"\unsection{What is in this edition}{start:edition}",
              rich(f"The plan of the book has {len(plan.CHAPTERS)} chapters with {n_programs} programs. "
-                  f"This edition holds {_join([f'Chapter {c.number} ({c.title})' for c in built])}. "
-                  f"The other chapters come next, in this order: ")
-             + _join([esc(f"{c.number} {c.title}") for c in pending]) + ".",
+                  f"This edition holds {_join([f'Chapter {c.number} ({c.title})' for c in built])}.")
+             + (rich(" The other chapters come next, in this order: ")
+                + _join([esc(f"{c.number} {c.title}") for c in pending]) + "." if pending else ""),
              r"\tableofcontents",
              ]
     return "\n\n".join(lines)

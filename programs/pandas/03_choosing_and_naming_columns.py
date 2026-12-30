@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table fjord_stations: eight places where samples were taken in a fjord. Its column
-# names have spaces, capitals and signs, as real files often do.
+# This reads the practice table fjord_stations: eight places where samples were taken in a made-up fjord. Its
+# column names have spaces, capitals and signs, as real files often do.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fjord_stations")
 table.show_first_rows(3)

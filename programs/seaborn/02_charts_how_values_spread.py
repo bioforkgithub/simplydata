@@ -16,7 +16,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# seaborn job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -29,7 +29,8 @@ chart.save("histogram.png")
 
 # ---- Step 3: Draw boxes
 # Each box holds the middle half of the temperatures of a city, and the line in it is the median. The whiskers
-# reach the rest of the values.
+# reach the furthest value that is not more than 1.5 box lengths from the box. A value further away stands
+# alone as a small circle; here there is none.
 # seaborn job: drawing the median and quartiles of each group (a box plot).
 chart = sdata.chart(table)
 chart.draw_boxes(x="city", y="temperature")

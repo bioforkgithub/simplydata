@@ -17,13 +17,14 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5
 # seconds.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("sensor")
 table.show_first_rows(3)
 
 # ---- Step 2: Look at a filter before you use it
-# This makes a filter that keeps the cycles slower than 10 per second. You can look at it before you use it on
-# your readings.
+# This makes a filter that keeps the cycles slower than 10 per second, before you use it on your readings. In
+# the printed formula, dividing by z means one reading back. The answer also says the filter is stable: its
+# output does not grow without end.
 # SciPy job: designing a Butterworth filter (butter).
 sdata.frequency_filter(keep_below=10, time_step=0.005)
 

@@ -1,0 +1,1 @@
+Each "total" is the total of blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2, tetA, tetM, qnrS, ermB, aadA, mphA, vanA and mcr1 in its row.

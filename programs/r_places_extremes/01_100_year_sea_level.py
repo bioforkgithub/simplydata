@@ -15,7 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table sea_levels: the highest sea level of each year at one place, in metres.
+# This reads the practice table sea_levels: the made-up highest sea level of each year at one place, in
+# metres.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("sea_levels")
 table.show_first_rows(3)
@@ -31,12 +32,14 @@ table.find_return_levels_of("sea_level", once_in=[100], sorted_by="year")
 table.fit_distribution_to("sea_level", distribution="gev").turn_into_table()
 
 # ---- Step 4: Choose a threshold for heavy rain
-# A second practice table has the daily rain of ten years. The chart helps to choose the level above which
-# rain counts as extreme.
+# A second practice table has the made-up daily rain of ten years. The chart helps to choose the level above
+# which rain counts as extreme. From a good level on, the upper line is about straight and the shapes below
+# stay about the same.
 # R (extRemes) job: threshold choice plots (threshrange.plot).
 rain = sdata.get_example("rain")
 chart = sdata.chart(rain)
 chart.draw_threshold_check(x="rain", between=[10, 30])
+chart.save("rain_threshold.png")
 
 # ---- Step 5: Fit the rain above the threshold
 # This keeps the days with more than 20 mm and fits the generalised Pareto distribution to the rain above 20

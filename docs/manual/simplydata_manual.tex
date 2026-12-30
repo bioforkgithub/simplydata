@@ -1359,7 +1359,7 @@ chart.save("lesson5_fit.png")
   \item[2] Get the marks table.
   \item[3] Start a chart.
   \item[4] One dot per test: hours of study and the mark.
-  \item[5] Add the best straight line (also called linear regression). \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades where the true line very likely is (the 95 \% confidence interval). \code{show\_\allowbreak{}equation=True} writes its equation and R\textsuperscript{2} (1 means the dots sit right on the line, 0 means no pattern at all).
+  \item[5] Add the best straight line (also called linear regression). \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades where the true line very likely is (the 95 \% confidence interval). \code{show\_\allowbreak{}equation=True} writes its equation and R\textsuperscript{2} (1 means the dots sit right on the line, 0 means no pattern at all). The 54 dots come from 18 children, three each, so this line is a picture, not a test: the band would be right for 54 different children.
   \item[6] Save it.
 \end{lineexplain}
 \printedoutput{output/lesson05_example2.txt}
@@ -1607,7 +1607,7 @@ chart.save("lesson7_one_chart_per.png")
   \item[2] Get the marks table.
   \item[3] Start a chart.
   \item[4] Dots of hours and marks.
-  \item[5] Add a fit line.
+  \item[5] Add a fit line. Each child has three dots here (one for each subject), so read the line as a picture, not as a test.
   \item[6] Make one small chart for each class, with the same axes so they are easy to compare.
   \item[7] Save it.
 \end{lineexplain}
@@ -1864,7 +1864,7 @@ chart.save("lesson8_true_shape.png")
 \captionof{figure}{Lesson 8, example 5: \code{lesson8\_\allowbreak{}true\_\allowbreak{}shape.\allowbreak{}png}.}
 \end{minipage}\end{center}
 \section*{Example 6}
-A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the legend to hide a group. The numbers are the picture's own: matplotlib draws the chart, and the web page shows what it drew.
+Leave this out, or first install the extra: pip install \code{\textquotedbl{}simplydata[web]\textquotedbl{}}. A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the legend to hide a group. The numbers are the picture's own: matplotlib draws the chart, and the web page shows what it drew.
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 marks = sdata.get_example("marks")
@@ -1899,7 +1899,7 @@ chart.save("lesson8_hexagons.png")
   \item[1] Load simplydata.
   \item[2] Get the marks table.
   \item[3] Start a chart.
-  \item[4] About 8 hexagons across; the darker, the more students.
+  \item[4] About 8 hexagons across; the lighter (yellower), the more students. The colour bar gives the numbers.
   \item[5] An outline round the busiest part.
   \item[6] A soft colour behind the hexagons.
   \item[7] Save it.
@@ -2262,7 +2262,7 @@ Worked solutions: page~\pageref{solutions:10}, or type \code{sdata.\allowbreak{}
 \end{itemize}
 \end{learnbox}
 \section*{Example 1}
-Real data often has empty cells. The practice tables have none, so we make some first.
+Real data often has empty cells. The marks table has none, so we make some first.
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
@@ -2844,7 +2844,7 @@ chart.save("lesson13_wells.png")
 \captionof{figure}{Lesson 13, example 5: \code{lesson13\_\allowbreak{}wells.\allowbreak{}png}.}
 \end{minipage}\end{center}
 \section*{Example 6}
-Sea temperatures by month: a block with dates, saved and read as a netCDF file.
+Leave this out, or first install the extra: pip install \code{\textquotedbl{}simplydata[xarray]\textquotedbl{}}. Sea temperatures by month: a block with dates, saved and read as a netCDF file.
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 dates = sdata.make_run_of_dates("2010-01", how_many=36, every="month")
@@ -3054,7 +3054,7 @@ school.compare_percent_to("passed", value="yes", percent=50)
   \item[4] Are the maths marks of one class more spread out? The data cannot tell: differences in spread this big would turn up in about 61 of 100 studies even if the spreads were the same (p = 0.61).
   \item[5] Tukey's test compares every pair at once: no pair is clearly different (A and C: p = 0.31).
   \item[6] A table of pupils.
-  \item[7] Did 60 \% eat breakfast, as a survey said? 115 of 180 is close enough (p = 0.29).
+  \item[7] Did 60 \% eat breakfast, as a survey said? 115 of 180 is 63.9 \%. If 60 \% were true, a difference this big would turn up in about 29 of 100 studies (p = 0.29), so the data cannot tell it from 60 \%.
   \item[8] Did half the pupils pass? 43.3 \% did; if truly half passed, a difference this big would turn up in about 9 of 100 studies (p = 0.086), so the data cannot tell.
 \end{lineexplain}
 \printedoutput{output/lesson14_example7.txt}
@@ -3097,7 +3097,7 @@ marks.compare_matched_columns("Maths", "Science", "English")
 \begin{tryit}
 \begin{enumerate}
   \item Compare the classes on the science marks only (\code{keep\_\allowbreak{}rows\_\allowbreak{}where(\textquotedbl{}subject\textquotedbl{},\allowbreak{} is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}Science\textquotedbl{})}). Could the differences be chance?
-  \item Is the average temperature different between the cities of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}?
+  \item Is the temperature different between the cities of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}? The same 12 months were measured in each city.
   \item Fit a straight line of \code{\textquotedbl{}forest\textquotedbl{}} against \code{\textquotedbl{}year\textquotedbl{}} in \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}growth\textquotedbl{})} for one country.
   \item Make the table of one average mark per child (children, as in part 3), remove the rows with outliers in \code{\textquotedbl{}marks\textquotedbl{}} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}}, then compare the classes again. Did the answer change?
 \end{enumerate}
@@ -3115,7 +3115,7 @@ Worked solutions: page~\pageref{solutions:14}, or type \code{sdata.\allowbreak{}
 \end{itemize}
 \end{learnbox}
 \section*{Example 1}
-A whole analysis with one question: do children who study longer get better marks, and do the classes differ? One table feeds two charts, and the two charts become one figure.
+A whole analysis with one question: do the marks differ between the classes? The chart also shows the hours of study. One table feeds two charts, and the two charts become one figure.
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
@@ -3249,7 +3249,7 @@ chart.save("lesson15_rain.png")
 \end{goodtoknow}
 \begin{tryit}
 \begin{enumerate}
-  \item Do a whole analysis of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}: look at it, compare the average rain \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}city\textquotedbl{}}, draw the rain of each city as boxes, and save the chart and the table.
+  \item Do a whole analysis of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}: look at it, find the average rain \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}city\textquotedbl{}}, draw the rain of each city as boxes, and save the chart and the table. Then test whether the rain of the cities differs: the same 12 months were measured in each city.
   \item Make a second chart of the temperature, then put the two charts together with \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} with\_\allowbreak{}letters=True)}.
   \item Read the \code{show\_\allowbreak{}steps()} of your table out loud. Would someone else understand what you did?
 \end{enumerate}
@@ -3887,7 +3887,7 @@ charts.save("lesson21_checks.png")
   \item[1] Load simplydata.
   \item[2] The pupils of lesson 16.
   \item[3] The model to check: 2.82 more marks for each hour of study and 3.21 more with breakfast. The line under the effects says how well it fits: AIC 1292 and BIC 1305, numbers that only mean something when you compare two models.
-  \item[4] Four pictures of the same model. Here the residuals lie in an even band around 0, the dots follow the Q-Q line, the scale-location line is flat, and the dashed Cook's distance lines lie outside the leverage picture: no row comes near them. The variance inflation factors are 1.00: hours and breakfast are not linked.
+  \item[4] Four pictures of the same model. Here the residuals lie in an even band around 0, the dots follow the Q-Q line, the scale-location line is flat, and the dashed Cook's distance lines lie outside the leverage picture: no row comes near them. The variance inflation factors are 1.00: hours and breakfast are not linked. The printout also flags the straight line (Harvey-Collier test, p = 0.007). That test reads the rows in table order, and this table is sorted by school, so the flag can come from the schools: picture 1 shows no curve.
   \item[5] Save the page of pictures.
 \end{lineexplain}
 \printedoutput{output/lesson21_example1.txt}
@@ -4232,7 +4232,7 @@ chart.save("nitrate.png")
   \item[5] Each \code{week\_\allowbreak{}average} is the average nitrate of the 7 days up to that day, for each station.
   \item[6] A moving average over 31 days centred on each day; the first and last 15 days have no full window, so they are empty (as R stats::\code{filter(x,\allowbreak{} rep(1 / 31,\allowbreak{} 31),\allowbreak{} sides = 2)}).
   \item[7] Start a chart.
-  \item[8] The smoothed nitrate, one line per station: Station A creeps up, Station B goes down.
+  \item[8] The smoothed nitrate, one line per station: Station A creeps up; Station B drops suddenly in spring 2025.
   \item[9] Save it.
 \end{lineexplain}
 \printedoutput{output/lesson23_example3.txt}
@@ -4251,7 +4251,7 @@ table.find_trend_of("nitrate", sorted_by="date", for_each_group_in="station")
 \begin{lineexplain}
   \item[1] Load simplydata.
   \item[2] The river table.
-  \item[3] Station A rises by 0.0708 a year (p = 0.003); Station B falls by 0.927 a year (p \textless{} 0.0001). R's trend::\code{sens.\allowbreak{}slope()} and trend::\code{mk.\allowbreak{}test()} give the same numbers.
+  \item[3] Station A rises by 0.0708 a year (p = 0.003). For Station B the word prints a fall of 0.927 a year, but look at the chart: the nitrate fell in one step in spring 2025, so a yearly slope does not describe it. Always draw a series before you test its trend. R's trend::\code{sens.\allowbreak{}slope()} and trend::\code{mk.\allowbreak{}test()} give the same numbers.
 \end{lineexplain}
 \printedoutput{output/lesson23_example4.txt}
 \begin{goodtoknow}
@@ -6958,7 +6958,7 @@ A line with the space under it coloured in.\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}growth\textquotedbl{}))}\\{}
 \codeline{chart.draw\_area(x=\textquotedbl{}year\textquotedbl{}, y=\textquotedbl{}population\textquotedbl{}, colour=\textquotedbl{}country\textquotedbl{})}
 
-\code{colour=\textquotedbl{}country\textquotedbl{}} gives each group its own area; \code{stacked=True} piles the groups on top of each other, so the top edge shows the total; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each x 100 \%, so the areas show shares. \code{stacked=\textquotedbl{}around the middle\textquotedbl{}} piles them on both sides of a middle line, and \code{stacked=\textquotedbl{}stream\textquotedbl{}} lets the piles flow around a wavy middle line (a streamgraph, matplotlib stackplot \code{baseline=\textquotedbl{}weighted\_\allowbreak{}wiggle\textquotedbl{}}). \code{joined\_\allowbreak{}by=\textquotedbl{}steps\textquotedbl{}} draws each value as a flat step until the next x (as \code{draw\_\allowbreak{}lines} does), and \code{down\_\allowbreak{}to=10} fills down to 10 instead of 0 (matplotlib \code{stairs(fill=True,\allowbreak{} baseline=)}). \code{transparency=0.\allowbreak{}3} sets how see-through the coloured space is (0 is solid); \code{thickness=3} makes its top line thicker. \code{hatched=True} fills each area with its own pattern, and \code{pattern\_\allowbreak{}colour=\textquotedbl{}white\textquotedbl{}} draws those patterns in that colour (normally black or white, whichever shows).
+\code{colour=\textquotedbl{}country\textquotedbl{}} gives each group its own area; \code{stacked=True} piles the groups on top of each other, so with one row for each x and group the top edge shows the total. Several rows at the same x are averaged first, as in \code{draw\_\allowbreak{}lines()}, and then the top edge is not the total: add the rows up first, for example with \code{table.\allowbreak{}find\_\allowbreak{}total\_\allowbreak{}of(\textquotedbl{}count\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=[\textquotedbl{}day\textquotedbl{},\allowbreak{} \textquotedbl{}fruit\textquotedbl{}])}. \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each x 100 \%, so the areas show shares. \code{stacked=\textquotedbl{}around the middle\textquotedbl{}} piles them on both sides of a middle line, and \code{stacked=\textquotedbl{}stream\textquotedbl{}} lets the piles flow around a wavy middle line (a streamgraph, matplotlib stackplot \code{baseline=\textquotedbl{}weighted\_\allowbreak{}wiggle\textquotedbl{}}). \code{joined\_\allowbreak{}by=\textquotedbl{}steps\textquotedbl{}} draws each value as a flat step until the next x (as \code{draw\_\allowbreak{}lines} does), and \code{down\_\allowbreak{}to=10} fills down to 10 instead of 0 (matplotlib \code{stairs(fill=True,\allowbreak{} baseline=)}). \code{transparency=0.\allowbreak{}3} sets how see-through the coloured space is (0 is solid); \code{thickness=3} makes its top line thicker. \code{hatched=True} fills each area with its own pattern, and \code{pattern\_\allowbreak{}colour=\textquotedbl{}white\textquotedbl{}} draws those patterns in that colour (normally black or white, whichever shows).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -7005,7 +7005,7 @@ ax.set(xlabel="month_number", ylabel="temperature")
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) several rows at the same x are averaged, as in \code{draw\_\allowbreak{}lines()}: here the 3 cities of each month.}
 \undertext{(2) the space under the line is filled down to 0 in the same colour, see-through (alpha 0.35), so areas of several groups show through each other.}
-\undertext{With \code{colour=} each group gets its own area; \code{stacked=True} piles them up (matplotlib stackplot, alpha 0.85) so the top edge is the total. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{With \code{colour=} each group gets its own area; \code{stacked=True} piles them up (matplotlib stackplot, alpha 0.85) so with one row for each x and group the top edge is the total. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the lines, the filled shapes, the colours of the filled shapes and the axis labels (the chart's data, not its pixels).}
 \end{underneathbox}
 \begin{center}\begin{minipage}{\linewidth}\centering
@@ -9484,8 +9484,8 @@ An interaction picture: one line per colour group through the averages, with 95 
 
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}school\textquotedbl{}))}\\{}
 \codeline{chart.draw\_interaction\_lines(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{}, colour=\textquotedbl{}breakfast\textquotedbl{})}\\{}
-Parallel lines: no sign that the effect of x depends on the colour groups. Lines that cross or spread apart: the effect of x depends on them, an interaction (test it with\\{}
-\codeline{table.explain(\textquotedbl{}marks\textquotedbl{}, using=[\textquotedbl{}class * breakfast\textquotedbl{}])). Each dot is a group average with its}\\{}
+Parallel lines: no sign that the effect of x depends on the colour groups. Lines that cross or spread apart: a possible sign that it does (an interaction), but chance can cross lines too, so test it with\\{}
+\codeline{table.explain(\textquotedbl{}marks\textquotedbl{}, using=[\textquotedbl{}class * breakfast\textquotedbl{}]). Each dot is a group average with its}\\{}
 95 \% confidence interval (t distribution); the groups are moved a little apart so they do not hide each other. Other names: interaction plot (R interaction.plot), pointplot (seaborn).
 
 \wordfield{Options}{}\par\nopagebreak
@@ -16097,7 +16097,7 @@ ax.set_facecolor("ivory")
 \end{underneathbox}
 \unsection{More marks}{group:More-marks}
 \wordentry{chart.draw\_hexagon\_bins()}{word:draw-hexagon-bins}
-Many dots counted in hexagons: the darker, the more dots.\\{}
+Many dots counted in hexagons: the lighter (yellower), the more dots.\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_hexagon\_bins(x=\textquotedbl{}hours\textquotedbl{}, y=\textquotedbl{}height\textquotedbl{})}
 
@@ -53836,7 +53836,7 @@ chart.draw_lines(x="year", y="forest", colour="country")
 chart.write_title_on_top("Forest in four countries")
 chart.label_x("Year")
 chart.label_y("Forest (% of the land)")
-chart.write_note("Applia loses the most", x=2016, y=50, with_arrow=True)
+chart.write_note("Cherria loses the most", x=2004, y=71, with_arrow=True)
 chart.save("lesson8_forest.png")
 \end{lstlisting}
 \printedoutput{output/solution08_task2.txt}
@@ -54017,10 +54017,11 @@ chart.save("lesson12_temperature.png")
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("height", "marks")
 \end{lstlisting}
 \printedoutput{output/solution12_task3.txt}
-\solutionanswer{No: r = 0.03, very close to 0. Even with truly no link, a link this strong would turn up in about 83 of 100 studies (p = 0.83).}
+\solutionanswer{Keep the Maths rows, so that each child counts once. The data show no clear link: r = -0.02 (95 \% CI -0.49 to 0.45, p = 0.93). With only 18 children they cannot rule one out.}
 \solutiontask{4}{Make a cross table of the average mark \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{}} \code{across=\textquotedbl{}class\textquotedbl{}}. Which class is best in Science?}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -54070,15 +54071,16 @@ table.compare_averages_of("marks", for_each_group_in="class")
 \end{lstlisting}
 \printedoutput{output/solution14_task1.txt}
 \solutionanswer{Yes, they could: p = 0.20 is well above 0.05. That does not prove the classes are the same; these 18 children simply cannot tell. A note says class B does not look bell-shaped, so \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} is the safer test here.}
-\solutiontask{2}{Is the average temperature different between the cities of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}?}
+\solutiontask{2}{Is the temperature different between the cities of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}? The same 12 months were measured in each city.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("weather"))
-table.compare_averages_of("temperature", for_each_group_in="city")
-table.compare_each_pair_of("temperature", for_each_group_in="city")
+table.keep_columns("month", "city", "temperature")
+table.spread_into_columns(names_from="city", values_from="temperature")
+table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")
 \end{lstlisting}
 \printedoutput{output/solution14_task2.txt}
-\solutionanswer{Yes: if the cities truly had the same average, differences this big would turn up in fewer than 1 in 1000 studies (p = 0.0002). \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} then shows which cities differ from each other.}
+\solutionanswer{Yes. The same 12 months were measured in each city, so the months are matched: make one column for each city, then compare them within each month, as in example 8. If the cities truly did not differ, differences this big would turn up in fewer than 1 in 10,000 studies (chi-square = 24.0, p \textless{} 0.0001). The median is 17.0 degrees in Sunnyvale, 10.3 in Rainbridge and 1.00 in Frostby.}
 \solutiontask{3}{Fit a straight line of \code{\textquotedbl{}forest\textquotedbl{}} against \code{\textquotedbl{}year\textquotedbl{}} in \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}growth\textquotedbl{})} for one country.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -54100,27 +54102,29 @@ children.compare_averages_of("marks", for_each_group_in="class")
 \solutionanswer{One child (Hana, 79.7 in class B) is removed. Class B goes down from 64.3 to 61.2, and p goes from 0.081 to 0.042: with 18 children, one child can change the answer. Report both, say which rule removed whom, and never remove a value only because it changes the result.}
 \par\noindent{\small\sffamily\hyperref[lesson:14]{Back to lesson 14}}
 \unsection{Lesson 15: A whole analysis: from a question to a figure}{solutions:15}
-\solutiontask{1}{Do a whole analysis of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}: look at it, compare the average rain \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}city\textquotedbl{}}, draw the rain of each city as boxes, and save the chart and the table.}
+\solutiontask{1}{Do a whole analysis of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}: look at it, find the average rain \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}city\textquotedbl{}}, draw the rain of each city as boxes, and save the chart and the table. Then test whether the rain of the cities differs: the same 12 months were measured in each city.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("weather"))
 table.describe_columns()
 table.remove_columns("wind_direction", "wind_speed")
 table.find_average_of("rain", for_each_group_in="city")
-table.compare_averages_of("rain", for_each_group_in="city")
 chart = table.start_chart()
 chart.draw_boxes(x="city", y="rain")
 chart.draw_all_dots(x="city", y="rain")
 chart.label_y("Rain (mm)")
 chart.save("lesson15_rain_boxes.png")
 table.save("lesson15_weather.xlsx")
+table.keep_columns("month", "city", "rain")
+table.spread_into_columns(names_from="city", values_from="rain")
+table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")
 \end{lstlisting}
 \printedoutput{output/solution15_task1.txt}
 \begin{center}\begin{minipage}{\linewidth}\centering
 \includegraphics[width=0.52\textwidth,height=0.30\textheight,keepaspectratio]{figures/solution15_task1_lesson15_rain_boxes.pdf}
 \captionof*{figure}{Lesson 15, task 1: \code{lesson15\_\allowbreak{}rain\_\allowbreak{}boxes.\allowbreak{}png}.}
 \end{minipage}\end{center}
-\solutionanswer{Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale (26); if the cities truly had the same rain, differences this big would turn up in fewer than 1 in 10,000 studies (p \textless{} 0.0001).}
+\solutionanswer{Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale (26). The same 12 months were measured in each city, so the months are matched: one column for each city, then \code{compare\_\allowbreak{}matched\_\allowbreak{}columns}. If the cities truly had the same rain, differences this big would turn up in fewer than 1 in 10,000 studies (chi-square = 20.7, p \textless{} 0.0001).}
 \solutiontask{2}{Make a second chart of the temperature, then put the two charts together with \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} with\_\allowbreak{}letters=True)}.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -54276,7 +54280,7 @@ sdata.find_where_biggest("x * (10 - x)", between=[0, 10])
 sdata.solve("x**2 = 2", between=[0, 2])
 \end{lstlisting}
 \printedoutput{output/solution19_task3.txt}
-\solutionanswer{\code{find\_\allowbreak{}biggest} gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2.}
+\solutionanswer{\code{find\_\allowbreak{}where\_\allowbreak{}biggest} gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2.}
 \solutiontask{4}{Fill in the call for chemical B of the toxicity table: \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response(x=\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{},\allowbreak{} y=\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{},\allowbreak{} doses\_\allowbreak{}for\_\allowbreak{}effect=[10,\allowbreak{} 50])}. Which dose gives 10 \% of the effect? (Needs R.)}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -54334,7 +54338,7 @@ table.check_model_of("marks", using=["hours", "breakfast"])
 table.compare_models("marks", using=["hours", "breakfast"], against=["hours", "breakfast", "sleep"])
 \end{lstlisting}
 \printedoutput{output/solution21_task1.txt}
-\solutionanswer{Yes: on the 161 rows with every value, sleep helps (F = 10.2, p = 0.002) and the AIC drops by 8.17.}
+\solutionanswer{Yes: on the 161 rows with every value, sleep helps (F = 10.2, p = 0.002) and the AIC drops by 8.17. The printout of the check flags the straight line (Harvey-Collier test, p = 0.007), but that test follows the order of the rows, which are sorted by school; picture 1 shows no curve.}
 \solutiontask{2}{Check the model of \code{\textquotedbl{}marks\textquotedbl{}} using \code{\textquotedbl{}hours\textquotedbl{}} and \code{\textquotedbl{}school\textquotedbl{}} with \code{check\_\allowbreak{}model\_\allowbreak{}of} and \code{show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model}, then use \code{compare\_\allowbreak{}models} to ask whether adding \code{\textquotedbl{}breakfast\textquotedbl{}} to it helps.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -55385,7 +55389,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:error-eq}\noindent{\sffamily\bfseries\color{brand}\code{error=}}\par\nopagebreak
 \wordfield{Default}{No error bars or band unless you ask; when you ask for the confidence interval, it is the 95 \% t interval of the average (as R \code{t.\allowbreak{}test()}), not seaborn's bootstrap.}
 \wordfield{Alternatives}{\code{error=\textquotedbl{}standard deviation\textquotedbl{}} (the spread of the values), \code{\textquotedbl{}standard error\textquotedbl{}}, \code{\textquotedbl{}confidence interval\textquotedbl{}}.}
-\wordfield{Why (P5)}{Researchers misread error bars when the kind is not said (Belia et al. 2005), and every figure should say which bars it shows (Cumming et al. 2007). simplydata prints the kind for the caption, and its t interval does not change from run to run. Having no default kind is simplydata's own choice: you must name one. \textit{Basis: starting value.}}
+\wordfield{Why (P5)}{Many researchers misjudge what error bars show and mix up the kinds (Belia et al. 2005), and every figure should say which bars it shows (Cumming et al. 2007). simplydata prints the kind for the caption, and its t interval does not change from run to run. Having no default kind is simplydata's own choice: you must name one. \textit{Basis: starting value.}}
 \wordfield{Checks}{Refused with a summary other than the average, on stacked bars, and on lines that are not joined straight.}
 \wordfield{References}{Belia et al. 2005; Cumming et al. 2007}
 \wordfield{In the dictionary}{\hyperref[word:error-eq]{page \pageref{word:error-eq}}}
@@ -58031,7 +58035,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{compare\_\allowbreak{}risks()} without \code{show=} (the risk difference, the risk and odds ratios, the number needed to treat).}
 \wordfield{Why (P5)}{These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when confounding is present (Rockhill et al. 1998), so the printout says \code{\textquotedbl{}crude\textquotedbl{}}. \textit{Basis: convention.}}
 \wordfield{Checks}{Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that the fractions are causal only if the exposure causes the events.}
-\wordfield{References}{Rockhill et al. 1998}
+\wordfield{References}{Rockhill et al. 1998; Rothman et al. 2008}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-risks]{page \pageref{word:table.compare-risks}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-risks-same-within-eq-not-higher-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}risks()} \code{same\_\allowbreak{}within=,\allowbreak{} not\_\allowbreak{}higher=}}\par\nopagebreak
 \wordfield{Default}{One one-sided Wald z-test of the risk difference against the margin (statsmodels \code{test\_\allowbreak{}proportions\_\allowbreak{}2indep(method=\textquotedbl{}wald\textquotedbl{})}), with the one-sided 95 \% interval, the end of the 90 \% Wald interval (as R TOSTER::\code{twoprop\_\allowbreak{}test()}).}
@@ -58993,7 +58997,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.make-random-numbers}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}numbers()}}\par\nopagebreak
 \wordfield{Default}{NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's \code{rvs()} and R's \code{rnorm()}.}
 \wordfield{Alternatives}{\code{with\_\allowbreak{}seed=} any whole number for the same numbers every time; \code{rows=} and \code{columns=} for a grid.}
-\wordfield{Why (P3)}{A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch \code{\textquotedbl{}silent wrong answers\textquotedbl{}}, 2026-11-30); the printout says whether a seed was used, and that R's generator differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a distribution from numbers drawn at random is the Monte Carlo method (Metropolis \& Ulam 1949). \textit{Basis: starting value.}}
+\wordfield{Why (P3)}{A fixed default seed made every draw the same, so a loop of draws silently reused one sample; the printout says whether a seed was used, and that R's generator differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a distribution from numbers drawn at random is the Monte Carlo method (Metropolis \& Ulam 1949). \textit{Basis: starting value.}}
 \wordfield{References}{Harris et al. 2020; Metropolis \& Ulam 1949}
 \wordfield{In the dictionary}{\hyperref[word:dist.make-random-numbers]{page \pageref{word:dist.make-random-numbers}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.draw-chart}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}draw\_\allowbreak{}chart()}}\par\nopagebreak
@@ -59043,7 +59047,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-outcome-eq-yes-or-no}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Logistic regression (as R \code{glm(family = binomial)}): odds ratios with Wald 95 \% intervals (as R \code{confint.\allowbreak{}default()}) and z-tests, the model as a whole by a likelihood-ratio test; 'yes' chosen from the usual pairs (yes/no, true/false, 1/0), else the second value in sorted order, and printed.}
 \wordfield{Alternatives}{\code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}}; \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}likelihood ratio\textquotedbl{}}; \code{show=\textquotedbl{}risk ratios\textquotedbl{}}; \code{link=\textquotedbl{}probit\textquotedbl{}} or \code{\textquotedbl{}cloglog\textquotedbl{}}.}
-\wordfield{Why (P3)}{Wald intervals and z-tests are what R's \code{summary()} and \code{confint.\allowbreak{}default()} give. Profile-likelihood intervals and likelihood-ratio tests are more accurate with few rows or large effects (Venzon \& Moolgavkar 1988; Hosmer, Lemeshow \& Sturdivant 2013), and R's \code{confint()} now gives profile intervals; both are one option away. With few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff \& McCulloch 2007), and with separation the estimates do not exist (Albert \& Anderson 1984): both are checked. Firth's penalised likelihood, which gives finite estimates under separation (Heinze \& Schemper 2002), is not in simplydata yet. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Wald intervals and z-tests are what R's \code{summary()} and \code{confint.\allowbreak{}default()} give. Profile-likelihood intervals and likelihood-ratio tests are more accurate with few rows or large effects (Venzon \& Moolgavkar 1988; Hosmer, Lemeshow \& Sturdivant 2013), and R's \code{confint()} of a glm gives profile intervals; both are one option away. With few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff \& McCulloch 2007), and with separation the estimates do not exist (Albert \& Anderson 1984): both are checked. Firth's penalised likelihood, which gives finite estimates under separation (Heinze \& Schemper 2002), is not in simplydata yet. \textit{Basis: convention.}}
 \wordfield{Checks}{Notes: fewer than 10 events per effect; separation (R's 'fitted probabilities numerically 0 or 1'), with the advice to use fewer columns or merge groups; more than 10 \% with the outcome, where an odds ratio is not a risk ratio (Zhang \& Yu 1998). The fit is summarised by McFadden's, Nagelkerke's and Tjur's R squared (McFadden 1974; Nagelkerke 1991; Tjur 2009).}
 \wordfield{References}{Venzon \& Moolgavkar 1988; Hosmer et al. 2013; Peduzzi et al. 1996; Vittinghoff \& McCulloch 2007; Albert \& Anderson 1984; Zhang \& Yu 1998; McFadden 1974; Nagelkerke 1991; Tjur 2009; Heinze \& Schemper 2002}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
@@ -59186,7 +59190,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-interval-by-eq-profile}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Profile-likelihood intervals, R's \code{confint()} of a glm.}
 \wordfield{Alternatives}{\code{interval\_\allowbreak{}by=\textquotedbl{}wald\textquotedbl{}} (the default) or \code{\textquotedbl{}bootstrap\textquotedbl{}}.}
-\wordfield{Why (P2)}{Profile intervals are safer than Wald intervals with few rows or effects far from 1 (Venzon \& Moolgavkar 1988); since R 4.4 they are what \code{confint()} gives for a glm.}
+\wordfield{Why (P2)}{Profile intervals are safer than Wald intervals with few rows or effects far from 1 (Venzon \& Moolgavkar 1988); R's \code{confint()} gives them for a glm (in stats since R 4.4; before, in MASS).}
 \wordfield{Checks}{Yes/no and count outcomes only.}
 \wordfield{References}{Venzon \& Moolgavkar 1988}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
@@ -60462,7 +60466,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant (statsmodels \code{coint(trend=\textquotedbl{}c\textquotedbl{})}); \code{around=\textquotedbl{}straight line\textquotedbl{}} adds a trend (\code{trend=\textquotedbl{}ct\textquotedbl{}}).}
 \wordfield{Alternatives}{Leave out the option for the word's usual method; \code{sdata.\allowbreak{}help(\textquotedbl{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time\textquotedbl{})} lists the other values and options.}
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; the picture of a drunk and her dog (Murray 1994) explains wandering together. \textit{Basis: convention.}}
-\wordfield{References}{Engle \& Granger 1987; MacKinnon 1994; Murray 1994; statsmodels coint}
+\wordfield{References}{Engle \& Granger 1987; MacKinnon 1994; MacKinnon 2010; Murray 1994; statsmodels coint}
 \wordfield{In the dictionary}{\hyperref[word:table.check-steady-over-time]{page \pageref{word:table.check-steady-over-time}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.check-steady-over-time-test-method-eq-one-break}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time()} \code{test\_\allowbreak{}method=\textquotedbl{}one break\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{the Zivot-Andrews test with one break in the level (statsmodels \code{zivot\_\allowbreak{}andrews(regression=\textquotedbl{}c\textquotedbl{})}; \code{around=\textquotedbl{}straight line\textquotedbl{}} is \code{\textquotedbl{}ct\textquotedbl{}}), the rows back by AIC.}
@@ -62565,6 +62569,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis.. Psychological Methods 4(1):84-99. \href{https://doi.org/10.1037/1082-989X.4.1.84}{doi:10.1037/1082-989X.4.1.84}
 \par\noindent\hangindent=1.5em MacKinnon JG (1994). Approximate asymptotic distribution functions for unit-root and cointegration tests. Journal of Business \& Economic Statistics 12(2):167-176. \href{https://doi.org/10.1080/07350015.1994.10510005}{doi:10.1080/07350015.1994.10510005}
 \par\noindent\hangindent=1.5em MacKinnon JG (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics 11(6):601-618. \href{https://doi.org/10.1002/(SICI)1099-1255(199611)11:6\%3C601::AID-JAE417\%3E3.0.CO\%3B2-T}{doi:10.1002/(SICI)1099-1255(199611)11:6\textless{}601::AID-JAE417\textgreater{}3.0.CO;2-T}
+\par\noindent\hangindent=1.5em MacKinnon JG (2010). Critical Values for Cointegration Tests. Queen's Economics Department Working Paper No. 1227. \href{https://ideas.repec.org/p/qed/wpaper/1227.html}{https://ideas.repec.org/p/qed/wpaper/1227.html}
 \par\noindent\hangindent=1.5em MacKinnon JG, White H (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. Journal of Econometrics 29:305-325. \href{https://doi.org/10.1016/0304-4076(85)90158-7}{doi:10.1016/0304-4076(85)90158-7}
 \par\noindent\hangindent=1.5em Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 package. Behavior Research Methods 52(2):464-488. \href{https://doi.org/10.3758/s13428-019-01246-w}{doi:10.3758/s13428-019-01246-w}
 \par\noindent\hangindent=1.5em Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \href{https://doi.org/10.1111/j.0006-341X.2001.00126.x}{doi:10.1111/j.0006-341X.2001.00126.x}
@@ -62684,6 +62689,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70(1):41-55. \href{https://doi.org/10.1093/biomet/70.1.41}{doi:10.1093/biomet/70.1.41}
 \par\noindent\hangindent=1.5em Rosenthal R (1991). Meta-Analytic Procedures for Social Research, revised edition. Sage, Newbury Park. \href{https://doi.org/10.4135/9781412984997}{doi:10.4135/9781412984997}
 \par\noindent\hangindent=1.5em Rosseel Y (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software 48(2):1-36. \href{https://doi.org/10.18637/jss.v048.i02}{doi:10.18637/jss.v048.i02}
+\par\noindent\hangindent=1.5em Rothman KJ, Greenland S, Lash TL (2008). Modern Epidemiology. 3rd ed. Wolters Kluwer Health/Lippincott Williams \& Wilkins, Philadelphia. \href{https://search.worldcat.org/oclc/169455558}{https://search.worldcat.org/oclc/169455558}
 \par\noindent\hangindent=1.5em Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin \& Review 16(2):225-237. \href{https://doi.org/10.3758/PBR.16.2.225}{doi:10.3758/PBR.16.2.225}
 \par\noindent\hangindent=1.5em Rousseeuw P, Yohai V (1984). Robust regression by means of S-estimators. In: Robust and Nonlinear Time Series Analysis. Springer, New York, 256-272. \href{https://doi.org/10.1007/978-1-4615-7821-5_15}{doi:10.1007/978-1-4615-7821-5\_15}
 \par\noindent\hangindent=1.5em Rousseeuw PJ (1984). Least median of squares regression. Journal of the American Statistical Association 79:871-880. \href{https://doi.org/10.1080/01621459.1984.10477105}{doi:10.1080/01621459.1984.10477105}

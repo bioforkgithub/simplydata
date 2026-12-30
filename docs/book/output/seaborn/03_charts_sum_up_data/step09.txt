@@ -1,2 +1,2 @@
-Interaction picture: parallel lines, no sign that the effect of "class" depends on "subject"; lines that cross or spread apart: it depends on "subject" (check with table.explain("marks", using=["class * subject"])).
+Interaction picture: parallel lines, no sign that the effect of "class" depends on "subject"; lines that cross or spread apart: a possible sign that it does, but chance can cross lines too (check with table.explain("marks", using=["class * subject"])).
 Error bars: the 95 % confidence interval of the average (where the true average very likely is).

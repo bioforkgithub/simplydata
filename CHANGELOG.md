@@ -93,6 +93,36 @@ No result, default or word changes. Tests: tests/test_stats_book.py.
   sugar, not "glucose" and "glucose and fructose". The numbers were right.
 - The intraclass correlation names the function that runs, R `psych::ICC(lmer = FALSE)`, not `irr::icc()`.
 
+### Fixed: "Understanding 103 Packages", chapters 0 to 7 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_book.py, tests/test_charts.py,
+tests/test_s3a3_checking.py.
+
+- `draw_area(stacked=...)` prints a note when it averaged several rows at one x: its top edge is then not the total. The
+  help text says so too. The book's example adds the rows up first, so its top edge is the total of each day.
+- A legend that is moved (`put_legend_at_bottom()` and its family) names the line of `add_second_y()` and `add_third_y()`
+  once, by its `labelled=` name; it stood there a second time by its column. Test: tests/test_mpl_gallery_batches_3_4.py.
+- The sentence of `draw_interaction_lines()` says that crossing lines are a possible sign, which a test must check.
+- The job lines name the package that does the job: pandas reads the tables in every chapter, undo() is simplydata's own.
+- Wind is in km/h; the arrow is inside its chart; the forest plot shows studies; the yearly cycle comes from 12 years of data.
+- Steps that asked for a table now show it, and charts drawn over their own data or legend have room.
+- Here too, every made-up practice table is called made-up at its first use.
+
+### Fixed: "Understanding 103 Packages", chapters 8 to 21 (2026-12-30)
+
+- `explain()` with `robust_errors=` no longer says, for counts that vary more than a Poisson model allows, that the
+  intervals are too narrow: robust errors allow for that, and the note now says so.
+- `formula.find_turning_points()` calls a point such as 0 of `x**3` a flat step in its sentence, not a turning point.
+  The table it gives back is the same.
+- Every made-up practice table is called made-up at its first use, also the vaccine trials, the sea levels, the job
+  course, the ability tests and the sampled schools.
+- Every step that draws saves its picture, and the book shows it: 18 pictures more, among them two maps of samples.
+- The gene counts are turned into shares before samples are compared, so the maps no longer follow the number of reads.
+- Methods are shown on data that suit them: change points on a river, a forecast test without the shared season,
+  chances checked on new patients, tests of spread and outliers on bell-shaped values, neighbours on months.
+- The text says what a p-value is, when groups made alike are still not alike, that the default priors allow impossible
+  marks, and what the numbers of a step do not show. Answers that were only described are now printed.
+
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 
 A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.

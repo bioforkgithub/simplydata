@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -32,10 +32,11 @@ chart.fit_curve(of_degree=2, show_equation=True)
 chart.save("curve.png")
 
 # ---- Step 3: Find the cycles in a column
-# find_spectrum_of() finds which cycles a column holds over time, for each city. The strongest one repeats
-# every 12 months: the year.
-# NumPy job: finding the frequencies of a series (Fourier transform).
-table.find_spectrum_of("temperature", sorted_by="month_number", for_each_group_in="city")
+# find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two made-up
+# museums in each month of 12 years. The strongest cycle repeats every 12 months: the year.
+# SciPy job: finding the frequencies of a series (Fourier transform).
+visitors = sdata.get_example("visitors")
+visitors.find_spectrum_of("visitors", sorted_by="month", for_each_group_in="museum")
 
 # ---- Step 4: Find where a system settles
 # A system turns an input into an output, as a heater turns power into warmth. find_steady_gain() says where

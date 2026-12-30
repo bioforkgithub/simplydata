@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests,
 # pain scores and infections.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("clinic")
 table.show_first_rows(3)
 
@@ -47,7 +47,7 @@ table.compare_to_truth("rapid_test", truth="infected")
 
 # ---- Step 6: Do two raters agree
 # A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree
-# beyond what chance would give.
+# beyond what chance would give. It counts mild against moderate as much a miss as mild against severe.
 # statsmodels job: Cohen's kappa (cohens_kappa).
 table.find_agreement_between("nurse_rating", "doctor_rating")
 

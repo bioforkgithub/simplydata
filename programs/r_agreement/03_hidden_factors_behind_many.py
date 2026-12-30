@@ -14,15 +14,15 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table ability_tests: 301 pupils of two schools with their scores in nine tests of
-# seeing shapes, words and speed.
+# This reads the practice table ability_tests: 301 made-up pupils of two schools with their scores in nine
+# tests of seeing shapes, words and speed.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("ability_tests")
 table.show_first_rows(3)
 
 # ---- Step 2: Find hidden factors behind nine tests
-# Pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test
-# belongs to each.
+# Made-up pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each
+# test belongs to each.
 # R (psych, GPArotation) job: exploratory factor analysis with parallel analysis (fa, fa.parallel).
 table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])
 
@@ -48,7 +48,8 @@ table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"
 table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4", "x5", "x6"], "speed": ["x7", "x8", "x9"]})
 
 # ---- Step 7: A path between two factors
-# formula= writes the plan in lavaan's short form, and adds a path: speed goes with visual ability.
+# formula= writes the plan in lavaan's short form, and adds a path: speed goes with visual ability. This plan
+# fits less well than the usual guides ask: RMSEA is 0.094 (0.06 or less) and TLI 0.907 (0.95 or more).
 # R (lavaan) job: a structural equation model (sem).
 table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")
 

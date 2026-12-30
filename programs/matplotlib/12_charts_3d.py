@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -98,7 +98,8 @@ sticks.draw_sticks_3d(x="east", y="north", z="height")
 sticks.save("sticks_3d.png")
 
 # ---- Step 13: Draw bars in 3D
-# This reads the weather table. draw_bars_3d() stands a bar for each month and city, as high as the rain.
+# This reads the made-up weather table. draw_bars_3d() stands a bar for each month and city, as high as the
+# rain.
 # matplotlib job: drawing 3D bars.
 weather = sdata.get_example("weather")
 bars = sdata.chart(weather)

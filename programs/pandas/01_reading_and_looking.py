@@ -16,7 +16,7 @@ import simplydata as sdata
 
 # ---- Step 1: Get a practice table
 # simplydata comes with small practice tables, so you can start without a file of your own. This gets the
-# table of school marks. Each row is the mark of one student in one subject.
+# table of made-up school marks. Each row is the mark of one student in one subject.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 

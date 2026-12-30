@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# SciPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -51,10 +51,11 @@ moved.move_and_stretch_by(shift=[0, 2])
 moved.show_first_rows(3)
 
 # ---- Step 6: Filter the picture with weights
-# A small grid of weights slides over the picture. keep="same" keeps the picture the same size.
+# A small grid of weights slides over the picture. The weights add up to 1, so the heights are blurred but
+# stay about as high as they were. keep="same" keeps the picture the same size.
 # SciPy job: two-way convolution (convolve2d).
 blurred = grid.make_copy()
-blurred.convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]], keep="same")
+blurred.convolve_with([[0, 0.125, 0], [0.125, 0.5, 0.125], [0, 0.125, 0]], keep="same")
 blurred.show_first_rows(3)
 
 # ---- Step 7: The envelope of a picture

@@ -57,6 +57,33 @@ def test_area_stacked_top_is_total(sales):
     assert np.isclose(top, totals.max())
 
 
+def test_stacked_area_says_when_its_top_edge_is_not_the_total(capsys):
+    """Final check 2026-12-30: the areas are averages of the rows at the same x, so with repeated rows the top edge was
+    80, 92, 109.5, 150 and 98 for days that sold 80, 135, 177, 239 and 180, and nothing said so."""
+    fruit = sdata.get_example("fruit")
+    capsys.readouterr()
+    draw(sdata.chart(fruit).draw_area(x="day", y="count", colour="fruit", stacked=True))
+    said = capsys.readouterr().out
+    assert said.count("Note: each area is the average of its rows") == 1
+    assert "the top edge is not the total" in said
+    assert 'table.find_total_of("count", for_each_group_in=["day", "fruit"])' in said
+    daily = fruit.find_total_of("count", for_each_group_in=["day", "fruit"])  # what the note says to do
+    capsys.readouterr()
+    ctx = draw(sdata.chart(daily).draw_area(x="day", y="count", colour="fruit", stacked=True))
+    assert "average" not in capsys.readouterr().out
+    heights = ctx.store["area_table"].sum(axis=1)
+    assert heights.to_dict() == {"Mon": 80, "Tue": 135, "Wed": 177, "Thu": 239, "Fri": 180}
+
+
+def test_area_note_only_where_rows_repeat_in_a_stack(sales, capsys):
+    draw(sdata.chart(sales).draw_area(x="year", y="sales", colour="shop"))  # areas side by side, as in draw_lines
+    once = sales.drop_duplicates(["year", "shop"])
+    draw(sdata.chart(once).draw_area(x="year", y="sales", colour="shop", stacked=True))
+    assert "Note" not in capsys.readouterr().out
+    draw(sdata.chart(sales).draw_area(x="year", y="sales", colour="shop", stacked="percent"))
+    assert "not shares of the total" in capsys.readouterr().out
+
+
 def test_area_stacked_needs_colour(sales):
     with pytest.raises(SimplydataError, match="stacked"):
         sdata.chart(sales).draw_area(x="year", y="sales", stacked=True)

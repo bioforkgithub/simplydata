@@ -16,7 +16,7 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table deaths_by_age: made-up deaths and person-years in two counties, by age band.
+# This reads the practice table deaths_by_age: made-up deaths and person-years in four counties, by age band.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("deaths_by_age")
 table.show_first_rows(3)
@@ -41,22 +41,25 @@ table.compare_rates("deaths", time="person_years", for_each_group_in="county", a
 # R job: comparing two rates from their counts and times (poisson.test).
 sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A"])
 
-# ---- Step 5: How many infections the ward explains
-# A second practice table has patients in two wards. The attributable fraction is the share of infections in
-# ward B that would not happen if its risk were that of ward A.
+# ---- Step 5: How many infections go with the ward
+# A second, made-up practice table has patients in two wards. The attributable fraction is the share of
+# infections in ward B beyond what ward A's risk would give. It would be the ward's doing only if the ward
+# were the cause, and here the interval includes 0.
 # R (epiR) job: attributable fractions (epi.2by2).
 clinic = sdata.get_example("clinic")
 clinic.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")
 
-# ---- Step 6: Compare groups made alike
-# A third practice table has people who did or did not join a job course. The groups differ in age and
-# schooling, so each person gets a weight that makes the groups alike before their earnings are compared.
+# ---- Step 6: Compare groups made more alike
+# A third, made-up practice table has people who did or did not join a job course, and the two groups differ
+# in age, schooling and earlier earnings. effect_for="1" gives those who did not join weights that make them
+# more like those who did. Look at the balance table before the answer: here the earnings of 1974 (re74) stay
+# 0.2 apart, so the groups are not fully alike.
 # R (WeightIt, cobalt) job: weighting for balance and checking it (weightit, bal.tab).
 jobs = sdata.get_example("job_training")
-jobs.compare_balanced_groups_of("re78", for_each_group_in="treat",
+jobs.compare_balanced_groups_of("re78", for_each_group_in="treat", effect_for="1",
                                 allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"])
 
 
 # ---- What you learned
 # You can standardise rates directly and indirectly, compare two rates from counts, find attributable
-# fractions, and weight groups so they are alike before you compare them.
+# fractions, and weight groups so they are more alike, and check it, before you compare them.

@@ -17,7 +17,7 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in three subjects.
+# This reads the practice table marks: the made-up marks of 18 students in three subjects.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -49,7 +49,7 @@ days.turn_into_dates("when")
 days.show()
 
 # ---- Step 5: Turn numbers into lengths of time
-# The column "hours" holds hours of homework as plain numbers. counted_in="hours" turns them into lengths of
+# The column "hours" holds hours of study as plain numbers. counted_in="hours" turns them into lengths of
 # time, which can be added to dates. Then undo() makes them plain numbers again.
 # pandas job: converting a column to lengths of time (durations).
 table.turn_into_lengths_of_time("hours", counted_in="hours")

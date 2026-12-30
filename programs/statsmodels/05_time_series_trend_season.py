@@ -17,7 +17,7 @@ import simplydata as sdata
 
 # ---- Step 1: Read the practice table
 # This reads the practice table visitors: the visitors of two made-up museums in each month for 12 years.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("visitors")
 table.show_first_rows(3)
 
@@ -28,13 +28,17 @@ table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", 
 table.show_first_rows(3)
 
 # ---- Step 3: How much a column is like itself months back
-# A pattern that repeats every year shows as a high correlation 12 months back.
+# A pattern that repeats every year shows as a high correlation 12 months back. The answer is a table with one
+# row for each number of months; this shows the row for 12.
 # statsmodels job: the autocorrelation (acf).
-table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")
+alike = table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")
+alike.keep_rows_where("rows back", is_equal_to=12)
+alike.keep_columns("museum", "rows back", "correlation")
+alike.show()
 
 # ---- Step 4: Forecast two museums together
 # First each museum gets a column of its own visitors, one row for each month. Then the two are forecast
-# together for the next 12 months, so the past of each one helps to forecast the other.
+# together for the next 12 months: each forecast uses the last 12 months of both.
 # statsmodels job: a vector autoregression (VAR).
 museums = table.make_copy()
 museums.keep_columns("month", "museum", "visitors")
@@ -43,10 +47,16 @@ together = museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month
 together.show_first_rows(3)
 
 # ---- Step 5: Does one museum help to forecast the other
-# show="what helps predict" tests whether the past visitors of one museum help to forecast the other, beyond
-# its own past.
+# Two museums with the same busy months seem to predict each other. So each number first becomes the change
+# from the same month a year before, which takes out the season and the steady growth. Then the test asks
+# whether the past of one museum still helps to forecast the other, beyond its own past.
 # statsmodels job: the Granger causality test (grangercausalitytests).
-museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps predict")
+changes = table.make_copy()
+changes.add_change_column("change", from_column="visitors", rows_back=12, for_each_group_in="museum")
+changes.keep_columns("month", "museum", "change")
+changes.spread_into_columns(names_from="museum", values_from="change")
+changes.remove_rows_with_empty_cells_in("Harbour Museum")
+changes.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps predict")
 
 # ---- Step 6: The same for a list of numbers
 # This keeps one museum and takes its visitors as a list of numbers, in month order.

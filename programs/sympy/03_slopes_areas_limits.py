@@ -38,7 +38,8 @@ growth = sdata.formula("exp(x)")
 growth.find_taylor_series(around=0, up_to_power=4)
 
 # ---- Step 5: The turning points
-# Where the slope is 0, the curve turns: here a highest point at -1 and a lowest point at 1.
+# Where the slope is 0, the curve can turn, or only be flat for a moment. This curve turns twice: at -1 it is
+# higher than just beside it, and at 1 it is lower.
 # SymPy job: stationary points (stationary_points).
 curve.find_turning_points()
 

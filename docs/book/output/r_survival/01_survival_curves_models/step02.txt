@@ -4,3 +4,6 @@ Adjusted median time until the event:
   new medicine: 729.
   usual care: 600.
 Method: direct adjustment over a Cox model, as R adjustedCurves::adjustedsurv(variable = "treatment", method = "direct", outcome_model = coxph(Surv(days, died == "yes") ~ treatment + age, x = TRUE), conf_int = TRUE) (95 % intervals from the standard errors of riskRegression).
+      treatment   time  survival  95 % CI low  95 % CI high
+0  new medicine  365.0  0.736716     0.646132      0.827300
+1    usual care  365.0  0.670781     0.565908      0.775654

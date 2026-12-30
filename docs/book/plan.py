@@ -101,8 +101,8 @@ POLARS = ("Polars", "simplydata and Polars",
 ])
 
 DUCKDB = ("DuckDB", "simplydata and DuckDB",
-          "DuckDB answers questions about tables written in SQL, the language of databases. It works on this "
-          "computer only, on a table you have or on files.", [
+          "DuckDB answers questions about tables written in SQL, the language of databases. simplydata "
+          "lets it read a table you have or files on this computer.", [
     ("Asking a table questions in SQL", "river", ["table.run_sql", "sdata.run_sql"]),
 ])
 

@@ -15,7 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table fruit: how many of each fruit two shops sold on five days, and the price.
+# This reads the practice table fruit: how many of each fruit two made-up shops sold on five days, and the
+# price.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
@@ -60,7 +61,7 @@ table.undo()
 
 # ---- Step 8: Write text backwards
 # This writes each fruit backwards, from the last letter to the first.
-# pandas job: reversing text.
+# Polars job: reversing text.
 table.turn_into_backwards_text("fruit")
 table.get_different_values_in("fruit")
 table.undo()
