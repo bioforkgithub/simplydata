@@ -1914,6 +1914,10 @@ class Formula(_AlgebraWords, _CalculusWords):
 
         arrays = [np.asarray(to_array(values[n], "find_value_at()", "formula.find_value_at(x=[0, 1, 2])"), dtype=float)
                   if n in many else float(values[n]) for n in letters]
+        lengths = {n: len(a) for n, a in zip(letters, arrays) if np.ndim(a) == 1}
+        if len(set(lengths.values()) - {1}) > 1:
+            raise SimplydataError("find_value_at() takes the values of the letters side by side, so their lists need the same "
+                                  "length: " + ", ".join(f"{n} has {k}" for n, k in lengths.items()) + ".")
         from scipy import special
 
         # lgamma is the log of the size of gamma (SciPy gammaln, as R lgamma and fit_formula), real for every x
@@ -2142,6 +2146,13 @@ class Formula(_AlgebraWords, _CalculusWords):
             how = ")"
         else:
             how = {"+-": ", from both sides)", "+": ", from above)", "-": ", from below)"}[side]
+            if side == "+-" and not self._expr.has(sp.Piecewise):  # log(x) at 0: only numbers above 0 have a log
+                step = sp.Rational(1, 10**6)
+                above, below = (_guarded(self._expr.subs(x, target + s).evalf, 15, what="SymPy evalf").is_real is not False
+                                for s in (step, -step))
+                if above != below:
+                    how = (f", from {'above' if above else 'below'}: on the other side the formula has no value among the "
+                           "ordinary numbers)")
         print(f"As {x} goes to {_show(target)}{' from ' + key if key != 'both' else ''}, {_show(self._expr)} comes "
               "close to "
               f"{_show(found)}   (SymPy limit{how}")

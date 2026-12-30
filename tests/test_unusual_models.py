@@ -301,3 +301,26 @@ def test_infinite_time_gives_advice(engine):
     data = {"days": X[:-1] + [np.inf], "died": [1, 0, 1, 1, 0, 1, 1, 0], "age": [50, 60, 44, 40, 55, 65, 45, 70]}
     with pytest.raises(SimplydataError, match='"days" holds 1 infinite value'):
         make(data, engine).explain_survival(time="days", event="died", using=["age"])
+
+
+# ---------------------------------------------------------------- distributions
+def test_fitted_distributions_say_what_they_cannot_know(capsys):
+    from simplydata import SimplydataError as advice
+
+    for size in (1e200, 1e-200):
+        with pytest.raises(advice, match="squares do not fit a computer number"):
+            sdata.table({"v": [size, 2 * size, 3 * size]}).fit_distribution_to("v", "normal")
+    sdata.table({"v": [0.1, 1.5, 2, 2.5, 3, 3.1, 4, 4.4]}).fit_distribution_to("v", "t")
+    assert "as good as a normal distribution" in capsys.readouterr().out
+    sdata.table({"v": [0.1, 1.5, 2, 2.5, 3, 3.1, 4, 4.4]}).compare_shape_to("v", "exponential")
+    out = capsys.readouterr().out
+    assert "an exponential" in out and "a exponential" not in out
+
+
+def test_a_share_for_a_middle_range_is_pointed_out(capsys):
+    normal = sdata.distribution("normal", average=0, standard_deviation=1)
+    low, high = normal.find_middle_range(0.95)
+    assert "Note: 0.95 is read as 0.95 %. For the middle 95 %" in capsys.readouterr().out
+    assert abs(high - 0.0119) < 1e-3
+    normal.find_middle_range(95)
+    assert "Note" not in capsys.readouterr().out

@@ -97,3 +97,17 @@ def test_exact_solutions_stay(equation, answers, capsys):
     assert "These are all the solutions" in capsys.readouterr().out
     if answers is not None:
         np.testing.assert_allclose(sorted(found), answers, atol=1e-12)
+
+
+def test_lists_of_different_lengths_give_advice():
+    with pytest.raises(SimplydataError, match="x has 2, y has 3"):
+        sdata.formula("x + y").find_value_at(x=[1, 2], y=[1, 2, 3])
+    found = sdata.formula("x + y").find_value_at(x=[1, 2, 3], y=[1, 2, 3])
+    assert list(found) == [2, 4, 6]
+
+
+@pytest.mark.parametrize("formula, words", [("log(x)", "from above: on the other side"), ("sqrt(x)", "from above: on the"),
+                                            ("sin(x)/x", "from both sides"), ("abs(x)", "from both sides")])
+def test_a_limit_names_the_side_it_came_from(formula, words, capsys):
+    sdata.formula(formula).find_limit_as("x", goes_to=0)
+    assert words in capsys.readouterr().out

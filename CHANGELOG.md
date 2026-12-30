@@ -37,6 +37,10 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   without an error bar, a name that matplotlib keeps out of the legend, a table with no rows. `show="count"` bars no
   longer call rows with an empty `y=` left out: they are counted.
 - Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
+- `formula.find_value_at()` with lists of different lengths names the lengths. A limit such as that of log(x) at 0 says
+  that it comes from above. A normal distribution fitted to numbers near 1e200 stops with the reason; a t distribution
+  with very many degrees of freedom is called as good as a normal one; `find_middle_range(0.95)` says that it reads
+  0.95 %.
 
 ### Fixed: statistics on unusual data (2026-12-30)
 
