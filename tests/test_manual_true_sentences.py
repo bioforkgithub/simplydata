@@ -77,7 +77,7 @@ def test_clusters_are_never_called_real(monkeypatch, capsys):
 
     monkeypatch.setattr(_r, "r_ready", lambda *a, **k: False)
     points = np.random.default_rng(1).uniform(size=(40, 2))
-    sdata.table(pd.DataFrame(points, columns=["x", "y"])).add_clusters(how_many=3)
+    sdata.table(pd.DataFrame(points, columns=["x", "y"])).add_clusters(how_many=3, test_method="hierarchical")
     said = capsys.readouterr().out
     assert "are real" not in said and "how clearly the clusters are apart" in said
 
