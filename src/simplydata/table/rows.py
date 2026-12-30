@@ -106,7 +106,8 @@ DATE_ORDERS = {
 }
 
 _NUMBER = r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$"
-_THOUSANDS = r"^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$"  # 1,200 or 12,345.6
+# 1,200 or 12,345.6; never 0,125, whose first group "0" can only stand before a decimal comma
+_THOUSANDS = r"^[+-]?(?:0\d{1,2}|[1-9]\d{0,2})(?:,\d{3})+(?:\.\d+)?$"
 _DECIMAL_COMMA = r"^[+-]?\d*,\d+$"  # 12,5
 _NEW = "__simplydata_new__"
 SHOW_LIMIT = 1000  # rows that table.show() shows when rows= is not given
@@ -265,6 +266,39 @@ def _check_count(step: str, n, example: str) -> int:
     return int(n)
 
 
+def _plain_digits(frame, column):
+    """The table to read numbers from: Polars reads only the digits 0 to 9, so digits of other scripts (१२) are written
+    as those first, as Python and pandas read them."""
+    if not frame.implementation.is_polars() or frame.schema[column] != nw.String:
+        return frame
+    others = frame.filter(nw.col(column).str.contains(r"[^\x00-\x7F]"))[column].drop_nulls().to_list()
+    digits = sorted({sign for text in others for sign in text if sign.isdecimal() and not sign.isascii()})
+    if not digits:
+        return frame
+    native = frame[column].to_native().str.replace_many(digits, [str(int(sign)) for sign in digits])
+    return frame.with_columns(nw.from_native(native, series_only=True))
+
+
+def whole_as_whole(frame, column):
+    """The column to write as text: whole numbers that are decimals only because of an empty cell (pandas keeps 1,
+    empty, 3 as 1.0 and 3.0) are whole again, as the table shows them."""
+    from ._base import whole_with_gaps
+
+    col = nw.col(column)
+    if not (frame.schema[column].is_float() and whole_with_gaps(frame[column].to_pandas())):
+        return col
+    return nw.when(~_empty_in(frame, column)).then(col).otherwise(nw.lit(0.0)).cast(nw.Int64)  # the word empties it again
+
+
+def _four_digit_year(layout) -> str:
+    """The pattern that asks for four digits where the layout has %Y, as Python's and pandas' %Y do (Polars' %Y also
+    takes 26 for the year 26)."""
+    if "%Y" not in layout:
+        return ""
+    marks = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", layout)
+    return "^" + re.sub(r"%(.)", lambda code: r"\d{4}" if code.group(1) == "Y" else ".*", marks) + "$"
+
+
 def _parse_dates(native, formats=DATE_FORMATS):
     """Parse a native text Series (pandas or Polars) into dates, trying the formats in order.
 
@@ -276,7 +310,8 @@ def _parse_dates(native, formats=DATE_FORMATS):
 
         return (
             pl.DataFrame({"s": native})
-            .select(pl.coalesce([pl.col("s").str.strptime(pl.Datetime("us"), f, strict=False) for f in formats]))
+            .select(pl.coalesce([pl.when(pl.col("s").str.contains(_four_digit_year(f)))
+                                 .then(pl.col("s")).str.strptime(pl.Datetime("us"), f, strict=False) for f in formats]))
             .to_series()
             .rename(native.name)
         )
@@ -2149,7 +2184,20 @@ class RowWords:
             return self._change(f"turn {column} into numbers", new)
         if kind == "date":
             raise SimplydataError(f'"{column}" is a date column, so it cannot become numbers.' + _example(example))
+        if self._frame.schema[column] in (nw.Duration, nw.List, nw.Array, nw.Struct):
+            raise SimplydataError(f'"{column}" holds '
+                                  + ("lengths of time" if self._frame.schema[column] == nw.Duration else
+                                     "lists of values") + ", so it cannot become numbers." + _example(example))
+        if kind == "mixed":  # pandas keeps True and False next to an empty cell as objects
+            cells = [None if v is None or v != v else v for v in self._frame[column].to_list()]
+            if any(isinstance(v, bool) for v in cells) and all(v is None or isinstance(v, bool) for v in cells):
+                values = nw.new_series(column, [None if v is None else int(v) for v in cells], nw.Float64,
+                                       backend=self._frame.implementation)
+                print(f"{column} is now numbers: True is 1 and False is 0.")
+                return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+        start = _plain_digits(self._frame, column)
         text = col.cast(nw.String).str.replace_all(r"\s", "", literal=False)
+        written = text
         text = nw.when(text.str.contains(_THOUSANDS).fill_null(False)).then(
             text.str.replace_all(",", "", literal=True)
         ).otherwise(
@@ -2158,14 +2206,38 @@ class RowWords:
             ).otherwise(text)
         )
         number = nw.when(text.str.contains(_NUMBER).fill_null(False)).then(text).cast(nw.Float64)
-        values = self._frame.select(number.alias(column))[column]
+        values = start.select(number.alias(column))[column]
         if show_problems is not False:  # families for 100 %, batches 1-2: look before turning
             if show_problems is not True:
                 raise SimplydataError("show_problems= should be True or False.")
             return self._show_number_problems(column, values)
         self._report_failed(column, "numbers", values)
+        self._report_two_commas(column, written, values)
+        self._report_lost_digits(written, values)
         print(f"{column} is now numbers.")
         return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+
+    def _report_two_commas(self, column, written, values):
+        """A note when a comma was a thousands mark in some cells of the column and a decimal mark in others."""
+        both = self._frame.select(written.alias("text")).with_columns(values.alias("number"))
+        thousands = both.filter(nw.col("text").str.contains(_THOUSANDS))
+        decimals = both.filter(nw.col("text").str.contains(_DECIMAL_COMMA) & ~nw.col("text").str.contains(_THOUSANDS))
+        if len(thousands) and len(decimals):
+            (big, big_value), (small, small_value) = thousands.row(0), decimals.row(0)
+            print(f'Note: {column} uses the comma in two ways: "{big}" was read as {big_value:.15g} (a thousands mark) '
+                  f'and "{small}" as {small_value:.15g} (a decimal comma). If every comma is a decimal comma, take a '
+                  f'step back with table.undo() and first write table.replace_text_in("{column}", ",", '
+                  'with_value=".").')
+
+    def _report_lost_digits(self, written, values):
+        """A note when a long whole number (an ID of 17 digits) is not kept exactly as a number."""
+        long = (self._frame.select(written.alias("text")).with_columns(values.alias("number"))
+                .filter(nw.col("text").str.contains(r"^[+-]?\d{16,}$")))
+        lost = [(text, number) for text, number in long.iter_rows() if int(text) != int(number)]
+        if lost:
+            print(f"Note: {_cells(len(lost))} {'has' if len(lost) == 1 else 'have'} more digits than a number can keep "
+                  f'(about 15): "{lost[0][0]}" became {int(lost[0][1])}. Keep such a column as text if its values are '
+                  "names or IDs.")
 
     @friendly(others={"unit": "counted_in"})
     def turn_into_lengths_of_time(self: _Same, column=None, counted_in=None) -> _Same:
@@ -2355,9 +2427,27 @@ class RowWords:
         if layout is not None:
             read_as = f" (read as {layout})"
         print(f"{column} is now dates{read_as}.")
+        if layout is None and order is None:
+            self._report_two_orders(column, cleaned, values)
         what = f"turn {column} into dates" + ("" if order is None else f', order="{order}"') + (
             "" if layout is None else f', written_like="{written_like}"')
         return self._change(what, self._frame.with_columns(values))
+
+    def _report_two_orders(self, column, written, values):
+        """A note when some cells were read day first and others month first (01/02/2026 next to 01/13/2026)."""
+        slashed = (self._frame.select(written.alias("text")).with_columns(values.alias("date"))
+                   .filter(nw.col("text").str.contains(r"^\d{1,2}/\d{1,2}/\d{4}") & ~nw.col("date").is_null()))
+        month_first = unsure = None
+        for text, date in slashed.iter_rows():
+            first, second = (int(part) for part in text.split("/")[:2])
+            if second > 12:
+                month_first = month_first or (text, date)
+            elif first <= 12 and first != second:
+                unsure = unsure or (text, date)
+        if month_first and unsure:
+            print(f'Note: "{month_first[0]}" can only be month first ({_say(month_first[1])}), but "{unsure[0]}" was '
+                  f"read day first ({_say(unsure[1])}). If the whole column is written month first, take a step back "
+                  f'with table.undo() and write table.turn_into_dates("{column}", order="month day year").')
 
     @friendly(others={"format": "written_like", "date_format": "written_like"})
     def turn_into_text(self: _Same, column=None, written_like=None) -> _Same:
@@ -2410,8 +2500,14 @@ class RowWords:
                 if has_time:
                     fmt = "%Y-%m-%d %H:%M:%S"
             text = col.dt.to_string(fmt)
+        elif dtype == nw.Duration and self._frame.implementation.is_polars():  # the text pandas writes
+            from ._base import _duration_text
+
+            text = nw.from_native(_duration_text(self._frame[column].to_native()), series_only=True)
+        elif dtype in (nw.List, nw.Array, nw.Struct):
+            raise SimplydataError(f'The cells of "{column}" hold lists of values, so they cannot become text.')
         else:
-            text = col.cast(nw.String)
+            text = whole_as_whole(self._frame, column).cast(nw.String)
         new = _zone_clock.with_columns(self._frame, [nw.when(~empty).then(text).alias(column)], [column])
         print(f"{column} is now text.")
         return self._change(f"turn {column} into text", new)

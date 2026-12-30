@@ -502,6 +502,7 @@ class MoreTableWordsThree:
         need_memory("join_with", CROSS_BYTES_PER_CELL * pairs * width,
                     f"every row with every row ({len(self._frame):,} x {len(right):,} = {pairs:,} rows of {width} "
                     "columns)", "Keep fewer rows of either table first, or join on a column with using=.")
+        self._no_name_twice(right)
         # pandas merge(how="cross", suffixes=("", "_other")), Polars join(how="cross", suffix="_other")
         frame = self._frame.join(right, how="cross", suffix=JOIN_SUFFIX)
         print(f"Every row with every row: {len(self._frame)} x {len(right)} = {_rows(len(frame))}.")
@@ -521,13 +522,7 @@ class MoreTableWordsThree:
                     f"where=, which looks at every pair of rows ({len(self._frame):,} x {len(right):,} = {pairs:,} "
                     f"pairs of {width} columns)", "Keep fewer rows or columns first, or join on a column with using= "
                     "and then keep_rows_where.")
-        clash = [c for c in right.columns if c in self._columns and f"{c}{JOIN_SUFFIX}" in self._columns]
-        if clash:
-            name = clash[0]
-            raise SimplydataError(f'Both tables have a column "{name}", so the copy from the other table would be '
-                                  f'called "{name}{JOIN_SUFFIX}", but this table already has a column with that name. '
-                                  f'Rename one first, for example table.rename_column("{name}{JOIN_SUFFIX}", '
-                                  'to="...").')
+        self._no_name_twice(right)
         frame = self._frame.join(right, how="cross", suffix=JOIN_SUFFIX)  # every pair, the other's names _other
         joined = self._new_table(frame)
         cond, note = joined._read_condition("join_with", where)

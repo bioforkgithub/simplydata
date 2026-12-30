@@ -524,3 +524,131 @@ def test_round_uses_half_to_even_like_r(engine):
     assert r == [0.0, 2.0, 2.0, -2.0, 3.0, 1.0, None]  # same as R round() and numpy.round
     assert list(out["r2"])[:6] == [0.5, 1.5, 2.5, -2.5, 2.68, 1.24]
     assert list(out["r1"])[:6] == [0.5, 1.5, 2.5, -2.5, 2.7, 1.2]
+
+
+# ---------------------------------------------------------------- final check (2026-12-30)
+def _cells(t):
+    """The rows with an empty cell as None, for comparing the two engines."""
+    return [[None if v is None or v != v else v for v in row.values()] for row in t.as_list()]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_an_empty_key_never_matches_an_empty_key(engine):  # B4
+    here = build({"k": ["a", None, None], "v": [1, 2, 3]}, engine)
+    there = build({"k": ["a", None, None], "w": [1, 2, 3]}, engine)
+    here.join_with(there, using="k", keep="all rows from the other table", with_match_column=True)
+    assert _cells(here) == [["a", 1, 1, "both"], [None, None, 2, "other table only"], [None, None, 3, "other table only"]]
+
+
+def test_a_nan_key_of_a_polars_table_never_matches():  # S14
+    pl = pytest.importorskip("polars")
+    nan = float("nan")
+    for keep in ("matching rows", "all rows from this table", "all rows from the other table", "all rows from both"):
+        here = pl.DataFrame({"k": [1.0, nan, 2.0], "v": [1, 2, 3]})
+        there = pl.DataFrame({"k": [1.0, nan, 3.0], "w": [1, 2, 3]})
+        fast = make_table(here).join_with(there, using="k", keep=keep)
+        slow = make_table(here.to_pandas()).join_with(there.to_pandas(), using="k", keep=keep)
+        assert _cells(fast) == _cells(slow)
+    assert make_table(here).keep_rows_found_in(there, using="k").get_column("k") == [1.0]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_a_join_of_all_rows_keeps_every_column_of_the_user(engine):  # B5
+    here = build({"id": [1, 2], "id_other": ["x", "y"]}, engine)
+    here.join_with(build({"id": [2, 3], "w": [7, 8]}, engine), using="id", keep="all rows from both")
+    assert here.get_column_names() == ["id", "id_other", "w"]
+    assert _cells(here) == [[1, "x", None], [2, "y", 7], [3, None, 8]]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("keep", ["matching rows", "all rows from both", "every combination"])
+def test_a_join_whose_new_name_is_taken_says_which_to_rename(engine, keep):  # S13
+    here = build({"id": [1], "v": [1], "v_other": [2]}, engine)
+    using = {} if keep == "every combination" else {"using": "id"}
+    with pytest.raises(SimplydataError, match='called "v_other", but this table already has') as stopped:
+        here.join_with({"v": [5]} if not using else {"id": [1], "v": [5]}, keep=keep, **using)
+    assert "suffix" not in str(stopped.value)
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_a_date_key_against_text_advises_dates(engine):  # S9
+    here = build({"d": pd.to_datetime(["2026-01-31"]), "v": [1]}, engine)
+    there = build({"day": ["2026-01-31"], "w": [2]}, engine)
+    with pytest.raises(SimplydataError, match=r'turn_into_dates\("day"\)') as stopped:
+        here.join_with(there, using={"d": "day"})
+    assert "numbers" not in str(stopped.value)
+    here.join_with(there.turn_into_dates("day"), using={"d": "day"})
+    assert here.get_column("w") == [2]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_gather_stops_before_dates_or_true_false_become_numbers(engine):  # B8
+    table = build({"d": pd.to_datetime(["2026-01-31"]), "x": [1.5], "b": [True], "n": [2]}, engine)
+    for columns in (["d", "x"], ["b", "x"], ["d", "b"]):
+        with pytest.raises(SimplydataError, match="one kind of value"):
+            table.make_copy().gather_into_rows(columns)
+    assert table.gather_into_rows(["x", "n"]).as_pandas()["value"].tolist() == [1.5, 2]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_rows_of_numbers_and_text_do_not_go_under_each_other(engine):  # S12
+    table = build({"a": [1, 2]}, engine)
+    with pytest.raises(SimplydataError, match='"a" holds numbers in one table and text in the other'):
+        table.add_rows_from({"a": ["x"]})
+    assert table.add_rows_from({"a": [None]}).as_pandas()["a"].dropna().tolist() == [1, 2]  # empty goes with every kind
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_totals_and_formulas_past_the_biggest_whole_number_are_said(engine, capsys):  # S8
+    table = build({"n": [2**62, 2**62, 1], "g": ["a", "a", "b"]}, engine)
+    table.find_total_of("n", for_each_group_in="g")
+    assert '1 value of "total of n" is wrong' in capsys.readouterr().out
+    table.find_total_of("n")
+    assert '1 value of "total of n" is wrong' in capsys.readouterr().out
+    table.add_column("q", "n * 5")
+    assert '2 values of "q" are wrong' in capsys.readouterr().out
+    build({"n": [1, 2]}, engine).add_column("q", "n * 5").find_total_of("q")
+    assert "wrong" not in capsys.readouterr().out
+
+
+def test_digits_lost_by_a_join_or_added_rows_are_said(capsys):  # S7
+    ids = {"k": [1, 2], "id": [123456789012345678, 123456789012345679]}
+    build({"k": [1, 2, 3]}, "pandas").join_with(ids, using="k", keep="all rows from this table")
+    assert '"id" now has empty cells' in capsys.readouterr().out
+    build(ids, "pandas").add_rows_from({"k": [5]})
+    assert '"id" now has empty cells' in capsys.readouterr().out
+    fast = build({"k": [1, 2, 3]}, "polars").join_with(build(ids, "polars"), using="k", keep="all rows from this table")
+    assert fast._frame["id"].to_list()[:2] == ids["id"]
+    assert "last digits" not in capsys.readouterr().out
+
+
+def test_ordered_names_keep_their_order_on_the_fast_engine():  # S11
+    size = pd.Categorical(["mid", "hi", "lo"], categories=["lo", "mid", "hi"], ordered=True)
+    assert make_table(pd.DataFrame({"s": size}), fast=True).sort_by("s").get_column("s") == ["lo", "mid", "hi"]
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_new_columns_are_named_alike_on_both_engines(engine, capsys):  # S5, SMALL 6
+    table = build({"i": [1, 1, 2], "n": [1, None, 3], "v": [1, 2, 3]}, engine)
+    table.spread_into_columns(names_from="n", values_from="v")
+    assert table.get_column_names() == ["i", "1", "(empty)", "3"]
+    table = build({"i": [1, 1, 2], "b": [True, False, True], "v": [1, 2, 3]}, engine)
+    assert set(table.spread_into_columns(names_from="b", values_from="v").get_column_names()) == {"i", "True", "False"}
+    assert "columns." in capsys.readouterr().out
+
+
+def test_a_column_of_text_and_numbers_stops_with_advice():  # S13
+    mixed = pd.DataFrame({"a": [1, "x", 2], "v": [1, 2, 3]})
+    for step in (lambda t: t.sort_by("a"), lambda t: t.count_rows(for_each_group_in="a"),
+                 lambda t: t.find_average_of("v", for_each_group_in="a")):
+        with pytest.raises(SimplydataError, match='"a" holds more than one kind of value.*turn_into_text'):
+            step(make_table(mixed))
+    with pytest.raises(SimplydataError, match='"a" holds more than one kind of value'):
+        make_table(mixed, fast=True)
+    with pytest.raises(SimplydataError, match='more than one column called "a"'):
+        make_table(pd.DataFrame([[1, 2]], columns=["a", "a"]))
+
+
+def test_true_false_keys_against_numbers_stop_with_advice_on_the_fast_engine():  # S13
+    with pytest.raises(SimplydataError, match=r'turn_into_numbers\("b"\)'):
+        build({"b": [True, False]}, "polars").join_with(build({"b": [1, 0], "w": [1, 2]}, "polars"), using="b")

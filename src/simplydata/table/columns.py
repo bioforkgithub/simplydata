@@ -841,6 +841,34 @@ def _polars_part(d, part):
             "unix time": lambda: d.dt.epoch("s")}[part]()
 
 
+def _too_big_note(name, as_decimals, column):
+    """A note when whole numbers ran over the biggest that pandas and Polars can hold (they then start again below 0)."""
+    sizes = as_decimals.cast(nw.Float64).abs().drop_nulls()
+    over = int((sizes >= 2.0**63).sum()) if len(sizes) else 0
+    if over:
+        print(f'Note: {over} value{"" if over == 1 else "s"} of "{name}" {"is" if over == 1 else "are"} wrong: the '
+              f"result (about {float(sizes.max()):.3g}) is bigger than a whole number can be here "
+              f"({2**63 - 1:,}), and pandas and Polars then start again below 0. Work with decimals instead: first "
+              f'write table.change_column("{column}", "{column} * 1.0").')
+
+
+def _lost_digits_note(before, after):
+    """Whole numbers that pandas keeps as decimals after a step that left empty cells: above 2**53 they lose digits."""
+    lost = []
+    for frame in before:
+        for name, dtype in frame.schema.items():
+            if dtype.is_integer() and name in after.columns and after.schema[name].is_float() and name not in lost:
+                values = frame[name].drop_nulls()
+                if len(values) and max(abs(int(values.min())), abs(int(values.max()))) > 2**53:
+                    lost.append(name)
+    if lost:
+        names = ", ".join(f'"{n}"' for n in lost)
+        print(f"Note: {names} now {'has' if len(lost) == 1 else 'have'} empty cells, and pandas then keeps whole numbers "
+              "to about 15 digits, so the last digits of longer ones may have changed. If they are IDs, take a step "
+              f'back with table.undo() and first write turn_into_text("{lost[0]}") on the tables; or use '
+              "sdata.table(..., fast=True), which keeps every digit.")
+
+
 def _dtype_kind(dtype) -> str:
     """The kind of a column in plain words (as in rows.py)."""
     if dtype == nw.Boolean:
@@ -1465,6 +1493,11 @@ class ColumnWords:
                     frame, temporary = _apply_summaries(start, reader, keys)
                 _degrees_note(frame, reader.angles)
                 frame = frame.with_columns(expr.alias(name))
+                if frame.schema[name].is_integer():
+                    wide = start.with_columns(nw.col(c).cast(nw.Float64) for c, d in start.schema.items()
+                                              if d.is_integer())
+                    wide = _apply_summaries(wide, reader, list(copies.values()) if periods else keys)[0]
+                    _too_big_note(name, wide.select(expr.alias(name))[name], (reader.number_used or [name])[0])
                 if mixed:
                     original = nw.maybe_reset_index(self._frame) if periods else self._frame
                     frame = frame.with_columns([original[c] for c in mixed])
@@ -3209,12 +3242,28 @@ class ColumnWords:
                 right = self._other_text_key_alike(k, right, o)
             if left_text != right_text:
                 there = "" if k == o else f' ("{o}" there)'
+                if "date" in (self._kind(k), _dtype_kind(right.schema[o])):
+                    raise SimplydataError(
+                        f'Column "{k}" holds {"text" if left_text else "dates"} in this table but '
+                        f'{"text" if right_text else "dates"} in the other table{there}, so no rows can match.\n'
+                        f'Make them the same kind first: turn_into_dates("{k if left_text else o}") on the table that '
+                        "holds text.")
                 raise SimplydataError(
                     f'Column "{k}" holds {"text" if left_text else "numbers"} in this table but '
                     f'{"text" if right_text else "numbers"} in the other table{there}, so no rows can match.\n'
                     'Make them the same kind first: turn_into_numbers() on the table that holds text ("007" '
                     "becomes 7), or turn_into_text() on the one that holds numbers."
                 )
+            kinds = {self._kind(k), _dtype_kind(right.schema[o])}
+            if len(kinds) > 1 and kinds <= {"true/false", "number", "date"} and (
+                    right.implementation.is_polars() or "date" in kinds):
+                words = {"true/false": "true/false values", "number": "numbers", "date": "dates"}
+                there = "" if k == o else f' ("{o}" there)'
+                raise SimplydataError(
+                    f'Column "{k}" holds {words[self._kind(k)]} in this table but {words[_dtype_kind(right.schema[o])]} '
+                    f"in the other table{there}, so they cannot be matched. Make them the same kind first"
+                    + (f': table.turn_into_numbers("{k if self._kind(k) == "true/false" else o}") on the table that '
+                       "holds true/false values." if "date" not in kinds else "."))
             here, there = self._frame.schema[k], right.schema[o]
             if right.implementation.is_polars() and here != there and here.is_numeric() and there.is_numeric():
                 # Polars joins keys of one kind only (pandas merge matches 7 and 7.0 itself): whole numbers kept as
@@ -3231,6 +3280,8 @@ class ColumnWords:
                 raise SimplydataError(f'The other table already has a column "{clash[0]}" that is not the one to '
                                       "match on. Rename it there first (rename_column).")
             right = right.rename(rename)
+        if right.implementation.is_polars():  # Polars matches NaN with NaN; an empty key never matches (as on pandas)
+            right = right.with_columns(nw.col(k).fill_nan(None) for k in keys if right.schema[k].is_float())
         said = ", ".join(k if k == o else f"{k} = {o}" for k, o in zip(keys, other_keys))
         return right, keys, said
 
@@ -3251,6 +3302,19 @@ class ColumnWords:
             f'"{other_column}" too. To match them as text, turn it into plain text first: '
             f'table.turn_into_text("{column}")'
         )
+
+    def _no_name_twice(self, right, keys=()):
+        """A column in both tables comes in as name_other; stop with the way out if that name is taken."""
+        for name in right.columns:
+            copy = f"{name}{JOIN_SUFFIX}"
+            if name in keys or name not in self._columns:
+                continue
+            if copy in self._columns or copy in right.columns:
+                where = "this table" if copy in self._columns else "the other table"
+                raise SimplydataError(f'Both tables have a column "{name}", so the copy from the other table would be '
+                                      f'called "{copy}", but {where} already has a column with that name. Rename one '
+                                      f'first, for example table.rename_column("{copy}", to="...")'
+                                      + (" on the other table." if where == "the other table" else "."))
 
     def _check_join(self, right, keys, check_that, said):
         """check_that=: pandas merge(validate=) or Polars join(validate=) on the key columns; their refusal in words."""
@@ -3361,6 +3425,7 @@ class ColumnWords:
         if with_match_column and MATCH_COLUMN in self._columns:
             raise SimplydataError(f'The table already has a column "{MATCH_COLUMN}". Rename it first (rename_column), '
                                   "then join with with_match_column=True.")
+        self._no_name_twice(right, keys)
         if check_that is not None:
             self._check_join(right, keys, check_that, said)
         how = KEEP_CHOICES[keep]
@@ -3377,11 +3442,22 @@ class ColumnWords:
                 if polars:
                     native = left.to_native().join(right.to_native(), on=keys, how="right", suffix=JOIN_SUFFIX,
                                                    maintain_order="right_left")
-                else:
-                    native = left.to_native().merge(right.to_native(), on=keys, how="right",
-                                                    suffixes=("", JOIN_SUFFIX))
+                else:  # pandas merge would match an empty key with an empty key, so those rows are left out here
+                    filled = ~nw.any_horizontal(*[nw.col(k).is_null() for k in keys], ignore_nulls=True)
+                    native = left.filter(filled).to_native().merge(right.to_native(), on=keys, how="right",
+                                                                   suffixes=("", JOIN_SUFFIX))
                 frame = nw.from_native(native, eager_only=True)
                 frame = frame.select([*left.columns, *[c for c in frame.columns if c not in left.columns]])
+            elif how == "full":  # the other table's keys under names of their own until they are put together below
+                private = {k: f"_simplydata_key_{k}" for k in keys}
+                there_keys = right.rename(private)
+                if polars:
+                    native = left.to_native().join(there_keys.to_native(), left_on=keys, right_on=list(private.values()),
+                                                   how=how, suffix=JOIN_SUFFIX, maintain_order="left_right")
+                    frame = nw.from_native(native, eager_only=True)
+                else:
+                    frame = left.join(there_keys, left_on=keys, right_on=list(private.values()), how=how,
+                                      suffix=JOIN_SUFFIX)
             elif polars:
                 # Polars keeps no row order in a join unless asked (maintain_order, Polars 1.17): asked for the
                 # order pandas merge gives, this table's rows in order, each with its matches in the other's order
@@ -3394,8 +3470,8 @@ class ColumnWords:
             raise SimplydataError(f"The tables could not be joined on {said}: {e}") from None
         if how == "full":
             frame = frame.with_columns(
-                [nw.coalesce(nw.col(k), nw.col(k + JOIN_SUFFIX)).alias(k) for k in keys]
-            ).drop([k + JOIN_SUFFIX for k in keys])
+                [nw.coalesce(nw.col(k), nw.col(private[k])).alias(k) for k in keys]
+            ).drop(list(private.values()))
             if polars:  # pandas merge(how="outer") sorts the rows by the keys; Polars sorts them the same way
                 frame = nw.from_native(frame.to_native().sort(keys, nulls_last=True, maintain_order=True),
                                        eager_only=True)
@@ -3419,6 +3495,7 @@ class ColumnWords:
             what += ', with a column "found in"'
         if check_that is not None:
             what += f" (checked: {check_that})"
+        _lost_digits_note([self._frame, right], frame)
         return self._change(what, frame)
 
     @friendly
@@ -3451,6 +3528,7 @@ class ColumnWords:
         for bottom in frames:
             frame = self._stack(frame, bottom)
             added += len(bottom)
+        _lost_digits_note([self._frame, *frames], frame)
         which = "another table" if not several else f"{len(frames)} other tables"
         return self._change(f"add {added} rows from {which}", frame)
 
@@ -3487,6 +3565,22 @@ class ColumnWords:
         only_here = [c for c in top.columns if c not in bottom.columns]
         only_there = [c for c in bottom.columns if c not in top.columns]
         shared = [c for c in top.columns if c in bottom.columns]
+        words = {"number": "numbers", "text": "text", "date": "dates", "true/false": "true/false values"}
+        for c in shared:  # pandas would mix the two kinds in one column, Polars would turn the numbers into text
+            here, there = words.get(_dtype_kind(top.schema[c])), words.get(_dtype_kind(bottom.schema[c]))
+            if here and there and here != there and top[c].null_count() < len(top) \
+                    and bottom[c].null_count() < len(bottom):
+                raise SimplydataError(
+                    f'"{c}" holds {here} in one table and {there} in the other, so the rows cannot go under each '
+                    f'other. Make them the same kind first, such as turn_into_text("{c}") on both tables'
+                    + (f', or turn_into_numbers("{c}") on the one that holds text.' if {here, there} ==
+                       {"numbers", "text"} else "."))
+        if top.implementation.is_polars():  # a column of only empty cells takes the other table's kind (as in pandas)
+            empty = [c for c in shared if top.schema[c] != bottom.schema[c]]
+            top = top.with_columns(nw.lit(None, dtype=bottom.schema[c]).alias(c) for c in empty
+                                   if len(top) and top[c].null_count() == len(top))
+            bottom = bottom.with_columns(nw.lit(None, dtype=top.schema[c]).alias(c) for c in empty
+                                         if len(bottom) and bottom[c].null_count() == len(bottom))
         try:
             if top.implementation.is_polars():
                 import polars as pl
@@ -3556,6 +3650,16 @@ class ColumnWords:
             raise SimplydataError(
                 "The columns should all hold numbers or all hold text. These hold text: " + ", ".join(text)
             )
+        kinds = {c: "lengths of time" if self._frame.schema[c] == nw.Duration
+                 else {"number": "numbers", "date": "dates", "true/false": "true/false values"}.get(self._kind_of(c))
+                 for c in cols}  # a column of only empty cells, or of mixed cells, goes with every kind
+        said = {kind: c for c, kind in reversed(kinds.items()) if kind}
+        if len(said) > 1:  # Polars would turn dates into huge numbers, pandas would mix them in one column
+            raise SimplydataError(
+                "The columns should all hold one kind of value: " + ", ".join(f'"{c}" holds {k}'
+                                                                             for k, c in reversed(said.items()))
+                + ". Gather each kind on its own, or turn the columns into text first: table.turn_into_text(["
+                + ", ".join(f'"{c}"' for c in cols[:5]) + (", ..." if len(cols) > 5 else "") + "]).")
         try:
             frame = self._frame.unpivot(on=cols, index=index or None, variable_name=names_to, value_name=values_to)
         except Exception as e:
@@ -3635,10 +3739,18 @@ class ColumnWords:
                     f'  table.fill_empty_cells_in("{names_from}", with_value="no {names_from}")\n'
                     "then spread_into_columns again.")
             name = nw.col(names_from)
-            source = source.with_columns(nw.when(name.is_null()).then(nw.lit("(empty)"))
-                                         .otherwise(name.cast(nw.String)).alias(names_from))
+            from .rows import whole_as_whole
+
+            text = (nw.when(name).then(nw.lit("True")).otherwise(nw.lit("False"))
+                    if self._frame.schema[names_from] == nw.Boolean else
+                    whole_as_whole(self._frame, names_from).cast(nw.String))
+            source = source.with_columns(nw.when(name.is_null()).then(nw.lit("(empty)")).otherwise(text)
+                                         .alias(names_from))
             print(f'{_rows_word(empty_names)} had an empty cell in "{names_from}"; '
                   f'{"its" if empty_names == 1 else "their"} values went into a column called "(empty)".')
+        elif self._frame.schema[names_from] == nw.Boolean:  # True and False, as pandas names the columns
+            source = source.with_columns(nw.when(nw.col(names_from)).then(nw.lit("True")).otherwise(nw.lit("False"))
+                                         .alias(names_from))
         # keep the rows in the order they first appear (pandas would sort them otherwise)
         order = "_simplydata_order_"
         ordered = source.with_row_index(order).with_columns(nw.col(order).min().over(*index))
@@ -3676,7 +3788,8 @@ class ColumnWords:
             frame = nw.from_native(frame.to_native().rename_axis(columns=None), eager_only=True)
         made = len(frame.columns) - len(index)
         print(f'Spread "{names_from}" into {made} new column{"" if made == 1 else "s"}, filled from "{values_from}": '
-              f"the table now has {_rows_word(len(frame))} and {len(frame.columns)} columns.")
+              f"the table now has {_rows_word(len(frame))} and {len(frame.columns)} "
+              f"column{'' if len(frame.columns) == 1 else 's'}.")
         if show is None:
             self._staircase_note(frame, index, names_from, values_from)
         else:

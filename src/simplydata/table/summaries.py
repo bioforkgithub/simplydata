@@ -1323,7 +1323,16 @@ class SummaryWords:
             print(f"Note: empty cells were skipped: {parts}.")
 
     def _grouped(self, frame, groups: list[str], exprs):
-        result = frame.group_by(groups, drop_null_keys=False).agg(*exprs).sort(groups, nulls_last=True)
+        result = frame.group_by(groups, drop_null_keys=False).agg(*exprs)
+        try:
+            result = result.sort(groups, nulls_last=True)
+        except TypeError:  # text and numbers in one column have no order
+            from ._safe_save import mixed_columns, mixed_words
+
+            mixed = mixed_columns(result.to_native(), groups)
+            if not mixed:
+                raise
+            raise SimplydataError(f"The groups cannot be put in order: {mixed_words(mixed[0])}") from None
         return self._new_table(nw.maybe_reset_index(result))
 
     def _periods(self, step: str, frame, groups, every):
@@ -1498,6 +1507,15 @@ class SummaryWords:
             _period_note(periods)
             _default_note(step)
             return result
+        if step == "find_total_of":  # each number as a decimal shows whether a total of whole numbers ran over
+            from .columns import _too_big_note
+
+            whole = [c for c in columns if frame.schema[c].is_integer()]
+            parts = frame.with_columns(nw.col(c).cast(nw.Float64) for c in whole)
+            parts = parts.select(*[nw.col(c).sum() for c in whole]) if groups is None else (
+                parts.group_by(groups, drop_null_keys=False).agg(*[nw.col(c).sum() for c in whole])) if whole else parts
+            for c in whole:
+                _too_big_note(f"total of {c}", parts[c], c)
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
             # df.mean(numeric_only=True) gives one value under each column's name and as the group summaries do (D7)

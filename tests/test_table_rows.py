@@ -463,3 +463,75 @@ def test_undo_every_step(messy, messy_df, step):
     assert len(messy._history) == 1
     messy.undo()
     same(messy, messy_df)
+
+
+# ---------------------------------------------------------------- final check (2026-12-30)
+def test_a_decimal_comma_after_zero_is_never_a_thousands_mark(engine, capsys):  # B1
+    t = _engine_table({"dose": ["0,125", "0,250", "1,5", "1,250", "2,75"]}, engine).turn_into_numbers("dose")
+    assert t.as_pandas()["dose"].tolist() == [0.125, 0.25, 1.5, 1250, 2.75]
+    said = capsys.readouterr().out
+    assert '"1,250" was read as 1250 (a thousands mark) and "0,125" as 0.125 (a decimal comma)' in said
+    t = _engine_table({"n": ["1,200", "12,345.6"]}, engine).turn_into_numbers("n")
+    assert t.as_pandas()["n"].tolist() == [1200, 12345.6]
+    assert "two ways" not in capsys.readouterr().out
+
+
+def test_a_year_with_two_digits_is_never_the_year_15(engine, capsys):  # B7
+    t = _engine_table({"d": ["15/03/26", "01.02.26", "16/03/2026"]}, engine)
+    dates = t.make_copy().turn_into_dates("d").as_pandas()["d"]
+    assert dates.isna().tolist() == [True, True, False] and dates[2] == pd.Timestamp("2026-03-16")
+    assert "2 cells could not become dates" in capsys.readouterr().out
+    assert t.turn_into_dates("d", order="day month year").as_pandas()["d"].isna().sum() == 2
+
+
+def test_two_day_orders_in_one_column_are_said(engine, capsys):  # S1
+    t = _engine_table({"d": ["01/02/2026", "02/03/2026", "01/13/2026"]}, engine).turn_into_dates("d")
+    assert t.as_pandas()["d"].dt.strftime("%m-%d").tolist() == ["02-01", "03-02", "01-13"]
+    said = capsys.readouterr().out
+    assert '"01/13/2026" can only be month first' in said and 'order="month day year"' in said
+    _engine_table({"d": ["01/02/2026", "13/02/2026"]}, engine).turn_into_dates("d")
+    assert "month first" not in capsys.readouterr().out
+
+
+def test_whole_numbers_with_a_gap_become_whole_text(engine):  # S5
+    t = _engine_table({"id": [1, None, 3], "x": [1.5, None, 2.0]}, engine).turn_into_text(["id", "x"])
+    assert [v for v in t.get_column("id") if isinstance(v, str)] == ["1", "3"]
+    assert [v for v in t.get_column("x") if isinstance(v, str)] == ["1.5", "2.0"]
+    assert t.undo().as_pandas()["id"].dropna().tolist() == [1, 3]
+
+
+def test_true_and_false_next_to_an_empty_cell_become_numbers(engine, capsys):  # S6
+    t = _engine_table({"b": [True, None, False]}, engine).turn_into_numbers("b")
+    found = t.as_pandas()["b"]
+    assert found.isna().tolist() == [False, True, False] and found.dropna().tolist() == [1, 0]
+    assert "True is 1 and False is 0" in capsys.readouterr().out
+
+
+def test_a_number_with_too_many_digits_is_said(engine, capsys):  # S7
+    _engine_table({"id": ["9007199254740993", "12"]}, engine).turn_into_numbers("id")
+    assert '"9007199254740993" became 9007199254740992' in capsys.readouterr().out
+    _engine_table({"id": ["9007199254740992", "12"]}, engine).turn_into_numbers("id")
+    assert "digits" not in capsys.readouterr().out
+
+
+def test_lengths_of_time_become_the_same_text_on_both_engines(engine):  # S13
+    t = _engine_table(pd.DataFrame({"wait": pd.to_timedelta([1, None], unit="h")}), engine)
+    with pytest.raises(SimplydataError, match="lengths of time"):
+        t.turn_into_numbers("wait")
+    assert t.turn_into_text("wait").get_column("wait")[0] == "0 days 01:00:00"
+
+
+def test_digits_of_other_scripts_are_read_alike(engine):  # S13
+    t = _engine_table({"n": ["१२", "5"]}, engine).turn_into_numbers("n")
+    assert t.as_pandas()["n"].tolist() == [12, 5]
+
+
+def test_undo_past_its_memory_says_so(capsys):  # SMALL 1
+    t = make_table({"a": [0]})
+    for i in range(32):
+        t.add_column(f"c{i}", value=i)
+    for _ in range(31):
+        t.undo()
+    said = capsys.readouterr().out
+    assert "undo() remembers the last 30 steps" in said and "no steps yet" not in said
+    assert t.start_again().get_column_names() == ["a"]
