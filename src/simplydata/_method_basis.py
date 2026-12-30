@@ -4011,7 +4011,7 @@ BASIS["table.add_rolling_column"] = _b(
     "window=, show=, centre=True, window=\"7 days\".",
     'As pandas rolling() and R zoo::rollapply(align = "right"): a trailing window uses only what is known at each '
     "row. Neither package has a default length; the 3 is simplydata's own starting "
-    "value.", (), "P3", "", "convention")
+    "value.", (), "P5", "", "starting value")
 BASIS["nums.find_average"] = _b(
     "The mean, empty values skipped.",
     "remove_empty_numbers() first, to see how many there were.",
@@ -8553,7 +8553,7 @@ BASIS['table.add_rolling_column show="slope"'] = _b(
     "It shows whether the link between two columns changes along the rows. The 3 is the window of every "
     "add_rolling_column() and simplydata's own choice: it is very few for a line, because one odd value turns the "
     "slope, so give a longer window.",
-    ("sm_rolling_ols",), "P3", "", "convention")
+    ("sm_rolling_ols",), "P5", "", "starting value")
 BASIS['table.add_running_column show="slope"'] = _b(
     "The least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give "
     "one.",

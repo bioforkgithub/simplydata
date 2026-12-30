@@ -69,6 +69,13 @@ def test_a_default_unlike_the_packages_own_is_not_called_its_convention(row):
     assert BASIS[key].evidence != "convention", f"{key}: {setting}={ours!r} is not the default of the package"
 
 
+@pytest.mark.parametrize("key", ["table.add_rolling_column", 'table.add_rolling_column show="slope"'])
+def test_a_window_no_package_gives_is_simplydatas_own_choice(key):
+    assert inspect.signature(pd.Series.rolling).parameters["window"].default is inspect.Parameter.empty
+    assert "simplydata's own" in BASIS[key].why
+    assert (BASIS[key].evidence, BASIS[key].principle) == ("starting value", "P5")
+
+
 def test_an_entry_that_calls_the_packages_default_another_one_is_not_a_convention():
     wrong = [k for k, b in BASIS.items() if b.evidence == "convention" and "its own default is" in b.default + b.why]
     assert not wrong, wrong

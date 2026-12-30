@@ -12,7 +12,7 @@ No default, word, option or number changes. Tests: tests/test_method_basis_says_
 
 - 74 entries gave one fixed sentence instead of a reason. Each now says what the choice is good for, when to take it and
   when not, or that it is simplydata's own choice.
-- "Convention" now only means that the package named does this. 86 defaults of simplydata's own (Holm's method for
+- "Convention" now only means that the package named does this. 88 defaults of simplydata's own (Holm's method for
   percents against one group, day before month in `table.turn_into_dates()`, the look of the charts ...) are labelled as its own
   choice, and tests known only from the paper of their inventor no longer count as a published comparison.
 - The text no longer promises an option for every default; it says "we know of no study" instead of "no study fixes this".
