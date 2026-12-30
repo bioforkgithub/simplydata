@@ -33,7 +33,7 @@ import numpy as np
 
 from .._errors import SimplydataError, friendly
 from .models import EXAMPLE, _list_words, _other_effects, _quoted, _r_name
-from .stat_tests import _label, _num, _skipped_note, _whole
+from .stat_tests import _label, _labels_apart, _lost_groups_note, _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
 HELP_NONE = "the extra columns truly did not help"  # compare_models: the p-value sentence (W2)
@@ -424,8 +424,11 @@ class ModelToolWords:
         _skipped_note(int(empty.sum()), [column, matched_by, *columns])
         keep = ~empty
         y = values[keep]
-        ids = [str(v) for v, k in zip(ids, keep) if k]
-        groups = {c: [_label(v) for v, k in zip(groups[c], keep) if k] for c in columns}
+        ids = _labels_apart(matched_by, [v for v, k in zip(ids, keep) if k])
+        for c in columns:
+            left = [v for v, k in zip(groups[c], keep) if k]
+            _lost_groups_note(c, groups[c], left)
+            groups[c] = _labels_apart(c, left)
         within, between = [], []
         for c in columns:
             seen = {}

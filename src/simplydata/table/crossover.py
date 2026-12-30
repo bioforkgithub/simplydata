@@ -22,7 +22,7 @@ import warnings
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words
+from .stat_tests import _label, _labels_apart, _list_words
 
 EXAMPLE = ('table.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period", '
            "same_within=[0.8, 1.25])")
@@ -69,9 +69,9 @@ def crossover(table, column, for_each_group_in, matched_by, period, same_within,
     if (y <= 0).any():
         raise SimplydataError(f'The crossover analysis works on the log scale, so "{column}" needs values above 0 '
                               f"(it has {int((y <= 0).sum())} of 0 or less).")
-    treatments = [_label(v) for v in kept[for_each_group_in].to_list()]
-    periods = [_label(v) for v in kept[period].to_list()]
-    subjects = [_label(v) for v in kept[matched_by].to_list()]
+    treatments = _labels_apart(for_each_group_in, kept[for_each_group_in].to_list())
+    periods = _labels_apart(period, kept[period].to_list())
+    subjects = _labels_apart(matched_by, kept[matched_by].to_list())
     kinds = sorted(set(treatments))
     period_kinds = [_label(v) for v in sorted(set(kept[period].to_list()), key=lambda v: (str(type(v)), v))]
     if len(kinds) != 2 or len(period_kinds) != 2:

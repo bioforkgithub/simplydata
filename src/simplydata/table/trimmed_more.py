@@ -139,7 +139,7 @@ def factorial(table, column, columns, trim):
     """compare_averages_of(for_each_group_in=[2 or 3 columns], based_on="trimmed averages"): R WRS2::t2way / t3way."""
     from .._r import r_call
     from .model_tools import _group_order
-    from .stat_tests import _label, _list_words, _num, _skipped_note
+    from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _skipped_note
 
     example = (f'table.{STEP}("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")   '
                '(with sdata.get_example("school"))')
@@ -158,6 +158,9 @@ def factorial(table, column, columns, trim):
     if kept[column].dtype.is_float():
         kept = kept.filter(~nw.col(column).is_nan())
     _skipped_note(len(frame) - len(kept), [column, *columns])
+    for c in columns:
+        _labels_apart(c, set(kept[c].to_list()))
+        _lost_groups_note(c, frame[c].to_list(), kept[c].to_list())
     y = kept[column].to_numpy().astype(float)
     labels = {c: [_label(v) for v in kept[c].to_list()] for c in columns}
     order = {c: _group_order(labels[c]) for c in columns}
@@ -509,7 +512,7 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples):
     """compare_averages_of(allowing_for=, based_on="trimmed averages"): R WRS2::ancova, or WRS2::ancboot with
     p_value_by="bootstrap"."""
     from .._r import r_call
-    from .stat_tests import _interval_words, _label, _num, _skipped_note
+    from .stat_tests import _interval_words, _labels_apart, _lost_groups_note, _num, _skipped_note
     from .summaries import _p_shown
 
     example = (f'table.{STEP}("marks", for_each_group_in="breakfast", allowing_for="hours", '
@@ -525,7 +528,8 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples):
         if kept[c].dtype.is_float():
             kept = kept.filter(~nw.col(c).is_nan())
     _skipped_note(len(frame) - len(kept), [column, for_each, allowing_for])
-    labels = [_label(v) for v in kept[for_each].to_list()]
+    labels = _labels_apart(for_each, kept[for_each].to_list())
+    _lost_groups_note(for_each, frame[for_each].to_list(), kept[for_each].to_list())
     from .model_tools import _group_order
 
     order = _group_order(labels)
@@ -644,8 +648,10 @@ def bootstrap_groups(table, column, for_each, groups, trim, resamples, seed):
         for (n, v), m in zip(groups, means):
             row[f"count in {n}"] = len(v)
             row[f"trimmed average in {n}"] = m
+        apart = (f"{names[0]} is {_num(abs(diff))} {'higher' if diff > 0 else 'lower'}" if diff else
+                 "the two trimmed averages are the same")
         print(f'The {pct} trimmed average "{column}" is {_num(means[0])} in {names[0]} and {_num(means[1])} in '
-              f"{names[1]}: {names[0]} is {_num(abs(diff))} {'higher' if diff > 0 else 'lower'} (95 % bootstrap CI of "
+              f"{names[1]}: {apart} (95 % bootstrap CI of "
               f"the difference {_interval_words(low, high)}).")
         print(_p_sentence(p))
         print(f"Test: Yuen's test with a bootstrap-t p-value and interval (t = {_num(t)}), which sets aside the lowest "

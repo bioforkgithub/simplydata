@@ -86,7 +86,7 @@ from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
-from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
+from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
 OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot", "positive numbers")
@@ -199,6 +199,14 @@ def category_order(table, name):
     except (AttributeError, KeyError, TypeError):
         return None
     return None
+
+
+def _lost_levels(variables, raw, kinds, keep) -> None:
+    """Names the groups of a group column of using= that the skipped rows took away whole."""
+    if not keep.all():
+        for name in variables:
+            if kinds[name] == "group":
+                _lost_groups_note(name, raw[name].tolist(), raw[name][keep].tolist())
 
 
 def _quoted(name) -> str:
@@ -1039,7 +1047,7 @@ class ModelWords:
         kind, groups = (given_kind or KINDS[outcome]), None
         if grouped_by is not None:
             kind = "mixed" if outcome == "numbers" else "glmm"
-            groups = np.array([_label(g) for g in raw[grouped_by][keep]], dtype=object)
+            groups = np.array(_labels_apart(grouped_by, raw[grouped_by][keep]), dtype=object)
             if len(set(groups.tolist())) < 2:
                 raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
             self._need_statsmodels()
@@ -1059,9 +1067,9 @@ class ModelWords:
             slopes = grouping.get("slopes") or []
             grouping["slope_cols"] = [labels.index(name) for name in slopes]
             if grouping.get("inner"):
-                grouping["inner_groups"] = np.array([_label(g) for g in raw[grouping["inner"]][keep]], dtype=object)
+                grouping["inner_groups"] = np.array(_labels_apart(grouping["inner"], raw[grouping["inner"]][keep]), dtype=object)
             if grouping.get("crossed"):
-                grouping["crossed_groups"] = np.array([_label(g) for g in raw[grouping["crossed"]][keep]],
+                grouping["crossed_groups"] = np.array(_labels_apart(grouping["crossed"], raw[grouping["crossed"]][keep]),
                                                       dtype=object)
             grouping.update(model=model, outcome=outcome, tested=self._tested_terms(terms, owner))
             model["grouping"] = {key: value for key, value in grouping.items() if key != "model"}
@@ -2744,6 +2752,7 @@ class ModelWords:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("matched_by= (conditional logistic regression)"))
             _skipped_note(int((~keep).sum()), names)
+            _lost_levels(variables, raw, kinds, keep)
             return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
                                          outcome)
         if smooth_for is not None and options["knots"] is None:
@@ -2752,6 +2761,7 @@ class ModelWords:
                                         table_of_tests, time, out_of, link, in_order, keep)
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("curve_for= (R mgcv::gam())"))
             _skipped_note(int((~keep).sum()), names)
+            _lost_levels(variables, raw, kinds, keep)
             model = self._fit_model(step, column, outcome, None, terms, variables, raw, kinds, keep)
             if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
                 model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
@@ -2788,8 +2798,9 @@ class ModelWords:
                 self._check_ordinal_gee(column, using, outcome, grouped_by, inner, grouping, in_order)
                 keep = ~np.any([missing[nm] for nm in names], axis=0)
                 _skipped_note(int((~keep).sum()), names)
+                _lost_levels(variables, raw, kinds, keep)
                 model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
-                model["groups"] = np.array([_label(g) for g in raw[grouped_by][keep]], dtype=object)
+                model["groups"] = np.array(_labels_apart(grouped_by, raw[grouped_by][keep]), dtype=object)
                 if len(set(model["groups"].tolist())) < 2:
                     raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
                 # interval= (owner's follow-ups 2026-12-03): statsmodels GEEResults.conf_int(alpha=), Wald at that level
@@ -2804,6 +2815,7 @@ class ModelWords:
                 _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}"'))
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _skipped_note(int((~keep).sum()), names)
+            _lost_levels(variables, raw, kinds, keep)
             return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
                                       options, level)
         if in_order is not None:
@@ -2813,6 +2825,7 @@ class ModelWords:
             return self._explain_imputed(step, column, outcome, terms, pieces, variables, raw, missing, kinds, with_seed)
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         _skipped_note(int((~keep).sum()), names)
+        _lost_levels(variables, raw, kinds, keep)
         splines = None
         if options["knots"] is not None:
             smooth = self._check_smooth(smooth_for, outcome, terms, kinds, raw, None, "leave out", False,
@@ -3232,7 +3245,7 @@ class ModelWords:
         from .models_families import useful_sets
 
         self._need_statsmodels()
-        sets_all = np.array([_label(s) for s in raw[matched_by][keep]], dtype=object)
+        sets_all = np.array(_labels_apart(matched_by, raw[matched_by][keep]), dtype=object)
         groups_of_outcome = None
         if outcome == "yes or no":
             y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
@@ -3690,6 +3703,7 @@ class ModelWords:
         if kind in ("HAC", "two-way", "hac-panel"):
             return self._make_time_robust(model, kind, column, groups, rows_back)
         if kind == "cluster":
+            _labels_apart(column, groups.tolist())
             found = len(set(groups.tolist()))
             if found < 2:
                 raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
@@ -3741,6 +3755,8 @@ class ModelWords:
         if kind == "HAC":
             result = _least_squares_model(model).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
         else:
+            for j, name in enumerate(columns):
+                _labels_apart(name, groups[:, j].tolist())
             codes = np.column_stack([np.unique(groups[:, j].astype(str), return_inverse=True)[1]
                                      for j in range(groups.shape[1])])
             found = [len(set(codes[:, j].tolist())) for j in range(codes.shape[1])]
@@ -3840,6 +3856,7 @@ class ModelWords:
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         _skipped_note(int((~keep).sum()), names)
         if cluster is not None:
+            _labels_apart(cluster, raw[cluster][keep].tolist())
             groups = raw[cluster][keep].astype(str)
             codes = np.unique(groups, return_inverse=True)[1]
             if len(set(codes.tolist())) < 2:

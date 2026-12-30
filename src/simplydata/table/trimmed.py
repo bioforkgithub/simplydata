@@ -222,8 +222,8 @@ def before_and_after(table, before, after, b, a, trim):
            "difference in trimmed averages": diff, "difference in trimmed averages 95 % CI low": low,
            "difference in trimmed averages 95 % CI high": high, "rows": len(a),
            f"trimmed average of {before}": m_before, f"trimmed average of {after}": m_after}
-    print(f'The {pct} trimmed average of "{after}" is {_num(abs(diff))} {"higher" if diff > 0 else "lower"} than that '
-          f'of "{before}" ({_num(m_after)} against {_num(m_before)}; 95 % CI of the difference '
+    apart = f'{_num(abs(diff))} {"higher" if diff > 0 else "lower"} than' if diff else "the same as"
+    print(f'The {pct} trimmed average of "{after}" is {apart} that of "{before}" ({_num(m_after)} against {_num(m_before)}; 95 % CI of the difference '
           f"{_interval_words(low, high)}).")
     print(_p_sentence(p))
     print(f"Test: Yuen's test for paired values (t = {_num(t)}, df = {_whole(df)}, {len(a)} rows), which sets aside "

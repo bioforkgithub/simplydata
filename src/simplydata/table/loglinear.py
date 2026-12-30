@@ -18,7 +18,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words, _num, _skipped_note, _whole
+from .stat_tests import _label, _labels_apart, _list_words, _num, _skipped_note, _whole
 from .summaries import _p_clause
 
 KEPT_BELOW = 0.05  # an interaction that turns up in fewer than 5 studies of 100 by chance is kept
@@ -102,7 +102,7 @@ def loglinear(words, column, groups, others):
         levels = order(values_of)
         if len(levels) < 2:
             raise SimplydataError(f'{step}() needs at least 2 different values in "{name}".')
-        keys.append(([_label(v) for v in values_of], [_label(v) for v in levels]))
+        keys.append((_labels_apart(name, values_of), [_label(v) for v in levels]))
     sizes = [len(k[1]) for k in keys]
     k_all = len(names)
     counts = np.zeros(sizes, dtype=np.int64)

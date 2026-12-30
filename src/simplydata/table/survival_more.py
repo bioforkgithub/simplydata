@@ -66,9 +66,9 @@ class SurvivalMoreWords:
             self._check_for_each(step, for_each_group_in, time, event, RISK_EXAMPLE)
         points = time_points(step, at_time_points) if at_time_points is not None else None
         extra = [for_each_group_in] if for_each_group_in else []
-        times, kept, _, _ = self._survival_rows(step, time, event, extra, RISK_EXAMPLE)
+        times, kept, _, _ = self._survival_rows(step, time, event, extra, RISK_EXAMPLE, for_each=for_each_group_in)
         if for_each_group_in:
-            names, codes = self._group_codes(kept[for_each_group_in])
+            names, codes = self._group_codes(for_each_group_in, kept[for_each_group_in])
         else:
             names, codes = [None], np.zeros(len(times), dtype=int)
         if competing_with is None:

@@ -19,7 +19,7 @@ import math
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words
+from .stat_tests import _label, _labels_apart, _list_words
 from .summaries import _p_sentence
 
 EXAMPLE = ('table.explain("depression", using="treatment", through="job_seeking", allowing_for=["age", "sex"])   '
@@ -123,7 +123,7 @@ def explain_through(table, column, using, through, allowing_for, outcome, with_s
             data[key] = np.asarray(kept[name].to_list(), dtype=float)
             terms.append(key)
         else:
-            data[key] = [_label(v) for v in kept[name].to_list()]
+            data[key] = _labels_apart(name, kept[name].to_list())
             terms.append(f"C({key})")
     frame = pd.DataFrame(data)
     extra = "".join(" + " + t for t in terms)
