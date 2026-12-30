@@ -6,7 +6,9 @@ Polars table), and both engines must give ONE answer. Files are written only ins
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -695,3 +697,157 @@ def test_change_part_of_date_in_a_summer_time_gap_says_so_and_microseconds_keep_
     ns = pd.DataFrame({"t": pd.to_datetime(["2026-01-01 00:00:01.123456789"])})
     out = sdata.table(ns).change_part_of_date_in("t", part="microsecond", to=5)
     assert pd.Timestamp(out.get_column("t")[0]).nanosecond == 789
+
+
+# ---------------------------------------------------------------- final check: a failed save never damages a file (B2)
+class _Unwritable:
+    """A cell whose text cannot be made: the writer stops in the middle of the file."""
+
+    def __str__(self):
+        raise ValueError("no text for this cell")
+
+    __repr__ = __str__
+
+
+CONTROL = {"n": [1, 2], "b": ["x\x01", "y"]}
+MIXED = {"n": [1, 2, 3], "b": ["x", 2, dt.date(2020, 1, 1)]}
+NAMED = {"n": [1, 2], "b": [{"k": 1}, {"k": "z"}]}
+LENGTHS = {"n": [1, 2], "b": [dt.timedelta(hours=1), None]}
+BROKEN = {"n": [1, 2], "b": ["x", _Unwritable()]}
+FAILED_SAVES = [
+    ("csv", {}, BROKEN), ("tsv", {}, BROKEN), ("csv.gz", {}, BROKEN), ("tsv.gz", {}, BROKEN), ("html", {}, BROKEN),
+    ("xlsx", {}, CONTROL), ("xlsx", {"in_sheet": "one"}, CONTROL), ("docx", {}, CONTROL),
+    ("feather", {}, MIXED), ("parquet", {}, MIXED), ("dta", {}, MIXED), ("md", {}, MIXED), ("tex", {}, MIXED),
+    ("orc", {}, LENGTHS), ("avro", {}, LENGTHS), ("xml", {}, {"n": [1, 2], "b": [[1, 2], [3]]}),
+    ("h5", {"in_table": "one"}, MIXED), ("hdf5", {"in_table": "one"}, MIXED),
+    ("sqlite", {"in_table": "one"}, NAMED), ("db", {"in_table": "one"}, NAMED),
+    ("duckdb", {"in_table": "one"}, {"n": [1, 2], "b": [1 + 2j, 3j]}),
+]
+
+
+@pytest.mark.parametrize("ending, options, bad", FAILED_SAVES)
+def test_a_failed_save_leaves_the_old_file_as_it_was(ending, options, bad, tmp_path):
+    needed = {"docx": "docx", "h5": "tables", "hdf5": "tables", "orc": "pyarrow.orc", "duckdb": "duckdb",
+              "tex": "jinja2"}
+    if ending in needed:
+        pytest.importorskip(needed[ending])
+    file = tmp_path / f"results.{ending}"
+    sdata.table({"n": [1, 2, 3], "b": ["x", "y", "z"]}).save(file, **options)
+    before = file.read_bytes()
+    broken = sdata.table(pd.DataFrame(bad))
+    with pytest.raises(sdata.SimplydataError, match="saved|store"):
+        broken.save(file, **options)
+    assert file.read_bytes() == before
+    assert [p.name for p in tmp_path.iterdir()] == [file.name]  # and no unfinished file is left beside it
+
+
+@pytest.mark.parametrize("ending", ["csv", "json", "jsonl", "parquet", "feather", "xlsx", "md"])
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_file_that_cannot_be_replaced_stays_and_nothing_is_left(ending, fast, tmp_path, monkeypatch):
+    file = tmp_path / f"results.{ending}"
+    sdata.table({"n": [1, 2, 3]}, fast=fast).save(file)
+    before = file.read_bytes()
+
+    def open_elsewhere(*_):
+        raise PermissionError("in use")
+
+    monkeypatch.setattr("os.replace", open_elsewhere)
+    with pytest.raises(PermissionError, match="open in another program") as stopped:
+        sdata.table({"n": [4]}, fast=fast).save(file)
+    assert isinstance(stopped.value, sdata.SimplydataError)
+    assert file.read_bytes() == before
+    assert [p.name for p in tmp_path.iterdir()] == [file.name]
+
+
+def test_a_new_file_that_fails_leaves_nothing(tmp_path):
+    for name, options in [("a.xlsx", {}), ("b.feather", {}), ("c.sqlite", {"in_table": "one"})]:
+        with pytest.raises(sdata.SimplydataError):
+            sdata.table(pd.DataFrame({"b": ["x\x01", {"k": 1}, 2]})).save(tmp_path / name, **options)
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_saved_file_keeps_its_rights_and_a_link_stays_a_link(tmp_path):
+    import os
+
+    file = tmp_path / "results.csv"
+    sdata.table({"n": [1]}).save(file)
+    if os.name != "nt":
+        file.chmod(0o600)
+    link = tmp_path / "link.csv"
+    try:
+        link.symlink_to(file)
+    except OSError:
+        link = file  # Windows makes links only with special rights
+    sdata.table({"n": [2]}).save(link)
+    assert file.read_text() == "n\n2\n"
+    if os.name != "nt":
+        assert file.stat().st_mode & 0o777 == 0o600
+        assert link.is_symlink()
+
+
+# ---------------------------------------------------------------- final check: what comes back from a file
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("ending", ["json", "jsonl"])
+def test_json_keeps_every_digit_and_the_form_of_the_rest(fast, ending, tmp_path):  # B6
+    df = pd.DataFrame({"p": [3.2e-15, 0.1234567890123456, None, 1e300], "n": [1, 2, 3, 4], "s": ["å/b", None, "x", "y"],
+                       "d": pd.to_datetime(["2026-01-01", None, "2026-01-02", "2026-01-03"]), "w": [1.0, 2.0, 3.0, 4.0]})
+    file = tmp_path / f"p.{ending}"
+    sdata.table(df, fast=fast).save(file)
+    text = file.read_text(encoding="utf-8")
+    rows = json.loads(text) if ending == "json" else [json.loads(line) for line in text.splitlines()]
+    how = {"lines": True} if ending == "jsonl" else {}
+    assert [r["p"] for r in rows] == [3.2e-15, 0.1234567890123456, None, 1e300]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        old = pd.read_json(io.StringIO(df.drop(columns="p").to_json(orient="records", **how)), **how)
+    pd.testing.assert_frame_equal(pd.read_json(io.StringIO(text), **how).drop(columns="p"), old)
+    back = sdata.table(file, fast=fast).as_pandas()["p"]
+    assert back.dropna().tolist() == [3.2e-15, 0.1234567890123456, 1e300] and back.isna().sum() == 1
+
+
+def test_json_comes_back_exactly_equal(tmp_path):  # B6
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=5000) * 10.0 ** rng.integers(-300, 300, 5000)
+    sdata.table({"x": x}).save(tmp_path / "x.json")
+    assert (sdata.table(tmp_path / "x.json").as_pandas()["x"].to_numpy() == x).all()
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_text_that_becomes_a_formula_in_excel_is_said(fast, tmp_path, capsys):  # B3
+    table = sdata.table({"a": ["=1+1", "x", "=not a formula"]}, fast=fast)
+    table.save(tmp_path / "f.xlsx")
+    assert '2 text cells of "a" begin with "=", such as "=1+1"' in capsys.readouterr().out
+    table.save(tmp_path / "g.xlsx", in_sheet="one")
+    assert 'begin with "="' in capsys.readouterr().out
+    sdata.table({"a": ["x"]}, fast=fast).save(tmp_path / "h.xlsx")
+    assert "=" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_web_page_table_keeps_letters_and_digits(fast, tmp_path):  # S10
+    sdata.table({"n": ["Åse", "अ"], "x": [0.123456789012, 1.0]}, fast=fast).save(tmp_path / "t.html")
+    back = sdata.table(tmp_path / "t.html")
+    assert back.as_pandas().to_dict("list") == {"n": ["Åse", "अ"], "x": [0.123456789012, 1.0]}
+
+
+@pytest.mark.parametrize("ending", ["xlsx", "dta"])
+def test_digits_and_parts_of_a_second_a_file_cannot_keep_are_said(ending, tmp_path, capsys):  # S7, SMALL 7
+    df = pd.DataFrame({"id": [9007199254740993], "t": pd.to_datetime(["2026-01-01 10:00:00.123456"])})
+    sdata.table(df).save(tmp_path / f"a.{ending}")
+    said = capsys.readouterr().out
+    assert '"id" holds whole numbers of more than 15 digits' in said and "thousandth of a second" in said
+    df = pd.DataFrame({"id": [12], "t": pd.to_datetime(["2026-01-01 10:00:00.123"])})
+    sdata.table(df).save(tmp_path / f"b.{ending}")
+    assert "Note" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("ending, words", [("jsonl", "milliseconds"), ("sqlite", "read back as text"),
+                                           ("xml", "read back as text"), ("html", "read back as text"),
+                                           ("duckdb", "clock")])
+def test_what_a_file_does_to_dates_is_said(ending, words, tmp_path, capsys):  # SMALL 3, 4
+    if ending == "duckdb":
+        pytest.importorskip("duckdb")
+    t = pd.to_datetime(["2026-07-01 12:00"])
+    df = pd.DataFrame({"d": t.tz_localize("Europe/Oslo") if ending == "duckdb" else t})
+    sdata.table(df).save(tmp_path / f"d.{ending}", **({"in_table": "one"} if ending in ("sqlite", "duckdb") else {}))
+    assert words in capsys.readouterr().out

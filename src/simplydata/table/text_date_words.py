@@ -27,6 +27,7 @@ import narwhals as nw
 from .._errors import SimplydataError, choice_error, friendly
 from .._errors import SimplydataFileNotFoundError
 from .._typing import _Same
+from ._safe_save import _some, finished_file, why_not
 
 # fill_text_to_length_in(at=): the place of the filling, and the pandas str.pad(side=) of each
 FILL_AT = {"start": "left", "end": "right", "both ends": "both"}
@@ -605,14 +606,6 @@ _XML_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")  # an XML element name (an
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")  # characters XML 1.0 cannot hold
 
 
-def _remove_partial(path):
-    """A file a failed writer left behind is removed, so no empty or half file is read back later."""
-    try:
-        Path(path).unlink(missing_ok=True)
-    except OSError:
-        pass
-
-
 def _utc_without_zone(frame, file_kind):
     """Columns with a time zone, as UTC times without the zone name (the file kind has no place for it), with a note;
     Polars dt.convert_time_zone("UTC") then dt.replace_time_zone(None), on both engines."""
@@ -635,15 +628,13 @@ def save_avro(frame, path):
     native = _utc_without_zone(frame, "an Avro file")
     try:
         native.write_avro(str(path))  # Polars write_avro
-    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words; no half file is left
-        _remove_partial(path)
-        raise SimplydataError(f"The table could not be saved as Avro: {str(error).splitlines()[0]}") from None
+    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words
+        raise SimplydataError(f"The table could not be saved as Avro: {why_not(error, frame)}") from None
 
 
 def save_orc(frame, path):
     """table.save("out.orc"): pandas DataFrame.to_orc (pyarrow's ORC writer). If pyarrow cannot write it (on Windows,
-    pyarrow needs the IANA time zone text files for dates and times), the half-written file is removed and a plain
-    sentence says why."""
+    pyarrow needs the IANA time zone text files for dates and times), a plain sentence says why."""
     try:
         import pyarrow.orc  # noqa: F401 - pandas to_orc needs it; pyarrow builds for a few systems leave it out
     except ImportError:
@@ -652,9 +643,8 @@ def save_orc(frame, path):
                               ) from None
     try:
         frame.to_pandas().to_orc(path, index=False)  # pandas to_orc
-    except Exception as error:  # noqa: BLE001 - pyarrow's refusal, said in words; no half file is left
-        _remove_partial(path)
-        first = str(error).splitlines()[0]
+    except Exception as error:  # noqa: BLE001 - pyarrow's refusal, said in words
+        first = why_not(error, frame).rstrip(".")
         hint = (" pyarrow writes dates and times into ORC files with the IANA time zone database, which it cannot find "
                 "on this computer (on Windows it needs those files in the Downloads folder; simplydata never "
                 "downloads anything). Save as .parquet instead, which keeps dates and times."
@@ -684,9 +674,8 @@ def save_xml(frame, path):
                                       "matches_pattern=.")
     try:
         pandas_table.to_xml(path, index=False, parser="etree")  # pandas to_xml
-    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words; no half file is left
-        _remove_partial(path)
-        raise SimplydataError(f"The table could not be saved as XML: {str(error).splitlines()[0]}") from None
+    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words
+        raise SimplydataError(f"The table could not be saved as XML: {why_not(error, frame)}") from None
 
 
 def save_hdf5(frame, path, in_table):
@@ -714,11 +703,13 @@ def save_hdf5(frame, path, in_table):
     if text:  # PyTables stores text as Python objects
         pandas_table = pandas_table.astype({c: object for c in text})
     try:
-        pandas_table.to_hdf(str(target), key=name, mode="a", format="table")  # pandas to_hdf (PyTables)
+        with finished_file(target, start_from_old=True) as new:  # HDF5 cannot take a write back: work on a copy
+            pandas_table.to_hdf(str(new), key=name, mode="a", format="table")  # pandas to_hdf (PyTables)
+    except (SimplydataError, OSError, MemoryError):
+        raise
     except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words
-        if not there:
-            _remove_partial(target)
-        raise SimplydataError(f"The table could not be saved in {target.name}: {str(error).splitlines()[0]}") from None
+        raise SimplydataError(f"The table could not be saved in {target.name}: "
+                              f"{why_not(error, frame)}") from None
     print(f'Saved the table as "{name}" in {target.name}' + (" (the table of that name before is replaced)."
                                                              if name in there else ".")
           + ("" if in_table is not None else ' Read it back with sdata.table("' + target.name + '").'))
@@ -757,7 +748,7 @@ def colour_scale_html(table, path, columns):
                   .format(escape="html", na_rep="").format_index(escape="html", axis=1))
         # one fixed name inside the page (pandas Styler.set_uuid), so the same table gives the same file
         html = styled.set_uuid("simplydata").hide(axis="index").to_html()
-    Path(path).write_text(html, encoding="utf-8")
+    Path(path).write_text(f'<meta charset="utf-8">\n{html}', encoding="utf-8")  # so Åse is read as Åse
     names = ", ".join(f'"{c}"' for c in columns)
     print(f"Saved {Path(path).name} as a web-page table; the cells of {names} are coloured by their value, light for "
           "small and dark for big, each column on its own scale (pandas Styler.background_gradient, the colours "
@@ -880,3 +871,10 @@ def save_one_file_for_each(table, path, keys):
     print(f"Saved {count} {kind} {'file' if count == 1 else 'files'} in {folder}, one for each group of "
           f"{', '.join(keys)}, each in a folder named after its group ({keys[0]}=...), as Polars and Hive lay them "
           f'out; each file keeps every column. sdata.table("{folder}/") reads them back as one table.')
+    if ending == ".csv":
+        codes = [c for c in native.columns if native[c].dtype == pl.String and native[c].drop_nulls().len()
+                 and native[c].drop_nulls().str.contains(r"^0\d+$").any()]
+        if codes:
+            print(f'Note: a CSV file does not say that {_some(codes)} is text, so codes such as 007 may '
+                  'come back as the number 7. Parquet files keep them: give the folder name alone, such as '
+                  f'table.save("{folder}/", one_file_for_each="{keys[0]}").')

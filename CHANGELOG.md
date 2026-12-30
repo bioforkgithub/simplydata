@@ -6,6 +6,36 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: tables and files, from the last check before the launch (2026-12-30)
+
+- A save that fails no longer damages the file that was there before. The new file is written whole beside the old one
+  and takes its place only when it is finished; a sheet, an HDF5 table and a database table are replaced whole or not at
+  all. Every file type is tested. Cells a file type cannot hold are said in plain words, with what to do.
+- `turn_into_numbers()` reads "0,125" as 0.125, not 125. When one column uses the comma both as a thousands mark and as a
+  decimal comma, a note gives an example of each. True and False next to an empty cell become 1 and 0 on pandas too, and a
+  number with more digits than a decimal can keep is said.
+- `turn_into_dates()` no longer reads "15/03/26" as the year 26 or 15 on the fast engine: such cells become empty there
+  too, and are counted. A note says when some dates of a column were read day first and others month first.
+- `join_with()`: an empty key never matches an empty key, also with `keep="all rows from the other table"` and with NaN in a
+  Polars table; `keep="all rows from both"` keeps a column of yours called `id_other`. A date against a text date, and a new
+  name that is already taken, stop with the right advice.
+- `gather_into_rows()` and `add_rows_from()` stop when one column would mix numbers, text, dates or true/false values; the
+  fast engine turned dates into huge numbers.
+- `.json` and `.jsonl` files keep every digit of a number (3.2e-15 was written as 0.0) and are read back exactly equal.
+- A big CSV file (fast mode) gives the same table as a small one: "NA" is an empty cell, and a decimal or a text after 10,000
+  whole numbers is read. Repeated and missing column names are called the same on both engines.
+- Whole numbers with an empty cell become the text "1" and "3", not "1.0" and "3.0". A folder of files keeps 007 in a column
+  that is text in one of the files, and group files saved as CSV come back with their kinds.
+- `.html` files keep every digit and say that they are UTF-8, so "Åse" is read as "Åse".
+- With `fast=True`, ordered names (low, middle, high) keep their order.
+- `sdata.find_where_smallest()` and `find_where_biggest()` say that a narrow dip or peak would be missed when the formula
+  gave one value everywhere.
+- New notes, for what pandas, Polars, Excel or Stata do: a total or formula past the biggest whole number; long IDs that lose
+  digits next to an empty cell, in Excel and in Stata; text that begins with "=" and becomes a formula in Excel; the results
+  of formulas on the other sheets of a workbook; dates read back as text; parts of a second; time zones in DuckDB.
+- Plain advice instead of an error of the parent package: an empty file, a file in another encoding (the encoding is looked
+  up in the file), text and numbers in one column, two columns of one name. `undo()` says when its 30 steps are used up.
+
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6

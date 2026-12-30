@@ -60,6 +60,10 @@ class SimplydataFileNotFoundError(SimplydataError, FileNotFoundError):
     """A file that is not there, or a folder to save into that is not there: also a FileNotFoundError, as open()."""
 
 
+class SimplydataPermissionError(SimplydataError, PermissionError):
+    """A file or folder that may not be written now; also a PermissionError, so except PermissionError works too."""
+
+
 class SimplydataIndexError(SimplydataError, IndexError):
     """A position that is not there (row 999 of 54 rows): also an IndexError, as a list's [999]."""
 
