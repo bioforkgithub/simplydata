@@ -22,6 +22,7 @@ import ast
 import itertools
 import linecache
 import sys
+import weakref
 from collections import OrderedDict
 
 from .._errors import _in_package
@@ -133,13 +134,33 @@ def _your_frame():
     return frame
 
 
+_CODE_NUMBERS: dict = {}  # id of a code object -> (a weak reference to it, its number)
+
+
+def _code_number(code) -> int:
+    """A number of its own for each piece of code. Each line typed at the Python prompt is compiled on its own, with the
+    same file name and first line, and may get the place in memory (the id) of the line before it, frame and all: by the
+    id alone two typed lines looked like one, and undo() took back both."""
+    known = _CODE_NUMBERS.get(id(code))
+    if known is not None and known[0]() is code:
+        return known[1]
+    number, place = next(_RUN_NUMBERS), id(code)
+
+    def forget(gone):
+        if _CODE_NUMBERS.get(place, (None,))[0] is gone:
+            del _CODE_NUMBERS[place]
+
+    _CODE_NUMBERS[place] = (weakref.ref(code, forget), number)
+    return number
+
+
 def _place(frame):
     """(id of the frame, which code, which statement) of the call running in your code, and its instruction."""
     code, lasti = frame.f_code, frame.f_lasti
     spans = _spans(code.co_filename)
     statement = _statement(code, lasti, spans) if spans else None
     where = ("statement", statement) if statement is not None else ("line", frame.f_lineno)
-    return (id(frame), (code.co_filename, code.co_qualname, code.co_firstlineno), where), lasti
+    return (id(frame), (code.co_filename, code.co_qualname, code.co_firstlineno, _code_number(code)), where), lasti
 
 
 def line_run(obj) -> dict:
