@@ -24,9 +24,8 @@ _SPEC.loader.exec_module(manual)
 
 FILE = "a file of the reader"
 OWN = "a table or an array of the reader"
-# columns that no practice table has, in the texts of the chart words: to correct there (the text must say "your own
-# table", or use a practice table)
-COLUMNS = "columns of no practice table"
+# the text says "a table of your own" with these columns: no practice table has them
+COLUMNS = "columns of the reader's own table"
 # {word: {how the line starts: why it cannot run here}}
 MARKED = {
     "sdata.chart": {"sdata.chart(table)": OWN, 'sdata.chart("my_file.xlsx")': FILE},
@@ -42,7 +41,6 @@ MARKED = {
                    "everything.": FILE},
     "table.compare_to_truth": {'table.compare_to_truth("risk"': OWN},
     "sdata.number_list": {'sdata.number_list("': FILE},
-    "nums.find_average": {"numbers.find_average(weights=[1, 2, 1])": "the numbers of the example are 5, the weights 3"},
     "sdata.number_grid": {"sdata.number_grid(table)": OWN},
     "sdata.number_block": {'sdata.number_block("': FILE, "sdata.number_block(array)": OWN, "sdata.number_block(table,": OWN,
                            "sdata.number_block(like=plate": OWN, "sdata.number_block(tensor)": OWN},

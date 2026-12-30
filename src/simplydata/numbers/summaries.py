@@ -251,7 +251,7 @@ class SummaryWords(SummaryCore):
         numbers.find_average()
         weights= gives the weighted average: each number counts as much as its weight, one weight for each number
         (NumPy np.average(numbers, weights=weights); the same meaning as table.find_average_of(weights=)).
-        numbers.find_average(weights=[1, 2, 1])
+        numbers.find_average(weights=[1, 2, 1, 2, 1])   (for five numbers)
         """
         if weights is not None:
             return self._weighted_average(weights)

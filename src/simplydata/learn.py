@@ -1383,7 +1383,7 @@ HELP_EXAMPLES = {
     "table.compare_percent_to": _tx("school", 'table.compare_percent_to("passed", value="yes", percent=50)'),
     "table.compare_shape_to": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                            'table.compare_shape_to("marks", "normal", for_each_group_in="class")\n'
-                                           'table.compare_shape_to("marks", "normal", test_method="jarque-bera")'),
+                                           'table.compare_shape_to("marks", "normal", test_method="lilliefors")'),
     "table.compare_matched_columns": _tx("marks", 'table.keep_columns("name", "subject", "marks")\n'
                                           'table.spread_into_columns(names_from="subject", values_from="marks")\n'
                                           'table.compare_matched_columns("Maths", "Science", "English")'),
@@ -2554,7 +2554,7 @@ HELP_EXAMPLES.update({
                                                   'table.turn_into_sentence_case("name")\ntable.show_first_rows()'),
     "table.turn_into_standard_characters": _tx("marks", 'table.turn_into_standard_characters("name")\n'
                                                         'table.count_different_values_in("name")'),
-    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2026)\n'
+    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2027)\n'
                                                 'table.show_first_rows()'),
     "table.turn_into_swapped_case": _tx("marks", 'table.turn_into_swapped_case("name")\ntable.show_first_rows()'),
     "table.turn_into_backwards_text": _tx("marks", 'table.turn_into_backwards_text("name")\ntable.show_first_rows()'),
