@@ -259,6 +259,83 @@ def test_own_slopes_keep_their_own_note(make, needs_r, capsys):
     assert "the same as without grouped_by=" not in out and "the model without own_slope_for= may be enough" in out
 
 
+TWO = dict(grouped_by=["id", "in"])
+CYCLE = dict(using=["x", "month"], curve_for="month", repeats_every=12)
+CURVES = dict(using=["x", "z", "g"], curve_for=["x", "z"])
+ORDER = dict(outcome="ordered groups", in_order=["low", "mid", "high"])
+STEPS = dict(using=["x", "z", "g"], test_method="step by step")
+BAYES = dict(using=["x"], test_method="bayesian", with_seed=1)
+
+
+def more_rows(**change):
+    data = rows()
+    more = {"in": np.tile(["p", "p", "q", "q"], N // 4), "month": np.arange(N) % 12 + 1.0,
+            "o": np.tile(["low", "mid", "high"], N // 3)}
+    return data.assign(**{k: v for k, v in more.items() if k not in data}).assign(**change)
+
+
+SECOND_ROUND = {  # the data, the call, and what the advice names
+    "satterthwaite, x": ({"x": np.inf}, lambda t: t.explain("y", using=["x"], grouped_by="id", p_value_by="satterthwaite"),
+                         '"x" holds 1 infinite'),
+    "satterthwaite, y": ({"y": np.inf}, lambda t: t.explain("y", using=["x"], grouped_by="id", p_value_by="satterthwaite"),
+                         '"y" holds 1 infinite'),
+    "satterthwaite, constant": ({"y": 2.0}, lambda t: t.explain("y", using=["x"], grouped_by="id",
+                                                              p_value_by="satterthwaite"), "is the same"),
+    "nested, x": ({"x": np.inf}, lambda t: t.explain("y", using=["x"], **TWO), '"x" holds 1 infinite'),
+    "nested, y": ({"y": np.inf}, lambda t: t.explain("y", using=["x"], **TWO), '"y" holds 1 infinite'),
+    "nested, constant": ({"y": 2.0}, lambda t: t.explain("y", using=["x"], **TWO), "is the same"),
+    "nested counts, constant": ({"n": 3}, lambda t: t.explain("n", using=["x"], outcome="counts", **TWO),
+                                'Every count in "n" is the same'),
+    "nested counts, time": ({"time": np.inf}, lambda t: t.explain("n", using=["x"], outcome="counts", time="time", **TWO),
+                            '"time" holds 1 infinite'),
+    "ordered averages": ({"x": np.inf}, lambda t: t.find_model_averages_of("o", for_each_group_in="g", using=["x"], **ORDER),
+                         '"x" holds 1 infinite'),
+    "step by step, x": ({"x": np.inf}, lambda t: t.find_columns_that_predict("y", **STEPS), '"x" holds 1 infinite'),
+    "step by step, y": ({"y": np.inf}, lambda t: t.find_columns_that_predict("y", **STEPS), '"y" holds 1 infinite'),
+    "step by step, zeros": ({"n": 0}, lambda t: t.find_columns_that_predict("n", outcome="counts", **STEPS), "is 0"),
+    "cycle, x": ({"x": np.inf}, lambda t: t.explain("y", **CYCLE), '"x" holds 1 infinite'),
+    "cycle, month": ({"month": np.inf}, lambda t: t.explain("y", **CYCLE), '"month" holds 1 infinite'),
+    "cycle, constant": ({"y": 2.0}, lambda t: t.explain("y", **CYCLE), "is the same"),
+    "two curves, y": ({"y": np.inf}, lambda t: t.explain("y", **CURVES), '"y" holds 1 infinite'),
+    "crossed, one group": ({"it": "only"}, lambda t: t.explain("y", using=["x"], grouped_by="id", crossed_with="it"),
+                           'crossed_with="it" needs at least 2 groups'),
+    "bayesian, x": ({"x": np.inf}, lambda t: t.explain("y", **BAYES), '"x" holds 1 infinite'),
+    "bayesian, y": ({"y": np.inf}, lambda t: t.explain("y", **BAYES), '"y" holds 1 infinite'),
+    "bayesian, constant": ({"y": 2.0}, lambda t: t.explain("y", **BAYES), "is the same"),
+}
+
+
+@pytest.mark.parametrize("case", SECOND_ROUND)
+def test_more_models_give_advice_for_unusual_data(make, needs_r, case):
+    change, call, words = SECOND_ROUND[case]
+    data = more_rows()
+    for name, value in change.items():
+        if value == np.inf:
+            data[name] = data[name].astype(float)
+            data.loc[3, name] = value
+        else:
+            data[name] = value
+    with pytest.raises(SimplydataError) as stopped:
+        call(make(data))
+    assert words in str(stopped.value) and "R stopped with" not in str(stopped.value)
+
+
+@pytest.mark.parametrize("call", [lambda t: t.explain("y", **CURVES), lambda t: t.find_columns_that_predict("y", **STEPS)],
+                         ids=["two curves", "step by step"])
+def test_groups_1_and_text_1_give_advice(needs_r, call):  # pandas only: Polars keeps no numbers beside text
+    data = more_rows(g=np.array([1, "1", "z"] * (N // 3), dtype=object))
+    with pytest.raises(SimplydataError) as stopped:
+        call(sdata.table(data))
+    assert "R stopped with" not in str(stopped.value) and '"g"' in str(stopped.value)
+
+
+def test_too_few_rows_for_groups_inside_groups(make):
+    data = pd.DataFrame({"a": list("aabbccdd"), "b": list("ppppqqqq"), "x": [1.0, 2, 3, 4, 5, 6, 7, 8.5],
+                         "y": [1.0, 2, 2, 5, 3, 9, 4, 4]})
+    with pytest.raises(SimplydataError, match="too few rows for so many groups"):
+        make(data).explain("y", using=["x"], grouped_by=["a", "b"])
+
+
 def test_an_infinite_group_is_named(make):
     with pytest.raises(SimplydataError, match='"id" holds 1 infinite value'):
         make(with_one("id", np.inf)).explain("y", using=["x"], grouped_by="id")

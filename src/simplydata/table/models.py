@@ -584,7 +584,12 @@ def _nested_mixed(X, y, outer, inner, reml=True):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         model = MixedLM(y, X, groups=outer, exog_re=np.ones((len(y), 1)), exog_vc=exog_vc)
-        result = model.fit(reml=reml, method=["powell", "lbfgs"])
+        try:
+            result = model.fit(reml=reml, method=["powell", "lbfgs"])
+        except (np.linalg.LinAlgError, ValueError):
+            raise SimplydataError(f"The model with groups inside groups cannot be fitted to these {len(y)} rows: there are "
+                                  "too few rows for so many groups, or the rows of a group hardly differ. Give one "
+                                  "column in grouped_by= instead of two.") from None
     trouble = any(issubclass(w.category, ConvergenceWarning) for w in caught) or not result.converged
     # Powell stops a little short of the optimum (the school data: log-likelihood -616.183907 against lme4's
     # -616.183892); a BFGS step from there reaches lme4's (chapter 12 of the statistics book). Its own warnings do
@@ -1107,6 +1112,9 @@ class ModelWords:
             if len(set(groups.tolist())) < 2:
                 raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
             self._need_statsmodels()
+            if kind == "glmm" and outcome == "counts" and (y == y[0]).all():
+                raise SimplydataError(f'Every count in "{column}" is the same ({_num(y[0])}) in the rows used, so there is '
+                                      "nothing for grouped_by= to tell apart.")
         model = dict(kind=kind, X=X, y=y, labels=labels, owner=owner, parts_of=parts_of, terms=terms, levels=levels,
                      kinds=kinds, n=n, yes_words=yes_words, groups=groups, keep=keep, outcome=outcome,
                      variables=variables, column=column, time=time, out_of=out_of, link=link, data=data,
@@ -1127,6 +1135,8 @@ class ModelWords:
             if grouping.get("crossed"):
                 grouping["crossed_groups"] = np.array(_labels_apart(grouping["crossed"], raw[grouping["crossed"]][keep]),
                                                       dtype=object)
+                if len(set(grouping["crossed_groups"].tolist())) < 2:
+                    raise SimplydataError(f'crossed_with="{grouping["crossed"]}" needs at least 2 groups.')
             grouping.update(model=model, outcome=outcome, tested=self._tested_terms(terms, owner))
             model["grouping"] = {key: value for key, value in grouping.items() if key != "model"}
             if kind == "gee" and grouping["corr"] in STATSMODELS_ONLY_STRUCTURES:
