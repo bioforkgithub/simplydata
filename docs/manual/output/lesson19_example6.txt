@@ -1,7 +1,7 @@
 The area under exp(-x**2) for x from 0 to infinity: 0.886227 (error below 7.1e-09).
 Method: SciPy integrate.quad (adaptive Gauss-Kronrod, QUADPACK), as R integrate().
 dN/dt = r * N * (1 - N / K): from t = 0 to 50, starting at N = 10; 46 times in the table (every 0.5).
-Stopped when N >= 900: at t = 22.6411.
+Stopped when N >= 900: at t = 22.6411. That moment is not in the table, whose last row is t = 22.5; without time_step= the last row is that moment.
 Method: SciPy integrate.solve_ivp, RK45 (Dormand-Prince, explicit Runge-Kutta 5(4)), relative and absolute tolerance 1e-06 (as R deSolve::ode).
     time           N
 43  21.5  864.699363
