@@ -1567,7 +1567,7 @@ class Gallery56Words:
                         value=None, drawn_as="lines") -> _Same:
         """Lines of equal height drawn at their own height inside a 3D box (filled bands normally).
         chart = sdata.chart(sdata.get_example("island"))
-        chart.draw_contour_3d(x="east", y="north", z="height", filled=False)
+        chart.draw_contour_3d(x="east", y="north", z="height")
 
         The same as draw_contour, standing in 3D: z= is the height. The points can be a full grid or scattered
         (scattered points are joined by triangles, matplotlib tricontour). filled=False draws only the lines;
@@ -1598,7 +1598,7 @@ class Gallery56Words:
         chart.draw_sticks_3d(x="east", y="north", z="zinc")
 
         x= and y= are where each stick stands, z= how high it goes (sticks go down for numbers below 0).
-        colour="area" gives each group its own colour, or colour="red" one colour (matplotlib Axes3D.stem).
+        colour= a column of groups gives each group its own colour, or colour="red" one colour (matplotlib Axes3D.stem).
         transparency=0.3 lets what is behind show through; thickness= sets the width of the sticks.
         """
         word = "draw_sticks_3d"
@@ -1614,11 +1614,13 @@ class Gallery56Words:
     @friendly
     def draw_cubes_3d(self: _Same, x=None, y=None, z=None, colour=None, drawn_as="cubes", transparency=None) -> _Same:
         """Small cubes filled in a 3D grid (voxels): one cube for each row, at whole-number places.
-        chart = sdata.chart(sdata.get_example("island"))
-        chart.draw_cubes_3d(x="east", y="north", z="level", colour="level")
+        table = sdata.get_example("island")
+        table.add_column("level", "height // 30")
+        chart = sdata.chart(table)
+        chart.draw_cubes_3d(x="east", y="north", z="level")
 
-        x=, y= and z= are whole numbers (1, 2, 3 ...): the place of each cube. colour="kind" gives each group its
-        own colour, a column of many numbers a colour scale (with a colour bar), or colour="red" one colour.
+        x=, y= and z= are whole numbers (1, 2, 3 ...): the place of each cube. colour= a column of groups gives each
+        group its own colour, a column of many numbers a colour scale (with a colour bar), or colour="red" one colour.
         On a block of numbers with three directions, block.start_chart().draw_cubes_3d() draws a cube for every
         cell that is not 0 (or not False), coloured by its value when the values are more than yes or no.
         drawn_as="outside faces" colours only the outside of a full box of values, smoothly (a box of data seen
@@ -1736,11 +1738,15 @@ class Gallery56Words:
     def draw_flow_arrows_3d(self: _Same, x=None, y=None, z=None, part_x=None, part_y=None, part_z=None, colour=None,
                             transparency=None) -> _Same:
         """An arrow at each point of a 3D box, from its parts along x, y and z.
-        chart = sdata.chart(sdata.get_example("island"))
+        table = sdata.get_example("island")
+        table.add_column("u", "7 - north")
+        table.add_column("v", "east - 7")
+        table.add_column("w", "height / 50")
+        chart = sdata.chart(table)
         chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", part_z="w")
 
         Each arrow is as long as its parts in the units of the axes (matplotlib Axes3D.quiver).
-        x_part= and y_part= work too. colour="kind" gives each group its own colour, a column of many numbers a
+        x_part= and y_part= work too. colour= a column of groups gives each group its own colour, a column of many numbers a
         colour scale (with a colour bar), colour="red" one colour; transparency=0.3 lets what is behind show through.
         """
         word = "draw_flow_arrows_3d"
@@ -1780,7 +1786,7 @@ class Gallery56Words:
     @friendly
     def use_scale_z(self: _Same, scale) -> _Same:
         """Another scale on the z-axis (the height) of a 3D chart: "even", "square root", "logit" or "asinh".
-        chart.use_scale_z("even") (with chart.draw_dots_3d(x="hours", y="height", z="marks") on
+        chart.use_scale_z("asinh") (with chart.draw_dots_3d(x="hours", y="height", z="marks") on
         sdata.get_example("marks"))
 
         The z-axis sibling of use_scale_x and use_scale_y, with the same scales: "even" is the ordinary, evenly
@@ -1835,6 +1841,9 @@ class Gallery56Words:
     def draw_flow_bands(self: _Same, links_from=None, links_to=None, strength=None, colour=None,
                         transparency=None) -> _Same:
         """Bands from one place to the next, each as wide as its amount (a Sankey diagram).
+        flows = sdata.table({"source": ["coal", "gas", "power", "power"],
+                             "use": ["power", "power", "homes", "lost"], "kWh": [60, 40, 70, 30]})
+        chart = sdata.chart(flows)
         chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")
 
         One row for each band: where it comes from (links_from=), where it goes (links_to=) and how much
@@ -1842,7 +1851,7 @@ class Gallery56Words:
         piece, joined to the place it gets its flow from (matplotlib.sankey.Sankey). source=, target= and size=
         work too. A flow that splits and joins again, or goes round in a loop, is left to matplotlib
         (chart.as_matplotlib()). Each piece has its own colour, named by its place; colour="red" colours every piece
-        red, and colour="kind" gives each piece the colour of its group (one value of the column for each place
+        red, and colour= a column of groups gives each piece the colour of its group (one value of it for each place
         that is a piece). transparency=0.5 makes the bands more see-through (0.2 normally).
         """
         word = "draw_flow_bands"

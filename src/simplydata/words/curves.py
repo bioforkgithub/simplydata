@@ -487,7 +487,7 @@ class CurveWords:
 
         After a histogram or density, for example:
           chart = sdata.chart(sdata.get_example("marks"))
-          chart.draw_histogram(x="marks", show="density")
+          chart.draw_histogram(x="marks")
 
         The parameters are found by maximum likelihood, as table.fit_distribution_to (R
         MASS::fitdistr()), and printed (once). Each colour group gets its own curve. Over a

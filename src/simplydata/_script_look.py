@@ -47,7 +47,9 @@ def use_style(name=None, one_letter_colours=None):
     white", "hand drawn" and matplotlib's style sheets ("ggplot" ...), as matplotlib plt.style.use("ggplot") and
     seaborn set_theme(). A dict of matplotlib settings changes those settings on every chart, as rcParams does:
     sdata.use_style({"axes.grid": True, "lines.linewidth": 3}); a matplotlib style file works too:
-    sdata.use_style("my_look.mplstyle"). sdata.use_style(None) goes back to simplydata's look (and colours) for the
+    sdata.use_style("my_look.mplstyle"). one_letter_colours="seaborn" (with a style's name) makes the
+    one-letter colours "b", "g", "r", "m", "y", "c" and "k" seaborn's softer colours, as on chart.use_style().
+    sdata.use_style(None) goes back to simplydata's look (and colours) for the
     charts made after it. A chart's own chart.use_style(...) still changes that chart only.
     """
     if name is None:
