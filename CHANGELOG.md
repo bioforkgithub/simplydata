@@ -6,6 +6,38 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: statistics on unusual data (2026-12-30)
+
+Each repaired case was checked beside R 4.6.2, SciPy or pandas; results that were right are the same as before. Tests:
+tests/test_table_stat_tests.py, test_s1_risks.py, test_s1_equivalence.py, test_table_summaries.py, test_time_series.py
+and test_power.py.
+
+- `compare_before_and_after()` on two yes/no columns in which no row changed said p < 0.0001 (chi-square = infinite). It
+  stops now: there is no change to test (R `mcnemar.test()` gives NaN). With as many changes one way as the other it
+  makes no continuity correction, as R: 5 and 5 changes give chi-square 0 and p = 1, not 0.1 and 0.752.
+- Groups that are written the same way in one pandas column (the number 1 and the text "1") took each other's place, so
+  `compare_risks()`, `compare_rates()`, `find_rate_of()`, the MANOVA, the size of an effect, mixed models, robust errors
+  and strata lost rows or a group. They stop now and say how to make the column one kind.
+- Values that are all the same decimal (0.1, 0.1, 0.1), and changes that differ only by rounding, gave t = -4.56e+15 and
+  "fewer than 1 in 10,000 studies". The t-tests, and `same_within=` on averages, stop where R `t.test()` stops ("data are
+  essentially constant"), and Welch's ANOVA, the one-way ANOVA, Tukey's and Levene's tests stop as they did for whole
+  numbers. Numbers whose squares do not fit a computer number (around 1e200 or 1e-170) stop with that reason.
+- A group that skipping empty cells takes away whole is named in a note ("every row of "C" ...").
+- `compare_counts_to()` names the declared categories that have 0 rows and are not counted; the number is unchanged.
+- `find_rate_of()` and `compare_rates()` stop with advice when the time of a group adds up to 0 (a raw ZeroDivisionError
+  before). An infinite value in a Pearson correlation (also with `rows_back=`), a canonical correlation, a MANOVA, Box's
+  M or a test of a bell shape, columns that repeat each other in a canonical correlation, and a Kruskal-Wallis test on
+  equal values stop with advice too.
+- The correlation with `rows_back=` says that one column "follows" the other only when that shift is outside the band
+  of random noise, and says so when a date column is not in order and `sorted_by=` is not given.
+- `find_total_of()` and `find_percent_of_rows_where()` (shares of a total) say when a total of whole
+  numbers does not fit and pandas or Polars therefore gives a wrong number.
+- `sdata.table()` on a pandas table with two columns of one name gives advice, not a raw DuplicateError.
+- Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
+  that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
+  `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
+  `sdata.find_how_many_needed()` takes a NumPy whole number; the example in a MANOVA message uses a table that exists.
+
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
