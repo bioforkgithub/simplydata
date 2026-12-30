@@ -263,8 +263,8 @@ class CommunityWords:
         table = sdata.get_example("resistome")
         table.add_log_ratio_columns(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
         Resistome and microbiome counts are compositional: each row's total is set by how deeply the
-        sample was sequenced, so raw counts and percentages give false correlations. Log ratios
-        fix this (Aitchison 1986; Gloor et al. 2017). test_method="clr" (the default, the centred log
+        sample was sequenced, so raw counts and percentages can give false correlations. Log
+        ratios make this much smaller (Aitchison 1986; Gloor et al. 2017). test_method="clr" (the default, the centred log
         ratio) adds clr_<column>: the log of each value over the row's geometric mean (above 0:
         more than the row's typical kind). test_method="alr" with against="16S" adds alr_<column>: the
         log of each column over the one named in against= (the reference). test_method="ilr" adds
@@ -338,7 +338,7 @@ class CommunityWords:
         """Add principal coordinates (PCoA): a map of the rows from their distances, in new columns PCo1, PCo2.
 
         table = sdata.get_example("resistome")
-        table.add_principal_coordinates(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
+        table.add_principal_coordinates(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], measure="aitchison")
         Principal coordinate analysis draws the rows as points so that the straight-line distances
         on the map follow the measure= distances between the rows as closely as possible (R
         stats::cmdscale on vegan::vegdist). It is the twin of add_nmds, and with straight-line
@@ -347,7 +347,9 @@ class CommunityWords:
         parts of a whole; then no eigenvalue is negative), "jaccard", "hellinger" ... columns= is
         required (the columns of counts). how_many= axes are added. Prints the share of the differences each axis shows (of the positive
         eigenvalues) and how many eigenvalues are negative: Bray-Curtis distances cannot be drawn
-        exactly on a flat map. Signs are arbitrary. Rows with an empty cell get empty cells. Needs
+        exactly on a flat map. Bray-Curtis on the counts as they are suits rows counted with the same effort, such as
+        plants in plots of one size; when the row totals differ much, as the reads of the resistome do, use
+        measure="aitchison". Signs are arbitrary. Rows with an empty cell get empty cells. Needs
         R (vegan).
         """
         step = "add_principal_coordinates"
@@ -399,14 +401,16 @@ class CommunityWords:
         """How much of the differences in make-up between rows do other columns explain (RDA, db-RDA, CCA)?
 
         table = sdata.get_example("resistome")
-        table.explain_profiles_of(["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], using=["temperature", "salinity"])
+        table.explain_profiles_of(["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], using=["temperature", "salinity"], measure="aitchison")
         The twin of compare_profiles_of for columns of numbers: it explains the profiles in
         columns= (the counts of each kind) with the columns in using=. measure="bray-curtis"
         (the default) gives distance-based redundancy analysis (R vegan::dbrda), the same
         distance as compare_profiles_of; "hellinger" or "aitchison" give redundancy analysis on
         the transformed counts (vegan::rda); "jaccard", "manhattan" and "robust aitchison" go
         through dbrda too. measure="euclidean" on raw counts is refused (Legendre & Gallagher
-        2001: use "hellinger"). test_method="canonical correspondence" ("cca" accepted) gives CCA
+        2001: use "hellinger"). When the row totals differ much, as the reads of the resistome do, use
+        "aitchison" or "hellinger": the default would then mostly show how deeply each row was counted.
+        test_method="canonical correspondence" ("cca" accepted) gives CCA
         (vegan::cca, chi-square distances, no measure=). allowing_for= takes columns into account
         first, without testing them (a partial analysis, vegan Condition()). Prints the share of
         the differences explained (adjusted R squared first), the test of all the columns
@@ -536,14 +540,15 @@ class CommunityWords:
         """Do rows that differ in one set of columns also differ in another (Mantel, Procrustes)?
 
         table = sdata.get_example("resistome")
-        table.find_correlation_between_profiles(first=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], second=["temperature", "salinity"])
+        table.find_correlation_between_profiles(first=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], second=["temperature", "salinity"], measure="aitchison")
         Compares two sets of columns measured on the same rows, such as the resistome and the
         bacteria, or the genes and the water chemistry. test_method="mantel" (the default) correlates
         the distances between rows in first= with those in second= (R vegan::mantel, Pearson);
         test_method="procrustes" fits the two maps of the rows (their first two principal coordinates)
         onto each other and gives their correlation (vegan::protest). measure= is used for first=,
         and for second= too when it also holds counts (whole numbers from 0); other number columns
-        get straight-line distances after each column is put on the same scale. The p-value comes
+        get straight-line distances after each column is put on the same scale. When the row totals of counts differ
+        much, as the reads of the resistome do, use "aitchison", not the default Bray-Curtis. The p-value comes
         from shuffling the rows permutations= times (with_seed= makes it the same every time).
         Mantel answers a question about distances, not about the columns themselves. Needs R
         (vegan).
@@ -636,7 +641,8 @@ class CommunityWords:
         the axes that separate the groups most (not chart axes). Prints each axis's share of the
         separation, and how many rows a rule made without them classifies correctly
         (leave-one-out), next to the share found by always guessing the largest group. The prior
-        chances are the group shares in the data (R MASS's default). columns=None uses every
+        chances are the group shares in the data (R MASS's default). The method takes the spread of the columns to be
+        the same in every group. columns=None uses every
         number column. Needs R (MASS, which comes with R).
         """
         step = "add_axes_that_separate_groups"
