@@ -357,7 +357,7 @@ tests/test_learn_days.py and tests/test_learn.py.
 - A long name that a formula does not know, such as `inverse_sine(x)`, is answered with the name to write (`arcsin`).
   The help of `numbers.take_function()` no longer promises that every name works in a formula.
 - A formula without letters says "with no letters". Notes meant for the makers of simplydata are gone from the help, the
-  messages and the documents. Tests: tests/test_formula_names.py and tests/test_no_private_notes.py.
+  messages and the documents. Tests: tests/test_formula_names.py and tests/test_no_makers_notes.py.
 
 ### Fixed: how some answers are shown and worded (2026-12-25)
 

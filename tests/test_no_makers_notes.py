@@ -51,13 +51,13 @@ def test_the_pattern_leaves_ordinary_text_alone(text):
     assert not NOTE.search(text)
 
 
-def test_no_text_of_the_package_holds_a_private_note():
+def test_no_text_of_the_package_holds_a_makers_note():
     found = [f"{path.relative_to(SOURCE).as_posix()}:{line}: {text[max(0, m.start() - 40):m.end() + 40]!r}"
              for path in sorted(SOURCE.rglob("*.py")) for line, text in _texts(path) for m in NOTE.finditer(text)]
     assert not found, "\n".join(found)
 
 
-def test_no_chapter_written_by_hand_holds_a_private_note():
+def test_no_chapter_written_by_hand_holds_a_makers_note():
     pages = [ROOT / "README.md", *sorted((ROOT / "docs" / "manual").glob("from_*.tex")), ROOT / "docs" / "manual" / "ideas.tex"]
     found = [f"{page.name}: {line[:300]}" for page in pages for line in page.read_text(encoding="utf-8").splitlines()
              if NOTE.search(line)]
@@ -65,7 +65,7 @@ def test_no_chapter_written_by_hand_holds_a_private_note():
 
 
 @pytest.mark.parametrize("script", ["make_manual.py", "make_method_basis.py", "make_cheat_sheet.py"])
-def test_no_document_made_from_the_code_holds_a_private_note(script):
+def test_no_document_made_from_the_code_holds_a_makers_note(script):
     made = runpy.run_path(str(ROOT / "docs" / script))["make"]()
     lines = [line for line in made.splitlines() if NOTE.search(line)]
     assert not lines, "\n".join(line[:300] for line in lines)
