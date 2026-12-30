@@ -9,8 +9,7 @@ import pytest
 
 import simplydata as sdata
 
-# words whose texts are being changed elsewhere at the same time (30 December 2026); take a name out once its text
-# names every option
+
 def _words():
     owners = {"numbers": sdata.Numbers, "grid": sdata.NumberGrid, "block": sdata.NumberBlock,
               "system": type(sdata.system("1 / (s + 1)"))}

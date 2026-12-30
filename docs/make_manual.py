@@ -1581,7 +1581,7 @@ _HOW = {"value": "the number", "table": "the table", "result": "the numbers of t
 # what each chart fact is, in words, for the "Checked:" line
 _FACT_WORDS = {"bars": "the bars", "bar_colour_groups": "which bars share a colour", "dots": "the dots",
                "dot_size_shares": "the dot sizes", "dot_colour_groups": "which dots share a colour",
-               "lines": "the lines", "labels": "the axis labels", "ticks": "the tick labels", "legend": "the legend",
+               "lines": "the lines", "labels": "the axis labels and the title", "ticks": "the tick labels", "legend": "the legend",
                "limits": "the axis ranges", "scales": "the axis scales", "panels": "the number of panels",
                "texts": "the words written on the chart", "font_sizes": "the font sizes",
                "size": "the size of the chart", "legend_place": "the place of the legend", "colours": "the colours",
