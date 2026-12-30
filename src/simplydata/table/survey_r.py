@@ -103,7 +103,7 @@ fam <- switch(family, gaussian = stats::gaussian(), quasibinomial = stats::quasi
 fit <- survey::svyglm(f, design = d, family = fam, na.action = stats::na.omit)
 s <- summary(fit)$coefficients
 ci <- stats::confint(fit)
-out <- list(term = rownames(s), est = as.numeric(s[, 1]), se = as.numeric(s[, 2]), stat = as.numeric(s[, 3]),
+out <- list(left = setdiff(colnames(stats::model.matrix(f, stats::model.frame(fit))), rownames(s)), term = rownames(s), est = as.numeric(s[, 1]), se = as.numeric(s[, 2]), stat = as.numeric(s[, 3]),
             p = as.numeric(s[, 4]), low = as.numeric(ci[, 1]), high = as.numeric(ci[, 2]),
             df = as.numeric(fit$df.residual), n = as.numeric(nrow(stats::model.frame(fit))))
 options(op)
@@ -180,10 +180,15 @@ def glm(design, n, y, columns, values, family):
     # R names the terms sd_x1_, sd_x2_b ... (the column's place, then a level): back to the table's own names. The "_"
     # keeps level "1" of column 1 (sd_x1_1) apart from column 11 (sd_x11_).
     names = {f"sd_x{i}_": c for i, c in enumerate(columns, 1)}
-    out["term"], out["from"] = [], []
-    for term in (str(v) for v in np.atleast_1d(found["term"])):
+    left = [] if found["left"] is None else [str(v) for v in np.atleast_1d(found["left"])]
+    out["term"], out["from"], out["left out"] = [], [], []
+    for term in [str(v) for v in np.atleast_1d(found["term"])] + left:
         key = next((k for k in names if term.startswith(k)), None)
-        out["term"].append(names[key] + term[len(key):] if key else term)
+        own = names[key] + term[len(key):] if key else term
+        if term in left:  # a column that svyglm() dropped, because the others already say it
+            out["left out"].append(own)
+            continue
+        out["term"].append(own)
         out["from"].append((names[key], term[len(key):]) if key else (None, ""))
     out["df"] = float(np.asarray(found["df"], dtype=float).ravel()[0])
     out["n"] = int(np.asarray(found["n"], dtype=float).ravel()[0])

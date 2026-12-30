@@ -50,6 +50,10 @@ and test_power.py.
   are constant (before: a difference of rounding size with p < 0.0001); in `explain()`, text columns whose values are
   digits keep their own names, with 11 or more columns no estimate stands under the name of another column, and empty
   text cells are no longer a group called "nan" (pandas). Tests: tests/test_s3d1_planning_surveys.py.
+- Survey answers: groups such as 1 and "1" stop with advice (they were merged); `explain()` names a column that adds
+  nothing (R leaves it out without a word); a note where no row or every row of a group is a yes, because R's interval
+  then has next to no width; plain advice instead of R's raw text for infinite values, one group, one cluster and
+  population sizes smaller than the sample. Tests: tests/test_s3d1_planning_surveys.py.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of

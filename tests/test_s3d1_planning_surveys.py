@@ -589,3 +589,68 @@ def test_a_survey_model_of_eleven_columns_never_swaps_names(needs_r, fast):
     assert list(fit.index) == [str(v) for v in want["names"]] == ["(Intercept)", "kind1", *others]
     assert fit["estimate"].tolist() == pytest.approx(list(want["est"]), rel=1e-9)
     assert fit["95 % CI low"].tolist() == pytest.approx(list(want["low"]), rel=1e-9)
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_survey_models_name_a_column_that_svyglm_leaves_out(needs_r, fast):
+    rng = np.random.default_rng(2)
+    data = {"y": rng.normal(size=20), "x": rng.normal(size=20), "one": [4.0] * 20, "w": rng.uniform(1, 3, 20)}
+    data["again"] = data["x"] * 2
+    for extra in ("one", "again"):
+        with pytest.raises(SimplydataError, match=f'cannot separate the effects of "{extra}"'):
+            _survey(data, fast).explain("y", using=["x", extra])
+
+
+def test_survey_words_stop_at_a_number_beside_the_same_text(needs_r):
+    data = {"y": [10.0, 20.0] * 6, "g": [1, "1"] * 6, "h": ["a", "b", "b"] * 4, "yes": ["yes", "no", "no"] * 4,
+            "w": [2.0] * 12}
+    for call in (lambda t: t.find_average_of("y", for_each_group_in="g"),  # "1: 15 (95 % CI 15 to 15)"
+                 lambda t: t.count_rows(for_each_group_in="g"),
+                 lambda t: t.compare_counts_of("g", for_each_group_in="h"),
+                 lambda t: t.explain("y", using=["g"])):
+        with pytest.raises(SimplydataError, match="written the same way"):
+            call(_survey(data, False))
+    for option in ("strata", "clusters"):
+        with pytest.raises(SimplydataError, match="written the same way"):
+            sdata.table(pd.DataFrame(data)).use_survey_design(weights="w", **{option: "g"})
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_survey_intervals_without_width_are_not_to_be_trusted(needs_r, capsys, fast):
+    data = {"v": ["no"] * 10 + ["yes", "no"] * 5, "g": ["a"] * 10 + ["b"] * 10, "n": [0] * 10 + [1, 3] * 5,
+            "w": [1.0, 2.0, 3.0, 2.0] * 5}
+    t = _survey(data, fast)
+    capsys.readouterr()
+    got = t.find_percent_of_rows_where("v", is_equal_to="yes", for_each_group_in="g").as_pandas()
+    out = capsys.readouterr().out
+    assert got["percent 95 % CI high"][0] == pytest.approx(0, abs=1e-6)  # R svyciprop()'s own number
+    assert 'none of the sampled rows in "a" meet this' in out and "not to be trusted" in out
+    t.find_percent_of_rows_where("v", is_equal_to="yes")
+    assert "not to be trusted" not in capsys.readouterr().out
+    t.explain("v", using=["g"], outcome="yes or no")
+    assert 'there is no yes in "g" a' in capsys.readouterr().out
+    t.explain("n", using=["g"], outcome="counts")
+    assert 'there is only 0 in "g" a' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_survey_words_give_advice_where_r_stops(needs_r, fast):
+    data = {"y": [1.0, 2.0, 4.0, 3.0] * 3, "x": [1.0, 5.0, 2.0] * 4, "g": ["a", "b"] * 6, "one": ["a"] * 12,
+            "none": [np.nan] * 12, "small": [5.0] * 12, "w": [2.0, 3.0, 4.0] * 4}
+    data["big"] = [np.inf] + data["y"][1:]
+    t = _survey(data, fast)
+    for call, words in ((lambda: t.explain("big", using=["x"]), '"big" holds 1 infinite value'),
+                        (lambda: t.explain("y", using=["big"]), '"big" holds 1 infinite value'),
+                        (lambda: t.compare_averages_of("big", for_each_group_in="g"), '"big" holds 1 infinite value'),
+                        (lambda: t.explain("none", using=["x"]), "No row has a filled value"),
+                        (lambda: t.explain("y", using=["one"]), "only one group"),
+                        (lambda: t.compare_counts_of("one", for_each_group_in="g"), 'different values in "one"'),
+                        (lambda: t.compare_counts_of("g", for_each_group_in="one"), 'different values in "one"'),
+                        (lambda: t.count_rows(for_each_group_in="one", in_percent=True), 'only "a"')):
+        with pytest.raises(SimplydataError, match=words):
+            call()
+    frame = pd.DataFrame(data)
+    with pytest.raises(SimplydataError, match="population has 5 rows, but 12 were sampled"):
+        sdata.table(frame, fast=fast).use_survey_design(weights="w", population_sizes="small")
+    with pytest.raises(SimplydataError, match='"one" has only one cluster'):
+        sdata.table(frame, fast=fast).use_survey_design(weights="w", clusters="one")
