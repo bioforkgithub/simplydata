@@ -976,8 +976,9 @@ ENTRIES = [
         question="A sample of 200 schools was drawn by school type, with weights. What is the average score of all "
                  "the schools?",
         idea=(
-            "Many surveys do not pick rows with equal chances. The table \"sampled_schools\" holds 200 schools "
-            "drawn by school type. Each type got its own share of the sample. A school's weight says how many "
+            "Many surveys do not pick rows with equal chances. The table \"sampled_schools\" holds 200 made-up "
+            "schools drawn by school type. Each type got its own share of the sample. A school's weight says how "
+            "many "
             "schools of the population it stands for. A school with weight 20 stands for 20 schools. An average "
             "of the rows would let each type count by its share of the sample, not of the population. Weights fix "
             "the estimate. The plan of the survey also changes the wobble. Strata, drawn on their own, usually make "
@@ -1119,8 +1120,9 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of after use_survey_design()",
               "underneath:table.compare_counts_of after use_survey_design()"),
         reading=(
-            "The estimated difference in the population, yes minus no, is -10.14. In this estimate, schools with "
-            "an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative number means lower. The "
+            "The estimated difference in the population, yes minus no, is -10.14. In these made-up data, schools "
+            "with an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative "
+            "number means lower. The "
             "95 % interval runs from -36.3 to 16.02, so it holds 0. Say the two groups had the same average in the "
             "population. Then a gap this big or bigger would turn up in about 45 studies of 100 (p = 0.446). "
             "So the data cannot tell whether awards go with higher or lower scores. That is not proof of no "

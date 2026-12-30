@@ -413,6 +413,25 @@ def picture_size(picture: Path) -> str:
     return r"width=\textwidth,height=0.5\textheight" if wide else r"width=0.62\textwidth,height=0.3\textheight"
 
 
+def made_up_data(source: str) -> list[tuple[str, str]]:
+    """[(table, what it holds)] for each made-up practice table that the code of an entry reads, from simplydata's own
+    description: entries are looked up one by one, so each says that its data are made up."""
+    from simplydata.data import EXAMPLES
+
+    out = []
+    for name in dict.fromkeys(re.findall(r'get_example\("(\w+)"\)', source)):
+        about = EXAMPLES[name][0]
+        if not re.search("made[- ]up", about, flags=re.IGNORECASE):
+            continue
+        # the first sentence, without the study whose columns it copies and without what the table is for
+        text = re.split(r"\.(?=\s+[A-Z])", about.removeprefix("MADE-UP DATA: "))[0].rstrip(".")
+        text = re.split(r", with the columns|, like |, for survey", text)[0]
+        if not re.search("made[- ]up", text, flags=re.IGNORECASE):
+            text = "made-up " + re.sub("^(the|an?) ", "", text)
+        out.append((name, text[0].upper() + text[1:]))
+    return out
+
+
 def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     from simplydata._method_basis import REFERENCES
 
@@ -424,6 +443,8 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     out = [r"\needspace{" + ("16" if entry.further else "8") + r"\baselineskip}\section{" + esc(entry.title)
            + r"}\label{entry:" + f"{chapter.folder}:{n}" + "}",
            r"\noindent\textbf{Your question.} " + rich(entry.question)]
+    if made_up := made_up_data(entry_code(entry)):
+        out.append(r"\par\noindent\textbf{The data.} " + rich(" ".join(f'"{name}": {text}.' for name, text in made_up)))
     if entry.further:
         out.append(further_tex(entry))
     out += [r"\par\noindent\textbf{The idea.} " + rich(entry.idea),

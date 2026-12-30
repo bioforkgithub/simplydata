@@ -672,3 +672,29 @@ def test_the_seasonal_trend_test_names_both_kinds_of_independence():
     n, entry = next((n, e) for n, e in enumerate(plan.entries(c), 1) if "table.find_trend_of" in e.keys)
     assert "within a cycle and from one cycle to the next (not checked)" in _printed(c, n)
     assert "from month to month and from year to year" in entry.reading
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_an_entry_says_first_that_its_practice_table_is_made_up(chapter):
+    """16.7 said that "the vaccine cut the risk by about 15 %" of made-up trials, and nothing in the entry said so."""
+    from simplydata.data import EXAMPLES
+
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), 1):
+        start = make_stats_book._entry_tex(chapter, n, e).split(r"\textbf{The idea.}")[0].split(r"\begin{furtherbox}")[0]
+        for name in set(re.findall(r'get_example\("(\w+)"\)', make_stats_book.entry_code(e))):
+            if re.search("made[- ]up", str(EXAMPLES[name]), flags=re.IGNORECASE):
+                line = start.partition(r"\textbf{The data.}")[2].replace(r"\allowbreak{}", "")
+                # the words about this table only: up to the name of the next one
+                about = line.partition(make_stats_book.esc(name) + r"\textquotedbl{}}")[2].split(r"\code{")[0]
+                assert re.search("made[- ]up", about, flags=re.IGNORECASE), \
+                    f"{chapter.number}.{n} ({e.title}): say that {name} is made up"
+
+
+def test_a_finding_about_a_real_thing_is_told_as_made_up():
+    """A real vaccine, passive smoking, medicines and a school study: the sentences themselves say it, too."""
+    sentences = [(16, "cut the risk by about 15 %"), (16, "helps on average, but"), (16, "37 made-up studies"),
+                 (14, "for the AUC, the two"), (12, "count as bioequivalent"), (15, "award score about 10 points lower")]
+    for number, finding in sentences:
+        found = [s for e in plan.entries(plan.chapter(number)) for s in _sentences(e.reading) if finding in s]
+        assert found and all("made-up" in s for s in found), (number, finding)

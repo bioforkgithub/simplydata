@@ -206,7 +206,7 @@ ENTRIES = [
               "table.find_hidden_factors_behind rotation=", "table.find_hidden_factors_behind test_method="),
         checklist=("Y06", "Q11"),
         title="Hidden factors behind many columns: exploratory factor analysis",
-        question="Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores?",
+        question="Nine tests were given to 301 made-up pupils. Do a few hidden abilities lie behind the nine scores?",
         idea=(
             "Say pupils who do well in one word test also do well in two others. Perhaps one hidden skill lies "
             "behind all three. Factor analysis looks for such hidden factors. A hidden factor here is something, such "

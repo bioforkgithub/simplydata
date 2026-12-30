@@ -55,7 +55,8 @@ FRONT = {
         "use it when” say which data it fits, and what to use instead. “In simplydata” gives the code, and below "
         "it what the code printed. “Reading the answer” goes through that answer line by line. “Underneath” names "
         "the package that does the work. “Sources” lists the papers and books behind the method.",
-        "Right after “Your question”, every entry has a shaded box called “Further explanation”. It is for "
+        "“The data” says what a made-up practice table holds. Then every entry has a shaded box called “Further "
+        "explanation”. It is for "
         "readers new to statistics. It explains the ideas behind the method from the very start. It uses everyday "
         "words and examples, and no formulas. If you know these ideas already, skip the box and go on to “The "
         "idea”. The rest of the entry reads well without it.",

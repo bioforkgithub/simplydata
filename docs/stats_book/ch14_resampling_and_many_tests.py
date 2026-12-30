@@ -667,7 +667,8 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_risks same_within=, not_higher=",),
         reading=(
-            "25 of 60 patients died on the new medicine: 41.7 %. On usual care, 34 of 60 died: 56.7 %. Shares of "
+            "25 of 60 patients died on the new medicine: 41.7 %. On usual care, 34 of 60 died: 56.7 %. "
+            "Shares of "
             "deaths may be compared like this only when all patients were followed equally long. That is not so in "
             "this table: the other 61 were last seen at different times. So take the example as a pattern for the "
             "code, not as a finding. table.explain_survival (chapter 11) handles such data. Say the trial team set the margin at "
@@ -729,7 +730,8 @@ ENTRIES = [
         reading=(
             "This is the example of chapter 12, read now for the decision. The test tablet gives 94.74 % of the "
             "reference level, as a ratio of geometric means. Its 90 % interval runs from 88.18 % to 101.80 %. Both "
-            "ends lie inside 80.00 % to 125.00 %. So, for the AUC, the two tablets are bioequivalent. A full study "
+            "ends lie inside 80.00 % to 125.00 %. So, for the AUC, the two made-up tablets are bioequivalent. A full "
+            "study "
             "would check Cmax in the same way. The within-subject CV is 12.39 %. A larger CV would need more "
             "volunteers to fit the interval inside the limits. Note that the interval includes 100 %. A usual test "
             "would find no clear difference. That alone would prove nothing. What counts is that the whole "

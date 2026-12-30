@@ -6,6 +6,12 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the statistics book says where its data are made up (2026-12-30)
+
+- Every entry that uses a made-up practice table now says so right under its question ("The data."), as entries are looked
+  up one by one. Findings about a vaccine, passive smoking, two tablets and schools say it in the sentence, too: no real
+  vaccine is meant by "cut the risk by about 15 %". No result changes. Test: tests/test_stats_book.py.
+
 ### Fixed: short texts of the cheat sheet, the help and the Colab notebook (2026-12-30)
 
 - The cheat sheet names the practice table under each command that needs another one than "marks", and says when steps come
