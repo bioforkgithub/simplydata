@@ -309,7 +309,7 @@ def fit_risk_ratios(X, y, method):
         raise SimplydataError(
             'The log-binomial model did not converge: with a log link some predicted chances reach 1 or more, which '
             "often happens with this model (R glm(family = binomial(link = \"log\")) stops too). Leave out test_method= to "
-            'get risk ratios by modified Poisson regression, which always converges: show="risk ratios".')
+            'get risk ratios by modified Poisson regression, which rarely fails to converge: show="risk ratios".')
     out = {"beta": np.asarray(result.params, dtype=float), "cov": np.asarray(result.cov_params(), dtype=float),
            "fitted": fitted, "df": len(y) - X.shape[1], "converged": bool(result.converged),
            "loglik": float(result.llf), "llnull": float(result.llnull), "deviance": float(result.deviance),

@@ -2236,8 +2236,8 @@ def print_regression_checks(found, sorted_by):
           "linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, "
                                          "breaks_hansen and recursive_olsresiduals)" if sorted_by else ")")
           + "; R lmtest gives the same numbers for most of them."
-          + (f" The Harvey-Collier test: {harvey} (statsmodels' own linear_harvey_collier() takes its t-test from the "
-             "wrong row unless the model has 3 values)." if harvey else ""))
+          + (f" The Harvey-Collier test: {harvey} (linear_harvey_collier() of statsmodels 0.15 leaves out the "
+             "first 3 residuals, which is the same test only when the model has 3 values)." if harvey else ""))
 
 
 def cusum_chart(found, sorted_by, times):
