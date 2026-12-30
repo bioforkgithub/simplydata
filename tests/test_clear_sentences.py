@@ -364,3 +364,15 @@ def test_a_stop_without_even_times_is_always_in_the_table(capsys):
             "dy/dt = 2", at_start={"y": 0}, between=[0, 100], stop_when=f"y >= {n / 3}"))
         assert "not in the table" not in out
         assert table.as_pandas()["y"].iloc[-1] == pytest.approx(n / 3)
+
+
+@pytest.mark.parametrize("inside", ["0*t", "floor(t) - 2", "(t - 3)**2", "t**2 + 1"])
+def test_a_formula_that_stays_at_0_or_only_touches_it_is_no_switch(capsys, inside):
+    """floor(t) - 2 is 0 all the way from 2 to 3: only the place where it reaches 0 is found, none on the way."""
+    from simplydata._calculus import _switches
+
+    found = sorted(_switches(f"-v + heaviside({inside})", "t", None, 0.0, 10.0))
+    assert found == pytest.approx([2] if "floor" in inside else [], abs=1e-6)
+    out = said_by(capsys, lambda: sdata.find_path_over_time(f"dv/dt = -v + heaviside({inside})", at_start={"v": 0},
+                                                            between=[0, 10]))[1]
+    assert "the formula switches" not in out

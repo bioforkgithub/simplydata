@@ -814,7 +814,7 @@ def _switches(text: str, time: str, known, low: float, high: float) -> set:
     sdata.solve finds the solutions of one equation."""
     from .finding import _solve_one_range
 
-    out = set()
+    out, beside = set(), (high - low) * 1e-9
     for node in ast.walk(_tree_of(text)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args
                 and node.func.id.lower() in ("heaviside", "sign")):
@@ -828,8 +828,11 @@ def _switches(text: str, time: str, known, low: float, high: float) -> set:
             continue
         ends = [low, *_own_numbers(inside, read.known, low, high), high]
         for a, b in zip(ends, ends[1:]):
-            out.update(_solve_one_range(inside, time, lambda t: float(read({time: t})), a, b, "brent")[0])
-    return {t for t in out if low < t < high}
+            found = _solve_one_range(inside, time, lambda t: float(read({time: t})), a, b, "brent")[0]
+            # a switch is where the sign changes: not a stretch that stays at 0 (floor(t) - 2), nor a touch ((t - 3)**2)
+            out.update(t for t in found if low < t < high
+                       and np.sign(float(read({time: t - beside}))) != np.sign(float(read({time: t + beside}))))
+    return out
 
 
 def _part_stepped_over(rights, time, known, steps):
