@@ -389,19 +389,9 @@ def main_options(key: str) -> str:
     """The options in the brackets, in one line: needed ones plain, the others with =."""
     if key in learn.OPTIONS:
         return ""
-    params = [p for p in inspect.signature(learn._function(key)).parameters.values()
-              if p.name != "self" and p.kind is not p.VAR_KEYWORD
-              and not (p.kind is p.VAR_POSITIONAL and p.name == "extra")]
-    if not params:
+    names = [name for name, _, _ in learn._option_rows(key)]
+    if not names:
         return "none"
-    names = []
-    for p in params:
-        if p.kind is p.VAR_POSITIONAL:
-            names.append(p.name + "...")
-        elif p.default is p.empty:
-            names.append(p.name)
-        else:
-            names.append(p.name + "=")
     shown = ", ".join(code(n) for n in names[:MAX_OPTIONS])
     if len(names) > MAX_OPTIONS:
         shown += f" and {len(names) - MAX_OPTIONS} more"

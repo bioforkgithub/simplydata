@@ -111,7 +111,9 @@ random numbers, a run of dates) and the help and 30-day words, which run no libr
 from __future__ import annotations
 
 import ast
+import builtins
 import re
+import sys
 from dataclasses import dataclass, field
 
 # How the test compares the two results
@@ -261,9 +263,10 @@ _STAGE = {"get_example", "read_csv", "subplots", "from_pandas", "dict", "list", 
           "asarray", "lexsort"}
 
 
-def _chain(node) -> tuple[str, list]:
+def _chain(node) -> tuple[str, list, str]:
     """A call chain as written after its first name: df.groupby(...)["marks"].mean() -> "groupby().mean()",
-    with the calls inside the chain (they are part of it, not calls of their own)."""
+    with the calls inside the chain (they are part of it, not calls of their own) and the first name, "df" ("" when
+    the chain starts with something else, as "; ".join(...) does)."""
     parts, inner = [], []
     while True:
         if isinstance(node, ast.Call):
@@ -280,35 +283,74 @@ def _chain(node) -> tuple[str, list]:
                 parts.append(node.id)  # a function called by its own name: anova_oneway(...)
             break
     text = "".join(reversed(parts)).lstrip(".")
-    return text, inner
+    return text, inner, node.id if isinstance(node, ast.Name) else ""
 
 
-def _python_calls(source: str) -> list[str]:
-    """The library calls a Python block makes, in the order written: "barplot()", "groupby().mean()".
-    A boolean mask, df[df["marks"] > 50], counts as "boolean indexing"."""
+_PACKAGE_NAMES = {"polars": "Polars", "numpy": "NumPy", "scipy": "SciPy", "mpl_toolkits": "matplotlib", "sympy": "SymPy"}
+_OWN = "Python"  # Python's own functions and modules, and functions written in the block: no package's work
+
+
+def _owners(tree) -> dict[str, str]:
+    """{name: the package it comes from} for the names of a block: what is imported, and what a package gave back
+    (df = pd.read_csv(...) is pandas', ax from plt.subplots() is matplotlib's, also when seaborn draws on it)."""
+    owners = dict.fromkeys(dir(builtins), _OWN)
+    for node in sorted((n for n in ast.walk(tree) if hasattr(n, "lineno")), key=lambda n: (n.lineno, n.col_offset)):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                module = (node.module if isinstance(node, ast.ImportFrom) else alias.name).split(".")[0]
+                name = alias.asname or alias.name.split(".")[0]
+                owners[name] = _OWN if module in sys.stdlib_module_names else _PACKAGE_NAMES.get(module, module)
+        elif isinstance(node, ast.FunctionDef):
+            owners.update({name: _OWN for name in [node.name, *(a.arg for a in node.args.args)]})
+        elif isinstance(node, ast.Assign):
+            if isinstance(node.value, ast.Lambda):
+                owner = _OWN
+            else:
+                value = node.value
+                while isinstance(value, (ast.Call, ast.Attribute, ast.Subscript)):
+                    value = value.func if isinstance(value, ast.Call) else value.value
+                owner = owners.get(value.id) if isinstance(value, ast.Name) else None
+            owner = "matplotlib" if owner == "seaborn" else owner  # seaborn gives back matplotlib's Axes
+            for target in node.targets:
+                for name in target.elts if isinstance(target, ast.Tuple) else [target]:
+                    if isinstance(name, ast.Name) and owner and owner != _OWN:
+                        owners[name.id] = owner
+    return owners
+
+
+def _python_calls(source: str, library: str) -> dict[str, list[str]]:
+    """{package: the calls a Python block makes to it, in the order written: "barplot()", "groupby().mean()"}, the
+    package the block is about first. A boolean mask, df[df["marks"] > 50], counts as "boolean indexing"."""
     tree = ast.parse(source)
+    owners = _owners(tree)
+    by_package = {library: []}
     inner: set = set()
     chains = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and id(node) not in inner:
-            text, calls = _chain(node)
+            text, calls, root = _chain(node)
             inner.update(id(c) for c in calls)
-            chains.append((node.lineno, node.col_offset, text))
+            owner = owners.get(root, library)
+            if owner != _OWN or library == _OWN:
+                chains.append((node.lineno, node.col_offset, text, owner))
         if isinstance(node, ast.Subscript) and isinstance(node.slice, (ast.Compare, ast.BoolOp)):
-            chains.append((node.lineno, node.col_offset, "boolean indexing"))
+            chains.append((node.lineno, node.col_offset, "boolean indexing", library))
         elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute) and node.value.attr in (
                 "iloc", "loc"):
-            chains.append((node.lineno, node.col_offset, node.value.attr + "[]"))  # df.iloc[9:20]
-    found, stage = [], []
-    for _, _, text in sorted(chains):
+            chains.append((node.lineno, node.col_offset, node.value.attr + "[]", library))  # df.iloc[9:20]
+    stage = []
+    for _, _, text, owner in sorted(chains):
         first = text.split("(")[0].split(".")[0]
+        found = by_package.setdefault(owner, [])
         if text and first not in _STAGE and text not in found:
             found.append(text)
         elif text and first in _STAGE and first not in _NEVER_THE_WORK and text not in stage:
             stage.append(text)
     # a block whose only call would otherwise set the stage (as_polars is pl.from_pandas(df), number_grid is
     # np.array(...).reshape(...)): that call is the work
-    return found or stage
+    if not any(by_package.values()):
+        by_package[library] = stage
+    return {package: calls for package, calls in by_package.items() if calls}
 
 
 # stage calls that are never the work itself, even in a block with nothing else
@@ -326,12 +368,14 @@ def _r_calls(source: str) -> list[str]:
 
 
 def library_calls(entry: Entry) -> list[tuple[str, list[str]]]:
-    """[(library, [calls])] for each block: what the one-line "Underneath" name is made from."""
-    out = []
+    """[(package, [calls])]: what the one-line "Underneath" name is made from. Each call stands under the package it
+    comes from: the box of a matplotlib word that draws with seaborn's barplot() gives both."""
+    out: dict = {}
     for library, language, source in entry.blocks():
-        calls = _r_calls(source) if language == "r" else _python_calls(source)
-        out.append((library, calls))
-    return out
+        found = {library: _r_calls(source)} if language == "r" else _python_calls(source, library)
+        for package, calls in found.items():
+            out.setdefault(package, []).extend(c for c in calls if c not in out.get(package, []))
+    return list(out.items())
 
 
 def underneath_line(entry: Entry) -> str:
