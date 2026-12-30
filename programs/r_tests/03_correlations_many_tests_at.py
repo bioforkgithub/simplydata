@@ -52,8 +52,8 @@ table.find_median_of("crp", for_each_group_in="ward", interval=95)
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")
 
 # ---- Step 7: Q-values for many tests
-# A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of
-# false finds you accept if you call that gene and all lower ones real.
+# A second, made-up practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the
+# share of false finds you accept if you call that gene and all lower ones real.
 # R (qvalue) job: Storey's q-values (qvalue).
 genes = sdata.get_example("many_tests")
 genes.add_adjusted_p_value_column("q_value", test_method="storey")

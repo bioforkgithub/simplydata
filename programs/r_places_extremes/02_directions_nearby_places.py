@@ -29,12 +29,14 @@ table.show_first_rows(3)
 table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)
 
 # ---- Step 3: Are nearby stations alike
-# Moran's I asks whether stations close together have similar zinc levels.
+# Moran's I asks whether stations close together have similar zinc levels. Here every pair of stations counts,
+# near pairs more than far ones. The answer, 0.174, is above the -0.017 of no pattern.
 # R (spdep, sf) job: Moran's I (moran.test).
 table.find_autocorrelation_of("zinc", x="east", y="north")
 
 # ---- Step 4: Neighbours as the nearest six
-# nearest=6 counts each station's six nearest stations as its neighbours.
+# nearest=6 counts only each station's six nearest stations as its neighbours. Moran's I rises from 0.174 to
+# 0.445, because far stations no longer count. So always say which neighbours you chose.
 # R (spdep, sf) job: k nearest neighbours (knearneigh).
 table.find_autocorrelation_of("zinc", x="east", y="north", nearest=6)
 
@@ -53,6 +55,7 @@ table.find_variogram_of("zinc", x="east", y="north")
 # R (gstat, sf) job: the variogram, for the chart (variogram, fit.variogram).
 chart = sdata.chart(table)
 chart.draw_variogram("zinc", x="east", y="north")
+chart.save("zinc_variogram.png")
 
 
 # ---- What you learned

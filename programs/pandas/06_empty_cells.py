@@ -15,8 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table shop: the sales and the customers of two shops on each day for 90 days. Some
-# cells are empty.
+# This reads the practice table shop: the sales and the customers of two made-up shops on each day for 90
+# days. Some cells are empty.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("shop")
 table.show_first_rows(3)

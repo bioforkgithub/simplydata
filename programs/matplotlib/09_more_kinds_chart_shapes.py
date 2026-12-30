@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what
-# price.
+# This reads the practice table fruit: how many pieces of each fruit two made-up shops sold each day, and at
+# what price.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fruit")
 table.show_first_rows(3)
@@ -72,8 +72,8 @@ band.draw_lines(x="day", y="count")
 band.save("band.png")
 
 # ---- Step 7: Draw a round chart
-# Some values go round, such as the direction of the wind. This reads the weather table and draws each month
-# as a dot: how far round is the wind direction, and how far out is the wind speed.
+# Some values go round, such as the direction of the wind. This reads the made-up weather table and draws each
+# month as a dot: how far round is the wind direction, and how far out is the wind speed.
 # matplotlib job: drawing on polar axes.
 wind = sdata.chart(sdata.get_example("weather"))
 wind.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")

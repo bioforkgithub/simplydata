@@ -15,8 +15,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table island: the height of the ground at each point of a map, east and north. Then
-# it puts each point into a group, sea below 0 and land from 0, so the charts have groups to colour.
+# This reads the practice table island: the height of the ground at each point of a made-up map, east and
+# north. Then it puts each point into a group, sea below 0 and land from 0, so the charts have groups to
+# colour.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])

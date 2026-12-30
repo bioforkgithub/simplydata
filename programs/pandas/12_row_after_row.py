@@ -15,9 +15,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table shop: the sales and the customers of two shops on each day for 90 days. It
-# keeps the date, the shop and the sales. Some sales are empty, and the words of this program need a value on
-# each day, so it fills each empty sale with the median of all the sales.
+# This reads the practice table shop: the sales and the customers of two made-up shops on each day for 90
+# days. It keeps the date, the shop and the sales. Some sales are empty, and the words of this program need a
+# value on each day, so it fills each empty sale with the median of all the sales.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("shop")
 table.keep_columns("date", "shop", "sales")

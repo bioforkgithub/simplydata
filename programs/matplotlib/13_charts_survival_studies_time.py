@@ -51,8 +51,8 @@ curve = dist.draw_chart()
 curve.save("normal.png")
 
 # ---- Step 5: Split a series into trend and season
-# This reads the visitors of two museums each month and keeps one museum. draw_trend_and_season() draws four
-# panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.
+# This reads the visitors of two made-up museums each month and keeps one museum. draw_trend_and_season()
+# draws four panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.
 # matplotlib job: plotting a seasonal decomposition.
 visitors = sdata.get_example("visitors")
 visitors.keep_rows_where("museum", is_equal_to="Harbour Museum")
@@ -77,8 +77,9 @@ lags.draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12])
 lags.save("lags.png")
 
 # ---- Step 8: Draw how two series follow each other
-# This reads the practice table of a sensor with two signals. draw_cross_correlation_bars() shifts the second
-# signal back and forth: a high stick at a shift means the second follows the first that many rows later.
+# This reads the practice table of a made-up sensor with two signals. draw_cross_correlation_bars() shifts the
+# second signal back and forth: a high stick at a shift means the second follows the first that many rows
+# later.
 # matplotlib job: plotting the cross-correlation function.
 sensor = sdata.get_example("sensor")
 follow = sdata.chart(sensor)

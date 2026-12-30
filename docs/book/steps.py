@@ -108,18 +108,21 @@ CHAPTERS = {
     "scipy": (
         "SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to "
         "fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as "
-        "pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths."),
+        "pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths. "
+        "Some steps let R work out one part of the answer, such as an interval; without R they print the rest and "
+        "say what is missing."),
     "statsmodels": (
         "statsmodels fits statistical models and runs the tests that go with them. Its 6 programs explain one column "
         "by others, compare groups, risks and rates, follow people over time, look at time series, and plan a "
-        "study. patsy works inside it: it turns the columns you name into what a model needs."),
+        "study. patsy works inside it: it turns the columns you name into what a model needs. Some "
+        "steps let R work out one part of the answer; without R they print the rest and say what is missing."),
     "sympy": (
         "SymPy does exact maths with letters. Its 7 programs make formulas, make them simpler, find slopes, areas "
         "and roots, add up series exactly, and work with whole numbers and grids without rounding."),
     "r_tests": (
-        "From here on the book uses R. The words stay the same simplydata words: for some jobs simplydata runs a "
-        "package of R underneath, and each step names it. You need R and its packages for these programs "
-        "(pip install \"simplydata[r]\"). This chapter's 3 programs give pair tests, exact tests, outlier tests, "
+        "From here on the book uses R in every program. The words stay the same simplydata words: for some jobs "
+        "simplydata runs a package of R underneath, and each step names it. You need R and its packages for these programs "
+        "(pip install \"simplydata[r]\"). This chapter's 4 programs give pair tests, exact tests, outlier tests, "
         "effect sizes and q-values."),
     "r_mixed_models": (
         "Its 2 programs fit models for rows that belong together, such as pupils in the same school or the same "
@@ -160,7 +163,7 @@ STEPS = {
     "sdata.get_example": Step(
         "Get a practice table",
         "simplydata comes with small practice tables, so you can start without a file of your own. This gets the "
-        "table of school marks. Each row is the mark of one student in one subject.",
+        "table of made-up school marks. Each row is the mark of one student in one subject.",
         "reading a table from a file (here, a file that comes with simplydata).",
         'table = sdata.get_example("marks")'),
     "sdata.table": Step(
@@ -1158,7 +1161,7 @@ STEPS = {
     "draw_lines": Step(
         "Draw lines",
         "Lines suit values that follow each other, such as months. So this step reads a second practice table, "
-        "weather, and draws one line of temperatures for each city.",
+        "weather (made-up cities), and draws one line of temperatures for each city.",
         "drawing lines through the values in order (a line plot).",
         'weather = sdata.get_example("weather")\nchart = sdata.chart(weather)\n'
         'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.save("lines.png")'),
@@ -1884,7 +1887,7 @@ STEPS = {
         'dots.draw_side_histograms()\ndots.save("side.png")'),
     "draw_answer_bars": Step(
         "Draw answers on a scale",
-        "Answers such as \"agree\" or \"disagree\" need their own chart. This reads the practice table of course "
+        "Answers such as \"agree\" or \"disagree\" need their own chart. This reads the practice table of made-up course "
         "feedback and draws one bar for each question, with the middle answer in the centre. in_order= gives the "
         "answers from the lowest to the highest.",
         "drawing diverging bars of Likert answers.",
@@ -1931,7 +1934,7 @@ STEPS = {
         'band.draw_band(x="day", between=["fewer", "more"])\nband.draw_lines(x="day", y="count")\nband.save("band.png")'),
     "draw_polar": Step(
         "Draw a round chart",
-        "Some values go round, such as the direction of the wind. This reads the weather table and draws each "
+        "Some values go round, such as the direction of the wind. This reads the made-up weather table and draws each "
         "month as a dot: how far round is the wind direction, and how far out is the wind speed.",
         "drawing on polar axes.",
         'wind = sdata.chart(sdata.get_example("weather"))\n'
@@ -2043,7 +2046,7 @@ STEPS = {
         'sdata.pick_colours_with_sliders(kind="dark")', who="seaborn"),
     "draw_flow_bands": Step(
         "Draw bands that flow",
-        "A Sankey diagram shows how an amount splits up. This reads the fruit table and keeps the market stall, "
+        "A Sankey diagram shows how an amount splits up. This reads the made-up fruit table and keeps the market stall, "
         "because the diagram grows from one place. Each band goes from the stall to a fruit and is as wide as the "
         "number sold.",
         "drawing a Sankey diagram.",
@@ -2174,7 +2177,7 @@ STEPS = {
         'sticks = sdata.chart(walk)\nsticks.draw_sticks_3d(x="east", y="north", z="height")\nsticks.save("sticks_3d.png")'),
     "draw_bars_3d": Step(
         "Draw bars in 3D",
-        "This reads the weather table. draw_bars_3d() stands a bar for each month and city, as high as the rain.",
+        "This reads the made-up weather table. draw_bars_3d() stands a bar for each month and city, as high as the rain.",
         "drawing 3D bars.",
         'weather = sdata.get_example("weather")\nbars = sdata.chart(weather)\n'
         'bars.draw_bars_3d(x="month", y="city", z="rain")\nbars.save("bars_3d.png")'),
@@ -2219,7 +2222,7 @@ STEPS = {
         'dist = sdata.distribution("normal")\ncurve = dist.draw_chart()\ncurve.save("normal.png")'),
     "draw_trend_and_season": Step(
         "Split a series into trend and season",
-        "This reads the visitors of two museums each month and keeps one museum. draw_trend_and_season() draws "
+        "This reads the visitors of two made-up museums each month and keeps one museum. draw_trend_and_season() draws "
         "four panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.",
         "plotting a seasonal decomposition.",
         'visitors = sdata.get_example("visitors")\nvisitors.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
@@ -2241,7 +2244,7 @@ STEPS = {
         'lags.save("lags.png")'),
     "draw_cross_correlation_bars": Step(
         "Draw how two series follow each other",
-        "This reads the practice table of a sensor with two signals. draw_cross_correlation_bars() shifts the "
+        "This reads the practice table of a made-up sensor with two signals. draw_cross_correlation_bars() shifts the "
         "second signal back and forth: a high stick at a shift means the second follows the first that many rows "
         "later.",
         "plotting the cross-correlation function.",
@@ -3154,7 +3157,7 @@ STEPS = {
         'chart.fit_curve(of_degree=2, show_equation=True)\nchart.save("curve.png")'),
     "table.find_spectrum_of": Step(
         "Find the cycles in a column",
-        "find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two museums in "
+        "find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two made-up museums in "
         "each month of 12 years. The strongest cycle repeats every 12 months: the year.",
         "finding the frequencies of a series (Fourier transform).",
         'visitors = sdata.get_example("visitors")\n'
@@ -3224,7 +3227,7 @@ STEPS = {
         'block.find_average(over="north").show()', who="NumPy"),
     "block.turn_into_change_from_average": Step(
         "Take away the usual value of each month",
-        "This reads the visitors of two museums each month and makes a block by museum and month. "
+        "This reads the visitors of two made-up museums each month and makes a block by museum and month. "
         "turn_into_change_from_average(in_each=\"month\") takes the average of all Januaries from each January, and "
         "so on, so the numbers say how far each month was from usual.",
         "computing anomalies (groupby month minus the monthly mean).",
@@ -3272,9 +3275,11 @@ STEPS = {
     # ---------------------------------------------------------------- 8.2 Comparing counts and rates
     "table.compare_counts_of": Step(
         "Compare counts between groups",
-        "Are infections more common in one ward? This counts the yes and no answers in each ward and tests the "
-        "difference.",
+        "Are infections more common in one ward? The counts show 30 of 100 patients in ward B and 20 of 100 in ward "
+        "A, and the test says how often chance alone would make such a difference.",
         "a chi-square test on a table of counts (chi2_contingency).",
+        'counts = table.count_each("infected", for_each_group_in="ward")\n'
+        "counts.show()\n"
         'table.compare_counts_of("infected", for_each_group_in="ward")'),
     "table.compare_counts_to": Step(
         "Compare counts with the shares you expect",
@@ -3315,8 +3320,8 @@ STEPS = {
         'marks = table.get_column("marks")\nmarks.find_interval(summary="average", interval=90)'),
     "table.find_correlation_between": Step(
         "How strongly two columns go together",
-        "Do students who study more hours get higher Maths marks? An r near 1 means the two rise together, near 0 "
-        "that they are not linked.",
+        "Do students who study more hours get higher Maths marks? An r near 1 means the two rise together along a "
+        "straight line. An r near 0 means no straight-line link; a curved one is still possible.",
         "Pearson's correlation with its test (pearsonr).",
         'table.find_correlation_between("hours", "marks")'),
     "nums.find_correlation_with": Step(
@@ -3332,8 +3337,8 @@ STEPS = {
         "marks.turn_into_z_scores()\nmarks.show_first_numbers(5)"),
     "table.change_unit_in": Step(
         "Change the unit of a column",
-        "The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and "
-        "undo() would take them back.",
+        "The temperatures in the made-up table weather are in degrees Celsius. This changes them into Fahrenheit, "
+        "with SciPy's own formula, and undo() would take them back.",
         "changing temperatures (convert_temperature).",
         'weather = sdata.get_example("weather")\n'
         'weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")'),
@@ -3352,7 +3357,8 @@ STEPS = {
         'chart.save("forest_lines.png")'),
     "table.fit_curve": Step(
         "Fit a curve that can bend",
-        "of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country.",
+        "of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country. "
+        "The numbers in the printed formula are rounded, too much to work out a population from them by hand.",
         "fitting a polynomial curve by least squares.",
         'table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")', who="statsmodels"),
     "table.fit_formula": Step(
@@ -3365,14 +3371,21 @@ STEPS = {
         "Draw the fitted formula on a chart",
         "fit_formula() after the dots draws the fitted formula as a curve for each country.",
         "fitting a formula by nonlinear least squares, for the chart.",
-        'chart = sdata.chart(table)\nchart.draw_dots(x="year", y="population", colour="country")\n'
-        'chart.fit_formula("population = a * exp(b * (year - 2000))")\nchart.save("population_curves.png")'),
+        "chart = sdata.chart(table)\n"
+        'chart.draw_dots(x="year", y="population", colour="country")\n'
+        'chart.fit_formula("population = a * exp(b * (year - 2000))")\n'
+        "chart.put_legend_on_right()\n"
+        'chart.save("population_curves.png")'),
     "draw_curve": Step(
         "Draw any formula as a curve",
-        "draw_curve() draws a formula you write, here your own guess of the growth, as a dashed line over the dots.",
+        "draw_curve() draws a formula you write, here your own guess for Applia, which had about 12 million people "
+        "in 2000. It is a dashed line over the dots of all four countries.",
         "working out the formula at many places along x (for a distribution, from its SciPy curve).",
-        'chart = sdata.chart(table)\nchart.draw_dots(x="year", y="population")\n'
-        'chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)\nchart.save("population_guess.png")'),
+        "chart = sdata.chart(table)\n"
+        'chart.draw_dots(x="year", y="population", colour="country")\n'
+        'chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)\n'
+        "chart.put_legend_on_right()\n"
+        'chart.save("population_guess.png")'),
     "table.find_best_power_of": Step(
         "Find the power that gives a bell shape",
         "Some tests want values with a bell shape. This finds the power that brings the population closest to it: "
@@ -3422,8 +3435,8 @@ STEPS = {
         'sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x": [0, 2]})'),
     "sdata.find_best_pairing": Step(
         "Pair workers with jobs",
-        "Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job, "
-        "for the smallest total cost.",
+        "Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one "
+        "job, for the smallest total cost. The answer counts the workers (rows) and the jobs (columns) from 0.",
         "the assignment problem (linear_sum_assignment).",
         "sdata.find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])"),
     "sdata.find_area_points": Step(
@@ -3594,8 +3607,8 @@ STEPS = {
         "heights.find_middle_range(95)"),
     "dist.find_average": Step(
         "The average",
-        "Waiting times are often not bell-shaped. This makes a gamma distribution, which leans to the right, and "
-        "finds its average.",
+        "Waiting times are often not bell-shaped: most are short and a few are long. A gamma distribution has such a "
+        "long tail on the right. Its average is the shape divided by the rate, here 2 / 0.2.",
         "the mean of a distribution (mean).",
         'waits = sdata.distribution("gamma", shape=2, rate=0.2)\nwaits.find_average()'),
     "dist.find_median": Step(
@@ -3635,7 +3648,8 @@ STEPS = {
         'chart = sdata.chart(table)\nchart.draw_qq_dots("marks")\nchart.save("marks_qq.png")'),
     "table.compare_distributions_for": Step(
         "Which distribution fits best",
-        "This fits several distributions to the marks and puts them in order: the smallest AIC fits best.",
+        "This fits several distributions to the marks and puts the one with the smallest AIC first. A difference in "
+        "AIC below 2, as between the first two here, is too small to choose between them.",
         "fitting several distributions by maximum likelihood (fit).",
         'table.compare_distributions_for("marks")'),
     "dist.make_random_numbers": Step(
@@ -3659,7 +3673,7 @@ STEPS = {
     "table.find_distances_between_rows": Step(
         "How different each plot is from each other plot",
         "columns= lists the plants to compare the plots on. The Bray-Curtis distance is 0 for plots with the same "
-        "plants and 1 for plots with none in common.",
+        "count of every plant and 1 for plots with no plant in common.",
         "distances between rows (pdist).",
         'plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]\n'
         'distances = table.find_distances_between_rows(columns=plants, names="plot")\ndistances.show_first_rows(3)'),
@@ -3672,13 +3686,15 @@ STEPS = {
         "to_two.show_first_rows(5)"),
     "table.add_clusters": Step(
         "Sort the plots into groups",
-        "add_clusters() puts plots with similar plants in the same group, in a new column called cluster. "
-        'test_method="hierarchical" joins the closest plots step by step.',
+        "add_clusters() puts plots with similar plants in the same group, in a new column called cluster; "
+        'test_method="hierarchical" joins the closest plots step by step. It always makes the groups you ask for. '
+        "The silhouette says whether they are real, and here, at 0.18, they are not clear groups.",
         "hierarchical clustering (linkage, fcluster).",
         'table.add_clusters(columns=plants, how_many=3, test_method="hierarchical")\ntable.count_each("cluster")'),
     "draw_cluster_tree": Step(
         "Draw the cluster tree",
-        "The tree shows which plots join first and at what distance. Plots that join low down are much alike.",
+        "The tree shows which plots join first and at what distance. Plots that join low down are much alike. This "
+        "tree uses the Bray-Curtis distance, so its groups can differ from those of the last step.",
         "hierarchical clustering and its tree (linkage, dendrogram).",
         'chart = sdata.chart(table)\nchart.draw_cluster_tree(columns=plants, measure="bray-curtis", names="plot")\n'
         'chart.save("meadow_tree.png")'),
@@ -3688,7 +3704,8 @@ STEPS = {
         "Which 3 stations are nearest to a boat at east 4000 and north 1000? The distance is in the units of the "
         "columns.",
         "a fast search for the nearest points (KDTree).",
-        'table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)'),
+        'nearest = table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)\n'
+        "nearest.show()"),
     "table.find_average_direction_of": Step(
         "The average direction",
         "Directions cannot be averaged as plain numbers: the average of 350 and 10 degrees is 0, north. full_turn=360 "
@@ -3700,7 +3717,8 @@ STEPS = {
         "The fence goes round all the stations by the shortest way. The answer gives its corners in order, its "
         "length and the area inside.",
         "the convex hull (ConvexHull).",
-        'table.find_fence_around(x="east", y="north")'),
+        'fence = table.find_fence_around(x="east", y="north")\n'
+        "fence.show()"),
     "table.find_triangles_between_points": Step(
         "Join the stations into triangles",
         "This joins the stations into triangles with no station inside any triangle. There is one row for each "
@@ -3717,7 +3735,8 @@ STEPS = {
         "Random points clump together and leave gaps. Sobol points fill the space evenly, which helps when you plan "
         "where to sample.",
         "quasi-random points (qmc.Sobol).",
-        'sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)'),
+        'points = sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)\n'
+        "points.show()"),
     # ---------------------------------------------------------------- 8.13 Peaks, dips and spectra
     "table.find_each_peak_that": Step(
         "Find the peaks of a column",
@@ -3766,8 +3785,9 @@ STEPS = {
     # ---------------------------------------------------------------- 8.14 Filters and envelopes
     "sdata.frequency_filter": Step(
         "Look at a filter before you use it",
-        "This makes a filter that keeps the cycles slower than 10 per second. You can look at it before you use it "
-        "on your readings.",
+        "This makes a filter that keeps the cycles slower than 10 per second, before you use it on your readings. In "
+        "the printed formula, dividing by z means one reading back. The answer also says the filter is stable: its "
+        "output does not grow without end.",
         "designing a Butterworth filter (butter).",
         "sdata.frequency_filter(keep_below=10, time_step=0.005)"),
     "table.add_filtered_column": Step(
@@ -3877,12 +3897,13 @@ STEPS = {
         "spring.find_step_response(until=10)"),
     "system.find_impulse_response": Step(
         "The answer to a kick",
-        "A short kick at time 0: the output jumps, swings and dies away.",
+        "A short kick at time 0: the output starts at 0, swings up to its highest point after about half a second, "
+        "and dies away.",
         "the impulse response (impulse).",
         "spring.find_impulse_response(until=10)"),
     "system.find_response_to": Step(
         "The answer to any input",
-        "Here the input is a square wave that switches on and off. The output follows it with a delay.",
+        "Here the input is a square wave that jumps between 1 and -1. The output follows it with a delay.",
         "simulating a system (lsim).",
         'push = sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400)\n'
         "answer = spring.find_response_to(push)\nanswer.show_last_rows(3)"),
@@ -3944,7 +3965,8 @@ STEPS = {
         "Some equations have a whole grid as the unknown. This solves a Lyapunov equation, used to check that a "
         "system settles.",
         "the Lyapunov equation (solve_continuous_lyapunov).",
-        'sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])'),
+        'answer = sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])\n'
+        "answer.show()"),
     "grid.find_eigenvalues": Step(
         "The eigenvalues",
         "The eigenvalues say how much the grid stretches its special directions.",
@@ -4002,8 +4024,8 @@ STEPS = {
         "smooth.smooth(window=3)\nsmooth.show_first_rows(3)"),
     "grid.find_edges": Step(
         "Find the edges",
-        "Each cell becomes the size of the change round it: big at the coast and on steep slopes, 0 where it is "
-        "flat.",
+        "Each cell becomes the size of the change round it: big where the height changes fast, as on the sides of "
+        "the hills, and 0 where it is flat.",
         "the Sobel edge filter (sobel).",
         "edges = grid.find_edges()\nedges.show_first_rows(3)"),
     "grid.find_each_patch_that": Step(
@@ -4048,9 +4070,11 @@ STEPS = {
         "moved = grid.make_copy()\nmoved.move_and_stretch_by(shift=[0, 2])\nmoved.show_first_rows(3)"),
     "grid.convolve_with": Step(
         "Filter the picture with weights",
-        'A small grid of weights slides over the picture. keep="same" keeps the picture the same size.',
+        "A small grid of weights slides over the picture. The weights add up to 1, so the heights are blurred but "
+        'stay about as high as they were. keep="same" keeps the picture the same size.',
         "two-way convolution (convolve2d).",
-        'blurred = grid.make_copy()\nblurred.convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]], keep="same")\n'
+        "blurred = grid.make_copy()\n"
+        'blurred.convolve_with([[0, 0.125, 0], [0.125, 0.5, 0.125], [0, 0.125, 0]], keep="same")\n'
         "blurred.show_first_rows(3)"),
     "grid.find_envelope": Step(
         "The envelope of a picture",
@@ -4064,7 +4088,8 @@ STEPS = {
         "place between the labels.",
         "interpolation on a grid of labels (interpn).",
         'block = sdata.number_block(table, directions_named=["east", "north"], values="height")\n'
-        "block.find_values_at(east=6.5, north=7.5)"),
+        "height = block.find_values_at(east=6.5, north=7.5)\n"
+        "sdata.number_list([height]).show()"),
     "block.smooth": Step(
         "Smooth a block",
         "over= names the directions to smooth along. Each number becomes the average of the 3 by 3 numbers round it.",
@@ -4100,7 +4125,8 @@ STEPS = {
     "table.explain": Step(
         "Explain one column by others",
         "explain() fits a model: the marks are explained by the hours of study and by breakfast. Each effect says "
-        "how much the marks change, with its interval and p-value.",
+        "how much higher or lower the marks are on average, with its interval and p-value. It does not show that "
+        "study or breakfast causes the difference.",
         "a linear model by least squares (OLS), from a formula made by patsy.",
         'table.explain("marks", using=["hours", "breakfast"])'),
     "table.add_predicted_column": Step(
@@ -4110,10 +4136,12 @@ STEPS = {
         'table.add_predicted_column("marks", using=["hours", "breakfast"])\ntable.show_first_rows(3)'),
     "table.check_model_of": Step(
         "Check the model",
-        "A model rests on a few rules: the leftovers should be bell-shaped, with the same spread everywhere. This "
-        "checks them.",
+        "A model rests on a few rules: the leftovers are bell-shaped and have the same spread everywhere, and the "
+        "rows do not depend on each other. The four pictures check the first two. The third is not met here, because "
+        "pupils share schools; chapter 12 has models for that.",
         "the residuals and their checks (OLS influence).",
-        'table.check_model_of("marks", using=["hours", "breakfast"])'),
+        'checks = table.check_model_of("marks", using=["hours", "breakfast"])\n'
+        'checks.save("model_checks.png")'),
     "table.show_rows_that_pull_model": Step(
         "The rows that pull the model most",
         "Some pupils change the model more than others. This shows the rows that would move the effects most if "
@@ -4140,7 +4168,8 @@ STEPS = {
         'table.compare_spreads_of("marks", for_each_group_in="class")', who="SciPy"),
     "table.compare_percent_to": Step(
         "Compare a percent with a number",
-        "Did really more or fewer than half of the pupils pass?",
+        "Did really more or fewer than half of the pupils pass? The test counts each pupil on its own. Pupils of one "
+        "school are alike, so the true interval is wider than the printed one.",
         "the exact binomial test (binomtest).",
         'table.compare_percent_to("passed", value="yes", percent=50)', who="SciPy"),
     "table.fit_distribution_to": Step(
@@ -4157,8 +4186,9 @@ STEPS = {
         'tiles = table.start_chart()\ntiles.draw_share_tiles(x="class", colour="passed")\ntiles.save("share_tiles.png")'),
     "table.find_likely_values_below_limit_of": Step(
         "Values reported only as below a limit",
-        "A lab writes the detection limit when a reading is too small to measure. This small table of readings "
-        "marks those rows, and the word gives likely values for them.",
+        "A lab writes the detection limit when a reading is too small to measure, and this small made-up table marks "
+        "those rows. The word reads likely values from a line through the measured ones. They are good for averages "
+        "and spreads, not one by one: two of the three values marked below 1.0 come out above it.",
         "regression on order statistics (ROS).",
         'lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],\n'
         '                   "below_limit": [True, True, True, False, True, False, False, True, False, False]})\n'
@@ -4190,7 +4220,7 @@ STEPS = {
     "table.find_agreement_between": Step(
         "Do two raters agree",
         "A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree "
-        "beyond what chance would give.",
+        "beyond what chance would give. It counts mild against moderate as much a miss as mild against severe.",
         "Cohen's kappa (cohens_kappa).",
         'table.find_agreement_between("nurse_rating", "doctor_rating")'),
     "table.add_adjusted_p_value_column": Step(
@@ -4244,13 +4274,18 @@ STEPS = {
         "table.show_first_rows(3)"),
     "table.find_autocorrelation_of": Step(
         "How much a column is like itself months back",
-        "A pattern that repeats every year shows as a high correlation 12 months back.",
+        "A pattern that repeats every year shows as a high correlation 12 months back. The answer is a table with "
+        "one row for each number of months; this shows the row for 12.",
         "the autocorrelation (acf).",
-        'table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")'),
+        'alike = table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, '
+        'for_each_group_in="museum")\n'
+        'alike.keep_rows_where("rows back", is_equal_to=12)\n'
+        'alike.keep_columns("museum", "rows back", "correlation")\n'
+        "alike.show()"),
     "table.forecast": Step(
         "Forecast two museums together",
         "First each museum gets a column of its own visitors, one row for each month. Then the two are forecast "
-        "together for the next 12 months, so the past of each one helps to forecast the other.",
+        "together for the next 12 months: each forecast uses the last 12 months of both.",
         "a vector autoregression (VAR).",
         'museums = table.make_copy()\nmuseums.keep_columns("month", "museum", "visitors")\n'
         'museums.spread_into_columns(names_from="museum", values_from="visitors")\n'
@@ -4258,11 +4293,17 @@ STEPS = {
         "together.show_first_rows(3)"),
     'table.forecast show="what helps predict"': Step(
         "Does one museum help to forecast the other",
-        'show="what helps predict" tests whether the past visitors of one museum help to forecast the other, '
-        "beyond its own past.",
+        "Two museums with the same busy months seem to predict each other. So each number first becomes the change "
+        "from the same month a year before, which takes out the season and the steady growth. Then the test asks "
+        "whether the past of one museum still helps to forecast the other, beyond its own past.",
         "the Granger causality test (grangercausalitytests).",
-        'museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, '
-        'show="what helps predict")'),
+        "changes = table.make_copy()\n"
+        'changes.add_change_column("change", from_column="visitors", rows_back=12, for_each_group_in="museum")\n'
+        'changes.keep_columns("month", "museum", "change")\n'
+        'changes.spread_into_columns(names_from="museum", values_from="change")\n'
+        'changes.remove_rows_with_empty_cells_in("Harbour Museum")\n'
+        'changes.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps '
+        'predict")'),
     "nums.find_autocorrelation": Step(
         "The same for a list of numbers",
         "This keeps one museum and takes its visitors as a list of numbers, in month order.",
@@ -4272,16 +4313,19 @@ STEPS = {
     # ---------------------------------------------------------------- 9.6 Principal components, and how many you need
     "table.add_principal_components": Step(
         "Add principal components",
-        "Ten plant counts are many columns to look at. Two principal components hold most of their spread in two "
-        "new columns, PC1 and PC2.",
+        "Ten plant counts are many columns to look at. The first two principal components put a little less than "
+        "half of their spread (45.1 %) into two new columns, PC1 and PC2.",
         "principal component analysis (PCA).",
         'plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]\n'
         "table.add_principal_components(columns=plants, how_many=2)\ntable.show_first_rows(3)"),
     "table.find_principal_components_of": Step(
         "How much each component holds",
-        "This gives one row for each component: the share of the spread it holds, and the weight of each plant.",
+        "This gives one row for each component, with the share of the spread it holds. The full answer also has the "
+        "weight of each plant.",
         "principal component analysis (PCA).",
-        "table.find_principal_components_of(columns=plants)"),
+        "parts = table.find_principal_components_of(columns=plants)\n"
+        'parts.keep_columns("component", "spread explained (%)", "cumulative (%)")\n'
+        "parts.show()"),
     "sdata.find_how_many_needed": Step(
         "How many do I need",
         "Before a study: how many in each group are needed to find a medium difference (an effect size of 0.5)?",
@@ -4434,7 +4478,8 @@ STEPS = {
         'growth = sdata.formula("exp(x)")\ngrowth.find_taylor_series(around=0, up_to_power=4)'),
     "f.find_turning_points": Step(
         "The turning points",
-        "Where the slope is 0, the curve turns: here a highest point at -1 and a lowest point at 1.",
+        "Where the slope is 0, the curve can turn, or only be flat for a moment. This curve turns twice: at -1 it is "
+        "higher than just beside it, and at 1 it is lower.",
         "stationary points (stationary_points).",
         "curve.find_turning_points()"),
     "f.find_where_undefined": Step(
@@ -4570,10 +4615,12 @@ STEPS = {
         'perfect = sdata.number_list([12, 28])\nperfect.find_number_fact("divisors")'),
     "nums.change_unit": Step(
         "Change miles into kilometres, exactly",
-        "SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last "
-        "digit.",
+        "SymPy knows that a mile is exactly 1.609344 km, so 26.2 miles are exactly 42.1648128 km. A marathon is "
+        "42.195 km, so 26.2 miles is a rounded number.",
         "changing units with the exact factor (convert_to).",
-        'race = sdata.number_list([1, 13.1, 26.2])\nrace.change_unit(to="km", recorded_in="miles")'),
+        "race = sdata.number_list([1, 13.1, 26.2])\n"
+        'race.change_unit(to="km", recorded_in="miles")\n'
+        "race.show()"),
     # ---------------------------------------------------------------- 10.7 Exact grids
     "grid.check_if_grid_is": Step(
         "Check what kind of grid it is",
@@ -4605,8 +4652,9 @@ STEPS = {
     # ---------------------------------------------------------------- 11.1 Pairs and effect sizes
     "doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize": Step(
         "How big is the difference, with an interval",
-        "A p-value says whether a difference is likely real, not how big it is. Next to the test, R adds Hedges' g: "
-        "the difference between the two wards in standard deviations, with its 95 % interval.",
+        "A p-value says how often a difference this big would turn up if the wards were truly alike, not how big the "
+        "difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard "
+        "deviations, with its 95 % interval.",
         "effect sizes with their intervals (hedges_g, omega_squared, cramers_v).",
         'table.compare_averages_of("crp", for_each_group_in="ward")',
         who="R (effectsize)"),
@@ -4639,24 +4687,27 @@ STEPS = {
         'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="dunn")',
         who="R (FSA)"),
     'table.compare_each_pair_of show="letters"': Step(
-        "Letters for groups that do not differ",
-        "Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.",
+        "Letters for groups that are not clearly different",
+        "Instead of a row for each pair, each group gets letters. Groups that share a letter are not clearly "
+        "different; that does not show that they are the same.",
         "a compact letter display (multcompLetters).",
         'table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")',
         who="R (multcompView)"),
     'table.compare_spreads_of test_method="f"': Step(
         "Compare the spreads of two wards",
         "The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It "
-        "needs bell-shaped values.",
+        "needs bell-shaped values, so it looks at the blood pressures of device A and not at CRP, which has a long "
+        "tail.",
         "the F test of two variances (var.test).",
-        'table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")',
+        'table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="f")',
         who="R (stats)"),
     'table.compare_spreads_of test_method="ansari"': Step(
         "Compare the spreads by ranks",
-        "The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the "
-        "queue of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.",
+        "The Ansari-Bradley test needs no bell shape, only two groups with about the same middle. It scores each "
+        "value by how near it lies to an end of the queue of both wards. With tied values SciPy's p-value differs "
+        "from R's, so simplydata then runs R itself.",
         "the Ansari-Bradley test with tied values (ansari.test).",
-        'table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")',
+        'table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="ansari")',
         who="R (stats)"),
     "table.compare_matched_columns": Step(
         "Compare three columns of the same patients",
@@ -4709,9 +4760,10 @@ STEPS = {
         "sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])",
         who="R (BSDA)"),
     'table.compare_counts_of test_method="barnard"': Step(
-        "An exact test of a small two-by-two table",
+        "An exact test of a two-by-two table",
         "Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and "
-        "often finds a real difference more easily.",
+        "often finds a real difference more easily. Choose one test before you look: to run several and keep the "
+        "smallest p-value is not fair.",
         "Barnard's unconditional exact test (exact.test).",
         'table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")',
         who="R (Exact)"),
@@ -4745,15 +4797,16 @@ STEPS = {
         who="R (nortest)"),
     'doc:show_rows_with_outliers(test_method="grubbs") - outliers, EnvStats': Step(
         "Test the value farthest from the rest",
-        "Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others. "
-        "\"dixon\" and \"rosner\" are other outlier tests.",
+        "Grubbs' test checks whether the blood pressure farthest from the average is too far to belong with the "
+        "others. It needs bell-shaped values: in a column with a long tail, such as CRP, it calls ordinary high "
+        'values outliers. "dixon" and "rosner" are other outlier tests.',
         "outlier tests (grubbs.test, dixon.test, rosnerTest).",
-        'table.show_rows_with_outliers("crp", test_method="grubbs")',
+        'table.show_rows_with_outliers("device_a", test_method="grubbs")',
         who="R (outliers, EnvStats)"),
     "table.compare_shapes_of two groups": Step(
         "Do two groups have the same shape",
-        "This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, "
-        "R gives the exact p-value.",
+        "This compares the whole spread of CRP values in the two wards, not only the middle. For groups as large as "
+        "these the p-value is an approximation, and the answer says so.",
         "the two-sample Kolmogorov-Smirnov test (ks.test).",
         'table.compare_shapes_of("crp", for_each_group_in="ward")',
         who="R"),
@@ -4767,7 +4820,7 @@ STEPS = {
     "table.compare_shape_to a list of columns": Step(
         "Several columns bell-shaped together",
         "Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test "
-        "looks at them together.",
+        "looks at them together, here in a second practice table: made-up scores of 301 pupils.",
         "a multivariate normality test (hz).",
         'abilities = sdata.get_example("ability_tests")\nabilities.compare_shape_to(["x1", "x2", "x3"], "normal")',
         who="R (MVN)"),
@@ -4817,8 +4870,8 @@ STEPS = {
         who="R (DescTools)"),
     'table.add_adjusted_p_value_column test_method="storey"': Step(
         "Q-values for many tests",
-        "A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share "
-        "of false finds you accept if you call that gene and all lower ones real.",
+        "A second, made-up practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is "
+        "the share of false finds you accept if you call that gene and all lower ones real.",
         "Storey's q-values (qvalue).",
         'genes = sdata.get_example("many_tests")\n'
         'genes.add_adjusted_p_value_column("q_value", test_method="storey")\n'
@@ -4866,8 +4919,8 @@ STEPS = {
         who="R (WRS2)"),
     'table.compare_averages_of based_on="trimmed averages", matched_by=': Step(
         "The same pupils in every subject",
-        "A second practice table has each pupil's marks in three subjects. matched_by= compares the subjects pupil "
-        "by pupil, on trimmed averages.",
+        "A second, made-up practice table has each pupil's marks in three subjects. matched_by= compares the "
+        "subjects pupil by pupil, on trimmed averages.",
         "the repeated-measures ANOVA on trimmed averages (rmanova).",
         'marks = sdata.get_example("marks")\n'
         'marks.compare_averages_of("marks", for_each_group_in="subject", matched_by="name", '
@@ -4890,8 +4943,8 @@ STEPS = {
         who="R (WRS2)"),
     'table.find_correlation_between test_method="hidden bell curves"': Step(
         "A correlation of answers in order",
-        "Answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. The "
-        "correlation is that of the two hidden scales.",
+        "Made-up answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. "
+        "The correlation is that of the two hidden scales.",
         "the polychoric correlation (polychor).",
         'feedback = sdata.get_example("course_feedback")\n'
         'feedback.turn_into_categories(["teaching", "materials"], in_order=["strongly disagree", "disagree", '
@@ -4950,12 +5003,12 @@ STEPS = {
         'table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="kenward-roger")',
         who="R (lmerTest, pbkrtest)"),
     "table.compare_models grouped_by=": Step(
-        "Does breakfast help?",
+        "Does breakfast add to the model",
         "compare_models fits the two mixed models again by maximum likelihood and compares them with a "
-        "likelihood-ratio test.",
-        "two mixed models compared (anova of two lmer fits).",
+        "likelihood-ratio test. A clear answer means that breakfast goes with the marks, not that it raises them.",
+        "two mixed models compared (MixedLM), as R's anova() of two lmer fits does.",
         'table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")',
-        who="R (lme4)"),
+        who="statsmodels"),
     'table.explain grouped_by= with outcome="yes or no"': Step(
         "Passing or not, pupils in schools",
         "outcome=\"yes or no\" with grouped_by= gives a logistic mixed model: odds ratios within a typical school.",
@@ -4976,14 +5029,15 @@ STEPS = {
         who="R (lme4)"),
     "doc:show_rows_that_pull_model (groups that pull the model) - lme4": Step(
         "Schools that pull the model",
-        "Each school is left out in turn and the model fitted again. The schools that move it most are shown first.",
+        "Each school is left out in turn and the model fitted again. A school that moves the model a lot would be "
+        "listed; here none does, and the answer names the one that moves it most.",
         "the influence of each group (influence, cooks.distance).",
         'table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")',
         who="R (lme4)"),
     "table.compare_averages_of matched_by=": Step(
         "The same patients measured three times",
-        "A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one "
-        "column. The repeated-measures ANOVA compares the weeks within each patient.",
+        "A second, made-up practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go "
+        "into one column. The repeated-measures ANOVA compares the weeks within each patient.",
         "the repeated-measures ANOVA (aov_ez).",
         'patients = sdata.get_example("clinic")\n'
         'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
@@ -4993,7 +5047,7 @@ STEPS = {
         "A less strict correction",
         "test_method=\"huynh-feldt\" corrects the degrees of freedom with Huynh and Feldt's epsilon instead of "
         "Greenhouse and Geisser's. It is never below Greenhouse-Geisser's, so it corrects less. The pain scores of "
-        "the clinic table go into one column again, as in the first program.",
+        "the made-up clinic table go into one column again, as in the first program.",
         "the repeated-measures ANOVA with the Huynh-Feldt correction (anova(correction = \"HF\")).",
         'patients = sdata.get_example("clinic")\n'
         'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
@@ -5017,8 +5071,8 @@ STEPS = {
         who="R (geepack)"),
     "draw_error_bars matched_by=": Step(
         "Error bars when the same people are measured again",
-        "Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, "
-        "so they show how sure the comparison of the subjects is.",
+        "In the made-up table marks each pupil has a mark in every subject. These bars leave out how much the pupils "
+        "differ from each other, so they show how sure the comparison of the subjects is.",
         "within-subject intervals (summarySEwithin).",
         'marks = sdata.get_example("marks")\nbars = sdata.chart(marks)\nbars.draw_dots(x="subject", y="marks")\n'
         'bars.draw_error_bars("confidence interval", matched_by="name")\nbars.save("within_bars.png")',
@@ -5033,7 +5087,9 @@ STEPS = {
         who="R (emmeans)"),
     'table.find_model_averages_of comparing="each with the first"': Step(
         "Each class against the first",
-        "comparing= \"each with the first\" compares each class only with the first one, so there are fewer tests.",
+        'comparing="each with the first" compares each class only with the first one, so there are fewer tests. Blue '
+        "and green have p = 0.048 here and p = 0.065 in the step before. So choose the comparisons before you see "
+        "the numbers.",
         "comparisons against a control group (emmeans contrasts).",
         'table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"], '
         'comparing="each with the first")',
@@ -5062,26 +5118,32 @@ STEPS = {
             "always with the same system, Python version and setting of that library.",
         who="R (nlme)"),
     "table.explain neighbours_alike_in_order_of=": Step(
-        "Rows next to each other are alike",
-        "When rows come in an order, such as the order in which pupils sat the test, neighbours can be alike. A row "
-        "number gives the order, and the model allows for neighbours.",
+        "Months next to each other are alike",
+        "A second, made-up practice table has the visitors of a museum. A month is like the month before it, and the "
+        "model allows for that: here neighbours have a correlation of 0.80, partly from the season. Without it the "
+        "interval of the growth would be too narrow.",
         "generalised least squares with neighbours alike (gls with corAR1).",
-        'table.add_row_number_column("order")\n'
-        'table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")',
+        'museums = sdata.get_example("visitors")\n'
+        "harbour = museums.make_copy()\n"
+        'harbour.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
+        'harbour.add_row_number_column("month_number")\n'
+        'harbour.explain("visitors", using=["month_number"], neighbours_alike_in_order_of="month_number")',
         who="R (nlme)"),
     "table.explain neighbours_alike_in_order_of= with grouped_by=": Step(
         "Neighbours alike inside each group",
-        "Each flask is measured every hour, so readings close in time are alike, and each flask has its own level. "
-        "The mixed model allows for both.",
+        "Now both museums are in one model: each has its own level, and the months next to each other are alike "
+        "inside each museum. Two museums are few for such a model; in a real study use more groups.",
         "a mixed model with AR(1) inside each group (lme with corAR1).",
-        'culture = sdata.get_example("culture")\n'
-        'culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")',
+        'museums.add_row_number_column("month_number", for_each_group_in="museum")\n'
+        'museums.explain("visitors", using=["month_number"], grouped_by="museum",\n'
+        '                neighbours_alike_in_order_of="month_number")',
         who="R (nlme)"),
     # ---------------------------------------------------------------- 13.1 Counts with many zeros, shares
     'table.explain outcome="counts with many zeros that vary a lot"': Step(
         "Counts with many zeros",
-        "Thistles are missing from many plots. This model has a part for the extra zeros and a part for the counts, "
-        "which vary more than a plain count model allows.",
+        "Six of the 30 plots have no thistle. This model has a part for the extra zeros and a part for the counts, "
+        'which vary more than a plain count model allows. Six zeros are not many: outcome="counts that vary a lot", '
+        "without the extra part, fits about as well (AIC 165).",
         "the zero-inflated negative binomial model (zeroinfl).",
         'table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros that vary a lot")',
         who="R (pscl)"),
@@ -5101,14 +5163,15 @@ STEPS = {
     "doc:explain(robust_errors=True) - sandwich": Step(
         "Standard errors that ask less of the model",
         "robust_errors=True keeps the effects and only changes their standard errors, so they hold even when the "
-        "spread is not what the model expects.",
+        "spread is not what the model expects. The clover counts vary more than a Poisson model allows, so the "
+        "intervals become wider.",
         "robust standard errors (vcovHC).",
         'table.explain("clover", using=["grazed"], outcome="counts", robust_errors=True)',
         who="R (sandwich)"),
     "doc:multinomial and ordered models refitted in R - nnet, MASS": Step(
         "Which field is a plot in",
-        "The answer is one of three fields. The model gives the chance of each field from the clover and nettle "
-        "counts, with each field compared with the first.",
+        "The answer is one of three fields. Each field is compared with the first: an odds ratio says how the odds "
+        "of that field, rather than the first, change with one more clover or one more nettle.",
         "the multinomial model (multinom).",
         'table.explain("field", using=["clover", "nettle"], outcome="groups")',
         who="R (nnet)"),
@@ -5122,19 +5185,23 @@ STEPS = {
         who="R (betareg)"),
     "table.explain for_percentile=": Step(
         "A line for the top of the values",
-        "for_percentile=90 fits the line for the high clover counts instead of the average ones.",
+        "for_percentile=90 fits the line that 90 % of the clover counts lie below, instead of the average. Only "
+        "about 3 of the 30 plots lie above it, so the line is not sure, and R's note says that its errors may be "
+        "unreliable.",
         "quantile regression (rq).",
         'table.explain("clover", using=["nettle"], for_percentile=90)',
         who="R (quantreg)"),
     "doc:explain(curve_for=) - mgcv": Step(
         "Let a column follow a curve",
-        "curve_for= lets daisy follow a smooth curve instead of a straight line. The data decide how much it bends.",
+        "curve_for= lets the model follow a smooth curve of daisy instead of a straight line. The data decide how "
+        "much it bends. Here it does not bend at all: 1.00 effective degrees of freedom is a straight line.",
         "a generalised additive model (gam).",
         'table.explain("clover", using=["daisy"], curve_for="daisy")',
         who="R (mgcv)"),
     "table.explain repeats_every=": Step(
         "A curve that joins its end to its start",
-        "A second practice table has the temperature of each month. repeats_every=12 makes December join January.",
+        "A second, made-up practice table has the temperature of each month in three cities, all put on one curve "
+        "here. repeats_every=12 makes December join January.",
         "a cyclic smooth curve (gam with a cyclic spline).",
         'weather = sdata.get_example("weather")\n'
         'weather.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)',
@@ -5177,7 +5244,8 @@ STEPS = {
         "The pictures check the model, and each column gets a variance inflation factor. A big one means the column "
         "is closely linked with the others.",
         "variance inflation factors (vif).",
-        'table.check_model_of("marks", using=["hours", "sleep", "days_absent"])',
+        'checks = table.check_model_of("marks", using=["hours", "sleep", "days_absent"])\n'
+        'checks.save("column_checks.png")',
         who="R (car)"),
     "doc:find_best_power_of(using=) - car": Step(
         "The best power for a model",
@@ -5203,9 +5271,9 @@ STEPS = {
         who="R (mice, miceadds)"),
     # ---------------------------------------------------------------- 13.3 Lines for two methods, dose-response
     "table.fit_dose_response": Step(
-        "The dose that halves the roots",
-        "This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that gives half the "
-        "effect.",
+        "The dose that gives half the effect",
+        "This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that brings the roots "
+        "halfway from the upper limit of the curve (41.9) to the lower one (4.05), so to about 23.",
         "the 4 parameter log-logistic curve and the ED50 (drm, ED).",
         'table.keep_rows_where("chemical", is_equal_to="A")\n'
         'table.fit_dose_response(x="concentration", y="root_length")',
@@ -5215,7 +5283,8 @@ STEPS = {
         "The dots are the dishes and the line is the fitted curve.",
         "the dose-response curve, for the chart (drm).",
         "chart = sdata.chart(table)\n"
-        'chart.draw_dots(x="concentration", y="root_length").fit_dose_response()',
+        'chart.draw_dots(x="concentration", y="root_length").fit_dose_response()\n'
+        'chart.save("dose_response.png")',
         who="R (drc)"),
     "table.fit_line with_bends=": Step(
         "A line that bends",
@@ -5232,8 +5301,8 @@ STEPS = {
         who="R"),
     'table.fit_line test_method="deming", y_error_over_x_error=': Step(
         "Compare two devices with a Deming line",
-        "A second practice table has blood pressure from two devices. Both have errors, so the Deming line allows "
-        "for errors in x as well as in y.",
+        "A second, made-up practice table has blood pressure from two devices. Both have errors, so the Deming line "
+        "allows for errors in x as well as in y.",
         "Deming regression (mcreg).",
         'devices = sdata.get_example("clinic")\n'
         'devices.fit_line(x="device_a", y="device_b", test_method="deming", y_error_over_x_error=1)',
@@ -5305,7 +5374,9 @@ STEPS = {
         who="R (rstanarm, rstan, posterior)"),
     'doc:check_model_of(test_method="bayesian", show="prior check") - rstanarm, posterior': Step(
         "Check the priors before the data",
-        "show=\"prior check\" makes marks from the priors alone. They should be possible marks, not wild ones.",
+        'show="prior check" makes marks from the priors alone. Marks go from 0 to 100, but the picture also has '
+        "marks far below 0 and above 100, so these wide default priors do not know what a mark can be. With 180 "
+        "pupils the data count far more than the priors; with few rows they would not.",
         "the prior predictive check (stan_glm with prior_PD).",
         'prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",\n'
         '                             show="prior check")\n'
@@ -5337,15 +5408,22 @@ STEPS = {
         "The curve shows what you gain in found infections for each extra false alarm.",
         "the ROC curve, for the chart (roc).",
         "chart = sdata.chart(table)\n"
-        'chart.draw_trade_off_curve(score="crp", truth="infected")',
+        'chart.draw_trade_off_curve(score="crp", truth="infected")\n'
+        'chart.save("roc_curve.png")',
         who="R (pROC)"),
     'table.compare_to_truth show="how true the chances are"': Step(
         "How true are the chances",
-        "Here a model of the same patients turns CRP into a chance of infection. The Brier score and the calibration "
-        "slope say how close such chances are to what happened; chances from another study are checked the same way.",
+        "A model fitted to 100 patients gives each of the other 100 a chance of infection. The Brier score and the "
+        "calibration slope say how close these chances are to what happened. Check new rows, as here: on the rows a "
+        "model was fitted to, this slope is always 1.",
         "the Brier score (BrierScore) and the calibration slope and intercept (glm).",
-        'table.add_predicted_column("infected", using=["crp"], outcome="yes or no", name="chance")\n'
-        'table.compare_to_truth("chance", truth="infected", show="how true the chances are")',
+        "seen = table.make_copy()\n"
+        "seen.keep_random_rows(100, with_seed=1)\n"
+        "new = table.make_copy()\n"
+        'new.remove_rows_found_in(seen, using="patient")\n'
+        'model = seen.explain("infected", using=["crp"], outcome="yes or no")\n'
+        'new.add_predicted_column("infected", using=model, name="chance")\n'
+        'new.compare_to_truth("chance", truth="infected", show="how true the chances are")',
         who="R (DescTools)"),
     # ---------------------------------------------------------------- 15.2 Raters and methods
     "table.find_agreement_between columns of numbers": Step(
@@ -5363,8 +5441,8 @@ STEPS = {
         who="R (icr)"),
     "doc:the ICC - psych": Step(
         "Another form of the ICC",
-        "checking_for=\"consistency\" asks whether the devices rank the patients the same way, even if one reads "
-        "higher.",
+        'checking_for="consistency" asks whether the gap between the two devices stays the same from patient to '
+        "patient, even if one always reads higher.",
         "the intraclass correlation in its consistency form (ICC).",
         'table.find_agreement_between("device_a", "device_b", checking_for="consistency")',
         who="R (psych)"),
@@ -5380,7 +5458,8 @@ STEPS = {
         "Each dot is a patient: the average of the two devices across, the difference up, with the limits as lines.",
         "the Bland-Altman plot, for the chart (bland.altman.stats).",
         "chart = sdata.chart(table)\n"
-        'chart.draw_difference_dots(first="device_a", second="device_b")',
+        'chart.draw_difference_dots(first="device_a", second="device_b")\n'
+        'chart.save("device_differences.png")',
         who="R (BlandAltmanLeh)"),
     "table.find_reliability_of": Step(
         "Is a questionnaire reliable",
@@ -5391,8 +5470,8 @@ STEPS = {
     # ---------------------------------------------------------------- 15.3 Hidden factors
     "table.find_hidden_factors_behind": Step(
         "Find hidden factors behind nine tests",
-        "Pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test "
-        "belongs to each.",
+        "Made-up pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each "
+        "test belongs to each.",
         "exploratory factor analysis with parallel analysis (fa, fa.parallel).",
         'table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])',
         who="R (psych, GPArotation)"),
@@ -5426,7 +5505,8 @@ STEPS = {
         who="R (lavaan)"),
     "table.check_hidden_factors formula=": Step(
         "A path between two factors",
-        "formula= writes the plan in lavaan's short form, and adds a path: speed goes with visual ability.",
+        "formula= writes the plan in lavaan's short form, and adds a path: speed goes with visual ability. This plan "
+        "fits less well than the usual guides ask: RMSEA is 0.094 (0.06 or less) and TLI 0.907 (0.95 or more).",
         "a structural equation model (sem).",
         'table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")',
         who="R (lavaan)"),
@@ -5456,35 +5536,42 @@ STEPS = {
         'sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A"])',
         who="R"),
     'table.compare_risks show="attributable fractions"': Step(
-        "How many infections the ward explains",
-        "A second practice table has patients in two wards. The attributable fraction is the share of infections "
-        "in ward B that would not happen if its risk were that of ward A.",
+        "How many infections go with the ward",
+        "A second, made-up practice table has patients in two wards. The attributable fraction is the share of "
+        "infections in ward B beyond what ward A's risk would give. It would be the ward's doing only if the ward "
+        "were the cause, and here the interval includes 0.",
         "attributable fractions (epi.2by2).",
         'clinic = sdata.get_example("clinic")\n'
         'clinic.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")',
         who="R (epiR)"),
     "table.compare_balanced_groups_of": Step(
-        "Compare groups made alike",
-        "A third practice table has people who did or did not join a job course. The groups differ in age and "
-        "schooling, so each person gets a weight that makes the groups alike before their earnings are compared.",
+        "Compare groups made more alike",
+        "A third, made-up practice table has people who did or did not join a job course, and the two groups differ "
+        'in age, schooling and earlier earnings. effect_for="1" gives those who did not join weights that make them '
+        "more like those who did. Look at the balance table before the answer: here the earnings of 1974 (re74) stay "
+        "0.2 apart, so the groups are not fully alike.",
         "weighting for balance and checking it (weightit, bal.tab).",
         'jobs = sdata.get_example("job_training")\n'
-        'jobs.compare_balanced_groups_of("re78", for_each_group_in="treat",\n'
+        'jobs.compare_balanced_groups_of("re78", for_each_group_in="treat", effect_for="1",\n'
         '                                allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"])',
         who="R (WeightIt, cobalt)"),
     # ---------------------------------------------------------------- 16.2 Combining studies
     "table.combine_studies": Step(
         "Combine many studies into one answer",
-        "Each row is a trial of the BCG vaccine against TB. This gives each trial's risk ratio and one combined risk "
-        "ratio, with how much the trials differ.",
+        "Each row is a made-up trial of the BCG vaccine against TB. This gives each trial's risk ratio and one "
+        "combined risk ratio, with how much the trials differ.",
         "random-effects meta-analysis (rma).",
         'result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
         '                               out_of=["vaccinated", "unvaccinated"])\n'
-        "result.show()",
+        "short = result.make_copy()\n"
+        'short.keep_columns("study", "estimate", "estimate 95 % CI low", "estimate 95 % CI high", "weight %")\n'
+        "short.show()",
         who="R (metafor)"),
     'table.combine_studies test_method="mantel-haenszel"': Step(
         "The Mantel-Haenszel way",
-        "test_method=\"mantel-haenszel\" combines the trials with one common effect, weighted by their counts.",
+        'test_method="mantel-haenszel" combines the trials with one common effect, weighted by their counts. It '
+        "takes every trial to have the same true effect. These trials differ a lot (I-squared 87 %), so its narrow "
+        "interval is too sure.",
         "the Mantel-Haenszel method (rma.mh).",
         'table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
         '                      out_of=["vaccinated", "unvaccinated"], test_method="mantel-haenszel")',
@@ -5498,42 +5585,47 @@ STEPS = {
         who="R (metafor)"),
     "table.combine_studies for_each_group_in=": Step(
         "Do groups of studies differ",
-        "The trials gave the vaccine in different ways. for_each_group_in= combines each group of trials and tests "
-        "whether the groups differ.",
+        "The trials chose in different ways who got the vaccine: by chance, by turns, or by a system. "
+        "for_each_group_in= combines each group of trials and tests whether the groups differ.",
         "subgroup analysis (rma with a moderator).",
         'table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
         '                      out_of=["vaccinated", "unvaccinated"], for_each_group_in="allocation")',
         who="R (metafor)"),
     "draw_funnel_plot": Step(
         "A funnel plot",
-        "Each dot is a trial: its effect across, its standard error up. Small trials missing on one side can mean "
-        "that some results were never published.",
+        "Each dot is a trial: its effect across, and small trials at the bottom. Small trials missing on one side "
+        "can mean that some results were never published. Here many dots lie outside the dashed lines, because the "
+        "trials differ by more than chance.",
         "the funnel plot (funnel).",
         "chart = sdata.chart(result)\n"
-        'chart.draw_funnel_plot(x="estimate", y="standard error")',
+        'chart.draw_funnel_plot(x="estimate", y="standard error")\n'
+        'chart.save("funnel_plot.png")',
         who="R (metafor)"),
     "doc:draw_forest_plot (home: matplotlib) - metafor": Step(
         "A forest plot",
         "Each trial is a square with its interval, sized by its weight; the combined effect is a diamond.",
         "the numbers of the forest plot (rma), drawn by matplotlib.",
         "chart = sdata.chart(result)\n"
-        'chart.draw_forest_plot(x="estimate", y="study", size="weight %")',
+        'chart.draw_forest_plot(x="estimate", y="study", size="weight %")\n'
+        'chart.save("forest_plot.png")',
         who="R (metafor)"),
     # ---------------------------------------------------------------- 17.1 Survival curves and models
     "table.find_survival_over_time allowing_for=": Step(
         "Survival with age allowed for",
-        "The groups may differ in age. allowing_for= gives the survival each group would have if both had the "
-        "ages of all patients.",
+        "The groups may differ in age. allowing_for= gives the survival each group would have if both had the ages "
+        "of all patients, here after 365 days.",
         "adjusted survival curves (adjustedsurv).",
-        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", '
-        'allowing_for=["age"], at_time_points=[365])',
+        'adjusted = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",\n'
+        '                                         allowing_for=["age"], at_time_points=[365])\n'
+        "adjusted.show()",
         who="R (survival, adjustedCurves, riskRegression)"),
     "draw_survival_curves allowing_for=": Step(
         "Draw the adjusted survival curves",
         "The same curves with age allowed for, one line for each treatment.",
         "adjusted survival curves, for the chart (adjustedsurv).",
         "chart = sdata.chart(table)\n"
-        'chart.draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])',
+        'chart.draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])\n'
+        'chart.save("adjusted_survival.png")',
         who="R (survival, adjustedCurves, riskRegression)"),
     'table.find_survival_over_time test_method="life table"': Step(
         "A life table",
@@ -5590,19 +5682,23 @@ STEPS = {
         who="R (survival)"),
     "draw_risk_curves": Step(
         "Draw risk curves",
-        "A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends "
-        "the time a patient is watched.",
+        "A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends the "
+        "time a patient is watched, so the curves rise too high: at home a patient can no longer catch the bacteria "
+        "in hospital.",
         "drawing cumulative incidence curves (survfit).",
         "risk = sdata.chart(table)\n"
-        'risk.draw_risk_curves(time="time", event="event", value="first_esbl", colour="ward")',
+        'risk.draw_risk_curves(time="time", event="event", value="first_esbl", colour="ward")\n'
+        'risk.save("risk_without_competing.png")',
         who="R (survival)"),
     "draw_risk_curves competing_with=": Step(
         "Draw risk curves with a competing event",
-        "Now going home counts as an event of its own that can come first, so the curves do not rise too high.",
+        "Now going home counts as an event of its own that can come first. These curves are lower, and they are the "
+        "ones to report.",
         "drawing cumulative incidence curves with competing risks (survfit with several events).",
         "risk = sdata.chart(table)\n"
         'risk.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", '
-        'colour="ward")',
+        'colour="ward")\n'
+        'risk.save("risk_with_competing.png")',
         who="R (survival)"),
     "table.compare_survival competing_with=": Step(
         "Compare the risk between wards",
@@ -5655,8 +5751,8 @@ STEPS = {
         who="R (powerSurvEpi)"),
     "sdata.find_how_many_needed outcome=": Step(
         "How many for a yes-or-no model",
-        "outcome=\"yes or no\" plans a logistic regression: half the people with the outcome, and an odds ratio "
-        "of 1.5 for the dose.",
+        'outcome="yes or no" plans a logistic regression: half the people have the outcome, and each standard '
+        "deviation more of the dose multiplies the odds by 1.5. power=0.95 asks for a 95 % chance of finding that.",
         "sample sizes for logistic regression (power.z.logistic).",
         'sdata.find_how_many_needed(for_test="explain", outcome="yes or no", using=["dose"], percents=[50],\n'
         "                           effect_size=1.5, power=0.95)",
@@ -5666,34 +5762,40 @@ STEPS = {
         "A design table for an experiment",
         "Two temperatures and two salinities, each pair 3 times, in a random order: this lists every run.",
         "a completely randomised design (design.ab).",
-        'sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)',
+        'plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)\n'
+        "plan.show()",
         who="R (agricolae)"),
     'sdata.make_design_table of_kind="randomised blocks"': Step(
         "Runs in blocks",
         "of_kind=\"randomised blocks\" puts each full set of runs in its own block, such as one day, in a random "
         "order inside the block.",
         "a randomised complete block design (design.ab with design=\"rcbd\").",
-        'sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,\n'
-        '                        of_kind="randomised blocks", with_seed=1)',
+        'plan = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,\n'
+        '                               of_kind="randomised blocks", with_seed=1)\n'
+        "plan.show()",
         who="R (agricolae)"),
     'sdata.make_design_table of_kind="latin square"': Step(
         "A Latin square",
         "Four varieties in a grid of rows and columns, each once in every row and every column.",
         "a Latin square design (design.lsd).",
-        'sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)',
+        'plan = sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)\n'
+        "plan.show()",
         who="R (agricolae)"),
     'sdata.make_design_table of_kind="split plot"': Step(
         "A split-plot design",
         "Watering is hard to change, so it goes on big plots, and the varieties on smaller plots inside them.",
         "a split-plot design (design.split).",
-        'sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,\n'
-        '                        of_kind="split plot", whole_plots="irrigation", with_seed=1)',
+        'plan = sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,\n'
+        '                               of_kind="split plot", whole_plots="irrigation", with_seed=1)\n'
+        "plan.show()",
         who="R (agricolae)"),
     "sdata.make_random_assignments": Step(
         "A randomisation list",
-        "20 people go to group A or B in blocks of 4 or 6, so the groups stay the same size along the way.",
+        "At least 20 people go to group A or B in blocks of 4 or 6, so the groups stay about the same size along the "
+        "way. The last block is completed, so this list has 22 places.",
         "block randomisation (blockrand).",
-        'sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)',
+        'places = sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)\n'
+        "places.show()",
         who="R (blockrand)"),
     # ---------------------------------------------------------------- 18.3 Survey answers with weights
     "table.use_survey_design": Step(
@@ -5774,7 +5876,8 @@ STEPS = {
         "are left to find.",
         "rarefaction curves (rarecurve).",
         "chart = sdata.chart(table)\n"
-        "chart.draw_richness_curves(columns=genes)",
+        "chart.draw_richness_curves(columns=genes)\n"
+        'chart.save("richness_curves.png")',
         who="R (vegan)"),
     "table.add_log_ratio_columns": Step(
         "Log ratios for counts that are parts of a whole",
@@ -5793,41 +5896,54 @@ STEPS = {
     # ---------------------------------------------------------------- 19.2 Maps of samples
     "table.add_principal_coordinates": Step(
         "A map of the samples",
-        "Principal coordinates place the samples on a map so that samples with alike genes are close.",
+        "Principal coordinates place the samples on a map so that samples with alike genes are close. The two new "
+        "columns, PCo1 and PCo2, are the map: each dot is a sample, coloured by its site.",
         "principal coordinates analysis (wcmdscale).",
-        "table.add_principal_coordinates(columns=genes)\n"
-        'table.show_first_rows(3)',
+        "shares.add_principal_coordinates(columns=genes)\n"
+        "chart = sdata.chart(shares)\n"
+        'chart.draw_dots(x="PCo1", y="PCo2", colour="site")\n'
+        'chart.save("map_of_samples.png")',
         who="R (vegan)"),
     "table.add_nmds": Step(
         "A map that keeps the order of distances",
-        "NMDS tries many maps and keeps the one where the order of the distances is best kept.",
+        "NMDS tries many maps and keeps the one where the order of the distances is best kept. The stress says how "
+        "well: here 0.16, so do not read much into small details.",
         "non-metric multidimensional scaling (metaMDS).",
-        'table.add_nmds(columns=genes, measure="bray-curtis")',
+        'shares.add_nmds(columns=genes, measure="bray-curtis")\n'
+        "chart = sdata.chart(shares)\n"
+        'chart.draw_dots(x="NMDS1", y="NMDS2", colour="site")\n'
+        'chart.save("nmds_map.png")',
         who="R (vegan)"),
     "table.add_correspondence_axes": Step(
         "Correspondence axes",
-        "Correspondence analysis places samples and genes on the same map.",
+        "Correspondence analysis makes a map from the profile of each sample, the share of each gene in it. This "
+        "adds its first two axes as columns.",
         "correspondence analysis (cca).",
-        "table.add_correspondence_axes(columns=genes)",
+        "shares.add_correspondence_axes(columns=genes)",
         who="R (vegan)"),
     'table.add_clusters how_many="automatic"': Step(
         "Let the data choose the number of clusters",
-        "how_many=\"automatic\" tries several numbers of clusters and keeps the best by the silhouette.",
+        'how_many="automatic" tries several numbers of clusters and keeps the best by the silhouette. The best is 3 '
+        "here, but its silhouette is only 0.26: the clusters are weak.",
         "hierarchical clusters and the silhouette (hclust, silhouette).",
-        'table.add_clusters(columns=genes, how_many="automatic", test_method="hierarchical", measure="bray-curtis",\n'
-        '                   name="cluster_auto")',
+        'shares.add_clusters(columns=genes, how_many="automatic", test_method="hierarchical", '
+        'measure="bray-curtis",\n'
+        '                    name="cluster_auto")',
         who="R (vegan, cluster)"),
     "table.add_clusters measure=": Step(
         "Clusters by an ecology distance",
-        "measure=\"bray-curtis\" uses the distance ecologists use for counts, here with three clusters.",
+        'measure="bray-curtis" uses the distance ecologists use for counts and shares, here with four clusters, as '
+        "many as there are sites. The count shows that the clusters are not the same as the sites.",
         "Bray-Curtis distances for clustering (vegdist).",
-        'table.add_clusters(columns=genes, how_many=3, test_method="hierarchical", measure="bray-curtis")\n'
-        'table.count_each("cluster")',
+        'shares.add_clusters(columns=genes, how_many=4, test_method="hierarchical", measure="bray-curtis")\n'
+        'counts = shares.count_each("cluster", for_each_group_in="site")\n'
+        "counts.show()",
         who="R (vegan)"),
     "table.add_axes_that_separate_groups": Step(
         "Axes that separate the sites",
         "Linear discriminant analysis finds the mixes of temperature, salinity and reads that best tell the sites "
-        "apart.",
+        "apart. The reads are how much of each sample was read, so part of the answer can come from the laboratory "
+        "and not from the site.",
         "linear discriminant analysis (lda).",
         'table.add_axes_that_separate_groups(columns=["temperature", "salinity", "reads"], for_each_group_in="site")',
         who="R (MASS)"),
@@ -5836,37 +5952,40 @@ STEPS = {
         "Do the sites differ in their genes",
         "PERMANOVA tests whether the gene make-up differs between the sites, by shuffling the samples.",
         "PERMANOVA (adonis2).",
-        'table.compare_profiles_of(genes, for_each_group_in="site")',
+        'shares.compare_profiles_of(genes, for_each_group_in="site")',
         who="R (vegan)"),
     'table.compare_profiles_of test_method="anosim"': Step(
         "The same question with ANOSIM",
         "ANOSIM compares the ranks of the distances within and between sites.",
         "analysis of similarities (anosim).",
-        'table.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")',
+        'shares.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")',
         who="R (vegan)"),
     'table.compare_profiles_of show="contributions"': Step(
         "Which genes make the difference",
         "show=\"contributions\" lists how much each gene adds to the difference between the sites.",
         "similarity percentages (simper).",
-        'table.compare_profiles_of(genes, for_each_group_in="site", show="contributions")',
+        'shares.compare_profiles_of(genes, for_each_group_in="site", show="contributions")',
         who="R (vegan)"),
     'table.compare_profiles_of measure="aitchison"': Step(
         "PERMANOVA on log ratios",
-        "measure=\"aitchison\" compares the sites on the log ratios, which suits counts that are parts of a whole.",
+        'measure="aitchison" compares the sites on the log ratios, which suits counts that are parts of a whole. It '
+        "takes the counts themselves, so this step uses the first table again.",
         "PERMANOVA with the Aitchison distance (adonis2, cmultRepl).",
         'table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")',
         who="R (vegan, zCompositions)"),
     "table.explain_profiles_of": Step(
         "Explain the make-up by the water",
-        "Redundancy analysis asks how much of the gene make-up temperature and salinity explain.",
-        "redundancy analysis (rda).",
-        'table.explain_profiles_of(genes, using=["temperature", "salinity"])',
+        "Redundancy analysis asks how much of the gene make-up temperature and salinity explain: together about a "
+        "third. Each is also tested with the other allowed for: temperature is linked with the make-up (p = 0.034), "
+        "salinity not clearly (p = 0.138).",
+        "distance-based redundancy analysis (dbrda).",
+        'shares.explain_profiles_of(genes, using=["temperature", "salinity"])',
         who="R (vegan)"),
     "table.find_correlation_between_profiles": Step(
         "Do two sets of columns go together",
         "The Mantel test asks whether samples far apart in genes are also far apart in temperature and salinity.",
         "the Mantel test (mantel).",
-        'table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])',
+        'shares.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])',
         who="R (vegan)"),
     # ---------------------------------------------------------------- 20.1 The 100-year sea level
     "table.find_return_levels_of": Step(
@@ -5883,12 +6002,14 @@ STEPS = {
         who="R (extRemes)"),
     "draw_threshold_check": Step(
         "Choose a threshold for heavy rain",
-        "A second practice table has the daily rain of ten years. The chart helps to choose the level above which "
-        "rain counts as extreme.",
+        "A second practice table has the made-up daily rain of ten years. The chart helps to choose the level above "
+        "which rain counts as extreme. From a good level on, the upper line is about straight and the shapes below "
+        "stay about the same.",
         "threshold choice plots (threshrange.plot).",
         'rain = sdata.get_example("rain")\n'
         "chart = sdata.chart(rain)\n"
-        'chart.draw_threshold_check(x="rain", between=[10, 30])',
+        'chart.draw_threshold_check(x="rain", between=[10, 30])\n'
+        'chart.save("rain_threshold.png")',
         who="R (extRemes)"),
     'table.fit_distribution_to distribution="generalised pareto"': Step(
         "Fit the rain above the threshold",
@@ -5909,13 +6030,15 @@ STEPS = {
         who="R (circular)"),
     "table.find_autocorrelation_of x=": Step(
         "Are nearby stations alike",
-        "Moran's I asks whether stations close together have similar zinc levels.",
+        "Moran's I asks whether stations close together have similar zinc levels. Here every pair of stations "
+        "counts, near pairs more than far ones. The answer, 0.174, is above the -0.017 of no pattern.",
         "Moran's I (moran.test).",
         'table.find_autocorrelation_of("zinc", x="east", y="north")',
         who="R (spdep, sf)"),
     "table.find_autocorrelation_of nearest=": Step(
         "Neighbours as the nearest six",
-        "nearest=6 counts each station's six nearest stations as its neighbours.",
+        "nearest=6 counts only each station's six nearest stations as its neighbours. Moran's I rises from 0.174 to "
+        "0.445, because far stations no longer count. So always say which neighbours you chose.",
         "k nearest neighbours (knearneigh).",
         'table.find_autocorrelation_of("zinc", x="east", y="north", nearest=6)',
         who="R (spdep, sf)"),
@@ -5936,13 +6059,15 @@ STEPS = {
         "The dots rise with distance and level off where nearby places are no longer alike.",
         "the variogram, for the chart (variogram, fit.variogram).",
         "chart = sdata.chart(table)\n"
-        'chart.draw_variogram("zinc", x="east", y="north")',
+        'chart.draw_variogram("zinc", x="east", y="north")\n'
+        'chart.save("zinc_variogram.png")',
         who="R (gstat, sf)"),
     # ---------------------------------------------------------------- 21.1 Trend, steadiness, change points
     "table.find_trend_of": Step(
         "Is there a trend",
-        "This keeps one museum. The Mann-Kendall test asks whether visitors go up or down over the years, and "
-        "Sen's slope says how fast.",
+        "This keeps one museum. The Mann-Kendall test asks whether visitors go up or down over the years, and Sen's "
+        "slope says how fast. Each month is like the one before it and the season is still in, so the p-value is too "
+        "small and the interval too narrow, as the answer says.",
         "the Mann-Kendall test and Sen's slope (mk.test, sens.slope).",
         'table.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
         'table.find_trend_of("visitors", sorted_by="month")',
@@ -5955,9 +6080,13 @@ STEPS = {
         who="R (urca, tseries)"),
     "table.find_change_points_in": Step(
         "Where does the series change",
-        "This finds the months where the average number of visitors jumps to a new level.",
+        "A second, made-up practice table has the nitrate in a river on each day. The word finds the day the average "
+        "jumps to a new level: at Station B it drops on 1 April 2025, when a new treatment works opened. Take a "
+        "season out first; on the visitors this word would only find each summer.",
         "change point detection (cpt.mean).",
-        'table.find_change_points_in("visitors", sorted_by="month")',
+        'river = sdata.get_example("river")\n'
+        'river.keep_rows_where("station", is_equal_to="Station B")\n'
+        'river.find_change_points_in("nitrate", sorted_by="date")',
         who="R (changepoint)"),
     'table.add_smoothed_column test_method="loess", interval=': Step(
         "A smooth line with its interval",
@@ -5970,17 +6099,21 @@ STEPS = {
         who="R"),
     'draw_smooth_line test_method="loess", with_confidence_band=': Step(
         "Draw the smooth line",
-        "The dots are the months and the line is the LOESS smooth with its band.",
+        "The dots are the months and the line is the LOESS smooth with its band. The line shows the slow growth and "
+        "passes through the middle of the seasons.",
         "the LOESS line, for the chart (loess).",
         'chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")\n'
-        'chart.draw_smooth_line(test_method="loess", with_confidence_band=True)',
+        'chart.draw_smooth_line(test_method="loess", with_confidence_band=True)\n'
+        'chart.save("visitors_loess.png")',
         who="R"),
     'draw_smooth_line test_method="spline"': Step(
         "A smoothing spline",
-        "test_method=\"spline\" draws a smoothing spline; smoothness=\"auto\" lets R choose how smooth.",
+        'test_method="spline" draws a smoothing spline; smoothness="auto" lets R choose how smooth. Here R chooses a '
+        "line that follows every summer, because the months form a regular wave.",
         "smoothing splines (smooth.spline).",
         'chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")\n'
-        'chart.draw_smooth_line(test_method="spline", smoothness="auto")',
+        'chart.draw_smooth_line(test_method="spline", smoothness="auto")\n'
+        'chart.save("visitors_spline.png")',
         who="R"),
     # ---------------------------------------------------------------- 21.2 Forecasts
     'table.forecast order="automatic"': Step(
@@ -5992,7 +6125,9 @@ STEPS = {
         who="R (forecast)"),
     'table.forecast trend="automatic", season="automatic"': Step(
         "Exponential smoothing chosen by the data",
-        "This keeps one museum. trend= and season= let R choose whether the forecast has a trend and a season.",
+        "This keeps one museum. trend= and season= let R choose whether the forecast has a trend and a season. The "
+        "answer says that the leftover errors still hold a pattern, so another method may do better; step 6 compares "
+        "some.",
         "automatic exponential smoothing (ets).",
         'table.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
         'table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic",\n'
@@ -6007,10 +6142,11 @@ STEPS = {
         who="R (forecast)"),
     "draw_forecast": Step(
         "Draw a forecast",
-        "The line is the past and the shaded part the next 12 months with their intervals.",
+        "The line is the past. After it come the next 12 months, with their intervals as the shaded part.",
         "the forecast, for the chart (forecast).",
         'chart = sdata.chart(table).draw_lines(x="month", y="visitors")\n'
-        'chart.draw_forecast(steps_ahead=12, repeats_every="year")',
+        'chart.draw_forecast(steps_ahead=12, repeats_every="year")\n'
+        'chart.save("visitors_forecast.png")',
         who="R (forecast)"),
     "table.compare_forecasts_for": Step(
         "Which forecast was best",
@@ -6026,18 +6162,22 @@ STEPS = {
         "numbers.forecast(steps_ahead=12, repeats_every=12)",
         who="R (forecast)"),
     "table.forecast using=": Step(
-        "A forecast helped by another column",
-        "A second practice table has a machine signal and its vibration. using= lets the vibration help forecast "
-        "the signal, checked on the last 12 readings.",
+        "A forecast with a second column",
+        "A second, made-up practice table has a machine signal and its vibration. using= gives the vibration to the "
+        "model, and the second forecast leaves it out; both are checked on the last 12 readings. The average error "
+        "(MAE) is 0.493 with the vibration and 0.466 without it, so here it does not make the forecast better.",
         "ARIMA with extra columns (Arima with xreg).",
         'sensor = sdata.get_example("sensor")\n'
         'sensor.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],\n'
-        "                check_on_last=12)",
+        "                check_on_last=12)\n"
+        'sensor.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), check_on_last=12)',
         who="R (forecast)"),
     'doc:find_spectrum_of(test_method="lomb-scargle") - lomb': Step(
         "Cycles in readings at uneven times",
-        "The Lomb-Scargle method finds the strongest cycles even when the readings are not evenly spaced.",
+        "This keeps a random half of the readings, so the times between them are uneven. The Lomb-Scargle method "
+        "still finds the strongest cycles, near 5, 20 and 50 a second.",
         "the Lomb-Scargle periodogram (lsp).",
+        "sensor.keep_random_rows(500, with_seed=1)\n"
         'sensor.find_spectrum_of("signal", sorted_by="time", test_method="lomb-scargle")',
         who="R (lomb)"),
 }
@@ -6056,7 +6196,7 @@ PROGRAMS = {
         "It takes one column, one row and one cell (by its place or by a condition) out of a table, and checks a "
         "table: whether every value or any "
         "value meets a condition, whether the rows are in order, and whether two tables are the same.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can take one column, one row or one cell out of a table, a cell also by a condition. A column of "
         "numbers is ready for number "
         "words. You can check a condition on every value or on any value, check the order of the rows, and "
@@ -6072,14 +6212,14 @@ PROGRAMS = {
     "pandas/03_choosing_and_naming_columns": ProgramText(
         "It keeps and removes columns by their names and by their places, renames columns, makes messy names "
         "plain, and moves columns.",
-        _read("fjord_stations", "eight places where samples were taken in a fjord. Its column names have spaces, "
+        _read("fjord_stations", "eight places where samples were taken in a made-up fjord. Its column names have spaces, "
               "capitals and signs, as real files often do."),
         "You can keep or remove columns by name or by place, rename one or several columns, make every column "
         "name plain, and move columns. undo() takes back a step you do not want to keep."),
     "pandas/04_choosing_rows": ProgramText(
         "It keeps and removes rows: by a condition, the first or last rows, rows by their places, rows at random, "
         "and the rows with the biggest or smallest values.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can keep or remove the rows that match a condition, keep the first or last rows, choose rows by their "
         "places, turn the table upside down, pick rows at random, and keep or remove the rows with the biggest or "
         "smallest values, also in each group.",
@@ -6088,13 +6228,14 @@ PROGRAMS = {
     "pandas/05_repeated_unusual_rows_and_groups": ProgramText(
         "It finds and removes repeated rows, repeats rows by a count, finds and removes unusual values, and keeps "
         "or removes whole groups.",
-        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
+        _read("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+              "school."),
         "You can remove and show repeated rows, repeat each row by a count, show and remove outliers (also group "
         "by group), and keep or remove whole groups by a summary of the group."),
     "pandas/06_empty_cells": ProgramText(
         "It finds the empty cells of a table, draws a map of them, removes rows and columns with empty cells, "
         "and fills empty cells in different ways.",
-        _read("shop", "the sales and the customers of two shops on each day for 90 days. Some cells are empty."),
+        _read("shop", "the sales and the customers of two made-up shops on each day for 90 days. Some cells are empty."),
         "You can count the empty cells, show and draw them, remove rows and columns that are empty, fill empty "
         "cells with a summary, with the value before, or from another table, and mark where they were.",
         "fill_empty_cells_in() also takes with_value= (a value of your own) and with_the=\"average\", "
@@ -6103,27 +6244,27 @@ PROGRAMS = {
         "It changes the kind of values in a column: text into numbers, numbers into text, text into dates, "
         "numbers into lengths of time, text into categories, and values into yes or no. Then it replaces values, "
         "rounds numbers and changes a column with a formula.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can turn text into numbers, dates or categories in your order, turn numbers into text or lengths of "
         "time, turn values into yes or no, replace values, round numbers, and change a column with a formula.",
         "turn_into_text() takes written_like= to write dates the way you want, and round_numbers_in() takes "
         "significant_figures=."),
     "pandas/08_tidying_text": ProgramText(
         "It tidies text: extra spaces, small and capital letters, text backwards, and letters with accents.",
-        _read("fruit", "how many of each fruit two shops sold on five days, and the price."),
+        _read("fruit", "how many of each fruit two made-up shops sold on five days, and the price."),
         "You can remove extra spaces, write text in small letters, capitals, title case or sentence case, swap "
         "the case, write text backwards, and write accented letters in one standard way."),
     "pandas/09_sorting_ranks_new_columns": ProgramText(
         "It sorts the rows, and adds new columns made from other columns: places, groups, z-scores, a summary "
         "across each row and row numbers. At the end it puts groups in your order on a chart.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can sort rows, add places (ranks), groups, z-scores, a summary across each row and row numbers, and "
         "put the groups on a chart in the order you want."),
     "pandas/10_working_inside_text": ProgramText(
         "It works inside the text of a column: it takes parts of the text, splits it into columns or rows, "
         "replaces pieces, adds zeros or other characters, repeats text and breaks long text into lines.",
         Step("Read the practice table",
-             "This reads the practice table fjord_samples: 60 water samples from a fjord, with the station, the "
+             "This reads the practice table fjord_samples: 60 water samples from a made-up fjord, with the station, the "
              "time, the depth and the people on the boat. It keeps four columns, so the table fits on the page.",
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("fjord_samples")\ntable.keep_columns("sample_id", "station", "crew", "notes")\n'
@@ -6135,7 +6276,7 @@ PROGRAMS = {
         "It works with dates: a run of dates, missing dates, rounding dates, changing a part of a date, time "
         "zones, and the time between dates.",
         _read("river", "the water level and the nitrate of a river, measured every day for two years at two "
-              "stations."),
+              "made-up stations."),
         "You can make a run of dates, add missing dates, round dates, change one part of each date, change the "
         "time zone, and work out the time followed from date columns.",
         "add_missing_dates() takes with_the=\"nearest\" to fill the new rows, and round_dates_in() takes "
@@ -6144,7 +6285,7 @@ PROGRAMS = {
         "It adds columns that look at the rows before: the value before, the change, a running total, a rolling "
         "average, a smoothed copy, and numbers for runs of the same value.",
         Step("Read the practice table",
-             "This reads the practice table shop: the sales and the customers of two shops on each day for 90 "
+             "This reads the practice table shop: the sales and the customers of two made-up shops on each day for 90 "
              "days. It keeps the date, the shop and the sales. Some sales are empty, and the words of this program "
              "need a value on each day, so it fills each empty sale with the median of all the sales.",
              "reading a table from a file (here, a file that comes with simplydata).",
@@ -6158,7 +6299,7 @@ PROGRAMS = {
     "pandas/13_summing_up": ProgramText(
         "It sums up a table: counts, averages, totals, the smallest and biggest values, the spread, percents, and "
         "the different values of a column.",
-        _read("marks", "the marks of 18 students in three subjects.", "Every step below only reads the table."),
+        _read("marks", "the made-up marks of 18 students in three subjects.", "Every step below only reads the table."),
         "You can count each value, find the average, total, smallest, biggest and standard deviation, the percent "
         "of rows that meet a condition, the number of different values, the values themselves and the most common "
         "one, for the whole table or for each group."),
@@ -6180,7 +6321,7 @@ PROGRAMS = {
     "pandas/15_groups_going_back_saving": ProgramText(
         "It works group by group, runs your own function, goes back and forward through the steps, makes a copy, "
         "saves the table to files, and hands it to plain Python.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can make one table for each group, run your own function on each group or on the whole table, undo "
         "a step and redo it, see every step, "
         "start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list. With a for "
@@ -6211,7 +6352,7 @@ PROGRAMS = {
     "simplydata/01_getting_help_seeing_packages": ProgramText(
         "It shows how to find your way in simplydata: every word, help on one word, the lessons, the packages that "
         "did the work, how much memory a word may use, and how to keep the words quiet for a while.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can list every word, get help on one word, open a lesson, see and cite the packages that did the work, "
         "let a word use more memory, and hide the answer sentences inside a block."),
     "simplydata/02_30_day_guide": ProgramText(
@@ -6226,7 +6367,7 @@ PROGRAMS = {
         "It reads a table on the fast engine, Polars, hands the table to other tools as Polars or pandas, and "
         "adds columns with the same words as on pandas.",
         Step("Read the table on the fast engine",
-             "This saves the practice table shop as a CSV file, and reads it back with fast=True, so the table runs "
+             "This saves the practice table shop (two made-up shops) as a CSV file, and reads it back with fast=True, so the table runs "
              "on Polars. A CSV file keeps dates as text, so turn_into_dates() makes them dates again. The words you "
              "use do not change.",
              "reading a table from a file into a Polars table.",
@@ -6238,13 +6379,13 @@ PROGRAMS = {
     "duckdb/01_asking_table_questions_sql": ProgramText(
         "It asks questions in SQL, the language of databases: first of a table, then of a file.",
         _read("river", "the water level and the nitrate of a river, measured every day for two years at two "
-              "stations."),
+              "made-up stations."),
         "You can ask a table a question in SQL, where the table is called data, and ask a file a question without "
         "reading it first. A query may only read: it never writes a file or opens a web address."),
     "seaborn/01_first_charts_bars_lines": ProgramText(
         "It makes the first charts: it starts a chart from a table or from a list of numbers, and draws bars, "
         "lines and dots.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can start a chart from a table, from the table itself or from a list of numbers, draw bars, lines and "
         "dots, give each group its own colour, and save the picture."),
     "seaborn/02_charts_how_values_spread": ProgramText(
@@ -6254,13 +6395,13 @@ PROGRAMS = {
     "seaborn/03_charts_sum_up_data": ProgramText(
         "It draws charts that sum up the data: bars of other summaries and with error bars, counts, smooth "
         "curves, shares, every value, group averages, what a line leaves over, and every pair of columns.",
-        _read("marks", "the marks of 18 students in three subjects."),
+        _read("marks", "the made-up marks of 18 students in three subjects."),
         "You can choose what a bar stands for, add error bars, count rows, draw density curves, cumulative "
         "shares, every value, rug lines, group averages, residuals, and every pair of number columns at once."),
     "seaborn/04_colours_shapes_legends": ProgramText(
         "It chooses colours and shapes, for one chart or for every chart, and places and adds to the legend.",
         Step("Read the practice table",
-             "This reads the practice table island: the height of the ground at each point of a map, east and "
+             "This reads the practice table island: the height of the ground at each point of a made-up map, east and "
              "north. Then it puts each point into a group, sea below 0 and land from 0, so the charts have groups "
              "to colour.",
              "reading a table from a file (here, a file that comes with simplydata).",
@@ -6281,19 +6422,19 @@ PROGRAMS = {
     "matplotlib/01_starting_showing_saving_reading": ProgramText(
         "It draws a first chart, shows it, saves it, gives it a size and a look, and then reads back what was "
         "drawn: the numbers, the text, the axes and the look.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can show and save a chart, choose its size and its look, read back the numbers, the text, the axes "
         "and the look it drew, say in words what it shows, and hand it to matplotlib."),
     "matplotlib/02_going_back_copies_drawing": ProgramText(
         "It takes steps back and puts them back, copies a chart, starts it again, draws a line round the page "
         "and draws onto a matplotlib figure.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can undo and redo a step, copy a chart, start it again, draw a border round the page, and draw a "
         "chart onto a matplotlib figure that already exists."),
     "matplotlib/03_words_on_chart": ProgramText(
         "It writes the words of a chart: the title, a small title, a caption, the names of the axes, a note, names "
         "beside dots, numbers on bars and a letter in the corner, and it changes the size and the font of the text.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can write and hide a title, write a small title, a caption, the names of the axes and a note, write a "
         "name beside each dot and the value on each bar, add a panel letter, and choose the size and the font of "
         "the text."),
@@ -6306,12 +6447,12 @@ PROGRAMS = {
     "matplotlib/05_ticks_labels_shape_chart": ProgramText(
         "It chooses where the ticks go and how their numbers are written, turns the names along the axes, colours "
         "the frame, and changes the shape of the chart.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can place the ticks, write their numbers your way, turn the names along the axes, colour the frame, "
         "make a chart square, and keep one unit the same length on both axes."),
     "matplotlib/06_showing_hiding_ticks_frame": ProgramText(
         "It hides and shows the ticks, the small ticks and the frame of a chart. Each word has its opposite.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can hide and show the ticks of each axis, add and remove small ticks, and hide and show the frame. "
         "Each show_ word has a hide_ word, so you can always go back."),
     "matplotlib/07_grid_lines_legend_background": ProgramText(
@@ -6329,7 +6470,7 @@ PROGRAMS = {
     "matplotlib/09_more_kinds_chart_shapes": ProgramText(
         "It draws more kinds of chart: a pie, areas, sticks, event lines, a band, a round chart and a timeline, "
         "and it draws shapes and arrows on a chart.",
-        _read("fruit", "how many pieces of each fruit two shops sold each day, and at what price."),
+        _read("fruit", "how many pieces of each fruit two made-up shops sold each day, and at what price."),
         "You can draw a pie, areas, sticks, short event lines, a band, a round chart and bars from a start to an "
         "end, mark places with a rectangle, a circle, an oval or a shape, draw an arrow, and join dots into "
         "triangles."),
@@ -6407,7 +6548,7 @@ PROGRAMS = {
         "that pass, check whether any or all pass, and check whether two lists are the same."),
     "numpy/08_summing_up_list": ProgramText(
         "It sums up a list of numbers with the usual measures, and does the same on a column of the table.",
-        _read("fruit", "how many pieces of each fruit two shops sold each day, and at what price."),
+        _read("fruit", "how many pieces of each fruit two made-up shops sold each day, and at what price."),
         "You can find the average, median, total, smallest, biggest, standard deviation, a percentile, the number "
         "of different values and the most common one, several measures at once, and the median and a percentile "
         "of a column."),
@@ -6485,7 +6626,7 @@ PROGRAMS = {
     "scipy/03_summaries_intervals_correlation_z": ProgramText(
         "It finds several summaries at once, an interval for any summary, how strongly two columns go together, "
         "and z-scores.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can find several summaries at once, an interval for a summary of a column or a list, the correlation "
         "of two columns or two lists, and the z-score of each number."),
     "scipy/04_fitting_lines_curves": ProgramText(
@@ -6528,13 +6669,13 @@ PROGRAMS = {
     "scipy/10_fitting_distribution_random_numbers": ProgramText(
         "It fits a distribution to numbers, draws and checks the fit, finds the best distribution, makes random "
         "numbers, and finds a parameter from a chance.",
-        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        _read("marks", "the made-up marks of 18 students in 3 subjects, with the hours each studied and their height."),
         "You can fit a distribution, draw it over a histogram, check the shape with Q-Q dots, compare "
         "distributions, make random numbers, find the distribution of the best value, and find a parameter that "
         "gives a chance."),
     "scipy/11_distances_between_rows_clusters": ProgramText(
         "It finds how different the rows are from each other, sorts them into groups and draws the cluster tree.",
-        _read("meadow", "30 made-up plots in two fields, with the count of 10 kinds of plants in each plot."),
+        _read("meadow", "30 made-up plots in three fields, with the count of 10 kinds of plants in each plot."),
         "You can find the distances between rows and to the rows of another table, sort rows into clusters, and "
         "draw the cluster tree."),
     "scipy/12_places_directions_spread_out": ProgramText(
@@ -6599,13 +6740,15 @@ PROGRAMS = {
     "statsmodels/01_explaining_one_column_others": ProgramText(
         "It explains one column by others with a model, adds the values the model expects, checks the model, finds "
         "the rows that pull it, and compares two models.",
-        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
+        _read("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+              "school."),
         "You can explain a column by others, add the predicted values, check the model, see the rows that pull it "
         "most, and compare a smaller model with a bigger one."),
     "statsmodels/02_pairs_groups_spreads_percents": ProgramText(
         "It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution "
         "to a column, and finds likely values for readings below a limit.",
-        _read("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from school."),
+        _read("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+              "school."),
         "You can compare every pair of groups, compare spreads, compare a percent with a number, fit a distribution "
         "to a column, and find likely values for readings below a detection limit."),
     "statsmodels/03_risks_rates_agreement_many": ProgramText(
@@ -6631,7 +6774,7 @@ PROGRAMS = {
     "statsmodels/06_principal_components_many_you": ProgramText(
         "It turns many columns into a few principal components, and plans a study: how many it needs and what "
         "chance it has.",
-        _read("meadow", "30 made-up plots in two fields, with the count of 10 kinds of plants in each plot."),
+        _read("meadow", "30 made-up plots in three fields, with the count of 10 kinds of plants in each plot."),
         "You can add principal components and see what each holds, find how many a study needs, and find its "
         "chance of finding a difference."),
     "sympy/01_formula_its_parts": ProgramText(
@@ -6704,7 +6847,7 @@ PROGRAMS = {
         "It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap "
         "p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the "
         "biggest spread by the smallest.",
-        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+        _read_r("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
                 "school."),
         "You can compare trimmed averages in two-way, ANCOVA, bootstrap, repeated and mixed designs, find the "
         "correlation of two hidden scales behind ordered answers, and run Hartley's test of spreads."),
@@ -6712,7 +6855,7 @@ PROGRAMS = {
         "It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and "
         "count outcomes, finds each school's level and the schools that pull the model, then compares the same "
         "patients over three weeks.",
-        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+        _read_r("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
                 "school."),
         "You can fit a mixed model, with own slopes, nested or crossed groups, safer tests, model comparisons and "
         "yes/no or count outcomes, see each group's level and the groups that pull the model, and compare "
@@ -6720,29 +6863,29 @@ PROGRAMS = {
     "r_mixed_models/02_model_averages_unequal_spread": ProgramText(
         "It finds the average of each class with other columns allowed for, and fits models where the spread "
         "changes or neighbouring rows are alike.",
-        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+        _read_r("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
                 "school."),
         "You can find model averages and compare them in pairs, against the first group or within other groups, "
         "follow them along a number column, and allow for unequal spread and for neighbours that are alike."),
     "r_more_models/01_counts_many_zeros_shares": ProgramText(
         "It explains counts with many zeros, a choice between groups, a share, the high values of a column, and "
         "curves, including one that repeats every year.",
-        _read_r("meadow", "30 plots in three fields, some grazed, with the number of each kind of plant."),
+        _read_r("meadow", "30 made-up plots in three fields, some grazed, with the number of each kind of plant."),
         "You can choose a model for counts with many zeros, for groups and for shares, use robust standard errors, "
         "fit a line for a percentile, and let a column follow a curve, also one that repeats."),
     "r_more_models/02_choosing_columns_checking_model": ProgramText(
         "It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models "
         "when some cells are empty.",
-        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+        _read_r("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
                 "school."),
         "You can let the lasso choose columns, check a model on rows it did not see, get better intervals and an "
         "ANOVA table, check the columns, find the best power, and work with empty cells by multiple imputation."),
     "r_more_models/03_lines_two_methods_lines": ProgramText(
         "It fits a dose-response curve, a line that bends and a named curve, then lines for comparing two "
         "measuring devices.",
-        _read_r("toxicity", "seedlings grown in dishes with more and more of three chemicals, and the length of "
-                            "their roots."),
-        "You can find the dose that halves an effect and draw its curve, fit a line that bends or a named curve, "
+        _read_r("toxicity", "made-up seedlings grown in dishes with more and more of two chemicals, A and B, and "
+                            "the length of their roots."),
+        "You can find the dose that gives half of an effect and draw its curve, fit a line that bends or a named curve, "
         "and compare two methods with Deming, Passing-Bablok and major axis lines."),
     "r_bayesian/01_bayes_factors_everyday_tests": ProgramText(
         "It gives Bayes factors and credible intervals for the everyday tests: two averages, before and after, one "
@@ -6754,7 +6897,7 @@ PROGRAMS = {
     "r_bayesian/02_bayesian_models": ProgramText(
         "It fits Bayesian models, also for pupils in schools, and checks them against the data and against the "
         "priors.",
-        _read_r("school", "180 pupils in 12 schools, with their hours of study, sleep, marks and days away from "
+        _read_r("school", "180 made-up pupils in 12 schools, with their hours of study, sleep, marks and days away from "
                 "school."),
         "You can fit a Bayesian model, with groups too, read its credible intervals and priors, and check the "
         "model and its priors with new made-up data."),
@@ -6775,21 +6918,21 @@ PROGRAMS = {
     "r_agreement/03_hidden_factors_behind_many": ProgramText(
         "It finds the hidden abilities behind nine tests, in several ways, then checks a plan of which tests belong "
         "to which ability.",
-        _read_r("ability_tests", "301 pupils of two schools with their scores in nine tests of seeing shapes, "
-                                 "words and speed."),
+        _read_r("ability_tests", "301 made-up pupils of two schools with their scores in nine tests of seeing "
+                                 "shapes, words and speed."),
         "You can find hidden factors, choose how many, how to rotate them and how to find them, and check a plan "
         "of factors, also with a path between two of them."),
     "r_epidemiology/01_rates_age_attributable_fractions": ProgramText(
         "It finds death rates as if every county had the same ages, compares observed and expected deaths and two "
         "rates, finds attributable fractions, and compares groups made alike.",
-        _read_r("deaths_by_age", "made-up deaths and person-years in two counties, by age band."),
+        _read_r("deaths_by_age", "made-up deaths and person-years in four counties, by age band."),
         "You can standardise rates directly and indirectly, compare two rates from counts, find attributable "
-        "fractions, and weight groups so they are alike before you compare them."),
+        "fractions, and weight groups so they are more alike, and check it, before you compare them."),
     "r_epidemiology/02_combining_studies_into_one": ProgramText(
         "It combines trials of a vaccine into one answer in several ways, compares groups of trials, and draws the "
         "funnel and forest plots.",
-        _read_r("bcg", "13 trials of the BCG vaccine against tuberculosis, with the cases among the vaccinated and "
-                       "the unvaccinated."),
+        _read_r("bcg", "13 made-up trials of the BCG vaccine against tuberculosis, with the cases among the vaccinated "
+                       "and the unvaccinated. The numbers are not real results."),
         "You can combine studies with random effects or Mantel-Haenszel, choose the interval, compare groups of "
         "studies, and draw funnel and forest plots."),
     "r_survival/01_survival_curves_models": ProgramText(
@@ -6828,16 +6971,17 @@ PROGRAMS = {
     "r_planning_surveys/03_survey_answers_weights": ProgramText(
         "It tells simplydata how a sample of schools was drawn, then counts, averages, totals, percentiles, "
         "percents, tests and a model all use that design.",
-        _read_r("sampled_schools", "200 schools drawn from the schools of an area by type, each with a weight, "
-                                   "its scores and its pupils."),
+        _read_r("sampled_schools", "200 made-up schools drawn from the schools of an area by type, each with a "
+                                   "weight, its scores and its pupils."),
         "You can set a survey design once and then use the everyday words, which give answers for the whole "
         "population with the right standard errors."),
     "r_ecology/01_diverse_each_sample": ProgramText(
         "It finds how diverse each sample is, draws richness curves, makes log ratios and finds distances between "
         "samples.",
         Step("Read the practice table and name the gene columns",
-             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
-             "three sites. The list genes names the count columns, so the next steps can use it.",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four "
+             "sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The list genes names the count "
+             "columns, so the next steps can use it.",
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("resistome")\n'
              'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
@@ -6848,35 +6992,47 @@ PROGRAMS = {
         "Aitchison distance between samples."),
     "r_ecology/02_maps_samples": ProgramText(
         "It makes maps of the samples in several ways, finds clusters and finds the axes that separate the sites.",
-        Step("Read the practice table and name the gene columns",
-             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
-             "three sites. The list genes names the count columns.",
+        Step("Read the practice table and turn the counts into shares",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four "
+             "sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The samples got very different "
+             "numbers of reads, so in a copy each count becomes its share of its own sample. Otherwise samples would "
+             "look different only because they were read more or less.",
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("resistome")\n'
              'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
              '"aadA", "mphA",\n'
-             '         "vanA", "mcr1"]',
+             '         "vanA", "mcr1"]\n'
+             "shares = table.make_copy()\n"
+             'shares.add_row_summary_column("total", columns=genes, show="total")\n'
+             "for gene in genes:\n"
+             '    shares.change_column(gene, f"{gene} / total")',
              who="pandas"),
-        "You can map samples with principal coordinates, NMDS and correspondence analysis, find clusters with an "
-        "ecology distance, and find the axes that separate groups."),
+        "You can turn counts into shares, map samples with principal coordinates, NMDS and correspondence analysis, "
+        "find clusters with an ecology distance, and find the axes that separate groups."),
     "r_ecology/03_groups_differ_make_up": ProgramText(
         "It tests whether the sites differ in their genes, finds the genes that make the difference, and relates "
         "the make-up to the water.",
-        Step("Read the practice table and name the gene columns",
-             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
-             "three sites. The list genes names the count columns.",
+        Step("Read the practice table and turn the counts into shares",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four "
+             "sites: hospital effluent, a treatment plant, a harbour and fjord sediment. The samples got very different "
+             "numbers of reads, so in a copy each count becomes its share of its own sample. Otherwise samples would "
+             "look different only because they were read more or less.",
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("resistome")\n'
              'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
              '"aadA", "mphA",\n'
-             '         "vanA", "mcr1"]',
+             '         "vanA", "mcr1"]\n'
+             "shares = table.make_copy()\n"
+             'shares.add_row_summary_column("total", columns=genes, show="total")\n'
+             "for gene in genes:\n"
+             '    shares.change_column(gene, f"{gene} / total")',
              who="pandas"),
         "You can compare the make-up of groups with PERMANOVA and ANOSIM, find the genes behind a difference, "
         "use log ratios, explain the make-up by other columns, and run a Mantel test."),
     "r_places_extremes/01_100_year_sea_level": ProgramText(
         "It finds the 100-year sea level, fits the extreme value distributions, and chooses a threshold for heavy "
         "rain.",
-        _read_r("sea_levels", "the highest sea level of each year at one place, in metres."),
+        _read_r("sea_levels", "the made-up highest sea level of each year at one place, in metres."),
         "You can find return levels, fit the GEV and generalised Pareto distributions, and choose a threshold for "
         "extremes."),
     "r_places_extremes/02_directions_nearby_places": ProgramText(
@@ -6886,7 +7042,8 @@ PROGRAMS = {
         "You can test directions on a circle, measure how alike nearby places are in several ways, and find and "
         "draw a variogram."),
     "r_time_series/01_trend_steadiness_change_points": ProgramText(
-        "It tests a series of monthly visitors for a trend, for steadiness and for change points, and smooths it.",
+        "It tests a series of monthly visitors for a trend and for steadiness, finds the day a river changed, and smooths "
+        "a series.",
         _read_r("visitors", "made-up monthly visitors to two museums over 12 years."),
         "You can test for a trend and for steadiness, find change points, and smooth a series with LOESS and with "
         "a spline."),

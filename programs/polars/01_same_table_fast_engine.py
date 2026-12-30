@@ -16,9 +16,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the table on the fast engine
-# This saves the practice table shop as a CSV file, and reads it back with fast=True, so the table runs on
-# Polars. A CSV file keeps dates as text, so turn_into_dates() makes them dates again. The words you use do
-# not change.
+# This saves the practice table shop (two made-up shops) as a CSV file, and reads it back with fast=True, so
+# the table runs on Polars. A CSV file keeps dates as text, so turn_into_dates() makes them dates again. The
+# words you use do not change.
 # Polars job: reading a table from a file into a Polars table.
 table = sdata.get_example("shop")
 table.save("shop.csv")

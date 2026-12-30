@@ -15,8 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what
-# price.
+# This reads the practice table fruit: how many pieces of each fruit two made-up shops sold each day, and at
+# what price.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fruit")
 table.show_first_rows(3)

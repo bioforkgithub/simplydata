@@ -15,8 +15,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table and name the gene columns
-# This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from three
-# sites. The list genes names the count columns, so the next steps can use it.
+# This reads the practice table resistome: made-up counts of 14 resistance genes in samples from four sites:
+# hospital effluent, a treatment plant, a harbour and fjord sediment. The list genes names the count columns,
+# so the next steps can use it.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("resistome")
 genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", "aadA", "mphA",
@@ -35,6 +36,7 @@ table.show_first_rows(3)
 # R (vegan) job: rarefaction curves (rarecurve).
 chart = sdata.chart(table)
 chart.draw_richness_curves(columns=genes)
+chart.save("richness_curves.png")
 
 # ---- Step 4: Log ratios for counts that are parts of a whole
 # Gene counts depend on how many reads a sample got. The centred log ratio compares each gene with the others

@@ -90,9 +90,9 @@ dots.draw_side_histograms()
 dots.save("side.png")
 
 # ---- Step 11: Draw answers on a scale
-# Answers such as "agree" or "disagree" need their own chart. This reads the practice table of course feedback
-# and draws one bar for each question, with the middle answer in the centre. in_order= gives the answers from
-# the lowest to the highest.
+# Answers such as "agree" or "disagree" need their own chart. This reads the practice table of made-up course
+# feedback and draws one bar for each question, with the middle answer in the centre. in_order= gives the
+# answers from the lowest to the highest.
 # matplotlib job: drawing diverging bars of Likert answers.
 feedback = sdata.get_example("course_feedback")
 answers = sdata.chart(feedback)

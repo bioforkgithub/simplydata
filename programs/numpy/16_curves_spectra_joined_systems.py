@@ -32,8 +32,8 @@ chart.fit_curve(of_degree=2, show_equation=True)
 chart.save("curve.png")
 
 # ---- Step 3: Find the cycles in a column
-# find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two museums in
-# each month of 12 years. The strongest cycle repeats every 12 months: the year.
+# find_spectrum_of() finds which cycles a column holds over time. This reads the visitors of two made-up
+# museums in each month of 12 years. The strongest cycle repeats every 12 months: the year.
 # SciPy job: finding the frequencies of a series (Fourier transform).
 visitors = sdata.get_example("visitors")
 visitors.find_spectrum_of("visitors", sorted_by="month", for_each_group_in="museum")

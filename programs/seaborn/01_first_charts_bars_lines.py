@@ -15,7 +15,7 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in three subjects.
+# This reads the practice table marks: the made-up marks of 18 students in three subjects.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -54,7 +54,7 @@ chart.save("bars.png")
 
 # ---- Step 6: Draw lines
 # Lines suit values that follow each other, such as months. So this step reads a second practice table,
-# weather, and draws one line of temperatures for each city.
+# weather (made-up cities), and draws one line of temperatures for each city.
 # seaborn job: drawing lines through the values in order (a line plot).
 weather = sdata.get_example("weather")
 chart = sdata.chart(weather)

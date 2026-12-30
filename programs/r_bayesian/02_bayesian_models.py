@@ -15,8 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
-# days away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their hours of study, sleep,
+# marks and days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -39,7 +39,9 @@ check = table.check_model_of("marks", using=["hours", "breakfast"], test_method=
 check.save("predictive_check.png")
 
 # ---- Step 5: Check the priors before the data
-# show="prior check" makes marks from the priors alone. They should be possible marks, not wild ones.
+# show="prior check" makes marks from the priors alone. Marks go from 0 to 100, but the picture also has marks
+# far below 0 and above 100, so these wide default priors do not know what a mark can be. With 180 pupils the
+# data count far more than the priors; with few rows they would not.
 # R (rstanarm, posterior) job: the prior predictive check (stan_glm with prior_PD).
 prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",
                              show="prior check")

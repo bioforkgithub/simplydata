@@ -66,7 +66,7 @@ print(height)
 block.find_average(over="north").show()
 
 # ---- Step 9: Take away the usual value of each month
-# This reads the visitors of two museums each month and makes a block by museum and month.
+# This reads the visitors of two made-up museums each month and makes a block by museum and month.
 # turn_into_change_from_average(in_each="month") takes the average of all Januaries from each January, and so
 # on, so the numbers say how far each month was from usual.
 # xarray job: computing anomalies (groupby month minus the monthly mean).

@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their hours of study, sleep, marks and
-# days away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their hours of study, sleep,
+# marks and days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -53,7 +53,8 @@ table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2")
 # The pictures check the model, and each column gets a variance inflation factor. A big one means the column
 # is closely linked with the others.
 # R (car) job: variance inflation factors (vif).
-table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
+checks = table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
+checks.save("column_checks.png")
 
 # ---- Step 8: The best power for a model
 # using= finds the power of the marks that makes the leftovers of the model closest to a bell shape.

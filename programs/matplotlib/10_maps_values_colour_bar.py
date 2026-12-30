@@ -90,9 +90,9 @@ hexes.save("hexagons.png")
 sdata.pick_colours_with_sliders(kind="dark")
 
 # ---- Step 11: Draw bands that flow
-# A Sankey diagram shows how an amount splits up. This reads the fruit table and keeps the market stall,
-# because the diagram grows from one place. Each band goes from the stall to a fruit and is as wide as the
-# number sold.
+# A Sankey diagram shows how an amount splits up. This reads the made-up fruit table and keeps the market
+# stall, because the diagram grows from one place. Each band goes from the stall to a fruit and is as wide as
+# the number sold.
 # matplotlib job: drawing a Sankey diagram.
 fruit = sdata.get_example("fruit")
 fruit.keep_rows_where("shop", is_equal_to="Market stall")

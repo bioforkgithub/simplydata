@@ -15,8 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table sampled_schools: 200 schools drawn from the schools of an area by type, each
-# with a weight, its scores and its pupils.
+# This reads the practice table sampled_schools: 200 made-up schools drawn from the schools of an area by
+# type, each with a weight, its scores and its pupils.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("sampled_schools")
 table.show_first_rows(3)

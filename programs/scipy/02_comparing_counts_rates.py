@@ -22,9 +22,11 @@ table = sdata.get_example("clinic")
 table.show_first_rows(3)
 
 # ---- Step 2: Compare counts between groups
-# Are infections more common in one ward? This counts the yes and no answers in each ward and tests the
-# difference.
+# Are infections more common in one ward? The counts show 30 of 100 patients in ward B and 20 of 100 in ward
+# A, and the test says how often chance alone would make such a difference.
 # SciPy job: a chi-square test on a table of counts (chi2_contingency).
+counts = table.count_each("infected", for_each_group_in="ward")
+counts.show()
 table.compare_counts_of("infected", for_each_group_in="ward")
 
 # ---- Step 3: Compare counts with the shares you expect

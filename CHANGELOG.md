@@ -19,6 +19,22 @@ tests/test_s3a3_checking.py.
 - The job lines name the package that does the job: pandas reads the tables in every chapter, undo() is simplydata's own.
 - Wind is in km/h; the arrow is inside its chart; the forest plot shows studies; the yearly cycle comes from 12 years of data.
 - Steps that asked for a table now show it, and charts drawn over their own data or legend have room.
+- Here too, every made-up practice table is called made-up at its first use.
+
+### Fixed: "Understanding 103 Packages", chapters 8 to 21 (2026-12-30)
+
+- `explain()` with `robust_errors=` no longer says, for counts that vary more than a Poisson model allows, that the
+  intervals are too narrow: robust errors allow for that, and the note now says so.
+- `formula.find_turning_points()` calls a point such as 0 of `x**3` a flat step in its sentence, not a turning point.
+  The table it gives back is the same.
+- Every made-up practice table is called made-up at its first use, also the vaccine trials, the sea levels, the job
+  course, the ability tests and the sampled schools.
+- Every step that draws saves its picture, and the book shows it: 18 pictures more, among them two maps of samples.
+- The gene counts are turned into shares before samples are compared, so the maps no longer follow the number of reads.
+- Methods are shown on data that suit them: change points on a river, a forecast test without the shared season,
+  chances checked on new patients, tests of spread and outliers on bell-shaped values, neighbours on months.
+- The text says what a p-value is, when groups made alike are still not alike, that the default priors allow impossible
+  marks, and what the numbers of a step do not show. Answers that were only described are now printed.
 
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 

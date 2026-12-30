@@ -32,8 +32,8 @@ table.find_agreement_between("device_a", "device_b")
 table.find_agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")
 
 # ---- Step 4: Another form of the ICC
-# checking_for="consistency" asks whether the devices rank the patients the same way, even if one reads
-# higher.
+# checking_for="consistency" asks whether the gap between the two devices stays the same from patient to
+# patient, even if one always reads higher.
 # R (psych) job: the intraclass correlation in its consistency form (ICC).
 table.find_agreement_between("device_a", "device_b", checking_for="consistency")
 
@@ -48,6 +48,7 @@ table.find_limits_of_agreement("device_a", "device_b")
 # R (BlandAltmanLeh) job: the Bland-Altman plot, for the chart (bland.altman.stats).
 chart = sdata.chart(table)
 chart.draw_difference_dots(first="device_a", second="device_b")
+chart.save("device_differences.png")
 
 # ---- Step 7: Is a questionnaire reliable
 # Five questions should measure the same thing. Cronbach's alpha says how well they hang together.

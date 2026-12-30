@@ -27,7 +27,8 @@ table.show_first_rows(3)
 # place between the labels.
 # SciPy job: interpolation on a grid of labels (interpn).
 block = sdata.number_block(table, directions_named=["east", "north"], values="height")
-block.find_values_at(east=6.5, north=7.5)
+height = block.find_values_at(east=6.5, north=7.5)
+sdata.number_list([height]).show()
 
 # ---- Step 3: Smooth a block
 # over= names the directions to smooth along. Each number becomes the average of the 3 by 3 numbers round it.

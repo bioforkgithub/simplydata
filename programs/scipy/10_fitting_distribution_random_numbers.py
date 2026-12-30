@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
-# their height.
+# This reads the practice table marks: the made-up marks of 18 students in 3 subjects, with the hours each
+# studied and their height.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
@@ -46,7 +46,8 @@ chart.draw_qq_dots("marks")
 chart.save("marks_qq.png")
 
 # ---- Step 5: Which distribution fits best
-# This fits several distributions to the marks and puts them in order: the smallest AIC fits best.
+# This fits several distributions to the marks and puts the one with the smallest AIC first. A difference in
+# AIC below 2, as between the first two here, is too small to choose between them.
 # SciPy job: fitting several distributions by maximum likelihood (fit).
 table.compare_distributions_for("marks")
 
