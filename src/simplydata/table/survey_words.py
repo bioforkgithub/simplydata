@@ -267,6 +267,17 @@ class SurveyWords:
             frame = pl.from_pandas(frame)
         return self._new_table(nw.from_native(frame, eager_only=True))
 
+    def _survey_empty_note(self, column, group, empty):
+        """The sentence for groups (or a whole column) without a filled value: their cells stay empty."""
+        if not empty:
+            return
+        from .stat_tests import _list_words
+
+        where = "" if group is None else (f' in the group{"s" * (len(empty) != 1)} '
+                                          + _list_words(f'"{name}"' for name in empty))
+        print(f'Note: "{column}" has no filled value{where}, so nothing is known there and the answer is left empty '
+              "(R survey would give 0).")
+
     # ------------------------------------------------------------------ summaries
     def _survey_summary(self, word, what, column, for_each_group_in=None, percent=None, label=None):
         """find_average_of / find_total_of / find_median_of / find_percentile_of under a survey design."""
@@ -288,14 +299,17 @@ class SurveyWords:
                      f"{name} 95 % CI high": found["high"], "degrees of freedom": [found["df"]] * len(found["est"])})
         r_name = {"mean": "svymean", "total": "svytotal", "quantile": 'svyquantile(qrule = "math")'}[what]
         print(self._survey_header())
-        lines = [f"{'' if group is None else found['grp'][i] + ': '}{_say(found['est'][i])} (95 % CI "
-                 f"{_say(found['low'][i])} to {_say(found['high'][i])})" for i in range(len(found["est"]))]
+        lines = [("" if group is None else found["grp"][i] + ": ") + (
+                 "empty" if found["grp"][i] in found["empty"] else
+                 f"{_say(found['est'][i])} (95 % CI {_say(found['low'][i])} to {_say(found['high'][i])})")
+                 for i in range(len(found["est"]))]
         where = "" if group is None else f' for each group of "{group}"'
         print(f'The population {label} of "{column}"{where}: ' + "; ".join(lines[:8])
               + (" ..." if len(lines) > 8 else "") + ".")
         how = ("Woodruff's interval" if what == "quantile" else "t interval")
         print(f"Method: R survey::{r_name}{' with svyby()' if group else ''}; {how} on the design's "
               f"{found['df']:g} degrees of freedom (survey's own confint() uses the normal curve).")
+        self._survey_empty_note(column, group, found["empty"])
         return self._survey_table(data)
 
     def _survey_percent(self, word, column, hits, counted, words, for_each_group_in=None):
@@ -311,13 +325,16 @@ class SurveyWords:
         est, low, high, se = (found[k] * 100 for k in ("est", "low", "high", "se"))
         print(self._survey_header())
         where = "" if group is None else f' in each group of "{group}"'
-        lines = [f"{'' if group is None else found['grp'][i] + ': '}{_say_percent(est[i])} (95 % CI "
-                 f"{_say_percent(low[i])} to {_say_percent(high[i])})" for i in range(len(est))]
+        lines = [("" if group is None else found["grp"][i] + ": ") + (
+                 "empty" if found["grp"][i] in found["empty"] else
+                 f"{_say_percent(est[i])} (95 % CI {_say_percent(low[i])} to {_say_percent(high[i])})")
+                 for i in range(len(est))]
         print(f'"{column}" {words} in this percent of the population{where}: ' + "; ".join(lines[:8])
               + (" ..." if len(lines) > 8 else "") + ".")
         print(f'Method: R survey::svyciprop(method = "logit"){" with svyby()" if group else ""}: the interval is worked '
               f"out on the log-odds scale, so it stays between 0 and 100 %, on the design's {found['df']:g} degrees of "
               "freedom.")
+        self._survey_empty_note(column, group, found["empty"])
         data = {} if group is None else {group: found["grp"]}
         data.update({"percent": est, "standard error": se, "percent 95 % CI low": low, "percent 95 % CI high": high,
                      "degrees of freedom": [found["df"]] * len(est)})
@@ -363,6 +380,7 @@ class SurveyWords:
     # ------------------------------------------------------------------ models and tests
     def _survey_explain(self, column, using, outcome):
         from . import survey_r
+        from .stat_tests import _essentially_constant, _is_gap, _spreads
         from .summaries import _p_clause, _say_number
 
         word = "explain"
@@ -395,6 +413,9 @@ class SurveyWords:
                 raise SimplydataError(f'outcome="yes or no" needs "{column}" to hold yes/no, 1/0 or True/False; make such '
                                       f'a column first with add_column.\nFor example:  '
                                       'table.explain("met_target", using=["free_meals"], outcome="yes or no")')
+            if len(set(y[~np.isnan(y)])) == 1:  # as the ordinary explain()
+                raise SimplydataError(f'outcome="yes or no" needs "{column}" to hold exactly 2 different values; it has '
+                                      f'only "{seen[0]}".')
         else:
             y = self._survey_values(column)
         values = []
@@ -402,8 +423,17 @@ class SurveyWords:
             if self._frame.schema[u].is_numeric():
                 values.append(self._frame[u].cast(nw.Float64).to_numpy())
             else:
-                values.append(np.array([None if v is None else str(v) for v in self._frame[u].to_numpy()],
+                values.append(np.array([None if _is_gap(v) else str(v) for v in self._frame[u].to_numpy()],
                                        dtype=object))
+        if outcome != "yes or no":
+            used = ~np.isnan(y)
+            for v in values:
+                used &= np.array([k is not None for k in v]) if v.dtype == object else ~np.isnan(v)
+            if used.any():
+                if _spreads([column], [y[used]]) == [0]:
+                    raise SimplydataError(f'Every value of "{column}" is the same in the rows used, so there are no '
+                                          "differences to explain. Check the data.")
+                _essentially_constant(f'The values of "{column}" are', y[used])
         found = survey_r.glm(design, len(self._frame), y, using, values, family)
         print(self._survey_header())
         print(f'A survey-weighted {model} of "{column}" from {", ".join(using)} ({found["n"]} rows; R '
@@ -411,17 +441,14 @@ class SurveyWords:
         effect = {"gaussian": "change in " + column, "quasibinomial": "change in the log odds of yes",
                   "quasipoisson": "change in the log of the count"}[family]
         # text columns: R names each term column + level, against the first level in sorted order (R's factor)
-        text = {u: sorted({str(v) for v in vals if v is not None}) for u, vals in zip(using, values)
+        first = {u: min(str(v) for v in vals if v is not None) for u, vals in zip(using, values)
                 if vals.dtype == object}
         for i, term in enumerate(found["term"]):
             if term == "(Intercept)":
                 continue
             name = term.strip("`")
-            per = "per unit"
-            for u, levels in text.items():
-                if name.startswith(u) and name[len(u):] in levels[1:]:
-                    per = f"for {u} {name[len(u):]} against {levels[0]}"
-                    break
+            u, level = found["from"][i]
+            per = f"for {u} {level} against {first[u]}" if u in first else "per unit"
             print(f"  {name}: {_say_number(found['est'][i])} {effect} {per} (95 % CI "
                   f"{_say_number(found['low'][i])} to {_say_number(found['high'][i])}); "
                   + _p_clause(found["p"][i], if_none=f"{name} had no link to {column} in the population"))
@@ -433,6 +460,7 @@ class SurveyWords:
 
     def _survey_compare_averages(self, column, for_each_group_in):
         from . import survey_r
+        from .stat_tests import _essentially_constant, _spreads
         from .summaries import _p_sentence, _say_number
 
         word = "compare_averages_of"
@@ -450,6 +478,15 @@ class SurveyWords:
             raise SimplydataError(f'Under a survey design, compare_averages_of() compares two groups; "{group}" has '
                                   f"{len(kinds)}. For more groups use table.explain(\"{column}\", using=[\"{group}\"]).")
         y = self._survey_values(column)
+        arrays = [y[(g == k) & ~np.isnan(y)] for k in kinds]
+        for k, v in zip(kinds, arrays):
+            if not len(v):
+                raise SimplydataError(f'The group "{k}" has no filled "{column}", so its average cannot be compared with '
+                                      "the other group's. Check the data.")
+        if _spreads(kinds, arrays) == [0, 0]:
+            raise SimplydataError(f'Every value is the same within "{kinds[0]}" and "{kinds[1]}", so a test on averages '
+                                  "cannot measure the spread there. Check the data.")
+        _essentially_constant(f'The values within "{kinds[0]}" and within "{kinds[1]}" are', *arrays)
         found = survey_r.ttest(design, len(self._frame), y, g)
         first, second = found["levels"]
         print(self._survey_header())

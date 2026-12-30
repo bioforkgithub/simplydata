@@ -466,3 +466,126 @@ def test_long_scales_never_repeat_a_colour_next_to_another():
     for k in range(3, 12):
         colours = answer_colours(k)
         assert all(a != b for a, b in zip(colours, colours[1:])), k
+
+
+# ---------------------------------------------------------------- survey answers on unusual data
+def _survey(data, fast, **more):
+    t = sdata.table(pd.DataFrame({**data, **more}), fast=fast)
+    t.use_survey_design(weights="w")
+    return t
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_a_survey_group_without_values_stays_empty(needs_r, capsys, fast):
+    rng = np.random.default_rng(3)
+    data = {"y": rng.normal(20, 4, 30), "g": np.repeat(["a", "b", "c"], 10), "w": rng.uniform(1, 5, 30)}
+    data["y"][10:20] = np.nan  # no value in group b: R svyby(na.rm = TRUE) gives 0 with 0 to 0
+    t = _survey(data, fast)
+    kept = {k: v[data["g"] != "b"] for k, v in data.items()}
+    kept["g"] = kept["g"].astype(object)
+    for word, r_word in (("find_average_of", "svymean"), ("find_total_of", "svytotal")):
+        capsys.readouterr()
+        got = getattr(t, word)("y", for_each_group_in="g").as_pandas()
+        out = capsys.readouterr().out
+        want = _r("d <- survey::svydesign(ids = ~1, weights = ~w, data = data.frame(w, y, g)); "
+                  f"m <- survey::svyby(~y, ~g, d, survey::{r_word}); as.numeric(coef(m))", ("survey",), **kept)
+        assert got["g"].tolist() == ["a", "b", "c"]
+        assert got["y"].tolist()[::2] == pytest.approx(list(want), rel=1e-10)
+        assert got.loc[1, ["y", "standard error", "y 95 % CI low", "y 95 % CI high"]].isna().all()
+        assert "b: empty" in out and 'Note: "y" has no filled value in the group "b"' in out
+    assert np.isnan(t.find_median_of("y", for_each_group_in="g").as_pandas()["y"][1])
+    percent = t.find_percent_of_rows_where("y", is_above=20, for_each_group_in="g").as_pandas()["percent"]
+    assert np.isnan(percent[1]) and 0 < percent[0] < 100 and 0 < percent[2] < 100
+    # rows are counted whatever "y" holds, as the ordinary count_rows() does
+    counted = t.count_rows(for_each_group_in="g").as_pandas()["population count"]
+    assert counted.tolist() == pytest.approx([data["w"][i:i + 10].sum() for i in (0, 10, 20)])
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_a_survey_column_without_values_stays_empty(needs_r, capsys, fast):
+    data = {"y": [np.nan] * 12, "g": ["a", "b"] * 6, "w": [2.0, 3.0, 4.0] * 4}
+    t = _survey(data, fast)
+    for word in ("find_average_of", "find_total_of", "find_median_of"):
+        whole = getattr(t, word)("y").as_pandas()
+        assert len(whole) == 1 and whole[["y", "y 95 % CI low", "y 95 % CI high"]].isna().all(axis=None)
+        assert 'Note: "y" has no filled value' in capsys.readouterr().out
+        groups = getattr(t, word)("y", for_each_group_in="g").as_pandas()
+        assert groups["g"].tolist() == ["a", "b"] and groups["y"].isna().all()
+        assert 'in the groups "a" and "b"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", [False, True])
+@pytest.mark.parametrize("y", [[2.0, 2.0], [0.1 + 0.2, 0.3], [2.0, 3.0]])
+def test_survey_averages_of_constant_values_stop_as_the_ordinary_word(needs_r, fast, y):
+    # R svyttest() gives a difference of -2.2e-17 with p < 0.0001 for the first two
+    data = {"y": y * 6, "g": ["a", "b"] * 6, "w": [2.0, 3.0, 4.0] * 4}
+    for t in (sdata.table(pd.DataFrame(data), fast=fast), _survey(data, fast)):
+        with pytest.raises(SimplydataError, match='Every value is the same within "a" and "b"'):
+            t.compare_averages_of("y", for_each_group_in="g")
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_a_survey_comparison_with_an_empty_group_stops_with_advice(needs_r, fast):
+    data = {"y": [1.0, np.nan, 2.0, np.nan] * 3, "g": ["a", "b"] * 6, "w": [2.0, 3.0, 4.0] * 4}
+    with pytest.raises(SimplydataError, match='"b" has no filled "y"'):
+        _survey(data, fast).compare_averages_of("y", for_each_group_in="g")
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_survey_models_of_a_constant_column_stop(needs_r, fast):
+    # R svyglm() gives a slope of 1e-17 with p < 0.0001
+    more = {"x": range(12), "w": [2.0, 3.0, 4.0] * 4}
+    for outcome, y in (("numbers", [2.0] * 12), ("numbers", [0.1 + 0.2, 0.3] * 6), ("counts", [2] * 12)):
+        with pytest.raises(SimplydataError, match="the same"):
+            _survey({"y": y}, fast, **more).explain("y", using=["x"], outcome=outcome)
+    with pytest.raises(SimplydataError, match='exactly 2 different values; it has only "yes"'):
+        _survey({"y": ["yes"] * 12}, fast, **more).explain("y", using=["x"], outcome="yes or no")
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_survey_model_terms_keep_their_own_names(needs_r, capsys, fast):
+    rng = np.random.default_rng(5)
+    n = 80
+    grade = rng.choice(["1", "2", "3"], n).astype(object)
+    y, w = rng.normal(50, 5, n) + 3 * (grade == "3"), rng.uniform(1, 4, n)
+    fit = _survey({"y": y, "grade": grade, "w": w}, fast).explain("y", using=["grade"]).as_pandas().set_index("term")
+    want = _r("d <- survey::svydesign(ids = ~1, weights = ~w, data = data.frame(w, y, grade)); "
+              "as.numeric(coef(survey::svyglm(y ~ grade, design = d)))", ("survey",), y=y, w=w, grade=grade)
+    assert list(fit.index) == ["(Intercept)", "grade2", "grade3"]
+    assert fit["estimate"].tolist() == pytest.approx(list(want), rel=1e-9)
+    assert "for grade 2 against 1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_empty_text_cells_are_no_group_of_their_own_in_a_survey_model(needs_r, fast):
+    # on pandas they were a group called "nan"
+    rng = np.random.default_rng(1)
+    y, g = rng.normal(size=30), rng.choice(["a", "b"], 30).astype(object)
+    g[:6] = np.nan
+    fit = _survey({"y": y, "g": g, "w": [2.0] * 30}, fast).explain("y", using=["g"]).as_pandas()
+    want = _r("d <- survey::svydesign(ids = ~1, weights = ~w, data = data.frame(w = rep(2, 30), y, g)); "
+              "as.numeric(coef(survey::svyglm(y ~ g, design = d)))", ("survey",), y=y,
+              g=np.array([None if isinstance(v, float) else v for v in g], dtype=object))
+    assert fit["term"].tolist() == ["(Intercept)", "gb"]
+    assert fit["estimate"].tolist() == pytest.approx(list(want), rel=1e-9)
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_a_survey_model_of_eleven_columns_never_swaps_names(needs_r, fast):
+    # level "1" of the first column was printed under the name of the eleventh
+    rng = np.random.default_rng(5)
+    n = 80
+    y, w = rng.normal(50, 5, n), rng.uniform(1, 4, n)
+    first = rng.choice(["0", "1"], n).astype(object)
+    others = {f"c{i}": rng.normal(size=n) for i in range(2, 12)}
+    y = y + 4 * (first == "1") + 2 * others["c11"]
+    fit = _survey({"y": y, "kind": first, **others, "w": w}, fast).explain("y", using=["kind", *others])
+    fit = fit.as_pandas().set_index("term")
+    want = _r("x <- data.frame(w, y, kind, " + ", ".join(others) + "); "
+              "d <- survey::svydesign(ids = ~1, weights = ~w, data = x); "
+              "m <- survey::svyglm(y ~ kind + " + " + ".join(others) + ", design = d); ci <- confint(m); "
+              "list(names = names(coef(m)), est = as.numeric(coef(m)), low = as.numeric(ci[, 1]))", ("survey",),
+              y=y, w=w, kind=first, **others)
+    assert list(fit.index) == [str(v) for v in want["names"]] == ["(Intercept)", "kind1", *others]
+    assert fit["estimate"].tolist() == pytest.approx(list(want["est"]), rel=1e-9)
+    assert fit["95 % CI low"].tolist() == pytest.approx(list(want["low"]), rel=1e-9)

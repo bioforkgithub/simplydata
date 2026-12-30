@@ -87,16 +87,17 @@ if (sd_what %in% c("mean", "total", "count")) {
               high = as.numeric(ci[, 2]), grp = sub("^factor\\\\(g\\\\)", "", names(stats::coef(m))))
 }
 out$df <- df
+if (!is.null(sd_all)) out$all <- levels(factor(sd_all))
 options(op)
 out
 """
 
 _GLM = _DESIGN + """
-for (i in seq_along(xn)) dat[[paste0("sd_x", i)]] <- get(paste0("sd_x", i))
+for (i in seq_along(xn)) dat[[paste0("sd_x", i, "_")]] <- get(paste0("sd_x", i, "_"))
 d <- survey::svydesign(ids = if (is.null(sd_c)) ~1 else ~sd_c, strata = if (is.null(sd_s)) NULL else ~sd_s,
                        weights = if (is.null(sd_w)) NULL else ~sd_w, fpc = if (is.null(sd_f)) NULL else ~sd_f,
                        data = dat, nest = TRUE)
-f <- stats::as.formula(paste("y ~", paste0("sd_x", seq_along(xn), collapse = " + ")))
+f <- stats::as.formula(paste("y ~", paste0("sd_x", seq_along(xn), "_", collapse = " + ")))
 fam <- switch(family, gaussian = stats::gaussian(), quasibinomial = stats::quasibinomial(),
               quasipoisson = stats::quasipoisson())
 fit <- survey::svyglm(f, design = d, family = fam, na.action = stats::na.omit)
@@ -140,27 +141,50 @@ def facts(design, n):
 
 
 def estimate(design, n, what, y=None, g=None, q=None):
-    """{est, se, low, high, grp, df} arrays from R survey for one estimate (or one per group)."""
+    """{est, se, low, high, grp, df} arrays from R survey for one estimate (or one per group). empty: the groups in
+    which y has no filled value ([None]: the whole column). R would give them 0 with an interval of 0 to 0; they are
+    left out of the call (their rows stay in the design) and come back as NaN."""
+    empty, every = [], None
+    if y is not None:
+        filled = ~np.isnan(y)
+        if g is None:
+            empty = [] if filled.any() else [None]
+        else:
+            empty = sorted({v for v in g if v is not None} - {v for v in g[filled] if v is not None})
+        if empty and (g is None or not any(v is not None for v in g[filled])):  # nothing left to ask R
+            nothing = np.full(len(empty), np.nan)
+            return {"est": nothing, "se": nothing, "low": nothing, "high": nothing, "grp": empty,
+                    "df": facts(design, n)["df"], "empty": empty}
+        if empty:
+            every, g = g, np.array([None if v in empty else v for v in g], dtype=object)
     source = {"mean": "survey::svymean", "total": "survey::svytotal", "count": "survey::svytotal",
               "quantile": "survey::svyquantile", "prop": "survey::svyciprop", "share": "survey::svymean"}[what]
-    found = _call(_ESTIMATE, design, n, source, sd_what=what, y=y, g=g, q=None if q is None else float(q))
+    found = _call(_ESTIMATE, design, n, source, sd_what=what, y=y, g=g, sd_all=every,
+                  q=None if q is None else float(q))
     out = {k: np.atleast_1d(np.asarray(found[k], dtype=float)) for k in ("est", "se", "low", "high")}
     out["grp"] = [str(v) for v in np.atleast_1d(found["grp"])]
     out["df"] = float(np.asarray(found["df"], dtype=float).ravel()[0])
+    out["empty"] = empty
+    if empty:  # back in R's order of the groups
+        place = {name: i for i, name in enumerate(out["grp"])}
+        out["grp"] = [str(v) for v in np.atleast_1d(found["all"])]
+        for k in ("est", "se", "low", "high"):
+            out[k] = np.array([out[k][place[v]] if v in place else np.nan for v in out["grp"]])
     return out
 
 
 def glm(design, n, y, columns, values, family):
-    extra = {f"sd_x{i}": v for i, v in enumerate(values, 1)}
+    extra = {f"sd_x{i}_": v for i, v in enumerate(values, 1)}
     found = _call(_GLM, design, n, "survey::svyglm", y=y, xn=np.array(columns, dtype=object), family=family, **extra)
     out = {k: np.atleast_1d(np.asarray(found[k], dtype=float)) for k in ("est", "se", "stat", "p", "low", "high")}
-    # R names the terms sd_x1, sd_x2b ... (the column's place, then a level): back to the table's own names
-    names = {f"sd_x{i}": c for i, c in enumerate(columns, 1)}
-    terms = []
+    # R names the terms sd_x1_, sd_x2_b ... (the column's place, then a level): back to the table's own names. The "_"
+    # keeps level "1" of column 1 (sd_x1_1) apart from column 11 (sd_x11_).
+    names = {f"sd_x{i}_": c for i, c in enumerate(columns, 1)}
+    out["term"], out["from"] = [], []
     for term in (str(v) for v in np.atleast_1d(found["term"])):
-        key = max((k for k in names if term.startswith(k) and not term[len(k):].isdigit()), key=len, default=None)
-        terms.append(names[key] + term[len(key):] if key else term)
-    out["term"] = terms
+        key = next((k for k in names if term.startswith(k)), None)
+        out["term"].append(names[key] + term[len(key):] if key else term)
+        out["from"].append((names[key], term[len(key):]) if key else (None, ""))
     out["df"] = float(np.asarray(found["df"], dtype=float).ravel()[0])
     out["n"] = int(np.asarray(found["n"], dtype=float).ravel()[0])
     return out

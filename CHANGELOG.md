@@ -45,6 +45,11 @@ and test_power.py.
 - `find_risk_over_time()` and `chart.draw_risk_curves()` with `competing_with=` and a column that holds only one group:
   the chances of that group, the same as without groups. Before, an empty table with "no events of any kind", and a
   flat curve at 0. Test: tests/test_s3b3_survival.py.
+- Survey answers (`use_survey_design()`): the average, total, median, percentile or percent of a group without a filled
+  value stays empty, with a note (before: 0 with 0 to 0); `compare_averages_of()` and `explain()` stop when the values
+  are constant (before: a difference of rounding size with p < 0.0001); in `explain()`, text columns whose values are
+  digits keep their own names, with 11 or more columns no estimate stands under the name of another column, and empty
+  text cells are no longer a group called "nan" (pandas). Tests: tests/test_s3d1_planning_surveys.py.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
