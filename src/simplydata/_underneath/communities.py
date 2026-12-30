@@ -192,14 +192,14 @@ ENTRIES = [
                 rownames(x) <- seq_len(nrow(x)); colnames(x) <- seq_len(ncol(x))
                 step <- max(1, floor(min(rowSums(x)) / 50))                 # (1)
                 r <- vegan::rarecurve(x, step = step, tidy = TRUE)          # (2)
-                list(row = as.integer(r$Site), at = r$Sample, richness = r$Species, grazed = grazed)
+                list(row = as.integer(r$Site), at = r$Sample, richness = r$Species, grazed = grazed == "yes")
             """,
             "matplotlib": """
                 import matplotlib.pyplot as plt
                 fig, ax = plt.subplots()
-                colours = dict(zip(dict.fromkeys(grazed), ["#0072B2", "#E69F00"]))
+                colours = ["#E69F00", "#0072B2"]  # not grazed, grazed
                 for i in range(1, int(row.max()) + 1):
-                    ax.plot(at[row == i], richness[row == i], color=colours[grazed[i - 1]])
+                    ax.plot(at[row == i], richness[row == i], color=colours[int(grazed[i - 1])])
                 ax.axvline(min(at[row == i].max() for i in range(1, int(row.max()) + 1)), linestyle=":")  # (3)
                 ax.set_xlabel("Total count (reads, individuals)")
                 ax.set_ylabel("Expected kinds present (richness)")
