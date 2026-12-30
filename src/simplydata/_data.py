@@ -10,6 +10,7 @@ Files can be read one at a time, several at once (a folder, or a pattern such as
 from __future__ import annotations
 
 import codecs
+import contextlib
 import csv
 import glob
 import dataclasses
@@ -111,6 +112,11 @@ _OPTIONS_FOR = {
 }
 
 READING_OPTIONS = tuple(_OPTIONS_FOR)
+
+# The words pandas read_csv reads as an empty cell (its na_values= help lists them); given to Polars too, so that a
+# big file gives the same table
+PANDAS_EMPTY = ("", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A",
+                "NA", "NULL", "NaN", "None", "n/a", "nan", "null")
 
 _FILES_HINT = "Install it with:  pip install simplydata[files]"
 
@@ -632,6 +638,14 @@ def _one_value_more(found, source, kind, label, options):
 
 def _raw_text(source, label, options) -> str | None:
     """The whole text of a CSV or TSV file (a path, the bytes of a download, a .gz or a .zip), or None."""
+    data = _raw_bytes(source, label)
+    try:
+        return None if data is None else data.decode(options.get("encoding", "utf-8"))
+    except (LookupError, UnicodeDecodeError, ValueError, TypeError):
+        return None
+
+
+def _raw_bytes(source, label) -> bytes | None:
     import gzip
     import zipfile
 
@@ -649,7 +663,7 @@ def _raw_text(source, label, options) -> str | None:
                 data = archive.read(inside[0])
         elif data is None:
             data = Path(source).read_bytes()
-        return data.decode(options.get("encoding", "utf-8"))
+        return data
     except (OSError, LookupError, UnicodeDecodeError, ValueError, TypeError, zipfile.BadZipFile):
         return None
 
@@ -871,7 +885,7 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
                 extra["decimal_comma"] = True
             # a quoted "" is an empty cell, as pandas reads it (Polars would read it as empty text); pandas
             # na_values= adds the markers of empty_values= to that
-            extra["null_values"] = [*options.get("empty_values", []), ""]
+            extra["null_values"] = [*options.get("empty_values", []), *PANDAS_EMPTY]
             if "skip_rows" in options:
                 extra["skip_rows"] = options["skip_rows"]
             if "read_as_text" in options:  # Polars read_csv(schema_overrides={"sample_id": pl.String})
@@ -888,10 +902,18 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
                     # skiprows= counts the lines as they are in the file. Polars skip_lines= counts those too.
                     extra["skip_lines"] = extra.pop("skip_rows")
             try:
-                fast_table = pl.read_csv(_rewind(source), separator=sep, infer_schema_length=10000, **extra)
-            except Exception as error:  # noqa: BLE001 - only the one refusal below is handled here
+                try:
+                    fast_table = pl.read_csv(_rewind(source), separator=sep, infer_schema_length=10000, **extra)
+                except pl.exceptions.ComputeError as error:
+                    if "infer_schema_length" not in str(error) or "more fields than defined" in str(error):
+                        raise
+                    # a decimal or a text after 10,000 whole numbers: the kinds are taken from the whole file
+                    fast_table = pl.read_csv(_rewind(source), separator=sep, infer_schema_length=None, **extra)
+            except Exception as error:  # noqa: BLE001 - pandas reads what Polars refuses, or says why not
                 if "more fields than defined" not in str(error):
-                    raise
+                    found = _offset_times_as_dates(_read_text(source, kind, label, {**options, "separator": sep}),
+                                                   label, options)
+                    return pl_from(found) if keep_fast else found
                 # each line holds a value more than its line of names (a comma at every line end, or row labels as
                 # R's write.table writes them): pandas reads the file, and _one_value_more tells the two apart
                 found = _offset_times_as_dates(_read_text(source, kind, label, {**options, "separator": sep}),
@@ -905,8 +927,9 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
         if kind == "parquet" or not fast_table.height or not fast_table.width or not fast_table.select(
                 pl.all_horizontal(pl.all().is_null()).any()).item():
             if kind != "parquet":
-                fast_table = _offset_times_as_dates(fast_table, label, options)
+                fast_table = _offset_times_as_dates(_pandas_names(fast_table), label, options)
             return fast_table if keep_fast else fast_table.to_pandas()
+        options = {**options, "separator": sep}  # already guessed, and said
 
     if kind in ("csv", "tsv"):
         return _offset_times_as_dates(_read_text(source, kind, label, options), label, options)
@@ -945,10 +968,27 @@ def _read_lines(source, label, fast, keep_fast):
     return found if (fast and keep_fast) else found.to_pandas()
 
 
-def pl_from(found):
-    import polars as pl
+def _pandas_names(fast_table):
+    """A repeated name (a, a) or no name in the first line, called as pandas read_csv calls it: a.1, Unnamed: 3."""
+    names, taken = {}, set(fast_table.columns)
+    for place, name in enumerate(fast_table.columns):
+        repeated = re.fullmatch(r"(.*)_duplicated_(\d+)", name)
+        if name == "" or (repeated and repeated[1] == ""):
+            new = f"Unnamed: {place}"
+        elif repeated and repeated[1] in taken:
+            new = f"{repeated[1]}.{int(repeated[2]) + 1}"
+        else:
+            continue
+        if new not in taken:
+            names[name] = new
+            taken.add(new)
+    return fast_table.rename(names)
 
-    return pl.from_pandas(found)
+
+def pl_from(found):
+    from .table._base import _to_polars
+
+    return _to_polars(found)
 
 
 def _read_json(source, label, lines=False):
@@ -957,7 +997,7 @@ def _read_json(source, label, lines=False):
     value (families for 100 %, batches 1-2)."""
     import json
 
-    found = pd.read_json(_rewind(source), lines=lines)
+    found = pd.read_json(_rewind(source), lines=lines, precise_float=True)  # every digit, as Python reads a number
     nested = [str(c) for c in found.columns if found[c].map(lambda v: isinstance(v, dict)).any()]
     if not nested:
         return found
@@ -1221,6 +1261,35 @@ def _pandas_text_options(options: dict) -> dict:
     return extra
 
 
+def _long_numbers_note(found, label):
+    """Whole numbers of 16 to 19 digits next to an empty cell: pandas keeps them as decimals and loses digits."""
+    names = []
+    for name in found.columns:
+        column = found[name]
+        if getattr(column.dtype, "kind", "") == "f" and column.isna().any():
+            filled = column.dropna().to_numpy(dtype=float)
+            size = np.abs(filled).max() if len(filled) else 0
+            if 2**53 <= size < 2**64 and (filled == np.round(filled)).all():
+                names.append(str(name))
+    if names:
+        listed = ", ".join(f'"{n}"' for n in names)
+        print(f"Note: {listed} hold{'s' if len(names) == 1 else ''} whole numbers of more than 15 digits next to empty "
+              "cells, and pandas then keeps only about 15 digits, so different IDs may have become the same. Read "
+              f'them as text:  sdata.table("{label}", read_as_text=[{listed}])')
+
+
+def _likely_encoding(source, label) -> str:
+    """How a file that is not UTF-8 is probably saved: the two marks at the start of UTF-16; Windows' own cp1252 when
+    it holds the bytes of the curly quotes and the euro sign, which latin-1 lacks; else latin-1, which reads any byte."""
+    raw = _raw_bytes(source, label)
+    if raw is None or raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return "latin-1" if raw is None else "utf-16"
+    try:
+        return "latin-1" if raw.decode("cp1252") == raw.decode("latin-1") else "cp1252"
+    except UnicodeDecodeError:
+        return "latin-1"
+
+
 def _read_text(source, kind, label, options):
     extra = _pandas_text_options(options)
     if "encoding" in options:
@@ -1230,14 +1299,19 @@ def _read_text(source, kind, label, options):
         engine = {} if len(sep) == 1 else {"engine": "python"}
         if _compression(label) is not None:  # .csv.gz, .zip: pandas read_csv(compression=)
             extra["compression"] = _compression(label)
-        return pd.read_csv(_rewind(source), sep=sep, **engine, **extra)
+        found = pd.read_csv(_rewind(source), sep=sep, **engine, **extra)
+        _long_numbers_note(found, label)
+        return found
     except UnicodeDecodeError:
         raise SimplydataError(
             f'"{label}" is not saved as {options.get("encoding", "utf-8")} text.\n'
             "Tell simplydata how it is saved, for example:  "
-            f'sdata.table("{label}", encoding="latin-1")\n'
-            '"latin-1" or "cp1252" fit most files from older Excel on Windows.'
+            f'sdata.table("{label}", encoding="{_likely_encoding(source, label)}")\n'
+            '"latin-1" or "cp1252" fits most files from older Excel on Windows, "utf-16" its "Unicode text" files. '
+            "Look at the first rows afterwards: the letters should be right."
         ) from None
+    except pd.errors.EmptyDataError:
+        raise SimplydataError(f'"{label}" is empty: it has no column names and no rows.') from None
     except (pd.errors.ParserError, csv.Error) as problem:
         first_line = (str(problem).strip().splitlines() or [""])[0]
         raise SimplydataError(
@@ -1391,6 +1465,13 @@ def _read_group_folders(folder: Path, fast, keep_fast, options):
                               "own, such as sdata.table(\"by_site/site=N1/sales.csv\").")
     reader = pl.read_parquet if kinds == {".parquet"} else pl.read_csv  # Polars read_parquet / read_csv
     parts = [reader(p) for p in files]
+    if reader is pl.read_csv:  # a CSV file does not say the kind of a column: every group's file is asked
+        empty = [{c for c in part.columns if part[c].null_count() == part.height} for part in parts]
+        text = {c for part, none in zip(parts, empty) for c in part.columns
+                if part[c].dtype == pl.String and c not in none}
+        parts = [pl.read_csv(p, schema_overrides={c: pl.String for c in part.columns if c in text})
+                 .with_columns(pl.lit(None).alias(c) for c in none if c not in text)
+                 for p, part, none in zip(files, parts, empty)]
     found = pl.concat(parts, how="diagonal_relaxed")
     print(f'Read {len(files)} group files of "{folder}" into one table ({found.height:,} rows), as '
           "table.save(one_file_for_each=) wrote them.")
@@ -1445,6 +1526,16 @@ def _read_many(files, sheet, fast, keep_fast, options, asked_for):
             kind = _kind_of(_file_suffix(path.name), path.name)
             parts.append((label, _read_one(path, kind, path.stat().st_size, label, sheet=sheet, fast=fast,
                                            keep_fast=keep_fast, options=options)))
+        mixed = _mixed_kinds(parts)
+        if mixed:  # numbers in some files, text in others: read as text from the file, so 007 stays 007
+            again = {**options, "read_as_text": [*options.get("read_as_text", []), *mixed]}
+            for k, path in enumerate(files):
+                kind = _kind_of(_file_suffix(path.name), path.name)
+                if kind in ("csv", "tsv") and all(name in parts[k][1].columns for name in mixed):
+                    with contextlib.redirect_stdout(io.StringIO()):  # what there is to say was said the first time
+                        found = _read_one(path, kind, path.stat().st_size, labels[k], sheet=sheet, fast=fast,
+                                          keep_fast=keep_fast, options=again)
+                    parts[k] = (labels[k], found)
         guessed = sorted(set(_guesses), key=SEPARATORS.index)
     finally:
         _guesses = None
@@ -1458,7 +1549,7 @@ def _read_many(files, sheet, fast, keep_fast, options, asked_for):
     if is_folder:
         example += (", or pick files with a pattern, for example "
                     f'sdata.table("{folder.as_posix()}/*{files[0].suffix}")')
-    return _stack(parts, column="file", what="file", example=example, keep_fast=keep_fast)
+    return _stack(parts, column="file", what="file", example=example, keep_fast=keep_fast, said_mixed=mixed)
 
 
 def _is_number_column(native, name):
@@ -1471,6 +1562,12 @@ def _is_number_column(native, name):
     if column.isna().all():
         return None
     return pd.api.types.is_numeric_dtype(column) and not pd.api.types.is_bool_dtype(column)
+
+
+def _mixed_kinds(parts) -> list:
+    """The columns with numbers in some parts and text in others."""
+    names = [name for name in parts[0][1].columns if all(name in frame.columns for _, frame in parts)]
+    return [name for name in names if len({_is_number_column(frame, name) for _, frame in parts} - {None}) > 1]
 
 
 def _variable_name(sheet_name, taken):
@@ -1501,7 +1598,7 @@ def _read_each_sheet(labels, file_label, shown=10):
     return lines
 
 
-def _stack(parts, column, what, example, keep_fast, file_label=None):
+def _stack(parts, column, what, example, keep_fast, file_label=None, said_mixed=None):
     """Stack tables with the same columns, with a column saying where each row came from.
 
     parts is a list of (label, table); what is "file", "sheet" or "table". For sheets, file_label is the Excel file's
@@ -1535,14 +1632,15 @@ def _stack(parts, column, what, example, keep_fast, file_label=None):
             + f"\nMake the columns match, or read one {what} at a time, for example {example}."
         )
 
+    from .table._base import whole_with_gaps
+
     name = column
     if name in reference:
         name = f"from_{column}"
         print(f'Your {what}s already have a column called "{column}", so the {what} names go in "{name}".')
 
     # A column with numbers in some parts and text in others becomes text everywhere.
-    mixed = [col for col in reference
-             if len({_is_number_column(frame, col) for _, frame in parts} - {None}) > 1]
+    mixed = said_mixed if said_mixed is not None else _mixed_kinds(parts)
 
     if keep_fast and any(_is_polars(frame) for _, frame in parts):
         import polars as pl
@@ -1561,7 +1659,9 @@ def _stack(parts, column, what, example, keep_fast, file_label=None):
             frame = (frame.to_pandas() if _is_polars(frame) else frame)[reference].copy()
             for col in mixed:
                 values = frame[col]
-                frame[col] = values.astype(object).where(values.isna(), values.astype(str))
+                if whole_with_gaps(values):  # 7, empty is 7.0 in pandas: the whole number again
+                    values = values.astype("Int64")
+                frame[col] = values.astype(object).where(values.isna(), values.astype(str)).where(values.notna(), None)
             frame.insert(0, name, label)
             frames.append(frame)
         stacked = pd.concat(frames, ignore_index=True)

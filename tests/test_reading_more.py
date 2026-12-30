@@ -759,3 +759,90 @@ def test_a_folder_leaves_rds_files_out(tmp_path, monkeypatch):
     with pytest.raises(SimplydataError) as error:
         sdata.table(only)
     assert "An .rds file is read on its own, with R" in str(error.value)
+
+
+# ---------------------------------------------------------------- final check (2026-12-30)
+def _same(path, **options):
+    """The table on both engines, which must be equal; gives the pandas one."""
+    slow, fast = (sdata.table(path, fast=f, **options).as_pandas() for f in (False, True))
+    pd.testing.assert_frame_equal(slow, fast, check_dtype=False)
+    return slow
+
+
+def test_the_fast_engine_reads_the_same_table(tmp_path):  # B9
+    file = tmp_path / "late.csv"
+    file.write_text("v,z\n" + "1,1\n" * 10050 + "2.5,1\n")
+    assert _same(file)["v"].iloc[-1] == 2.5
+    file.write_text("v,z\n" + "1,1\n" * 10050 + "low,1\n")
+    assert _same(file)["v"].iloc[-1] == "low"
+    file.write_text("id,dose\n1,1.5\n2,NA\n3,2.5\n")
+    assert _same(file)["dose"].mean() == 2.0
+
+
+def test_a_big_file_changes_no_answer(tmp_path, monkeypatch):  # B9
+    file = tmp_path / "na.csv"
+    file.write_text("id,dose\n1,1.5\n2,NA\n3,2.5\n")
+    monkeypatch.setattr("simplydata._data.BIG_FILE_BYTES", 1)
+    assert sdata.table(file).find_average_of("dose") == 2.0
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_group_files_come_back_with_their_kinds(tmp_path, fast, capsys):  # S3
+    table = sdata.table({"site": ["A", "A", "B"], "code": ["007", "010", "1"], "v": [1.5, 2.0, None]}, fast=fast)
+    table.save(tmp_path / "by" / "s.csv", one_file_for_each="site")
+    assert "007 may come back as the number 7" in " ".join(capsys.readouterr().out.split())
+    back = sdata.table(tmp_path / "by", fast=fast)
+    assert back.as_pandas()["v"].dropna().tolist() == [1.5, 2.0]
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_a_folder_column_kept_as_text_keeps_its_zeros(tmp_path, fast):  # S4
+    (tmp_path / "a.csv").write_text("id,v\n007,1\n008,\n")
+    (tmp_path / "b.csv").write_text("id,v\nA1,x\nA2,y\n")
+    table = sdata.table(tmp_path, fast=fast)
+    assert table.get_column("id") == ["007", "008", "A1", "A2"]
+    assert table.get_column("v")[0] == "1"
+
+
+@pytest.mark.parametrize("text", ["", "\n\n\n"])
+@pytest.mark.parametrize("fast", [False, True])
+def test_an_empty_file_is_said(tmp_path, text, fast):  # S13
+    (tmp_path / "b.csv").write_text(text)
+    with pytest.raises(SimplydataError, match='"b.csv" is empty'):
+        sdata.table(tmp_path / "b.csv", fast=fast)
+    (tmp_path / "a.csv").write_text("id\n1\n")
+    with pytest.raises(SimplydataError, match='"b.csv" is empty'):
+        sdata.table(tmp_path, fast=fast)
+
+
+@pytest.mark.parametrize("fast", [False, True])
+@pytest.mark.parametrize("encoding, text", [("utf-16", "Åse"), ("cp1252", "“x” €")])
+def test_the_encoding_advised_reads_the_file(tmp_path, encoding, text, fast):  # S15, S13
+    file = tmp_path / "old.csv"
+    file.write_bytes(f"name,n\n{text},1\n".encode(encoding))
+    with pytest.raises(SimplydataError, match=f'encoding="{encoding}"'):
+        sdata.table(file, fast=fast)
+    assert sdata.table(file, encoding=encoding, fast=fast).get_column("name") == [text]
+
+
+def test_long_ids_next_to_an_empty_cell_are_said(tmp_path, capsys):  # S7
+    file = tmp_path / "ids.csv"
+    file.write_text("id,x\n123456789012345678,1\n123456789012345679,2\n,3\n")
+    sdata.table(file)
+    assert 'read_as_text=["id"]' in capsys.readouterr().out
+    assert sdata.table(file, read_as_text=["id"]).get_column("id")[1] == "123456789012345679"
+    assert sdata.table(file, fast=True)._frame["id"].to_list()[1] == 123456789012345679
+
+
+def test_repeated_and_missing_names_are_the_same_on_both_engines(tmp_path):  # SMALL 2
+    file = tmp_path / "twice.csv"
+    file.write_text("a,a,,b,a\n1,2,3,4,5\n")
+    assert list(_same(file).columns) == list(pd.read_csv(file).columns)
+
+
+def test_the_separator_guess_is_said_once(tmp_path, capsys):  # SMALL 5
+    file = tmp_path / "one.csv"
+    file.write_text("a\n1\n\n2\n")
+    sdata.table(file, fast=True)
+    said = [line for line in capsys.readouterr().out.splitlines() if "guess" in line]
+    assert len(said) <= 1
