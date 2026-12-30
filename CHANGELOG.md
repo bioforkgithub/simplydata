@@ -6,6 +6,22 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: names from other tools, the Dictionary and what the reliability study says (2026-12-30)
+
+- `sdata.help()` with a name from another tool: `rank`, `rankdata`, `min_rank` and `dense_rank` now lead to a call that
+  gives place 1 to the smallest value, as those tools do. Also corrected: `drop_nans`, `arg_sort`, `complete.cases`,
+  `left_join`, `clip`, `pct_change`, `rowSums`, `cummean`, `sin` (radians), `deg2rad`, `Probit`, `dunnett`, `siegelslopes`,
+  `np.std` (says n - 1), `shuffle`, `geom_bar`, `read_sql` and more. The commonest names of base R, tidyverse, ggplot2 and
+  scikit-learn that led nowhere now lead to a word, or say that there is none. More than 200 names are compared with the
+  original on data with ties and empty cells: tests/test_names_do_the_same_job.py.
+- The Dictionary prints the whole pointer, so options and warnings stay; says "no simplydata word" where there is none and
+  counts those names apart; files R names such as `chisq.test` under their first letter; explains blocks, formulas, systems
+  and curves; and marks with a star each example that needs a line before it.
+- The reliability study leads with cases and words, not with the number of checks. Its report marks each comparison with
+  the same package called directly, names every kind of explained difference, and leaves out of the count the boxes with
+  nothing to compare. An explained NIST number that agrees to fewer than 7 digits now fails. Tighter tolerances for the
+  Bayes factors, GEE and multiple imputation. New section "What this study does not show" in validation/README.md.
+
 ### Fixed: fewer false patterns in random noise (2026-12-30)
 
 - `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"
