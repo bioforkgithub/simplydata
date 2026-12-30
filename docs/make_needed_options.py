@@ -98,8 +98,9 @@ class _Probe:
                              if any(_is_the_word(n, self.word) for n in ast.walk(line)))
         self.after = compile(ast.Module(program[at + 1:], []), "<after>", "exec")
         self.before = compile(ast.Module(program[:at], []), "<before>", "exec")
-        self.given = {name: v for name, v in (_given(key, self._call(self.line)) or {}).items()
-                      if not (isinstance(v, ast.Constant) and v.value is None)}  # (0, None): the second is left out
+        options = inspect.signature(learn._function(key)).parameters
+        self.given = {name: v for name, v in (_given(key, self._call(self.line)) or {}).items()  # (0, None): one option
+                      if not (isinstance(v, ast.Constant) and v.value is None and options[name].default is None)}
         self.space = None
 
     def _call(self, tree):
