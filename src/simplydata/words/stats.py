@@ -620,8 +620,12 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
     drawn = 0
     need = {"line": 2, "curve": degree + 1, "smooth": 3, "spline": MIN_SMOOTHING_POINTS}[how]
     alpha = opacity(transparency)  # transparency=: matplotlib alpha = 1 - transparency (None: solid)
+    from ..table.stat_tests import _no_infinite
+
     for name, part, col in _groups(ctx, table, group, colour):
         xv, yv = _numeric_xy(word, part, x, y)
+        for column, values in ((x, xv), (y, yv)):
+            _no_infinite(column, values, "no line can be fitted")
         if len(np.unique(xv)) < need:
             continue
         xs = np.linspace(xv.min(), xv.max(), 200)  # only over the x range of the data

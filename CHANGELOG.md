@@ -32,6 +32,11 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
 - `explain()` stops when a group column holds 1 and "1", and names numbers that are too big or too close together,
   instead of "can be made exactly from the others". `find_average_of()` for the groups of a column with numbers and text
   gives advice, not a raw TypeError.
+- Charts say what they do not show; what is drawn is the same: rows with an infinite value, values outside the edges of
+  `with_bins=[...]`, an empty place that a stacked area counts as 0, 1 and "1" that share a bar, a group of one row
+  without an error bar, a name that matplotlib keeps out of the legend, a table with no rows. `show="count"` bars no
+  longer call rows with an empty `y=` left out: they are counted.
+- Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
 
 ### Fixed: statistics on unusual data (2026-12-30)
 
