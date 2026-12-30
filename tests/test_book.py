@@ -295,3 +295,44 @@ def test_book_tex_is_current():
     written = make_book.TEX.read_text(encoding="utf-8")
     assert written == make_book.make(), "docs/book/understanding_packages.tex is out of date: run docs/make_book.py --tex"
     assert make_book.title() in written and make_book.SUBTITLE in written
+
+
+# ---------------------------------------------------------------- the check of chapters 8 to 21 (2026-12-30)
+def _from_scipy_on() -> list:
+    folders = [c.folder for c in plan.CHAPTERS]
+    return [(c, p) for c, p in _all_programs() if folders.index(c.folder) >= folders.index("scipy")]
+
+
+@pytest.mark.parametrize("item", _from_scipy_on(), ids=_program_id)
+def test_a_made_up_table_is_called_made_up_at_its_first_use(item):
+    """The trials of the "bcg" table are made up; the book gave their combined answer as a real vaccine's."""
+    import make_book
+    from simplydata.data import EXAMPLES
+
+    seen = set()
+    for step in make_book.program_steps(*item):
+        for name in re.findall(r'get_example\("(\w+)"\)', step.code):
+            if name not in seen and re.search(r"made[- ]up", str(EXAMPLES[name]), flags=re.I):
+                assert re.search(r"made-up", step.text, flags=re.I), f"{step.title}: say that {name} is made up"
+            seen.add(name)
+
+
+@pytest.mark.parametrize("item", _from_scipy_on(), ids=_program_id)
+def test_a_step_that_draws_has_its_picture_in_the_book(item):
+    import make_book
+
+    chapter, program = item
+    for n, step in enumerate(make_book.program_steps(chapter, program), start=1):
+        if re.search(r"\.(draw_\w+|check_model_of)\(", step.code):
+            names = re.findall(r'\.save\("(\w+)\.png"\)', step.code)
+            assert names, f"{step.title}: it draws, but saves no picture"
+            for name in names:
+                assert (make_book.FIGURES / f"{chapter.folder}_{program.file}_step{n:02d}_{name}.pdf").exists()
+
+
+def test_no_program_compares_make_up_on_raw_read_counts():
+    """With totals from 1,285 to 59,389 reads the first axis of the map followed the totals, not the make-up."""
+    import make_book
+
+    warned = [str(f) for f in make_book.OUTPUT.rglob("*.txt") if "very different totals" in f.read_text(encoding="utf-8")]
+    assert not warned

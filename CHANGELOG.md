@@ -12,6 +12,14 @@ names stopped in 0.3.0; old option names, old option values and options given by
   intervals are too narrow: robust errors allow for that, and the note now says so.
 - `formula.find_turning_points()` calls a point such as 0 of `x**3` a flat step in its sentence, not a turning point.
   The table it gives back is the same.
+- Every made-up practice table is called made-up at its first use, also the vaccine trials, the sea levels, the job
+  course, the ability tests and the sampled schools.
+- Every step that draws saves its picture, and the book shows it: 18 pictures more, among them two maps of samples.
+- The gene counts are turned into shares before samples are compared, so the maps no longer follow the number of reads.
+- Methods are shown on data that suit them: change points on a river, a forecast test without the shared season,
+  chances checked on new patients, tests of spread and outliers on bell-shaped values, neighbours on months.
+- The text says what a p-value is, when groups made alike are still not alike, that the default priors allow impossible
+  marks, and what the numbers of a step do not show. Answers that were only described are now printed.
 
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 
