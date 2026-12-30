@@ -66,11 +66,14 @@ def risk_curves(time, state, kinds, groups=None, levels=None, at=None):
     out = _call(code, SURVIVAL, "The chance of each kind of event over time (R survival::survfit, Aalen-Johansen)",
                 python_note="statsmodels CumIncidenceRight gives the same estimates, without intervals", **values)
     n = len(np.atleast_1d(out["time"]))
+    strata = [str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else []
+    if groups is not None and not strata:  # survfit(... ~ g) names no strata when g has one group
+        strata = [str(levels[0])] * n
     shaped = {k: np.asarray(out[k], dtype=float).reshape(n, len(kinds), order="F") if n else np.zeros((0, len(kinds)))
               for k in ("events", "risk", "low", "high")}
     return dict(time=np.atleast_1d(np.asarray(out["time"], dtype=float)),
                 at_risk=np.atleast_1d(np.asarray(out["at_risk"], dtype=float)),
-                strata=[str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else [], **shaped)
+                strata=strata, **shaped)
 
 
 def grays_test(time, state, groups, levels, strata=None):

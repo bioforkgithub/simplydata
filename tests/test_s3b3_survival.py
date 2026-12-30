@@ -328,6 +328,20 @@ def test_risk_with_competing_events_matches_r(mgus2, engine, capsys):
     assert "the chance of" in printed and "would come out as" in printed and "too high" in printed
 
 
+@pytest.mark.parametrize("points", [None, [120, 240]])
+def test_risk_with_one_group_is_the_risk_without_groups(mgus2, engine, capsys, points):
+    # R survfit(... ~ g) names no strata when g has one group: the table was empty, with "no events of any kind"
+    how = dict(time="etime", event="event", value="pcm", competing_with="death", at_time_points=points)
+    one = make(mgus2[mgus2["sex"] == "F"], engine)
+    plain = frame(one.find_risk_over_time(**how))
+    capsys.readouterr()
+    grouped = frame(one.find_risk_over_time(for_each_group_in="sex", **how))
+    printed = capsys.readouterr().out
+    assert "no events of any kind" not in printed and "had had" in printed
+    assert len(plain) and set(grouped["sex"]) == {"F"}
+    pd.testing.assert_frame_equal(grouped.drop(columns="sex"), plain)
+
+
 def test_competing_values_are_checked(mgus2):
     t = sdata.table(mgus2)
     with pytest.raises(SimplydataError, match="needs value="):
@@ -473,6 +487,14 @@ def test_risk_curves_with_competing_events(mgus2):
     assert lines[0].get_ydata()[1:len(f) + 1].tolist() == pytest.approx(f)
     with pytest.raises(SimplydataError, match="competing_with="):
         sdata.chart(mgus2).draw_risk_curves(time="etime", event="event", value="pcm")
+
+
+def test_risk_curve_of_one_group_is_the_curve_without_groups(mgus2):
+    how = dict(time="etime", event="event", value="pcm", competing_with="death")
+    chart = sdata.chart(mgus2[mgus2["sex"] == "F"])
+    one, plain = ([ln for ln in made._render().axes[0].lines if ln.get_drawstyle().startswith("steps")][0].get_ydata()
+                  for made in (chart.draw_risk_curves(colour="sex", **how), chart.draw_risk_curves(**how)))
+    assert max(plain) > 0 and one.tolist() == plain.tolist()
 
 
 # ---------------------------------------------------------------- add_time_and_event_columns

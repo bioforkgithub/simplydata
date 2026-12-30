@@ -42,6 +42,9 @@ and test_power.py.
   interval (before, a raw R error from effectsize's bootstrap). Tests: tests/test_s1_part_a.py, test_table_stat_tests.py.
 - `compare_averages_of()` with three or more groups: a note when R effectsize's interval does not hold the value of
   omega-squared or epsilon-squared itself (for example 0.00305 with 0 to 0). The numbers are R's and have not changed.
+- `find_risk_over_time()` and `chart.draw_risk_curves()` with `competing_with=` and a column that holds only one group:
+  the chances of that group, the same as without groups. Before, an empty table with "no events of any kind", and a
+  flat curve at 0. Test: tests/test_s3b3_survival.py.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
