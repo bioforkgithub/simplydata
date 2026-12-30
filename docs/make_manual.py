@@ -898,7 +898,7 @@ will get.
 \unchapter{Install and first steps}{start:install}
 
 \section*{Install}
-Two sizes. \textbf{Light}: Python only (3.11 or newer), every word except the ones that need R;
+Two sizes. \textbf{Light}: Python only (3.11 to 3.13 are tested), every word except the ones that need R;
 a download of 150 to 210 MB, 0.7 to 0.8 GB on disk.
 \begin{lstlisting}[style=plain]
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn

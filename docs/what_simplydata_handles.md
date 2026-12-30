@@ -1,6 +1,6 @@
 # What simplydata handles
 
-The full lists behind the short summary in the [README](../README.md#what-simplydata-handles): how much
+The full lists behind the short summary in the [README](https://github.com/bioforkgithub/simplydata#what-simplydata-handles): how much
 simplydata reduces the problem, every package it runs, what you can do task by task and field by field, the
 thirty-eight lessons, and short examples by area. Tests (tests/test_readme_handles.py) check that the package
 tables and the counts here match the code.
@@ -103,7 +103,7 @@ so you never need them:
 | nleqslv, lpSolve, cubature | Broyden's method for a set of equations (`nleqslv`), the linear assignment problem (`lp.assign`) and adaptive cubature (`hcubature`) that the new `sdata.solve(test_method=)` values, `sdata.find_best_pairing` and `find_area_under(test_method="cubature")` are checked against |
 | fitdistrplus, statmod, VGAM | the chi-square of counts against a fitted Poisson (`fitdistrplus::gofstat`) that `compare_counts_to(expected=)` is checked against, the Tweedie model (`statmod::tweedie`) of `explain(outcome="positive numbers or zero")`, and the generalised Poisson, truncated and negative binomial link models (`VGAM::vglm`) of `explain`'s new count outcomes and `link="negative binomial"` |
 | goftest | the Anderson-Darling statistic of a fitted lognormal (`goftest::ad.test`) that `compare_shape_to(column, "lognormal")` is checked against |
-| AER, alr4, HH, mediation | published data the reliability study reads from the installed package instead of storing a copy (NMES 1988, Galton's sweet peas, Heiberger & Robbins's survey counts, the JOBS II records; see [DATA_LICENSES.md](../DATA_LICENSES.md)) |
+| AER, alr4, HH, mediation | published data the reliability study reads from the installed package instead of storing a copy (NMES 1988, Galton's sweet peas, Heiberger & Robbins's survey counts, the JOBS II records; see [DATA_LICENSES.md](https://github.com/bioforkgithub/simplydata/blob/main/DATA_LICENSES.md)) |
 
 Many printouts also name the R function that gives the same answer ("as R zoo::na.spline"); those are pointers for
 R users, not packages simplydata needs.

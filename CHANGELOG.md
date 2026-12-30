@@ -165,6 +165,16 @@ Only what is said changes; every number is the same as before. Tests: tests/test
 - `atn(x)` and `arctg(x)` in a formula lead to `arctan()`, no longer to `atanh()` or `arg()`.
 - `log2(x)` works in every formula text, as `log10(x)` does (NumPy `log2`).
 
+### Fixed: what the documents promise, and bad web addresses (2026-12-30)
+
+- SECURITY.md and the README name every job that puts a file with your data in a temporary place, and say that the page
+  of `chart.show_in_web_page()` stays there until you delete it. Nothing changed in what the words do.
+- `sdata.table()` answers a web address with a mistake, a space or a password in it, and a damaged .xml file, with plain
+  advice instead of a raw Python error. It never prints a password from an address.
+- The README says which Python versions are tested, and names the author as CITATION.cff does. DATA_LICENSES.md lists
+  every stored file, and LICENSE is the plain MIT text. The website has a first page.
+- A release stops when its tag is not the version of the package. Tests: tests/test_front_pages.py.
+
 ### Fixed: packages named that did no work (2026-12-24)
 
 - `sdata.show_packages_used()` and the short list at the end of a script named packages that the words had not called:
@@ -6417,7 +6427,7 @@ slopes and areas under splines.
 - `chart.all_dots` drawn over `boxes` or `violins` uses dark grey dots (or, in colour groups, a
   dark rim), so the dots no longer vanish into boxes of the same colour; `colour=` still wins.
 
-## 0.1.0 (2026-11-12)
+## 0.1.0 (2026-11-14)
 
 The first release: charts, tables, numbers and statistical tests in one small vocabulary.
 

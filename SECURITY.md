@@ -21,11 +21,21 @@ data never leaves your computer.
   run code hidden in it (CVE-2024-27322); R Core's statement asks users to use only R code and data from trusted
   sources. Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R.
 - **Files are written only where you ask:** `table.save(...)`, `chart.save(...)`, `numbers.save(...)` and `save_as=`.
-  The one exception holds no data: `sdata.start_30_days()` keeps the dates of your learning days in
-  `.simplydata/progress.json` in your home folder (the environment variable `SIMPLYDATA_PROGRESS_FILE` chooses
-  another file). An SPSS file read from a web address is put in a temporary folder for the moment pyreadstat
-  reads it, then deleted. R keeps a session folder in your temporary folder, which R removes when Python ends
-  normally.
+  `sdata.start_30_days()` also keeps the dates of your learning days (no data) in `.simplydata/progress.json` in your
+  home folder (the environment variable `SIMPLYDATA_PROGRESS_FILE` chooses another file).
+- **These jobs also put a file with your data in a temporary place:**
+  - `chart.show_in_web_page()` in a script writes the web page, with the numbers drawn and the columns shown when
+    pointing, to `simplydata_chart_....html` in your computer's temporary folder, so that your browser can open it.
+    **simplydata does not delete this file.** It prints where the file is: delete it when you no longer need it. (In a
+    notebook no such file is written; the page is kept in the notebook.)
+  - Saving an Excel file: openpyxl, which writes it, puts a copy of the sheet in the temporary folder and deletes it
+    when the file is saved.
+  - An SPSS file read from a web address is put in a temporary folder for the moment pyreadstat reads it, then deleted.
+  - An SQL query (`run_sql`) too big for the memory: DuckDB puts parts of the data in a folder named `.tmp` in the
+    folder you work in, and deletes it when the query is done.
+  - R keeps a session folder in your temporary folder, which R removes when Python ends normally.
+
+  If the computer or Python is stopped in the middle of such a job, its file can stay behind.
 - **What simplydata prints goes to your own screen.** The list of packages printed at the end of a script, and
   `sdata.show_packages_used()`, name packages, versions and references only, never a value, a column name or a
   group from your tables.
