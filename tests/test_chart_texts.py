@@ -188,3 +188,12 @@ def test_examples_give_the_wind_of_the_weather_table_its_own_unit():
     texts = [learn.HELP_EXAMPLES[k] + (inspect.getdoc(learn._function(k)) or "") for k in WORDS]
     texts += [e.ours_code() + "".join(source for _, _, source in e.blocks()) for e in UNDERNEATH.values()]
     assert not [t for t in texts if "Wind (" in t and "Wind (km/h)" not in t]
+
+
+@pytest.mark.parametrize("word, axis", [("use_scale_x", "x"), ("use_scale_y", "y")])
+def test_the_square_root_scale_is_the_same_on_both_sides(word, axis):
+    """matplotlib calls every scale made of functions "function", so the places of the numbers are compared too."""
+    ours, theirs = (getattr(ax, f"{axis}axis").get_transform() for ax in _both_sides(word))
+    numbers = [0.0, 1.0, 4.0, 50.0]
+    assert list(ours.transform(numbers)) == list(theirs.transform(numbers)) == pytest.approx([0, 1, 2, 50 ** 0.5])
+    plt.close("all")

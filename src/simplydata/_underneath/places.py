@@ -346,7 +346,7 @@ ENTRIES = [
             """,
         },
         r_inputs=RAIN, r_packages=("extRemes",), compare="chart",
-        check=("panels", "every_panel"), tolerance=1e-7,
+        check=("panels", "every_panel"), tolerance=1e-9,
         choices=("the mean excess at extRemes::mrlplot's own 100 thresholds, drawn from the lowest to the highest "
                  "threshold asked for.",
                  "the shape at 10 thresholds from the lowest to the highest, with its 95 % intervals, as "

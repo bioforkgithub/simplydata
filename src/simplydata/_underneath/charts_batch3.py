@@ -100,7 +100,7 @@ ENTRIES = [
             ax.set_xlim(max(low, 0), high)
         ''').replace("import pandas as pd", "import numpy as np, pandas as pd")},
         compare="chart",
-        check=("dots", "limits"),
+        check=("dots", "scales", "limits"),
         also="\"asinh\" and \"logit\" are matplotlib's own scales of those names, as on use_scale_y. " + LOOK,
     ),
     Entry(
