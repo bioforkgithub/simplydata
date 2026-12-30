@@ -124,7 +124,7 @@ REFERENCES: dict[str, Reference] = {
     "kaplan1958": _ref("Kaplan & Meier 1958", "Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481.", doi="10.1080/01621459.1958.10501452"),
     "cox1972": _ref("Cox 1972", "Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34(2):187-202.", doi="10.1111/j.2517-6161.1972.tb00899.x"),
     "efron1977": _ref("Efron 1977", "Efron B (1977). The Efficiency of Cox's Likelihood Function for Censored Data. Journal of the American Statistical Association 72(359):557-565.", doi="10.1080/01621459.1977.10480613"),
-    "hertzpicciotto1997": _ref("Hertz-Picciotto & Rockhill 1997", "Hertz-Picciotto I, Rockhill B (1997). Validity and Efficiency of Approximation Methods for Tied Survival Times in Cox Regression. Biometrics 53:1151.", doi="10.2307/2533573"),
+    "hertzpicciotto1997": _ref("Hertz-Picciotto & Rockhill 1997", "Hertz-Picciotto I, Rockhill B (1997). Validity and Efficiency of Approximation Methods for Tied Survival Times in Cox Regression. Biometrics 53(3):1151-1156.", doi="10.2307/2533573"),
     "grambsch1994": _ref("Grambsch & Therneau 1994", "Grambsch PM, Therneau TM (1994). Proportional hazards tests and diagnostics based on weighted residuals. Biometrika 81(3):515-526.", doi="10.1093/biomet/81.3.515"),
     "peto1972": _ref("Peto & Peto 1972", "Peto R, Peto J (1972). Asymptotically Efficient Rank Invariant Test Procedures. Journal of the Royal Statistical Society. Series A (General) 135(2):185-207.", doi="10.2307/2344317"),
     "fine1999": _ref("Fine & Gray 1999", "Fine JP, Gray RJ (1999). A Proportional Hazards Model for the Subdistribution of a Competing Risk. Journal of the American Statistical Association 94(446):496-509.", doi="10.1080/01621459.1999.10474144"),
@@ -181,11 +181,11 @@ REFERENCES: dict[str, Reference] = {
     "hurvich1989": _ref("Hurvich & Tsai 1989", "Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307.", doi="10.1093/biomet/76.2.297"),
     "efron1987": _ref("Efron 1987", "Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82(397):171-185.", doi="10.1080/01621459.1987.10478410"),
     "diciccio1996": _ref("DiCiccio & Efron 1996", "DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11(3):189-228.", doi="10.1214/ss/1032280214"),
-    "venzon1988": _ref("Venzon & Moolgavkar 1988", "Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87.", doi="10.2307/2347496"),
+    "venzon1988": _ref("Venzon & Moolgavkar 1988", "Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37(1):87-94.", doi="10.2307/2347496"),
     "huber1964": _ref("Huber 1964", "Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101.", doi="10.1214/aoms/1177703732"),
     "koenker1978": _ref("Koenker & Bassett 1978", "Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46(1):33-50.", doi="10.2307/1913643"),
     "tibshirani1996": _ref("Tibshirani 1996", "Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288.", doi="10.1111/j.2517-6161.1996.tb02080.x"),
-    "friedman2010": _ref("Friedman et al. 2010", "Friedman J, Hastie T, Tibshirani R (2010). Regularization Paths for Generalized Linear Models via Coordinate Descent. Journal of Statistical Software 33.", doi="10.18637/jss.v033.i01"),
+    "friedman2010": _ref("Friedman et al. 2010", "Friedman J, Hastie T, Tibshirani R (2010). Regularization Paths for Generalized Linear Models via Coordinate Descent. Journal of Statistical Software 33(1):1-22.", doi="10.18637/jss.v033.i01"),
     "hastie2009": _ref("Hastie et al. 2009", "Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics.", doi="10.1007/978-0-387-84858-7"),
     "davies1987": _ref("Davies 1987", "Davies RB (1987). Hypothesis testing when a nuisance parameter is present only under the alternative. Biometrika 74:33-43.", doi="10.1093/biomet/74.1.33"),
     "muggeo2003": _ref("Muggeo 2003", "Muggeo VMR (2003). Estimating regression models with unknown break-points. Statistics in Medicine 22:3055-3071.", doi="10.1002/sim.1545"),
@@ -220,7 +220,7 @@ REFERENCES: dict[str, Reference] = {
     "mullahy1986": _ref("Mullahy 1986", "Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365.", doi="10.1016/0304-4076(86)90002-3"),
     "zeileis2008": _ref("Zeileis et al. 2008", "Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25.", doi="10.18637/jss.v027.i08"),
     "lambert1992": _ref("Lambert 1992", "Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14.", doi="10.2307/1269547"),
-    "perperoglou2019": _ref("Perperoglou et al. 2019", "Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19.", doi="10.1186/s12874-019-0666-3"),
+    "perperoglou2019": _ref("Perperoglou et al. 2019", "Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19:46.", doi="10.1186/s12874-019-0666-3"),
     "harrell2015": _ref("Harrell 2015", "Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham.", doi="10.1007/978-3-319-19425-7"),
     "greenland1986": _ref("Greenland et al. 1986", "Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208.", doi="10.1093/oxfordjournals.aje.a114229"),
     "gelman2008": _ref("Gelman 2008", "Gelman A (2008). Scaling regression inputs by dividing by two standard deviations. Statistics in Medicine 27:2865-2873.", doi="10.1002/sim.3107"),
@@ -228,7 +228,7 @@ REFERENCES: dict[str, Reference] = {
     "bernal2017": _ref("Lopez Bernal et al. 2017", "Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46(1):348-355.", doi="10.1093/ije/dyw098"),
     "white1980": _ref("White 1980", "White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838.", doi="10.2307/1912934"),
     "long2000": _ref("Long & Ervin 2000", "Long JS, Ervin LH (2000). Using Heteroscedasticity Consistent Standard Errors in the Linear Regression Model. The American Statistician 54:217-224.", doi="10.1080/00031305.2000.10474549"),
-    "breusch1979": _ref("Breusch & Pagan 1979", "Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287.", doi="10.2307/1911963"),
+    "breusch1979": _ref("Breusch & Pagan 1979", "Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47(5):1287-1294.", doi="10.2307/1911963"),
     "koenker1981": _ref("Koenker 1981", "Koenker R (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics 17:107-112.", doi="10.1016/0304-4076(81)90062-2"),
     "langsrud2003": _ref("Langsrud 2003", "Langsrud Ø (2003). ANOVA for unbalanced data: Use Type II instead of Type III sums of squares. Statistics and Computing 13:163-167.", doi="10.1023/A:1023260610025"),
     "cook1977": _ref("Cook 1977", "Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18.", doi="10.2307/1268249"),
@@ -273,7 +273,7 @@ REFERENCES: dict[str, Reference] = {
     "hyndman2006": _ref("Hyndman & Koehler 2006", "Hyndman RJ, Koehler AB (2006). Another look at measures of forecast accuracy. International Journal of Forecasting 22(4):679-688.", doi="10.1016/j.ijforecast.2006.03.001"),
     "ljung1978": _ref("Ljung & Box 1978", "Ljung GM, Box GEP (1978). On a measure of lack of fit in time series models. Biometrika 65(2):297-303.", doi="10.1093/biomet/65.2.297"),
     "bartlett1946": _ref("Bartlett 1946", "Bartlett MS (1946). On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. Journal of the Royal Statistical Society Series B: Statistical Methodology 8(1):27-41.", doi="10.2307/2983611"),
-    "crameri2020": _ref("Crameri et al. 2020", "Crameri F, Shephard GE, Heron PJ (2020). The misuse of colour in science communication. Nature Communications 11.", doi="10.1038/s41467-020-19160-7"),
+    "crameri2020": _ref("Crameri et al. 2020", "Crameri F, Shephard GE, Heron PJ (2020). The misuse of colour in science communication. Nature Communications 11:5444.", doi="10.1038/s41467-020-19160-7"),
     "nunez2018": _ref("Nuñez et al. 2018", "Nuñez JR, Anderton CR, Renslow RS (2018). Optimizing colormaps with consideration for color vision deficiency to enable accurate interpretation of scientific data. PLoS ONE 13:e0199239.", doi="10.1371/journal.pone.0199239"),
     "cumming2007": _ref("Cumming et al. 2007", "Cumming G, Fidler F, Vaux DL (2007). Error bars in experimental biology. The Journal of Cell Biology 177:7-11.", doi="10.1083/jcb.200611141"),
     "scott1979": _ref("Scott 1979", "Scott DW (1979). On optimal and data-based histograms. Biometrika 66:605-610.", doi="10.1093/biomet/66.3.605"),
@@ -306,6 +306,7 @@ REFERENCES: dict[str, Reference] = {
     "bollen1990": _ref("Bollen & Jackman 1990", "Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5).", url="https://ci.nii.ac.jp/ncid/BA10580603"),
     "bollen1985": _ref("Bollen & Jackman 1985", "Bollen KA, Jackman RW (1985). Regression Diagnostics. Sociological Methods & Research 13:510-542.", doi="10.1177/0049124185013004004"),
     "hartigan1979": _ref("Hartigan & Wong 1979", "Hartigan JA, Wong MA (1979). Algorithm AS 136: A K-Means Clustering Algorithm. Applied Statistics 28(1):100-108.", doi="10.2307/2346830"),
+    "moritz2000": _ref("Moritz 2000", "Moritz H (2000). Geodetic Reference System 1980. Journal of Geodesy 74(1):128-133.", doi="10.1007/s001900050278"),
     "jain2010": _ref("Jain 2010", "Jain AK (2010). Data clustering: 50 years beyond K-means. Pattern Recognition Letters 31(8):651-666.", doi="10.1016/j.patrec.2009.09.011"),
     "huttenlocher1993": _ref("Huttenlocher et al. 1993", "Huttenlocher DP, Klanderman GA, Rucklidge WJ (1993). Comparing images using the Hausdorff distance. IEEE Transactions on Pattern Analysis and Machine Intelligence 15(9):850-863.", doi="10.1109/34.232073"),
     "faith1987": _ref("Faith et al. 1987", "Faith DP, Minchin PR, Belbin L (1987). Compositional dissimilarity as a robust measure of ecological distance. Vegetatio 69(1-3):57-68.", doi="10.1007/BF00038687"),
@@ -349,7 +350,7 @@ REFERENCES: dict[str, Reference] = {
     "mcfadden1974": _ref("McFadden 1974", "McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York.", url="https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf"),
     "obrien2007": _ref("O'Brien 2007", "O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality & Quantity 41:673-690.", doi="10.1007/s11135-006-9018-6"),
     "davison1997": _ref("Davison & Hinkley 1997", "Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. 1st ed. (Cambridge Series in Statistical and Probabilistic Mathematics 1). Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511802843"),
-    "breiman1992": _ref("Breiman & Spector 1992", "Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291.", doi="10.2307/1403680"),
+    "breiman1992": _ref("Breiman & Spector 1992", "Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60(3):291-319.", doi="10.2307/1403680"),
     "winters1960": _ref("Winters 1960", "Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6(3):324-342.", doi="10.1287/mnsc.6.3.324"),
     "hyndman2008": _ref("Hyndman et al. 2008", "Hyndman RJ, Koehler AB, Ord JK, Snyder RD (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer Series in Statistics. Springer, Berlin, Heidelberg.", doi="10.1007/978-3-540-71918-2"),
     "hirsch1982": _ref("Hirsch et al. 1982", "Hirsch RM, Slack JR, Smith RA (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18(1):107-121.", doi="10.1029/WR018i001p00107"),
@@ -491,27 +492,28 @@ REFERENCES: dict[str, Reference] = {
     "emmeans": _ref("Lenth (emmeans)", "Lenth RV, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.5.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
     "crawford2010": _ref("Crawford et al. 2010", "Crawford AV, Green SB, Levy R et al. (2010). Evaluation of Parallel Analysis Methods for Determining the Number of Factors. Educational and Psychological Measurement 70:885-901.", doi="10.1177/0013164410379332"),
-    "lim2019": _ref("Lim & Jahng 2019", "Lim S, Jahng S (2019). Determining the number of factors using parallel analysis and its recent variants.. Psychological Methods 24:452-467.", doi="10.1037/met0000230"),
+    "lim2019": _ref("Lim & Jahng 2019", "Lim S, Jahng S (2019). Determining the number of factors using parallel analysis and its recent variants. Psychological Methods 24:452-467.", doi="10.1037/met0000230"),
     "briggs2003": _ref("Briggs & MacCallum 2003", "Briggs NE, MacCallum RC (2003). Recovery of Weak Common Factors by Maximum Likelihood and Ordinary Least Squares Estimation. Multivariate Behavioral Research 38:25-56.", doi="10.1207/S15327906MBR3801_2"),
     "dewinter2012": _ref("de Winter & Dodou 2012", "de Winter JCF, Dodou D (2012). Factor recovery by principal axis factoring and maximum likelihood factor analysis as a function of factor pattern and sample size. Journal of Applied Statistics 39:695-710.", doi="10.1080/02664763.2011.610445"),
     "sass2010": _ref("Sass & Schmitt 2010", "Sass DA, Schmitt TA (2010). A Comparative Investigation of Rotation Criteria Within Exploratory Factor Analysis. Multivariate Behavioral Research 45:73-103.", doi="10.1080/00273170903504810"),
     "schafer2002": _ref("Schafer & Graham 2002", "Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177.", doi="10.1037/1082-989X.7.2.147"),
     "hu1999": _ref("Hu & Bentler 1999", "Hu L, Bentler PM (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. Structural Equation Modeling: A Multidisciplinary Journal 6(1):1-55.", doi="10.1080/10705519909540118"),
     "marsh2004": _ref("Marsh et al. 2004", "Marsh HW, Hau KT, Wen Z (2004). In Search of Golden Rules: Comment on Hypothesis-Testing Approaches to Setting Cutoff Values for Fit Indexes and Dangers in Overgeneralizing Hu and Bentler's (1999) Findings. Structural Equation Modeling: A Multidisciplinary Journal 11(3):320-341.", doi="10.1207/s15328007sem1103_2"),
-    "maccallum1999": _ref("MacCallum et al. 1999", "MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis.. Psychological Methods 4(1):84-99.", doi="10.1037/1082-989X.4.1.84"),
+    "maccallum1999": _ref("MacCallum et al. 1999", "MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis. Psychological Methods 4(1):84-99.", doi="10.1037/1082-989X.4.1.84"),
     "horn1965": _ref("Horn 1965", "Horn JL (1965). A Rationale and Test for the Number of Factors in Factor Analysis. Psychometrika 30(2):179-185.", doi="10.1007/BF02289447"),
-    "zwick1986": _ref("Zwick & Velicer 1986", "Zwick WR, Velicer WF (1986). Comparison of five rules for determining the number of components to retain.. Psychological Bulletin 99:432-442.", doi="10.1037/0033-2909.99.3.432"),
-    "fabrigar1999": _ref("Fabrigar et al. 1999", "Fabrigar LR, Wegener DT, MacCallum RC et al. (1999). Evaluating the use of exploratory factor analysis in psychological research.. Psychological Methods 4(3):272-299.", doi="10.1037/1082-989X.4.3.272"),
+    "zwick1986": _ref("Zwick & Velicer 1986", "Zwick WR, Velicer WF (1986). Comparison of five rules for determining the number of components to retain. Psychological Bulletin 99:432-442.", doi="10.1037/0033-2909.99.3.432"),
+    "fabrigar1999": _ref("Fabrigar et al. 1999", "Fabrigar LR, Wegener DT, MacCallum RC et al. (1999). Evaluating the use of exploratory factor analysis in psychological research. Psychological Methods 4(3):272-299.", doi="10.1037/1082-989X.4.3.272"),
     "rosseel2012": _ref("Rosseel 2012", "Rosseel Y (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software 48(2):1-36.", doi="10.18637/jss.v048.i02"),
     "enders2001": _ref("Enders & Bandalos 2001", "Enders C, Bandalos D (2001). The Relative Performance of Full Information Maximum Likelihood Estimation for Missing Data in Structural Equation Models. Structural Equation Modeling: A Multidisciplinary Journal 8:430-457.", doi="10.1207/S15328007SEM0803_5"),
     "harman1966": _ref("Harman & Jones 1966", "Harman HH, Jones WH (1966). Factor Analysis by Minimizing Residuals (Minres). Psychometrika 31:351-368.", doi="10.1007/BF02289468"),
     "bernaards2005": _ref("Bernaards & Jennrich 2005", "Bernaards CA, Jennrich RI (2005). Gradient Projection Algorithms and Software for Arbitrary Rotation Criteria in Factor Analysis. Educational and Psychological Measurement 65:676-696.", doi="10.1177/0013164404272507"),
+    "kaiserrice1974": _ref("Kaiser & Rice 1974", "Kaiser HF, Rice J (1974). Little Jiffy, Mark IV. Educational and Psychological Measurement 34(1):111-117.", doi="10.1177/001316447403400115"),
     "kaiser1958": _ref("Kaiser 1958", "Kaiser HF (1958). The Varimax Criterion for Analytic Rotation in Factor Analysis. Psychometrika 23:187-200.", doi="10.1007/BF02289233"),
     "mcardle2001": _ref("McArdle & Anderson 2001", "McArdle BH, Anderson MJ (2001). Fitting multivariate models to community data: a comment on distance-based redundancy analysis. Ecology 82:290-297.", doi="10.1890/0012-9658(2001)082[0290:FMMTCD]2.0.CO;2"),
     "kaufman1990": _ref("Kaufman & Rousseeuw 1990", "Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data: An Introduction to Cluster Analysis. Wiley Series in Probability and Statistics. John Wiley & Sons, New York.", doi="10.1002/9780470316801"),
     "milligan1985": _ref("Milligan & Cooper 1985", "Milligan GW, Cooper MC (1985). An Examination of Procedures for Determining the Number of Clusters in a Data Set. Psychometrika 50:159-179.", doi="10.1007/BF02294245"),
     "borcard2018": _ref("Borcard et al. 2018", "Borcard D, Gillet F, Legendre P (2018). Numerical Ecology with R (2nd ed.). Use R!. Springer, Cham.", doi="10.1007/978-3-319-71404-2"),
-    "murtagh2014": _ref("Murtagh & Legendre 2014", "Murtagh F, Legendre P (2014). Ward's Hierarchical Agglomerative Clustering Method: Which Algorithms Implement Ward's Criterion?. Journal of Classification 31(3):274-295.", doi="10.1007/s00357-014-9161-z"),
+    "murtagh2014": _ref("Murtagh & Legendre 2014", "Murtagh F, Legendre P (2014). Ward's Hierarchical Agglomerative Clustering Method: Which Algorithms Implement Ward's Criterion? Journal of Classification 31(3):274-295.", doi="10.1007/s00357-014-9161-z"),
     "chao2005": _ref("Chao 2005", "Chao A (2005). Species Estimation and Applications. Encyclopedia of Statistical Sciences.", doi="10.1002/0471667196.ess5051"),
     "lubbe2021": _ref("Lubbe et al. 2021", "Lubbe S, Filzmoser P, Templ M (2021). Comparison of zero replacement strategies for compositional data with large numbers of zeros. Chemometrics and Intelligent Laboratory Systems 210:104248.", doi="10.1016/j.chemolab.2021.104248"),
     "terbraak1985": _ref("ter Braak 1985", "ter Braak CJF (1985). Correspondence Analysis of Incidence and Abundance Data: Properties in Terms of a Unimodal Response Model. Biometrics 41(4):859-873.", doi="10.2307/2530959"),
@@ -530,14 +532,14 @@ REFERENCES: dict[str, Reference] = {
     "legendre1999": _ref("Legendre & Anderson 1999", "Legendre P, Anderson MJ (1999). Distance-based redundancy analysis: testing multispecies responses in multifactorial ecological experiments. Ecological Monographs 69(1):1-24.", doi="10.1890/0012-9615(1999)069[0001:DBRATM]2.0.CO;2"),
     "peresneto2006": _ref("Peres-Neto et al. 2006", "Peres-Neto PR, Legendre P, Dray S et al. (2006). Variation partitioning of species data matrices: estimation and comparison of fractions. Ecology 87(10):2614-2625.", doi="10.1890/0012-9658(2006)87[2614:VPOSDM]2.0.CO;2"),
     "terbraak1986": _ref("ter Braak 1986", "ter Braak CJF (1986). Canonical Correspondence Analysis: A New Eigenvector Technique for Multivariate Direct Gradient Analysis. Ecology 67(5):1167-1179.", doi="10.2307/1938672"),
-    "legendre2015": _ref("Legendre et al. 2015", "Legendre P, Fortin M-J, Borcard D (2015). Should the Mantel test be used in spatial analysis?. Methods in Ecology and Evolution 6(11):1239-1247.", doi="10.1111/2041-210X.12425"),
+    "legendre2015": _ref("Legendre et al. 2015", "Legendre P, Fortin M-J, Borcard D (2015). Should the Mantel test be used in spatial analysis? Methods in Ecology and Evolution 6(11):1239-1247.", doi="10.1111/2041-210X.12425"),
     "peresneto2001": _ref("Peres-Neto & Jackson 2001", "Peres-Neto PR, Jackson DA (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. Oecologia 129(2):169-178.", doi="10.1007/s004420100720"),
     "fisher1936": _ref("Fisher 1936", "Fisher RA (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics 7(2):179-188.", doi="10.1111/j.1469-1809.1936.tb02137.x"),
     "hill1973b": _ref("Hill 1973b", "Hill MO (1973). Reciprocal Averaging: An Eigenvector Method of Ordination. The Journal of Ecology 61(1):237-249.", doi="10.2307/2258931"),
     "chao2012": _ref("Chao & Jost 2012", "Chao A, Jost L (2012). Coverage-based rarefaction and extrapolation: standardizing samples by completeness rather than size. Ecology 93:2533-2547.", doi="10.1890/11-1952.1"),
     "chao2014": _ref("Chao et al. 2014", "Chao A, Gotelli NJ, Hsieh TC et al. (2014). Rarefaction and extrapolation with Hill numbers: a framework for sampling and estimation in species diversity studies. Ecological Monographs 84(1):45-67.", doi="10.1890/13-0133.1"),
     "mcmurdie2014": _ref("McMurdie & Holmes 2014", "McMurdie PJ, Holmes S (2014). Waste Not, Want Not: Why Rarefying Microbiome Data Is Inadmissible. PLoS Computational Biology 10(4):e1003531.", doi="10.1371/journal.pcbi.1003531"),
-    "anderson2013": _ref("Anderson & Walsh 2013", "Anderson MJ, Walsh DCI (2013). PERMANOVA, ANOSIM, and the Mantel test in the face of heterogeneous dispersions: What null hypothesis are you testing?. Ecological Monographs 83(4):557-574.", doi="10.1890/12-2010.1"),
+    "anderson2013": _ref("Anderson & Walsh 2013", "Anderson MJ, Walsh DCI (2013). PERMANOVA, ANOSIM, and the Mantel test in the face of heterogeneous dispersions: What null hypothesis are you testing? Ecological Monographs 83(4):557-574.", doi="10.1890/12-2010.1"),
     "cain2011": _ref("Cain et al. 2011", "Cain KC, Harlow SD, Little RJ et al. (2011). Bias Due to Left Truncation and Left Censoring in Longitudinal Studies of Developmental and Disease Processes. American Journal of Epidemiology 173(9):1078-1084.", doi="10.1093/aje/kwq481"),
     "kocherginsky2005": _ref("Kocherginsky et al. 2005", "Kocherginsky M, He X, Mu Y (2005). Practical Confidence Intervals for Regression Quantiles. Journal of Computational and Graphical Statistics 14:41-55.", doi="10.1198/106186005X27563"),
     "gardner1985": _ref("Gardner & McKenzie 1985", "Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31(10):1237-1246.", doi="10.1287/mnsc.31.10.1237"),
@@ -546,7 +548,7 @@ REFERENCES: dict[str, Reference] = {
     "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
     "lecoutre1991": _ref("Lecoutre 1991", "Lecoutre B (1991). A Correction for the Epsilon-Tilde Approximate Test in Repeated Measures Designs With Two or More Independent Groups. Journal of Educational Statistics (now Journal of Educational and Behavioral Statistics) 16(4):371-372.", doi="10.3102/10769986016004371"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
-    "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
+    "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12:81.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
     "leeflang2008": _ref("Leeflang et al. 2008", "Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737.", doi="10.1373/clinchem.2007.096032"),
     "ewald2006": _ref("Ewald 2006", "Ewald B (2006). Post hoc choice of cut points introduced bias to diagnostic research. Journal of Clinical Epidemiology 59(8):798-801.", doi="10.1016/j.jclinepi.2005.11.025"),
@@ -582,7 +584,7 @@ REFERENCES: dict[str, Reference] = {
     "coles2001": _ref("Coles 2001", "Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London.", doi="10.1007/978-1-4471-3675-0"),
     "gilleland2016": _ref("Gilleland & Katz 2016", "Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39.", doi="10.18637/jss.v072.i08"),
     "davison1990": _ref("Davison & Smith 1990", "Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52(3):393-425.", doi="10.1111/j.2517-6161.1990.tb01796.x"),
-    "legendre1993": _ref("Legendre 1993", "Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm?. Ecology 74(6):1659-1673.", doi="10.2307/1939924"),
+    "legendre1993": _ref("Legendre 1993", "Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm? Ecology 74(6):1659-1673.", doi="10.2307/1939924"),
     "banerjee2005": _ref("Banerjee 2005", "Banerjee S (2005). On Geodetic Distance Computations in Spatial Modeling. Biometrics 61(2):617-625.", doi="10.1111/j.1541-0420.2005.00320.x"),
     "journel1978": _ref("Journel & Huijbregts 1978", "Journel AG, Huijbregts CJ (1978). Mining Geostatistics. 1st ed. Academic Press, London.", url="https://archive.org/details/mininggeostatist0000jour"),
     "okabe2000": _ref("Okabe et al. 2000", "Okabe A, Boots B, Sugihara K, Chiu SN (2000). Spatial Tessellations: Concepts and Applications of Voronoi Diagrams. 2nd ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470317013"),
@@ -637,7 +639,7 @@ REFERENCES: dict[str, Reference] = {
     "rao1984": _ref("Rao & Scott 1984", "Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12(1):46-60.", doi="10.1214/aos/1176346391"),
     "jamieson2004": _ref("Jamieson 2004", "Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218.", doi="10.1111/j.1365-2929.2004.02012.x"),
     "norman2010": _ref("Norman 2010", "Norman G (2010). Likert scales, levels of measurement and the 'laws' of statistics. Advances in Health Sciences Education 15:625-632.", doi="10.1007/s10459-010-9222-y"),
-    "heiberger2014": _ref("Heiberger & Robbins 2014", "Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5).", doi="10.18637/jss.v057.i05"),
+    "heiberger2014": _ref("Heiberger & Robbins 2014", "Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5):1-32.", doi="10.18637/jss.v057.i05"),
     # S3d-3: Bayesian methods (each DOI looked up in Crossref on 2026-11-21)
     "rouder2009": _ref("Rouder et al. 2009", "Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin & Review 16(2):225-237.", doi="10.3758/PBR.16.2.225"),
     "wagenmakers2018": _ref("Wagenmakers et al. 2018", "Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin & Review 25(1):35-57.", doi="10.3758/s13423-017-1343-3"),
@@ -681,7 +683,7 @@ BASIS: dict[str, Basis] = {}
 # Memory batch 3: the limit of the R words that work on all pairs of rows (the 2 GB of one word, at R's own working
 # memory per pair, measured; community_r.R_BYTES_PER_PAIR)
 _R_MEMORY = ("R's working memory is checked before R starts ({what}, {per_pair} bytes a pair of rows): above about "
-             "{rows} rows (2 GB a word, the same on every computer; simplydata's own limit) it is "
+             "{rows} rows (2 GB a word, or less when under 4 GB is free; simplydata's own limit) it is "
              "refused with a sentence that names the size and suggests table.keep_random_rows(...).")
 
 # ---- Charts
@@ -1796,7 +1798,7 @@ BASIS["table.find_values_at"] = _b(
 BASIS["table.make_map_of"] = _b(
     "50 steps in each direction, joined as find_values_at (triangles for scattered points, bilinear on a full grid), "
     "places outside the points left empty.",
-    "steps=, joined_by=, outside=.",
+    "steps=, joined_by=, smoothness=.",
     "The same rules as find_values_at; 50 steps is a starting value for a smooth-looking map.",
     (), "P5", "At most 1 000 000 places.", "starting value")
 
@@ -2365,9 +2367,9 @@ BASIS["table.add_clusters"] = _b(
     "k-means (R stats::kmeans, Hartigan-Wong, 25 random starts, seed 1) with 3 clusters, on columns put on the same "
     "scale.",
     "how_many=; test_method=\"hierarchical\" (Ward's linkage, or average, complete, single); same_scale=False.",
-    "Hartigan-Wong is R's default algorithm (Hartigan & Wong 1979); many starts avoid a poor local answer. The "
-    "number of clusters is the user's question: 3 is a starting value, and silhouettes (Rousseeuw 1987) help "
-    "choose it.",
+    "Hartigan-Wong is R's default algorithm (Hartigan & Wong 1979); many starts avoid a poor local answer (Jain 2010 "
+    "reviews k-means and its choices). The number of clusters is the user's question: 3 is a starting value, and "
+    "silhouettes (Rousseeuw 1987) help choose it.",
     ("hartigan1979", "ward1963", "rousseeuw1987", "jain2010"), "P5",
     "Fewer different rows than clusters are refused; tied heights in hierarchical clustering get a note. The "
     "silhouette width (R cluster::silhouette, 48 bytes a pair of rows) is an extra figure: above about 9,100 rows it "
@@ -2391,8 +2393,9 @@ BASIS["table.add_nmds"] = _b(
     "(seed 1), and no automatic square-root or Wisconsin transformation (metaMDS's own default is to transform); "
     "the stress read with Clarke's guide.",
     "dimensions=, tries=, measure=.",
-    "NMDS keeps only the rank order of the distances (Kruskal 1964); Clarke 1993 gives the guide for reading the "
-    "stress (below 0.05 excellent, 0.1 good, 0.2 usable). No hidden transformation and up to 100 starts are "
+    "NMDS keeps only the rank order of the distances (Kruskal 1964); Bray-Curtis kept in step with ecological "
+    "distance better than most measures in the study of Faith et al. 1987; Clarke 1993 gives the guide for reading "
+    "the stress (below 0.05 excellent, 0.1 good, 0.2 usable). No hidden transformation and up to 100 starts are "
     "simplydata's own choices.",
     ("kruskal1964", "clarke1993", "faith1987"), "P5",
     "All rows the same are refused; columns= is required (a row number or a temperature would be counted as a "
@@ -2404,8 +2407,9 @@ BASIS["table.compare_profiles_of"] = _b(
     "within groups (betadisper).",
     "measure=, permutations=, with_seed=.",
     "PERMANOVA compares groups on any distance (Anderson 2001), but a difference in spread can look like a "
-    "difference in place (Warton, Wright & Wang 2012), so the spread is tested too (Anderson 2006).",
-    ("anderson2001", "anderson2006", "warton2012"), "P4",
+    "difference in place (Warton, Wright & Wang 2012), above all when the groups have different sizes (Anderson & "
+    "Walsh 2013), so the spread is tested too (Anderson 2006).",
+    ("anderson2001", "anderson2006", "warton2012", "anderson2013"), "P4",
     "Fewer than 2 groups or a group with 1 row are refused, and so is a missing columns= (a row number or a "
     "temperature would be counted as a kind); when the spreads differ (p below 0.05), a note "
     "suggests looking at the NMDS. " + _R_MEMORY.format(rows="3,200", per_pair=384,
@@ -2593,13 +2597,16 @@ BASIS["table.combine_studies"] = _b(
     "for_each_group_in=, using=.",
     "The method is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010). REML and "
     "Paule-Mandel estimate the between-study spread better than DerSimonian-Laird; Veroniki et al. 2016 favour "
-    "Paule-Mandel for counts and Langan et al. 2019 favour REML, the default of metafor and RevMan (Cochrane "
-    "Handbook). Hartung-Knapp intervals keep their coverage (IntHout, Ioannidis & Borm 2014) once made never "
-    "narrower than the normal ones (Röver, Knapp & Friede 2015). Prediction intervals say how much true effects "
+    "Paule-Mandel for counts and averages and REML too for averages, and Langan et al. 2019 favour REML, the default "
+    "of metafor and RevMan (Cochrane Handbook). Hartung-Knapp intervals miss the true effect much less often than "
+    "normal ones when studies are few (IntHout, Ioannidis & Borm 2014); here they are never narrower than the normal "
+    "ones (Röver, Knapp & Friede 2015). Prediction intervals say how much true effects "
     "differ (Riley, Higgins & Deeks 2011; IntHout et al. 2016); I-squared is the share of the spread that is "
     "beyond chance, not its size, and grows with the size of the studies (Rücker et al. 2008). "
-    "Funnel tests need 10 studies (Sterne et al. 2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly "
-    "under heterogeneity (Peters et al. 2007), so it is printed as a what-if only. With rare events, inverse-variance "
+    "Funnel tests need 10 studies (Sterne et al. 2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill "
+    "(Duval & Tweedie 2000) performs poorly under heterogeneity, although it is less biased than the usual models when publication bias is "
+    "there, so Peters et al. 2007 advise it as a sensitivity analysis: it is printed as a "
+    "what-if only. With rare events, inverse-variance "
     "methods with a 0.5 correction are biased and Mantel-Haenszel or Peto do better (Bradburn et al. 2007), which "
     "test_method= gives.",
     ("cochrane10", "borenstein2010", "veroniki2016", "langan2019", "inthout2014", "rover2015", "riley2011",
@@ -2744,8 +2751,9 @@ BASIS["sdata.find_how_many_needed outcome="] = _b(
     "For outcome=\"yes or no\": Demidenko's (2007) formula with the variance correction (R pwrss), one bell-shaped "
     "column, the odds ratio per standard deviation.",
     "by_running= on find_chance_of_finding for several columns.",
-    "Demidenko 2007 showed that Hsieh's formula (Hsieh, Bloch & Larsen 1998) is inaccurate; the corrected formula "
-    "gives G*Power's answer (337 in the G*Power manual's example).",
+    "Demidenko's formula is more general than that of Hsieh, Bloch & Larsen 1998 and usually more accurate (Faul et "
+    "al. 2023, the G*Power manual, chapter 29); with the variance correction it gives G*Power's answer (337 in the "
+    "manual's example).",
     ("demidenko2007", "hsieh1998", "faul2009", "gpower_manual"), "P2", "Several columns are refused.")
 BASIS["sdata.find_how_many_needed in_clusters_of="] = _b(
     "The independent number times the design effect 1 + (m - 1) x ICC, rounded up, then whole clusters.",
@@ -2760,7 +2768,7 @@ BASIS["sdata.find_how_many_needed based_on="] = _b(
     "tries (seed 1), normal data shifted by the effect; the smallest number that reaches the power.",
     "tries=, with_seed=, drawing_from=.",
     "Simulation is the general answer when no formula fits the test that will be run (Arnold et al. 2011); the "
-    "rank-test formulas need P(X < Y), which is rarely known (Noether 1987). SciPy's own significance default is "
+    "rank-test formulas need a chance such as P(X < Y), for which you must first choose a value (Noether 1987). SciPy's own significance default is "
     "0.01, so simplydata passes its own.",
     ("arnold2011", "noether1987"), "P2", "Two-sided only; the answer moves a little with the seed, which is said.")
 BASIS["sdata.find_how_many_needed same_within="] = _b(
@@ -3040,7 +3048,7 @@ BASIS["table.add_diversity_columns show=\"chao1\""] = _b(
 BASIS["table.add_diversity_columns show=\"hill numbers\""] = _b(
     "Hill numbers of order 0, 1 and 2 (richness, exp(Shannon), inverse Simpson).",
     "show= the single indices.",
-    "Hill numbers are numbers of equally common kinds, so a doubling means doubled diversity (Hill 1973; Jost 2006); "
+    "Hill numbers are numbers of equally common kinds, so a doubling means doubled diversity (Hill 1973a; Jost 2006); "
     "comparing samples still needs the same depth or coverage, especially for orders 0 and 1 (Chao et al. 2014).",
     ("hill1973", "jost2006", "chao2014"), "P2", "")
 BASIS["draw_richness_curves"] = _b(
@@ -3161,8 +3169,8 @@ BASIS["table.compare_profiles_of test_method=\"anosim\""] = _b(
     "Clarke's ANOSIM R from ranked distances, 999 permutations after set.seed(1), with the spread check "
     "(betadisper).",
     "Leave test_method= out for PERMANOVA.",
-    "ANOSIM is Clarke's rank-based test (Clarke 1993). Like PERMANOVA it mixes a difference in spread with a "
-    "difference in place, and ANOSIM more so (Anderson & Walsh 2013), so the spread check is printed (Anderson 2006).",
+    "ANOSIM is Clarke's rank-based test (Clarke 1993). It mixes a difference in spread with a "
+    "difference in place, more so than PERMANOVA (Anderson & Walsh 2013), so the spread check is printed (Anderson 2006).",
     ("clarke1993", "anderson2013", "anderson2006"), "P3", "As compare_profiles_of (" + _R_MEMORY.format(
         rows="3,200", per_pair=384, what="vegdist, anosim, betadisper and permutest").rstrip(".") + ").",
     "convention")
@@ -3187,7 +3195,8 @@ BASIS["table.add_clusters how_many=\"automatic\""] = _b(
     "width (R cluster::silhouette); on a tie, the fewer clusters.",
     "how_many= a number.",
     "Choosing the number by the largest average silhouette is a common rule (Rousseeuw 1987; Kaufman & Rousseeuw "
-    "1990), not the winner of a method comparison (Milligan & Cooper 1985 found other rules better); 2 to 10 and "
+    "1990). It is not chosen for having won a comparison: the well-known study of 30 such rules (Milligan & Cooper "
+    "1985) is older than the silhouette. 2 to 10 and "
     "'fewer on a tie' are simplydata's starting values. Average linkage is chosen for Bray-Curtis distances, because "
     "Ward's method assumes straight-line distances (Ward 1963).",
     ("rousseeuw1987", "kaufman1990", "milligan1985", "ward1963"), "P5", "Fewer than 4 rows are refused. Above about "
@@ -3258,17 +3267,18 @@ BASIS["table.find_hidden_factors_behind"] = _b(
     "et al. 1999), though which rotation works best depends on the loading pattern (Sass & Schmitt 2010). Minres "
     "(Harman & Jones 1966), a least-squares fit, recovers weak factors better than maximum likelihood in simulations "
     "(Briggs & MacCallum 2003) and needs no bell shape; Fabrigar et al. 1999 prefer maximum likelihood for data close "
-    "to normal, so this is a judgement. Minres and oblimin are psych::fa()'s defaults; choosing the number by "
+    "to normal, so this is a judgement. Minres and oblimin (by GPArotation, Bernaards & Jennrich "
+    "2005) are psych::fa()'s defaults; choosing the number by "
     "parallel analysis is simplydata's choice (psych's default is one factor), and leaving out rows with empty "
     "cells too (psych would use pairwise correlations). The items are treated as numbers: for items with few "
     "categories, polychoric correlations are not yet offered.",
     ("horn1965", "humphreys1969", "zwick1986", "crawford2010", "lim2019", "fabrigar1999", "sass2010", "harman1966",
-     "briggs2003", "bernaards2005", "maccallum1999"), "P2",
+     "briggs2003", "bernaards2005", "maccallum1999", "kaiserrice1974"), "P2",
     "Needs at least 3 number columns that vary, and at least columns + 2 complete rows; rows with empty cells are "
     "left out, with a note; how_many= is at most the largest number of factors the columns can identify; refused "
-    "when parallel analysis finds no factor. Notes for: KMO below 0.6 (a later convention; Kaiser rated only below "
-    "0.5 unacceptable); few rows for this many columns (how many are enough depends on how strongly the columns share "
-    "factors: MacCallum et al. 1999); a factor with fewer than 3 loadings of 0.3 or more; a column loading on no "
+    "when parallel analysis finds no factor. Notes for: KMO below 0.6 (simplydata's own mark; Kaiser & Rice 1974 "
+    "call the 0.60s mediocre, the 0.50s miserable and only below 0.50 unacceptable); few rows for this many columns "
+    "(how many are enough depends on how strongly the columns share factors: MacCallum et al. 1999); a factor with fewer than 3 loadings of 0.3 or more; a column loading on no "
     "factor or on two; Heywood cases (communality of 1 or more).")
 BASIS["table.find_hidden_factors_behind how_many="] = _b(
     "A number of factors chosen by you: no parallel analysis (the seed is still set, for the rotation).",
@@ -3313,7 +3323,7 @@ BASIS["table.check_hidden_factors formula="] = _b(
     "The model in lavaan's own syntax, run with lavaan::sem(), so hidden factors can explain each other (a structural "
     "equation model); paths shown standardised (lavaan's std.all, delta-method standard errors), as the loadings are.",
     "measured_by= for a plain measurement model.",
-    "lavaan's syntax is the most widely used way to write structural equation models in R (Rosseel 2012); sem() and "
+    "lavaan's syntax is a well-known way to write structural equation models in R (Rosseel 2012); sem() and "
     "cfa() have the same defaults, and sem() is used because the model may have paths.",
     ("rosseel2012",), "P3",
     "A formula in fit_formula's style is refused; it needs at least one name =~ columns; every column must exist and "
@@ -4395,7 +4405,7 @@ BASIS["system.find_step_response"] = _b(
     "P5", "time_points= must start at 0 and be evenly spaced.", "starting value")
 BASIS["system.find_impulse_response"] = _b(
     "200 evenly spaced times from 0 to until=, as find_step_response.", "until=, how_many=, time_points=.",
-    "As system.step_response.", (), "P5", "As system.step_response.", "starting value")
+    "As system.find_step_response.", (), "P5", "As system.find_step_response.", "starting value")
 BASIS["system.find_response_to"] = _b(
     "The system starts at rest and each input holds until the next time (zero order hold, SciPy lsim(interp=False)); "
     "the times from the step the inputs remember.",
@@ -4435,7 +4445,7 @@ BASIS["system.feed_into"] = _b(
     "That is what joining two systems in series means; there is no other choice.", (), "P3",
     "Systems of different kinds (continuous and in steps) are refused.", "convention")
 BASIS["system.add"] = _b(
-    "Side by side the formulas add over a common bottom, as R control::parallel.", "then() for in series.",
+    "Side by side the formulas add over a common bottom, as R control::parallel.", "feed_into() for in series.",
     "That is what joining two systems in parallel means.", (), "P3",
     "Systems of different kinds (continuous and in steps) are refused.", "convention")
 BASIS["system.add_feedback"] = _b(
@@ -4531,7 +4541,7 @@ BASIS['system.turn_into_table form="partial fractions"'] = _b(
     "SciPy's partial fractions, as R gsignal::residue.", (), "P3", "", "convention")
 BASIS["system.move_poles_to"] = _b(
     "SciPy place_poles (Tits and Yang's method) on the controller form of SciPy tf2ss.",
-    "There is no other method here (SciPy's other method is for systems with one input too).",
+    "There is no other method here; SciPy's other one (KNV0) cannot place complex poles.",
     "SciPy's default method; R control::place gives other gains for the same request, with a warning, so it is not "
     "the reference.", (), "P3", "The number of poles must match; complex poles must come in pairs.", "convention")
 BASIS["system.find_frequency_response with_delay="] = _b(
@@ -4830,11 +4840,11 @@ BASIS["nums.make_number_grid"] = _b(
     "Rows are read the way text is read; it is NumPy's own order. R's matrix() fills column by column unless "
     "byrow = TRUE.", (), "P3", "The numbers must fill the grid exactly.", "convention")
 BASIS["grid.show_first_rows"] = _b(
-    "The first 5 rows, with commas, none hidden.", "rows= any whole number.",
-    "Showing results: the same look as show().", (), "P5", "rows= must be a whole number.", "starting value")
+    "The first 5 rows, with commas, none hidden.", "how_many= any whole number.",
+    "Showing results: the same look as show().", (), "P5", "how_many= must be a whole number.", "starting value")
 BASIS["grid.show_last_rows"] = _b(
-    "The last 5 rows, with commas, none hidden.", "rows= any whole number.",
-    "Showing results: the same look as show().", (), "P5", "rows= must be a whole number.", "starting value")
+    "The last 5 rows, with commas, none hidden.", "how_many= any whole number.",
+    "Showing results: the same look as show().", (), "P5", "how_many= must be a whole number.", "starting value")
 BASIS["grid.get_number_at"] = _b(
     "Rows and columns count from 0, as in Python and NumPy; -1 and \"last\" are the last one.",
     "grid[0, 1] works as NumPy's indexing.",
@@ -5036,7 +5046,9 @@ BASIS["table.add_rows_from"] = _b(
     "join_with() to add columns instead of rows.",
     "Data preparation: matching by name stops values landing in the wrong column when two files list them in "
     "another order.", (), "P4",
-    "Columns found in only one table, or holding different kinds of values, are refused with their names.",
+    "A column that only one of the tables has is kept, with empty cells in the other rows, and a note names it; a "
+    "column that would mix numbers, text, dates or true/false values stops with advice on how to make them the same "
+    "kind.",
     "convention")
 BASIS["table.gather_into_rows"] = _b(
     "The other columns stay beside each value; the new columns are called \"column\" and \"value\".",
@@ -5068,9 +5080,8 @@ BASIS["table.make_copy"] = _b(
     "df.clone().",
     "sdata.table(table) starts a new table from this one without its steps; table.start_again() goes back to the "
     "table as it was read.",
-    "A learner who writes backup = table expects a copy and gets a second name for the same table (the Python "
-    "behaviour that surprised users in the 2026-11-23 study); a word that says copy makes the difference visible, "
-    "as pandas copy() and Polars clone() do.",
+    "A learner who writes backup = table expects a copy and gets a second name for the same table (Python's normal "
+    "behaviour); a word that says copy makes the difference visible, as pandas copy() and Polars clone() do.",
     (), "P5", "copy.copy(table) and copy.deepcopy(table) give the same copy.", "convention")
 BASIS["table.count_empty_cells_in columns="] = _b(
     "Counts the empty cells of the columns named, in the order named; an empty cell is a missing value, NaN or text "
@@ -5087,8 +5098,9 @@ BASIS["table.check_model_of show=\"numbers\""] = _b(
     "leave out show= for the pictures; show=\"prior check\" with test_method=\"bayesian\".",
     "The same calls as the printout (statsmodels het_breuschpagan(robust=True), het_white, variance_inflation_factor; "
     "R car::vif, performance::performance_hosmer, posterior::summarise_draws), so the table and the printed numbers "
-    "agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the pictures stay the way to judge a "
-    "model (Hosmer et al. 1997). For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox "
+    "agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the Hosmer-Lemeshow test and its "
+    "rivals are compared in Hosmer et al. 1997, and no single test sees every fault of a model, so look at the pictures "
+    "too. R-hat and the effective draws are those of Vehtari et al. 2021. For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox "
     "& Monette 1992). The further checks include the Durbin-Watson statistic (Durbin & Watson 1950) and the RESET "
     "test (Ramsey 1969), and the Lagrange multiplier test of a straight line (Godfrey 1988).",
     ("koenker1981", "white1980", "hosmer1997", "vehtari2021", "fox1992", "durbin1950", "ramsey1969", "godfrey1988"),
@@ -5687,11 +5699,16 @@ BASIS["block.smooth"] = _b(
     "direction gives what each list of numbers would give.", (), "P3",
     "window= is odd, so it is centred; empty values are refused.", "convention")
 BASIS["grid.smooth"] = _b(
-    "Along the rows and the columns together (a picture blurred); for \"gaussian\" and \"median\" the edge "
-    "number is repeated (SciPy mode \"reflect\"), and the bell curve is cut at 4 standard deviations.",
-    "over=\"row\" or \"column\" for one direction; window=, width=; ends=\"mirror\" (SciPy mode \"mirror\").",
-    "SciPy ndimage's own defaults, so the grid equals gaussian_filter and median_filter in scipy.ndimage.", (), "P3",
-    "Empty values are refused.", "convention")
+    "The moving average of window=5 cells along the rows and the columns together (a picture blurred, SciPy ndimage "
+    "uniform_filter); the edges without a full window are empty (ends=\"empty\"). For \"gaussian\" (width=2) and "
+    "\"median\" the edge number is repeated (SciPy mode \"reflect\"), and the bell curve is cut at 4 standard "
+    "deviations.",
+    "test_method=\"gaussian\", \"median\" and more; over=\"row\" or \"column\" for one direction; window=, width=; "
+    "ends=\"reflect\" or \"mirror\" (SciPy's modes of those names).",
+    "The window and the empty edges are simplydata's own choice, the same as numbers.smooth: an average of fewer real "
+    "cells is not shown as if it were a full one. SciPy's uniform_filter takes 3 cells and repeats the edge number. "
+    "\"gaussian\" and \"median\" treat the edges as SciPy's gaussian_filter and median_filter do.", (), "P5",
+    "Empty values are refused.", "starting value")
 BASIS["block.change_size_to"] = _b(
     "Straight lines between the numbers (SciPy ndimage.zoom, order 1); number labels are filled in the same way.",
     "test_method=\"nearest\" (order 0) or \"cubic\" (order 3).",
@@ -5720,7 +5737,7 @@ BASIS["nums.turn_into_log_odds"] = _b(
 REFERENCES.update({
     "piessens1983": _ref("Piessens et al. 1983", "Piessens R, de Doncker-Kapenga E, Überhuber CW, Kahaner DK (1983). QUADPACK: A Subroutine Package for Automatic Integration. Springer Series in Computational Mathematics 1. Springer, Berlin.", doi="10.1007/978-3-642-61786-7"),
     "dormand1980": _ref("Dormand & Prince 1980", "Dormand JR, Prince PJ (1980). A family of embedded Runge-Kutta formulae. Journal of Computational and Applied Mathematics 6:19-26.", doi="10.1016/0771-050X(80)90013-3"),
-    "soetaert2010": _ref("Soetaert et al. 2010", "Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9).", doi="10.18637/jss.v033.i09"),
+    "soetaert2010": _ref("Soetaert et al. 2010", "Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9):1-25.", doi="10.18637/jss.v033.i09"),
     "almohy2009": _ref("Al-Mohy & Higham 2009", "Al-Mohy AH, Higham NJ (2009). A New Scaling and Squaring Algorithm for the Matrix Exponential. SIAM Journal on Matrix Analysis and Applications 31:970-989.", doi="10.1137/09074721X"),
     "barber1996": _ref("Barber et al. 1996", "Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22(4):469-483.", doi="10.1145/235815.235821"),
     "ahmed1974": _ref("Ahmed et al. 1974", "Ahmed N, Natarajan T, Rao KR (1974). Discrete Cosine Transform. IEEE Transactions on Computers C-23:90-93.", doi="10.1109/T-C.1974.223784"),
@@ -5824,7 +5841,8 @@ BASIS["grid.find_each_patch_that"] = _b(
     "Cells that share a side touch (SciPy ndimage.label's own default); the centre of a patch counts each cell the "
     "same, from 0.",
     "touching=\"corners\" lets a shared corner count too.",
-    "Side-touching (4-connectivity) is the default of SciPy label and of image analysis; an unweighted centre is "
+    "Side-touching (4-connectivity) is the default of SciPy label; MATLAB bwlabel and scikit-image label count corners "
+    "too, so they can find fewer patches. An unweighted centre is "
     "where the patch lies, whatever its values.", (), "P3", "Empty cells are never in a patch.", "convention")
 BASIS["grid.change_size_to"] = _b(
     "Straight lines between neighbouring cells (SciPy ndimage.zoom, order=1).",
@@ -5852,7 +5870,8 @@ BASIS["table.find_nearest_rows_to"] = _b(
     "convention")
 BASIS["table.find_distances_to_rows_of"] = _b(
     "The straight-line (Euclidean) distance (SciPy spatial.distance.cdist, metric=\"euclidean\").",
-    "test_method=\"manhattan\", \"chebyshev\", \"bray-curtis\", \"canberra\" or \"cosine\".",
+    'test_method="manhattan", "chebyshev", "bray-curtis", "canberra" or "cosine"; "hausdorff" for the distance '
+    "between the two sets of rows as wholes (Huttenlocher et al. 1993).",
     "Straight-line distance is cdist's own default and the meaning of distance on a map.", ("huttenlocher1993",),
     "P3",
     "Rows with an empty cell in the columns used are left out, with a note.", "convention")
@@ -6002,15 +6021,16 @@ BASIS["grid.break_down test_method="] = _b(
 
 # ---- Families for 100 %, batches 19-21 (approved by Manish 2026-11-28, plan sections 2.8 and 2.9): matrices of
 # scipy.linalg, grids as pictures (SciPy ndimage, scipy.signal's 2-D names) and points (SciPy spatial). Each choice is
-# SciPy's own default or a plain reading of positions from 0; no study fixes them, so they are conventions.
-_SCIPY_OWN = ("SciPy's own default, so the numbers agree with SciPy (and with R and MATLAB, which call the same "
-              "routines).")
+# SciPy's own default or a plain reading of positions from 0; no study fixes them, so they are conventions. R is
+# named only where validation/report.md compares the word with R (tests/test_method_basis_claims.py).
+_SCIPY_OWN = "SciPy's own default, so the numbers agree with SciPy."
+_SCIPY_AND_R = "SciPy's own default, so the numbers agree with SciPy (and with R, compared in the reliability study)."
 BASIS["grid.take_matrix_function power="] = _b(
     "A whole power uses NumPy linalg.matrix_power (repeated matrix products); any other power SciPy "
     "linalg.fractional_matrix_power.",
     "take_matrix_function(\"square root\") for the power 0.5 by SciPy sqrtm.",
     "Repeated products are exact for a whole power; a fractional power needs the Schur-Pade method of "
-    "fractional_matrix_power. " + _SCIPY_OWN, (), "P3", "A square grid; an answer with complex numbers is refused.",
+    "fractional_matrix_power. " + _SCIPY_AND_R, (), "P3", "A square grid; an answer with complex numbers is refused.",
     "convention")
 BASIS["grid.take_matrix_function function=\"a formula of x\""] = _b(
     "Any formula of x goes to SciPy linalg.funm (the Schur-Parlett method), read safely by simplydata's formula "
@@ -6057,7 +6077,9 @@ BASIS["grid.solve_for structure="] = _b(
 BASIS["grid.find_eigenvalues structure="] = _b(
     "Biggest first, as R eigen() for a symmetric grid; \"banded\" uses SciPy eigvals_banded, \"tridiagonal\" "
     "eigvalsh_tridiagonal.",
-    "Without structure=: linalg.eigvalsh or eigvals on the whole grid.", _SCIPY_OWN, (), "P3",
+    "Without structure=: linalg.eigvalsh or eigvals on the whole grid.",
+    "SciPy gives the smallest first; simplydata turns the order round, as for every symmetric grid, so the numbers "
+    "agree with R eigen() in its order too.", (), "P3",
     "A symmetric grid; \"tridiagonal\" needs one diagonal each side at most.", "convention")
 BASIS["grid.smooth test_method=\"biggest\""] = _b(
     "A square window of window= cells; at the edges the edge number is repeated (SciPy mode \"reflect\").",
@@ -6095,9 +6117,12 @@ BASIS["grid.change_patch_shapes"] = _b(
     "by= cells are by= steps (iterations=), and at the edges the edge cells are repeated (the grid padded 2 x by "
     "cells with NumPy pad \"symmetric\", SciPy's mode \"reflect\"), as for the grey picture, so closing never "
     "removes a cell.",
-    "touching=\"corners\" lets a shared corner count too.", _SCIPY_OWN, (), "P3",
+    "touching=\"corners\" lets a shared corner count too.",
+    "The neighbours are SciPy's default; the edges are simplydata's choice. SciPy counts the cells outside the grid as "
+    "0 (border_value=0), so closing or shrinking would remove cells at the edge that nothing in the data tells to "
+    "remove.", (), "P5",
     "Patches from a condition, a yes or no grid or a grid of 0 and 1; any other grid changes as a grey picture.",
-    "convention")
+    "starting value")
 BASIS["grid.change_patch_shapes is_above="] = _b(
     "The patches are the cells that meet the condition; the grid becomes yes or no.",
     "No condition: a yes or no grid uses its yes cells, a grid of other numbers changes as a grey picture.",
@@ -6105,7 +6130,9 @@ BASIS["grid.change_patch_shapes is_above="] = _b(
 BASIS["grid.change_patch_shapes how=\"grow\" on numbers"] = _b(
     "Without a condition, a grid of numbers changes as a grey picture: the neighbours touch by their sides, grown to "
     "by= cells by SciPy iterate_structure, as the footprint of grey_dilation and the others.",
-    "A condition (is_above= ...) works on patches instead.", _SCIPY_OWN, (), "P3", "No empty cells.", "convention")
+    "A condition (is_above= ...) works on patches instead.",
+    "SciPy's grey_dilation has no default neighbours; simplydata takes those of its binary_dilation, so a picture and "
+    "a patch change alike.", (), "P5", "No empty cells.", "starting value")
 BASIS["grid.find_each_patch_that show="] = _b(
     "Positions count from 0; the standard deviation and variance have n in the bottom (SciPy ndimage, as NumPy).",
     "table.find_summary_of on the cells of one patch for the sample standard deviation.", _SCIPY_OWN, (), "P5",
@@ -6153,11 +6180,11 @@ BASIS["table.find_regions_around_points"] = _b(
 BASIS["table.find_regions_around_points longitude="] = _b(
     "Areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km (SciPy SphericalVoronoi's areas "
     "times the radius squared).",
-    "x= and y= in metres for a small area.", "The mean radius of the earth is the IUGG value.", (), "P5",
+    "x= and y= in metres for a small area.", "The mean radius is that of the Geodetic Reference System 1980 of the IUGG (Moritz 2000).", ("moritz2000",), "P5",
     "At least 4 points spread over the earth.", "convention")
 BASIS["table.find_distances_between_rows measure=\"minkowski\""] = _b(
     "power= is the p of the Minkowski distance (SciPy distance.cdist): 1 is Manhattan, 2 straight-line.",
-    "measure=\"euclidean\" or \"manhattan\".", _SCIPY_OWN, (), "P3", "power= of 1 or more.", "convention")
+    "measure=\"euclidean\" or \"manhattan\".", _SCIPY_AND_R, (), "P3", "power= of 1 or more.", "convention")
 # batch 32 (S2, approved by Manish 2026-11-28): the measures on present / absent read a value above 0 as present
 for _measure, _name in (("dice", "Dice"), ("rogers-tanimoto", "Rogers-Tanimoto"), ("russell-rao", "Russell-Rao"),
                         ("sokal-sneath", "Sokal-Sneath"), ("yule", "Yule")):
@@ -6373,7 +6400,7 @@ REFERENCES.update({
                         "Using Linear Combinations of Order Statistics. Journal of the Royal Statistical Society "
                         "Series B: Statistical Methodology 52:105-124.", doi="10.1111/j.2517-6161.1990.tb01775.x"),
     "newey1987": _ref("Newey & Powell 1987", "Newey WK, Powell JL (1987). Asymmetric Least Squares Estimation and "
-                      "Testing. Econometrica 55:819.", doi="10.2307/1911031"),
+                      "Testing. Econometrica 55(4):819-847.", doi="10.2307/1911031"),
     "vasicek1976": _ref("Vasicek 1976", "Vasicek O (1976). A Test for Normality Based on Sample Entropy. Journal of "
                         "the Royal Statistical Society Series B: Statistical Methodology 38:54-59.",
                         doi="10.1111/j.2517-6161.1976.tb01566.x"),
@@ -6643,7 +6670,8 @@ BASIS["table.combine_studies p_values="] = _b(
     "test_method=\"stouffer\" (with counts= to weigh by the square root of each study's size), \"pearson\", "
     "\"tippett\" or \"mudholkar-george\".",
     "Fisher's method is the classic way to combine p-values and SciPy's default. It says whether any study shows an "
-    "effect, not how big it is, which the sentence says. " + _SCIPY_STATS_OWN, (), "P3",
+    "effect, not how big it is, which the sentence says. Each way is the most powerful against its own kind of effect "
+    "(Heard & Rubin-Delanchy 2018).", ("heard2018",), "P3",
     "At least 2 p-values, each above 0 and at most 1; not with the other ways in (events=, estimates= ...).",
     "convention")
 
@@ -6781,8 +6809,8 @@ BASIS["nums.take_function"] = _b(
     "The plain name comes from one name table (\"bessel J\" is SciPy special.jv, and \"jv\" works too); the numbers "
     "go where SciPy's x goes and the other inputs are options with plain names (order=).",
     "SciPy's or NumPy's own name; take_function() with no name lists every function.",
-    "One name table for take_function and formula text; the numbers are SciPy's own. " + _SCIPY_STATS_OWN.replace(
-        "(scipy.stats)", "(scipy.special)"), (), "P5",
+    "One name table for take_function and formula text; the numbers are those of "
+    "SciPy (scipy.special) or NumPy.", (), "P5",
     "Unknown options and missing inputs are refused, naming the options; where a function has no value the answer "
     "is empty and a note says how many.", "convention")
 BASIS["nums.take_function part="] = _b(
@@ -6987,7 +7015,7 @@ BASIS["sdata.find_best_pairing"] = _b(
 BASIS["sdata.find_best_pairing with_distances="] = _b(
     "The Fast Approximate QAP method (Vogelstein et al. 2015), SciPy quadratic_assignment's default; "
     "test_method=\"2-opt\" swaps places instead.",
-    "test_method=\"2-opt\" (swaps of two places until no swap helps, with_seed=1); aim_for=\"biggest total\".",
+    "test_method=\"2-opt\" (swaps of two places until no swap helps, always from seed 1); aim_for=\"biggest total\".",
     "The quadratic assignment problem is hard: no method proves the best answer for more than a few items, so "
     "simplydata says the answer is a good one. FAQ is SciPy's default (Vogelstein et al. 2015); R has no common "
     "equivalent.",
@@ -7376,7 +7404,8 @@ BASIS["grid.break_down test_method=\"diagonal form\""] = _b(
     "On a grid of numbers SciPy linalg.eig: P holds the eigenvectors (each of length 1) and D the eigenvalues, in "
     "SciPy's order; on an exact grid SymPy diagonalize.",
     "test_method=\"jordan\" for a grid that is not diagonalizable; \"real eigen blocks\" for complex eigenvalues.",
-    _SCIPY_OWN, (), "P4", "A square grid with real eigenvalues and enough eigenvectors (the condition number of P "
+    "SciPy's own default, so the numbers agree with SciPy, order and all; R eigen() gives the same eigenvalues in "
+    "another order, the biggest first.", (), "P4", "A square grid with real eigenvalues and enough eigenvectors (the condition number of P "
                           "below 1e8, as \"real eigen blocks\").", "convention")
 BASIS["grid.break_down test_method=\"rank\""] = _b(
     "SymPy rank_decomposition on the numbers as exact fractions: C holds the grid's pivot columns and F the non-zero "
@@ -7645,8 +7674,9 @@ BASIS["sdata.use_memory_up_to"] = _b(
     "Each word may use up to 2 GB (2,000,000,000 bytes) of working memory, and never more than half of the memory "
     "free at the time; a word that would need more stops with a plain sentence before it starts.",
     "sdata.use_memory_up_to(gigabytes=8) on a computer with more memory; sdata.use_memory_up_to() puts back 2 GB.",
-    "The limit is fixed rather than a share of the computer's memory, so whether a word runs never depends on the "
-    "machine, and the answers never change: SciPy's resampling runs in batches of about 256 MB with the same draws. "
+    "The answers never change, only whether a big job starts: SciPy's resampling runs in batches of about 256 MB "
+    "with the same draws. With less than 4 GB free the second limit is the lower one, so a big job that runs on one "
+    "day can stop on another, when other programs are open. "
     "2 GB lets the usual table sizes run on an ordinary laptop with room left for the rest of the computer. The "
     "limit is simplydata's own choice.",
     (), "P4", "gigabytes= takes a number of at least 0.001 (1 MB); the sentence names the size needed, what was to "
@@ -7654,9 +7684,9 @@ BASIS["sdata.use_memory_up_to"] = _b(
 
 # Memory batch 2: the Python words that work on all pairs of rows check their working memory before they start
 # (bytes measured for each word; the 2 GB of one word, sdata.use_memory_up_to), and two plain limits on time
-_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, the same "
-              "on every computer; simplydata's own limit) it is refused with a sentence that names "
-              "the size and the way out{way}. Below that the answers are the same as before.")
+_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, or "
+              "less when under 4 GB is free; simplydata's own limit) it is refused with a sentence that names "
+              "the size and the way out{way}. The check never changes an answer.")
 _PY_MEMORY_CHECKS = {
     "table.find_distances_between_rows": dict(what="the square table, about 24 bytes a cell, 80 for Yule",
                                               size="8,400 rows (4,800 for Yule)",
@@ -8838,20 +8868,20 @@ REFERENCES.update({
     "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13(3):253-263.", doi="10.1080/07350015.1995.10524599"),
     "harvey1997": _ref("Harvey et al. 1997", "Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13(2):281-291.", doi="10.1016/S0169-2070(96)00719-4"),
     "breusch1978": _ref("Breusch 1978", "Breusch TS (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers 17:334-355.", doi="10.1111/j.1467-8454.1978.tb00635.x"),
-    "godfrey1978": _ref("Godfrey 1978", "Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293.", doi="10.2307/1913829"),
-    "engle1982": _ref("Engle 1982", "Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50:987.", doi="10.2307/1912773"),
+    "godfrey1978": _ref("Godfrey 1978", "Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46(6):1293-1301.", doi="10.2307/1913829"),
+    "engle1982": _ref("Engle 1982", "Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50(4):987-1007.", doi="10.2307/1912773"),
     "ploberger1992": _ref("Ploberger & Krämer 1992", "Ploberger W, Krämer W (1992). The Cusum Test with OLS Residuals. Econometrica 60:271-285.", doi="10.2307/2951597"),
     "hansen1992": _ref("Hansen 1992", "Hansen BE (1992). Testing for parameter instability in linear models. Journal of Policy Modeling 14:517-533.", doi="10.1016/0161-8938(92)90019-9"),
     "utts1982": _ref("Utts 1982", "Utts JM (1982). The rainbow test for lack of fit in regression. Communications in Statistics - Theory and Methods 11:2801-2815.", doi="10.1080/03610928208828423"),
     "goldfeld1965": _ref("Goldfeld & Quandt 1965", "Goldfeld SM, Quandt RE (1965). Some Tests for Homoscedasticity. Journal of the American Statistical Association 60:539-547.", doi="10.1080/01621459.1965.10480811"),
     "harvey1977": _ref("Harvey & Collier 1977", "Harvey AC, Collier P (1977). Testing for functional misspecification in regression analysis. Journal of Econometrics 6:103-119.", doi="10.1016/0304-4076(77)90057-4"),
-    "neweywest1987": _ref("Newey & West 1987", "Newey WK, West KD (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica 55:703.", doi="10.2307/1913610"),
+    "neweywest1987": _ref("Newey & West 1987", "Newey WK, West KD (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica 55(3):703-708.", doi="10.2307/1913610"),
     "neweywest1994": _ref("Newey & West 1994", "Newey WK, West KD (1994). Automatic Lag Selection in Covariance Matrix "
                           "Estimation. The Review of Economic Studies 61(4):631-653.", doi="10.2307/2297912"),
     "cameron2011": _ref("Cameron et al. 2011", "Cameron AC, Gelbach JB, Miller DL (2011). Robust Inference With Multiway Clustering. Journal of Business & Economic Statistics 29:238-249.", doi="10.1198/jbes.2010.07136"),
-    "davidson1981": _ref("Davidson & MacKinnon 1981", "Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781.", doi="10.2307/1911522"),
-    "pesaran1974": _ref("Pesaran 1974", "Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153.", doi="10.2307/2296710"),
-    "mizon1986": _ref("Mizon & Richard 1986", "Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54:657.", doi="10.2307/1911313"),
+    "davidson1981": _ref("Davidson & MacKinnon 1981", "Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49(3):781-793.", doi="10.2307/1911522"),
+    "pesaran1974": _ref("Pesaran 1974", "Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41(2):153-171.", doi="10.2307/2296710"),
+    "mizon1986": _ref("Mizon & Richard 1986", "Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54(3):657-678.", doi="10.2307/1911313"),
     "durbin2012": _ref("Durbin & Koopman 2012", "Durbin J, Koopman SJ (2012). Time Series Analysis by State Space Methods (2nd ed.). Oxford University Press, Oxford.", doi="10.1093/acprof:oso/9780199641178.001.0001"),
     "lutkepohl2005": _ref("Lütkepohl 2005", "Lütkepohl H (2005). New Introduction to Multiple Time Series Analysis. Springer, Berlin, Heidelberg.", doi="10.1007/978-3-540-27752-1"),
     "granger1969": _ref("Granger 1969", "Granger CWJ (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica 37(3):424-438.", doi="10.2307/1912791"),

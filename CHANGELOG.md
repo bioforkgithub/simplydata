@@ -6,6 +6,21 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: how simplydata chooses methods, second half (2026-12-30)
+
+No default and no number changes; only what is said. Tests: tests/test_method_basis_claims.py, tests/test_s3c2_factors.py.
+
+- The memory limit is 2 GB a word, or less when under 4 GB is free; it was said to be the same on every computer.
+- R is named beside SciPy only where the reliability study compares the two; MATLAB, which it does not run, no longer is.
+- `grid.smooth()` names its default, the moving average of 5 cells with empty edges. `grid.show_first_rows()` and
+  `show_last_rows()` name `how_many=`, not the old `rows=`; `table.make_map_of()` names `smoothness=`, not `outside=`.
+- `table.add_rows_from()`: a column of one table only is kept, with a note, and kinds that would mix stop with advice.
+- `table.find_hidden_factors_behind()` no longer calls 0.6 "Kaiser's guide" for the KMO: Kaiser & Rice (1974) call only
+  values below 0.50 unacceptable. The note and the entry now say the same.
+- Sources say no more than they found: Milligan & Cooper 1985, Demidenko 2007, Veroniki 2016, Peters 2007, IntHout 2014,
+  Hosmer 1997, Anderson & Walsh 2013, Noether 1987. MATLAB and scikit-image count corners when they label patches.
+- 17 references have their pages, and 8 lose a doubled full stop. New: Kaiser & Rice 1974, Moritz 2000.
+
 ### Fixed: fewer false patterns in random noise (2026-12-30)
 
 - `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"
