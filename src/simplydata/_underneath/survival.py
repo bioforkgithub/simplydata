@@ -572,6 +572,7 @@ OPTION_ENTRIES = [
         code={
             "R": """
                 # draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])
+                # days, treatment, age: columns of the trial table; ev: 1 where died is yes
                 d <- data.frame(time = days, event = as.numeric(ev), group = factor(treatment), age = age)
                 m <- survival::coxph(survival::Surv(time, event) ~ group + age, data = d, x = TRUE)
                 a <- adjustedCurves::adjustedsurv(data = d, variable = "group", ev_time = "time",

@@ -240,15 +240,28 @@ ENTRIES = [
     ),
     Entry(
         word="use_true_shape",
-        data="marks",
-        ours=_dots_ours("use_true_shape()"),
-        code={"matplotlib": _DOTS + '''
+        data="island",
+        ours='''
+            chart = sdata.chart(sdata.get_example("island"))
+            chart.draw_contour(x="east", y="north", z="height")
+            chart.use_true_shape()
+        ''',
+        code={"matplotlib": '''
+            import numpy as np, pandas as pd, matplotlib.pyplot as plt
+            df = pd.read_csv("island.csv")
+            fig, ax = plt.subplots()
+            wide = df.pivot(index="north", columns="east", values="height")
+            gx, gy = np.meshgrid(wide.columns, wide.index)
+            bands = ax.contourf(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="viridis")
+            ax.contour(bands, colors="white", linewidths=0.5, alpha=0.6, linestyles="solid")
+            fig.colorbar(bands, ax=ax, label="height")
             # use_true_shape()
             ax.set_aspect("equal")
         '''},
         compare="chart",
-        check=("dots", "limits"),
-        also="The plot area shrinks to fit, so one unit is as long on both axes. " + LOOK,
+        check=("shapes", "limits"),
+        also="The plot area shrinks to fit, so one unit is as long on both axes. The shape itself (ax.get_aspect()) is "
+             "compared by simplydata's own tests. " + LOOK,
     ),
     Entry(
         word="make_square",
@@ -260,7 +273,7 @@ ENTRIES = [
         '''},
         compare="chart",
         check=("dots", "limits"),
-        also=LOOK,
+        also="The square shape itself (ax.get_box_aspect()) is compared by simplydata's own tests. " + LOOK,
     ),
     # ------------------------------------------------------------------ colour bar
     Entry(
@@ -314,11 +327,11 @@ ENTRIES = [
     Entry(
         word="put_ticks_colour_bar",
         data="weather",
-        ours=_heatmap_ours("put_ticks_colour_bar(0, 10, 20, 30)"),
+        ours=_heatmap_ours("put_ticks_colour_bar(50, 100, 150)"),
         code={"seaborn": _HEATMAP + '''
             bar = fig.colorbar(ax.collections[0], ax=ax, label="rain")
-            # put_ticks_colour_bar(0, 10, 20, 30)
-            bar.set_ticks([0, 10, 20, 30])
+            # put_ticks_colour_bar(50, 100, 150)
+            bar.set_ticks([50, 100, 150])
         '''},
         compare="chart",
         check=("colour_bars", "cells"),
@@ -361,10 +374,10 @@ ENTRIES = [
     Entry(
         word="set_range_z",
         data="island",
-        ours=_dots_3d_ours("set_range_z(-10, 20)"),
+        ours=_dots_3d_ours("set_range_z(-10, 150)"),
         code={"matplotlib": _DOTS_3D + '''
-            # set_range_z(-10, 20)
-            ax.set_zlim(-10, 20)
+            # set_range_z(-10, 150)
+            ax.set_zlim(-10, 150)
         '''},
         compare="chart",
         check=("in_3d",),
@@ -373,10 +386,10 @@ ENTRIES = [
     Entry(
         word="put_ticks_z",
         data="island",
-        ours=_dots_3d_ours("put_ticks_z(-10, 0, 10, 20)"),
+        ours=_dots_3d_ours("put_ticks_z(0, 50, 100)"),
         code={"matplotlib": _DOTS_3D + '''
-            # put_ticks_z(-10, 0, 10, 20)
-            ax.set_zticks([-10, 0, 10, 20])
+            # put_ticks_z(0, 50, 100)
+            ax.set_zticks([0, 50, 100])
         '''},
         compare="chart",
         check=("in_3d",),

@@ -121,7 +121,7 @@ ENTRIES = [
             ax.set_thetalim(0, np.deg2rad(270))
         '''},
         compare="chart", check=("tick_places", "limits", "polar_start"),
-        also="the angles are in the chart's own turn (degrees, or full_turn=). " + LOOK,
+        also="The angles are in the chart's own turn (degrees, or full_turn=). " + LOOK,
     ),
     Entry(
         word="write_ticks_x_as", option="a Python function", data="marks",
@@ -132,7 +132,7 @@ ENTRIES = [
             ax.xaxis.set_major_formatter(FuncFormatter(lambda v, pos: f"{v:g} h"))
         '''},
         compare="chart", check=("ticks",),
-        also="a function that fails, or gives no text, stops at the word's tick with its value. " + LOOK,
+        also="A function that fails, or gives no text, stops at the word's tick with its value. " + LOOK,
     ),
     Entry(
         word="use_colour_scale", option='stretch="asinh"', data="island",
@@ -310,7 +310,7 @@ ENTRIES = [
             sns.barplot(df, x="class", y="marks", errorbar=None, edgecolor="black", linewidth=2, ax=ax)
         '''},
         compare="chart", check=("mark_edges", "bars"),
-        also="the bars are the averages, as draw_bars always draws them; thickness= is the width of the line. "
+        also="The bars are the averages, as draw_bars always draws them; thickness= is the width of the line. "
              + LOOK,
     ),
     Entry(
@@ -325,7 +325,7 @@ ENTRIES = [
             ax.set_ylabel("marks", fontweight="bold")
         '''},
         compare="chart", check=("text_styles",),
-        also="the same option on label_x, label_y, write_note and the other words that write text. " + LOOK,
+        also="The same option on label_x, label_y, write_note and the other words that write text. " + LOOK,
     ),
     Entry(
         word="write_title_on_top", option="bold=", data="marks",
@@ -377,13 +377,14 @@ ENTRIES = [
             fig.patch.set_linewidth(1)
         '''},
         compare="chart", check=("page_edge",),
-        also="savefig draws the line, also on a page trimmed to what is drawn and with see_through=True. " + LOOK,
+        also="When saving, matplotlib draws the line, also on a page trimmed to what is drawn and with see_through=True. " + LOOK,
     ),
     Entry(
         word="draw_onto", data="marks",
         ours='''
             import matplotlib.pyplot as plt
             figure, (left, right) = plt.subplots(1, 2)
+            sdata.chart(sdata.get_example("marks")).draw_histogram(x="marks").draw_onto(right)
             chart = sdata.chart(sdata.get_example("marks"))
             chart.draw_dots(x="hours", y="marks")
             chart.draw_onto(left)
@@ -392,11 +393,12 @@ ENTRIES = [
             import matplotlib.pyplot as plt, pandas as pd
             df = pd.read_csv("marks.csv")
             figure, (ax, right) = plt.subplots(1, 2)
+            right.hist(df["marks"], bins=10)
             # draw_onto(left): the chart's steps on that Axes
             ax.scatter(df["hours"], df["marks"], color="#0072B2")
         '''},
         compare="chart", check=("dots",),
-        also="the figure is yours: its size, layout and saving are matplotlib's. " + LOOK,
+        also="The figure is yours: its size, layout and saving are matplotlib's. " + LOOK,
     ),
     Entry(
         word="save", option="marks_as_picture=", data="marks",

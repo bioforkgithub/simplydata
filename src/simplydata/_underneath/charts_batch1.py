@@ -139,7 +139,7 @@ ENTRIES = [
             ax.set_title("B", loc="left", fontweight="bold")
         """},
         compare="chart",
-        check=("dots", "labels"),
+        check=("dots", "labels", "every_panel"),
         also="The letter is written a little bigger than the title, in bold, as with_letters=True writes it on a "
              "page of charts; on a chart of several panels it goes on its own line above them. " + LOOK,
     ),

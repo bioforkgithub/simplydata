@@ -226,7 +226,7 @@ ENTRIES = [
         """,
         code={
             "R": """
-                # draw_variogram("zinc", x="east", y="north")
+                # draw_variogram("zinc", x="east", y="north"); x, y, z: the columns east, north and zinc
                 v <- gstat::variogram(z ~ 1, locations = ~ x + y, data = data.frame(x = x, y = y, z = z))
                 f <- gstat::fit.variogram(v, gstat::vgm("Sph"))
                 l <- gstat::variogramLine(f, maxdist = max(v$dist), n = 200)     # (1)
@@ -323,10 +323,12 @@ ENTRIES = [
         """,
         code={
             "R": """
-                # draw_threshold_check(x="rain", between=[10, 30])
+                # draw_threshold_check(x="rain", between=[10, 30]); x: the rain column
                 m <- extRemes::mrlplot(x, nint = 100)                                        # (1)
                 tr <- extRemes::threshrange.plot(x, r = c(10, 30), nint = 10, type = "GP")   # (2)
-                list(mean = m[, 2], shape = tr[, "shape"])
+                at <- seq(min(x), max(x) - 1, length.out = 100)
+                list(at = at, mean = m[, 2], low = m[, 1], high = m[, 3], cut = seq(10, 30, length.out = 10),
+                     shape = tr[, "shape"], low_shape = tr[, "low.shape"], high_shape = tr[, "up.shape"])
             """,
             "matplotlib": """
                 import matplotlib.pyplot as plt
@@ -334,14 +336,23 @@ ENTRIES = [
                 ax.set_axis_off()
                 top = ax.inset_axes([0, 0.56, 1, 0.42])
                 bottom = ax.inset_axes([0, 0, 1, 0.42], sharex=top)
+                keep = (at >= 10) & (at <= 30)
+                top.plot(at[keep], mean[keep])
+                for edge in (low, high):                       # the 95 % interval of the mean excess
+                    top.plot(at[keep], edge[keep], color="grey", linestyle="--")
+                bottom.errorbar(cut, shape, yerr=[shape - low_shape, high_shape - shape], marker="o", capsize=3)
+                bottom.axhline(0, color="grey")
+                top.set_ylabel("Mean excess"); bottom.set(xlabel="Threshold (rain)", ylabel="Shape (xi)")
             """,
         },
-        r_inputs=RAIN, r_packages=("extRemes",), compare="chart", check=("panels",), tolerance=1e-9,
+        r_inputs=RAIN, r_packages=("extRemes",), compare="chart",
+        check=("panels", "every_panel"), tolerance=1e-7,
         choices=("the mean excess at extRemes::mrlplot's own 100 thresholds, drawn from the lowest to the highest "
                  "threshold asked for.",
-                 "the shape at 10 thresholds from the lowest to the highest, as extRemes::threshrange.plot."),
+                 "the shape at 10 thresholds from the lowest to the highest, with its 95 % intervals, as "
+                 "extRemes::threshrange.plot."),
         python_note="Python has no threshold check in SciPy or statsmodels, so the numbers come from R extRemes; "
-                    "matplotlib draws them in two panels (the reliability study checks the numbers).",
+                    "matplotlib draws them in two panels.",
         also="simplydata also refuses a highest threshold with fewer than 10 values above it.",
     ),
     # ------------------------------------------------------------------ the new distribution families

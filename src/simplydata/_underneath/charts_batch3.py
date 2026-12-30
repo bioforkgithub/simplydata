@@ -46,20 +46,21 @@ ENTRIES = [
     # ------------------------------------------------------------------ axes, scales, background
     Entry(
         word="break_between_y",
-        data="marks",
+        data="made-up",
         ours='''
-            chart = sdata.chart(sdata.get_example("marks"))
-            chart.draw_bars(x="class", y="marks")
-            chart.break_between_y(5, 50)
+            shops = sdata.table({"shop": ["North", "South", "Harbour"], "sales": [12, 18, 240]})
+            chart = sdata.chart(shops)
+            chart.draw_bars(x="shop", y="sales")
+            chart.break_between_y(30, 200)
         ''',
         code={"seaborn": '''
             import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
-            df = pd.read_csv("marks.csv")
-            # break_between_y(5, 50): two panels sharing x                      (1)
+            df = pd.DataFrame({"shop": ["North", "South", "Harbour"], "sales": [12, 18, 240]})
+            # break_between_y(30, 200): two panels sharing x                      (1)
             fig, (top, bottom) = plt.subplots(2, 1, sharex=True)
             for ax in (top, bottom):
-                sns.barplot(df, x="class", y="marks", errorbar=None, ax=ax)
-            bottom.set_ylim(bottom.get_ylim()[0], 5); top.set_ylim(50, top.get_ylim()[1])
+                sns.barplot(df, x="shop", y="sales", errorbar=None, ax=ax)
+            bottom.set_ylim(bottom.get_ylim()[0], 30); top.set_ylim(200, top.get_ylim()[1])
             top.spines["bottom"].set_visible(False); bottom.spines["top"].set_visible(False)
             top.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
             top.set_xlabel(""); top.set_ylabel("")
@@ -91,14 +92,16 @@ ENTRIES = [
     Entry(
         word="use_scale_x",
         data="marks",
-        ours=_dots_ours('use_scale_x("asinh")'),
-        code={"matplotlib": _DOTS + '''
-            # use_scale_x("asinh")
-            ax.set_xscale("asinh")
-        '''},
+        ours=_dots_ours('use_scale_x("square root")'),
+        code={"matplotlib": (_DOTS + '''
+            # use_scale_x("square root")
+            low, high = ax.get_xlim()
+            ax.set_xscale("function", functions=(lambda v: np.sqrt(np.clip(v, 0, None)), np.square))
+            ax.set_xlim(max(low, 0), high)
+        ''').replace("import pandas as pd", "import numpy as np, pandas as pd")},
         compare="chart",
-        check=("dots", "scales", "limits"),
-        also=LOOK,
+        check=("dots", "limits"),
+        also="\"asinh\" and \"logit\" are matplotlib's own scales of those names, as on use_scale_y. " + LOOK,
     ),
     Entry(
         word="use_log_scale_y",
@@ -188,6 +191,7 @@ ENTRIES = [
         ours='''
             chart = sdata.chart()
             chart.draw_time_bars(start=[1, 3, 6], end=[4, 7, 9], y=["plan", "build", "test"])
+            chart.label_x("Week")
         ''',
         code={"matplotlib": '''
             import matplotlib.pyplot as plt
@@ -197,9 +201,10 @@ ENTRIES = [
             ax.barh(["plan", "build", "test"], [e - s for s, e in zip(start, end)], left=start,
                     height=0.8, linewidth=0)                                                    # (1)
             ax.invert_yaxis()                                                                   # (2)
+            ax.set_xlabel("Week")
         '''},
         compare="chart",
-        check=("bars", "ticks"),
+        check=("bars", "ticks", "labels"),
         choices=("bars 0.8 of a row high.",
                  "the first row of the table at the top, as in a plan.",),
         also="With colour= a column, each group gets its own colour and a legend (patterns too in black and white); "

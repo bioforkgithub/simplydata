@@ -130,7 +130,7 @@ AFTER_STEPS = ("draw_band", "draw_cubes_3d", "draw_flow_arrows_3d", "table.add_z
                "table.compare_correlations", "table.find_risk_over_time", "draw_risk_curves",
                "draw_forest_plot", "draw_funnel_plot", "draw_trend_and_season", "draw_autocorrelation_bars",
                "draw_forecast", "draw_peak_dots")
-OWN_TABLE = ("draw_flow_bands", "table.repeat_each_row_by", "table.turn_into_lengths_of_time",
+OWN_TABLE = ("draw_flow_bands", "draw_shared_circles", "table.repeat_each_row_by", "table.turn_into_lengths_of_time",
              "table.find_likely_values_below_limit_of")
 
 MAX_OPTIONS = 10  # more than this and the options line names the first ones, then "and N more"
