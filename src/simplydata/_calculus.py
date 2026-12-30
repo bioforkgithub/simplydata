@@ -21,6 +21,7 @@ the same text works everywhere, and a formula made with sdata.formula() is accep
 
 from __future__ import annotations
 
+import ast
 import math
 import re
 import warnings
@@ -118,6 +119,105 @@ def _quiet(call, *args, **kwargs):
     return out, notes
 
 
+# SciPy's own doubts about an integral (the first words of its warnings, and simplydata's two notes for tanhsinh and
+# cubature), and what the first sentence says then. A note about roundoff alone is not a doubt about the whole number.
+_NOT_REACHED = "it did not reach its tolerance"
+_DOUBTS = (("The integral is probably divergent", "it may be infinite, or not settle on a number at all"),
+           ("The algorithm does not converge", "its steps did not settle"),
+           ("Extremely bad integrand behavior", "the formula jumps or shoots up too fast at some places"),
+           ("The maximum number of subdivisions", "it ran out of steps before the error was small"),
+           ("The maximum number of cycles", "it ran out of steps before the error was small"),
+           ("tanh-sinh did not reach", _NOT_REACHED), ("cubature did not reach", _NOT_REACHED))
+SMALL_ERROR = 1.49e-8  # the error SciPy quad allows itself (its epsabs)
+
+
+def _say_area(what: str, value, said: str, notes, also: str = ""):
+    """The first sentence of an area or volume. A doubt of SciPy is said in it, not only in the note below; the error
+    SciPy states for an integral it calls divergent means nothing, so it is left out then."""
+    doubt = next((words for start, words in _DOUBTS if any(note.startswith(start) for note in notes)), None)
+    if doubt == _NOT_REACHED and float(said.split()[-1]) <= SMALL_ERROR:
+        doubt = None  # an area of 0, such as sin(x) from 0 to 2*pi, never reaches a tolerance that is a part of itself
+    if doubt:
+        error = "" if doubt == _DOUBTS[0][1] else f" ({said.replace('error below', 'its estimate of the error:')})"
+        print(f"{what}: {_show(value)}, but SciPy is not sure of this number: {doubt}{error}. exactly=True may give "
+              "the exact answer, or say that there is none.")
+    else:
+        print(f"{what}: {_show(value)}{also or f' ({said})'}.")
+
+
+def _say_notes(notes):
+    """SciPy's notes, each one once: an integral inside another can give the same note a thousand times."""
+    for note in dict.fromkeys(notes):
+        times = notes.count(note)
+        print(f"Note from SciPy{f' (given {times:,} times)' if times > 1 else ''}: {note}")
+
+
+def _tree_of(text: str):
+    try:
+        return ast.parse(text.replace("^", "**").strip(), mode="eval")
+    except SyntaxError:  # a formula with words Python cannot read: nothing more is said about it
+        return ast.Constant(0)
+
+
+def _own_numbers(text: str, known: dict, low: float, high: float) -> list:
+    """The numbers written in a formula or given with known= that lie between low and high: a narrow peak or a switch
+    is often at one of them (50 in exp(-10000*(x - 50)**2))."""
+    found = {float(n.value) for n in ast.walk(_tree_of(text)) if type(n) is ast.Constant
+             and type(n.value) in (int, float)} | {float(v) for v in known.values()}
+    return sorted(v for v in found | {-v for v in found} if low < v < high)
+
+
+CHECKED_PLACES = 10_001  # places where an area looks for a part of the curve that SciPy's points did not come near
+_STEPS = {"heaviside", "sign", "floor", "ceil", "ceiling", "round", "abs"}
+
+
+def _missed_part(read, name: str, low: float, high: float, seen: list, times: float):
+    """Whether SciPy's points missed a part of the curve: (place, value) of the place checked whose value is farthest
+    outside the values SciPy worked out, by more than times what all of these differ from each other; None if there is none.
+    One lone value (sign(x)**2 at 0) or a curve that shoots up at a place (1/sqrt(abs(x))) is no such part: the
+    formula must be as far outside a little beside it, too."""
+    even = np.linspace(0, 1, CHECKED_PLACES)[1:-1]
+    if math.isfinite(low) and math.isfinite(high):
+        places = low + (high - low) * even
+    else:  # as QUADPACK maps an endless range
+        far = (1 - even) / even
+        places = np.concatenate([low + far] if math.isfinite(low) else [high - far] if math.isfinite(high) else
+                                [-far, far])
+    places = np.concatenate([places, _own_numbers(read.text, read.known, low, high)])
+    beside = np.full(places.shape, (high - low) * 1e-7) if math.isfinite(high - low) else \
+        1e-7 * np.maximum(1.0, np.abs(places))
+
+    def outside(xs):
+        ys = np.asarray(read({name: xs}), dtype=float) * np.ones_like(xs)
+        by = np.maximum(seen[0] - ys, ys - seen[1])
+        return ys, np.where(np.isfinite(ys), by, -np.inf)
+
+    least = max(times * (seen[1] - seen[0]), 1e-9 * max(abs(seen[0]), abs(seen[1])))
+    try:
+        ys, by = outside(places)
+        if not np.any(by > least):
+            return None
+        far_out = np.flatnonzero(by > least)
+        real = np.maximum(outside(places[far_out] - beside[far_out])[1], outside(places[far_out] + beside[far_out])[1])
+        far_out = far_out[real > least]
+    except (ArithmeticError, ValueError, TypeError):  # a formula that cannot take many places at once
+        return None
+    if not len(far_out):
+        return None
+    best = far_out[int(np.argmax(by[far_out]))]
+    return float(places[best]), float(ys[best])
+
+
+def _may_hide_a_peak(read) -> bool:
+    """A formula that gave one and the same value everywhere: False when it is flat by its nature (a polynomial such
+    as 0*x + 3, or steps such as floor(x)), True when a narrow peak could be hidden (exp(-10000*(x - 50)**2))."""
+    if read.polynomial() is not None:
+        return False
+    calls = {n.func.id.lower() for n in ast.walk(_tree_of(read.text)) if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Name)}
+    return not calls or not calls <= _STEPS
+
+
 def _area_of_readings(readings, x, test_method, between, exactly, known):
     """sdata.find_area_under(numbers, x=places) (missing-pieces names, item 10): SciPy integrate.trapezoid(y, x=x),
     or integrate.simpson(y, x=x) with test_method="simpson"."""
@@ -200,11 +300,21 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     if key not in AREA_METHODS:
         raise choice_error(step, "test_method", test_method, list(AREA_METHODS))
 
+    seen = [math.inf, -math.inf, 0]  # the lowest and highest value SciPy worked out, and how many
+
+    def watched(values):
+        out = read(values)
+        real = out[np.isfinite(out)]
+        if real.size:
+            seen[0], seen[1] = min(seen[0], float(real.min())), max(seen[1], float(real.max()))
+        seen[2] += out.size
+        return out
+
     def curve(x):
-        return float(read({name: x}))
+        return float(watched({name: x}))
 
     if key in ("tanh-sinh", "cubature", "quasi monte carlo", "romberg on even steps"):  # families for 100 %, batch 15
-        value, said, notes = _other_integral(key, read, [name], [(low, high)], step)
+        value, said, notes = _other_integral(key, watched, [name], [(low, high)], step)
     elif key == "quad":
         try:
             (value, error), notes = _quiet(integrate.quad, curve, low, high)
@@ -220,14 +330,26 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
                                   'test_method="quad".')
 
         def curve_many(xs):
-            return np.asarray(read({name: np.asarray(xs, dtype=float)}), dtype=float) * np.ones_like(xs)
+            return np.asarray(watched({name: np.asarray(xs, dtype=float)}), dtype=float) * np.ones_like(xs)
 
         (value, _), notes = _quiet(integrate.fixed_quad, curve_many, low, high, n=5)
         said = "5 points; no error estimate"
-    print(f"The area under {text} for {name} from {_show(low)} to {_show(high)}: {_show(value)} ({said}).")
+    also = ""
+    if seen[0] <= seen[1]:
+        # a method on a few fixed places promises no error, so it is told only of a part it did not see at all
+        missed = _missed_part(read, name, low, high, seen, 1e6 if "no error estimate" in said else 1)
+        if missed:
+            also = (f", but a narrow part of the curve was missed: at {name} = {missed[0]:.10g} the formula gives "
+                    f"{_show(missed[1])}, and SciPy worked it out only at places where it is "
+                    + (_show(seen[0]) if seen[0] == seen[1] else f"between {_show(seen[0])} and {_show(seen[1])}")
+                    + f". Give a narrower between= around {name} = {missed[0]:.10g}, or exactly=True")
+        elif seen[0] == seen[1] and seen[2] > 1 and _may_hide_a_peak(read):
+            also = (f", if the curve has no narrow peak: the formula gave {_show(seen[0])} at every one of the "
+                    f"{seen[2]:,} places SciPy worked out, and a narrow peak between them would be missed. If you "
+                    "expect one, give a narrower between= around it, or exactly=True")
+    _say_area(f"The area under {text} for {name} from {_show(low)} to {_show(high)}", value, said, notes, also)
     print(f"Method: {AREA_METHODS[key]}.")
-    for note in notes:
-        print(f"Note from SciPy: {note}")
+    _say_notes(notes)
     return float(value)
 
 
@@ -401,10 +523,9 @@ def find_volume_under(formula=None, between=None, known=None, exactly=False, tes
         return _volume_exactly(formula, text, order, spans, ranges, known)
     if key != "quad":  # families for 100 %, batch 15
         value, said, notes = _other_integral(key, read, order, spans, step)
-        print(f"The volume under {text} for {ranges}: {_show(value)} ({said}).")
+        _say_area(f"The volume under {text} for {ranges}", value, said, notes)
         print(f"Method: {AREA_METHODS[key]}, over every letter at once.")
-        for note in notes:
-            print(f"Note from SciPy: {note}")
+        _say_notes(notes)
         return float(value)
 
     def value_at(*inner_first):
@@ -422,10 +543,9 @@ def find_volume_under(formula=None, between=None, known=None, exactly=False, tes
     else:
         (value, error), notes = _quiet(integrate.nquad, value_at, list(reversed(spans)))
         how = f"SciPy integrate.nquad over {len(order)} letters (the total under the surface)"
-    print(f"The volume under {text} for {ranges}: {_show(value)} (error below {error:.2g}).")
+    _say_area(f"The volume under {text} for {ranges}", value, f"error below {error:.2g}", notes)
     print(f"Method: {how}; {order[0]} is the outer letter.")
-    for note in notes:
-        print(f"Note from SciPy: {note}")
+    _say_notes(notes)
     return float(value)
 
 

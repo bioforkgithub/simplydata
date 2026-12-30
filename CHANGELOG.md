@@ -6,6 +6,16 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: sentences that promised too much (2026-12-30)
+
+Only what is said changes; every number is the same as before. Tests: tests/test_clear_sentences.py.
+
+- `sdata.find_area_under()` gave "0 (error below 0)" for `exp(-10000*(x - 50)**2)` between 0 and 1000. The first
+  sentence now says that a narrow part of the curve was missed, where it is, and to give a narrower `between=` or
+  `exactly=True`; a formula that gave one value everywhere says that a narrow peak would be missed.
+- When SciPy doubts an area or volume (it may be infinite, or the steps ran out), the first sentence says so instead of
+  a small error. The same note of SciPy is said once, with how many times it came.
+
 ### Fixed: a number where a formula has no value (2026-12-25)
 
 - `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of
