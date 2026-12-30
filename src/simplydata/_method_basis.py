@@ -5749,6 +5749,12 @@ BASIS["grid.smooth"] = _b(
     "cells is not shown as if it were a full one. SciPy's uniform_filter takes 3 cells and repeats the edge number. "
     "\"gaussian\" and \"median\" treat the edges as SciPy's gaussian_filter and median_filter do.", (), "P5",
     "Empty values are refused.", "starting value")
+BASIS["grid.smooth test_method=\"gaussian\""] = _b(
+    "Along the rows and the columns together; the edge number is repeated (SciPy mode \"reflect\") and the bell curve "
+    "is cut at 4 standard deviations.",
+    "over=\"row\" or \"column\" for one direction; width=; ends=\"mirror\" (SciPy mode \"mirror\").",
+    "SciPy ndimage's own defaults, so the grid equals gaussian_filter in scipy.ndimage.", (), "P3",
+    "Empty values are refused.", "convention")
 BASIS["block.change_size_to"] = _b(
     "Straight lines between the numbers (SciPy ndimage.zoom, order 1); number labels are filled in the same way.",
     "test_method=\"nearest\" (order 0) or \"cubic\" (order 3).",

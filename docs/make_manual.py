@@ -125,6 +125,13 @@ GROUP_UNDERNEATH = {
                              "JSON file on your computer (json, pathlib)",
 }
 UNDERNEATH = {
+    # number lists
+    "nums.find_correlation_with": "SciPy (pearsonr, spearmanr, kendalltau)",
+    "nums.turn_into_z_scores": "SciPy (stats.zscore with ddof=1)",
+    "nums.turn_into_ranks": "pandas (Series.rank)",
+    "nums.find_interval": "SciPy (stats.bootstrap)",
+    "nums.count_different_values": "pandas (nunique)",
+    "nums.find_most_common": "pandas (value_counts)",
     # help
     "sdata.hide_answer_lines": "plain Python: inside the block sys.stdout is replaced (as contextlib.redirect_stdout), "
                                "and a line printed by simplydata is left out unless it starts with \"Note:\"",
@@ -1578,7 +1585,12 @@ def _word_entry(key: str, aliases: dict) -> str:
         works = ", ".join(f"\\hyperref[{label(w)}]{{{code(f'chart.{w}()')}}}" for w in opt["words"])
         out.append(f"\\wordfield{{Works in}}{{{works}}}")
     else:
-        out.append(_doc_text(inspect.getdoc(learn._function(key)) or ""))
+        doc = inspect.getdoc(learn._function(key)) or ""
+        if key.startswith("grid."):  # a word that numbers and grids share: its first line shows the call on a grid
+            word = key.split(".")[1]
+            first, line_end, rest = doc.partition("\n")
+            doc = first.replace(f"numbers.{word}(", f"grid.{word}(") + line_end + rest
+        out.append(_doc_text(doc))
         out.append("")
         out.append(_options_table(key))
     if key in learn.EXTRA_NOTES:
