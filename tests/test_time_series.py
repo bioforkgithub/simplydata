@@ -256,3 +256,37 @@ def test_a_tiny_table_bound_p_value_is_not_written_as_zero():
 
     assert _p_bounded(1e-06, "below") == "p below 0.000001"
     assert _p_bounded(1e-07, "below") == "p below 0.0000001"
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30 (each test fails on 365a97a)
+def test_a_shift_inside_the_noise_band_is_not_said_to_follow(engine, capsys):
+    rng = np.random.default_rng(1)
+    for _ in range(20):
+        table = make(pd.DataFrame({"x": rng.normal(size=40), "y": rng.normal(size=40)}), engine)
+        got = table.find_correlation_between("x", "y", rows_back=2).as_pandas()
+        said = capsys.readouterr().out
+        if (got["outside band"] == "no").all():
+            break
+    assert (got["outside band"] == "no").all()
+    assert "follows" not in said and 'No shift of "x" and "y" stands out' in said
+    x = rng.normal(size=60)
+    make(pd.DataFrame({"x": x[2:], "y": x[:-2]}), engine).find_correlation_between("x", "y", rows_back=3)
+    assert '"y" follows "x" by 2 rows' in capsys.readouterr().out
+
+
+def test_an_infinite_value_stops_the_shifted_correlations(engine):
+    # R: ccf(c(1, 2, 3, Inf, 5, 3, 2, 4), 1:8, plot = FALSE) gives NaN
+    table = make(pd.DataFrame({"x": [1, 2, 3, np.inf, 5, 3, 2, 4], "y": range(8)}), engine)
+    with pytest.raises(SimplydataError, match="infinite value"):
+        table.find_correlation_between("x", "y", rows_back=2)
+
+
+def test_dates_out_of_order_are_pointed_out_without_sorted_by(engine, capsys):
+    rng = np.random.default_rng(2)
+    days = pd.date_range("2026-01-01", periods=30)
+    frame = pd.DataFrame({"x": rng.normal(size=30), "y": rng.normal(size=30), "day": days[rng.permutation(30)]})
+    make(frame, engine).find_correlation_between("x", "y", rows_back=2)
+    assert '"day" is not in order' in capsys.readouterr().out
+    make(frame, engine).find_correlation_between("x", "y", rows_back=2, sorted_by="day")
+    make(frame.sort_values("day"), engine).find_correlation_between("x", "y", rows_back=2)
+    assert "is not in order" not in capsys.readouterr().out
