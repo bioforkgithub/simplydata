@@ -272,12 +272,14 @@ ENTRIES = [
                 df = pd.read_csv("marks.csv")
                 # save as report.html, with a colour scale on marks
                 styled = df.style.background_gradient(subset=["marks"])               # (1)
-                styled.set_uuid("simplydata").hide(axis="index").to_html()            # (2)
+                page = styled.set_uuid("simplydata").hide(axis="index").to_html()     # (2)
+                '<meta charset="utf-8">\\n' + page                                     # (3)
             """,
         },
         compare="value",
         choices=('the colours "PuBu", pandas\' own, each column on its own scale.',
-                 "the row numbers hidden, and one fixed name inside the page, so the same table gives the same file.",),
+                 "the row numbers hidden, and one fixed name inside the page, so the same table gives the same file.",
+                 "a first line that tells the browser how letters such as é are written (UTF-8).",),
         also=TOLD,
     ),
     Entry(
