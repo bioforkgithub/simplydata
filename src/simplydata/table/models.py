@@ -209,6 +209,13 @@ def _lost_levels(variables, raw, kinds, keep) -> None:
                 _lost_groups_note(name, raw[name].tolist(), raw[name][keep].tolist())
 
 
+def _no_end(X, fitted) -> bool:
+    """Whether a model with a log link has an effect without an end (a group whose counts are all 0): rows predicted as
+    0, and the other rows alone do not settle every effect. A steep effect that the other rows do settle is fine."""
+    away = np.asarray(fitted, dtype=float) < 1e-8
+    return bool(away.any() and np.linalg.matrix_rank(X[~away]) < X.shape[1])
+
+
 def _quoted(name) -> str:
     return f'"{name}"'
 
@@ -1223,8 +1230,9 @@ class ModelWords:
 
         fit, kind = model["fit"], model["kind"]
         beta = fit["beta"]
-        se = np.sqrt(np.diag(fit["cov"]))
-        stat = beta / se
+        with np.errstate(all="ignore"):  # an effect without an end has no usable error: the notes say so
+            se = np.sqrt(np.diag(fit["cov"]))
+            stat = beta / se
         if "satt" in fit:  # R lmerTest: Satterthwaite (or Kenward-Roger) t-tests and intervals, each with its own df
             satt = fit["satt"]
             return dict(beta=beta, se=se, stat=stat, p=satt["p"], low=satt["low"], high=satt["high"], name="t",
@@ -2199,6 +2207,10 @@ class ModelWords:
             if effects and events / effects < ROWS_PER_EFFECT:
                 notes.append(f"Note: only {events} rows in the smaller of yes and no for {_effects(effects)}; with "
                              f"fewer than {ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
+            if _no_end(X, fit["fitted"]):
+                notes.append("Note: some rows are predicted as certainly no (complete separation, such as a group "
+                             "without a single yes), so the risk ratios, their intervals and their p-values cannot be "
+                             "trusted. Use fewer columns or merge groups.")
         elif kind == "poisson":  # a Poisson model's information grows with the counts, not with the rows (chapter 10)
             events = int(np.sum(model["y"]))
             if effects and events / effects < ROWS_PER_EFFECT:
@@ -2207,6 +2219,10 @@ class ModelWords:
         elif effects and n / effects < ROWS_PER_EFFECT:
             notes.append(f"Note: only {n} rows for {_effects(effects)}; with fewer than {ROWS_PER_EFFECT} rows per "
                          "effect the results are unstable. Use fewer columns.")
+        if kind in ("poisson", "quasipoisson", "negbin") and _no_end(X, fit["fitted"]):
+            notes.append("Note: the count of some rows is predicted as certainly 0 (complete separation, such as a group "
+                         "with only counts of 0), so the rate ratios, their intervals and their p-values cannot be "
+                         "trusted. Use fewer columns or merge groups.")
         if kind == "poisson" and fit["df"] > 0:
             ratio = fit["deviance"] / fit["df"]
             if ratio > OVERDISPERSION:

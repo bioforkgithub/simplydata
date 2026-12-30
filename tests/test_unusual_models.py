@@ -82,3 +82,33 @@ def test_crossed_groups_keep_big_ids_apart(engine, needs_r):
     found = [make(in_groups(ids), engine).explain("y", using=["x"], grouped_by="id", crossed_with="other").as_pandas()
              for ids in (BIG, SMALL)]
     pd.testing.assert_frame_equal(*found)
+
+
+# ---------------------------------------------------------------- a group without a yes, or with only counts of 0
+def rare(engine, outcome="yes or no"):
+    group = ["a"] * 60 + ["b"] * 60
+    if outcome == "yes or no":
+        return make({"g": group, "y": ["no"] * 60 + ["yes", "no", "no"] * 20}, engine)
+    return make({"g": group, "y": [0] * 60 + [3, 0, 9, 1, 14, 2] * 10}, engine)
+
+
+def test_risk_ratio_of_a_group_without_yes_is_not_trusted(engine, capsys):
+    rare(engine).explain("y", using=["g"], outcome="yes or no", show="risk ratios")
+    out, err = capsys.readouterr()
+    assert "the risk ratios, their intervals and their p-values cannot be trusted" in out
+    assert "RuntimeWarning" not in err
+
+
+@pytest.mark.parametrize("outcome", ["counts", "counts (overdispersed)", "counts that vary a lot"])
+def test_rate_ratio_of_a_group_with_only_zeros_is_not_trusted(engine, outcome, capsys):
+    rare(engine, "counts").explain("y", using=["g"], outcome=outcome)
+    assert "the rate ratios, their intervals and their p-values cannot be trusted" in capsys.readouterr().out
+
+
+def test_no_such_note_when_the_effect_is_settled(engine, capsys):
+    group = ["a"] * 60 + ["b"] * 60
+    make({"g": group, "y": ["no"] * 59 + ["yes"] + ["yes", "no", "no"] * 20}, engine).explain(
+        "y", using=["g"], outcome="yes or no", show="risk ratios")
+    x = np.arange(40.0)  # steep: the first rows are predicted below 1e-8, the last ones settle the slope
+    make({"x": x, "y": np.round(np.exp(0.8 * x - 24)).astype(int)}, engine).explain("y", using=["x"], outcome="counts")
+    assert "cannot be trusted" not in capsys.readouterr().out
