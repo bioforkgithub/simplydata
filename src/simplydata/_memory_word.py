@@ -15,9 +15,10 @@ def use_memory_up_to(gigabytes=None) -> None:
     """Let each word use up to this much working memory, for this Python session. sdata.use_memory_up_to(gigabytes=8)
 
     A word that would need more than 2 GB (1 GB = 1,000,000,000 bytes) stops with a plain sentence before it
-    starts, on every computer, so a big table never freezes yours. On a computer with plenty of memory,
+    starts, so a big table never freezes your computer. On a computer with plenty of memory,
     gigabytes=8 (any number from 0.001) lets bigger jobs run. The answers never change: this only decides whether
-    a big job runs. A word still never takes more than half of the memory that is free at the time.
+    a big job runs. A word never takes more than half of the memory that is free at the time either, so with less
+    than 4 GB free the limit is below 2 GB.
     sdata.use_memory_up_to() with no number puts back the usual 2 GB.
     """
     _memory_guard._set_word_limit(gigabytes)
