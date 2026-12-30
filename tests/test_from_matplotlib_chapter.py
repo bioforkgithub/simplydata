@@ -151,8 +151,9 @@ def test_the_pointers_name_the_chapter_that_exists():
     from simplydata._other_names import OTHER_NAMES
 
     named = [w for w in OTHER_NAMES["chart"].values() if "From matplotlib and seaborn" in w]
-    assert named and all('"From matplotlib and seaborn to simplydata"' in w for w in named)
-    assert OTHER_NAMES["chart"]["fill"] in named
+    assert all('"From matplotlib and seaborn to simplydata"' in w for w in named)
+    # plt.fill was the last one handed over: draw_polygon and draw_area do its job (final check, 2026-12-30)
+    assert OTHER_NAMES["chart"]["fill"].startswith("chart.draw_polygon(")
     # patches.Polygon has its own word since the matplotlib gaps (2026-12-05): its pointer names that word
     assert OTHER_NAMES["chart"]["Polygon"].startswith("chart.draw_polygon(")
     # ax.margins has its own word since the 25 names (approved 2026-11-30): its pointer names that word

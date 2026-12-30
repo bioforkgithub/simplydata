@@ -93,8 +93,12 @@ _SDATA = [
      "or a pandas or Polars table", "from_dict from_dicts from_records from_arrow from_numpy from_pandas "
                                     "from_dataframe"),
     # Tables phase, batch 3 (approved by Manish 2026-11-25)
-    ("sdata.run_sql(\"SELECT station, avg(nitrate) AS nitrate FROM 'river.csv' GROUP BY station\")",
-     "sql read_sql read_sql_query sqldf dbGetQuery duckdb query"),
+    ('sdata.run_sql("SELECT station, avg(nitrate) AS nitrate FROM \'river.csv\' GROUP BY station")',
+     'sql sqldf duckdb query'),
+    ('sdata.run_sql("SELECT station, avg(nitrate) AS nitrate FROM \'river.csv\' GROUP BY station") runs SQL on files '
+     'and tables, and sdata.table("lab.sqlite", table_name="samples") reads a table of an SQLite file; '
+     'simplydata has no word that connects to a database server',
+     'read_sql read_sql_query dbGetQuery'),
     ('sdata.table("lab.sqlite", table_name="samples")',
      "read_sql_table dbReadTable read_database read_feather read_ipc read_ndjson read_xml read_sas"),
     # Numbers phase, batch 3 (approved by Manish 2026-11-25): exact maths (SymPy), areas and paths over time
@@ -157,7 +161,10 @@ _SDATA = [
     ("sdata.number_grid(rows=2, columns=3, filled_with=7), as NumPy full((2, 3), 7)", "full"),
     ('sdata.chart(table), then chart.draw_lines(x="year", y="population")', "plot figure subplots ggplot"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child), on a table',
-     "ttest ttest_ind t_test anova aov f_oneway"),
+     'ttest t_test anova aov f_oneway'),
+    ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child), on a '
+     "table: Welch's test for two groups; SciPy ttest_ind(a, b) takes the spreads as equal, which is "
+     'test_method="student"', 'ttest_ind'),
     ('table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks"), on one subject (one row per child), on a table',
      "mannwhitneyu wilcox_test kruskal kruskal_test"),
     ('table.compare_counts_of("result", for_each_group_in="class"), on a table', "chi2_contingency chisq_test fisher_exact"),
@@ -193,7 +200,10 @@ _TABLE = [
     # families for 100 %, batches 1-2: different measures for different columns, one row per group
     ('table.find_summary_of(show={"marks": ["average", "count"], "hours": ["total"]}, for_each_group_in="class")',
      "aggregate agg"),
-    ('table.join_with(other_table, using="name")', "merge join left_join inner_join"),
+    ('table.join_with(other_table, using="name")', "merge inner_join"),
+    ('table.join_with(other_table, using="name", keep="all rows from this table")', "left_join"),
+    ('table.join_with(other_table, using="name") keeps the rows found in both tables (Polars join); keep="all rows from '
+     'this table" keeps every row of this one (pandas join)', "join"),
     # Tables phase, batch 1 (approved by Manish 2026-11-25)
     ('table.join_with(other_table, using="name", keep="all rows from the other table")', "right_join"),
     ('table.join_with(other_table, using="name", keep="all rows from both")', "full_join outer_join"),
@@ -205,14 +215,26 @@ _TABLE = [
     ("table.clean_column_names()", "clean_names make_clean_names snake_case"),
     ("table.remove_rows_that_are_all_empty()", "remove_empty drop_empty_rows"),
     ("table.remove_columns_that_are_all_empty()", "remove_empty_columns drop_empty_columns"),
-    ('table.show_duplicate_rows(columns=["name", "subject"])', "duplicated is_duplicated get_dupes find_duplicates"),
+    ('table.show_duplicate_rows(columns=["name", "subject"])', 'get_dupes find_duplicates'),
+    ('table.show_duplicate_rows(columns=["name", "subject"]) shows every copy, the first one too (Polars '
+     'is_duplicated; pandas duplicated(keep=False)); table.remove_duplicate_rows() keeps the first of each',
+     'duplicated is_duplicated'),
     ('table.add_row_summary_column("average", columns=["pain_week_0", "pain_week_4"], show="average")',
-     "rowMeans rowSums rowwise c_across mean_horizontal sum_horizontal max_horizontal min_horizontal"),
+     'rowMeans rowwise c_across mean_horizontal'),
+    ('table.add_row_summary_column("total", columns=["pain_week_0", "pain_week_4"], show="total")',
+     'rowSums sum_horizontal'),
+    ('table.add_row_summary_column("biggest", columns=["pain_week_0", "pain_week_4"], show="biggest")',
+     'max_horizontal'),
+    ('table.add_row_summary_column("smallest", columns=["pain_week_0", "pain_week_4"], show="smallest")',
+     'min_horizontal'),
     ('table.turn_into_categories("nurse_rating", in_order=["mild", "moderate", "severe"])',
      "factor as_factor Categorical CategoricalDtype Enum fct_relevel reorder_categories set_categories"),
     ('table.split_into_rows("genes", separator=";")', "explode separate_rows separate_longer_delim unnest_longer"),
-    ('table.add_running_column("sales_so_far", from_column="sales", show="total")',
-     "cumsum cum_sum expanding cumall cumany cummean"),
+    ('table.add_running_column("sales_so_far", from_column="sales", show="total")', 'cumsum cum_sum expanding'),
+    ('table.add_running_column("average_so_far", from_column="sales", show="average")', 'cummean'),
+    ('table.add_running_column("so_far", from_column="sales", show="smallest"), on a column of 0 and 1, gives 1 '
+     'while all are 1 (show="biggest": 1 from the first 1 on); simplydata has no word for a running all or any '
+     'of yes or no values', 'cumall cumany'),
     # Tables finishing PR: the running biggest, smallest, product and count have their own show=
     ('table.add_running_column("best_so_far", from_column="sales", show="biggest")', "cummax cum_max"),
     ('table.add_running_column("lowest_so_far", from_column="sales", show="smallest")', "cummin cum_min"),
@@ -229,15 +251,22 @@ _TABLE = [
     ('table.add_missing_combinations_of("year", "country"), or table.add_missing_dates("date") for a run of dates',
      "complete"),
     ('table.add_missing_combinations_of("year", "country")', "crossing"),
-    ('table.round_dates_in("date", down_to="month")', "floor_date ceiling_date round_date"),
+    ('table.round_dates_in("date", down_to="month")', 'floor_date'),
+    ('table.round_dates_in("date", up_to="month")', 'ceiling_date'),
+    ('table.round_dates_in("time", to_the="hour")', 'round_date'),
     ('table.change_time_zone_in("time", to="UTC", recorded_in="Europe/Oslo")',
      "tz_convert tz_localize with_tz force_tz convert_time_zone replace_time_zone"),
-    ('table.spread_into_yes_no_columns("fruit")', "get_dummies to_dummies one_hot dummy_cols"),
+    ('table.spread_into_yes_no_columns("fruit")', "get_dummies to_dummies one_hot dummy_cols OneHotEncoder"),
     ('table.fill_empty_cells_from(other_table, using="id")', "combine_first rows_patch"),
     ('table.fill_empty_cells_in("phone", from_column="mobile") from another column, or '
      'table.fill_empty_cells_from(other_table, using="id") from another table', "coalesce"),
-    ('table.add_rank_column("place", from_column="marks", when_tied="no gaps")', "dense_rank min_rank"),
-    ('table.add_group_column("quarter", from_column="marks", into_equal_groups=4)', "qcut ntile cut_number"),
+    ('table.add_rank_column("rank", from_column="marks", biggest_first=False, when_tied="no gaps"): 1 for the '
+     'smallest value, and values that tie share a place with no gap after it', 'dense_rank'),
+    ('table.add_rank_column("rank", from_column="marks", biggest_first=False): 1 for the smallest value, and '
+     'values that tie share the best place', 'min_rank'),
+    ('table.add_group_column("quarter", from_column="marks", into_equal_groups=4)', 'qcut cut_number'),
+    ('table.add_group_column("quarter", from_column="marks", into_equal_groups=4) cuts at the percentiles and '
+     'numbers the groups from 0; rows that tie stay together, where dplyr ntile() may split them', 'ntile'),
     ('table.count_rows(for_each_group_in="shop", across="fruit") for a count table, or '
      'table.compare_counts_of("result", for_each_group_in="class") to test it', "crosstab"),
     ('table.count_rows(for_each_group_in="shop", across="fruit", with_totals=True)', "addmargins adorn_totals"),
@@ -252,7 +281,9 @@ _TABLE = [
      'every="month")', "ohlc"),
     ('table.gather_into_rows(starts_with="pain_week_", names_to="week", values_to="pain")', "wide_to_long"),
     ('table.move_columns("marks", to="start")', "relocate reorder_columns move_column"),
-    ("table.show_rows_with_empty_cells_in()", "complete.cases incomplete_cases show_missing"),
+    ('table.show_rows_with_empty_cells_in()', 'incomplete_cases show_missing'),
+    ('table.remove_rows_with_empty_cells_in() keeps the rows with no empty cell (R data[complete.cases(data), ])',
+     'complete.cases'),
     ("table.show_differences_from(other_table)", "compare diffdf compare_df"),
     ("table.check_if_same_as(other_table)", "equals identical all_equal all.equal frame_equal assert_frame_equal"),
     ('table.join_with(rain, using="date", match="nearest before", within="2 days")',
@@ -285,13 +316,17 @@ _TABLE = [
     ('table.keep_columns(of_kind="number")', "select_dtypes"),
     ('table.reverse_rows() to turn the table upside down, or table.sort_by("marks", biggest_first=True) for an '
      "order by a column", "reverse flip flipud"),
-    ('table.replace_values_in("marks", is_above=100, with_value=100)', "mask clip"),
+    ('table.replace_values_in("marks", is_above=100, with_value=100), then table.replace_values_in("marks", '
+     'is_below=0, with_value=0): the upper limit, then the lower one', 'clip'),
+    ('table.replace_values_in("marks", is_above=100, with_value=None) empties the cells that meet a test '
+     '(pandas mask)', 'mask'),
     ('table.keep_columns("name", "marks")', "select"),
     ('table.remove_columns("height")', "drop"),
     ('table.rename_column("marks", to="score")', "rename"),
     ('table.sort_by("marks")', "sort_values arrange order sort"),
-    ("table.remove_rows_with_empty_cells_in()", "dropna drop_nulls na_omit"),
-    ('table.fill_empty_cells_in("price", with_the="median")', "fillna fill_null fill_nan replace_na"),
+    ("table.remove_rows_with_empty_cells_in()", "dropna drop_nulls na_omit drop_na na.omit"),
+    ('table.fill_empty_cells_in("price", with_value=0), or with_the="median", "average", "value above" or '
+     '"value below"', 'fillna fill_null fill_nan replace_na'),
     ('table.find_values_at("population", at={"year": [2001, 2003]}) for values between the known points, or '
      'table.fill_empty_cells_in("price", with_the="line between neighbours") to fill gaps',
      "interpolate interp interp1d approx approxfun spline splinefun CubicSpline pchip"),
@@ -316,11 +351,15 @@ _TABLE = [
     ('table.find_standard_deviation_of("marks")', "std sd"),
     ('table.find_median_of("marks")', "median"),
     ('table.find_percentile_of("marks", 90)', "quantile percentile"),
-    ('table.add_z_score_column("marks_z", from_column="marks")', "zscore z_score standardize standardise"),
+    ('table.add_z_score_column("marks_z", from_column="marks"): divides by the standard deviation with n - 1, '
+     'as R scale(); SciPy zscore divides by the one with n unless you give ddof=1',
+     'zscore z_score standardize standardise'),
     ('table.find_interval_of("marks", "median"), on one subject (one row per child)', "bootstrap boot"),
-    ('table.count_each("class")', "value_counts table tabulate"),
+    ('table.count_each("class")', 'table tabulate'),
+    ('table.count_each("class"): empty cells are counted too (pandas value_counts(dropna=False))', 'value_counts'),
     ('table.count_different_values_in("name")', "nunique n_distinct n_unique"),
-    ('table.find_most_common_of("marks")', "mode"),
+    ('table.find_most_common_of("marks"): one value; when several tie, the smallest, and a note names the '
+     'others (pandas mode() gives them all)', 'mode'),
     ("table.count_rows()", "len nrow height"),
     # Tables finishing PR: pandas and Polars count() count the filled cells of each column; dplyr count() the rows
     # of each group
@@ -330,7 +369,7 @@ _TABLE = [
     ('table.turn_into_numbers("price")', "as_numeric to_numeric"),
     ('table.turn_into_numbers("price"), or turn_into_text, turn_into_dates or turn_into_categories for the other '
      "kinds", "astype cast"),
-    ('table.turn_into_dates("date")', "to_datetime as_date"),
+    ('table.turn_into_dates("date")', "to_datetime as_date as.Date"),
     ('table.turn_into_lowercase("name")', "lower tolower"),
     ('table.turn_into_uppercase("name")', "upper toupper"),
     ('table.remove_extra_spaces_in("name")', "strip trimws str_trim"),
@@ -344,12 +383,17 @@ _TABLE = [
     ('table.replace_values_in("class", "A", with_value="Alpha")', "replace recode"),
     ('table.add_previous_value_column("last_year", from_column="population"), or rows_ahead=1 for the next value '
      "(shift(-1), lead)", "shift lag lead"),
-    ('table.add_change_column("growth", from_column="population")', "diff pct_change"),
+    ('table.add_change_column("growth", from_column="population")', 'diff'),
+    ('table.add_change_column("growth", from_column="population", in_percent=True): in percent, so 5 where '
+     'pandas pct_change says 0.05', 'pct_change'),
     ('table.add_rolling_column("smooth", from_column="temperature")', "rolling rollmean"),
-    ('table.add_rank_column("rank", from_column="marks")', "rank"),
-    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"]); '
-     'pd.cut(marks, bins=4) is table.add_group_column("band", from_column="marks", into_equal_steps=4)', "cut"),
-    ('table.add_is_empty_column("no_price", from_column="price")', "isna isnull is_na is_null"),
+    ('table.add_rank_column("rank", from_column="marks", biggest_first=False, when_tied="share the average '
+     'place"): 1 for the smallest value and the average place for values that tie, as pandas, Polars and R do; '
+     'without the two options the biggest value gets place 1', 'rank'),
+    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"]): a '
+     'value on a cut goes into the higher group (pandas right=False); pd.cut(marks, bins=4) is '
+     'table.add_group_column("band", from_column="marks", into_equal_steps=4)', 'cut'),
+    ('table.add_is_empty_column("no_price", from_column="price")', "isna isnull is_na is_null is.na"),
     ("table.keep_random_rows(5, with_seed=1)", "sample sample_n slice_sample"),
     ('table.keep_biggest_rows(3, by="marks")', "nlargest top_n slice_max"),
     ('table.keep_smallest_rows(3, by="marks")', "nsmallest slice_min"),
@@ -407,9 +451,16 @@ _TABLE = [
      'explain() result: new.add_predicted_column("marks", using=result)',
      "predict get_prediction prediction_interval confidence_band"),
     ('table.fit_distribution_to("days", "gamma")', "fit fitdistr fitdist"),
-    ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ttest ttest_ind t_test anova aov f_oneway"),
-    ('table.compare_before_and_after("Maths", "Science")', "ttest_rel paired_t_test wilcoxon mcnemar mcnemar_test "
-                                                        "sign_test"),
+    ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child)',
+     'ttest t_test anova aov f_oneway'),
+    ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child): '
+     'Welch\'s test for two groups; SciPy ttest_ind(a, b) takes the spreads as equal, which is test_method="student"',
+     'ttest_ind'),
+    ('table.compare_before_and_after("Maths", "Science")', 'ttest_rel paired_t_test'),
+    ('table.compare_before_and_after("Maths", "Science", based_on="ranks")', 'wilcoxon'),
+    ('table.compare_before_and_after("Maths", "Science", test_method="sign")', 'sign_test'),
+    ('table.compare_before_and_after("Maths", "Science") on two columns of yes or no answers gives the McNemar test',
+     'mcnemar mcnemar_test'),
     ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman friedman_test friedmanchisquare cochrans_q "
                                                            "quade_test"),
     ('table.compare_shapes_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ks_2samp anderson_ksamp"),
@@ -497,8 +548,10 @@ _TABLE = [
     ('table.compare_counts_of("result", for_each_group_in="class")', "chi2_contingency chisq_test fisher_exact"),
     ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "shapiro shapiro_test normaltest"),
     ('table.compare_risks("died", for_each_group_in="treatment", against="usual care")',
-     "relative_risk riskratio risk_ratio oddsratio odds_ratio epi_2by2 prop_test mantelhaen_test "
-     "mantel_haenszel nnt"),
+     'relative_risk riskratio risk_ratio oddsratio odds_ratio epi_2by2 mantelhaen_test mantel_haenszel nnt'),
+    ('table.compare_percent_to("passed", value="yes", percent=50) for one percent against a number, or '
+     'table.compare_risks("died", for_each_group_in="treatment", against="usual care") for the percents of two '
+     'groups', 'prop_test'),
     ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward")',
      "poisson_test rateratio rate_ratio test_poisson_2indep"),
     ('table.find_rate_of("infections", time="patient_days")', "incidence_rate person_time"),
@@ -533,7 +586,8 @@ _TABLE = [
      "lifetab life_table actuarial"),
     ('table.find_survival_over_time(time="days", event="died", followed_from="entry_day")',
      "delayed_entry left_truncation counting_process"),
-    ('table.find_principal_components_of()', "pca prcomp"),
+    ('table.find_principal_components_of() shows how each column takes part; '
+     'table.add_principal_components(how_many=2) adds the new columns PC1 and PC2 to each row', 'pca prcomp'),
     ('table.add_clusters(how_many=3)', "kmeans hclust"),
     ('table.find_distances_between_rows(columns=[...], measure="bray-curtis")', "pdist vegdist"),
     ('table.add_nmds(columns=[...])', "metaMDS nmds"),
@@ -557,14 +611,19 @@ _TABLE = [
      "predict_future naive snaive meanf rwf HoltWinters holt_winters ExponentialSmoothing exponential_smoothing "
      "arima ARIMA"),
     ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")',
-     "accuracy forecast_accuracy mase backtest"),
+     'forecast_accuracy mase backtest'),
+    ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year") for forecasts (R '
+     'forecast accuracy()); table.compare_to_truth("rapid_test", truth="infected") for yes or no answers',
+     'accuracy'),
     ('table.find_change_points_in("nitrate", sorted_by="date")',
      "cpt.mean cpt.meanvar changepoint change_points changepoints pelt breakpoints detect_changes"),
     # S3a-2: lines and curves
     ('table.fit_dose_response(x="concentration", y="root_length")', "drm drc dose_response ec50 ed50 ld50 lc50"),
     ('table.find_best_power_of("days")', "boxcox box_cox powerTransform yeojohnson yeo_johnson"),
-    ('table.fit_line(x="hours", y="marks", test_method="standardised major axis"), on one subject (one row per child)',
-     "sma lmodel2 model_ii siegelslopes"),
+    ('table.fit_line(x="hours", y="marks", test_method="standardised major axis"), on one subject (one row per '
+     'child)', 'sma lmodel2 model_ii'),
+    ('table.fit_line(x="hours", y="marks", test_method="siegel"), on one subject (one row per child)',
+     'siegelslopes'),
     ('table.fit_line(x="hours", y="marks", with_bends=1), on one subject (one row per child)', "segmented piecewise_regression davies.test"),
     ('table.explain("marks", using=["hours"], for_percentile=90), on one subject (one row per child)', "quantreg rq quantile_regression QuantReg"),
     ('table.fit_curve(x="hour", y="density", of_kind="logistic growth")',
@@ -576,11 +635,13 @@ _TABLE = [
     ('table.explain("marks", using=["hours"], spread_changes_with="school")', "gls varIdent varPower"),
     ('table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]])', "aictab model.sel AICc aicc akaike_weights"),
     ('table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)',
-     "cv.glm cross_validation cross_validate k_fold kfold cross_val_score"),
+     "cv.glm cross_validation cross_validate k_fold kfold cross_val_score KFold"),
     ('table.check_model_of("marks", using=["hours", "breakfast"])',
      "bptest het_breuschpagan het_white breusch_pagan hosmer_lemeshow hoslem.test performance_hosmer brier"),
-    ('table.find_model_averages_of("marks", for_each_group_in="class", using=["class"], comparing="each with the first")',
-     "contrast trt.vs.ctrl joint_tests simple_effects dunnett helmert"),
+    ('table.find_model_averages_of("marks", for_each_group_in="class", using=["class"], comparing="each with '
+     'the first")', 'contrast trt.vs.ctrl joint_tests simple_effects helmert'),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", against="A"), on one subject (one row per '
+     'child): every group against one (Dunnett)', 'dunnett'),
     ('table.compare_averages_of(["marks", "hours"], for_each_group_in="class")', "manova MANOVA summary.manova"),
     # S3b-1: combining studies
     ('table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", '
@@ -588,7 +649,7 @@ _TABLE = [
      "meta_analysis metaanalysis meta_analyse meta_analyze rma rma_uni metagen metabin metacont metacor metainc "
      "escalc pool_studies pooled_effect combine_effects heterogeneity random_effects_meta tau2 i2 i_squared "
      "publication_bias small_study small_study_effects egger regtest peters trimfill "
-     "trim_and_fill"),
+     "trim_and_fill metafor"),
     ('table.combine_studies(..., interval_by="Hartung-Knapp")', "hksj knha hartung_knapp knapp_hartung"),
     ('table.combine_studies(..., test_method="mantel-haenszel")', "rma_mh mantel_haenszel_meta peto rma_peto"),
     # S3c-1: communities and resistomes
@@ -634,7 +695,8 @@ _TABLE = [
      "fevd return_level return_levels return_period gev_fit extremes block_maxima"),
     ('table.find_return_levels_of("rain", once_in=[10, 100], values_above=30, sorted_by="date")',
      "pot peaks_over_threshold gpd_fit"),
-    ('table.find_variogram_of("zinc", x="east", y="north")   (kriging is not offered)', "kriging krige"),
+    ('table.find_variogram_of("zinc", x="east", y="north") gives the variogram that kriging starts from; '
+     'simplydata has no word for kriging itself', 'kriging krige'),
     # S3c-4: small additions to known words
     ('table.find_percentile_of("price", 90, weights="count"), or find_median_of("price", weights="count")',
      "weighted_quantile wtd_quantile weighted_percentile weighted_median svyquantile"),
@@ -699,7 +761,8 @@ _TABLE = [
     # Tables finishing PR (API audit of pandas 3.1.1 and Polars 2.1.0, 2026-11-25): names with a word but no pointer
     ('table.add_column("label", by_running=make_label) runs your own Python function on each row; a function for '
      'each group is table.run_on_each_group(my_function, for_each_group_in="class"), and one for each window '
-     'add_rolling_column(..., by_running=my_function)', "apply map_rows map_elements map_columns map_batches"),
+     'add_rolling_column(..., by_running=my_function)', "apply map_rows map_elements map_columns map_batches "
+     "sapply lapply vapply mapply"),
     ('table.fill_empty_cells_in("price", with_the="value above")', "ffill forward_fill pad"),
     ('table.fill_empty_cells_in("price", with_the="value below")', "bfill backward_fill backfill"),
     ('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")', "interpolate_by"),
@@ -727,10 +790,10 @@ _TABLE = [
      '"date", is_before="2026-01-01") for the rows up to a point (pandas truncate)', "truncate"),
     ('table.fill_empty_cells_from(other_table, using="id"), which fills only the empty cells (pandas and Polars '
      "update also overwrite filled ones)", "update"),
-    ('table.get_column("marks")', "values to_list tolist to_series"),
+    ('table.get_column("marks")', "values to_list tolist to_series pull"),
     ('table.keep_rows_where("marks", is_between=[50, 70])', "between is_between"),
     ('table.add_group_column("result", rules={"marks >= 80": "top", "marks >= 50": "pass"}, otherwise="fail")',
-     "case_when when"),
+     "case_when when if_else ifelse"),
     ('table.find_average_of("sales", for_each_group_in="date", every="month") (every= works in every find_..._of '
      "word)", "group_by_dynamic"),
     ('table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", sorted_by="time")',
@@ -822,7 +885,7 @@ _TABLE = [
     ("table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 0, as "
      "in Python: table.get_row(2), table.keep_rows_by_position(...)); give the result to sdata.table to come back",
      "set_index reset_index sort_index reindex_like rename_axis reorder_levels swaplevel droplevel xs index "
-     "first_valid_index last_valid_index align"),
+     "first_valid_index last_valid_index align rownames row.names"),
     ('table.split_into_rows("genes", separator=";"): simplydata keeps one value in each cell; list columns are left '
      "to Polars: table.as_polars()", "list arr explode_list"),
     ("table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars underneath), so "
@@ -850,7 +913,9 @@ _CHART = [
     ('chart.draw_difference_dots(first="device_a", second="device_b")', "bland_altman mean_diff_plot bland_altman_plot"),
     ('chart.draw_forest_plot(x="estimate", y="measure")', "forestplot interval_dots coefplot"),
     ('chart.draw_dots(x="hours", y="marks")', "geom_point scatterplot scatter"),
-    ('chart.draw_bars(x="class", y="marks")', "barplot geom_bar geom_col bar"),
+    ('chart.draw_bars(x="class", y="marks")', 'barplot geom_col bar'),
+    ('chart.draw_count_bars(x="class") counts the rows, as geom_bar() does; chart.draw_bars(x="class", '
+     'y="marks") for heights you have (geom_col, or stat = "identity")', 'geom_bar'),
     ('chart.draw_bars(x="class", y="marks", sideways=True)', "barh"),
     ('chart.draw_histogram(x="marks")', "hist geom_histogram histplot"),
     ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot"),
@@ -872,7 +937,7 @@ _CHART = [
     ("chart.draw_smooth_line()", "lowess"),
     ('chart.draw_smooth_line(test_method="loess")', "loess loess.smooth"),
     ('chart.draw_qq_dots("marks")', "probplot qqplot qqnorm"),
-    ("chart.draw_line_with_slope(1, through=(0, 0))", "abline axline"),
+    ("chart.draw_line_with_slope(1, through=(0, 0))", "abline axline geom_abline"),
     ("chart.draw_line_at_y(50)", "axhline geom_hline hline"),
     ("chart.draw_line_at_x(2010)", "axvline geom_vline vline"),
     ("chart.shade_between_y(40, 60)", "axhspan"),
@@ -881,12 +946,12 @@ _CHART = [
     ('chart.draw_error_bars("standard error")', "errorbar geom_errorbar"),
     ('chart.write_note("Cherria grows fastest", x=2020, y=12)', "text annotate"),
     ('chart.write_title_on_top("Marks in each class")', "title suptitle set_title ggtitle"),
-    ('chart.label_x("Hours of study")', "xlabel set_xlabel"),
-    ('chart.label_y("Marks")', "ylabel set_ylabel"),
+    ('chart.label_x("Hours of study")', "xlabel set_xlabel xlab"),
+    ('chart.label_y("Marks")', "ylabel set_ylabel ylab"),
     ("chart.set_range_x(0, 10)", "xlim set_xlim"),
     ("chart.set_range_y(0, 100)", "ylim set_ylim"),
-    ("chart.use_log_scale_x()", "semilogx xscale"),
-    ("chart.use_log_scale_y()", "semilogy yscale"),
+    ("chart.use_log_scale_x()", "semilogx xscale scale_x_log10"),
+    ("chart.use_log_scale_y()", "semilogy yscale scale_y_log10"),
     ("chart.put_ticks_x(1, 4, 7, 10)", "xticks set_xticks"),
     ("chart.put_ticks_y(0, 25, 50, 75)", "yticks set_yticks"),
     ("chart.put_legend_on_right()", "legend"),
@@ -988,10 +1053,8 @@ _CHART_4 = [
     ("chart.as_matplotlib(), which gives the chart's matplotlib Figure: fig = chart.as_matplotlib(), then "
      "ax = fig.axes[0] is its Axes, and any matplotlib code works on them",
      "gcf gca get_figure get_axes Figure Axes fig ax axes figure plt pyplot matplotlib mpl"),
-    # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
-    ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
-     "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill"),
+    ('chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]) fills a shape; chart.draw_area(x="year", '
+     'y="population") fills the space under a line', 'fill'),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -1163,7 +1226,9 @@ _NUMBERS = [
     ("numbers.turn_into_chances()", "expit sigmoid plogis logsig logistic"),
     ("numbers.count_each()", "value_counts tabulate"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25): words on numbers, grids and blocks alike
-    ("numbers.turn_into_yes_or_no(is_above=20)", "mask logical_and logical_or logical_not greater logical"),
+    ('numbers.turn_into_yes_or_no(is_above=20)', 'mask greater logical'),
+    ('numbers.turn_into_yes_or_no(is_above=20) makes yes or no values; join them with & (both), | (either) and '
+     '~ (not)', 'logical_and logical_or logical_not'),
     ("numbers.turn_into_yes_or_no(is_below=20)", "less"),  # second review of numbers-int-2: less is below
     ("numbers.keep_numbers_where(yes_no)", "compress extract"),
     ('numbers.replace_numbers_where(yes_no, with_value="empty")', "ifelse"),
@@ -1181,10 +1246,14 @@ _NUMBERS = [
     ("numbers.round_down()", "floor"),
     ("numbers.round_up()", "ceil ceiling"),
     ("numbers.take_whole_part()", "trunc fix modf"),
-    ("numbers.take_sin(full_turn=360)", "sin sind"),
-    ("numbers.take_cos(full_turn=360)", "cos cosd"),
-    ("numbers.take_tan(full_turn=360)", "tan tand"),
-    ('numbers.change_angles_to("degrees")', "deg2rad rad2deg degrees radians"),
+    ('numbers.take_sin(), with the angles in radians', 'sin'),
+    ('numbers.take_sin(full_turn=360), with the angles in degrees', 'sind'),
+    ('numbers.take_cos(), with the angles in radians', 'cos'),
+    ('numbers.take_cos(full_turn=360), with the angles in degrees', 'cosd'),
+    ('numbers.take_tan(), with the angles in radians', 'tan'),
+    ('numbers.take_tan(full_turn=360), with the angles in degrees', 'tand'),
+    ('numbers.change_angles_to("degrees")', 'rad2deg degrees'),
+    ('numbers.change_angles_to("radians")', 'deg2rad radians'),
     ("numbers.divide_by(7, rounding_down=True)", "floor_divide floordiv"),
     ("numbers.take_fourier_transform(with_zero_in_middle=True)", "fftshift ifftshift"),
     # Numbers phase, batch 3 (approved by Manish 2026-11-25); the grid words' other names are in NumberGrid._HINTS
@@ -1327,8 +1396,8 @@ _DATES = [
     ('table.add_column_with_part_of_date("second", from_column="time", part="second")', "second"),
     ('table.add_column_with_part_of_date("quarter", from_column="date", part="quarter")', "quarter"),
     ('table.add_column_with_part_of_date("week", from_column="date", part="week")', "week isocalendar"),
-    ('table.add_column_with_part_of_date("weekday", from_column="date", part="weekday")',
-     "weekday day_of_week dayofweek"),
+    ('table.add_column_with_part_of_date("weekday", from_column="date", part="weekday"): Monday is 1 and Sunday '
+     '7, as Polars (pandas has Monday 0)', 'weekday day_of_week dayofweek'),
     ('table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")', "day_name"),
     ('table.add_column_with_part_of_date("month", from_column="date", part="month name")', "month_name"),
     ('table.add_column_with_part_of_date("day_number", from_column="date", part="day of year")',
@@ -1409,7 +1478,8 @@ _GROUPS = [
      '"median", "percentile 75", "biggest"], for_each_group_in="class")', "describe"),
     ('table.add_previous_value_column("last_year", from_column="population", for_each_group_in="country"), or '
      "rows_ahead=1 for the next value", "shift"),
-    ('table.add_rank_column("place", from_column="marks", for_each_group_in="class")', "rank"),
+    ('table.add_rank_column("place", from_column="marks", biggest_first=False, when_tied="share the average '
+     'place", for_each_group_in="class"): 1 for the smallest value of each group, as pandas', 'rank'),
     ('table.add_rolling_column("smooth", from_column="sales", for_each_group_in="shop")', "rolling"),
 ]
 
@@ -1517,7 +1587,8 @@ _NUMPY = [
     ("numbers.find_smallest()", "min amin nanmin"),
     ("numbers.find_biggest()", "max amax nanmax"),
     ("numbers.find_biggest() - numbers.find_smallest()", "ptp"),
-    ("numbers.find_standard_deviation()", "std nanstd"),
+    ('numbers.find_standard_deviation() divides by n - 1, as pandas and R do (NumPy np.std(x, ddof=1); '
+     'np.std(x) alone divides by n); empty numbers are left out, as np.nanstd', 'std nanstd'),
     # NumPy gaps step 0 (2026-12-06): the variance has its own word; n - 1 as pandas and R (J4)
     ('numbers.find_summary(show=["variance"]) gives the variance, dividing by n - 1 as pandas and R do (the same as '
      "NumPy np.var(x, ddof=1); empty numbers are left out, as np.nanvar)", "var nanvar"),
@@ -1535,12 +1606,16 @@ _NUMPY = [
     ("numbers.round_to(with_decimals=2)", "round around"),
     ("numbers.round_to(with_decimals=0) rounds to whole numbers", "rint"),
     ("numbers.reverse() for numbers, or block.reverse(over=\"row\") for a block", "flip"),
-    ("numbers.remove_duplicate_numbers()", "unique unique_values"),
-    ("numbers.count_each()", "unique_counts bincount"),
+    ('numbers.remove_duplicate_numbers() keeps the first of each number in its place; numbers.sort() after it '
+     "gives np.unique's order", 'unique unique_values'),
+    ('numbers.count_each()', 'unique_counts'),
+    ('numbers.count_each() counts the numbers that are there, the most common first; np.bincount also gives a 0 '
+     'for each whole number that is missing', 'bincount'),
     ("numbers.count()", "size"),
     ("numbers.turn_into_yes_or_no(is_empty=True)", "isnan"),
     ("numbers.fill_empty_numbers(with_value=0)", "nan_to_num"),
-    ("numbers.replace_each_number_that(is_above=100, with_value=100)", "clip"),
+    ('numbers.replace_each_number_that(is_above=100, with_value=100), then '
+     'numbers.replace_each_number_that(is_below=0, with_value=0): the upper limit, then the lower one', 'clip'),
     # NumPy gaps B2 (J5): is_below= and with_value= take other numbers too, one for each
     ("numbers.replace_each_number_that(is_below=other, with_value=other) keeps the bigger of each pair (NumPy "
      "np.maximum(numbers, other)); with one number, is_below=0, with_value=0 keeps every number at 0 or above",
@@ -1835,8 +1910,8 @@ _RANDOM = [
     ("sdata.make_random_numbers(how_many=10, with_seed=1): with_seed= makes the same numbers each time",
      "seed default_rng Generator RandomState SeedSequence"),
     ("numbers.make_random_picks(how_many=40, with_seed=1)", "choice choices"),
-    ("numbers.keep_random_numbers(numbers.count(), with_seed=1) puts every number in a random order",
-     "permutation shuffle permuted"),
+    ('numbers.make_random_picks(how_many=numbers.count(), putting_back=False, with_seed=1) puts every number in '
+     'a random order', 'permutation shuffle permuted'),
     ("numbers.keep_random_numbers(5, with_seed=1) keeps 5 numbers at random, each once", "sample"),
     ('sdata.distribution("binomial", tries=10, chance=0.3).make_random_numbers(how_many=100)', "binomial"),
     ('sdata.distribution("poisson", average=3).make_random_numbers(how_many=100)', "poisson"),
@@ -1903,6 +1978,8 @@ _FFT = [
 
 # stats.<name>: scipy.stats (the distributions; its tests fall back to the sdata and table words)
 _STATS = [
+    ('table.find_summary_of("marks", show=["skewness", "kurtosis"]): corrected for small samples, as pandas '
+     '(SciPy skew(x, bias=False) and kurtosis(x, bias=False))', 'skew kurtosis'),
     ('sdata.distribution("normal", average=50, standard_deviation=10)', "norm"),
     ('sdata.distribution("lognormal", log_average=0, log_standard_deviation=1)', "lognorm"),
     ('sdata.distribution("exponential", rate=2)', "expon"),
@@ -1934,7 +2011,9 @@ _STATS = [
     ('sdata.distribution("normal", average=50, standard_deviation=10).find_middle_range(95)', "interval"),
     ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")', "logrank"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "false_discovery_control"),
-    ('table.add_rank_column("rank", from_column="marks")', "rankdata"),
+    ('numbers.turn_into_ranks(biggest_first=False, when_tied="share the average place") for numbers, or '
+     'table.add_rank_column("rank", from_column="marks", biggest_first=False, when_tied="share the average '
+     'place") for a column (simplydata leaves empty values without a place)', 'rankdata'),
     ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "kstest ks_1samp"),
     ('chart.draw_cumulative_share(x="marks")', "ecdf"),
     # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): the scipy.stats tests and summaries of plan
@@ -1998,8 +2077,11 @@ _STATS = [
     ('table.find_summary_of("marks", show=["harmonic mean"])', "hmean"),
     ('table.find_summary_of("marks", show=["power mean 3"])', "pmean"),
     ('table.find_summary_of("marks", show=["interquartile range"])', "iqr"),
-    ('table.find_summary_of("marks", show=["median absolute deviation"])', "median_abs_deviation"),
-    ('table.find_summary_of("marks", show=["coefficient of variation"])', "variation"),
+    ('table.find_summary_of("marks", show=["median absolute deviation"]): multiplied by 1.4826, as R mad() '
+     '(SciPy median_abs_deviation(x, scale="normal"); without scale= SciPy does not multiply)',
+     'median_abs_deviation'),
+    ('table.find_summary_of("marks", show=["coefficient of variation"]): the standard deviation with n - 1 '
+     'divided by the average (SciPy variation(x, ddof=1))', 'variation'),
     ('table.find_summary_of("marks", show=["trimmed average 10"]), or table.keep_rows_where(...) to cut the ends',
      "trim_mean trim1 trimboth"),
     ('table.find_summary_of("marks", show=["cumulant 2"]) (1 to 4)', "kstat"),
@@ -2022,7 +2104,8 @@ _STATS = [
     ('table.find_summary_of("marks", show=["differential entropy"])', "differential_entropy"),
     ('table.find_summary_of("count", show=["entropy"])', "entropy"),
     ('table.find_summary_of("marks", show=["percentile rank 70"]) (the inverse of "percentile 90")', "estimated_cdf"),
-    ('table.find_summary_of("marks", show=["percent at or below 70"])', "percentileofscore"),
+    ('table.find_summary_of("marks", show=["percent at or below 70"]), as SciPy percentileofscore(x, 70, '
+     'kind="weak"); SciPy alone counts half of the values equal to 70', 'percentileofscore'),
     ('table.find_summary_of("marks", show=["percentile 90"]), or table.find_percentile_of("marks", 90)',
      "scoreatpercentile"),
     ('table.find_summary_of("marks", show=["sigma-clipped average"])', "sigmaclip"),
@@ -2030,8 +2113,11 @@ _STATS = [
      "for 2D bins", "binned_statistic binned_statistic_2d binned_statistic_dd"),
     ('table.find_summary_of("hours", show=["running count"], in_bins_of={"hours": 2})', "cumfreq"),
     ('table.find_summary_of("hours", show=["share of values"], in_bins_of={"hours": 2})', "relfreq"),
-    ('table.add_z_score_column("marks_z", from_column="marks"), or on the log of the values for the geometric one',
-     "zmap gzscore"),
+    ('table.add_z_score_column("marks_z", from_column="marks") gives the z-scores of a column by its own '
+     'average; simplydata has no word for scores by the average and standard deviation of other numbers: '
+     'numbers.as_numpy(), then SciPy stats.zmap(...)', 'zmap'),
+    ('numbers.take_log(), then numbers.turn_into_z_scores(): the z-scores of the logs, dividing by the standard '
+     'deviation with n - 1 (SciPy gzscore(x, ddof=1))', 'gzscore'),
     ('table.find_best_power_of("days", show="best by normal plot") (SciPy boxcox_normmax\'s default, the '
      "straightest normal plot); show=\"power\" gives the power by maximum likelihood", "boxcox_normmax"),
     ('table.find_best_power_of("days", test_method="yeo-johnson")', "yeojohnson_normmax"),
@@ -3140,8 +3226,12 @@ _TABLE_FINAL = [
      '"yes"}, otherwise="no")', "and_ or_ xor not_"),
     ('table.add_column("marks_per_hour", "marks / hours"): the formula is written as text', "eval"),
     # empty and special values
-    ('table.count_empty_cells_in() counts the empty cells; simplydata keeps one kind of empty value, so NaN and '
-     "null are the same", "is_nan is_not_nan drop_nans"),
+    ('table.remove_rows_with_empty_cells_in("price"): simplydata keeps one kind of empty value, so NaN and null '
+     'are the same', 'drop_nans'),
+    ('table.add_is_empty_column("no_price", from_column="price"): True where the cell is empty; simplydata '
+     'keeps one kind of empty value, so NaN and null are the same', 'is_nan'),
+    ('table.keep_rows_where("price", is_empty=False) keeps the rows with a value; simplydata keeps one kind of '
+     'empty value, so NaN and null are the same', 'is_not_nan'),
     ('table.find_biggest_of("marks") skips empty cells (as nan_max does)', "nan_max"),
     ('table.find_smallest_of("marks") skips empty cells (as nan_min does)', "nan_min"),
     ('table.add_column("usable", "is_a_finite_number(marks)") gives True for a number that is not inf, -inf or '
@@ -3153,8 +3243,8 @@ _TABLE_FINAL = [
      "exactly)", "approx_n_unique"),
     ('table.find_percentile_of("marks", 90) (exactly; Polars approx_quantile estimates it)', "approx_quantile"),
     # positions and order
-    ('table.add_rank_column("rank", from_column="marks") gives the place of each row in the order of a column',
-     "arg_sort"),
+    ('table.get_column("marks"), then numbers.sort(show="positions"): the positions, from 0, that put the '
+     'values in order', 'arg_sort'),
     ('table.add_rolling_column("rank_3", from_column="marks", window=3, show="rank") gives the rank inside each '
      'moving window (window="7 days" with sorted_by= a date for a window of time); table.add_rank_column ranks the '
      "whole column", "rolling_rank rolling_rank_by"),
@@ -3231,10 +3321,10 @@ _TABLE_FINAL = [
     # saving and handing over
     ('table.save("results.orc"): the end of the file name chooses the type (also .avro and .xml)',
      "to_orc to_xml write_avro"),
-    ('table.save("results.csv"): the end of the file name chooses the type (.csv, .xlsx, .parquet, .json, .feather, '
-     ".dta, .html, .avro, .orc, .xml, .h5); pickle, Delta and Iceberg files are left to pandas and Polars: "
-     "table.as_pandas() or table.as_polars()",
-     "to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize"),
+    ('table.as_pandas() or table.as_polars() hands the table to the package that saves it; simplydata has no '
+     'word that saves these files (table.save("results.csv") saves .csv, .xlsx, .parquet, .json, .feather, '
+     '.dta, .html, .avro, .orc, .xml and .h5)',
+     'to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize'),
     ('table.save("store.h5", in_table="samples") saves the table in an HDF5 file under a name and keeps the other '
      'tables there (pandas to_hdf with PyTables; pip install "simplydata[files]")', "to_hdf"),
     ("table.as_pandas() gives the table as pandas, table.as_polars() as Polars (and Arrow from there)",
@@ -3295,11 +3385,10 @@ _SDATA_FINAL = [
     ('sdata.table("my_file.orc") reads ORC and Avro files by the end of the name (.orc, .avro)', "read_orc read_avro"),
     ('sdata.table("run.log", one_row_per_line=True) reads a text file as one column, one row for each line',
      "read_lines"),
-    ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS, ORC, Avro and more by the end of the '
-     "name; pickle, Delta, Iceberg and Arrow streams are left to pandas and Polars (then give the table "
-     "to sdata.table)",
-     "read_pickle read_delta read_iceberg read_ipc_stream read_ipc_schema "
-     "read_parquet_metadata read_parquet_schema read_database_uri from_torch from_repr"),
+    ('sdata.table(data) takes the pandas or Polars table that they read; simplydata has no word that reads '
+     'these files or databases itself (it reads CSV, Excel, Parquet, JSON, Stata, SPSS, ORC, Avro and more)',
+     'read_pickle read_delta read_iceberg read_ipc_stream read_ipc_schema read_parquet_metadata '
+     'read_parquet_schema read_database_uri from_torch from_repr'),
     ('sdata.table("store.h5", in_table="samples") reads one table of an HDF5 file by its name (pandas read_hdf with '
      'PyTables; pip install "simplydata[files]")', "read_hdf"),
     ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
@@ -3313,9 +3402,10 @@ _SDATA_FINAL = [
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) makes a table; Polars expressions (col, lit, '
      "element, struct) are written as words with column names", "col lit element struct_with_fields wrap_df "
      "wrap_s concat_arr concat_list arg_where arg_sort_by sql_expr dtype_of self_dtype"),
-    ('sdata.run_sql("SELECT station, avg(nitrate) AS nitrate FROM \'river.csv\' GROUP BY station") runs SQL on files',
-     "delete_iceberg"),
-    ("sdata.make_random_numbers(how_many=10, with_seed=1): with_seed= in each word sets the seed", "set_random_seed"),
+    ('sdata.table(data) takes a Polars table; simplydata has no word for Iceberg tables, so delete their rows '
+     'in Polars (pl.delete_iceberg)', 'delete_iceberg'),
+    ("sdata.make_random_numbers(how_many=10, with_seed=1): with_seed= in each word sets the seed", "set_random_seed "
+     "set.seed"),
     ('table.spread_into_yes_no_columns("class") makes yes/no columns; back from them: table.gather_into_rows(...)',
      "from_dummies lreshape"),
     ("sdata.show_packages_used() lists the packages and versions simplydata uses; options, caches and threads of "
@@ -4419,7 +4509,8 @@ _SWEEP_TABLE = [
      "deming mcreg passing_bablok PaBa"),
     # statsmodels classes and formula names
     ('table.explain("marks", using=["hours", "breakfast"])', "OLS GLM dmatrices add_constant"),
-    ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no")', 'Logit'),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", link="probit")', 'Probit'),
     ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
      "GEE fit_gee explain_with_gee"),
@@ -4428,19 +4519,23 @@ _SWEEP_TABLE = [
     ('table.add_predicted_column("marks", using=["hours"])', "fittedvalues"),
     ('table.add_predicted_column("marks", using=["hours"], show="residuals"): what is left over after the '
      "prediction (statsmodels res.resid); Pearson and deviance residuals: table.check_model_of(...)",
-     "resid resid_pearson resid_deviance resid_response"),
+     "resid resid_pearson resid_deviance resid_response residuals"),
     ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])', "influence_plot"),
     ('table.compare_to_truth("rapid_test", truth="infected")', "pred_table"),
     ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])', "fit_regularized"),
     ('table.find_survival_over_time(time="days", event="died")', "SurvfuncRight survfunc"),
     ('table.explain_survival(time="days", event="died", using=["age"])', "PHReg phreg cox.zph"),
-    ('table.compare_percent_to("passed", value="yes", percent=50)', "proportion_confint binom.test "
-                                                                    "prop.test"),
+    ('table.compare_percent_to("passed", value="yes", percent=50)', 'proportion_confint binom.test'),
+    ('table.compare_percent_to("passed", value="yes", percent=50) for one percent against a number, or '
+     'table.compare_risks("died", for_each_group_in="treatment", against="usual care") for the percents of two '
+     'groups', 'prop.test'),
     ('table.compare_risks("died", for_each_group_in="treatment", against="usual care")',
      "Table2x2 epi.2by2 riskratio.wald"),
     ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ"])',
      "TreatmentEffect bal.tab love.plot"),
-    ('table.find_principal_components_of()', "PCA principal princomp"),
+    ('table.find_principal_components_of() shows how each column takes part; '
+     'table.add_principal_components(how_many=2) adds the new columns PC1 and PC2 to each row',
+     'PCA principal princomp'),
     ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"])',
      "Factor fa.parallel KMO omega"),
     ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"], rotation="varimax")',
@@ -4604,7 +4699,8 @@ _MISSING_PIECES_SDATA = [
 ]
 _MISSING_PIECES_TABLE = [
     ("table.add_columns_from(marks): the columns of another table beside these, row by row (pandas "
-     "pd.concat([names, marks], axis=1), Polars hstack)", "hstack add_columns_side_by_side put_columns_beside"),
+     "pd.concat([names, marks], axis=1), Polars hstack)", "hstack add_columns_side_by_side put_columns_beside "
+     "cbind bind_cols"),
     ('table.turn_into_lengths_of_time("seconds", counted_in="seconds"): numbers, or text such as "2 hours", '
      "become lengths of time", "to_timedelta duration turn_into_durations turn_into_time_spans"),
     ('table.add_predicted_column("marks", using=["hours"], show="residuals")', "add_residual_column"),
@@ -5373,7 +5469,9 @@ _REFLEX_NAMES_SDATA = [  # reflex names #19 (Manish 2026-12-02): the cosine tran
      "find_inverse_cosine_transform"),
 ]
 _REFLEX_NAMES_TABLE = [  # reflex names #9 (Manish 2026-12-02): removing a random part is keeping a random part
-    ("table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random (the others go)", "remove_random_rows"),
+    ('table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random and removes the others; to remove '
+     '10 rows, keep the number of rows minus 10: table.keep_random_rows(table.count_rows() - 10, with_seed=1)',
+     'remove_random_rows'),
 ]
 _REFLEX_NAMES_CHART = [  # reflex names #11 (Manish 2026-12-02)
     ('chart.write_small_title_under_title("Class 2A, 2026"), under chart.write_title_on_top("Marks")',
@@ -5508,21 +5606,124 @@ _REFLEX_NUMBERS = [
     ('numbers.find_summary(show=["range"])', "find_range"),
 ]
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
+# The commonest names of base R, tidyverse, ggplot2 and scikit-learn that led nowhere (final check, 2026-12-30)
+_COMMON_SDATA = [
+    ('sdata.distribution("binomial", tries=10, chance=0.3).make_random_numbers(how_many=100)', 'rbinom'),
+    ('sdata.distribution("poisson", average=3).make_random_numbers(how_many=100)', 'rpois'),
+    ('sdata.distribution("exponential", rate=2).make_random_numbers(how_many=100)', 'rexp'),
+    ('sdata.number_grid([[2, 1], [1, 2]]), then grid.multiply_as_matrix_by(grid): crossprod(x) is the grid with '
+     'its rows and columns swapped times the grid itself', 'crossprod'),
+]
+_COMMON_TABLE = [
+    ('table.find_average_of("marks", for_each_group_in="class"), or another find_..._of word; your own function '
+     'for each group: table.run_on_each_group(my_function, for_each_group_in="class")', 'tapply'),
+    ('table.replace_text_in("name", "Mr ", with_value="") replaces the text wherever it appears; for an R '
+     'pattern (a regular expression) use matches_pattern=', 'gsub str_replace_all str_remove_all'),
+    ('table.replace_text_in("name", "Mr ", with_value="") replaces the text wherever it appears in a cell; R '
+     'stops after the first one, and simplydata has no word for that', 'str_replace str_remove'),
+    ('table.keep_rows_where("name", contains="an") keeps the rows; for a yes or no column: '
+     'table.add_group_column("has_an", rules={"name contains \'an\'": "yes"}, otherwise="no")',
+     'grepl grep str_detect'),
+    ('table.add_column("letters", "length(name)")', 'nchar str_length'),
+    ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[1, 4]): counted from 0 '
+     'with the end left out, so R substr(x, 2, 4) is characters=[1, 4]', 'substr substring str_sub'),
+    ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) for new columns, or '
+     'table.split_into_rows("genes", separator=";") for new rows', 'strsplit str_split separate'),
+    ('table.add_column_with_part_of_text("number", from_column="sample_id", matches_pattern="[0-9]+")',
+     'str_extract'),
+    ('table.turn_into_lowercase("name")', 'str_to_lower'),
+    ('table.turn_into_uppercase("name")', 'str_to_upper'),
+    ('table.turn_into_title_case("name")', 'str_to_title'),
+    ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins texts; '
+     'simplydata has no word for a pattern such as "%05.2f"', 'sprintf'),
+    ('table.turn_into_dates("when", order="month day year") for 03/15/2026; order="day month year" for 15/03/2026',
+     'mdy dmy'),
+    ('table.turn_into_dates("date") reads 2026-03-15 by itself', 'ymd'),
+    ('table.find_average_of(["marks", "hours"]): the words that work on columns take a list of them',
+     'across colMeans'),
+    ('table.find_total_of(["marks", "hours"])', 'colSums'),
+    ('table.count_rows(for_each_group_in="class")', 'tally'),
+    ('table.add_column("rows_in_class", "count(marks)", for_each_group_in="class"): the filled cells of each '
+     'group, beside each row', 'add_count'),
+    ('table.count_each("class", in_percent=True)', 'prop.table proportions'),
+    ('table.find_summary_of("marks", show=["interquartile range"])', 'IQR'),
+    ('table.find_distances_between_rows(columns=["marks", "hours"], measure="euclidean")', 'dist'),
+    ('table.add_column("marks_per_hour", "marks / hours"): inside a formula the column names stand alone',
+     'with within'),
+    ('table.sort_by("marks", biggest_first=True)', 'desc'),
+    ('table.keep_first_rows(2)', 'slice_head'),
+    ('table.keep_last_rows(2)', 'slice_tail'),
+    ('table.replace_values_in("marks", 61, with_value=None)', 'na_if'),
+    ('table.turn_into_numbers("price")', 'as.numeric'),
+    ('table.turn_into_text("code")', 'as.character'),
+    ('table.turn_into_categories("class")', 'as.factor'),
+    ('table.find_average_of("marks", for_each_group_in="class"): for_each_group_in= belongs to one word, so no '
+     'group stays behind and there is nothing to undo', 'ungroup'),
+    ('table.explain("marks", using=["hours", "breakfast"]) prints each effect with its 95 % interval and p-value',
+     'coef confint tidy'),
+    ('table.add_predicted_column("marks", using=["hours"])', 'augment'),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year"): a time series is a column; '
+     'sorted_by= says the order and repeats_every= the season', 'ts'),
+    ('table.explain("marks", using=["hours", "breakfast"])', 'LinearRegression'),
+    ('table.explain("passed", using=["hours"], outcome="yes or no"): with no penalty (scikit-learn '
+     'LogisticRegression shrinks the effects unless you give penalty=None)', 'LogisticRegression'),
+    ('table.compare_models("marks", using=["hours"], check_on_left_out_rows=True) tests a model on rows it has '
+     'not seen; simplydata has no word that cuts a table into training and test rows', 'train_test_split'),
+    ('table.compare_to_truth("rapid_test", truth="infected")',
+     'confusion_matrix classification_report accuracy_score'),
+    ('table.add_clusters(how_many=3) puts the columns on one scale first (same_scale=False leaves them, as '
+     'KMeans does)', 'KMeans'),
+    ('table.add_z_score_column("marks_z", from_column="marks"): divides by the standard deviation with n - 1 '
+     '(StandardScaler: with n)', 'StandardScaler'),
+    ('table.fill_empty_cells_in("price", with_the="average"), or with_the="median"', 'SimpleImputer'),
+    ('table.as_pandas() hands the table to scikit-learn; simplydata has no word for a random forest',
+     'RandomForestClassifier RandomForestRegressor randomForest'),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot") fits one negative '
+     'binomial model; simplydata has no word for the thousands of genes DESeq2 and edgeR test together',
+     'DESeq2 edgeR'),
+]
+_COMMON_CHART = [
+    ('chart.draw_dots(x="hours", y="marks", colour="class"): the columns are named in the word that draws', 'aes'),
+    ('chart.write_title_on_top("Marks in each class"), chart.label_x("Hours of study") and chart.label_y("Marks")',
+     'labs'),
+    ('chart.use_style("school"): one look for the whole chart, also "paper", "presentation", "dark" and "black '
+     'and white"', 'theme theme_bw theme_minimal theme_classic theme_set'),
+    ('chart.draw_dots(x="hours", y="marks"), then chart.write_names_on_dots("name")',
+     'geom_text geom_label geom_text_repel'),
+    ('chart.draw_area(x="year", y="population")', 'geom_area'),
+    ('chart.draw_bars(x="class", y="marks", sideways=True)', 'coord_flip'),
+    ('chart.set_range_x(0, 10) and chart.set_range_y(0, 100)', 'coord_cartesian'),
+    ('chart.use_colours("blue", "orange", "green")', 'scale_colour_manual scale_color_manual scale_fill_manual'),
+    ('chart.draw_dots(x="class", y="marks", show="average", error="standard error")', 'stat_summary'),
+    ('chart.draw_bars(x="class", y="marks", colour="subject") puts the bars side by side; stacked=True puts '
+     'them on each other', 'position_dodge position_stack'),
+]
+_COMMON_NUMBERS = [
+    ('numbers.count()', 'length'),
+    ('numbers.reverse()', 'rev'),
+    ('block.repeat_whole_block(3) for 1, 2, 1, 2, or block.repeat_each_number(3) for 1, 1, 2, 2, on a block: '
+     'sdata.number_block([1, 2])', 'rep'),
+    ('numbers.find_summary(show=["smallest", "biggest"]) for the ends (R range); numbers in a row are '
+     'sdata.number_list(1, to=10) (Python range)', 'range'),
+    ('numbers.find_where_biggest(): the position counted from 0; R counts from 1', 'which.max'),
+    ('numbers.find_where_smallest(): the position counted from 0; R counts from 1', 'which.min'),
+]
+
+OTHER_NAMES = {"sdata": _build(_COMMON_SDATA + _SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
                                + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA + _STATSMODELS_FINISH_SDATA),
-               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
+               "table": _build(_COMMON_TABLE + _TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
                                + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
                                + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE
                                + _STATSMODELS_BATCH_7_TABLE + _STATSMODELS_FINISH_TABLE),
-               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
+               "chart": _build(_COMMON_CHART + _CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART + _MPL_GAPS_CHART + _MPL_GAPS_CHART_2 + _MPL_GAPS_CHART_3
                                + _MPL_GAPS_CHART_4 + _MPL_GAPS_CHART_5),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6 + _MPL_GAPS_CHART_3D),
-               "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
+               "numbers": _build(_COMMON_NUMBERS + _NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),
                # numbers finishing PR: NumPy's, SciPy's and SymPy's names
