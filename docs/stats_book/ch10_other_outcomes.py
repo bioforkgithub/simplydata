@@ -225,7 +225,8 @@ ENTRIES = [
         ),
         code=("underneath:table.explain matched_by=",),
         reading=(
-            "The code types a small table of 8 pairs, each a case and its control. The model explains being a case "
+            "The code types a small made-up table of 8 pairs, each a case and its control. The model explains being "
+            "a case "
             "from smoking, within the 8 matched sets. Smoking goes with 4.00 times the odds of being a case (95 % "
             "CI 0.447 to 35.8). If smoking truly made no difference, a ratio this far from 1 would turn up in "
             "about 1 in 5 studies (p = 0.215). So there is no clear sign that smoking goes with being a case. The "

@@ -694,7 +694,8 @@ def test_an_entry_says_first_that_its_practice_table_is_made_up(chapter):
 def test_a_finding_about_a_real_thing_is_told_as_made_up():
     """A real vaccine, passive smoking, medicines and a school study: the sentences themselves say it, too."""
     sentences = [(16, "cut the risk by about 15 %"), (16, "helps on average, but"), (16, "37 made-up studies"),
-                 (14, "for the AUC, the two"), (12, "count as bioequivalent"), (15, "award score about 10 points lower")]
+                 (14, "for the AUC, the two"), (12, "count as bioequivalent"), (15, "award score about 10 points lower"),
+                 (10, "table of 8 pairs, each a case")]
     for number, finding in sentences:
         found = [s for e in plan.entries(plan.chapter(number)) for s in _sentences(e.reading) if finding in s]
         assert found and all("made-up" in s for s in found), (number, finding)
