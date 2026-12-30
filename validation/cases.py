@@ -262,7 +262,8 @@ class Case:
     dataset: str
     kind: str
     ours: str                     # simplydata code; data = the dataset; ends with a dict of numbers
-    published: dict = field(default_factory=dict)   # name -> (value, absolute tolerance, source)
+    # name -> (value, absolute tolerance, source), and, when the tolerance is not the printed rounding, what it is
+    published: dict = field(default_factory=dict)
     parent: str = ""              # Python code with the parent package; ends with a dict of numbers
     parent_label: str = ""
     parent_tolerance: float = 1e-9
@@ -1043,11 +1044,14 @@ CASES += [
     Case("table.explain", "multiple imputation: ozone from temperature and wind, with 37 empty ozone cells",
          "airquality (R datasets)", "real data", option="empty_cells=", ours_r=("mice",),
          ours="""
-             r = _rows(sdata.table(data).explain("Ozone", using=["Temp", "Wind"], empty_cells="multiple imputation"))
-             {"Temp": r["Temp"]["estimate"], "Wind": r["Wind"]["estimate"],
-              "standard error (Temp)": r["Temp"]["standard error"], "standard error (Wind)": r["Wind"]["standard error"],
-              "degrees of freedom (Temp)": r["Temp"]["degrees of freedom"],
-              "degrees of freedom (Wind)": r["Wind"]["degrees of freedom"]}
+             runs = [_rows(sdata.table(data).explain("Ozone", using=["Temp", "Wind"], empty_cells="multiple imputation",
+                                                     with_seed=seed)) for seed in range(1, 11)]
+             mean_of = lambda term, column: float(np.mean([r[term][column] for r in runs]))
+             {"Temp": mean_of("Temp", "estimate"), "Wind": mean_of("Wind", "estimate"),
+              "standard error (Temp)": mean_of("Temp", "standard error"),
+              "standard error (Wind)": mean_of("Wind", "standard error"),
+              "degrees of freedom (Temp)": mean_of("Temp", "degrees of freedom"),
+              "degrees of freedom (Wind)": mean_of("Wind", "degrees of freedom")}
          """,
          r="""
              d <- data.frame(Ozone = Ozone, Temp = Temp, Wind = Wind)
@@ -1057,16 +1061,17 @@ CASES += [
                c(s$estimate[2:3], s$std.error[2:3], s$df[2:3])
              })
              mean_of <- rowMeans(runs)
-             spread <- apply(runs, 1, stats::sd) * sqrt(1 + 1 / ncol(runs))
+             spread <- apply(runs, 1, stats::sd) * sqrt(2 / ncol(runs))  # two averages of 10 runs
              list(Temp = mean_of[1], Wind = mean_of[2], `Temp MCSE` = spread[1], `Wind MCSE` = spread[2],
                   `standard error (Temp)` = mean_of[3], `standard error (Wind)` = mean_of[4],
                   `standard error (Temp) MCSE` = spread[3], `standard error (Wind) MCSE` = spread[4],
                   `degrees of freedom (Temp)` = mean_of[5], `degrees of freedom (Wind)` = mean_of[6],
                   `degrees of freedom (Temp) MCSE` = spread[5], `degrees of freedom (Wind) MCSE` = spread[6])
          """, r_packages=("mice",), r_tolerance=MONTE_CARLO,
-         note="R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times "
-              "(seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be "
-              "4 Monte Carlo standard errors from the spread of R's runs. The pooled standard errors and Barnard-Rubin "
+         note="R mice fills in with its own random draws, so the check is within the simulation error: both run 10 times "
+              "(seeds 1 to 10, 20 filled-in tables each), the averages are compared, and the difference may be "
+              "4 Monte Carlo standard errors from the spread of R's runs. The degrees of freedom change much from run "
+              "to run, so for them this is a rough check. The pooled standard errors and Barnard-Rubin "
               "degrees of freedom are checked the same way, as they show whether the filled-in tables differ as much "
               "as mice's do. The pooling itself is checked exactly in the same underneath."),
     Case("table.find_model_averages_of", "fuel use of 4, 6 and 8 cylinder cars at the same weight (ANCOVA)", "mtcars",

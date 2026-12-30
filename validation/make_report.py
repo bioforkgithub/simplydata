@@ -28,6 +28,7 @@ import importlib.util
 import math
 import os
 import platform
+import re
 import sys
 import textwrap
 import warnings
@@ -145,11 +146,48 @@ def lre(value: float, reference: float) -> float:
 
 
 MIN_LRE = 9.0  # digits that must agree with a NIST certified value (every set used, NumAcc4's higher difficulty too)
+MIN_EXPLAINED_LRE = 7.0  # digits an explained NIST number must still have: the reason says "down to 7.1"; fewer fails
+
+# the kinds of explained difference: how its reason starts, and how the report's first sentence names it
+EXPLAINED_KINDS = {
+    "precision limit": "a limit of precision",
+    "time-zone data": "R reading another copy of the time-zone data",
+    "statsmodels": "statsmodels, the package underneath, and R working a number out by different rules",
+}
+
+
+def explained_kind(reason: str) -> str:
+    """How the report names the kind of this reason; a reason of an unknown kind stops the report."""
+    for start, name in EXPLAINED_KINDS.items():
+        if reason.startswith(start):
+            return name
+    raise ValueError(f"Say in EXPLAINED_KINDS what kind of explained difference this is: {reason[:80]}")
 
 
 def _key(case) -> str:
     """The word, or the word and the option a case checks ("table.explain weights=")."""
     return f"{case.word} {case.option}" if case.option else case.word
+
+
+BASE_R = {"stats", "base", "utils", "methods", "graphics", "grDevices", "datasets"}  # they come with R itself
+
+
+def same_package(case, side: str) -> bool:
+    """Is this reference the package simplydata itself runs for the word, called directly? Then agreement shows that
+    simplydata calls it rightly, not that the package is right. Read from the code: side "R" compares the R packages
+    of the reference with the ones simplydata's side runs (ours_r of the case and of its same underneath box); side
+    "parent" looks for the reference's library among the libraries of the word's box."""
+    from simplydata._underneath import UNDERNEATH
+
+    box = UNDERNEATH.get(_key(case)) or UNDERNEATH.get(case.word)
+    if side == "R":
+        ours = case.ours_r if case.ours_r is not None else (box.ours_r if box else ()) or None
+        if ours is None or case.r_tolerance == study.MONTE_CARLO:  # a simulation of its own is a separate calculation
+            return False
+        theirs = set(case.r_packages) | set(re.findall(r"\b([A-Za-z][\w.]*)::", case.r))
+        return bool(set(ours) & theirs) or (not set(ours) - BASE_R and not theirs - BASE_R)
+    library = case.parent_label.split(" ")[0].lower()
+    return bool(box) and any(name.split(" ")[0].lower() == library for name in box.code)
 
 
 def check_case(case) -> list[dict]:
@@ -179,7 +217,7 @@ def check_case(case) -> list[dict]:
         return [dict(word=_key(case), case=case.title, dataset=case.dataset, kind=case.kind, name="(run)",
                      reference="simplydata", ours=float("nan"), theirs=float("nan"), tolerance="runs",
                      passed=False, skipped="", note=f"simplydata stopped: {error}")]
-    for name, (value, tolerance, source) in case.published.items():
+    for name, (value, tolerance, source, *why_so_wide) in case.published.items():
         if name not in ours:
             rows.append(_missing(case, name, source))
             continue
@@ -191,24 +229,26 @@ def check_case(case) -> list[dict]:
             digits = lre(got, value)
             row = _row(case, name, source, got, value, f"at least {least:.0f} digits (LRE {digits:.1f})",
                        digits >= least)
-            if not row["passed"] and name in case.explained:
+            if not row["passed"] and name in case.explained and digits >= MIN_EXPLAINED_LRE:
                 row.update(passed=True, explained="precision limit: " + case.explained[name])
             rows.append(row)
         else:
             # a closed form is worked out from the formula: its tolerance allows for floating point, not rounding
-            why = (" (exact formula)" if case.kind == "closed form" else "" if str(source).startswith("exact")
-                   else " (printed rounding)")
+            why = (f" ({why_so_wide[0]})" if why_so_wide else " (exact formula)" if case.kind == "closed form"
+                   else "" if str(source).startswith("exact") else " (printed rounding)")
             rows.append(_row(case, name, source, got, value, f"within {tolerance:g}{why}",
                              abs(got - value) <= tolerance))
     if case.parent:
         theirs = run(case.parent, data)
-        rows.extend(_compared(case, ours, theirs, case.parent_label, case.parent_tolerance))
+        found = _compared(case, ours, theirs, case.parent_label, case.parent_tolerance)
+        rows.extend(dict(row, same=same_package(case, "parent")) for row in found)
     if case.r:
         if not r_ready(case.r_packages):
             rows.append(_skipped(case, "R" + (" with " + ", ".join(case.r_packages) if case.r_packages else "")))
         else:
             theirs = run_r(case.r, data, case.r_packages)
-            rows.extend(_compared(case, ours, theirs, "R", case.r_tolerance, case.r_explained))
+            found = _compared(case, ours, theirs, "R", case.r_tolerance, case.r_explained)
+            rows.extend(dict(row, same=same_package(case, "R")) for row in found)
     return rows
 
 
@@ -343,13 +383,20 @@ def _md(text: str) -> str:
 def report(case_rows: list[dict], box_rows: list[dict], setup: dict, when: str) -> str:
     from simplydata._underneath import COMPARE_KINDS, UNDERNEATH
 
-    all_rows = case_rows + box_rows
+    nothing_to_compare = [r for r in box_rows if r["compare"] == "none" and r["passed"]]  # run, but not a check
+    all_rows = case_rows + [r for r in box_rows if r["compare"] != "none" or not r["passed"]]
     passed = sum(1 for r in all_rows if r["passed"] and not r["skipped"] and not r.get("explained"))
     explained = sum(1 for r in all_rows if r.get("explained"))
     failed = sum(1 for r in all_rows if not r["passed"] and not r["skipped"])
     skipped = sum(1 for r in all_rows if r["skipped"])
     local = sum(1 for r in all_rows if r.get("local"))
     newer = sum(1 for r in all_rows if r.get("newer"))
+    kinds = [explained_kind(r["explained"]) for r in all_rows if r.get("explained")]
+    kinds_said = "; ".join(f"{kinds.count(kind)}: {kind}" for kind in EXPLAINED_KINDS.values() if kind in kinds)
+    cases = len({(r["word"], r["case"]) for r in case_rows})
+    words = {r["word"].split(" ")[0] for r in case_rows + box_rows if r not in nothing_to_compare}
+    compared = [r for r in case_rows if not r["skipped"]]
+    same = sum(1 for r in compared if r.get("same"))
     out = [
         "# simplydata reliability report",
         "",
@@ -361,13 +408,21 @@ def report(case_rows: list[dict], box_rows: list[dict], setup: dict, when: str) 
         "datasets with their licences: [validation/README.md](README.md); which words are compared here, which have "
         "nothing to compare and which are not compared yet: its section \"Which words are compared, and where\".",
         "",
-        f"**{passed} checks passed, {explained} explained differences, {failed} failed, {skipped} skipped** "
+        f"**{cases} cases, and the boxes of the manual, for {len(words)} words. Of the numbers and results compared: "
+        f"{passed} checks passed, {explained} explained differences, {failed} failed, {skipped} skipped** "
         f"(skipped: R or an R package is not installed on this computer, or, for {local}, the data may not be "
         "passed on and no file was given"
         + (f", or, for {newer}, a newer version of a package is needed" if newer else "")
-        + "; an explained difference falls short of its tolerance for a stated "
-        "reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's "
-        "rules, then gives simplydata's numbers), and is listed with that reason).",
+        + "; an explained difference falls short of its tolerance for a stated reason and is listed with that "
+        "reason" + (f". Here {kinds_said}" if kinds else "") + ").",
+        "",
+        f"The number of checks says little by itself: one check is one number, and a case that copies or reshapes a "
+        f"table compares every cell. Of the {len(compared)} numbers in the cases, {same} are compared with *the same "
+        "package, called directly*: they show that simplydata calls it with the right data and settings, not that the "
+        f"package itself is right. The other {len(compared) - same} are compared with a published or worked-out "
+        f"answer, or with another program. {len(nothing_to_compare)} more boxes (help, undo and the like) have "
+        "nothing to compare; they are run and not counted. What the study cannot show: "
+        "[validation/README.md](README.md#what-this-study-does-not-show).",
         "",
         "**Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its "
         "routines for the processor it runs on, and different routines round the last digits a little differently. "
@@ -408,7 +463,8 @@ def report(case_rows: list[dict], box_rows: list[dict], setup: dict, when: str) 
                     out.append(f"| {r['name']} | {_md(r['reference'])} | | | | skipped: {_md(r['skipped'])} |")
                     continue
                 result = _status(r) + (f" ({_md(r['note'])})" if r["note"] else "")
-                out.append(f"| {_md(r['name'])} | {_md(r['reference'])} | {_fmt(r['ours'])} | {_fmt(r['theirs'])} "
+                other = _md(r["reference"]) + (" (the same package, called directly)" if r.get("same") else "")
+                out.append(f"| {_md(r['name'])} | {other} | {_fmt(r['ours'])} | {_fmt(r['theirs'])} "
                            f"| {r['tolerance']} | {result} |")
             case = next(c for c in study.CASES if _key(c) == word and c.title == title)
             if case.note:

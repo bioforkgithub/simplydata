@@ -142,7 +142,8 @@ def _cases(Case):
                   "power of the 11-year cycle": spectrum.get_cell_at(row=28, column="power"),
                   "total power": spectrum.get_column("power").find_total()}}
              """,
-             published={"strongest cycle (years)": (11.0, 0.5, "Hathaway (2015): 11.0 years on average")},
+             published={"strongest cycle (years)": (11.0, 0.5, "Hathaway (2015): 11.0 years on average",
+                                                     "half a year: the length of a cycle varies")},
              parent="""
                  from scipy import signal
                  f, p = signal.periodogram(data["sunspots"].to_numpy(), fs=1.0)

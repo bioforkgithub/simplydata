@@ -6,6 +6,7 @@ answer, the parent package and R (skipped where R is missing, except in CI with 
 
 import importlib.util
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -126,6 +127,47 @@ def test_report_lists_setup_checks_choices_and_datasets():
     for part in ("# simplydata reliability report", "## Setup", "| Python |", "## 1. Published and real data",
                  "## 2. The same underneath", "## Choices simplydata makes", "## Datasets", "NIST certified"):
         assert part in text, part
+
+
+def test_an_explained_nist_number_still_needs_seven_digits():
+    """The reason says "down to 7.1 digits"; a number that is far off must fail, reason or not."""
+    from dataclasses import replace
+
+    case = next(c for c in study.CASES if c.explained)
+    name = next(iter(case.explained))
+    value, *rest = case.published[name]
+    near = replace(case, published={name: (value, *rest)}, ours=f"{{{name!r}: {value!r} * (1 + 3e-8)}}", parent="", r="")
+    far = replace(near, ours=f"{{{name!r}: {value!r} * 1.01}}")
+    assert [(r["passed"], bool(r.get("explained"))) for r in report.check_case(near)] == [(True, True)]
+    assert [(r["passed"], bool(r.get("explained"))) for r in report.check_case(far)] == [(False, False)]
+
+
+def test_every_reason_of_an_explained_difference_has_a_kind():
+    """The first sentence of the report names every kind; it once left statsmodels against R out."""
+    for case in study.CASES:
+        if case.r_explained:
+            assert report.explained_kind(case.r_explained[1]), case.title
+    with pytest.raises(ValueError, match="EXPLAINED_KINDS"):
+        report.explained_kind("some other reason")
+
+
+def test_the_same_package_called_directly_is_read_from_the_code():
+    by_title = {c.title: c for c in study.CASES}
+    ours_and_theirs = [c for c in study.CASES if c.r and c.ours_r and set(c.ours_r) & set(c.r_packages)
+                       and c.r_tolerance != study.MONTE_CARLO]  # a simulation of its own is a separate calculation
+    assert ours_and_theirs and all(report.same_package(c, "R") for c in ours_and_theirs)
+    nist = next(c for c in by_title.values() if c.r and c.word == "table.fit_line" and c.ours_r is None)
+    assert not report.same_package(nist, "R")
+
+
+def test_the_report_does_not_count_what_has_nothing_to_compare():
+    case_rows = report.check_case(study.CASES[0])
+    row = {"word": "table.help", "compare": "none", "passed": True, "skipped": "", "note": "", "engine": "pandas",
+           "library": "simplydata", "tolerance": 0, "differences": []}
+    setup = {"simplydata": "x", "R": "not available"}
+    count = [re.search(r"(\d+) checks passed", report.report(case_rows, rows, setup, "2026-01-01")).group(1)
+             for rows in ([], [row])]
+    assert count[0] == count[1]
 
 
 def test_committed_report_exists_and_names_every_trial_word():
@@ -270,12 +312,11 @@ def test_readme_counts_of_the_study_are_true():
                                                                      "closed form")}
     datasets = {c.dataset for c in study.CASES} - {"made-up"}
     assert sum(kinds.values()) == len(study.CASES), "every case is of one of the kinds the README names"
-    assert f"The other {kinds['closed form']} are closed-form checks" in text
-    found = re.search(r"The study now has (\d+) cases on (\d+) datasets \((\d+) with a published or certified answer, "
-                      r"(\d+) compared with the parent package and R, (\d+) made-up cases\)", text)
+    found = re.search(r"The study now has (\d+) cases on (\d+) datasets: (\d+) with a published or certified answer, "
+                      r"(\d+) compared with the parent package and R, (\d+) made-up cases and (\d+) closed-form checks", text)
     assert found, "the sentence with the study's counts is missing from validation/README.md"
     assert tuple(map(int, found.groups())) == (len(study.CASES), len(datasets), kinds["published"],
-                                               kinds["real data"], kinds["made-up"])
+                                               kinds["real data"], kinds["made-up"], kinds["closed form"])
     no_data = sum(1 for c in study.CASES if c.dataset == "checks against R (no published example)")
     assert f"{no_data} of the {kinds['real data']} are simulation and formula checks against R that use no data at "            f"all; the other {kinds['real data'] - no_data} run on real data" in text
     words = {c.word for c in study.CASES}

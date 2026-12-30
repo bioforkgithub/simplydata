@@ -108,9 +108,9 @@ ENTRIES = [
             "You want a list of the rows that pull the model most. Use table.show_rows_that_pull_model (this "
             "chapter).",
         ),
-        code=("case:table.check_model_of|Prestige, as the book reads it from R: the added-variable and "
-              "component-plus-residual pictures of prestige from income, education and women, and a curve for "
-              "income",),
+        code=("case:table.check_model_of|Prestige, as the book reads it from R: the effects of income, education and "
+              "women that the lines of the added-variable pictures have as their slopes (the pictures are drawn, "
+              "not compared)",),
         reading=(
             "The code reads \"Prestige\" from R: 102 Canadian jobs, all used. The prestige score comes from a survey in the "
             "mid-1960s. Pay, schooling and women come from the 1971 census. In the straight model, each extra dollar of "
