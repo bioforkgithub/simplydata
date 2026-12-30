@@ -118,7 +118,7 @@ ENTRIES = [
             "other words, breakfast pupils score at least about 0.5 marks more. Hedges' g is still -0.307. Its "
             "interval, -0.611 to -0.00187, is still the two-sided one. Line 2 gives p = 0.025. If pupils who had "
             "breakfast truly did not score higher, a gap this big or bigger would turn up in about 3 studies of "
-            "100. That is half of the two-sided 0.051 of the last entry. The last line says that the test looks in "
+            "100. That is half of the two-sided 0.051 of the previous entry. The last line says that the test looks in "
             "one direction only, as asked before seeing the data. A result in the other direction, however large, "
             "would not count. Say when and why the direction was chosen. In a report, write: \"As planned, we "
             "tested one direction only. Pupils who had breakfast scored higher (one-sided Welch's t-test, t = -1.97 "
@@ -661,7 +661,7 @@ ENTRIES = [
               "Wald-Wolfowitz runs test",
         question="Do three or more groups share the same shape of values, and do two groups mix like random draws?",
         idea=(
-            "The last entry compared the shapes of two groups. With three groups or more, compare_shapes_of gives "
+            "The previous entry compared the shapes of two groups. With three groups or more, compare_shapes_of gives "
             "the k-sample Anderson-Darling test. K-sample means any number of groups. It compares each group's "
             "cumulative share with that of all the values together. Like the Anderson-Darling test of chapter 3, it "
             "gives the ends extra weight. Its p-value comes from shuffling the group labels 9999 times, with seed "
@@ -669,7 +669,7 @@ ENTRIES = [
             "from low to high, and note each one's group. In chapter 3, a run was a stretch on one side of the "
             "median. Here, a run is an unbroken stretch of values from one group. If the groups come from the same "
             "shape, they mix well, and there are many runs. Too few runs means the groups keep apart. The runs test "
-            "is simple, but it often misses differences that the tests of the last entry find. Tied values are a "
+            "is simple, but it often misses differences that the tests of the previous entry find. Tied values are a "
             "problem for it. Within a tie, the order of the groups is not fixed, but the count of runs depends on "
             "it."
         ),

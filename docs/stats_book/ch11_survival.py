@@ -326,7 +326,7 @@ ENTRIES = [
         reading=(
             "The first line counts the age groups: 83 patients were 70 or under and 37 were over 70. Within these "
             "groups, 25 patients died with the new medicine, against 29.4 expected. With usual care, 34 died, "
-            "against 29.6 expected. The plain test of the last entry expected 29.7 and 29.3. So allowing for age "
+            "against 29.6 expected. The plain test of the previous entry expected 29.7 and 29.3. So allowing for age "
             "changed little here. Say there were truly no difference within the age groups. Then a gap this big or "
             "bigger would turn up in about 24 studies of 100 (p = 0.244). Nothing here argues for a "
             "difference. The last line gives chi-square = 1.35 with 1 degree of freedom, as R's survdiff with "
@@ -447,7 +447,7 @@ ENTRIES = [
             "The model explains survival from age, with treatment as the strata. Each extra year of age "
             "multiplies the death rate by 1.05 (95 % CI 1.03 to 1.08). Say age truly made no difference. Then a "
             "ratio this far from 1 would turn up in fewer than 1 study in 10,000 (p < 0.0001). The ratio is the same as in "
-            "the last entry, where treatment had a ratio of its own. The next line says why treatment has no "
+            "the previous entry, where treatment had a ratio of its own. The next line says why treatment has no "
             "ratio here: each of its 2 groups has its own baseline risk. The model as a whole gives chi-square = "
             "20.1 with 1 degree of freedom. Harrell's C is 0.647, a little lower than before. Pairs are now "
             "compared only within a stratum. Treatment is also no longer part of the predicted risk. No note was "

@@ -355,7 +355,7 @@ ENTRIES = [
             "Say the classes truly did not differ. Then a gap this big or bigger would turn up among the two "
             "comparisons in about 5 studies of 100 (adjusted p = 0.048). Red minus blue is 1.36 (95 % CI -2.19 to "
             "4.92, adjusted p = 0.597). The output says how to put another group first. The last part keeps the row "
-            "of green minus blue as a table. Compare this with the last entry. There, the same pair was one of "
+            "of green minus blue as a table. Compare this with the previous entry. There, the same pair was one of "
             "three comparisons, and its p was above 0.05. Fewer comparisons give a smaller p for the same gap. That "
             "is why the "
             "choice must come before the data. In a report, write: \"With hours held fixed, green scored 3.58 marks "
@@ -508,7 +508,7 @@ ENTRIES = [
                  "column change the chance of yes?",
         idea=(
             "Take 189 babies born in one hospital. A model explains each baby's weight from the mother's weight and "
-            "whether she smoked. The last entry gave its model averages as a table. with_picture=True on "
+            "whether she smoked. The previous entry gave its model averages as a table. with_picture=True on "
             "find_model_averages_of draws them. With over_range_of=, it draws the line of model averages. Around it "
             "lies a confidence band (chapter 7). for_each_group_in= gives one line and band for each group. Without "
             "over_range_of=, it draws a dot for each group, with an interval bar. R emmeans gives the numbers, so "
@@ -529,7 +529,7 @@ ENTRIES = [
             "The outcome is yes or no, and you want to show how much each column changes the chance.",
         ),
         not_when=(
-            "You want the numbers themselves. Leave out with_picture= for the table (last entry, this chapter).",
+            "You want the numbers themselves. Leave out with_picture= for the table (previous entry, this chapter).",
             "You want the gaps between groups, not the averages. Leave out with_picture=, and use comparing= (this "
             "chapter).",
             "A group has no rows over part of the range. Its line there rests on the other groups. Keep only the "

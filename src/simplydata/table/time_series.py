@@ -662,7 +662,7 @@ class TimeSeriesWords:
         else:
             print(f"Method: seasonal Mann-Kendall test and seasonal Sen's slope over cycles of {period} readings, as R "
                   "trend::smk.test() and trend::sea.sens.slope() (run in R). The p-value assumes the readings are "
-                  "independent from one cycle to the next (not checked).")
+                  "independent, within a cycle and from one cycle to the next (not checked).")
         keys = list(dict.fromkeys(k for r in rows for k in r))
         data = {key: [r.get(key, math.nan) for r in rows] for key in keys}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))

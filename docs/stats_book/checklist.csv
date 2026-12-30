@@ -238,7 +238,7 @@ O27,Model diagnostics and comparison,Vuong test of non-nested models,3,gap,9,,R 
 O28,Model diagnostics and comparison,Cross-validated search over tuning settings and learning curves,3,gap,9,,"scikit-learn GridSearchCV, learning_curve",https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html,"table.as_pandas(), then scikit-learn GridSearchCV on that data frame."
 O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,covered,9,,,,
 O31,Model diagnostics and comparison,Straight log-odds check (Box-Tidwell),2,covered,9,,,,
-O32,Model diagnostics and comparison,Stein's shrunken R-squared (left out: no parent; cross-validation instead),3,gap,9,,no maintained R or Python function; simplydata: table.compare_models(check_on_left_out_rows=True),https://scikit-learn.org/stable/modules/cross_validation.html,table.compare_models(check_on_left_out_rows=True) checks each model on rows it did not see.
+O32,Model diagnostics and comparison,Stein's shrunken R-squared,3,gap,9,,no maintained R or Python function; simplydata: table.compare_models(check_on_left_out_rows=True),https://scikit-learn.org/stable/modules/cross_validation.html,table.compare_models(check_on_left_out_rows=True) checks each model on rows it did not see.
 P01,Survival analysis,"Kaplan-Meier with log CI, survival curve chart",1,covered,11,,,,
 P02,Survival analysis,Median survival with CI,1,covered,11,,,,
 P03,Survival analysis,Log-rank test,1,covered,11,,,,
@@ -308,19 +308,19 @@ U06,Power and sample size,"Sample size for a CI width (mean, proportion)",2,cove
 U07,Power and sample size,"Rank tests (Mann-Whitney, Wilcoxon)",2,covered,15,,,,
 U08,Power and sample size,Equivalence / non-inferiority,2,covered,15,,,,
 U09,Power and sample size,Multiple regression (f-squared),2,covered,15,,,,
-U10,Power and sample size,Factorial ANOVA,3,gap,15,,R Superpower,https://cran.r-project.org/web/packages/Superpower/refman/Superpower.html#topic+ANOVA_power,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then Superpower ANOVA_design() and ANOVA_power()."
+U10,Power and sample size,Sample size for a factorial ANOVA,3,gap,15,,R Superpower,https://cran.r-project.org/web/packages/Superpower/refman/Superpower.html#topic+ANOVA_power,"sdata.find_how_many_needed() does not plan this yet; in R: Superpower ANOVA_design() and ANOVA_power()."
 U11,Power and sample size,Logistic regression,2,covered,15,,,,
 U12,Power and sample size,Poisson / rate ratio,3,covered,15,,,,
 U13,Power and sample size,Survival (log-rank events; Schoenfeld / Freedman),1,covered,15,,,,
-U14,Power and sample size,Paired proportions (McNemar),3,gap,15,,R MESS power_mcnemar_test(),https://cran.r-project.org/web/packages/MESS/refman/MESS.html#topic+power_mcnemar_test,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then MESS power_mcnemar_test()."
+U14,Power and sample size,Sample size for paired proportions (McNemar),3,gap,15,,R MESS power_mcnemar_test(),https://cran.r-project.org/web/packages/MESS/refman/MESS.html#topic+power_mcnemar_test,"sdata.find_how_many_needed() does not plan this yet; in R: MESS power_mcnemar_test()."
 U15,Power and sample size,"Clustered / repeated / mixed designs (design effect, simulation)",2,covered,15,,,,
 U16,Power and sample size,Simulation-based power for any test,2,covered,15,,,,
-U17,Power and sample size,Group sequential designs (alpha spending),3,gap,15,,"R gsDesign, rpact",https://keaven.github.io/gsDesign/reference/gsDesign.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then gsDesign gsDesign()."
+U17,Power and sample size,Group sequential designs (alpha spending),3,gap,15,,"R gsDesign, rpact",https://keaven.github.io/gsDesign/reference/gsDesign.html,"sdata.find_how_many_needed() does not plan this yet; in R: gsDesign gsDesign()."
 V01,Design of experiments and sampling,Simple random sample of rows,1,covered,15,,,,
 V02,Design of experiments and sampling,Stratified random sample,2,covered,15,,,,
 V03,Design of experiments and sampling,"Randomisation lists (simple, block, stratified)",2,covered,15,,,,
 V04,Design of experiments and sampling,Full factorial design table,2,covered,15,,,,
-V05,Design of experiments and sampling,Fractional factorial / Plackett-Burman,3,gap,15,,R FrF2,https://cran.r-project.org/web/packages/FrF2/refman/FrF2.html#topic+pb,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then FrF2 FrF2() or pb()."
+V05,Design of experiments and sampling,Fractional factorial / Plackett-Burman,3,gap,15,,R FrF2,https://cran.r-project.org/web/packages/FrF2/refman/FrF2.html#topic+pb,"sdata.make_design_table() has no fractional designs yet; in R: FrF2 FrF2() or pb()."
 V06,Design of experiments and sampling,"Block, Latin square and split-plot layouts",2,covered,15,,,,
 V07,Design of experiments and sampling,Response surface designs and analysis,3,gap,15,,R rsm,https://cran.r-project.org/web/packages/rsm/refman/rsm.html#topic+rsm,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then rsm rsm()."
 V08,Design of experiments and sampling,Latin hypercube / space-filling samples,3,covered,15,,,,
@@ -429,7 +429,7 @@ SM02,statsmodels tasks with no simplydata word,Pesaran-Timmermann test of predic
 SM03,statsmodels tasks with no simplydata word,Quadratic inference functions (QIF),3,gap,12,,statsmodels QIF,https://www.statsmodels.org/stable/generated/statsmodels.genmod.qif.QIF.html,"table.as_pandas(), then statsmodels QIF on that data frame."
 SM04,statsmodels tasks with no simplydata word,Nearest positive-definite correlation matrix,3,gap,17,,"statsmodels corr_nearest(), cov_nearest()",https://www.statsmodels.org/stable/generated/statsmodels.stats.correlation_tools.corr_nearest.html,"numbers.as_numpy(), then statsmodels corr_nearest() on that matrix."
 SM05,statsmodels tasks with no simplydata word,Hamilton filter and X-13 seasonal adjustment,3,gap,18,,"statsmodels hamilton_filter(), x13_arima_analysis()",https://www.statsmodels.org/stable/generated/statsmodels.tsa.filters.hamilton_filter.hamilton_filter.html,"table.as_pandas(), then statsmodels hamilton_filter() on that data frame."
-SM06,statsmodels tasks with no simplydata word,Local projections,3,gap,18,,statsmodels LocalProjection,https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.local_proj.LocalProjections.html,"table.as_pandas(), then statsmodels LocalProjections on that data frame."
+SM06,statsmodels tasks with no simplydata word,Local projections,3,gap,18,,statsmodels LocalProjections,https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.local_proj.LocalProjections.html,"table.as_pandas(), then statsmodels LocalProjections on that data frame."
 SM07,statsmodels tasks with no simplydata word,Regime-switching models,3,gap,18,,"statsmodels MarkovRegression, MarkovAutoregression",https://www.statsmodels.org/stable/generated/statsmodels.tsa.regime_switching.markov_regression.MarkovRegression.html,"table.as_pandas(), then statsmodels MarkovRegression on that data frame."
 SM08,statsmodels tasks with no simplydata word,State-space models (unobserved components),3,gap,18,,statsmodels UnobservedComponents,https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.structural.UnobservedComponents.html,"table.as_pandas(), then statsmodels UnobservedComponents on that data frame."
 AE01,Probability and maths basics (Saha),Chance of an event from a list of every outcome (sample space),2,covered,2,,,,

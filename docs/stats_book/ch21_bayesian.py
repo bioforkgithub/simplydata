@@ -167,7 +167,7 @@ ENTRIES = [
             "Say 200 patients rate their pain at the start and again 4 weeks later. Did the pain change? "
             "table.compare_before_and_after with test_method=\"bayesian\" takes the change in each row. Then it "
             "weighs two claims: the average change is 0, or it is not. The prior is the same JZS prior as in the "
-            "last entry, now on the effect size of the change. table.compare_average_to with "
+            "previous entry, now on the effect size of the change. table.compare_average_to with "
             "test_method=\"bayesian\" asks a similar question of one column. Does the average differ from a number "
             "known beforehand, such as 120 mmHg? It takes the number away from each value. Then it asks whether "
             "what is left averages 0. Some Bayes factors come out huge. Some books put names on sizes of Bayes "
@@ -425,7 +425,7 @@ ENTRIES = [
             "in a mixed model. table.explain with grouped_by= and test_method=\"bayesian\" does the same the "
             "Bayesian way, with R rstanarm. Each school gets its own random intercept. The model also estimates "
             "how far apart the schools' levels are: the variance between the groups. Its prior is rstanarm's "
-            "decov prior, a default for such spreads. Everything else is as in the last entry: 4 chains, 4,000 "
+            "decov prior, a default for such spreads. Everything else is as in the previous entry: 4 chains, 4,000 "
             "draws, a seed and the same checks. The checks now cover every school's own level too. Only one "
             "grouped_by= column is taken. Each group gets its own starting level, but not its own slope. "
             "Variances are in squared units. Take the square root to get a spread in the units of the outcome."
@@ -444,9 +444,9 @@ ENTRIES = [
         ),
         code=('underneath:table.explain test_method="bayesian", grouped_by=',),
         reading=(
-            "The model has hours and breakfast, as in the last entry. It also gives each of the 12 "
+            "The model has hours and breakfast, as in the previous entry. It also gives each of the 12 "
             "schools its own starting level. Each 1 more hour goes with 2.80 more marks, from 2.39 to 3.24. The "
-            "middle is almost the same as in the last entry. The interval is narrower, though. Hours vary within "
+            "middle is almost the same as in the previous entry. The interval is narrower, though. Hours vary within "
             "each school, so taking out the school differences makes this effect sharper. For a column that is "
             "the same for a whole school, the interval would usually get wider. The spread around the model, sigma, "
             "is now 6.86, not 8.67. Part of what looked like noise "

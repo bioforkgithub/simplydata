@@ -154,7 +154,7 @@ ENTRIES = [
                  "less strict one?",
         idea=(
             "Say a distance in the skull of 27 children is measured at ages 8, 10, 12 and 14. Sphericity may fail "
-            "a little. The last entry then multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. "
+            "a little. The previous entry then multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. "
             "When sphericity nearly holds, that epsilon tends to come out too small. Then the correction is too "
             "strict, and the test can miss real changes. Huynh and Feldt worked out an epsilon with less of this "
             "bias. It is never below Greenhouse-Geisser's, so it corrects less. test_method=\"huynh-feldt\" uses "
@@ -175,7 +175,7 @@ ENTRIES = [
         ),
         not_when=(
             "Greenhouse-Geisser's epsilon is below about 0.75. Huynh and Feldt's can then be too large; leave out "
-            "test_method= for Greenhouse-Geisser (last entry, this chapter).",
+            "test_method= for Greenhouse-Geisser (previous entry, this chapter).",
             "Some children miss an age. They would be left out whole; use table.explain with grouped_by= (this "
             "chapter).",
             "You must match SPSS in a mixed design, which used the 1976 formula at least up to 2007. Leave out "
@@ -764,7 +764,7 @@ ENTRIES = [
         question="My diets were given to whole chicks. Can the tests of the diets also allow for how unsure the "
                  "variances are?",
         idea=(
-            "In the last entry, the tests of the diets used Satterthwaite degrees of freedom. They work out the "
+            "In the previous entry, the tests of the diets used Satterthwaite degrees of freedom. They work out the "
             "wobble of each effect as if the variances were known exactly. They are not known. They are estimated "
             "from the same 50 chicks. Kenward and Roger's method allows for that. It adjusts the wobble of each "
             "effect for how unsure the variances are. Most often this makes the wobble a little larger. Then the "
@@ -793,11 +793,11 @@ ENTRIES = [
         ),
         code=('underneath:table.explain p_value_by="kenward-roger"',),
         reading=(
-            "The code fits the model of the last entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
+            "The code fits the model of the previous entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
             "Only the tests change. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 % CI 17.5 to "
             "55.6). Say the diets truly did not differ. Then a gap this big would turn up in fewer than 1 study in "
             "1000 (p = 0.0004). The test of all four diets gives F = 6.27, with 3 and 45.5 degrees of freedom. The "
-            "last entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
+            "previous entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
             "gives a gap of 16.2 g (95 % CI -2.85 to 35.3). A gap this big or bigger would turn up in about 9 "
             "studies of 100 if there were truly no difference. So the data cannot tell. With fewer than 3000 "
             "rows, there is no note about speed. One caution: this model gives every diet the same growth rate. "
@@ -1032,7 +1032,7 @@ ENTRIES = [
             "evenly spaced. With uneven gaps, simplydata uses corCAR1, which allows for the size of each gap. The "
             "printout gives the correlation of neighbours. It also compares the model with the same mixed model "
             "without AR(1), by AIC and a likelihood-ratio test. The rows of each group must have a value in the "
-            "order column. This entry is the mixed-model cousin of GEE with \"in time order\" in the last entry. "
+            "order column. This entry is the mixed-model cousin of GEE with \"in time order\" in the previous entry. "
             "GEE answers for the whole population; this model also gives each group its own level."
         ),
         use_when=(

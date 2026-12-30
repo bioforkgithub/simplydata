@@ -686,8 +686,10 @@ ENTRIES = [
         """,
         code={"statsmodels": """
             import pandas as pd
-            from statsmodels.tsa.stattools import leybourne
+            from statsmodels.tsa.stattools import leybourne, range_unit_root_test
             df = pd.read_csv("sensor.csv").sort_values("time", kind="stable")
+            # check_steady_over_time("signal", sorted_by="time", test_method="range")
+            range_statistic, range_p = range_unit_root_test(df["signal"].to_numpy(float), result_object=False)[:2]
             # check_steady_over_time("signal", sorted_by="time", test_method="leybourne")
             statistic, p, lags, _ = leybourne(df["signal"].to_numpy(float),
                                               regression="c")               # (1)

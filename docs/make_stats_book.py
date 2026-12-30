@@ -290,19 +290,43 @@ def _question_table() -> str:
     return "\n".join(lines)
 
 
+# steps of pandas and NumPy that only get the numbers ready: "SciPy to_numpy(), iloc[]" credited them to SciPy
+_PREPARING = {"astype", "to_numpy", "iloc", "loc", "assign", "DataFrame", "Series", "dropna", "to_frame", "factorize",
+              "sort_values", "groupby", "agg", "reset_index", "rename", "mean", "std", "column_stack", "drop",
+              "map", "set_index", "isin", "where", "crosstab", "get_dummies", "insert", "count", "sum", "abs", "sign",
+              "sqrt", "exp", "log", "arange", "linspace", "argmax", "range", "boolean indexing"}
+
+
+def underneath_text(entry) -> str:
+    """The line "Underneath" of the book: underneath_line() without the steps that are not the named library's own."""
+    from simplydata._underneath import library_calls, underneath_line
+
+    if entry.compare == "none":
+        return underneath_line(entry)
+    parts = []
+    for library, calls in library_calls(entry):
+        if library not in ("pandas", "Polars", "NumPy", "Python"):
+            calls = [c for c in calls if not set(re.sub(r"[()\[\]]", "", c).split(".")) <= _PREPARING] or calls
+        if calls:
+            parts.append(f"{library} " + ", ".join(calls))
+    return " · ".join(parts)
+
+
 def _underneath_lines(entry: plan.Entry) -> list[str]:
     from simplydata._method_basis import BASIS
-    from simplydata._underneath import UNDERNEATH, underneath_line
+    from simplydata._underneath import UNDERNEATH
 
     out = []
     for key in entry.keys:
         if key in UNDERNEATH:
-            out.append(r"\par\noindent\textbf{Underneath.} " + code(key) + ": " + rich(underneath_line(UNDERNEATH[key])))
+            out.append(r"\par\noindent\textbf{Underneath.} " + code(key) + ": " + rich(underneath_text(UNDERNEATH[key])))
         if key in BASIS:
             b = BASIS[key]
             first = b.default.split(" ", 1)[0]  # the basis often starts mid-sentence ("the Zivot-Andrews test ...")
+            same = re.fullmatch(r"As ([\w.]+)\.", b.why)  # "As table.forecast. As table.forecast."
+            why = "" if same and same.group(1) in b.default else f" {b.why}"
             default = b.default[0].upper() + b.default[1:] if first.isalpha() and first.islower() else b.default
-            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(f"{default} {b.why}"))
+            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(default + why))
     return out
 
 
@@ -456,7 +480,7 @@ def _appendix() -> str:
 
 def _glossary() -> str:
     numbers = {c.number for c in _built()}
-    terms = sorted((t, g) for t, g in glossary.TERMS.items() if g.chapter in numbers)
+    terms = sorted(((t, g) for t, g in glossary.TERMS.items() if g.chapter in numbers), key=lambda item: item[0].lower())
     if not terms:
         return ""
     lines = [r"\unchapter{Glossary}{start:glossary}", r"\begin{description}"]

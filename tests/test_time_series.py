@@ -179,6 +179,24 @@ def test_autocorrelation_finds_a_repeating_pattern(capsys):
     assert "a pattern that repeats about every 12 rows" in capsys.readouterr().out
 
 
+def test_a_repeating_pattern_is_named_only_when_it_is_outside_the_noise_band(engine, capsys):
+    """39 of 40 columns of random numbers were said to have "a pattern that repeats about every N rows"."""
+    named = 0
+    for seed in range(40):
+        numbers = np.random.default_rng(seed).normal(size=100)
+        rows = make(pd.DataFrame({"x": numbers}), engine).find_autocorrelation_of("x").as_pandas()
+        out = capsys.readouterr().out
+        best = rows.loc[rows["correlation"].idxmax()]
+        band = 1.959963984540054 / 10
+        assert ("a pattern that repeats" in out) == (best["correlation"] > band and best["rows back"] > 1), out
+        assert ("no repeating pattern stands out from random noise" in out) == (rows["correlation"].abs().max() <= band)
+        named += "a pattern that repeats" in out
+    assert named < 20
+    season = np.tile([0.0, 3.0, 5.0, 3.0, 0.0, -3.0, -5.0], 12) + np.random.default_rng(1).normal(size=84)
+    make(pd.DataFrame({"x": season}), engine).find_autocorrelation_of("x")
+    assert "(correlation 0." in (out := capsys.readouterr().out) and "a pattern that repeats about every 7 rows" in out
+
+
 def test_autocorrelation_errors(engine):
     t = make(pd.DataFrame({"x": SEASONAL}), engine)
     with pytest.raises(SimplydataError, match="rows_back="):

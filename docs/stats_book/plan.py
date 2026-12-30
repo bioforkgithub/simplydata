@@ -73,7 +73,8 @@ FRONT = {
         "method, the simplydata word and the page."),
     "appendix": (
         "These topics of statistics are not in simplydata yet. Each line names a package that does it today. "
-        "“Learn it” gives the official page of that function. “How to do it today” shows how to carry your table "
+        "The code in front of a topic, such as U10, is its number in the list this book was planned from. “Learn it” "
+        "gives the official page of that function. “How to do it today” shows how to carry your table "
         "over and carry on in that package. Coming soon: a topic leaves this list when simplydata gains it, and its "
         "chapter then explains it. The importance "
         "is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics."),
@@ -478,12 +479,13 @@ CHAPTERS = [
             "randomised trial solves this, as chance decides who gets what. Then the groups are alike on average, "
             "even in things no one measured. Often a trial is not possible. You then have an observational study: "
             "it records who had a treatment, without choosing who gets it. You must make the groups alike "
-            "yourself. The first entry does this by weighting, the second by matching. Both use only the columns "
-            "you measured. Weighting and matching cannot balance a column that was not measured. The third entry "
+            "yourself. The first entry does this by weighting, the second by matching on a score, the third by "
+            "matching on the same values. All three use only the columns "
+            "you measured. Weighting and matching cannot balance a column that was not measured. The fourth entry "
             "asks how a cause works: how much of an effect goes through a third column. Some methods are not in "
             "simplydata yet. Difference-in-differences compares the change over time in a treated group with the "
             "change in an untreated one. It assumes that both groups would have changed alike without the "
-            "treatment. This is called parallel trends. Eight more methods of this field are missing too. "
+            "treatment. This is called parallel trends. Seven more methods of this field are missing too. "
             "Difference-in-differences and one of them, instrumental variables, can deal with some columns that "
             "were not measured, under assumptions of their own. The appendix names them all, with packages that do "
             "them. The examples use the made-up tables \"job_training\" and \"job_search\". Chapter 21 turns to "

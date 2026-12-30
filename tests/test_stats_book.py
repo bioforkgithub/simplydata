@@ -632,3 +632,43 @@ def test_the_rats_got_the_treatments_of_the_published_study():
     for text in (make_stats_book.entry_code(entry), data, " ".join([entry.idea, entry.reading]),
                  _printed(plan.chapter(12), 20)):
         assert "compound 217" in text and "glucose" not in text
+
+
+def test_the_opening_of_chapter_20_counts_its_entries_right():
+    """The opening said that the third entry asks how a cause works; the third is exact matching, the fourth mediation."""
+    c = plan.chapter(20)
+    titles = [e.title for e in plan.entries(c)]
+    assert "weighting" in titles[0] and "matching" in titles[1] and "matching" in titles[2] and "mediation" in titles[3]
+    assert "The fourth entry asks how a cause works" in c.opening
+    missing = [r["topic"] for r in plan.appendix() if r["chapter"] == 20]
+    assert len(missing) == 7 and "Seven more methods" in c.opening  # one topic holds two methods, and one is named apart
+
+
+def test_the_glossary_is_in_one_alphabet():
+    names = re.findall(r"\\item\[(.+?)\] ", make_stats_book._glossary())
+    plain = [n.replace("\\", "").lower() for n in sorted(glossary.TERMS, key=str.lower)]
+    assert len(names) == len(plain)
+    assert [n[0].lower() for n in names if n[0].isalpha()] == [n[0] for n in plain if n[0].isalpha()]
+
+
+def test_underneath_credits_a_library_with_its_own_calls():
+    tex = make_stats_book.make()
+    wrong = re.findall(r"Underneath\.\}[^\n]*?: (?:SciPy|statsmodels) \\code\{(?:loc|astype|to\\_)[^\n]{0,60}", tex)
+    assert not wrong, wrong[:3]
+    assert "As table.forecast. As table.forecast." not in tex.replace(r"\allowbreak{}", "").replace(r"\code{", "")
+
+
+def test_a_report_sentence_keeps_the_warning_of_its_reading():
+    """17.17 says that the shuffles ignore the four sites, so its report must not give their p-value as it stands."""
+    entry = next(e for _, _, e in _all_entries() if e.title.startswith("How much number columns explain of the make-up"))
+    report = entry.reading.split("In a report", 1)[1]
+    assert "four sites" in report and "p = 0.001" not in report
+
+
+def test_the_seasonal_trend_test_names_both_kinds_of_independence():
+    """R trend::smk.test() adds up the variances of the months, so the months of one year must be independent too: with
+    a correlation of 0.5 from month to month and no trend, about 22 of 100 series got p < 0.05."""
+    c = plan.chapter(18)
+    n, entry = next((n, e) for n, e in enumerate(plan.entries(c), 1) if "table.find_trend_of" in e.keys)
+    assert "within a cycle and from one cycle to the next (not checked)" in _printed(c, n)
+    assert "from month to month and from year to year" in entry.reading

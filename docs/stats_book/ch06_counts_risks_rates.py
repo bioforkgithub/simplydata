@@ -281,7 +281,7 @@ ENTRIES = [
         code=('underneath:table.compare_counts_of test_method="barnard"',
               'underneath:table.compare_counts_of test_method="boschloo"'),
         reading=(
-            "Both parts use classes A and C, as in the last entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's "
+            "Both parts use classes A and C, as in the previous entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's "
             "test gives p = 0.146, and so does Boschloo's test. Fisher's test gave 0.242. So the two unconditional "
             "tests give smaller p-values on the same table, as expected. If the share truly did not depend on the "
             "class, a difference this big or bigger would turn up in about 15 studies of 100. So there is no clear "
@@ -739,7 +739,7 @@ ENTRIES = [
             "exposed: 33.3 %. So a third of ward B's infections go with being in ward B. Its interval runs from "
             "-8.30 % to 59.3 %. A minus would mean fewer infections in ward B. So the data also fit no extra risk "
             "at all. This interval comes from a score interval of the risk ratio. So it does not quite match the "
-            "risk ratio's interval in the last entry. Line 3 gives the population attributable fraction: 20.0 %. "
+            "risk ratio's interval in the previous entry. Line 3 gives the population attributable fraction: 20.0 %. "
             "So a fifth of all the infections, in both wards, go with ward B. It is smaller, because only half "
             "the patients were in ward B. Line 4 says that epiR gives no valid 95 % interval for it. epiR's "
             "interval joins the ends of two separate intervals. This interval is not a true 95 % interval, so "

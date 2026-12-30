@@ -78,7 +78,7 @@ ENTRIES = [
         title="A range of likely values for any summary: the bootstrap confidence interval",
         question="How sure can I be of a median, a standard deviation or another summary?",
         idea=(
-            "The last entry had a rule for the wobble of an average. Most other summaries have no simple rule. The "
+            "The previous entry had a rule for the wobble of an average. Most other summaries have no simple rule. The "
             "median and the standard deviation are two of them. The bootstrap finds the wobble by trying. It treats "
             "your rows, a sample drawn at random, as a small copy of the population. It draws rows from them at "
             "random, as many as you have. A row can be drawn twice, or not at all. Each such draw is a resample. "
@@ -114,7 +114,7 @@ ENTRIES = [
             "from 39 to 67. Each class has only 6 children, so the intervals are wide. Even so, the note warns that "
             "with fewer than 20 values they are often too narrow. Overlapping intervals do not show that the classes "
             "are alike. Chapter 5 compares several groups with a test. The second part gives the average of all 18 "
-            "marks: 62.78, from 55 to 69.67. The t interval of the last entry ran from 54.69 to 70.87, so the two "
+            "marks: 62.78, from 55 to 69.67. The t interval of the previous entry ran from 54.69 to 70.87, so the two "
             "roughly agree. The third part gives the standard deviation: 16.26, from 12.3 to 21.92. That interval is "
             "not the same width on both sides of 16.26: it reaches further up than down. The method line names the "
             "seed, so a reader can repeat it. In a report, write: \"The median mark of class A was 73.5 (95 % BCa "
@@ -207,7 +207,7 @@ ENTRIES = [
         question="Are the averages of several columns, together, equal to the numbers I chose?",
         idea=(
             "A school wants its pupils to average 60 marks and 8 hours of sleep. You could test each column on its "
-            "own, as in the last entry. But each test is a chance of a false alarm: a small p-value when nothing is "
+            "own, as in the previous entry. But each test is a chance of a false alarm: a small p-value when nothing is "
             "there. Two tests give two such chances. And the columns may be linked, as when pupils who sleep more also "
             "score more. Hotelling's T-squared test asks one question about all the columns at once. Are the averages, "
             "together, the numbers given? It is the t-test for several columns. It measures how far the averages lie "

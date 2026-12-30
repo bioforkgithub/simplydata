@@ -108,8 +108,11 @@ def sentence(result, what, show, band):
     word = "correlation" if show == "correlation" else "partial correlation"
     verb, own = ("are", "themselves") if what == "The numbers" else ("is", "itself")  # nums.find_autocorrelation
     text = f"{what} {verb} most like {own} {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
-    if lags[best] > 1 and values[best] > values[best - 1]:
+    clear = bool(result["outside"][best] and values[best] > 0)  # the band is the one the next sentence prints
+    if clear and lags[best] > 1:
         text += f": a pattern that repeats about every {lags[best]} rows"
+    elif not result["outside"].any():
+        text += ", but no repeating pattern stands out from random noise"
     count = int(result["outside"].sum())
     band_words = (f"+/- {_num(result['half'][0])}" if band == "white noise" else "Bartlett's band, wider further back")
     text += (f". {count} of the {k} {word}s are outside the band expected from random noise ({band_words}). "

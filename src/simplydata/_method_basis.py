@@ -2971,7 +2971,7 @@ BASIS["draw_cross_correlation_bars"] = _b(
     "that one thing causes the other. Shared trends give high bars at many shifts (Shumway & Stoffer 2017).",
     ("shumway2017",), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
 BASIS["draw_trend_and_season"] = _b(
-    "STL as table.add_trend_and_season.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
+    "The same STL decomposition.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
     "et al. 1990).", ("cleveland1990",), "P5", "As table.add_trend_and_season.", "starting value")
 BASIS["draw_forecast"] = _b(
     "Holt-Winters exponential smoothing as table.forecast, 12 steps ahead, the 95 % interval as a band.",
@@ -3326,8 +3326,8 @@ BASIS["table.find_average_direction_of"] = _b(
     "full_turn=24 (hours), 12 (months), 365 (days of the year) or \"radians\"; for_each_group_in= for groups.",
     "Directions must be averaged as unit vectors, not as numbers (Fisher 1993; Mardia & Jupp 1999): the plain average "
     "of 350° and 10° is 180°. The circular standard deviation sqrt(-2 ln R) is the standard one in both books and in "
-    "R circular. full_turn= is required because R circular reads plain numbers as radians without a word, the trap "
-    "the design checked.",
+    "R circular. full_turn= is required because R circular reads plain numbers as radians without a word, so degrees "
+    "would be read as radians.",
     ("fisher1993", "mardia1999"), "P1",
     "full_turn= must be given; values outside 0 to the full turn are read round the circle, with a note; a resultant "
     "length below 0.1 says there is no clear average direction.")
@@ -3420,7 +3420,8 @@ BASIS["draw_threshold_check"] = _b(
     ("coles2001", "gilleland2016"), "P1",
     "Fewer than 10 values above the highest threshold refused; a note when mrlplot's thresholds stop early.")
 BASIS['table.fit_distribution_to distribution="gev"'] = _b(
-    "The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi.",
+    "The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi. "
+    "R extRemes::fevd() fits the same curve and is the check.",
     "distribution=\"gumbel\" for xi = 0; \"generalised pareto\" for the amounts above a threshold.",
     "Maximum likelihood is the standard fit of the GEV (Coles 2001, 3.3); the xi sign follows Coles and extRemes, "
     "while SciPy's genextreme takes c = -xi, so simplydata turns it round and says so.",

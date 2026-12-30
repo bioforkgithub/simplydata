@@ -6,6 +6,21 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: a repeating pattern in random noise; the statistics book, pages 599 to 797 (2026-12-30)
+
+Only what is said changes; every number is the same as before. Tests: tests/test_time_series.py, tests/test_stats_book.py.
+
+- `table.find_autocorrelation_of()` said "a pattern that repeats about every N rows" of 39 out of 40 columns of random
+  numbers. It now says so only when that correlation is outside the noise band it prints; when none is, it says that no
+  repeating pattern stands out from random noise.
+- `table.find_trend_of(repeats_every=)` says that its p-value assumes independent readings within a cycle too, not only
+  from one cycle to the next.
+- The book: why a MASE is above 1 (18.21), what the seasonal Mann-Kendall test does not allow for (18.5), which entry of
+  chapter 20 teaches mediation, a report sentence without a p-value that ignores the four sites (17.17), and chance as a
+  reason for the gap between two effects (20.2). The glossary is in one alphabet, "Underneath" no longer credits SciPy
+  or statsmodels with the pandas and NumPy steps before the test, and the advice for planning topics no longer saves
+  a table that does not exist yet.
+
 ### Fixed: the exercise book, the chaining book and the "Underneath" line (2026-12-30)
 
 - Exercise 2.6 now takes back one step and counts 18 Maths rows (it counted all 54 rows); a shop keeps its colour in both

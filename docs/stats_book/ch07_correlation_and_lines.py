@@ -654,7 +654,7 @@ ENTRIES = [
               'underneath:table.fit_line test_method="passing-bablok"'),
         reading=(
             "These examples use hours and marks only to show the code. Hours and marks are not two ways to measure "
-            "one thing. For them, the least-squares line of the last entry answers the question. For method "
+            "one thing. For them, the least-squares line of the previous entry answers the question. For method "
             "comparison, think of two devices that measure the same blood value. The first part is the standardised "
             "major axis. Its slope is 6.99, with an interval from 5.45 to 8.97. That is steeper than the "
             "least-squares slope of 6.16. It always is: the standardised major axis slope is the least-squares slope "

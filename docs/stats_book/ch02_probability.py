@@ -266,7 +266,7 @@ ENTRIES = [
         title="Values with a given chance: percentiles, cut-offs and middle ranges",
         question="Which value has a given chance below it, or above it?",
         idea=(
-            "The last entry went from a value to a chance. Often you need the other way round. A school wants the "
+            "The previous entry went from a value to a chance. Often you need the other way round. A school wants the "
             "mark that only the top 2.5 % of pupils reach. A lab wants the range that holds 95 % of healthy "
             "people. These are values with a chosen chance on one side. The percentile of a distribution is the "
             "value with a given chance below it. The 95th percentile has 95 % of the distribution below it. A "
