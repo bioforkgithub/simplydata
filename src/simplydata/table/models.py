@@ -224,6 +224,25 @@ def _meeting(model, grouped_by, crossed) -> str:
     return f'crossed: each "{grouped_by}" group meets several "{crossed}" groups'
 
 
+def _one_grouping(groups, grouped_by, second) -> str:
+    """The sentence for two groupings that are one and the same, up to the sum of their variances."""
+    return (f'{groups} groups in "{grouped_by}", and each goes with only one "{second}" group, so the data cannot split the '
+            f'variance between "{grouped_by}" and "{second}": only its sum is known,')
+
+
+def _split_unknown(model) -> bool:
+    """Whether the two groupings of a mixed model are one and the same (each group of one goes with one group of the other):
+    the data then fix only the sum of the two variances."""
+    grouping = model.get("grouping") or {}
+    second = grouping.get("inner_groups") if grouping.get("inner") else grouping.get("crossed_groups")
+    if second is None:
+        return False
+    first, second = model["groups"].tolist(), second.tolist()
+    if grouping.get("inner"):  # numbered within each outer group
+        second = list(zip(first, second))
+    return len(set(zip(first, second))) == len(set(first)) == len(set(second))
+
+
 def _no_variance_note(model, grouped_by) -> str | None:
     """The note for a variance of about 0 between groups: only the groups it is true of are named, and only when it is
     true of all of them is the model the same as without them. Own slopes have their own note, see _print_slopes()."""
@@ -236,6 +255,8 @@ def _no_variance_note(model, grouped_by) -> str | None:
         parts.append((f'the "{inner}" groups inside the "{grouped_by}" groups', fit["inner"]))
     if crossed:
         parts.append((f'the groups in "{crossed}"', fit["crossed"]))
+    if _split_unknown(model):  # how the two share the variance says nothing
+        parts = [(" and ".join(name for name, _ in parts), sum(variance for _, variance in parts))]
     about_0 = 1e-6 * fit.get("within", 1)  # R isSingular(): a spread below 1e-4 of the spread within, 1 without one
     none = [name for name, variance in parts if variance <= about_0]
     if not none:
@@ -587,6 +608,10 @@ def _nested_mixed(X, y, outer, inner, reml=True):
         try:
             result = model.fit(reml=reml, method=["powell", "lbfgs"])
         except (np.linalg.LinAlgError, ValueError):
+            if all(len(names) == 1 for names in inner_names.values()):
+                raise SimplydataError("Each group of the first column in grouped_by= holds only one group of the second, so "
+                                      "the data cannot split the variance between the two, and the model cannot be fitted. "
+                                      "Give the first column alone in grouped_by=.") from None
             raise SimplydataError(f"The model with groups inside groups cannot be fitted to these {len(y)} rows: there are "
                                   "too few rows for so many groups, or the rows of a group hardly differ. Give one "
                                   "column in grouped_by= instead of two.") from None
@@ -1924,7 +1949,11 @@ class ModelWords:
             groups = len(set(model["groups"].tolist()))
             scale = model.get("link") or ("log-odds" if fit["family"] == "binomial" else "log")
             crossed = (model.get("grouping") or {}).get("crossed")
-            if crossed:
+            if _split_unknown(model):
+                second = crossed or model["grouping"]["inner"]
+                both = fit["between"] + (fit["crossed"] if crossed else fit["inner"])
+                print(_one_grouping(groups, grouped_by, second) + f" {_num(both)} (on the {scale} scale).")
+            elif crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
                 print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '
                       f'Variance between the "{grouped_by}" groups '
@@ -1979,7 +2008,13 @@ class ModelWords:
             icc = between / (between + within)
             groups = len(set(model["groups"].tolist()))
             crossed = (model.get("grouping") or {}).get("crossed")
-            if crossed:
+            if _split_unknown(model):
+                second = crossed or model["grouping"]["inner"]
+                both = between + (fit["crossed"] if crossed else fit["inner"])
+                print(_one_grouping(groups, grouped_by, second) + f" {_num(both)}, and within {_num(within)}: about "
+                      f'{round(both / (both + within) * 100)} % of the differences in "{column}" that the columns do not '
+                      "explain lies between the groups.")
+            elif crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
                 total = between + fit["crossed"] + within
                 print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '

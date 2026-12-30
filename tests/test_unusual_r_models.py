@@ -189,7 +189,7 @@ def test_the_cox_model_stands_when_only_its_check_fails(make, needs_r, capsys):
 
 def test_columns_that_are_not_crossed_are_not_called_crossed(make, needs_r, capsys):
     data = rows()
-    make(data.assign(it=data["id"])).explain("y", using=["x"], grouped_by="id", crossed_with="it")
+    make(data.assign(it=data["id"] // 2)).explain("y", using=["x"], grouped_by="id", crossed_with="it")
     assert 'meets only one "it" group' in capsys.readouterr().out
     WORDS["crossed"][1](make(data))
     assert 'crossed: each "id" group meets several "it" groups' in capsys.readouterr().out
@@ -257,6 +257,39 @@ def test_own_slopes_keep_their_own_note(make, needs_r, capsys):
     make(grouped_rows(0, 0, False)).explain("y", using=["x"], grouped_by="a", own_slope_for="x")
     out = capsys.readouterr().out
     assert "the same as without grouped_by=" not in out and "the model without own_slope_for= may be enough" in out
+
+
+@pytest.mark.parametrize("how", [dict(grouped_by=["id", "same"]), dict(grouped_by="id", crossed_with="same")],
+                         ids=["inside", "crossed"])
+@pytest.mark.parametrize("outcome", ["numbers", "counts"])
+def test_two_groupings_that_are_one_are_given_no_shares(make, needs_r, outcome, how, capsys):
+    data = rows(same=[f"s{i // 10}" for i in range(N)])
+    data["y"] = data["y"] + np.tile(np.repeat([0.0, 2.0, 5.0], 10), 4)
+    data["n"] = data["n"] + np.tile(np.repeat([0, 2, 5], 10), 4)
+    column = "y" if outcome == "numbers" else "n"
+    make(data).explain(column, using=["x"], outcome=outcome, grouped_by="id")
+    alone = capsys.readouterr().out
+    try:
+        make(data).explain(column, using=["x"], outcome=outcome, **how)
+    except SimplydataError as stopped:  # statsmodels cannot always fit such a pair; then this is advice, not a raw error
+        assert outcome == "numbers" and "cannot split the variance between the two" in str(stopped)
+        return
+    out = capsys.readouterr().out
+    assert 'the data cannot split the variance between "id" and "same": only its sum is known' in out
+    assert "groups inside them" not in out and "is about 0" not in out
+
+    def number(text, before):
+        return float(text.split(before)[1].split()[0].strip(",."))
+
+    np.testing.assert_allclose(number(out, "only its sum is known,"), number(alone, "Variance between groups"), rtol=0.01)
+
+
+def test_two_groupings_that_differ_keep_their_shares(make, capsys):
+    data = rows()
+    data["in"] = np.tile(["p", "q"], N // 2)
+    make(data).explain("y", using=["x"], grouped_by=["id", "in"])
+    out = capsys.readouterr().out
+    assert 'between the "in" groups inside them' in out and "only its sum is known" not in out
 
 
 TWO = dict(grouped_by=["id", "in"])

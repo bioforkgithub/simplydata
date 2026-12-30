@@ -48,6 +48,8 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
 - Mixed models with two groupings (`grouped_by=` with two columns, or `crossed_with=`): the note about a variance of
   about 0 names the grouping it is true of. It said for either one that the model is the same as without `grouped_by=`,
   also when the other grouping has a variance. The numbers are the same.
+- Two groupings that are one and the same (each group of one goes with one group of the other) no longer get a share
+  each: the printout says that only the sum of the two variances is known.
 - Groups inside groups with too few rows, a count that is the same in every row and `crossed_with=` with one group give
   advice, where Python or R text was shown.
 - Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
