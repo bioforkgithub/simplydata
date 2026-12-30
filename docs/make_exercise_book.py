@@ -119,7 +119,8 @@ CHAPTERS = [
              'sdata.get_example("marks")',
              "Every change can be taken back, and put back again; one word lists the steps.",
              'marks = sdata.get_example("marks")\n'
-             'marks.keep_rows_where("subject", is_equal_to="Maths").keep_rows_where("marks", is_above=70).count_rows()\n'
+             'marks.keep_rows_where("subject", is_equal_to="Maths")\n'
+             'marks.keep_rows_where("marks", is_above=70).count_rows()\n'
              "marks.undo().count_rows()\n"
              "marks.redo().count_rows()\n"
              "marks.show_steps()"),
@@ -162,9 +163,11 @@ CHAPTERS = [
              'shop = sdata.get_example("shop")\n'
              'busy = shop.keep_biggest_rows(how_many=20, by="sales").start_chart()\n'
              'busy.draw_dots(x="customers", y="sales", colour="shop").write_title_on_top("20 busiest days")\n'
+             'busy.use_colours("blue", "orange")\n'
              "shop.start_again()\n"
              'quiet = shop.keep_smallest_rows(how_many=20, by="sales").start_chart()\n'
              'quiet.draw_dots(x="customers", y="sales", colour="shop").write_title_on_top("20 quietest days")\n'
+             'quiet.use_colours("orange")  # only Southside is left here, so it keeps its colour from the first chart\n'
              "sdata.put_side_by_side(busy, quiet)"),
         ],
     ),
@@ -324,10 +327,28 @@ CHAPTERS = [
              'school = sdata.get_example("school")\n'
              'school.find_average_of("marks", for_each_group_in="breakfast")\n'
              'averages = school.find_average_of("marks", for_each_group_in=["school", "breakfast"])\n'
-             'averages.start_chart().draw_bars(x="school", y="marks", colour="breakfast")'),
+             'averages.start_chart().draw_bars(x="school", y="marks", colour="breakfast").rotate_labels_x()'),
         ],
     ),
 ]
+
+# What the numbers of an answer say, for the questions that ask for more than a number. Each one stands under the
+# answer in the notebook; tests/test_exercise_book.py works its figures out again.
+IN_WORDS = {
+    "1.6": "Two columns have empty cells: sales has 10 and customers has 5. Sales and customers are numbers, shop is text "
+           "and date is a date.",
+    "2.6": "7 Maths rows have marks above 70, and there are 18 Maths rows in all. The two steps stand on two lines on "
+           "purpose: `undo()` takes back a whole line, so on one line it would take back both.",
+    "2.10": "Yes: the 20 busiest days have 83 to 109 customers, the 20 quietest have 27 to 52. But look at the shops too: "
+            "all 20 quiet days are Southside's, so part of the difference is the shop, not the day.",
+    "3.10": "Ben and Fatima share the first place with 242, so nobody has place 2.",
+    "4.6": "Yes, in this table: r = 0.84 is a very strong link. But it comes from only 18 children (values from 0.61 to "
+           "0.94 fit the data), and a link does not show that the hours cause the marks.",
+    "4.9": "A day with an empty sales cell adds nothing (10 of 180 days), so these totals are a little too low.",
+    "4.10": "On average yes: 49.7 with breakfast and 46.3 without, and higher in 10 of the 12 schools. But averages alone "
+            "do not settle it. A difference this big can still be chance (`compare_averages_of` gives p = 0.051), and "
+            "pupils who eat breakfast may differ in other ways too, so breakfast need not be the cause.",
+}
 
 LEVEL_NAMES = {"starter": "Starter", "middle": "Middle", "challenge": "Challenge"}
 
@@ -379,6 +400,8 @@ def _notebook(number: int, title: str, lesson: int, exercises: list) -> dict:
     for item, (level, question, data, hint, answer) in enumerate(exercises, start=1):
         cells.append(_cell("markdown", f"### {number}.{item} {LEVEL_NAMES[level]}\n\n{question}", f"q{number}-{item}"))
         cells.append(_cell("code", answer, f"a{number}-{item}"))
+        if f"{number}.{item}" in IN_WORDS:
+            cells.append(_cell("markdown", f"**In words:** {IN_WORDS[f'{number}.{item}']}", f"w{number}-{item}"))
     return {
         "cells": cells,
         "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

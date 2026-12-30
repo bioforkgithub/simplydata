@@ -118,8 +118,9 @@ ENTRIES = [
             "much spread, random effects give big and small trials fairly similar weights. The "
             "diamond sits at 0.472, from 0.358 to 0.623. The prediction line below it is much longer. It runs from "
             "0.188 to past 1. The squares are scattered more widely than their lines would suggest. That is the "
-            "between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader sees at once that the vaccine helps on "
-            "average, but by very different amounts. In a report, put the forest plot next to the numbers. Say in "
+            "between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader "
+            "sees at once that this made-up vaccine helps on average, but by very different amounts. In a report, "
+            "put the forest plot next to the numbers. Say in "
             "its caption what the squares, the diamond and the thin line show. Say too that the axis is a log "
             "scale."
         ),
@@ -228,7 +229,8 @@ ENTRIES = [
         ),
         code=('underneath:table.combine_studies test_method="common effect"',),
         reading=(
-            "The 37 studies of passive smoking are combined again, now with one common effect. These studies come "
+            "The 37 made-up studies of passive smoking are combined again, now with one common effect. These studies "
+            "come "
             "from several countries and two designs. So by this entry's own advice, random effects stay the main "
             "analysis. The common-effect model is fitted here only to compare. The combined odds ratio is 1.33, "
             "from 1.24 to 1.42. With random effects it was 1.33, from 1.23 to 1.43. The two answers are nearly the "
@@ -287,7 +289,8 @@ ENTRIES = [
         ),
         code=("underneath:table.combine_studies test_method=",),
         reading=(
-            "The 13 vaccine trials are combined with DerSimonian-Laird. The combined risk ratio is 0.474, from "
+            "The 13 made-up vaccine trials are combined with DerSimonian-Laird. The combined risk ratio is 0.474, "
+            "from "
             "0.360 to 0.625. With REML it was 0.472, from 0.358 to 0.623. The spread is smaller here: "
             "tau-squared is 0.140, against 0.162 with REML. So the prediction interval is a little narrower, from "
             "0.201 to 1.12. I-squared is 87 %, against 89 % with REML. The interval of tau-squared, 0.0644 to "
@@ -344,7 +347,8 @@ ENTRIES = [
         ),
         code=("underneath:table.combine_studies interval_by=",),
         reading=(
-            "The 13 vaccine trials are combined again, with the normal interval. The combined risk ratio is still "
+            "The 13 made-up vaccine trials are combined again, with the normal interval. The combined risk ratio is "
+            "still "
             "0.472. The interval now runs from 0.369 to 0.604. With Hartung-Knapp it ran from 0.358 to 0.623. "
             "So the default interval is a little wider. The prediction interval changes too. It runs from 0.206 "
             "to 1.08 here, against 0.188 to 1.19 with Hartung-Knapp. The between-study spread and I-squared do not "
@@ -406,7 +410,8 @@ ENTRIES = [
               'underneath:table.combine_studies test_method="peto"'),
         reading=(
             "Both parts first keep the trials below latitude 30: the trials E, I and L. The Mantel-Haenszel risk "
-            "ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 % in these trials. Say "
+            "ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 % in these three made-up "
+            "trials. The numbers say nothing about a real vaccine. Say "
             "it truly did nothing. Then a combined effect this far from 1 would turn up in about 4 of 1000 sets "
             "of studies like these. I-squared is 0 %, and the Q test gives p = 0.582. If the trials measured the same "
             "effect, differences this big would turn up in about 58 of 100 sets of studies. With only three "
@@ -470,8 +475,9 @@ ENTRIES = [
             "differences this big would turn up in about 52 of 100 sets of studies like these. So the data cannot "
             "tell the groups apart. That is not proof that they are the same. The nine trials with random "
             "allocation give a risk ratio of 0.456, from 0.319 to 0.652. Systematic trials chose people by a rule, "
-            "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. Alternate "
-            "trials gave the vaccine to every second person. The two alternate trials give 0.390, from 0.000769 to "
+            "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. The trials are "
+            "made up. The alternate ones gave the vaccine to every second person. The two alternate trials give "
+            "0.390, from 0.000769 to "
             "198. Two of the groups have only two trials, which breaks this entry's "
             "own advice, and their intervals show why. Two trials cannot pin down a spread, and the "
             "printout says so. Their tau-squared intervals reach above 100, the end of metafor's search: the data "
@@ -582,7 +588,8 @@ ENTRIES = [
         ),
         code=("help:draw_funnel_plot",),
         reading=(
-            "The 37 studies of passive smoking are combined as in the third entry, and then drawn. They hardly "
+            "The 37 made-up studies of passive smoking are combined as in the third entry, and then drawn. They "
+            "hardly "
             "differ, so the funnel can be read. In the picture, the dots form a fairly even funnel. Nearly all lie "
             "inside the dashed lines, and both lower corners hold small studies. Egger's test is used, because "
             "the estimates come with intervals, not counts. It gives t = -0.783 with 35 degrees of freedom, and "

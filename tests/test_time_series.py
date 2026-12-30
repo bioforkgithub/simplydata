@@ -13,6 +13,7 @@ level the ADF test has a constant only (tseries::adf.test always allows a trend)
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 import simplydata as sdata
 from simplydata import SimplydataError
@@ -177,6 +178,35 @@ def test_autocorrelation_finds_a_repeating_pattern(capsys):
     k = np.arange(120)
     sdata.number_list((np.sin(2 * np.pi * k / 12) + 0.1 * lcg(120)).tolist()).find_autocorrelation(rows_back=24)
     assert "a pattern that repeats about every 12 rows" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("n", [100, 30])
+def test_a_repeating_pattern_is_named_only_when_the_ljung_box_test_sees_a_link_too(engine, capsys, n):
+    """39 of 40 columns of random numbers were said to have "a pattern that repeats about every N rows"; with the noise
+    band alone it was still about 1 in 4, as the biggest of 20 correlations is often outside a 95 % band."""
+    named = chance = nothing = 0
+    for seed in range(40):
+        numbers = np.random.default_rng(seed).normal(size=n)
+        rows = make(pd.DataFrame({"x": numbers}), engine).find_autocorrelation_of("x").as_pandas()
+        out = capsys.readouterr().out
+        r = rows["correlation"].to_numpy()
+        k, band = len(r), 1.959963984540054 / np.sqrt(n)
+        box = n * (n + 2) * np.sum(r ** 2 / (n - np.arange(1, k + 1)))  # Ljung & Box 1978
+        linked, outside = stats.chi2.sf(box, k) < 0.05, np.abs(r) > band
+        assert ("a pattern that repeats" in out) == (linked and r.max() > band and r.argmax() > 0), out
+        assert (f"when {k} correlations are looked at, one outside the band can come from chance alone" in out) == (
+            outside.any() and not linked), out
+        assert ("no repeating pattern stands out from random noise" in out) == (not outside.any()), out
+        named += "a pattern that repeats" in out
+        chance += "from chance alone" in out
+        nothing += "no repeating pattern" in out
+    assert named <= 4 and chance and nothing
+
+
+def test_a_real_season_keeps_its_repeating_pattern(engine, capsys):
+    season = np.tile([0.0, 3.0, 5.0, 3.0, 0.0, -3.0, -5.0], 12) + np.random.default_rng(1).normal(size=84)
+    make(pd.DataFrame({"x": season}), engine).find_autocorrelation_of("x")
+    assert "a pattern that repeats about every 7 rows" in capsys.readouterr().out
 
 
 def test_autocorrelation_errors(engine):

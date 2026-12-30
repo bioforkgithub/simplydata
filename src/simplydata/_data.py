@@ -118,7 +118,7 @@ READING_OPTIONS = tuple(_OPTIONS_FOR)
 PANDAS_EMPTY = ("", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A",
                 "NA", "NULL", "NaN", "None", "n/a", "nan", "null")
 
-_FILES_HINT = "Install it with:  pip install simplydata[files]"
+_FILES_HINT = "Install it with:  pip install \"simplydata[files]\""
 
 
 def _is_polars(obj) -> bool:
@@ -1125,7 +1125,14 @@ def _read_more(source, kind, label, options):
     if kind == "jsonl":  # pandas read_json(lines=True): one row per line (json_normalize for values inside values)
         return _read_json(source, label, lines=True)
     if kind == "xml":
-        return pd.read_xml(_rewind(source), parser="etree")  # pandas read_xml, with Python's own XML reader
+        from xml.etree.ElementTree import ParseError
+
+        try:
+            return pd.read_xml(_rewind(source), parser="etree")  # pandas read_xml, with Python's own XML reader
+        except ParseError as problem:
+            raise SimplydataError(
+                f'"{label}" is not a complete XML file ({problem}).\n'
+                "Open it in a text editor and look at that line, or save it again from the program that made it.") from None
     if kind == "sas":
         return pd.read_sas(_rewind(source), format="sas7bdat", encoding="infer")  # pandas read_sas
     if kind == "avro":  # families for 100 %, batch 31 (T8)
@@ -1685,8 +1692,30 @@ def _redirect_allowed(old_url: str, new_url: str) -> bool:
     return new == "https" or (new == "http" and old == "http")
 
 
+def _check_web_address(url: str) -> None:
+    """Plain advice for a web address that Python could not open, before anything is asked for. An address with an @
+    before the first / holds a user name or a password, which is never printed."""
+    instead = 'Download the file yourself, then read it from your computer, for example sdata.table("data.csv").'
+    try:
+        parts = urllib.parse.urlparse(url)
+        named = "@" in parts.netloc
+        parts.port  # noqa: B018 - Python checks the number after the : only when it is asked for
+    except ValueError:
+        named = "@" in url
+        if not named:
+            raise SimplydataError(f"simplydata cannot read this web address:\n  {url}\nCheck the part between // and "
+                                  f"the next / for a typing mistake.\n{instead}") from None
+    if named:
+        raise SimplydataError("This web address has a user name or a password in it (the part before the @), and "
+                              f"simplydata does not log in to websites.\n{instead}")
+    if any(sign.isspace() or ord(sign) < 32 or ord(sign) == 127 for sign in url):
+        raise SimplydataError(f"This web address has a space in it:\n  {url}\nWrite %20 for each space, or copy the "
+                              f"address again from your web browser.\n{instead}")
+
+
 class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _check_web_address(newurl)  # first: the message below shows the address
         if not _redirect_allowed(req.full_url, newurl):
             raise SimplydataError(
                 f"The web address sent simplydata on to another address that is not safe to follow:\n  {newurl}\n"
@@ -1728,6 +1757,7 @@ def _size_in_words(size: int) -> str:
 
 
 def _read_web(url, sheet, fast, keep_fast, options):
+    _check_web_address(url)
     parts = urllib.parse.urlparse(url)
     name = Path(urllib.parse.unquote(parts.path)).name or parts.netloc
     suffix = _file_suffix(name)

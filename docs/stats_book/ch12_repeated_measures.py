@@ -109,23 +109,24 @@ ENTRIES = [
         not_when=(
             "Some people miss a time. They would be left out whole; use table.explain with grouped_by= (this "
             "chapter).",
-            "The values are ranks, scores on a short scale or lopsided. Use table.compare_matched_columns (this "
-            "chapter).",
+            "The values are ranks, scores with only a few steps, or lopsided. Use table.compare_matched_columns "
+            "(this chapter).",
             "There are only two times. Use table.compare_before_and_after (chapter 4).",
             "Time is a number and you want a slope over it. Use table.explain with grouped_by= (this chapter).",
         ),
         code=("underneath:table.compare_averages_of matched_by=",),
         reading=(
-            "Pain falls from 5.99 at week 0 to 4.82 at week 4 and 3.98 at "
-            "week 8. The test gives F = 225, with 1.97 and 392 degrees of freedom after the correction. Say pain "
+            "Pain is a score from 0 to 10. With many steps and 200 patients, averages suit it. It falls from 5.99 at "
+            "week 0 to 4.82 at week 4 and 3.98 at "
+            "week 8. The test gives F = 225, with 1.97 and 392 degrees of freedom. Say pain "
             "truly did not change. Then a fall this big would turn up in fewer than 1 study in 10,000. The "
             "generalised eta-squared is 0.177. Mauchly's test gives W = 0.984. A gap from sphericity this big or "
             "bigger would turn up in about 20 studies of 100 if the spread were truly the same. That is no proof, but "
-            "nothing argues against sphericity. Epsilon is 0.984, so the correction is tiny. The second "
-            "part adds the ward. Ward A averages 5.17 and ward B 4.68, over all weeks. A gap this big or bigger "
+            "nothing argues against sphericity. Epsilon is 0.984: a tiny correction. The second "
+            "part adds the ward. Ward A averages 5.17 and ward B 4.68. A gap this big or bigger "
             "would turn up in about 3 studies of 100 if there were truly no difference. For the interaction, about "
-            "49 studies of 100 would show this much. So there is no clear sign that pain fell at a different pace "
-            "in the two wards. In a report, write it like this. \"Average pain fell from 5.99 at week 0 to 3.98 at "
+            "49 studies of 100 would show this much. So there is no clear sign that the two wards differed in pace. "
+            "In a report, write: \"Average pain fell from 5.99 at week 0 to 3.98 at "
             "week 8. A repeated-measures ANOVA with the Greenhouse-Geisser correction gave F = 225 (df 1.97 and "
             "392, p < 0.0001). In a mixed ANOVA, pain was lower in ward B than in ward A (4.68 against 5.17; p = "
             "0.031).\""
@@ -153,7 +154,7 @@ ENTRIES = [
                  "less strict one?",
         idea=(
             "Say a distance in the skull of 27 children is measured at ages 8, 10, 12 and 14. Sphericity may fail "
-            "a little. The last entry then multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. "
+            "a little. The previous entry then multiplies the degrees of freedom by Greenhouse and Geisser's epsilon. "
             "When sphericity nearly holds, that epsilon tends to come out too small. Then the correction is too "
             "strict, and the test can miss real changes. Huynh and Feldt worked out an epsilon with less of this "
             "bias. It is never below Greenhouse-Geisser's, so it corrects less. test_method=\"huynh-feldt\" uses "
@@ -174,7 +175,7 @@ ENTRIES = [
         ),
         not_when=(
             "Greenhouse-Geisser's epsilon is below about 0.75. Huynh and Feldt's can then be too large; leave out "
-            "test_method= for Greenhouse-Geisser (last entry, this chapter).",
+            "test_method= for Greenhouse-Geisser (previous entry, this chapter).",
             "Some children miss an age. They would be left out whole; use table.explain with grouped_by= (this "
             "chapter).",
             "You must match SPSS in a mixed design, which used the 1976 formula at least up to 2007. Leave out "
@@ -258,8 +259,9 @@ ENTRIES = [
             "The first code uses the 18 children of the made-up table \"marks\", each with three subjects. The "
             "20 % trimmed averages are 63.5 in English, 63.8 in Maths and 70.2 in Science. The test gives F = 1.09, "
             "with 1.99 and 21.9 degrees of freedom, and p = 0.352. If the subjects were truly alike, differences "
-            "this big or bigger would turn up in about 35 studies of 100. So the data cannot tell. The second "
-            "code compares each pair. English is 8.92 lower than Science (95 % CI -22.3 to 4.45), with "
+            "this big or bigger would turn up in about 35 studies of 100. So the data cannot tell. The second code "
+            "compares each pair. It trims each child's own differences, so a gap need not match the gap between the "
+            "trimmed averages above. English is 8.92 lower than Science (95 % CI -22.3 to 4.45), with "
             "Hochberg-adjusted p = 0.260. The intervals hold for all 3 pairs at once. The third code adds the "
             "class, with 6 children in each. Class gives Q = 3.61 and p = 0.094. Subject gives p = 0.302, and "
             "the interaction p = 0.953. No term shows a clear sign. In a report, write: \"On 20 % trimmed "
@@ -538,7 +540,8 @@ ENTRIES = [
         not_when=(
             "Each group has only one or two values of the column. Use table.explain with grouped_by= alone (this "
             "chapter).",
-            "There are few groups, say fewer than 5. Use table.explain with grouped_by= alone (this chapter).",
+            "There are few groups, say fewer than 5. Put the group column in using= of table.explain instead "
+            "(chapter 8).",
             "You want the average slope over the whole population. Use effects=\"for the whole population\" (this "
             "chapter).",
         ),
@@ -643,7 +646,8 @@ ENTRIES = [
             "several examiners, where each examiner rates pupils of many schools. crossed_with= names the second "
             "grouping. Each value of it is one group across all of the first grouping. The second example uses "
             "the practice table \"VerbAgg\" of R lme4. There, 316 people answered the same 24 questions about "
-            "cursing or scolding. Each person meets every question, so people and questions cross. Leaving out a "
+            "cursing, scolding or shouting. Each person meets every question, so people and questions cross. Leaving "
+            "out a "
             "grouping that matters makes p-values wrong, most often too small. With fewer "
             "than 5 groups in a grouping, its variance is poorly estimated, and simplydata says so. Rows with an "
             "empty cell are left out, and row order does not matter."
@@ -666,8 +670,9 @@ ENTRIES = [
             "3.21). The variance between schools is 29.3, between classes of a school 4.30, and within classes "
             "45.5. So about 37 % of the leftover differences lies between schools and 5 % between classes. Pupils "
             "of a class are only a little more alike than pupils of a school. The R squared is 0.368 from hours "
-            "alone and 0.637 with the groups. The second model asks whether each person would curse or scold. "
-            "Its outcome is yes or no, so the model gives odds ratios. Each extra point on an anger scale "
+            "alone and 0.637 with the groups. The second model asks whether each person would curse, scold or shout. "
+            "Its outcome counts \"perhaps\" as yes, so the model gives odds ratios. Each extra point on an anger "
+            "scale "
             "multiplies the odds of yes by 1.06 (95 % CI 1.02 to 1.09). The odds of men are 1.38 times those of "
             "women (95 % CI 0.946 to 2.01). A gap this big or bigger would turn up in about 10 studies of 100 if "
             "there were truly no difference. The variance is 1.80 between people and 1.28 between questions. So "
@@ -759,7 +764,7 @@ ENTRIES = [
         question="My diets were given to whole chicks. Can the tests of the diets also allow for how unsure the "
                  "variances are?",
         idea=(
-            "In the last entry, the tests of the diets used Satterthwaite degrees of freedom. They work out the "
+            "In the previous entry, the tests of the diets used Satterthwaite degrees of freedom. They work out the "
             "wobble of each effect as if the variances were known exactly. They are not known. They are estimated "
             "from the same 50 chicks. Kenward and Roger's method allows for that. It adjusts the wobble of each "
             "effect for how unsure the variances are. Most often this makes the wobble a little larger. Then the "
@@ -768,7 +773,7 @@ ENTRIES = [
             "The method needs the REML fit, and explain() always fits by REML. It is only for outcomes that are "
             "numbers. In a simulation study, both methods kept false alarms near the planned rate, even in smaller "
             "samples. Their answers can differ in small data with groups of unequal size. Even then they are often "
-            "close, as in the reliability study's exercise data of 231 girls with unequal visits. The work grows "
+            "close, as in data on the exercise of 231 girls with unequal visits. The work grows "
             "fast with the number of rows. Above 3000 rows, the printout says it may be slow and points to "
             "p_value_by=\"satterthwaite\". R's emmeans package uses the same cut-off: above 3000 rows, it switches "
             "both methods off."
@@ -788,11 +793,11 @@ ENTRIES = [
         ),
         code=('underneath:table.explain p_value_by="kenward-roger"',),
         reading=(
-            "The code fits the model of the last entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
+            "The code fits the model of the previous entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
             "Only the tests change. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 % CI 17.5 to "
             "55.6). Say the diets truly did not differ. Then a gap this big would turn up in fewer than 1 study in "
             "1000 (p = 0.0004). The test of all four diets gives F = 6.27, with 3 and 45.5 degrees of freedom. The "
-            "last entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
+            "previous entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
             "gives a gap of 16.2 g (95 % CI -2.85 to 35.3). A gap this big or bigger would turn up in about 9 "
             "studies of 100 if there were truly no difference. So the data cannot tell. With fewer than 3000 "
             "rows, there is no note about speed. One caution: this model gives every diet the same growth rate. "
@@ -821,7 +826,7 @@ ENTRIES = [
         title="Yes or no and counts in groups: generalised linear mixed models",
         question="Does each extra hour of study raise the odds of passing, when pupils of a school are alike?",
         idea=(
-            "Chapter 9 explained yes or no outcomes with odds ratios, and counts with rate ratios. Pupils of one "
+            "Chapter 10 explained yes or no outcomes with odds ratios, and counts with rate ratios. Pupils of one "
             "school are still alike. Add grouped_by= and the model gives each school its own starting level, on "
             "the log-odds or log scale. This is a generalised linear mixed model: a mixed model for yes or no, or "
             "count outcomes. simplydata runs it in R lme4. It uses the Laplace approximation: a quick way to work "
@@ -863,7 +868,7 @@ ENTRIES = [
         references=("breslow1993", "bolker2009", "bates2015", "nakagawa2013"),
         terms=("generalised linear mixed model", "Laplace approximation"),
         further=(
-            "Some outcomes are yes or no, such as passing a test. Others are counts, such as days absent. Chapter 9 "
+            "Some outcomes are yes or no, such as passing a test. Others are counts, such as days absent. Chapter 10 "
             "showed models for both.",
             "When rows come in groups, these models need the same fix as before. Each school gets its own starting "
             "level. The model learns how far the levels spread.",
@@ -884,7 +889,7 @@ ENTRIES = [
             "A mixed model gives subject-specific effects: the effect of a column within one group. Sometimes you "
             "want the population-average effect: the effect of a column averaged over all groups. "
             "effects=\"for the whole population\" gives it, with "
-            "generalised estimating equations (GEE). GEE fits the same kind of model as chapter 8 or 9. But it "
+            "generalised estimating equations (GEE). GEE fits the same kind of model as chapter 8 or 10. But it "
             "weights the rows of a group by a working correlation. That is the pattern of likeness between rows "
             "of a group that GEE is told to assume. Then it uses cluster-robust errors (chapter 8) for the wobble. "
             "The default is exchangeable: every two rows of a group are equally alike. A wrong working correlation "
@@ -917,8 +922,10 @@ ENTRIES = [
             "model of entry 14 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
             "expected. It averages over schools with high and low starting levels. The method line names the "
             "working correlation, \"exchangeable\". The next line gives it: 0.199 between two pupils of a "
-            "school. The note warns that 12 schools are too few. The robust errors may be too small, so the "
-            "interval may be too narrow. Read it with care. GEE gives no AIC, BIC or R squared. The last line "
+            "school. The note warns that 12 schools are too few. The robust errors may be too small, so the interval "
+            "may be too narrow. Read it with care. Hours change from pupil to pupil within a school. So run the "
+            "model again with within_groups=\"independent\" and compare: here that gives 1.65 (95 % CI 1.42 to "
+            "1.92), nearly the same. GEE gives no AIC, BIC or R squared. The last line "
             "comes from add_predicted_column, run on a model of marks. It adds a column \"predicted marks\" with "
             "the fitted value of each pupil. In a report, write it like this. \"Across the population of pupils, "
             "each extra hour of study multiplied the odds of passing by 1.64. This used GEE with an exchangeable "
@@ -991,7 +998,8 @@ ENTRIES = [
             "weeks: 0.732, 0.681 and 0.733. The model by gap in time gives 0.732 for weeks next to each other, "
             "and 0 further apart. All three give the same effects. Pain is 2.01 lower at week 8 than at week 0 "
             "(95 % CI -2.21 to -1.81). They agree because each patient has all three weeks, and the model has "
-            "one effect per week. With missing weeks or a number column, the choice would matter more. In a "
+            "one effect per week. With missing weeks or a number column, the choice would matter more, and "
+            "\"independent\" would be the safe one. In a "
             "report, write it like this. \"Across the population of patients, pain was 2.01 lower at week 8 than "
             "at week 0 (95 % CI -2.21 to -1.81). This used GEE with an AR(1) working correlation and "
             "cluster-robust errors.\""
@@ -1024,7 +1032,7 @@ ENTRIES = [
             "evenly spaced. With uneven gaps, simplydata uses corCAR1, which allows for the size of each gap. The "
             "printout gives the correlation of neighbours. It also compares the model with the same mixed model "
             "without AR(1), by AIC and a likelihood-ratio test. The rows of each group must have a value in the "
-            "order column. This entry is the mixed-model cousin of GEE with \"in time order\" in the last entry. "
+            "order column. This entry is the mixed-model cousin of GEE with \"in time order\" in the previous entry. "
             "GEE answers for the whole population; this model also gives each group its own level."
         ),
         use_when=(
@@ -1075,7 +1083,7 @@ ENTRIES = [
                  "the rating go with whether they would recommend the course?",
         idea=(
             "Ratings such as strongly disagree, disagree, neutral, agree and strongly agree are ordered groups. "
-            "Chapter 9 explained them with an ordered model and odds ratios. Students of one programme may be "
+            "Chapter 10 explained them with an ordered model and odds ratios. Students of one programme may be "
             "alike. With effects=\"for the whole population\" and grouped_by=, explain() fits an ordinal GEE: GEE "
             "for ordered outcomes. Each odds ratio says how much the odds of a higher rating change. It is the same "
             "at every cut-point between the groups. By default, simplydata links the rows of a group by one global "
@@ -1095,9 +1103,9 @@ ENTRIES = [
         ),
         not_when=(
             "There are few groups, say fewer than 40. Put the group column in using= of table.explain "
-            "with outcome=\"ordered groups\" (chapter 9).",
+            "with outcome=\"ordered groups\" (chapter 10).",
             "The groups of the outcome have no order. Nominal GEE is not in simplydata yet; use "
-            "outcome=\"groups\" of table.explain (chapter 9).",
+            "outcome=\"groups\" of table.explain (chapter 10).",
             "The outcome is yes or no. Use outcome=\"yes or no\" with effects=\"for the whole population\" (this "
             "chapter).",
         ),
@@ -1172,8 +1180,8 @@ ENTRIES = [
             "of drug level over time, a measure of total exposure. The test tablet gives a drug level 94.74 % of the "
             "reference level, as a ratio of geometric means. The 90 % interval runs from 88.18 % to 101.80 %. The "
             "within-subject CV is 12.39 %. That is how much one person's level varies from one period to the next. "
-            "The next line checks the limits. The interval lies inside 80.00 % to 125.00 %. So the two tablets "
-            "count as bioequivalent. The method line names the model and the limits. The last line says why "
+            "The next line checks the limits. The interval lies inside 80.00 % to 125.00 %. So the two made-up "
+            "tablets count as bioequivalent. The method line names the model and the limits. The last line says why "
             "simplydata does not test for carry-over first. In a report, write it like this. \"This was a 2 x "
             "2 crossover trial of 18 volunteers. The test tablet gave 94.74 % of the reference tablet's drug "
             "level (90 % CI 88.18 % to 101.80 %). This lies within the limits of 80.00 % to 125.00 %, so the two are "
@@ -1196,16 +1204,19 @@ ENTRIES = [
         keys=("table.compare_averages_of grouped_by=",),
         checklist=("N07",),
         title="Several rows from each unit: nested ANOVA",
-        question="Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average "
+        question="Each of 6 rats gave 6 liver readings, and the rats got 3 treatments. Do the treatments change the "
+                 "average "
                  "glycogen?",
         idea=(
-            "Three diets were each given to two rats. From each rat came six readings: three pieces of liver, each "
+            "Three treatments were each given to two rats: a control, compound 217, and compound 217 with sugar. "
+            "From each rat came six readings: three pieces of liver, each "
             "measured twice. Here the six readings of a rat are treated alike. The data are a classic example of "
-            "Sokal and Rohlf. That makes 36 rows, but only 6 rats. The diet was given to rats, not to readings. So "
-            "the diets must be compared by how much the rats differ, not the readings. Treating the 36 readings as "
+            "Sokal and Rohlf. That makes 36 rows, but only 6 rats. The treatment was given to rats, not to readings. "
+            "So the treatments must be compared by how much the rats differ, not the readings. Treating the 36 "
+            "readings as "
             "independent is pseudoreplication: counting "
             "repeated samples from one unit as if they were separate units. It makes p-values far too small. "
-            "compare_averages_of with grouped_by=\"rat\" gives a nested ANOVA. It tests the diets against the "
+            "compare_averages_of with grouped_by=\"rat\" gives a nested ANOVA. It tests the treatments against the "
             "differences between rats, as R aov() does with an error term. With only 6 rats, there are only 3 "
             "degrees of freedom left for that test. The printout also splits the variance into a part between "
             "rats and a part within a rat. These come from a mixed model, as R lme4 fits it. The classical table "
@@ -1225,14 +1236,16 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_averages_of grouped_by=",),
         reading=(
-            "The first line counts 36 rows from 6 rats in 3 diets. It says the diet is tested against the rats, "
-            "not the rows. The average glycogen is 140 with the control diet, 151 with glucose and 135 with glucose "
-            "and fructose. The test gives F = 2.93 with 2 and 3 degrees of freedom. A gap this big or bigger would "
+            "The first line counts 36 rows from 6 rats in 3 treatments. It says the treatment is tested against the "
+            "rats, "
+            "not the rows. The average glycogen is 140 in the control group, 151 with compound 217 and 135 with "
+            "compound 217 and sugar. The test gives F = 2.93 with 2 and 3 degrees of freedom. A gap this big or "
+            "bigger would "
             "turn up in about 20 studies of 100 if there were truly no difference. With only 6 rats, the test has "
-            "little power. So this is no proof that the diets are alike. The variance between rats is 38.9, and "
+            "little power. So this is no proof that the treatments are alike. The variance between rats is 38.9, and "
             "within a rat 32.5. So about 54 % of the leftover differences lies between rats. The readings of a rat "
             "are much alike. Counting them as 36 separate rats would make the p-value far too small. In a report, write it like this. \"Average "
-            "liver glycogen was 151 with glucose, against 140 with the control diet. A nested ANOVA with rats as "
+            "liver glycogen was 151 with compound 217, against 140 in the control group. A nested ANOVA with rats as "
             "units gave F = 2.93 (df 2 and 3, p = 0.197). This is no clear sign of a difference.\""
         ),
         references=("hurlbert1984", "sokal1995", "bates2015"),

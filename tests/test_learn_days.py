@@ -561,3 +561,185 @@ def test_lesson_tasks_are_asked_on_the_day_they_are_taught():
     do = " ".join(learn_days.UNITS["time_series"]["do"])
     assert f"sdata.show_lesson({cycles}), example 3 only" in do and "task 3" in do
     assert "find_dips" in learn.LESSONS[cycles - 1]["task"][2] or "dips" in learn.LESSONS[cycles - 1]["task"][2]
+
+
+# ---------------------------------------------------------------- the worked answers say what the programs print
+def _printed_by(code, folder, monkeypatch, capsys):
+    """What a program prints, on one line, with its names (to look at its tables and charts afterwards)."""
+    monkeypatch.chdir(folder)
+    capsys.readouterr()
+    names = {"__name__": "__main__"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        exec(compile(code, "<day code>", "exec"), names)
+    plt.close("all")
+    return " ".join(capsys.readouterr().out.split()), names
+
+
+# (unit, which answer, words of the answer, words of the printout that prove them)
+ANSWERS_WITH_NUMBERS = [
+    ("first_table", 0, "10 warm months", "Kept 10 of 36 rows"),
+    ("first_table", 0, "68.7 in Rainbridge and 32.4 in Sunnyvale. Frostby has no month that warm",
+     '"city": Rainbridge 68.67, Sunnyvale 32.43. The column'),
+    ("lesson9", 0, "180 rows, 90 for each shop", "Northgate 90, Southside 90"),
+    ("lesson11", 0, "Two cells stay empty", "2 cells stayed empty"),
+    ("tests_a", 0, "3.40 marks lower (95 % CI -6.82 to 0.009; p = 0.051)",
+     "no is 3.40 lower (95 % CI of the difference -6.82 to 0.00914"),
+    ("tests_b", 0, "53 of 115 pupils passed with breakfast and 25 of 65 without it", "no: no 40, yes 25 yes: no 62, yes 53"),
+    ("tests_b", 0, "V = 0.074 and p = 0.404", "Cramer's V = 0.0739"),
+    ("choose_test", 0, "Science is 6.89 higher (95 % CI -3.09 to 16.9, p = 0.164)", "-3.09 to 16.9"),
+    ("choose_test", 1, "7.94 hours, against 8 (p = 0.390)", "(p = 0.390)"),
+    ("lesson15", 0, "on average 6.88 degrees warmer than Rainbridge", "the average of Rainbridge is 6.88 lower"),
+    ("lesson15", 0, "Rainbridge 9.06 warmer than Frostby", "the average of Frostby is 9.06 lower"),
+    ("models_one", 0, "2.82 more marks for each extra hour (95 % CI 2.29 to 3.34)", '2.82 more "marks" (95 % CI 2.29 to 3.34)'),
+    ("models_kinds", 0, "0.950 times as many days absent (95 % CI 0.788 to 1.15, p = 0.592)",
+     "0.950 times as high (95 % CI 0.788 to 1.15)"),
+    ("models_mixed", 0, "About 27 %", "about 27 %"),
+    ("models_mixed", 0, "2.98 more marks (95 % CI 1.41 to 4.55)", '2.98 more "marks" (95 % CI 1.41 to 4.55)'),
+    ("lesson21", 0, "five pictures", "in five pictures"),
+    ("lesson17", 0, "silhouette 0.21", "no real structure"),
+    ("fitting", 0, "Cherria: b = -0.819", "b = -0.819"),
+    ("time_series", 0, "autocorrelation 0.97", "autocorrelation 0.966"),
+    ("time_series", 0, "0.0854 a year", "(0.0854 a year)"),
+    ("review_p21", 0, "p = 0.216", "(p = 0.216)"),
+    ("review_p21", 0, "1.33 (95 % CI 0.795 to 2.24)", "hazard ratio 1.33 (95 % CI 0.795 to 2.24)"),
+    ("review_p21", 0, "1.05 (1.03 to 1.08)", "hazard ratio 1.05 (95 % CI 1.03 to 1.08)"),
+    ("review_b21", 0, "Harvey-Collier test, p = 0.007", "(p = 0.007)"),
+    ("proj_tests", 0, "3.40 marks lower (95 % CI -6.82 to 0.009; p = 0.051)", "-6.82 to 0.00914"),
+    ("proj_tests", 0, "r = 0.24, p = 0.002", "r = 0.24"),
+    ("proj_model", 0, "3.21 more (95 % CI 1.04 to 5.38, p = 0.004)", '"marks" is 3.21 higher (95 % CI 1.04 to 5.38)'),
+    ("proj_model", 0, "2.82 marks alone, 2.44 in the model", '2.44 more "marks"'),
+    ("proj_model", 0, "2.82 marks alone", 'goes up by 2.82 for each 1 more "sleep"'),
+    ("proj_model", 0, "The model has 161 rows", "(161 rows)"),
+    ("bproj_a", 0, "49.7 marks on average with breakfast, 46.3 without", "no 46.29, yes 49.7"),
+    ("bproj_a", 0, "19 sleep cells are empty", '19 empty cells in "sleep" were skipped'),
+    ("bproj_b", 0, "(46.3 and 49.7)", "46.3 in no and 49.7 in yes"),
+    ("bproj_b", 0, "3.40, 95 % CI -0.009 to 6.82", "-6.82 to 0.00914"),
+    ("final_test", 1, "chi-square = 18.1, p < 0.0001", "chi-square = 18.1"),
+    ("final_test", 1, "the AIC drops by 16.1", "(by 16.1)"),
+]
+
+
+@pytest.mark.parametrize("unit, which, said, printed", ANSWERS_WITH_NUMBERS,
+                         ids=[f"{u}-{said[:25]}" for u, _, said, _ in ANSWERS_WITH_NUMBERS])
+def test_worked_answers_give_the_answer_that_is_printed(unit, which, said, printed, tmp_path, monkeypatch, capsys):
+    code, explain = learn_days.UNITS[unit]["solutions"][which]
+    assert said in explain
+    assert printed in _printed_by(code, tmp_path, monkeypatch, capsys)[0]
+
+
+def test_the_results_paragraph_of_the_project_has_the_numbers_of_the_whole_script(tmp_path, monkeypatch, capsys):
+    """Day 27 (the text) quotes what day 28 (the whole script) prints; the sign is turned, breakfast first."""
+    text = learn_days.UNITS["proj_text"]["solutions"][0][1]
+    printed, _ = _printed_by(learn_days.UNITS["proj_finish"]["solutions"][0][0], tmp_path, monkeypatch, capsys)
+    for said, shown in (("49.7 against 46.3", "46.3 in no and 49.7 in yes"), ("-0.009 to 6.82", "-6.82 to 0.00914"),
+                        ("p = 0.051", "(p = 0.051)"), ("(95 % CI 1.04 to 5.38, p = 0.004)", "3.21 higher (95 % CI 1.04 to 5.38)"),
+                        ("161 pupils", "(161 rows)"), ("12 schools", '12 groups in "school"')):
+        assert said in text and shown in printed, said
+
+
+def test_the_project_allows_for_the_schools_in_every_model():
+    for unit in ("proj_model", "proj_finish", "final_test"):
+        for code, _ in learn_days.UNITS[unit]["solutions"]:
+            for call in re.findall(r"table\.(?:explain|compare_models|check_model_of)\(.*?\)(?=\n|$)", code, re.S):
+                assert 'grouped_by="school"' in call, (unit, call)
+    for unit in ("proj_tests", "proj_text", "bproj_b"):
+        assert "12 schools" in learn_days.UNITS[unit]["solutions"][0][1], unit
+
+
+def test_the_small_project_keeps_every_mark(tmp_path, monkeypatch, capsys):
+    """Day 26 must average the same 180 marks as day 27 (it threw 19 of them away)."""
+    code = learn_days.UNITS["bproj_a"]["solutions"][0][0]
+    table = _printed_by(code, tmp_path, monkeypatch, capsys)[1]["table"]
+    assert len(table.as_pandas()) == 180
+
+
+def test_the_cities_are_compared_within_the_same_months():
+    """The cities of the weather table share their 12 months: matched, not independent."""
+    codes = [code for _, code in learn_days.all_code()]
+    for lesson in learn.LESSONS:
+        codes += [code for code, _ in lesson["solutions"]] + ["\n".join(c for c, _ in steps) for _, steps in lesson["parts"]]
+    compared = 0
+    for code in codes:
+        for call in re.findall(r"\.compare_[a-z_]+\([^\n]*", code):
+            if 'for_each_group_in="city"' in call:
+                assert 'matched_by="month"' in call, call
+                compared += 1
+            compared += '.compare_matched_columns("Sunnyvale"' in call
+    assert compared == 3
+
+
+def test_the_temperature_of_the_cities_is_not_compared_as_matched_columns():
+    """All 12 months rank the cities alike (Kendall's W = 1): with R, compare_matched_columns stops on that table."""
+    weather = sdata.table(sdata.get_example("weather")).as_pandas()
+    ranks = weather.pivot(index="month", columns="city", values="temperature").rank(axis=1)
+    assert len(ranks.drop_duplicates()) == 1
+    for code in (learn.LESSONS[13]["solutions"][1][0], learn_days.UNITS["lesson15"]["solutions"][0][0]):
+        assert "temperature" in code and "compare_matched_columns" not in code
+
+
+def test_panels_a_and_b_of_the_project_figure_share_a_label_and_no_legend_covers_the_dots():
+    code = learn_days.UNITS["proj_figures"]["solutions"][0][0]
+    assert code.count('.label_y("Mark (out of 100)")') == 2
+    assert "b.put_legend_at_bottom()" in code
+
+
+def test_the_tasks_of_lesson_14_are_set_once_and_after_their_examples():
+    first, second = (" ".join(learn_days.UNITS[u]["do"]) for u in ("tests_a", "tests_b"))
+    assert len(learn.LESSONS[13]["task"]) == 4
+    assert "do tasks 1 and 3 of the lesson" in first and "do tasks 2 and 4 of the lesson" in second
+    # task 2 needs matched measurements, which are example 8: a day of tests_b
+    assert "matched_by=" in learn.LESSONS[13]["solutions"][1][0] and "examples 4, 6, 7 and 8" in second
+    for do in (first, second):
+        assert "the lesson's tasks" not in do
+
+
+# ---------------------------------------------------------------- a plain install: each stop is announced
+class _NotInstalled:
+    """Makes the optional packages look as if they were not installed."""
+
+    PACKAGES = ("plotly", "xarray", "h5netcdf", "h5py", "sympy", "matplotlib_venn", "duckdb", "control")
+
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in self.PACKAGES:
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+
+
+@pytest.fixture
+def plain_install(monkeypatch):
+    import sys
+
+    from simplydata import _r
+
+    for name in [m for m in sys.modules if m.split(".")[0] in _NotInstalled.PACKAGES]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setattr(sys, "meta_path", [_NotInstalled(), *sys.meta_path])
+    monkeypatch.setattr(_r, "r_ready", lambda packages=(): False)
+    monkeypatch.setattr(_r, "_STATE", {"missing": "R", "error": "not installed"})
+
+
+def _examples_asked_for(do, n):
+    """The numbers of the examples of lesson n that a day asks for: every one, or those it names."""
+    named = re.search(rf"show_lesson\({n}\)?[^:]*?, examples? ([\d, ]+(?:(?:and|to) \d+)?)", do)
+    if not named:
+        return range(1, len(learn.LESSONS[n - 1]["parts"]) + 1)
+    numbers = [int(x) for x in re.findall(r"\d+", named[1])]
+    return range(numbers[0], numbers[-1] + 1) if " to " in named[1] else numbers
+
+
+@pytest.mark.parametrize("unit, n", [(u, n) for u, d in learn_days.UNITS.items() for n in d["lessons"]
+                                     if not u.startswith(("proj_", "bproj_"))])
+def test_a_plain_install_stops_only_where_the_day_says_so(unit, n, tmp_path, monkeypatch, plain_install):
+    """Without R and the extras, an example a day asks for may stop only if the day page names it and what it needs."""
+    do = " ".join(learn_days.UNITS[unit].get("do", [learn_days._lesson_do(n)]))
+    stops = {}
+    for i in _examples_asked_for(do, n):
+        try:
+            _run("\n".join(code for code, _ in learn.LESSONS[n - 1]["parts"][i - 1][1]), tmp_path, monkeypatch)
+        except sdata.SimplydataError as error:
+            stops[i] = str(error)
+    for i, message in stops.items():
+        extra = re.search(r"simplydata\[(?!r\])\w+\]", message)
+        needed = extra[0] if extra else "needs R"
+        said = re.search(rf"[Ee]xample {i}\b[^.]*? needs", do) and needed in do
+        assert said or (needed == "needs R" and learn_days.UNITS[unit].get("needs_r")), (unit, n, i, message)

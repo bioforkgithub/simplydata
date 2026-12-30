@@ -40,6 +40,9 @@ from .stat_tests import _label, _list_words, _num, _skipped_note
 from .summaries import _p_clause
 
 Z95 = 1.959963984540054
+# what a rate ratio of a count model with 0 cut off is about: exp(b) multiplies the average before the cut, not the
+# average of the counts above 0 (the second step of a hurdle model, and "counts above zero")
+AS_IF_ZERO = "the expected count (as if 0 could happen)"
 ZERO_OUTCOMES = ("counts with many zeros", "counts with many zeros that vary a lot", "counts in two steps",
                  "counts in two steps that vary a lot")
 MORE_OUTCOMES = ("ordered groups", "groups", "shares") + ZERO_OUTCOMES
@@ -275,7 +278,8 @@ def explain_more(words, step, column, outcome, pieces, model):
         for j in range(1, len(model["labels"])):
             print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
         cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(groups[:-1], groups[1:], fit["cuts"]))
-        print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}.")
+        print("Cut-points between the groups (log-odds, when every number column is 0 and every group column is at its "
+              f"baseline): {cuts}.")
         print(f"Method: proportional-odds (ordered logistic) regression, as R MASS::polr({formula}) (statsmodels "
               "OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. "
               f"Wald {level:g} % intervals and z-tests" + (" (statsmodels conf_int(alpha=), as R confint.default(level "
@@ -351,8 +355,9 @@ def _explain_ordered_gee(model, column, formula, variables):
     for j in range(1, len(model["labels"])):
         print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
     cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(names[:-1], names[1:], fit["cuts"]))
-    print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}. statsmodels gives them "
-          f"as the intercepts of the chance of a group above each cut-point, with the other sign.")
+    print("Cut-points between the groups (log-odds, when every number column is 0 and every group column is at its "
+          f"baseline): {cuts}. statsmodels gives them "
+          "as the intercepts of the chance of a group above each cut-point, with the other sign.")
     if corr == "exchangeable":
         print(f'Global odds ratio between rows of the same "{grouped_by}" group: {_num(fit["odds_ratio"])} (how much '
               "more likely two rows of a group are to be on the same side of a cut-point; 1 is no link). statsmodels "
@@ -398,9 +403,10 @@ def _explain_zeros(model, outcome, formula, variables, column, X, y, n):
         print(f"More than 0 or not (the first step, from {zero_names}; odds of a count above 0):")
         for j in range(1, len(zero_model["labels"])):
             print(_sentence(zero_model, j, fit["zero"][j], fit["zero_se"][j], "the odds of a count above 0")[0])
-        print("How many, when not zero (the second step; each rate ratio holds the other columns fixed):")
+        print("How many, when not zero (the second step; each rate ratio holds the other columns fixed, and is not the "
+              "ratio of the averages of the counts above 0):")
         for j in range(1, len(model["labels"])):
-            print(_sentence(model, j, fit["count"][j], fit["count_se"][j], "the expected count")[0])
+            print(_sentence(model, j, fit["count"][j], fit["count_se"][j], AS_IF_ZERO)[0])
     else:
         print(f'Explaining "{column}" from {variables} ({n} rows, {zeros} of them 0). A 0 can come two ways: an '
               "extra zero (where it could not happen at all) or a count that happened to be 0, so the model has "

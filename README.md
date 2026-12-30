@@ -46,7 +46,7 @@ packages and the bridge to it (rpy2), in one conda environment called `simplydat
 
 | | Light | Full |
 |---|---|---|
-| You need | Python 3.11 or newer | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
+| You need | Python 3.11, 3.12 or 3.13 (the tested versions; newer ones are not tested yet) | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
 | Download | 150 to 210 MB | 1.0 to 1.2 GB |
 | On disk | 0.7 to 0.8 GB | 3.1 GB (macOS) to 4.0 GB (Windows) |
 
@@ -85,7 +85,7 @@ table = sdata.get_example("marks")              # a practice table; yours: sdata
 table.show_first_rows()                                        # look at it
 table.keep_rows_where("subject", is_equal_to="Maths")          # one row for each child
 table.keep_rows_where("class", is_one_of=["A", "B"])           # the two classes to compare
-table.compare_averages_of("marks", for_each_group_in="class")  # a real difference, or chance?
+table.compare_averages_of("marks", for_each_group_in="class")  # how big is the difference?
 
 chart = table.start_chart()
 chart.draw_boxes(x="class", y="marks")
@@ -125,6 +125,7 @@ first sight.
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("marks")
 table.keep_rows_where("marks", is_above=50)
 ```
@@ -141,6 +142,7 @@ df[df["marks"] > 50]
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("trial")
 table.compare_averages_of("days", for_each_group_in="treatment")
 ```
@@ -161,6 +163,7 @@ res = stats.ttest_ind(a, b, equal_var=False)
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("weather")
 table.keep_columns("month", "city", "temperature")
 table.spread_into_columns(names_from="city", values_from="temperature")
@@ -455,7 +458,7 @@ words.
 
 ### pip
 
-**pip** (needs Python 3.11 or newer):
+**pip** (needs Python 3.11 or newer; 3.11, 3.12 and 3.13 are tested):
 
 ```
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
@@ -514,8 +517,13 @@ data" at the top of this page means the promises below, and automatic tests chec
   address. Everything else, R included, runs fully offline.
 - **Files are written only where you ask:** `table.save(...)`, `chart.save(...)`, `numbers.save(...)` and
   `save_as=`. R draws into nothing, never into an `Rplots.pdf`. `sdata.start_30_days()` keeps the dates of your
-  learning days in `.simplydata/progress.json` in your home folder (no data). Temporary files are deleted at once:
-  an SPSS file read from a web address, and R's own session folder when Python ends.
+  learning days in `.simplydata/progress.json` in your home folder (no data).
+- **A few jobs put a file with your data in a temporary place.** `chart.show_in_web_page()` in a script writes the page
+  to your computer's temporary folder and does not delete it: it prints where the file is, so that you can. Others are
+  deleted when the job is done: the unfinished file while `table.save()` writes (in a folder `.simplydata-...` beside the
+  target), a copy of the sheet while an Excel file is saved, an SPSS file read from a web address, parts of an SQL
+  query too big for the memory, and R's own session folder when Python ends.
+  [SECURITY.md](https://github.com/bioforkgithub/simplydata/blob/main/SECURITY.md) says where each one is.
 - **What simplydata prints goes to your own screen.** The list of packages at the end of a script names packages
   and versions only, never a value or a column name.
 - **Checked on every change.** [tests/test_privacy.py](https://github.com/bioforkgithub/simplydata/blob/main/tests/test_privacy.py)
@@ -672,9 +680,9 @@ What changed in each release is in [CHANGELOG.md](https://github.com/bioforkgith
 
 If simplydata helps your work, please cite the archived software:
 
-> bioforkgithub. simplydata: simple words for data science in Python. Zenodo. https://doi.org/10.5281/zenodo.24210045
+> Victor, M. P. (2026). simplydata: simple words for data science in Python. Zenodo. https://doi.org/10.5281/zenodo.24210045
 
-This DOI always points to the latest version; each release also has its own DOI on Zenodo. GitHub's "Cite this repository" button gives the same citation in other formats.
+This DOI always points to the latest version; each release also has its own DOI on Zenodo. GitHub's "Cite this repository" button names the same author, title and DOI, in other formats.
 
 ## Licence
 

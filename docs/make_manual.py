@@ -865,9 +865,11 @@ can write it up in a report or a paper.
 
 \section*{How this manual is built}
 \begin{description}[style=nextline,leftmargin=1.2em]
-  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that teach the whole
-    to start with simplydata in a day (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
-    the real chart and output it makes, and ends with tasks to try yourself.
+  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that get you
+    started with simplydata (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
+    the real chart and output it makes, and ends with tasks to try yourself. Where a line of an example ends with
+    ``Say in words \ldots'', stop and answer in your own words: it is there to think about, so it has no worked answer.
+    The tasks at the end of a lesson do.
   \item[{\hyperref[part:dictionary]{Part III: Dictionary of words}}] Every word, with what it does,
     its options, an example you can run and the library it uses underneath. It ends with
     \hyperref[maths:functions]{a complete list of the maths functions}.
@@ -898,7 +900,7 @@ will get.
 \unchapter{Install and first steps}{start:install}
 
 \section*{Install}
-Two sizes. \textbf{Light}: Python only (3.11 or newer), every word except the ones that need R;
+Two sizes. \textbf{Light}: Python only (3.11 to 3.13 are tested), every word except the ones that need R;
 a download of 150 to 210 MB, 0.7 to 0.8 GB on disk.
 \begin{lstlisting}[style=plain]
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
@@ -1441,9 +1443,13 @@ def underneath_entry(key: str):
     return TESTED.get(key)
 
 
+R_ITSELF = ("base", "stats", "utils", "methods", "graphics", "grDevices")  # come with R, so not named beside it
+
+
 def underneath_name(key: str) -> str:
-    """The one-line "Underneath" field as LaTeX: read from the tested code where the word has an entry
-    ("seaborn barplot()"), else the name from the tables above."""
+    """The one-line "Underneath" field as LaTeX: the packages of the tested code where the word has an entry
+    ("seaborn", "R (vegan)"), else the name from the tables above. Names only: the tested code also opens the table and
+    draws with other packages, so a list of its functions would put some behind the wrong package."""
     from simplydata._underneath import library_calls
 
     entry = underneath_entry(key)
@@ -1451,7 +1457,12 @@ def underneath_name(key: str) -> str:
         return rich(_underneath(key))
     if entry.compare == "none":
         return rich(entry.note)
-    parts = [esc(library) + " " + ", ".join(code(c) for c in calls) for library, calls in library_calls(entry) if calls]
+    parts = []
+    for library, calls in library_calls(entry):
+        packages = dict.fromkeys(c.split("::")[0] for c in calls if "::" in c)
+        packages = [p for p in packages if p not in R_ITSELF]
+        if calls:
+            parts.append(esc(library + (f" ({', '.join(packages)})" if packages else "")))
     return r" \textperiodcentered{} ".join(parts)
 
 

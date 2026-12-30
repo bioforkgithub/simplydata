@@ -433,7 +433,7 @@ TERMS: dict[str, Term] = {
     "Newcombe's interval": Term("An interval for the difference between two percents, built from the Wilson "
                                 "interval of each.", 6),
     "risk": Term("The share of people who have an event, such as 25 of 60 who died.", 6),
-    "risk difference": Term("One group's risk minus another's, in percentage points.", 6),
+    "risk difference": Term("One group's risk minus another's, in percentage points (15.0) or as a share (0.15).", 6),
     "risk ratio": Term("One group's risk divided by another's. A ratio of 1 means the same risk.", 6),
     "odds": Term("The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds "
                  "of 25 to 35.", 6),
@@ -998,8 +998,8 @@ TERMS: dict[str, Term] = {
                                      "not single people.", 15),
     "design effect": Term("How many times larger the squared wobble of an estimate is under a survey or cluster "
                           "design than under a simple random sample of the same size, so how many times as many rows "
-                          "the design needs. For clusters of one size it is 1 plus the cluster size minus 1, times "
-                          "the intraclass correlation.", 15),
+                          "the design needs. For clusters of one size: take 1 from the cluster size, multiply by the "
+                          "intraclass correlation, then add 1.", 15),
     "simple random sample": Term("A sample picked by chance alone, so that every row of the list has the same "
                                  "chance to be in it.", 15),
     "stratified random sample": Term("A sample picked by chance within each group of the list, so that every "

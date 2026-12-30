@@ -40,7 +40,7 @@ drawn with a fixed seed by [`docs/make_practice_tables.py`](docs/make_practice_t
 
 | data | source and citation | licence stated by the source |
 |---|---|---|
-| NIST StRD files (`nist/`: Norris, Michelso, Mavro, NumAcc4, Filip, Longley, Wampler1 to Wampler5, Rat42, Misra1a, BoxBOD, Roszman1) | National Institute of Standards and Technology, Statistical Reference Datasets, https://www.itl.nist.gov/div898/strd/ ; each file names its original source | Works of the US Government: public domain in the United States (17 U.S.C. 105); stored unchanged |
+| NIST StRD files (`nist/`: Norris, Michelso, Mavro, NumAcc4, Filip, Longley, Wampler1 to Wampler5, Rat42, Misra1a, BoxBOD, Roszman1, ENSO, MGH09, Thurber) | National Institute of Standards and Technology, Statistical Reference Datasets, https://www.itl.nist.gov/div898/strd/ ; each file names its original source | Works of the US Government: public domain in the United States (17 U.S.C. 105); stored unchanged |
 | `bliss.csv` | Bliss, C. I. (1935). Annals of Applied Biology 22, 134-167 | Published facts (1935), typed from the paper |
 | `rat_glycogen.csv` | Sokal, R. R. & Rohlf, F. J. (1981). Biometry, 2nd ed., Box 10.1 | 36 published numbers (facts), typed from the book |
 | `chest_sizes.csv` | Quetelet, A. (1846). Lettres sur la théorie des probabilités; Stigler, S. M. (1986). The History of Statistics | Published 1846 (public domain) |
@@ -50,6 +50,9 @@ drawn with a fixed seed by [`docs/make_practice_tables.py`](docs/make_practice_t
 | `flutd.csv` | Willeberg, P. (1977). Acta Veterinaria Scandinavica 18 (Suppl. 64) (the first example of R `epiR::epi.2by2`) | Published counts (facts) |
 | `down_syndrome.csv` | Selvin, S. (2004). Statistical Analysis of Epidemiologic Data, 3rd ed. (the example of R `epitools::ageadjust.direct`) | Published counts (facts) |
 | `crowder_seeds.csv` | Crowder, M. J. (1978). Applied Statistics 27, 34-37; the copy in the R package agridat (`crowder.seeds`) | Published counts (facts); agridat is MIT licensed |
+
+The tests store one file of their own, `tests/data/tone_r.wav`: ten made-up numbers, written as a sound file with the R
+package tuneR. The file is under the MIT licence, as the code is.
 
 Read from the installed R packages instead of stored (`validation/r_data.py`), because the copies came from GPL or
 LGPL packages: from R's datasets package (GPL-2 | GPL-3) sleep, anscombe, infert, stackloss, mtcars, swiss, iris,

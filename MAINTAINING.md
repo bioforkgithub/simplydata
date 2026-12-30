@@ -22,7 +22,8 @@ block the network on every run.
    the same pull request. Rebuild the manual, the dictionary and the 30-day guide
    (`python docs/make_manual.py`) so the PDFs match the release.
 3. After the merge, publish a release on GitHub with the tag `vX.Y.Z`.
-   `.github/workflows/publish.yml` then builds the package and uploads it to PyPI.
+   `.github/workflows/publish.yml` then builds the package and uploads it to PyPI. It stops before it builds when the tag
+   is not the version in `src/simplydata/__init__.py`.
 4. Release on conda-forge at the same time, with the same version. There is no conda-forge
    feedstock yet: the recipe is still in review (conda-forge/staged-recipes pull request
    #35769). Once the feedstock exists, the conda-forge bot will follow PyPI by itself: after
@@ -65,7 +66,7 @@ Open every pull request as a **draft** and mark it **ready for review** when the
 
 ## The supported version ranges
 
-Every dependency in `pyproject.toml` has a range such as `pandas>=2.2,<4`.
+Every dependency in `pyproject.toml` has a range such as `pandas>=3.0.6,<4`.
 
 - The **lower bound** is the oldest release that is tested.
   `.github/workflows/oldest-versions.yml` installs the oldest release each range allows (uv's
@@ -113,7 +114,7 @@ runs once a week instead of once per package:
 
 - **If all checks pass,** merge.
 - **If a major release breaks a word,** fix the word first (see below), in the same pull request or a new one.
-  A major release may also need a range widened by hand (for example `pandas>=2.2,<4` to `pandas>=2.2,<5`).
+  A major release may also need a range widened by hand (for example `pandas>=3.0.6,<4` to `pandas>=3.0.6,<5`).
 
 ## How to fix a broken word
 

@@ -54,8 +54,8 @@ def _datasets(Dataset):
                 "US Government measurements (public domain). " + r_copy,
                 "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LakeHuron.html"),
         Dataset("rat liver glycogen", "rat_glycogen.csv",
-                "glycogen in the livers of 6 rats, 2 on each of 3 treatments (control, glucose, glucose and "
-                "fructose), 3 preparations per liver and 2 readings per preparation (36 rows)",
+                "glycogen in the livers of 6 rats, 2 on each of 3 treatments (control, compound 217, "
+                "compound 217 with sugar), 3 preparations per liver and 2 readings per preparation (36 rows)",
                 "Sokal, R. R. & Rohlf, F. J. (1981). Biometry, 2nd ed. Freeman, Box 10.1 (nested ANOVA: treatments "
                 "SS 1557.56 on 2 df, rats within treatments SS 797.67 on 3 df, F = 2.929); the same analysis in "
                 "Crawley, M. J. (2007). The R Book. Wiley, chapter 11.",

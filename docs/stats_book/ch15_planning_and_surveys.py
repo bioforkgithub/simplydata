@@ -786,8 +786,8 @@ ENTRIES = [
         terms=("randomisation list", "permuted block", "stratified randomisation", "allocation concealment"),
         further=(
             "In a fair trial, chance decides who gets the new treatment. Then the two groups start out alike, apart "
-            "from luck. Then a gap at the end comes from the treatment or from chance, and the test says how "
-            "likely chance is.",
+            "from luck. Then a gap at the end comes from the treatment or from chance. The test says how often "
+            "chance alone would give a gap this big or bigger.",
             "The list must be made before the first person joins. If staff choose, they may give the new drug to "
             "the people they think will do well.",
             "Blocks keep the groups the same size along the way. But if every block has four places, a nurse can "
@@ -893,7 +893,8 @@ ENTRIES = [
             "plots in 3 blocks. Irrigation, dry or wet, goes on whole plots. The three varieties go on the parts of "
             "each whole plot. So each block has 2 whole plots, each split into 3. Work through the plots in the "
             "order of \"whole plot\". Analyse the yields with table.explain, grouped_by= the whole plot, and the "
-            "block in using= (chapter 12). Then irrigation is tested against the whole plots, and variety against "
+            "block in using= (chapter 12). With so few whole plots, add p_value_by=\"satterthwaite\". Then "
+            "irrigation is tested against the whole plots, and variety against "
             "their parts. With only 3 blocks, the test of irrigation rests on 6 whole plots. So it has little "
             "power. More blocks would help. The book shows only the notes; the word gives back the table. In a report, write "
             "it like this. \"Irrigation was applied to whole plots in 3 randomised blocks. The three varieties "
@@ -975,8 +976,9 @@ ENTRIES = [
         question="A sample of 200 schools was drawn by school type, with weights. What is the average score of all "
                  "the schools?",
         idea=(
-            "Many surveys do not pick rows with equal chances. The table \"sampled_schools\" holds 200 schools "
-            "drawn by school type. Each type got its own share of the sample. A school's weight says how many "
+            "Many surveys do not pick rows with equal chances. The table \"sampled_schools\" holds 200 made-up "
+            "schools drawn by school type. Each type got its own share of the sample. A school's weight says how "
+            "many "
             "schools of the population it stands for. A school with weight 20 stands for 20 schools. An average "
             "of the rows would let each type count by its share of the sample, not of the population. Weights fix "
             "the estimate. The plan of the survey also changes the wobble. Strata, drawn on their own, usually make "
@@ -1118,8 +1120,9 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of after use_survey_design()",
               "underneath:table.compare_counts_of after use_survey_design()"),
         reading=(
-            "The estimated difference in the population, yes minus no, is -10.14. In this estimate, schools with "
-            "an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative number means lower. The "
+            "The estimated difference in the population, yes minus no, is -10.14. In these made-up data, schools "
+            "with an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative "
+            "number means lower. The "
             "95 % interval runs from -36.3 to 16.02, so it holds 0. Say the two groups had the same average in the "
             "population. Then a gap this big or bigger would turn up in about 45 studies of 100 (p = 0.446). "
             "So the data cannot tell whether awards go with higher or lower scores. That is not proof of no "

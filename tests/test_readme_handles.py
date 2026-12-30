@@ -299,6 +299,8 @@ def test_the_readme_comparison_shows_the_tested_same_underneath_code():
     assert len(blocks) == 6
     entries = [e for e in UNDERNEATH.values() if not e.option]
     for ours, theirs in zip(blocks[::2], blocks[1::2]):
+        first, ours = ours.strip().split("\n", 1)
+        assert first == "import simplydata as sdata"  # each box runs when it is copied alone
         word = re.search(r"\.(\w+)\(", ours.strip().splitlines()[-1]).group(1)
         entry = next(e for e in entries if e.word == f"table.{word}" and
                      all(line.strip() in e.ours for line in ours.strip().splitlines()))

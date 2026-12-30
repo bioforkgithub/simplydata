@@ -35,7 +35,7 @@ def _pattern(word, call, data, note):
             chart = sdata.chart(sdata.get_example("{data}"))
             chart.{call}
 ''', compare="none", note=note + " The patterns are pixels, which chart_facts does not compare; "
-                      "tests/test_mpl_gallery_batch_4_charts.py checks the colour of every pattern, and the "
+                      "simplydata's own tests check the colour of every pattern, and the "
                       "reliability study compares it with matplotlib's on real data.")
 
 

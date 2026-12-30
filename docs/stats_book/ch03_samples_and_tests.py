@@ -78,7 +78,7 @@ ENTRIES = [
         title="A range of likely values for any summary: the bootstrap confidence interval",
         question="How sure can I be of a median, a standard deviation or another summary?",
         idea=(
-            "The last entry had a rule for the wobble of an average. Most other summaries have no simple rule. The "
+            "The previous entry had a rule for the wobble of an average. Most other summaries have no simple rule. The "
             "median and the standard deviation are two of them. The bootstrap finds the wobble by trying. It treats "
             "your rows, a sample drawn at random, as a small copy of the population. It draws rows from them at "
             "random, as many as you have. A row can be drawn twice, or not at all. Each such draw is a resample. "
@@ -114,7 +114,7 @@ ENTRIES = [
             "from 39 to 67. Each class has only 6 children, so the intervals are wide. Even so, the note warns that "
             "with fewer than 20 values they are often too narrow. Overlapping intervals do not show that the classes "
             "are alike. Chapter 5 compares several groups with a test. The second part gives the average of all 18 "
-            "marks: 62.78, from 55 to 69.67. The t interval of the last entry ran from 54.69 to 70.87, so the two "
+            "marks: 62.78, from 55 to 69.67. The t interval of the previous entry ran from 54.69 to 70.87, so the two "
             "roughly agree. The third part gives the standard deviation: 16.26, from 12.3 to 21.92. That interval is "
             "not the same width on both sides of 16.26: it reaches further up than down. The method line names the "
             "seed, so a reader can repeat it. In a report, write: \"The median mark of class A was 73.5 (95 % BCa "
@@ -207,7 +207,7 @@ ENTRIES = [
         question="Are the averages of several columns, together, equal to the numbers I chose?",
         idea=(
             "A school wants its pupils to average 60 marks and 8 hours of sleep. You could test each column on its "
-            "own, as in the last entry. But each test is a chance of a false alarm: a small p-value when nothing is "
+            "own, as in the previous entry. But each test is a chance of a false alarm: a small p-value when nothing is "
             "there. Two tests give two such chances. And the columns may be linked, as when pupils who sleep more also "
             "score more. Hotelling's T-squared test asks one question about all the columns at once. Are the averages, "
             "together, the numbers given? It is the t-test for several columns. It measures how far the averages lie "
@@ -240,7 +240,8 @@ ENTRIES = [
             "it is 81.9, with 2 and 159 degrees of freedom. The p-value is below 0.0001. So the two averages, "
             "together, are far from 60 and 8. The next lines say what T-squared is and name the method. The last "
             "line gives the interval of each average on its own. Marks run from 47.2 to 50.6, far below 60. Sleep "
-            "runs from 7.79 to 8.08, which holds 8. So the marks drive the result. The joint test does not say "
+            "runs from 7.79 to 8.08, which holds 8. So the marks drive the result. The pupils come from 12 schools, "
+            "which this example leaves out (chapter 12). The joint test does not say "
             "which column is off; the intervals do. In a report, write: \"Together, the average marks and sleep "
             "differed from 60 and 8 (one-sample Hotelling's T-squared = 165, F = 81.9, df = 2 and 159, "
             "p < 0.0001).\""
@@ -303,7 +304,8 @@ ENTRIES = [
             "not far above 0.05. Line 3 names the test and the interval. The second part changes only the interval. "
             "Wilson's runs from 36.3 % to 50.6 %, a little narrower. The p-value stays 0.086, because the test is "
             "still the exact one. The third part uses the formula, the z-test: z = -1.79 and p = 0.074. With 180 "
-            "pupils it comes close to the exact test. In a report, write: \"43.3 % of pupils passed (78 of 180; 95 % "
+            "pupils it comes close to the exact test. The pupils come from 12 schools; this example leaves that out "
+            "(chapter 12). In a report, write: \"43.3 % of pupils passed (78 of 180; 95 % "
             "CI 36.0 % to 50.9 %, Clopper-Pearson); exact binomial test against 50 %, p = 0.086.\""
         ),
         references=("clopper1934", "wilson1927", "agresti1998", "brown2001"),
@@ -420,8 +422,9 @@ ENTRIES = [
             "p-value 0.227. So the shape, tails included, does not argue against a bell shape. The next part tests the "
             "skewness of all 54 marks of the table \"marks\". z is -0.793, and p = 0.428. The minus sign means the "
             "long side is on the left: a few marks trail off towards low values, as the Q-Q plot of chapter 2 showed. "
-            "But a lean this small is common by chance. The note warns that each child has 3 rows. So the 54 marks are "
-            "not 54 separate children, and the p-value may be off. The number after the note is that p-value again, "
+            "But a lean this small is common by chance. The note warns that each child has 3 rows. So the 54 marks "
+            "are not 54 separate children, and the p-value may be off. Its \"lesson 14\" is a lesson inside "
+            "simplydata; sdata.show_lesson(14) prints it. The number after the note is that p-value again, "
             "read from the result table. The kurtosis test gives z = -0.483 and p = 0.629. The test finds no clear "
             "sign of heavier or lighter tails. Before a report, keep one row for each child and test again. Then "
             "write, with your own numbers: \"The marks showed no clear skewness (D'Agostino's test, z = ..., p = "
@@ -602,7 +605,8 @@ ENTRIES = [
             "72. Cohen's w is 0.0794. That is below 0.1, the usual mark of a small gap. Its interval runs from 0 to "
             "0.225. The p-value is 0.287, so chance explains the gap well. The test line gives chi-square = 1.13, with "
             "1 degree of freedom. The G-test gives G = 1.15 and p = 0.284, nearly the same. The number below is that "
-            "p-value, read from the result table. The last part fits a Poisson distribution to the days absent. The "
+            "p-value, read from the result table. The pupils come from 12 schools; this example leaves that out "
+            "(chapter 12). The last part fits a Poisson distribution to the days absent. The "
             "Poisson is a family for counts of events. Its fitted average is 3.09 days. Then come the counts of each "
             "number of days, next to the counts the Poisson expects. For 3 days, 29 were seen and 40.3 expected. The "
             "p-value is 0.008, so the Poisson does not fit these counts well. The test has 9 degrees of freedom: 11 "

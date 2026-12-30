@@ -355,7 +355,7 @@ ENTRIES = [
             "Say the classes truly did not differ. Then a gap this big or bigger would turn up among the two "
             "comparisons in about 5 studies of 100 (adjusted p = 0.048). Red minus blue is 1.36 (95 % CI -2.19 to "
             "4.92, adjusted p = 0.597). The output says how to put another group first. The last part keeps the row "
-            "of green minus blue as a table. Compare this with the last entry. There, the same pair was one of "
+            "of green minus blue as a table. Compare this with the previous entry. There, the same pair was one of "
             "three comparisons, and its p was above 0.05. Fewer comparisons give a smaller p for the same gap. That "
             "is why the "
             "choice must come before the data. In a report, write: \"With hours held fixed, green scored 3.58 marks "
@@ -508,13 +508,13 @@ ENTRIES = [
                  "column change the chance of yes?",
         idea=(
             "Take 189 babies born in one hospital. A model explains each baby's weight from the mother's weight and "
-            "whether she smoked. The last entry gave its model averages as a table. with_picture=True on "
+            "whether she smoked. The previous entry gave its model averages as a table. with_picture=True on "
             "find_model_averages_of draws them. With over_range_of=, it draws the line of model averages. Around it "
             "lies a confidence band (chapter 7). for_each_group_in= gives one line and band for each group. Without "
             "over_range_of=, it draws a dot for each group, with an interval bar. R emmeans gives the numbers, so "
             "chart and table agree. The band is on the scale of the outcome, grams here. For a yes-or-no outcome, it "
             "is a chance. Each line runs over the whole range of the number column. So check that each group has rows "
-            "along that range. A second picture asks how much a column moves the chance of yes. explain with "
+            "along that range. Another picture asks how much a column moves the chance of yes. explain with "
             "show=\"changes in chance\" finds it for each row. For a group column, it is the chance in the group "
             "minus that in the first group. For a number column, it is the change per one unit. Then it averages "
             "them. This average change in chance is what textbooks call the average marginal effect. draw_forest_plot "
@@ -529,7 +529,7 @@ ENTRIES = [
             "The outcome is yes or no, and you want to show how much each column changes the chance.",
         ),
         not_when=(
-            "You want the numbers themselves. Leave out with_picture= for the table (last entry, this chapter).",
+            "You want the numbers themselves. Leave out with_picture= for the table (previous entry, this chapter).",
             "You want the gaps between groups, not the averages. Leave out with_picture=, and use comparing= (this "
             "chapter).",
             "A group has no rows over part of the range. Its line there rests on the other groups. Keep only the "
@@ -542,17 +542,19 @@ ENTRIES = [
               "weight, one line for smokers and one for non-smokers, and the forest plot of the change in the "
               "chance of a low birth weight, read back from the charts",),
         reading=(
-            "The code reads \"birthwt\" from R. The first picture models birth weight in grams on the mother's weight "
+            "The code reads \"birthwt\" from R. The picture with two lines models birth weight in grams on the "
+            "mother's weight "
             "in pounds and smoke. keep_rows_where keeps the non-smokers' range, 85 to 241 pounds. That leaves 187 "
             "births. Smokers there weigh 85 to 235 pounds. For non-smokers at 85 pounds, the model expects 2867 grams "
             "(95 % CI 2658 to 3075). At 241 pounds, it is 3509 (95 % CI 3099 to 3919). The smokers' line lies 268 "
-            "grams lower. The second picture comes from a separate yes-or-no model of all 189 births. Its outcome, "
+            "grams lower. The picture with dots and bars comes from a separate yes-or-no model of all 189 births. "
+            "Its outcome, "
             "low, is a birth weight under 2500 grams. Keep each mother's own weight. Her chance if she smoked, minus "
             "her chance if not, averages 14.3 percentage points (95 % CI 0.741 to 27.9). Say smoking truly made no "
             "difference. Then a change this big or bigger would turn up in about 4 studies of 100 (p = 0.039). The "
             "plain gap is 15.3 points (30 of 74 against 29 of 115). Each extra pound went with a change in chance of "
-            "-0.271 percentage points (95 % CI -0.504 to -0.0380; p = 0.023). Its dot sits near 0: a pound is a small "
-            "step. In a report, write it like this. \"Allowing for the mother's weight, smoking went with a 14.3 "
+            "-0.271 percentage points (95 % CI -0.504 to -0.0380; p = 0.023). In a report, write it like this. "
+            "\"Allowing for the mother's weight, smoking went with a 14.3 "
             "percentage points higher chance of a low birth weight. This is the average change in chance (95 % CI "
             "0.741 to 27.9; p = 0.039).\""
         ),
@@ -611,11 +613,11 @@ ENTRIES = [
             "24 averages from breakfast, each weighted by its count. Pupils who eat breakfast score 3.40 marks "
             "higher (95 % CI -2.12 to 8.93). That is the same gap as from the 180 pupils one by one, because each "
             "average counts as much as its pupils. Say breakfast truly made no difference. Then a gap this big or "
-            "bigger would turn up in about 22 studies of 100 (p = 0.215). So there is no clear sign of a gap here. "
+            "bigger would turn up in about 21 studies of 100 (p = 0.215). So there is no clear sign of a gap here. "
             "The interval is wide because it rests on how far the 24 averages lie from the model. Those distances "
             "hold the big differences between schools. The weights line says that these are precision weights, as "
             "R lm(weights = count) uses them. In a report, write: \"Each group average was weighted by its number "
-            "of pupils. Pupils who ate breakfast scored 3.40 marks more (95 % CI -2.12 to 8.93, p = 0.22).\""
+            "of pupils. Pupils who ate breakfast scored 3.40 marks more (95 % CI -2.12 to 8.93, p = 0.21).\""
         ),
         references=("aitken1936",),
         terms=("weighted least squares", "precision weight"),
@@ -929,8 +931,10 @@ ENTRIES = [
             "called REML. The answer gives the "
             "effective degrees of freedom of the curve. A value near 1 means a straight line. Larger values mean "
             "more bends. A test asks if the curve is flat. Some columns go round in a circle, such as month of the "
-            "year. December is next to January. repeats_every=12 makes the end of the curve join its start. The "
-            "curve is best read from a picture, and the output says how to draw it."
+            "year. December is next to January. repeats_every=12 makes the end of the curve join its start. Such a "
+            "curve cannot be a straight line: its simplest shape is flat, with a value near 0. A picture helps. "
+            "draw_smooth_line() (chapter 7) gives a rough idea, but it is another smoother and leaves out the other "
+            "columns."
         ),
         use_when=(
             "A number column has a curved link with the outcome, of unknown shape.",
@@ -942,7 +946,7 @@ ENTRIES = [
             "You want a curve with a fixed number of bends, as in a planned analysis. Use with_knots= (this "
             "chapter).",
             "The curve has a known formula, such as growth that levels off. Use table.fit_curve (chapter 7).",
-            "You only want a smooth line on a chart. Use table.fit_line (chapter 7) or a smooth line on the chart.",
+            "You only want a smooth line on a chart. Use draw_smooth_line() (chapter 7).",
             "The rows are a time series and you want trend and season. Use table.add_trend_and_season (chapter "
             "18).",
         ),
@@ -950,7 +954,7 @@ ENTRIES = [
         reading=(
             "The practice table \"weather\" has the temperature of each month in three cities: 36 rows. The month "
             "number goes round from 1 to 12. This small model leaves out the city. The curve has 2.65 effective "
-            "degrees of freedom: more than a straight line, with a few gentle bends. Is the curve flat? F = 2.99. If "
+            "degrees of freedom, where 0 would be flat: it has a few gentle bends. Is the curve flat? F = 2.99. If "
             "month truly made no difference, a curve this far from flat would turn up in about 1 study in 10000 (p "
             "= 0.0001). The next line says how the ends join: at 0.5 and 12.5, one cycle of 12 apart. So December "
             "leads smoothly into January. The model explains 45.1 % of the differences in temperature. Textbooks "

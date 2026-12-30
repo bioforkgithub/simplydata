@@ -395,7 +395,7 @@ def test_install_hints(tmp_path, monkeypatch):
     (tmp_path / "a.sav").write_bytes(b"x")
     monkeypatch.setitem(sys.modules, "docx", None)
     monkeypatch.setitem(sys.modules, "pyreadstat", None)
-    with pytest.raises(SimplydataError, match=r"pip install simplydata\[files\]"):
+    with pytest.raises(SimplydataError, match=r'pip install "simplydata\[files\]"'):
         sdata.table(tmp_path / "a.docx")
     with pytest.raises(SimplydataError, match=r"needs pyreadstat"):
         sdata.table(tmp_path / "a.sav")

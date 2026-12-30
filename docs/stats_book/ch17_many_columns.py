@@ -206,7 +206,7 @@ ENTRIES = [
               "table.find_hidden_factors_behind rotation=", "table.find_hidden_factors_behind test_method="),
         checklist=("Y06", "Q11"),
         title="Hidden factors behind many columns: exploratory factor analysis",
-        question="Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores?",
+        question="Nine tests were given to 301 made-up pupils. Do a few hidden abilities lie behind the nine scores?",
         idea=(
             "Say pupils who do well in one word test also do well in two others. Perhaps one hidden skill lies "
             "behind all three. Factor analysis looks for such hidden factors. A hidden factor here is something, such "
@@ -274,7 +274,7 @@ ENTRIES = [
         title="Checking a model of hidden factors: confirmatory factor analysis and structural equation models",
         question="I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree?",
         idea=(
-            "The factor analysis of the last entry searched for factors. Here you say beforehand which column goes "
+            "The factor analysis of the previous entry searched for factors. Here you say beforehand which column goes "
             "with which factor. This is confirmatory factor analysis. measured_by= takes a dictionary: each "
             "factor's name, and its columns. The model lets each column load only on its own factor. simplydata fits "
             "it with lavaan, an R package, by maximum likelihood. Then it asks how well the model matches the "
@@ -318,7 +318,7 @@ ENTRIES = [
         terms=("confirmatory factor analysis", "structural equation model", "CFI", "TLI", "RMSEA", "SRMR",
                "modification index"),
         further=(
-            "In the last entry, you went looking for groups of marks. Here you come with a plan. You say: these "
+            "In the previous entry, you went looking for groups of marks. Here you come with a plan. You say: these "
             "three marks show one gift, and those three show another.",
             "Then you check the plan against the marks. Do the marks you put together really rise and fall "
             "together? Do the others stay apart?",
@@ -900,8 +900,8 @@ ENTRIES = [
             "This code uses the meadow plots again. Plants are real amounts, so Bray-Curtis on raw counts suits "
             "them. ANOSIM R is 0.555 for grazed against ungrazed plots. Say the two kinds of plot did not differ. "
             "Then an R this big would turn up in at most about 1 of 1000 studies (p = 0.001). The spread check is "
-            "the one of the last entry, with p = 0.124. So the data cannot tell whether the spreads differ. "
-            "PERMANOVA gave the same answer in the last entry. The note about totals comes once for each line of "
+            "the one of the previous entry, with p = 0.124. So the data cannot tell whether the spreads differ. "
+            "PERMANOVA gave the same answer in the previous entry. The note about totals comes once for each line of "
             "code; for plants, raw counts are right. SIMPER then lists the plants that add most to the "
             "Bray-Curtis difference. Clover adds most (0.085), then thistle (0.062) and daisy (0.059). Each has "
             "a p-value from shuffles. But SIMPER mixes a difference with how variable a plant is. So read the "
@@ -1024,8 +1024,8 @@ ENTRIES = [
             "differ mostly between sites. The shuffles treat the 24 samples as independent, so these p-values "
             "are too small. simplydata cannot yet shuffle within sites. So read the 33.7 % as a description: "
             "it largely says that the sites differ. In a report, write it like this. \"Temperature and salinity explained "
-            "33.7 % of the variation in gene make-up (RDA on Hellinger-transformed counts, adjusted R squared; "
-            "p = 0.001, 999 shuffles).\""
+            "33.7 % of the variation in gene make-up (RDA on Hellinger-transformed counts, adjusted R squared). The "
+            "24 samples came from only four sites, so this is a description, without a p-value.\""
         ),
         references=("legendre1999", "legendre2001", "terbraak1986", "peresneto2006"),
         terms=("redundancy analysis", "Hellinger transformation", "canonical correspondence analysis"),

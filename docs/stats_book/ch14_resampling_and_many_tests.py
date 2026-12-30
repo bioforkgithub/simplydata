@@ -172,7 +172,9 @@ ENTRIES = [
               'underneath:table.combine_studies p_values= with test_method="stouffer"'),
         reading=(
             "The table is made up. Six small, separate trials of the same medicine each gave only a one-sided "
-            "p-value. Each asked whether the medicine helps. None is small enough at the usual 5 % level on its own. Fisher's method gives a "
+            "p-value. Each asked whether the medicine helps. None is small enough at the usual 5 % level on its own. "
+            "Both methods are shown here to compare them. In your own work, choose one before you see the p-values, "
+            "not the one with the smaller answer. Fisher's method gives a "
             "combined p = 0.009, with a chi-square of 26.4. Say none of the six effects were real. Then "
             "p-values this small together would turn up in about 1 study of 100. Stouffer's method gives p = 0.002, "
             "with z = 2.93. That is smaller still. All six trials lean the same way, each by a little. Stouffer's "
@@ -276,14 +278,14 @@ ENTRIES = [
             "Chapter 4 shuffled group labels to test two averages. The same idea works for other designs. What "
             "gets shuffled depends on what would be fair if nothing were going on. For matched rows, such as two "
             "marks of the same child, simplydata swaps the two values within each row at random. That flips the "
-            "sign of the row's change. It works out the average change again, 9999 times. The p-value is the share "
-            "of shuffled average changes at least as far from 0 as the real one. This is fair when, with no true "
+            "sign of the row's change. It works out the average change again, 9999 times. It counts the shuffled "
+            "changes at least as far out as the real one, on the same side. The p-value is twice that share. This is "
+            "fair when, with no true "
             "change, a change up is as likely as the same change down. For a correlation, simplydata shuffles one "
-            "column against the other. Each shuffle breaks any link, and gives a new r. The p-value is the share "
-            "of shuffled r at least as far from 0 as the real one. This tests that the columns are unlinked in "
+            "column against the other. Each shuffle breaks any link, and gives a new r. The p-value is found in the "
+            "same way. This tests that the columns are unlinked in "
             "every way, not only that r is 0. In every shuffling test, the real data count as one of the shuffles, "
-            "so the p-value is never 0. simplydata looks at each side on its own and doubles the smaller share. So "
-            "with 9999 shuffles, the smallest p-value is 0.0002, twice 1 in 10,000."
+            "so the p-value is never 0. With 9999 shuffles, the smallest p-value is 0.0002, twice 1 in 10,000."
         ),
         use_when=(
             "The same people or things were measured twice, and you doubt the t distribution fits, such as with "
@@ -657,21 +659,29 @@ ENTRIES = [
             "(this chapter).",
             "You want to show that the new treatment is better. Use a one-sided test, sides=1, in "
             "table.compare_risks (chapter 6).",
+            "People were followed for different lengths of time. Shares of deaths are then not fair to compare. Set "
+            "the margin for the hazard ratio instead, and read its interval from table.explain_survival (chapter "
+            "11).",
             "The groups are small, or the risks are near 0 or 100 %. The Wald test used here is then too "
             "generous; check the margin against Newcombe's interval of table.compare_risks (chapter 6).",
         ),
         code=("underneath:table.compare_risks same_within=, not_higher=",),
         reading=(
-            "25 of 60 patients died on the new medicine: 41.7 %. On usual care, 34 of 60 died: 56.7 %. Say the "
-            "trial team set the margin at 5 percentage points before the trial. The second line says how simplydata "
-            "reads same_within=5 for risks. The risk difference is -15.0 points: fewer deaths on the new medicine. "
-            "The one-sided 95 % interval reaches at most -0.157 percentage points. That is well below the margin "
-            "of 5. So the new medicine is not worse by more than 5 points. Say its risk were truly higher by 5 "
+            "25 of 60 patients died on the new medicine: 41.7 %. On usual care, 34 of 60 died: 56.7 %. "
+            "Shares of "
+            "deaths may be compared like this only when all patients were followed equally long. That is not so in "
+            "this table: the other 61 were last seen at different times. So take the example as a pattern for the "
+            "code, not as a finding. table.explain_survival (chapter 11) handles such data. Say the trial team set the margin at "
+            "5 percentage points before the trial. The second line says how simplydata "
+            "reads same_within=5 for risks. The risk difference is -15.0 points. The one-sided 95 % interval reaches "
+            "at most -0.157 percentage points. That is well below the margin "
+            "of 5. With equal follow-up, this would show that the new medicine is not worse by more than 5 points. "
+            "Say its risk were truly higher by 5 "
             "points or more. Then a difference this far from that would turn up in about 1 study of 100 (p = "
-            "0.013). That p-value also passes the stricter level that agencies use. The upper limit is below 0 as "
-            "well, so the data even favour the new medicine. But better was not the question chosen beforehand. "
-            "The method line names the one-sided Wald z-test. In a report, write it like this. \"The risk of death "
-            "was 41.7 % with the new medicine and 56.7 % with usual care. The new medicine was non-inferior within "
+            "0.013). That p-value also passes the stricter level that agencies use. The method line names the "
+            "one-sided Wald z-test. In a report of a trial with equal follow-up, write it like this. \"All patients "
+            "were followed for the full period. The risk of death was 41.7 % with the new medicine and 56.7 % with "
+            "usual care. The new medicine was non-inferior within "
             "a margin of 5 percentage points (p = 0.013).\""
         ),
         references=("walker2011", "schuirmann1987", "newcombe1998", "ich_e9"),
@@ -720,7 +730,8 @@ ENTRIES = [
         reading=(
             "This is the example of chapter 12, read now for the decision. The test tablet gives 94.74 % of the "
             "reference level, as a ratio of geometric means. Its 90 % interval runs from 88.18 % to 101.80 %. Both "
-            "ends lie inside 80.00 % to 125.00 %. So, for the AUC, the two tablets are bioequivalent. A full study "
+            "ends lie inside 80.00 % to 125.00 %. So, for the AUC, the two made-up tablets are bioequivalent. A full "
+            "study "
             "would check Cmax in the same way. The within-subject CV is 12.39 %. A larger CV would need more "
             "volunteers to fit the interval inside the limits. Note that the interval includes 100 %. A usual test "
             "would find no clear difference. That alone would prove nothing. What counts is that the whole "

@@ -132,7 +132,7 @@ ENTRIES = [
              "Axes3D.contourf on the top face (zdir=\"z\", offset= the highest z), the front face (zdir=\"y\", "
              "offset= the lowest y) and the right face (zdir=\"x\", offset= the highest x), with one colour scale "
              "and its bar. chart_facts reads no filled level bands thrown onto the faces of a 3D box, so nothing is "
-             "compared here; tests/test_mpl_gallery_batches_5_6.py checks the three filled sets.",
+             "compared here; simplydata's own tests check the three filled sets.",
     ),
     # ------------------------------------------------------------------ flow arrows
     Entry(
@@ -435,7 +435,7 @@ ENTRIES = [
         compare="none",
         note="matplotlib tripcolor(shading=\"gouraud\"): the colour is blended across each triangle from its three "
              "corners, instead of one colour per triangle. The blend is only in the pixels, which chart_facts does "
-             "not compare; tests/test_mpl_gallery_batches_5_6.py checks that the blended mesh is drawn.",
+             "not compare; simplydata's own tests check that the blended mesh is drawn.",
     ),
     # ------------------------------------------------------------------ Sankey
     Entry(
@@ -685,7 +685,7 @@ ENTRIES = [
         compare="none",
         note="matplotlib Axes3D.set_proj_type(\"ortho\") after view_init(elev=20, azim=30): the chart is drawn as "
              "seen from very far away, so lines that are parallel stay parallel. The perspective is a setting of the "
-             "drawing that chart_facts does not read; tests/test_mpl_gallery_batches_5_6.py checks it.",
+             "drawing that chart_facts does not read; simplydata's own tests check it.",
     ),
     Entry(
         word="write_note",
@@ -831,7 +831,7 @@ ENTRIES = [
              "Circle patches with no axes. simplydata places the circles itself, as the gallery's packed-bubble "
              "example does (matplotlib has no packing call): biggest first, each touching one already placed, at "
              "the free place nearest the middle, tried at 36 angles round every placed circle. There is no "
-             "library call to compare with; tests/test_mpl_gallery_batches_5_6.py checks the areas and that no "
+             "library call to compare with; simplydata's own tests check the areas and that no "
              "circles overlap.",
     ),
     Entry(

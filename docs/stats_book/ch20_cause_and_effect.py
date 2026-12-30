@@ -49,7 +49,7 @@ ENTRIES = [
             "The E-value says how strong it would need to be. Difference-in-differences or instrumental variables "
             "may get round it. None of them is in simplydata yet (appendix, this chapter's part).",
             "A column in allowing_for= was changed by the treatment, such as earnings after the training began. "
-            "Leave it out: it can bias the effect (this chapter, third entry).",
+            "Leave it out: it can bias the effect (see mediation, the fourth entry of this chapter).",
             "The balance table still shows columns more than 0.1 apart. Do not report the effect yet. First add "
             "squares or groups of those columns to allowing_for=, and look again. Matching (this chapter) answers "
             "another question: the effect among the treated. A model with table.explain (chapter 8) does not fix "
@@ -143,8 +143,8 @@ ENTRIES = [
         ),
         code=('underneath:table.compare_balanced_groups_of test_method="matching"',),
         reading=(
-            "Each of the 185 trained men got one partner, so most of the 429 untrained men were not used. There are "
-            "fewer than three untrained men for each trained man. The differences before matching now use the "
+            "Each of the 185 trained men got one partner, so most of the 429 untrained men were not used. The "
+            "differences before matching now use the "
             "trained men's standard deviation, as is usual for their effect. After matching, married is within "
             "0.1. But eight of the nine rows are still more than 0.1 apart. Race black is 0.521 apart, and earnings "
             "in 1974 -0.282. The effect among the trained men is 1006 dollars, with a 95 % interval from 283 to "
@@ -154,7 +154,8 @@ ENTRIES = [
             "schooling than their partners, which likely pulls the answer down. A small p-value does not make up "
             "for poor balance. So do not report this effect either. Nine in ten men gain the full 1800. So the "
             "effect for everyone and among the treated differ by only about 50 dollars. The gap between 1347 and "
-            "1006 comes from poor balance in both. In a report, write it like this. \"Nearest-neighbour matching "
+            "1006 is small beside their wide intervals. Chance can explain it, and so can the poor balance in both. "
+            "In a report, write it like this. \"Nearest-neighbour matching "
             "left eight of nine balance rows more than 0.1 apart (largest standardised difference 0.521), so no "
             "effect is reported.\""
         ),
@@ -206,10 +207,10 @@ ENTRIES = [
         ),
         not_when=(
             "A column that matters has many values, such as age in years. Cut it into groups with "
-            "table.add_group_column (chapter 11), or match on the score with test_method=\"matching\" (last entry, "
+            "table.add_group_column (chapter 11), or match on the score with test_method=\"matching\" (previous entry, "
             "this chapter).",
             "Many rows of the group you match find no partner. Use fewer columns in allowing_for=, cut number "
-            "columns into fewer groups, or match on the score with test_method=\"matching\" (last entry, this "
+            "columns into fewer groups, or match on the score with test_method=\"matching\" (previous entry, this "
             "chapter).",
             "You need the effect for everyone, but rows of either group are left out. Use test_method=\"weighting\" "
             "(this chapter).",

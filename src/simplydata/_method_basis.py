@@ -605,6 +605,9 @@ REFERENCES: dict[str, Reference] = {
     "cole2008": _ref("Cole & Hernán 2008", "Cole SR, Hernán MA (2008). Constructing inverse probability weights for marginal structural models. American Journal of Epidemiology 168(6):656-664.", doi="10.1093/aje/kwn164"),
     "schisterman2009": _ref("Schisterman et al. 2009", "Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495.", doi="10.1097/EDE.0b013e3181a819a1"),
     "cole2010": _ref("Cole et al. 2010", "Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420.", doi="10.1093/ije/dyp334"),
+    # looked up on 2026-12-30: the book in the NLM Catalog, the working paper at IDEAS/RePEc (neither has a DOI)
+    "rothman2008": _ref("Rothman et al. 2008", "Rothman KJ, Greenland S, Lash TL (2008). Modern Epidemiology. 3rd ed. Wolters Kluwer Health/Lippincott Williams & Wilkins, Philadelphia.", url="https://search.worldcat.org/oclc/169455558"),
+    "mackinnon2010": _ref("MacKinnon 2010", "MacKinnon JG (2010). Critical Values for Cointegration Tests. Queen's Economics Department Working Paper No. 1227.", url="https://ideas.repec.org/p/qed/wpaper/1227.html"),
     "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19.", doi="10.2105/AJPH.88.1.15"),
     "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
     "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
@@ -704,7 +707,8 @@ BASIS["error="] = _b(
     "No error bars or band unless you ask; when you ask for the confidence interval, it is the 95 % t interval "
     "of the average (as R t.test()), not seaborn's bootstrap.",
     "error=\"standard deviation\" (the spread of the values), \"standard error\", \"confidence interval\".",
-    "Researchers misread error bars when the kind is not said (Belia et al. 2005), and every figure should say "
+    "Many researchers misjudge what error bars show and mix up the kinds (Belia et al. 2005), and every figure "
+    "should say "
     "which bars it shows (Cumming et al. 2007). simplydata prints the kind for the caption, and its t interval "
     "does not change from run to run. Having no default kind is simplydata's own choice: you must name one.",
     ("belia2005", "cumming2007"), "P5",
@@ -1883,7 +1887,7 @@ BASIS["table.explain outcome=\"yes or no\""] = _b(
     "\"cloglog\".",
     "Wald intervals and z-tests are what R's summary() and confint.default() give. Profile-likelihood intervals "
     "and likelihood-ratio tests are more accurate with few rows or large effects (Venzon & Moolgavkar 1988; Hosmer, "
-    "Lemeshow & Sturdivant 2013), and R's confint() now gives profile intervals; both are one option away. With "
+    "Lemeshow & Sturdivant 2013), and R's confint() of a glm gives profile intervals; both are one option away. With "
     "few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff & McCulloch 2007), and with "
     "separation the estimates do not exist (Albert & Anderson 1984): both are checked. Firth's penalised "
     "likelihood, which gives finite estimates under separation (Heinze & Schemper 2002), is not in simplydata yet.",
@@ -2051,7 +2055,7 @@ BASIS["table.explain interval_by=\"profile\""] = _b(
     "Profile-likelihood intervals, R's confint() of a glm.",
     "interval_by=\"wald\" (the default) or \"bootstrap\".",
     "Profile intervals are safer than Wald intervals with few rows or effects far from 1 (Venzon & Moolgavkar 1988); "
-    "since R 4.4 they are what confint() gives for a glm.",
+    "R's confint() gives them for a glm (in stats since R 4.4; before, in MASS).",
     ("venzon1988",), "P2", "Yes/no and count outcomes only.")
 BASIS["table.explain p_value_by=\"likelihood ratio\""] = _b(
     "Each column left out in turn and the deviances compared (chi-square, 1 df), as R drop1(m, test = \"LRT\").",
@@ -2476,7 +2480,7 @@ BASIS["table.compare_survival followed_from="] = _b(
     "Leave it out when everyone was followed from time 0.",
     "R survdiff takes no start times. The log-rank test with delayed entry equals the score test of a Cox model "
     "with exact ties (coxph(Surv(start, stop, event) ~ group, ties = \"exact\")); the printout names that R "
-    "call and the reliability study checks against it (Channing House: equal to 1.6e-11).",
+    "call, and simplydata's reliability study compares the two on real data.",
     ("klein2003", "therneau2000"), "P5", "Refused with allowing_for=.", "starting value")
 BASIS["table.compare_survival average_time_up_to="] = _b(
     "The difference and ratio of restricted mean survival times up to the horizon you name (R survRM2::rmst2()); "
@@ -2967,7 +2971,7 @@ BASIS["draw_cross_correlation_bars"] = _b(
     "that one thing causes the other. Shared trends give high bars at many shifts (Shumway & Stoffer 2017).",
     ("shumway2017",), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
 BASIS["draw_trend_and_season"] = _b(
-    "STL as table.add_trend_and_season.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
+    "The same STL decomposition.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
     "et al. 1990).", ("cleveland1990",), "P5", "As table.add_trend_and_season.", "starting value")
 BASIS["draw_forecast"] = _b(
     "Holt-Winters exponential smoothing as table.forecast, 12 steps ahead, the 95 % interval as a band.",
@@ -3322,8 +3326,8 @@ BASIS["table.find_average_direction_of"] = _b(
     "full_turn=24 (hours), 12 (months), 365 (days of the year) or \"radians\"; for_each_group_in= for groups.",
     "Directions must be averaged as unit vectors, not as numbers (Fisher 1993; Mardia & Jupp 1999): the plain average "
     "of 350° and 10° is 180°. The circular standard deviation sqrt(-2 ln R) is the standard one in both books and in "
-    "R circular. full_turn= is required because R circular reads plain numbers as radians without a word, the trap "
-    "the design checked.",
+    "R circular. full_turn= is required because R circular reads plain numbers as radians without a word, so degrees "
+    "would be read as radians.",
     ("fisher1993", "mardia1999"), "P1",
     "full_turn= must be given; values outside 0 to the full turn are read round the circle, with a note; a resultant "
     "length below 0.1 says there is no clear average direction.")
@@ -3416,7 +3420,8 @@ BASIS["draw_threshold_check"] = _b(
     ("coles2001", "gilleland2016"), "P1",
     "Fewer than 10 values above the highest threshold refused; a note when mrlplot's thresholds stop early.")
 BASIS['table.fit_distribution_to distribution="gev"'] = _b(
-    "The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi.",
+    "The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi. "
+    "R extRemes::fevd() fits the same curve and is the check.",
     "distribution=\"gumbel\" for xi = 0; \"generalised pareto\" for the amounts above a threshold.",
     "Maximum likelihood is the standard fit of the GEV (Coles 2001, 3.3); the xi sign follows Coles and extRemes, "
     "while SciPy's genextreme takes c = -xi, so simplydata turns it round and says so.",
@@ -3593,7 +3598,7 @@ BASIS['table.compare_risks show="attributable fractions"'] = _b(
     "These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the "
     "population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when "
     "confounding is present (Rockhill et al. 1998), so the printout says \"crude\".",
-    ("rockhill1998",), "P5",
+    ("rockhill1998", "rothman2008"), "P5",
     "Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that "
     "the fractions are causal only if the exposure causes the events.", "convention")
 BASIS["table.find_rate_of standard_population="] = _b(
@@ -4251,13 +4256,14 @@ BASIS["table.compare_to_truth a column of numbers"] = _b(
     "with the condition scores higher than one without (Hanley & McNeil 1982).",
     ("delong1988", "youden1950", "hanley1982"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
 BASIS["table.find_agreement_between columns of numbers"] = _b(
-    "The intraclass correlation from R irr::icc(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
+    "The intraclass correlation from R psych::ICC(lmer = FALSE): two-way, absolute agreement, one rater (ICC(A,1), "
+    "Shrout and "
     "Fleiss' ICC(2,1)).",
     "raters=\"these only\" or \"different per row\"; checking_for=\"consistency\"; of=\"average of raters\"; "
     "test_method=\"lin\".",
     "The ICC form must be chosen and named; ICC(A,1) is the form for raters who are a sample of possible raters "
-    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). irr's own "
-    "default, the one-way model, would ignore that the same raters scored every row.",
+    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). The one-way model, "
+    "the default of R irr::icc(), would ignore that the same raters scored every row.",
     ("shrout1979", "mcgraw1996", "koo2016"), "P1", "The form is always printed beside the value.")
 BASIS["dist.find_density_at"] = _b(
     "The height of the SciPy density (pdf) at the value, with the parameters under R's names (shape, rate) turned "
@@ -4309,8 +4315,8 @@ BASIS["dist.show_summary"] = _b(
 BASIS["dist.make_random_numbers"] = _b(
     "NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's rvs() and R's rnorm().",
     "with_seed= any whole number for the same numbers every time; rows= and columns= for a grid.",
-    "A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch "
-    "\"silent wrong answers\", 2026-11-30); the printout says whether a seed was used, and that R's generator "
+    "A fixed default seed made every draw the same, so a loop of draws silently reused one sample; the printout says "
+    "whether a seed was used, and that R's generator "
     "differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a "
     "distribution from numbers drawn at random is the Monte Carlo method (Metropolis & Ulam 1949).",
     ("harris2020", "metropolis1949"), "P3", "", "starting value")
@@ -8294,7 +8300,7 @@ BASIS["table.check_steady_over_time a list of columns"] = _b(
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; "
     "the picture of a drunk and her dog (Murray 1994) explains wandering together.",
-    ("engle1987", "mackinnon1994", "murray1994", "sm_coint"), "P3", "", "convention")
+    ("engle1987", "mackinnon1994", "mackinnon2010", "murray1994", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
     "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
     "CanCorr.corr_test() (as R cancor() for the correlations).",
@@ -9120,8 +9126,8 @@ BASIS["table.explain own_slope_for="] = _b(
     ("bates2015", "bolker2009", "schielzeth2009", "belenky2003"), "P2", "A singular fit gets its own note.",
     "published")
 BASIS["table.explain grouped_by= a list"] = _b(
-    "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for "
-    "the inner groups), reaching R lme4's optimum.",
+    "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for the "
+    "inner groups), which reaches the same best fit as R lme4's lmer().",
     "crossed_with= when the groupings cross; one column in grouped_by= for one grouping.",
     "Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups "
     "(Pinheiro & Bates 2000; Bates et al. 2015).",

@@ -305,7 +305,8 @@ UNITS = {
             table = sdata.table(sdata.get_example("weather"))
             table.keep_rows_where("temperature", is_above=15)
             table.find_average_of("rain", for_each_group_in="city")'''),
-            "keep_rows_where says how many warm months are left; find_average_of gives one average for each city.")],
+            "keep_rows_where says that 10 warm months are left. Their average rain is 68.7 in Rainbridge and 32.4 in "
+            "Sunnyvale. Frostby has no month that warm, so it is not in the answer.")],
     ),
     "lesson3": dict(
         lessons=[3],
@@ -444,6 +445,9 @@ UNITS = {
     ),
     "lesson8": dict(
         lessons=[8],
+        do=[_lesson_do(8),
+            'Example 6 of lesson 8 (a web page) needs an extra: leave it out, or first install it with '
+            'pip install "simplydata[web]".'],
         words=["add_second_y", "set_size", "use_style", "write_note", "draw_heatmap", "animate"],
         recall=[
             ("Which word adds a second y-axis on the right?", 'chart.add_second_y("rain")'),
@@ -483,8 +487,8 @@ UNITS = {
             table.count_rows()
             table.count_each("shop")
             table.describe_columns()'''),
-            "count_rows counts all the rows, count_each the rows of each shop; describe_columns also shows "
-            "the empty cells.")],
+            "The table has 180 rows, 90 for each shop. count_rows counts all the rows, count_each the rows of each "
+            "shop; describe_columns also shows the empty cells.")],
     ),
     "lesson10": dict(
         lessons=[10],
@@ -533,7 +537,8 @@ UNITS = {
             table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date", for_each_group_in="shop")
             table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
             table.show_first_rows()'''),
-            "for_each_group_in= keeps the two shops apart, so a gap is never filled from the other shop's days.")],
+            "for_each_group_in= keeps the two shops apart, so a gap is never filled from the other shop's days. Two "
+            "cells stay empty, because a day at the edge has only one neighbour.")],
     ),
     "lesson12": dict(
         lessons=[12],
@@ -565,6 +570,9 @@ UNITS = {
     ),
     "lesson13": dict(
         lessons=[13],
+        do=[_lesson_do(13),
+            'Example 6 of lesson 13 (a netCDF file) needs an extra: leave it out, or first install it with '
+            'pip install "simplydata[xarray]".'],
         words=["sdata.number_list", "sdata.make_random_numbers", "nums.find_median", "nums.find_percentile", "sdata.number_grid"],
         recall=[
             ("How do you make simplydata numbers from a list?", "numbers = sdata.number_list([12, 15, 9, 20, 14])"),
@@ -590,7 +598,8 @@ UNITS = {
         manual=[("ideas:p-value", "The null hypothesis and the p-value"),
                 ("ideas:effect-size", "Effect sizes: how big is the difference?")],
         words=["table.compare_averages_of", "table.compare_each_pair_of", "table.fit_line", "table.find_average_of"],
-        do=[_lesson_do(14, "examples 1, 2, 3 and 5"),
+        do=[_lesson_do(14, "examples 1, 2, 3 and 5", tasks=False) + " Then do tasks 1 and 3 of the lesson and check them "
+            "with sdata.show_lesson(14, solutions=True). (Tasks 2 and 4 come on the second day of tests.)",
             'Read "The null hypothesis and the p-value" and "Effect sizes" in the manual.'],
         recall=[
             ("Which word tests whether the average marks differ between the classes?",
@@ -621,14 +630,17 @@ UNITS = {
             table = sdata.table(sdata.get_example("school"))
             table.find_average_of("marks", for_each_group_in="breakfast")
             table.compare_averages_of("marks", for_each_group_in="breakfast")'''),
-            "Two groups, so it is Welch's t-test; the sentence gives the difference, Hedges' g and the p-value.")],
+            "Two groups, so it is Welch's t-test. Pupils without breakfast score 3.40 marks lower (95 % CI -6.82 to "
+            "0.009; p = 0.051): the data cannot quite tell. The difference in marks is itself an effect size; "
+            "Hedges' g (-0.31) is added when R is installed.")],
     ),
     "tests_b": dict(
         lessons=[14],
         manual=[("ideas:multiple", "Many tests at once")],
         words=["table.compare_counts_of", "table.show_rows_with_outliers", "table.compare_matched_columns",
                "table.compare_shape_to", "table.add_adjusted_p_value_column", "table.compare_spreads_of"],
-        do=[_lesson_do(14, "examples 4, 6, 7 and 8"),
+        do=[_lesson_do(14, "examples 4, 6, 7 and 8", tasks=False) + " Then do tasks 2 and 4 of the lesson and check them "
+            "with sdata.show_lesson(14, solutions=True).",
             'Read "Many tests at once" in the manual.'],
         recall=[
             ("Which word tests whether the counts of categories differ between groups?",
@@ -649,7 +661,8 @@ UNITS = {
             table.count_rows(for_each_group_in="breakfast", across="passed")
             table.compare_counts_of("passed", for_each_group_in="breakfast")'''),
             "passed is a category (yes or no), so the test compares counts: the chi-square test, with "
-            "Cramer's V as the effect size.")],
+            "Cramer's V as the effect size. 53 of 115 pupils passed with breakfast and 25 of 65 without it. "
+            "V = 0.074 and p = 0.404: the data cannot tell.")],
     ),
     "choose_test": dict(
         lessons=[],
@@ -676,13 +689,13 @@ UNITS = {
             table.spread_into_columns(names_from="subject", values_from="marks")
             table.compare_before_and_after("Maths", "Science")'''),
             "The same children twice, so the test must be paired. First one row per child, with a Maths and "
-            "a Science column."),
+            "a Science column. Science is 6.89 higher (95 % CI -3.09 to 16.9, p = 0.164): the data cannot tell."),
             (_code('''
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
             table.compare_average_to("sleep", 8)'''),
              "One average against a number you choose: the one-sample t-test. Empty sleep cells are skipped, "
-             "with a note.")],
+             "with a note. The average is 7.94 hours, against 8 (p = 0.390): the data cannot tell.")],
     ),
     "lesson15": dict(
         lessons=[15],
@@ -693,18 +706,22 @@ UNITS = {
              "with_letters=True in sdata.put_in_rows_and_columns(...) or sdata.put_side_by_side(...)"),
             ("Which word hands a table on to pandas?", "table.as_pandas()"),
         ],
-        task=['From memory: weather table, compare the average "temperature" of the cities, draw boxes with '
-              'all the dots, and save the figure as a PDF and the table as "weather.xlsx".'],
+        task=['From memory: weather table, draw the "temperature" of the cities as boxes with all the dots, and save '
+              'the figure as a PDF and the table as "weather.xlsx". Then test whether the cities differ. The same 12 '
+              "months were measured in each city: which test fits?"],
         solutions=[(_code('''
             import simplydata as sdata
             table = sdata.table(sdata.get_example("weather"))
-            table.compare_averages_of("temperature", for_each_group_in="city")
             chart = table.start_chart()
             chart.draw_boxes(x="city", y="temperature")
             chart.draw_all_dots(x="city", y="temperature")
             chart.save("temperature.pdf")
-            table.save("weather.xlsx")'''),
-            "Question, test, figure, saved table: the whole analysis in eight lines.")],
+            table.save("weather.xlsx")
+            table.compare_each_pair_of("temperature", for_each_group_in="city", matched_by="month")'''),
+            "The same 12 months were measured in each city, so the cities are compared within each month: "
+            "matched_by=\"month\". Each pair of cities differs (Holm-adjusted p < 0.0001): Sunnyvale is on average 6.88 "
+            "degrees warmer than Rainbridge, and Rainbridge 9.06 warmer than Frostby. Figure, saved table and test: the "
+            "whole analysis in eight lines.")],
     ),
     # ------------------------------------------------------------ going further (lessons 16 to 21)
     "models_one": dict(
@@ -725,7 +742,8 @@ UNITS = {
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
             table.explain("marks", using=["hours", "breakfast"])'''),
-            "Read the line for hours: the change in marks for each extra hour, with breakfast held the same.")],
+            "Read the line for hours: 2.82 more marks for each extra hour (95 % CI 2.29 to 3.34), with breakfast held "
+            "the same.")],
     ),
     "models_kinds": dict(
         lessons=[16],
@@ -747,13 +765,15 @@ UNITS = {
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
             table.explain("days_absent", using=["sleep", "breakfast"], outcome="counts")'''),
-            "Counts of days call for Poisson regression; read the line for breakfast and its p-value.")],
+            "Counts of days call for Poisson regression. Read the line for breakfast: pupils with breakfast have "
+            "0.950 times as many days absent (95 % CI 0.788 to 1.15, p = 0.592), so the data cannot tell.")],
     ),
     "models_mixed": dict(
         lessons=[16],
         words=["table.explain"],
         do=["Work through sdata.show_lesson(16), example 3: type it yourself (do not copy and paste), run it and "
-            "read what each line does. Then do task 1 of the lesson and check it with "
+            "read what each line does. The last step of example 3 (multiple imputation) needs R: do it only if you "
+            "have R. Then do task 1 of the lesson and check it with "
             "sdata.show_lesson(16, solutions=True)."],
         recall=[
             ("Pupils of one school are alike in ways the columns do not show. Which option of explain allows for "
@@ -769,8 +789,8 @@ UNITS = {
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
             table.explain("marks", using=["sleep"], grouped_by="school")'''),
-            "The printout gives the share of the spread that lies between schools, and the effect of sleep "
-            "within a school.")],
+            "About 27 % of the spread that sleep does not explain lies between the schools. Within a school, each extra "
+            "hour of sleep goes with 2.98 more marks (95 % CI 1.41 to 4.55).")],
     ),
     "lesson21": dict(
         lessons=[21],
@@ -778,7 +798,7 @@ UNITS = {
         do=[_lesson_do(21, "examples 1 to 4"),
             "Example 5 (find_model_averages_of) needs R: do it only if you have R, or come back to it later."],
         recall=[
-            ("Which word draws four pictures to check a model from explain()?",
+            ("Which word draws the pictures that check a model from explain()?",
              'table.check_model_of("marks", using=["hours", "breakfast"])'),
             ("Which word asks whether adding a column helps a model?",
              'table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])'),
@@ -801,12 +821,14 @@ UNITS = {
             charts = table.check_model_of("passed", using=["hours", "sleep"], outcome="yes or no")
             charts.save("passed_checks.png")
             table.compare_models("passed", using=["hours"], against=["hours", "sleep"], outcome="yes or no")'''),
+            "A yes-or-no model gets five pictures: the fifth, calibration, shows whether its chances can be trusted. "
             "The first picture shows two bands, as every yes/no model does, and its smooth line stays close to 0. "
             "Sleep helps: chi-square = 11.0, p = 0.0009, and the AIC drops by 9.04.")],
     ),
     "lesson17": dict(
         lessons=[17],
-        needs_r="add_clusters() with k-means, add_nmds() and compare_profiles_of()",
+        needs_r="add_clusters(), add_nmds() and compare_profiles_of()",
+        r_packages=("vegan", "cluster"),
         words=["table.add_principal_components", "table.add_clusters", "table.add_nmds", "table.compare_profiles_of"],
         recall=[
             ("Which word adds the principal components PC1 and PC2?", "table.add_principal_components(how_many=2)"),
@@ -820,7 +842,9 @@ UNITS = {
             table = sdata.table(sdata.get_example("meadow"))
             table.add_clusters(how_many=3)
             table.count_rows(for_each_group_in="cluster", across="field")'''),
-            "If each cluster is mostly one field, the fields have different plants.")],
+            "If each cluster were mostly one field, the fields would have different plants. It is not so: the two big "
+            "clusters mix all three fields, and the printout says \"no real structure\" (silhouette 0.21). Clusters "
+            "always appear, even in random data.")],
     ),
     "survival": dict(
         lessons=[18],
@@ -863,7 +887,8 @@ UNITS = {
         manual=[("ideas:errors", "Two kinds of mistake, and power")],
         words=["sdata.find_how_many_needed", "sdata.find_chance_of_finding"],
         do=["Work through sdata.show_lesson(18), example 3: type it yourself (do not copy and paste), run it and "
-            "read what each line does. Then do tasks 2 and 3 of the lesson and check them with "
+            "read what each line does. The last step of example 3 (a survival study) needs R: do it only if you have "
+            "R. Then do tasks 2 and 3 of the lesson and check them with "
             "sdata.show_lesson(18, solutions=True).",
             'Read "Two kinds of mistake, and power" in the manual.'],
         recall=[
@@ -898,7 +923,8 @@ UNITS = {
             import simplydata as sdata
             table = sdata.table(sdata.get_example("growth"))
             table.fit_formula("forest = a + b * (year - 2000)", for_each_group_in="country")'''),
-            "b is the change in forest each year: the country with the most negative b loses forest fastest.")],
+            "b is the change in forest each year: the country with the most negative b loses forest fastest. That is "
+            "Cherria: b = -0.819, so 0.819 points of its land a year.")],
     ),
     "distributions": dict(
         lessons=[20],
@@ -966,7 +992,10 @@ UNITS = {
             table.add_missing_dates("date", every="day", for_each_group_in="station")
             table.fill_empty_cells_in("level", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")
             table.find_trend_of("level", sorted_by="date", for_each_group_in="station")'''),
-            "find_trend_of prints Sen's slope (per day and per year) and the Mann-Kendall p-value for each station.")],
+            "find_trend_of prints Sen's slope for each station (Station A falls by 0.0854 a year), and the Mann-Kendall "
+            "p-value when R is there. Read the note under it: each day is almost like the day before "
+            "(autocorrelation 0.97), and the level rises and falls with the seasons. So the p-value is far too small, "
+            "and these two years do not show a real trend.")],
     ),
     # ------------------------------------------------------------ review days
     "review_p7": dict(
@@ -1022,7 +1051,9 @@ UNITS = {
             table = sdata.table(sdata.get_example("trial"))
             table.compare_survival(time="days", event="died", for_each_group_in="treatment")
             table.explain_survival(time="days", event="died", using=["treatment", "age"])'''),
-            "The log-rank test compares the curves; the Cox model gives a hazard ratio for each column.")],
+            "The log-rank test compares the curves: p = 0.216, so the data cannot tell. The Cox model gives a hazard "
+            "ratio for each column. Usual care against the new medicine: 1.33 (95 % CI 0.795 to 2.24), so the data "
+            "cannot tell here either. Each extra year of age: 1.05 (1.03 to 1.08), a higher risk.")],
     ),
     "review_p28": dict(
         lessons=[],
@@ -1097,7 +1128,9 @@ UNITS = {
             chart.draw_dots(x="hours", y="marks")
             chart.fit_line()
             chart.save("hours_and_marks.png")'''),
-            "A model (days 17 to 19), its check (day 20) and a chart with a fitted line (day 11).")],
+            "A model (days 17 to 19), its check (day 20) and a chart with a fitted line (day 11). The check flags the "
+            "straight line (Harvey-Collier test, p = 0.007), but that test follows the order of the rows, which are "
+            "sorted by school; picture 1 shows no curve.")],
     ),
     "review_b28": dict(
         lessons=[],
@@ -1234,6 +1267,8 @@ UNITS = {
             b.draw_dots(x="sleep", y="marks", colour="breakfast")
             b.fit_line(with_confidence_band=True)
             b.label_x("Sleep (hours)")
+            b.label_y("Mark (out of 100)")
+            b.put_legend_at_bottom()
             figure = sdata.put_in_rows_and_columns(a, b, per_row=2, with_letters=True)
             figure.use_style("paper")
             figure.set_size(width=17, height=8, unit="cm")
@@ -1257,13 +1292,18 @@ UNITS = {
             table.compare_shape_to("marks", "normal", for_each_group_in="breakfast")
             table.compare_averages_of("marks", for_each_group_in="breakfast")
             table.find_correlation_between("sleep", "marks")'''),
-            "Two groups of numbers: Welch's t-test. Two columns of numbers: Pearson's correlation.")],
+            "Two groups of numbers: Welch's t-test. Pupils without breakfast score 3.40 marks lower (95 % CI -6.82 to "
+            "0.009; p = 0.051): the data cannot quite tell. The difference in marks is itself an effect size; "
+            "Hedges' g (-0.31) is added when R is installed. Two columns of numbers: Pearson's correlation (r = 0.24, "
+            "p = 0.002). These simple tests do not allow for the 12 schools the pupils come from; the model of "
+            "tomorrow does.")],
     ),
     "proj_model": dict(
         lessons=[16, 19],
         words=["table.explain", "table.fit_line", "table.add_predicted_column"],
         do=["Project day 6: go further. If several columns could explain the answer, put them in one model "
             "with explain(); if one column follows another, fit a line or a formula.",
+            "Do your rows come in groups, such as pupils in schools? Allow for that with grouped_by=, as on day 16.",
             "Compare the model with the simple test of yesterday: does the answer hold when the other "
             "columns are taken into account?"],
         task=["Explain your main column from two or three others, and say in one sentence what changed "
@@ -1271,9 +1311,12 @@ UNITS = {
         solutions=[(_code('''
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
-            table.explain("marks", using=["hours", "sleep", "breakfast"])
+            table.explain("marks", using=["hours", "sleep", "breakfast"], grouped_by="school")
             table.fit_line(x="sleep", y="marks")'''),
-            "Each line of the model is the effect of one column with the others held the same.")],
+            "Each line of the model is the effect of one column with the others held the same, and grouped_by= allows "
+            "for the 12 schools. Breakfast alone: 3.40 marks more (p = 0.051). In the model: 3.21 more (95 % CI 1.04 to "
+            "5.38, p = 0.004). Each hour of sleep: 2.82 marks alone, 2.44 in the model. The model has 161 rows, "
+            "because 19 pupils have no sleep value; the test of breakfast alone has 180.")],
     ),
     "proj_text": dict(
         lessons=[],
@@ -1285,12 +1328,16 @@ UNITS = {
             "Write the caption of your figure: what each panel shows, what the bars or bands are, and n."],
         task=["Write a results paragraph, a methods paragraph and a figure caption for your project."],
         solutions=[("", 'For example: "Pupils who had breakfast scored on average 3.4 marks more than pupils '
-                        "who did not (49.7 against 46.3; n = 115 and 65; 95 % CI of the difference -0.01 to "
-                        "6.8). With truly no difference, a difference this big would turn up in about 5 of 100 "
-                        "studies like this one (Welch's t-test, p = 0.051; Hedges' g = 0.31), so the data cannot "
-                        "tell. Sleep was not recorded for 19 pupils; they were left out of the tests that use "
-                        'sleep." Use your own numbers, exactly as printed, and report a result the data cannot '
-                        "settle as plainly as one they can.")],
+                        "who did not (49.7 against 46.3; n = 115 and 65; 95 % CI of the difference -0.009 "
+                        "to 6.82). With truly no difference, a difference this big would turn up in about 5 of 100 "
+                        "studies like this one (Welch's t-test, p = 0.051; Hedges' g = 0.31), so this test cannot "
+                        "tell. The pupils come from 12 schools, and this simple test does not allow for that. A linear "
+                        "mixed model does: with the same hours of study and sleep, pupils who had breakfast scored "
+                        "3.21 marks more (95 % CI 1.04 to 5.38, p = 0.004). Sleep was not recorded for 19 pupils, so "
+                        'the model has 161 pupils. A link does not show that breakfast is the cause." The test prints '
+                        "the difference as -3.40 (no minus yes); here breakfast is named first, so the signs are "
+                        "turned. Use your own numbers as printed, and report a result the data cannot settle as "
+                        "plainly as one they can.")],
     ),
     "proj_finish": dict(
         lessons=[],
@@ -1305,6 +1352,7 @@ UNITS = {
             table = sdata.table(sdata.get_example("school"))
             table.add_is_empty_column("sleep_was_empty", from_column="sleep")
             table.compare_averages_of("marks", for_each_group_in="breakfast")
+            table.explain("marks", using=["hours", "sleep", "breakfast"], grouped_by="school")
             chart = table.start_chart()
             chart.draw_boxes(x="breakfast", y="marks")
             chart.save("figure1.pdf")
@@ -1326,10 +1374,11 @@ UNITS = {
             table = sdata.table(sdata.get_example("school"))
             table.describe_columns()
             table.count_empty_cells_in()
-            table.remove_rows_with_empty_cells_in("sleep")
             table.find_average_of("marks", for_each_group_in="breakfast")
             table.find_summary_of("sleep", for_each_group_in="breakfast", show=["average", "count"])'''),
-            "Question: do pupils who eat breakfast get better marks? Look, clean, sum up.")],
+            "Question: do pupils who eat breakfast get better marks? Look, clean, sum up: 49.7 marks on average with "
+            "breakfast, 46.3 without. 19 sleep cells are empty; the summary of sleep skips them, and every mark is "
+            "kept.")],
     ),
     "bproj_b": dict(
         lessons=[14, 15],
@@ -1347,7 +1396,9 @@ UNITS = {
             chart.draw_all_dots(x="breakfast", y="marks")
             chart.label_y("Mark (out of 100)")
             chart.save("breakfast.png")'''),
-            "Two sentences: the averages of both groups, then the test's name, the difference and the p-value.")],
+            "Two sentences: the averages of both groups (46.3 and 49.7), then the test's name, the difference (3.40, 95 % "
+            "CI -0.009 to 6.82) and the p-value (0.051): the data cannot tell. Say also that the pupils come from 12 "
+            "schools and that this simple test does not allow for that; the mixed model of day 19 does.")],
     ),
     # ------------------------------------------------------------ the last two days
     "final_test": dict(
@@ -1361,7 +1412,7 @@ UNITS = {
               'the average marks for each class, test the difference on one average mark per child, and save a two-panel figure (boxes, '
               "and dots of hours against marks with a fitted line) as a PDF.",
               'From memory: school table, check the model of "marks" from "hours" and "breakfast" with its '
-              'pictures, then ask whether "sleep" helps it.'],
+              'pictures, then ask whether "sleep" helps it. Allow for the schools in both.'],
         solutions=[(_code('''
             import simplydata as sdata
             table = sdata.table(sdata.get_example("marks"))
@@ -1377,14 +1428,17 @@ UNITS = {
             figure = sdata.put_in_rows_and_columns(a, b, per_row=2, with_letters=True)
             figure.save("final.pdf")'''),
             "If you wrote this from memory, you know the core of simplydata. Words you missed: run their "
-            "sdata.help again tomorrow."),
+            "sdata.help again tomorrow. The dots of panel B are three for each child, so its line is a picture, not a "
+            "test."),
             (_code('''
             import simplydata as sdata
             table = sdata.table(sdata.get_example("school"))
-            charts = table.check_model_of("marks", using=["hours", "breakfast"])
+            charts = table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
             charts.save("marks_checks.png")
-            table.compare_models("marks", using=["hours", "breakfast"], against=["hours", "breakfast", "sleep"])'''),
-            "check_model_of, then compare_models: on the 161 rows with every value, sleep helps (p = 0.002).")],
+            table.compare_models("marks", using=["hours", "breakfast"], against=["hours", "breakfast", "sleep"],
+                                 grouped_by="school")'''),
+            "check_model_of, then compare_models, both with grouped_by=\"school\": on the 161 rows with every value, "
+            "sleep helps (chi-square = 18.1, p < 0.0001) and the AIC drops by 16.1.")],
     ),
     "compare_pandas": dict(
         lessons=[15],
@@ -1818,7 +1872,7 @@ def plan(track: str, number: int) -> dict:
         found["solutions"] += unit.get("solutions", [])
         if unit.get("needs_r"):
             found["needs_r"].append(unit["needs_r"])
-            for package in unit.get("r_packages", ("vegan", "survival", "mice")):
+            for package in unit["r_packages"]:
                 if package not in found["r_packages"]:
                     found["r_packages"].append(package)
     return found
@@ -1830,7 +1884,8 @@ def needs_r_line(p: dict) -> str | None:
         return None
     from .learn import needs_r_text
 
-    return needs_r_text(" and ".join(p["needs_r"]), packages=p.get("r_packages") or ("vegan", "survival", "mice"))
+    words = " and ".join(p["needs_r"])
+    return needs_r_text(f"{words} need{'' if ' and ' in words else 's'} R.", packages=tuple(p["r_packages"]))
 
 
 def all_code() -> list[tuple[str, str]]:

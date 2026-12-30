@@ -42,7 +42,7 @@ grammar.
 |---|---|
 | Name | `simplydata`, used as `import simplydata as sdata` (name free on PyPI on 2026-11-12) |
 | Licence | MIT, open on GitHub, contributions welcome |
-| Python | 3.11 and newer |
+| Python | 3.11 and newer (3.11, 3.12 and 3.13 are tested) |
 | Audience | Everyone: beginners, students, teachers and researchers. "Simple enough for a school child to read" is the test for every word, not a limit on what it can do |
 | Data | Plain lists, Excel/CSV files, pandas tables, Polars tables; results stay plain pandas/NumPy (or Polars, if Polars went in) |
 | Speed | Automatic: Polars tables stay Polars, files over 100 MB use Polars, everything else pandas. Override in plain words: `fast=True`. A one-line message says when fast mode is used. |

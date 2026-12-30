@@ -60,3 +60,46 @@ def test_every_chain_runs(number, request, no_browser):
             if hasattr(shown, "_repr_png_"):
                 assert shown._repr_png_()
     plt.close("all")
+
+
+def _chain(word):
+    return next(chain for chain in CHAINS if word in chain["job"])
+
+
+def test_the_version_comes_from_the_library():
+    from simplydata import __version__
+
+    source = (ROOT / "docs" / "make_chaining_book.py").read_text(encoding="utf-8")
+    assert "simplydata 0." not in source and "simplydata>=0." not in source
+    assert f"simplydata {__version__}." in make_chaining_book.FOOT
+
+
+def test_empty_sales_are_filled_with_the_median_of_their_own_shop():
+    import simplydata as sdata
+
+    code = _chain("sales change")["code"].split(".start_chart()")[0] + ")"
+    with contextlib.redirect_stdout(io.StringIO()):
+        made = eval(code.strip(), {"sdata": sdata}).as_pandas()
+    shop = sdata.get_example("shop").as_pandas().astype({"sales": float})
+    own = shop.groupby("shop")["sales"].transform("median")
+    assert made.groupby("shop")["sales"].sum().to_dict() == \
+        shop["sales"].fillna(own).groupby(shop["shop"]).sum().to_dict()
+
+
+def test_the_island_grid_is_not_called_a_map():
+    """Each row of the grid is one step east, so the picture is turned against a real map, and the text says so."""
+    import simplydata as sdata
+
+    first_row = sdata.get_example("island").as_pandas().head(15)
+    assert first_row["east"].nunique() == 1 and first_row["north"].is_monotonic_increasing
+    read = _chain("island")["read"]
+    assert "becomes a map" not in read
+    assert "Each row is one step further east" in read
+
+
+def test_the_two_pupils_left_out_of_chain_8_are_told():
+    import simplydata as sdata
+
+    school = sdata.get_example("school").as_pandas()
+    assert len(school) == 180 and (school["hours"] <= 1).sum() == 2
+    assert f"r is {school['hours'].corr(school['marks']):.2f}" in _chain("study longer")["read"]

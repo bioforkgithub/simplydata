@@ -3,7 +3,8 @@
 The cheat sheet is a set of learning cards, one card for each group of words (the groups of
 sdata.show_all_words() and the manual). Each card is a table with three columns:
 
-    Command            a short example of the word, from its docstring (or its help example)
+    Command            a short example of the word, from its docstring (or its help example); a small line names
+                       the practice table when it is not "marks"
     What it does       the first sentence of the word's docstring
     Package it calls   the call underneath, read from the tested code of simplydata._underneath
 
@@ -89,6 +90,7 @@ PREAMBLE = r"""
   \hiderowcolors\sffamily\bfseries\color{brand}Command & \sffamily\bfseries\color{brand}What it does
   & \sffamily\bfseries\color{brand}Package it calls\\\hline\endhead\showrowcolors}{\end{longtable}}
 \newcommand{\cmd}[3]{#1 & #2 & {\footnotesize #3}\\}
+\newcommand{\practice}[1]{\newline{\footnotesize\color{brand}\sffamily practice table:\enspace}{\footnotesize #1}}
 \newcommand{\opts}[1]{\newline{\footnotesize\color{inkgrey}\sffamily options:\enspace}{\footnotesize #1}}
 
 \pagestyle{fancy}
@@ -109,10 +111,27 @@ work. @WORDS@ commands in @CARDS@ cards, version @VERSION@.\par}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
 \code{table.start\_chart()} or \code{sdata.chart(...)}; \code{numbers.} on numbers from \code{sdata.number\_list(...)}.
-The small grey line under a command names its options. For the full story of a command, use
+The small grey line under a command names its options.\par}
+\vspace{0.2em}
+{\sffamily\small\color{inkgrey} The examples use the practice table \code{sdata.get\_example("marks")}. A small line
+\textcolor{brand}{practice table:} names another one, such as \code{sdata.get\_example("weather")}. Names such as
+\code{other}, \code{plants} or \code{deep} stand for your own table, list or function.\par}
+\vspace{0.2em}
+{\sffamily\small\color{inkgrey} For the full story of a command, use
 \code{sdata.help("word")}, the \href{@MANUAL@}{manual} or the \href{@DICTIONARY@}{dictionary}. These cards are
 made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they always match the version above.\par}
 """
+
+# Commands whose columns are made by steps before them, and commands with columns that no practice table has.
+# tests/test_cheat_sheet_tables.py runs every other command as it stands on its practice table.
+AFTER_STEPS = ("draw_band", "draw_cubes_3d", "draw_flow_arrows_3d", "table.add_zeros_in_front_of",
+               "table.add_run_number_column", "table.compare_before_and_after", "table.compare_counts_of",
+               "table.add_adjusted_p_value_column", "table.compare_matched_columns",
+               "table.compare_correlations", "table.find_risk_over_time", "draw_risk_curves",
+               "draw_forest_plot", "draw_funnel_plot", "draw_trend_and_season", "draw_autocorrelation_bars",
+               "draw_forecast", "draw_peak_dots")
+OWN_TABLE = ("draw_flow_bands", "table.repeat_each_row_by", "table.turn_into_lengths_of_time",
+             "table.find_likely_values_below_limit_of")
 
 MAX_OPTIONS = 10  # more than this and the options line names the first ones, then "and N more"
 
@@ -130,8 +149,24 @@ def options_line(key: str) -> str:
     return "" if line == "none" else line
 
 
+def practice_line(key: str) -> str:
+    """The practice table of a command in one short line ("" for "marks" and for commands that need no table)."""
+    example = learn._short_example(key)
+    if key in OWN_TABLE:
+        return "a table of your own"
+    if not example.startswith(("table.", "chart.")) or "get_example(" in example:
+        return ""
+    table = learn._example_table(key) or "marks"
+    if key in AFTER_STEPS:
+        return code(table) + ", after some steps: see " + code(f'sdata.help("{learn._word(key)}")')
+    return "" if table == "marks" else code(table)
+
+
 def row(key: str) -> str:
     command = code(learn._short_example(key))
+    practice = practice_line(key)
+    if practice:
+        command += f"\\practice{{{practice}}}"
     options = options_line(key)
     if options:
         command += f"\\opts{{{options}}}"
@@ -146,6 +181,9 @@ def make() -> str:
     out = [PREAMBLE.strip().replace("@VERSION@", "version " + esc(simplydata.__version__)),
            r"\begin{document}", r"\thispagestyle{plain}", front]
     for number, (group, keys) in enumerate(learn.GROUPS, start=1):
+        tall = len(make_manual.underneath_name(keys[0])) // 40  # a long note in the first row: keep it with its title
+        if tall > 3:
+            out.append(f"\\Needspace{{{tall + 6}\\baselineskip}}")
         out.append(f"\\card{{{esc(group)}}}{{{number}}}")
         out.append(r"\begin{cardtable}")
         out.extend(row(key) for key in keys)

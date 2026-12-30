@@ -2,6 +2,8 @@
 
 The chains and the words round them are here; the outputs are not. They come from running the notebook."""
 
+from simplydata import __version__
+
 TITLE = "Chaining commands with simplydata"
 INTRO = ("A chain is a sentence made of commands. Each word does one job and hands its result to the next, so you read "
          "the code from top to bottom, in the order things happen.")
@@ -10,7 +12,7 @@ HOW_TO_READ = [
     "package and end in a chart package. simplydata carries the result from one to the next. The line **Working "
     "underneath** names the packages that simplydata really called, recorded while the chain ran.",
     "Every table here is a small, made-up practice table that comes with simplydata, so you can run each chain as it "
-    "stands. Every output is what simplydata 0.4.0 really printed or drew."]
+    "stands. Every output is what simplydata really printed or drew."]
 
 SECTIONS = [
 ("From a table to a summary to a chart", "Short chains first: two or three words are often enough.", [
@@ -33,13 +35,13 @@ SECTIONS = [
  dict(job="How do sales change from month to month?", code='''
 (
     sdata.get_example("shop")
-    .fill_empty_cells_in("sales", with_the="median")
+    .fill_empty_cells_in("sales", with_the="median", for_each_group_in="shop")
     .find_total_of("sales", for_each_group_in=["shop", "date"], every="month")
     .start_chart()
     .draw_lines(x="date", y="sales", colour="shop")
     .label_y("Sales in the month")
     .write_title_on_top("Monthly sales of two shops")
-)''', read="Ten empty cells were filled with the median, so the totals are partly a guess, and simplydata says so. Both shops dip in February, which is also the shortest month."),
+)''', read="Ten empty cells were filled with the median of their own shop, so the totals are partly a guess, and simplydata says so. Both shops dip in February, which is also the shortest month."),
  dict(job="Is it always the same shop that earns more per customer?", code='''
 (
     sdata.get_example("shop")
@@ -92,7 +94,7 @@ averages = (
     sdata.get_example("school")
     .keep_rows_where("hours", is_above=1)
     .find_correlation_between("hours", "marks")
-)''', read="Yes, in this table: r = 0.61 is a strong link. It does not say that the hours cause the marks. The last line is the plain number, so you can use it in your own code."),
+)''', read="Yes, in this table: r = 0.61 is a strong link. It does not say that the hours cause the marks. The last line is the plain number, so you can use it in your own code. The first word leaves out the two students who study an hour or less, to show that a test can follow any other word; with all 180 students r is 0.62. The test treats every student as separate, but students of one school are often alike, so the range may be a little too narrow."),
  dict(job="What goes with higher marks, hours or breakfast?", code='''
 (
     sdata.get_example("school")
@@ -101,7 +103,7 @@ averages = (
     .start_chart()
     .draw_forest_plot(x="estimate", y="term")
     .write_title_on_top("What goes with higher marks")
-)''', read="Each dot is an effect and each bar its 95 % confidence interval. Neither bar touches the line at 0. One more hour goes with about 2.8 more marks; breakfast goes with about 3.2, but its bar is much wider, so we know that number less well."),
+)''', read="Each dot is an effect and each bar its 95 % confidence interval. Neither bar touches the line at 0. One more hour goes with about 2.8 more marks; breakfast goes with about 3.2, but its bar is much wider, so we know that number less well. The two have different units, marks for one more hour and marks for breakfast or not, so do not compare their sizes. The students come from 12 schools; `grouped_by=\"school\"` in `explain` takes that into account."),
  dict(job="Which classes really differ in science?", code='''
 (
     sdata.get_example("marks")
@@ -156,7 +158,7 @@ averages = (
     .set_range_x(0, 60)
     .write_title_on_top("The rhythms inside the signal")
 )''', read="The chain goes from a table to a list of numbers, back to a table, and then to a chart. The tallest peak is at 5 cycles per unit of time, with smaller ones at 20 and 50."),
- dict(job="What does the island look like from above?", code='''
+ dict(job="Where are the hills on the island?", code='''
 (
     sdata.get_example("island")
     .get_column("height")
@@ -164,7 +166,7 @@ averages = (
     .start_chart()
     .draw_heatmap()
     .write_title_on_top("Heights on the island")
-)''', read="225 heights in one long column become a grid of 15 by 15, and the grid becomes a map. Darker red is higher: there is one main hill and a lower one."),
+)''', read="225 heights in one long column become a grid of 15 by 15, and the grid becomes a picture. Darker red is higher: there is one main hill and a lower one. Each row is one step further east and each column one step further north, so the picture is turned if you compare it with a real map; `draw_contour(x=\"east\", y=\"north\", z=\"height\")` on the table draws the map with north at the top."),
 ]),
 ("The same words on the fast engine", "For big tables, `fast=True` hands the table work to Polars instead of pandas. The words stay the same.", [
  dict(job="When did the nitrate in the river drop?", code='''
@@ -267,7 +269,7 @@ NOTES = [
  ("One word on each line.", "Put the whole chain in round brackets, as here, and Python lets you give each word its own line. You can then switch off one step by putting # in front of it."),
  ("Stop anywhere.", "Take away the last lines and run the chain again to see what the table looks like at that point."),
 ]
-FOOT = "Made with simplydata 0.4.0. All practice tables are made up. Install: `pip install simplydata`. Code, manual and statistics book: github.com/bioforkgithub/simplydata"
+FOOT = f"Made with simplydata {__version__}. All practice tables are made up. Install: `pip install simplydata`. Code, manual and statistics book: github.com/bioforkgithub/simplydata"
 
 # ---------------------------------------------------------------------------------------------------------------
 # Building. Nothing below holds results: every output comes from running the notebook.
@@ -306,7 +308,7 @@ def cells():
                                       "language_info": {"name": "python"}})
     add = book.cells.append
     add(new.new_markdown_cell(f"# {TITLE}\n\n{INTRO}\n\n" + "\n\n".join(HOW_TO_READ)))
-    add(new.new_code_cell('%pip install -q "simplydata>=0.4.0"'))
+    add(new.new_code_cell(f'%pip install -q "simplydata>={__version__}"'))
     add(new.new_code_cell("import simplydata as sdata"))
     n = 0
     for section, about, chains in SECTIONS:
@@ -329,7 +331,9 @@ def cells():
 WATCH = """
 import os, re, sys, types
 import atexit
+import simplydata
 from simplydata import _r
+_HOME = os.path.dirname(os.path.abspath(simplydata.__file__)) + os.sep  # not just a folder called simplydata
 _CALLED = set()
 _KNOWN = ("pandas", "polars", "numpy", "scipy", "statsmodels", "matplotlib", "seaborn", "narwhals")
 def _package(c):
@@ -339,7 +343,7 @@ def _package(c):
         m = s.__name__ if isinstance(s, types.ModuleType) else type(s if s is not None else c).__module__
     return str(m).split(".")[0]
 def _seen(code, offset, called, first):
-    if os.sep + "simplydata" + os.sep not in code.co_filename: return sys.monitoring.DISABLE
+    if not code.co_filename.startswith(_HOME): return sys.monitoring.DISABLE
     p = _package(called)
     if p in _KNOWN: _CALLED.add(p)
 _r_call = _r.r_call

@@ -155,8 +155,7 @@ ENTRIES = [
         note="simplydata's own drawing on the colour bar: the numbers behind the colours are counted between the steps "
              "of the scale (NumPy histogram(np.clip(values, edges[0], edges[-1]), bins=edges); 20 equal steps on a "
              "smooth scale) and drawn as bars along the bar (Axes.barh on the colour bar's axes), each in its own "
-             "colour, cmap(norm(middle of the step)). Nothing in chart_facts reads inside a colour bar, so nothing "
-             "is compared here; tests/test_mpl_gallery_batches_1_2.py checks the counts against NumPy.",
+             "colour, cmap(norm(middle of the step)). simplydata's own tests check the counts against NumPy.",
     ),
     # ------------------------------------------------------------------ shading and names
     Entry(
@@ -296,7 +295,7 @@ ENTRIES = [
         note="The same cells drawn as a picture that matplotlib smooths between their centres: Axes.imshow(values, "
              "interpolation=\"bilinear\", extent=(0, columns, rows, 0)) with the heat map's colour map and scale, "
              "over the hidden cells (kept for the colour bar). The smoothing is only in the pixels, which chart_facts "
-             "does not compare; tests/test_mpl_gallery_batches_1_2.py checks the picture's numbers and its "
+             "does not compare; simplydata's own tests check the picture's numbers and its "
              "interpolation.",
     ),
     Entry(
@@ -481,7 +480,7 @@ ENTRIES = [
         note="The bands of matplotlib contourf(..., hatches=[\"//\", \"\\\\\\\\\", \"xx\", ...]) get a pattern each "
              "(simplydata's set of patterns, as hatched= on bars), so the map reads in black and white. The bands "
              "are the same as without it; the patterns are pixels, which chart_facts does not compare, and "
-             "tests/test_mpl_gallery_batches_1_2.py checks the patterns.",
+             "simplydata's own tests check the patterns.",
     ),
     Entry(
         word="draw_contour",
@@ -514,7 +513,7 @@ ENTRIES = [
         note="Short ticks along the line on its lower side: the line set gets matplotlib's path effect "
              "patheffects.withTickedStroke(angle=-135, length=1) (\"above\": angle=135), since matplotlib walks a "
              "level line with the higher side on its left. The ticks are pixels drawn by the path effect, which "
-             "chart_facts does not compare; tests/test_mpl_gallery_batches_1_2.py checks the side.",
+             "chart_facts does not compare; simplydata's own tests check the side.",
     ),
     Entry(
         word="draw_surface",

@@ -18,8 +18,10 @@ ENTRIES = [
                  "chance?",
         idea=(
             "180 pupils sat a test. 65 of them had no breakfast that morning, and 115 did. The pupils with no "
-            "breakfast averaged 46.3 marks, and the others 49.7. Is the gap of 3.4 marks real, or chance? Each "
-            "pupil is in one group only, so the groups are independent. The test's starting claim is that the two "
+            "breakfast averaged 46.3 marks, and the others 49.7. Is the gap of 3.4 marks real, or chance? Each pupil "
+            "is in one group only, so the groups are independent. But the pupils come from 12 schools, and pupils of "
+            "one school tend to be alike. This entry leaves that out, to show the test by itself. The test's "
+            "starting claim is that the two "
             "true averages are the same. Then it measures the gap in wobbles, as in chapter 3. The wobble of a gap "
             "comes from the spread and the size of both groups. Welch's t-test lets each group keep its own "
             "spread. Student's t-test, the older one, mixes the two spreads into one shared spread. That is fair "
@@ -39,7 +41,8 @@ ENTRIES = [
             "You care about typical values more than averages, and the values are lopsided. Use "
             "based_on=\"ranks\" (this chapter).",
             "There are three groups or more. Use the same word, compare_averages_of() (chapter 5).",
-            "Rows come in clusters, such as pupils of the same school. Use grouped_by= (chapter 12).",
+            "Rows come in clusters, such as pupils of the same school. Use grouped_by= in table.explain (chapter "
+            "12). Here it gives a gap of 3.39 marks (95 % CI 0.356 to 6.42, p = 0.029), so the schools matter.",
             "You want to show that two averages are the same. A large p-value cannot show that. Use same_within= "
             "(chapter 14).",
             "The values are times until an event, and some events have not happened yet. Use "
@@ -49,8 +52,9 @@ ENTRIES = [
         reading=(
             "The first part is Welch's t-test. The pupils with no breakfast average 46.3 marks, and the others 49.7. "
             "So the pupils with no breakfast score 3.40 marks lower. The 95 % interval of the gap runs from -6.82 to "
-            "0.00914. It just includes 0. Hedges' g is -0.307, with an interval from -0.611 to -0.00187. Cohen "
-            "gave rough marks: a g of 0.2 counts as small and 0.5 as medium. So this gap is small. Line 2 gives p "
+            "0.00914. It just includes 0. Hedges' g is -0.307, with an interval from -0.611 to -0.00187. That one "
+            "just leaves out 0: the two intervals are worked out in different ways, so they can disagree at the "
+            "edge. By Cohen's rough marks, 0.2 is small and 0.5 medium. So this gap is small. Line 2 gives p "
             "= 0.051. If there were truly no difference, a gap this big or bigger would turn up in about 5 studies "
             "of 100. Line 3 gives t = -1.97 with 130.432 degrees of freedom. Welch's degrees of freedom need not be "
             "whole numbers. The second part is Student's t-test. Its t is -1.99, with 178 degrees of freedom: 180 "
@@ -108,12 +112,13 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of sides=",),
         reading=(
             "The code asks whether the pupils who had breakfast score higher, with higher=\"yes\". The first line "
-            "gives the same averages as before: 46.3 marks with no breakfast and 49.7 with breakfast. The gap is "
+            "gives the same averages as before, and again leaves out the 12 schools: 46.3 marks with no breakfast "
+            "and 49.7 with breakfast. The gap is "
             "3.40. The interval of the gap is one-sided now. It says the gap, no minus yes, is at most -0.546. In "
             "other words, breakfast pupils score at least about 0.5 marks more. Hedges' g is still -0.307. Its "
             "interval, -0.611 to -0.00187, is still the two-sided one. Line 2 gives p = 0.025. If pupils who had "
             "breakfast truly did not score higher, a gap this big or bigger would turn up in about 3 studies of "
-            "100. That is half of the two-sided 0.051 of the last entry. The last line says that the test looks in "
+            "100. That is half of the two-sided 0.051 of the previous entry. The last line says that the test looks in "
             "one direction only, as asked before seeing the data. A result in the other direction, however large, "
             "would not count. Say when and why the direction was chosen. In a report, write: \"As planned, we "
             "tested one direction only. Pupils who had breakfast scored higher (one-sided Welch's t-test, t = -1.97 "
@@ -169,7 +174,8 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_averages_of p_value_by=",),
         reading=(
-            "The first line is the same as for Welch's t-test. It gives 46.3 marks with no breakfast, 49.7 with "
+            "This example too leaves out the 12 schools. The first line is the same as for Welch's t-test. It gives "
+            "46.3 marks with no breakfast, 49.7 with "
             "breakfast, and a gap of 3.40. The interval, -6.82 to 0.00914, and Hedges' g, -0.307, are unchanged. "
             "Only the p-value is new. Line 2 gives p = 0.043. If there were truly no difference, a gap this big or "
             "bigger would turn up in about 4 studies of 100. The t distribution gave 0.051. Both say the same: the "
@@ -230,7 +236,8 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of based_on=",
               'underneath:table.compare_averages_of test_method="wilcoxon rank sum"'),
         reading=(
-            "The first part is the Mann-Whitney U test on the breakfast data. The median mark is 45 with no "
+            "The first part is the Mann-Whitney U test on the breakfast data, with the 12 schools left out. The "
+            "median mark is 45 with no "
             "breakfast and 48 with breakfast. The rank-biserial correlation is -0.163, with an interval from "
             "-0.328 to 0.0111. The Hodges-Lehmann shift is -3.00 marks. Its interval runs from -7.00 to almost "
             "exactly 0; the printout writes 2.61e-05. Line 2 gives p = 0.069. If there were truly no difference, a "
@@ -240,7 +247,8 @@ ENTRIES = [
             "Maths marks of classes A and B, 6 children each. The Wilcoxon rank-sum test gives z = 0.240 and p = "
             "0.810. Here it uses no correction, and it does not allow for ties. For small groups like these, "
             "based_on=\"ranks\" gives the exact p-value instead. In a report, write: \"Marks tended to be lower "
-            "without breakfast (Hodges-Lehmann shift -3.0 marks, 95 % CI -7.0 to 0.0). The Mann-Whitney U test gave "
+            "without breakfast, but the difference was not clear (Hodges-Lehmann shift -3.0 marks, 95 % CI -7.0 to "
+            "0.0). The Mann-Whitney U test gave "
             "U = 3126.5, p = 0.069.\""
         ),
         references=("mann1947", "wilcoxon1945", "hodges1963", "fay2010"),
@@ -294,7 +302,8 @@ ENTRIES = [
               'underneath:table.compare_averages_of test_method="yuen"',
               'underneath:table.compare_averages_of test_method="baumgartner-weiss-schindler"'),
         reading=(
-            "The first part is the Brunner-Munzel test on the breakfast data. The medians are 45 and 48 marks, as "
+            "The first part is the Brunner-Munzel test on the breakfast data, with the 12 schools left out. The "
+            "medians are 45 and 48 marks, as "
             "before. Line 2 gives p = 0.071. If neither group truly tended to lie higher, a gap this big or bigger "
             "would turn up in about 7 studies of 100. Its W is 1.82. Mann-Whitney gave 0.069, so here the two rank "
             "tests agree. The second part is Yuen's test. The 20 % trimmed average marks are 46.5 with no breakfast "
@@ -436,8 +445,9 @@ ENTRIES = [
             "t-test gave t = 1.46, df = 17, p = 0.164.\" The second code takes pain, from 0 to 10, at weeks 0 "
             "and 4 of the 200 made-up patients of \"clinic\". Its many steps let it count as a number. "
             "At week 4 the 20 % trimmed average is 1.10 lower (95 % CI -1.31 to -0.892). Yuen's t is -10.5, "
-            "with 119 degrees of freedom. If there were truly no change, a change this big would turn up in fewer than 1 study in "
-            "10,000. The effect size is 0.425, Wilcox and Tian's explanatory measure: 0 means no difference. By "
+            "with 119 degrees of freedom. If there were truly no change, a change this big or bigger would turn up "
+            "in fewer than 1 study in 10,000. The effect size is 0.425, Wilcox and Tian's explanatory measure: 0 "
+            "means no difference. By "
             "the marks of Mair and Wilcox, 0.10 is small, 0.30 medium and 0.50 large."
         ),
         references=("student1908", "lakens2013", "mair2020", "wilcox2011"),
@@ -493,12 +503,14 @@ ENTRIES = [
         code=("underneath:table.compare_before_and_after based_on=",
               'underneath:table.compare_before_and_after test_method="sign"'),
         reading=(
-            "The first part is the Wilcoxon signed-rank test. The median change is -2.00: the typical patient "
-            "lost 2 points of pain. The changes lean down. The matched-pairs rank-biserial correlation is -0.977, "
+            "The 200 changes are not lopsided, so the paired t-test would do too. Ranks are used here because the "
+            "scores are whole numbers from 0 to 10. The first part is the Wilcoxon signed-rank test. The median "
+            "change is -2.00: the typical patient "
+            "lost 2 points of pain. The matched-pairs rank-biserial correlation is -0.977, "
             "with an interval from -0.984 to -0.968. That is close to -1, the largest possible lean down. The "
             "p-value is below 0.0001. If there were truly no change, a change this big or bigger would turn up in "
-            "fewer than 1 study in 10,000. V = 179 is the sum of the ranks of the changes that went up. It is "
-            "small, because few changes went up. The last line says 24 rows with no change were left out. With 176 "
+            "fewer than 1 study in 10,000. V = 179 is the sum of the ranks of the changes that went up. The last "
+            "line says 24 rows with no change were left out. With 176 "
             "changes, R gives the same kind of p-value. With fewer than 50 changes and some ties or zero changes, "
             "simplydata takes R 4.6's exact p-value from R itself, and the Test line says so. The second part is the sign test. Pain went up in 5 "
             "patients and down in 171. The other 24 did not change. If ups and downs were equally likely, a split "
@@ -545,7 +557,7 @@ ENTRIES = [
         not_when=(
             "The two answers come from different people. Use table.compare_risks (chapter 6).",
             "The answers have three kinds or more, such as mild, moderate or severe. compare_before_and_after() "
-            "then gives Bowker's test (this chapter); see also table.compare_counts_of (chapter 6).",
+            "then gives Bowker's test (this chapter).",
             "The same people answer three times or more. Use compare_matched_columns(), Cochran's Q test "
             "(chapter 12).",
             "You want to know how well two raters agree, not whether the share changed. Use "
@@ -592,7 +604,7 @@ ENTRIES = [
             "same shape, the two lines stay close. The two-sample Kolmogorov-Smirnov test takes the biggest gap "
             "between them, D. The Cramér-von Mises test adds up the squared gaps along the whole range. So it "
             "notices many small gaps, not just the biggest one. The Epps-Singleton test compares a different "
-            "summary of each group. The Maths is beyond this book. What matters is that it copes with many tied "
+            "summary of each group. The maths is beyond this book. What matters is that it copes with many tied "
             "values. All three ask whether the shapes differ, not which group is higher. With small groups they "
             "find only large differences. With tied values, simplydata takes the exact Kolmogorov-Smirnov "
             "p-value from R, which allows for the ties."
@@ -620,6 +632,8 @@ ENTRIES = [
             "0.247. If the two groups truly had the same shape, a gap this big or bigger would turn up in about 25 "
             "studies of 100. The marks have ties, so the exact p-value came from R. But the note warns that each "
             "name appears 3 times. The 36 marks are not 36 separate children, so this p-value may be off. The "
+            "classes hold different children, so of the ways out it names, one row per person is the one that fits. "
+            "Its \"lesson 14\" is inside simplydata: sdata.show_lesson(14). The "
             "other two parts keep only the Maths marks of A and B, 6 children each. The Cramér-von Mises test gives "
             "T = 0.0833 and p = 0.758. The Epps-Singleton test gives W2 = 2.13 and p = 0.712. Neither finds a "
             "clear sign of a difference in shape. With only 6 children in each class, they could find only a large "
@@ -647,7 +661,7 @@ ENTRIES = [
               "Wald-Wolfowitz runs test",
         question="Do three or more groups share the same shape of values, and do two groups mix like random draws?",
         idea=(
-            "The last entry compared the shapes of two groups. With three groups or more, compare_shapes_of gives "
+            "The previous entry compared the shapes of two groups. With three groups or more, compare_shapes_of gives "
             "the k-sample Anderson-Darling test. K-sample means any number of groups. It compares each group's "
             "cumulative share with that of all the values together. Like the Anderson-Darling test of chapter 3, it "
             "gives the ends extra weight. Its p-value comes from shuffling the group labels 9999 times, with seed "
@@ -655,7 +669,7 @@ ENTRIES = [
             "from low to high, and note each one's group. In chapter 3, a run was a stretch on one side of the "
             "median. Here, a run is an unbroken stretch of values from one group. If the groups come from the same "
             "shape, they mix well, and there are many runs. Too few runs means the groups keep apart. The runs test "
-            "is simple, but it often misses differences that the tests of the last entry find. Tied values are a "
+            "is simple, but it often misses differences that the tests of the previous entry find. Tied values are a "
             "problem for it. Within a tie, the order of the groups is not fixed, but the count of runs depends on "
             "it."
         ),
@@ -680,7 +694,8 @@ ENTRIES = [
             "has 57.0 (49.0 to 61.2). The k-sample Anderson-Darling test gives T = 0.378 and p = 0.291. If the "
             "groups truly had the same shape, differences this big or bigger would turn up in about 29 studies of "
             "100. With 6 children each, that is no clear sign of a difference. The second part is the runs test on "
-            "the breakfast data. It gives z = -4.55 and p below 0.0001. Do not trust this. The note below it says "
+            "the breakfast data, with the 12 schools left out. It gives z = -4.55 and p below 0.0001. Do not trust "
+            "this. The note below it says "
             "many values are tied with a value in the other group: the marks are whole numbers with many ties. "
             "Within each tie, statsmodels keeps the two groups apart, so it counts too few runs. Mann-Whitney gave p = 0.069 on the same marks. Here "
             "the runs test is the wrong tool. In a report, write: \"The Maths marks of the three classes showed no "

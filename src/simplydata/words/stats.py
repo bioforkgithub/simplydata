@@ -1018,8 +1018,8 @@ class StatsWords:
         For every x value the bar shows the average of y and how sure or spread it is:
         "standard deviation" (n - 1): how spread out the values are around the average;
         "standard error": how sure we are about the average itself;
-        "confidence interval": the 95 % range the true average is very likely in
-        (t distribution). A line says which one was drawn. Empty cells are skipped.
+        "confidence interval": the 95 % range (repeat the study many times, and about 95 of 100 such
+        ranges hold the true average; t distribution). A line says which one was drawn. Empty cells are skipped.
         column="error" uses error sizes from your own column instead; column=["error below", "error above"]
         takes the size below and the size above from two columns. column_x="age error" draws error bars along
         x too (or alone, without column=).

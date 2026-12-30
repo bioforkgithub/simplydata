@@ -266,7 +266,7 @@ ENTRIES = [
         title="Values with a given chance: percentiles, cut-offs and middle ranges",
         question="Which value has a given chance below it, or above it?",
         idea=(
-            "The last entry went from a value to a chance. Often you need the other way round. A school wants the "
+            "The previous entry went from a value to a chance. Often you need the other way round. A school wants the "
             "mark that only the top 2.5 % of pupils reach. A lab wants the range that holds 95 % of healthy "
             "people. These are values with a chosen chance on one side. The percentile of a distribution is the "
             "value with a given chance below it. The 95th percentile has 95 % of the distribution below it. A "
@@ -1016,7 +1016,8 @@ ENTRIES = [
             "58.61. A and B differ by 7.55 in average, and A and C by 13.22. Both match their distances. So class "
             "A is at least as high as B and C at every place in the sorted order. B and C differ by only 5.67 in "
             "average, but their distance is 6.111. So their values also differ in another way. A note warns that "
-            "each child has 3 rows, so the rows may not be independent. The number after the note is the "
+            "each child has 3 rows, so the rows may not be independent. Its \"lesson 14\" is a lesson inside "
+            "simplydata; sdata.show_lesson(14) prints it. The number after the note is the "
             "distance of A and B again, read from the result table. The energy distances follow: 1.606, 2.764 "
             "and 1.47. They rank the pairs in the same order. Their unit is the square root of a mark, so compare "
             "them only with each other. The last number is the energy distance of B and C, read from its table."

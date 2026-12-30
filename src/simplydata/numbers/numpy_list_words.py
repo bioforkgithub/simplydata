@@ -188,7 +188,7 @@ class NumPyListWords:
 
     @friendly
     def turn_into_ranks(self: _Same, biggest_first=True, when_tied="share the best place") -> _Same:
-        """Each number becomes its place, where 1 is the best. numbers.turn_into_ranks()
+        """Each number becomes its place: 1 for the biggest. numbers.turn_into_ranks()
 
         The numbers version of table.add_rank_column, with its
         options: the biggest number gets place 1 (biggest_first=False gives 1 to the smallest); when_tied= says what

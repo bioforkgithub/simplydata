@@ -2086,7 +2086,7 @@ class ColumnWords:
                                   '"in table order")'})
     def add_rank_column(self: _Same, name=None, from_column=None, biggest_first=True, for_each_group_in=None,
                         when_tied="share the best place") -> _Same:
-        """Add a column with each row's place, where 1 is the best.
+        """Add a column with each row's place: 1 for the biggest value, 2 for the next, and so on.
 
         The biggest value gets place 1 (biggest_first=False gives 1 to the smallest). Rows that
         tie share the best place and the next place is skipped, as in sports tables: 1, 2, 2, 4.
@@ -2759,7 +2759,8 @@ class ColumnWords:
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
                            start_from_first_value=True, empty_cells="keep", weight_of_each_row=None) -> _Same:
-        """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
+        """Add a rolling (moving) summary: for each row, the average, the total or another summary of this row and the
+        rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
         before it). The first rows of each group are empty until there are enough rows, and a

@@ -55,7 +55,8 @@ FRONT = {
         "use it when” say which data it fits, and what to use instead. “In simplydata” gives the code, and below "
         "it what the code printed. “Reading the answer” goes through that answer line by line. “Underneath” names "
         "the package that does the work. “Sources” lists the papers and books behind the method.",
-        "Right after “Your question”, every entry has a shaded box called “Further explanation”. It is for "
+        "“The data” says what a made-up practice table holds. Then every entry has a shaded box called “Further "
+        "explanation”. It is for "
         "readers new to statistics. It explains the ideas behind the method from the very start. It uses everyday "
         "words and examples, and no formulas. If you know these ideas already, skip the box and go on to “The "
         "idea”. The rest of the entry reads well without it.",
@@ -73,7 +74,8 @@ FRONT = {
         "method, the simplydata word and the page."),
     "appendix": (
         "These topics of statistics are not in simplydata yet. Each line names a package that does it today. "
-        "“Learn it” gives the official page of that function. “How to do it today” shows how to carry your table "
+        "The code in front of a topic, such as U10, is its number in the list this book was planned from. “Learn it” "
+        "gives the official page of that function. “How to do it today” shows how to carry your table "
         "over and carry on in that package. Coming soon: a topic leaves this list when simplydata gains it, and its "
         "chapter then explains it. The importance "
         "is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics."),
@@ -199,7 +201,8 @@ CHAPTERS = [
             "them together are the population. You want to learn about the population from the sample. Two tools "
             "do most of this work. A confidence interval gives a range of values for the population that fit your "
             "sample well. A test asks whether one chosen value, such as an average of 60, fits your sample. Its "
-            "answer is a p-value: how often data this far from the chosen value would turn up by chance alone. "
+            "answer is a p-value: how often data this far from the chosen value, or further, would turn up by chance "
+            "alone, if that value were true. "
             "Both rest on one idea. A number from a sample wobbles: another sample would give another number. The "
             "first entries measure this wobble and turn it into intervals. Then come tests of one column: its "
             "average, its percent, its shape, its order and its counts. Chapter 4 compares two groups. The "
@@ -285,9 +288,11 @@ CHAPTERS = [
             "test for each column, also on trimmed averages, and an ANCOVA without straight lines. Model averages compare groups with other columns held fixed, and predictions "
             "say what the model expects. The middle entries handle rows that are not all alike: weights, uneven "
             "spread, groups and neighbours in time. Then come lines that far-out rows cannot drag, lines for the "
-            "top of the values, and curves. The last entries model several outcomes at once, split a gap "
-            "between two groups, and fill empty cells many times over. Most examples use the practice table "
-            "\"school\". Chapter 9 checks, compares and chooses models."),
+            "top of the values, and curves. The last entries model several outcomes at once, split a gap between two "
+            "groups, and fill empty cells many times over. Most examples use the practice table \"school\". Its "
+            "pupils come from 12 schools, and pupils of one school are alike. To keep them simple, most examples "
+            "leave the schools out; with real data like these, use grouped_by= (chapter 12). Chapter 9 checks, "
+            "compares and chooses models."),
         built=True),
     Chapter(9, "ch09_checking_models", "Checking, comparing and choosing models", (
         "table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
@@ -364,8 +369,9 @@ CHAPTERS = [
             "can be for one patient. Then comes reliability: do the questions of a questionnaire hang together? "
             "The last entries are about tests. They compare a test with the truth, known from a better test. They "
             "give the share of sick people the test finds, and the share of well people it clears. A test that "
-            "gives a number gets a curve that tries every cut-off. All examples use the practice table "
-            "\"clinic\", with 200 made-up patients. Chapter 14 turns to resampling and many tests at once."),
+            "gives a number gets a curve that tries every cut-off. Most examples use the practice table \"clinic\", "
+            "with 200 made-up patients. The others use tables from R or counts typed in the code. Chapter 14 turns "
+            "to resampling and many tests at once."),
         built=True),
     Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
         "table.add_adjusted_p_value_column",),
@@ -377,7 +383,7 @@ CHAPTERS = [
             "bootstrap and shuffling tests reuse your own rows many times. Monte Carlo tests make up new data in "
             "which the starting claim is true. The third group asks the opposite question to a usual test. Are two "
             "things the same, within a margin you set beforehand? A large p-value can never show that. The examples "
-            "use the practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", "
+            "use the practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", \"meadow\", "
             "\"course_feedback\", \"trial\" and \"drug_levels\", and one small table made in the code. "
             "Chapter 15 turns to planning studies."),
         built=True),
@@ -474,12 +480,13 @@ CHAPTERS = [
             "randomised trial solves this, as chance decides who gets what. Then the groups are alike on average, "
             "even in things no one measured. Often a trial is not possible. You then have an observational study: "
             "it records who had a treatment, without choosing who gets it. You must make the groups alike "
-            "yourself. The first entry does this by weighting, the second by matching. Both use only the columns "
-            "you measured. Weighting and matching cannot balance a column that was not measured. The third entry "
+            "yourself. The first entry does this by weighting, the second by matching on a score, the third by "
+            "matching on the same values. All three use only the columns "
+            "you measured. Weighting and matching cannot balance a column that was not measured. The fourth entry "
             "asks how a cause works: how much of an effect goes through a third column. Some methods are not in "
             "simplydata yet. Difference-in-differences compares the change over time in a treated group with the "
             "change in an untreated one. It assumes that both groups would have changed alike without the "
-            "treatment. This is called parallel trends. Eight more methods of this field are missing too. "
+            "treatment. This is called parallel trends. Seven more methods of this field are missing too. "
             "Difference-in-differences and one of them, instrumental variables, can deal with some columns that "
             "were not measured, under assumptions of their own. The appendix names them all, with packages that do "
             "them. The examples use the made-up tables \"job_training\" and \"job_search\". Chapter 21 turns to "

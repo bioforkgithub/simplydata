@@ -37,6 +37,78 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - Plain advice instead of an error of the parent package: an empty file, a file in another encoding (the encoding is looked
   up in the file), text and numbers in one column, two columns of one name. `undo()` says when its 30 steps are used up.
 
+### Fixed: the statistics book says where its data are made up (2026-12-30)
+
+- Every entry that uses a made-up practice table now says so right under its question ("The data."), as entries are looked
+  up one by one. Findings about a vaccine, passive smoking, two tablets and schools say it in the sentence, too: no real
+  vaccine is meant by "cut the risk by about 15 %". No result changes. Test: tests/test_stats_book.py.
+
+### Fixed: short texts of the cheat sheet, the help and the Colab notebook (2026-12-30)
+
+- The cheat sheet names the practice table under each command that needs another one than "marks", and says when steps come
+  first. Short texts now fit their words: `add_rolling_column` (average, total or another summary), `add_rank_column` and
+  `turn_into_ranks` (1 for the biggest), `check_model_of`, `find_path_between_ends`, `find_parameter_that_gives`,
+  `system.turn_into_table`, `system.draw_chart`. A 95 % confidence interval at `error=` is explained as in the statistics
+  book. No public note names a test file. The Colab notebook says that step 6 averages only the rows kept.
+
+### Fixed: fewer false patterns in random noise (2026-12-30)
+
+- `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"
+  only when the Ljung-Box test they print is below 0.05 too. When it is not, they say that one correlation outside the
+  band can come from chance alone when many are looked at. No number changes. Tests: tests/test_time_series.py.
+
+### Fixed: a repeating pattern in random noise; the statistics book, pages 599 to 797 (2026-12-30)
+
+Only what is said changes; every number is the same as before. Tests: tests/test_time_series.py, tests/test_stats_book.py.
+
+- `table.find_autocorrelation_of()` said "a pattern that repeats about every N rows" of 39 out of 40 columns of random
+  numbers. It now says so only when that correlation is outside the noise band it prints; when none is, it says that no
+  repeating pattern stands out from random noise.
+- `table.find_trend_of(repeats_every=)` says that its p-value assumes independent readings within a cycle too, not only
+  from one cycle to the next.
+- The book: why a MASE is above 1 (18.21), what the seasonal Mann-Kendall test does not allow for (18.5), which entry of
+  chapter 20 teaches mediation, a report sentence without a p-value that ignores the four sites (17.17), and chance as a
+  reason for the gap between two effects (20.2). The glossary is in one alphabet, "Underneath" no longer credits SciPy
+  or statsmodels with the pandas and NumPy steps before the test, and the advice for planning topics no longer saves
+  a table that does not exist yet.
+
+### Fixed: the exercise book, the chaining book and the "Underneath" line (2026-12-30)
+
+- Exercise 2.6 now takes back one step and counts 18 Maths rows (it counted all 54 rows); a shop keeps its colour in both
+  charts of 2.10; seven answers also say in words what the numbers mean. The chaining book fills empty sales shop by shop,
+  says that its island picture is turned against a real map, and takes its version from the library.
+- The "Underneath" line of the manual, the dictionary and the cheat sheet names packages only; it gave "matplotlib barplot()",
+  which is seaborn's.
+
+### Fixed: the statistics book, pages 401 to 600 (2026-12-30)
+
+No result, default or word changes. Tests: tests/test_stats_book.py.
+
+- A p-value is no longer called "how likely chance is" (15.14): it says how often chance alone would give such a gap.
+- Six pointers in chapter 12 named chapter 9 for models of yes or no, counts and ordered groups; they are in chapter 10.
+- The non-inferiority example (14.11) says that shares of deaths may be compared only when everyone was followed equally
+  long, which is not so in the "trial" table, and points to `table.explain_survival`. "The data even favour the new
+  medicine" is taken out.
+- The rat liver example (12.20) uses the treatments of the published study: a control, compound 217, and compound 217 with
+  sugar, not "glucose" and "glucose and fructose". The numbers were right.
+- The intraclass correlation names the function that runs, R `psych::ICC(lmer = FALSE)`, not `irr::icc()`.
+
+### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.
+
+- The "school" table has 180 pupils of 12 schools. The examples that test its pupils as separate rows (chapters 3 to 7)
+  now say so, and point to `table.explain(..., grouped_by="school")`, which gives an interval that allows for it.
+- An adjusted p-value is explained for all the pairs together, not for one pair.
+- Every work named in an entry has its full reference in that entry's Sources (it was missing about 160 times).
+- Signposts for paired rows name a word for paired rows; the reading of 8.10 quotes 21 of 100, as printed, not 22.
+- A number no longer breaks at its decimal point at the end of a line; pictures with panels side by side are larger.
+- `explain(..., outcome="counts in two steps")` says that its rate ratios are about the expected count as if 0 could
+  happen, not the average of the counts above 0; `outcome="counts above zero"` uses the same words.
+- A curve with `repeats_every=` is compared with a flat line (0 effective degrees of freedom), not with a straight line,
+  and the note says that `chart.draw_smooth_line()` is another smoother than the model's curve.
+- The cut-points of ordered groups say that group columns are at their baseline.
+
 ### Fixed: the example sentence in "Writing it up" (2026-12-30)
 
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
@@ -72,6 +144,30 @@ Only what is said changes; every number is the same as before. Tests: tests/test
 - Two lines typed one after the other at the Python prompt could be taken for one line, so that `table.undo()` took back
   both steps. Each typed line is now a line of its own; a chain on one line is still taken back whole. Programs in a file
   were right before. Tests: tests/test_undo_at_the_prompt.py.
+
+### Fixed: the 30-day course (2026-12-30)
+
+Only the texts, tasks and worked answers of the days and lessons change; every word works as before. Tests:
+tests/test_learn_days.py and tests/test_learn.py.
+
+- The worked answers now give the answer itself, so you can check your own: 90 rows for each shop, V = 0.074, b = -0.819.
+- The note on the forest chart names Cherria, which loses the most. A sudden drop in the river's nitrate is no longer
+  taught as a steady trend, and seasons are no longer taken for one.
+- The cities of the weather table share their 12 months, so they are compared within each month. The project (days 25 to
+  29) allows for the 12 schools with `grouped_by="school"`, and the small project keeps all 180 marks.
+- "The data cannot tell" replaces "No" and "close enough" where the p-value is large.
+- The hexagon chart was described the wrong way round ("the darker, the more dots"): with the usual colours, dark means few
+  and yellow means many. Corrected in `chart.draw_hexagon_bins()`, lesson 8 and the book of packages.
+- A day says which example needs R or an extra (`simplydata[web]`, `simplydata[xarray]`). The tasks of lesson 14 are
+  shared between its two days.
+- The "Needs R" boxes are whole sentences and name the right packages; lesson 18 says that its survival plan needs R
+  (gsDesign, powerSurvEpi).
+- Lesson 24 gives the MASE numbers of its own printout and says that smaller is better. Lesson 31 gives the real reason
+  why Chao1 adds almost nothing, and lesson 32 names the two samples that sit elsewhere on the map (HB4 and HE4).
+- `system.draw_chart(show="poles and zeros")`: the legend stands beside the picture. Inside it, its x looked like one more
+  pole.
+- Charts of the lessons are easier to read: bars around their own number (lesson 20), a plain 1 on the ratio axis (lesson
+  22), the raw and the filtered signal in two colours (lesson 25). Many sentences of the lessons are more exact.
 
 ### Fixed: a number where a formula has no value (2026-12-25)
 
@@ -179,6 +275,16 @@ Only what is said changes; every number is the same as before. Tests: tests/test
 - `sdata.solve(exactly=True)` says that there is no solution also when equations with decimals contradict each other.
 - `atn(x)` and `arctg(x)` in a formula lead to `arctan()`, no longer to `atanh()` or `arg()`.
 - `log2(x)` works in every formula text, as `log10(x)` does (NumPy `log2`).
+
+### Fixed: what the documents promise, and bad web addresses (2026-12-30)
+
+- SECURITY.md and the README name every job that puts a file with your data in a temporary place, and say that the page
+  of `chart.show_in_web_page()` stays there until you delete it. Nothing changed in what the words do.
+- `sdata.table()` answers a web address with a mistake, a space or a password in it, and a damaged .xml file, with plain
+  advice instead of a raw Python error. It never prints a password from an address.
+- The README says which Python versions are tested, and names the author as CITATION.cff does. DATA_LICENSES.md lists
+  every stored file, and LICENSE is the plain MIT text. The website has a first page.
+- A release stops when its tag is not the version of the package. Tests: tests/test_front_pages.py.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
@@ -6432,7 +6538,7 @@ slopes and areas under splines.
 - `chart.all_dots` drawn over `boxes` or `violins` uses dark grey dots (or, in colour groups, a
   dark rim), so the dots no longer vanish into boxes of the same colour; `colour=` still wins.
 
-## 0.1.0 (2026-11-12)
+## 0.1.0 (2026-11-14)
 
 The first release: charts, tables, numbers and statistical tests in one small vocabulary.
 

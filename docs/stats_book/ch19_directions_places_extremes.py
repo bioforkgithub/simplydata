@@ -116,7 +116,7 @@ ENTRIES = [
             "were spread evenly around the circle. Then directions this close together would turn up in fewer "
             "than 1 study in 10,000 (p < 0.0001). The last line names the test and the R package behind it. It "
             "also says that the units are always given to R, because R circular reads plain numbers as radians. "
-            "The answer agrees with the rose diagram of the last entry, which showed one clump round north. Had "
+            "The answer agrees with the rose diagram of the previous entry, which showed one clump round north. Had "
             "the p-value been large, the test would not have shown that the directions are even. They might form "
             "two opposite clumps, or there might be too few of them. In a report, write it like this. \"The "
             "current directions were not spread evenly (Rayleigh test, resultant length 0.93, n = 60, p < 0.0001).\""
@@ -235,7 +235,7 @@ ENTRIES = [
         code=("underneath:table.find_autocorrelation_of on_globe=",),
         reading=(
             "The code uses the longitude and latitude of the same 60 stations. Moran's I is 0.174, with weights "
-            "1 / distance between all pairs. The distances are great-circle distances in metres. In the last entry, "
+            "1 / distance between all pairs. The distances are great-circle distances in metres. In the previous entry, "
             "east and north in metres also gave 0.174. Both ways measure true distances, so they agree. Distances "
             "worked out on the degrees as if they were metres would not. A step of one degree east is only about "
             "half a step of one degree north at 60°. Such distances would stretch the map from east to west, and "
@@ -525,7 +525,7 @@ ENTRIES = [
             "Each row gives the triangle's number, the rows of its three corners and their east and north. The next "
             "line says that the point 4000 east, 1000 north lies inside one of the triangles. The second part gives "
             "the region around each station. 50 regions are closed and 10 are open. The open ones belong to the 10 "
-            "corner stations of the fence in the last entry. Their regions reach out without end, so the table "
+            "corner stations of the fence in the previous entry. Their regions reach out without end, so the table "
             "gives no area. The table shows each region's number of corners, whether it is open "
             "and the places of its corners. Its area column is hidden by the dots in the middle. The last part uses 8"
             " points spread over the whole earth, typed in the code. It gives the area of each region in square km. "
@@ -702,9 +702,10 @@ ENTRIES = [
         code=('underneath:table.find_return_levels_of values_above=',
               'underneath:table.fit_distribution_to distribution="generalised pareto"'),
         reading=(
-            "The first part uses the 10 years of daily rain, with the threshold of 20 mm from the last entry. The "
+            "The first part uses the 10 years of daily rain, with the threshold of 20 mm from the previous entry. The "
             "line after the one about the dates says that 89 of the 3,653 days lie above 20 mm. The next line gives the 10-year return level:"
-            " 75.7 mm in a day. That is the daily rain with a 1-in-10 chance of being reached in any one year. Its 95"
+            " 75.7 mm in a day. That is the daily rain with about a 1-in-10 chance of being reached in any one year. "
+            "Its 95"
             " % interval runs from 58.9 to 133 mm. It is wide and lopsided, as return levels often are. The shape is "
             "0.207, but its interval runs from -0.033 to 0.447. It includes 0, so the data cannot tell a heavy tail "
             "from a plain one. The last line gives the extremal index: 1.00. So the very wet days come mostly one at "
