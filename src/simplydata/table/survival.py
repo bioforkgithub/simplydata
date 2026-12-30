@@ -471,6 +471,18 @@ def cox_zph(time, event, fit, terms, strata=None, entry=None) -> dict:
                 c=float(np.asarray(found["c"]).reshape(-1)[0]), c_se=float(np.asarray(found["c_se"]).reshape(-1)[0]))
 
 
+def _group_without_event(x, names, events) -> None:
+    """Prints a note when a group has no event: its ratio has no end, and the search stops at some huge number."""
+    bad = []
+    for column in dict.fromkeys(column for column, level, _ in names if level is not None):
+        at = [i for i, (c, level, _) in enumerate(names) if c == column and level is not None]
+        inside = [(names[at[0]][2], ~(x[:, at] != 0).any(axis=1))] + [(names[i][1], x[:, i] != 0) for i in at]
+        bad += [f'"{column}" {level}' for level, rows in inside if not events[rows].any()]
+    if bad:
+        print(f"Note: there is no event in {_list_words(bad)}, so the ratios of that column have no end, and neither they "
+              "nor their intervals and p-values can be trusted. Use fewer columns or merge groups.")
+
+
 def _ratio(log_value) -> float:
     """exp() that gives infinity instead of an error for a coefficient heading to infinity
     (all events in one group: complete separation)."""
@@ -1353,6 +1365,7 @@ class SurvivalWords:
               + ", ".join(f"{i} = {k}" for i, k in enumerate(kinds[1:], start=2)) + ", 0 = every other value.")
         print(f"Note: for the risk of {kinds[0]} at any moment among those still free of both events (the "
               'cause-specific hazard ratios, best for asking what causes it), leave out test_method="fine-gray".')
+        _group_without_event(x, names, states == 1)
         if not fit["converged"]:
             print("Note: cmprsk::crr did not settle; treat the numbers with care.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
@@ -1392,6 +1405,7 @@ class SurvivalWords:
               f"{' + '.join(using)}, dist = \"{r_dist}\"); time ratios are exp(coefficient).")
         print("Note: a Cox model (leave distribution= out) gives hazard ratios instead, without choosing a "
               "distribution.")
+        _group_without_event(x, names, events)
         if not fit["converged"]:
             print("Note: survreg did not settle; treat the numbers with care.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)

@@ -27,6 +27,8 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   it skips.
 - `find_columns_that_predict()` left out a column that holds one infinite value without a word, also the column that
   predicts best. It stops now, as the other model words.
+- `explain()` with `curve_for=` or counts in two parts, and `explain_survival()` with `distribution=` or Fine-Gray, say
+  when a ratio has no end because a group has no yes, no count or no event (1.6e30 times as high, without a word).
 - `explain()`, `fit_line()` and `fit_curve()` stop when every number to explain is the same (R squared was -14.833), and
   the count models when every count is 0. `fit_formula()` says that there is no R squared then.
 - `explain()` stops when a group column holds 1 and "1", and names numbers that are too big or too close together,

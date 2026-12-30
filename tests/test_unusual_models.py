@@ -297,6 +297,51 @@ def test_interval_of_a_summary_names_the_infinite_value(engine):
         make({"v": [1, 2, 3, 4, np.inf]}, engine).find_interval_of("v", summary="average")
 
 
+# ---------------------------------------------------------------- the models that need R
+@pytest.mark.parametrize("option", ["curve_for", "for_percentile"])
+def test_infinite_or_constant_values_in_r_models_give_advice(engine, option):
+    rng = np.random.default_rng(1)
+    data = {"x": rng.normal(size=60), "y": rng.normal(size=60)}
+    more = {"curve_for": "x"} if option == "curve_for" else {"for_percentile": 50}
+    for name in ("x", "y"):
+        bad = dict(data, **{name: np.append(data[name][:-1], np.inf)})
+        with pytest.raises(SimplydataError, match=f'"{name}" holds 1 infinite value'):
+            make(bad, engine).explain("y", using=["x"], **more)
+    with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
+        make(dict(data, y=[0.1] * 60), engine).explain("y", using=["x"], **more)
+
+
+@pytest.mark.parametrize("outcome", ["yes or no", "counts"])
+def test_curve_model_with_a_group_without_yes_is_not_trusted(engine, needs_r, outcome, capsys):
+    rng = np.random.default_rng(1)
+    g, y = np.repeat(["a", "b"], 60), rng.integers(0, 2, 120)
+    data = {"g": g, "x": rng.normal(size=120), "y": np.where(g == "a", 0, y)}
+    make(data, engine).explain("y", using=["g", "x"], outcome=outcome, curve_for="x")
+    assert "cannot be trusted" in capsys.readouterr().out
+    make(dict(data, y=y), engine).explain("y", using=["g", "x"], outcome=outcome, curve_for="x")
+    assert "cannot be trusted" not in capsys.readouterr().out
+
+
+def test_two_step_counts_with_a_group_without_zeros_are_not_trusted(engine, needs_r, capsys):
+    rng = np.random.default_rng(1)
+    g, y = np.repeat(["a", "b"], 60), rng.poisson(1.5, 120)
+    data = {"g": g, "y": np.where(g == "a", y + 1, y)}
+    make(data, engine).explain("y", using=["g"], outcome="counts in two steps")
+    assert "cannot be trusted" in capsys.readouterr().out
+    make(dict(data, y=y), engine).explain("y", using=["g"], outcome="counts in two steps")
+    assert "cannot be trusted" not in capsys.readouterr().out
+
+
+def test_time_ratio_of_a_group_without_events_is_not_trusted(engine, needs_r, capsys):
+    rng = np.random.default_rng(1)
+    g, died = np.repeat(["a", "b", "c"], 30), rng.integers(0, 2, 90)
+    data = {"g": g, "days": rng.exponential(10, 90) + 0.1, "died": np.where(g == "b", 0, died)}
+    make(data, engine).explain_survival(time="days", event="died", using=["g"], distribution="weibull")
+    assert 'there is no event in "g" b' in capsys.readouterr().out
+    make(dict(data, died=died), engine).explain_survival(time="days", event="died", using=["g"], distribution="weibull")
+    assert "there is no event" not in capsys.readouterr().out
+
+
 def test_infinite_time_gives_advice(engine):
     data = {"days": X[:-1] + [np.inf], "died": [1, 0, 1, 1, 0, 1, 1, 0], "age": [50, 60, 44, 40, 55, 65, 45, 70]}
     with pytest.raises(SimplydataError, match='"days" holds 1 infinite value'):

@@ -340,6 +340,13 @@ class ModelToolWords:
             where = f"{pcls[i]}: " if chances else ""
             print(f"  {where}{a} {word} {b}: {pair_what} {_num(out['difference'][i])} (95 % CI {_num(out['plow'][i])} "
                   f"to {_num(out['phigh'][i])}); {pair_p(float(out['p'][i]))}.")
+        fit = model.get("fit") or {}
+        if ratio and "beta" in fit and "cov" in fit:
+            from .models_more import endless_note
+
+            note = endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), f"the {pair_what}")
+            if note:
+                print(note)
         call = model_call(model, pieces, grouped_by)
         yes = f" ({model['yes_words']})" if model.get("yes_words") else ""
         spec = f"~ {_r_name(for_each_group_in)} | {_r_name(column)}" if chances else f"~ {_r_name(for_each_group_in)}"

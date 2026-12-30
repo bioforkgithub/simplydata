@@ -51,7 +51,12 @@ def _sort_key(value):
 
 def _exp(x) -> float:
     """exp() that gives infinity instead of an error for a huge value (a part that runs away)."""
-    return math.exp(x) if x < 709 else math.inf
+    return math.exp(x) if x < 709 or math.isnan(x) else math.inf
+
+
+def interval_words(ci, low, high) -> str:
+    """"95 % CI 1.2 to 3.4"; R gives NA where an estimate has no usable error."""
+    return f"{ci} cannot be worked out" if math.isnan(low) or math.isnan(high) else f"{ci} {_num(low)} to {_num(high)}"
 
 
 # ---------------------------------------------------------------------------- the outcome column
@@ -226,7 +231,7 @@ def _sentence(model, j, b, se, thing, level=95):
     q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
     ratio, low, high = _exp(b), _exp(b - q * se), _exp(b + q * se)
     who, numeric = _who(model, j)
-    interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
+    interval = interval_words(f"{level:g} % CI", low, high)
     if numeric:
         text = f"  {who} multiplies {thing} by {_num(ratio)} ({interval}); {_p_clause(p, NONE)}."
     elif numeric is False:
@@ -381,6 +386,19 @@ def _explain_ordered_gee(model, column, formula, variables):
     return rows
 
 
+def endless_note(model, beta, se, what) -> str | None:
+    """The note for a group whose ratio has no end (a group without a yes, a count or a zero): the search stops at some
+    huge number. A difference between two groups of more than exp(18), or one without a usable error, is never settled."""
+    X, beta, se = model["X"], np.asarray(beta, dtype=float), np.asarray(se, dtype=float)
+    names = [model["labels"][j] for j in range(1, len(beta)) if np.isin(X[:, j], (0, 1)).all()
+             and (abs(beta[j]) > 18 or not se[j] < 50)]
+    if not names:
+        return None
+    return (f"Note: {what} of {_list_words(names)} cannot be estimated, so the number, its interval and its p-value cannot be "
+            "trusted: one of the groups has no row of one kind (complete separation, such as a group without a single yes, "
+            "or with only counts of 0). Use fewer columns or merge groups.")
+
+
 def _explain_zeros(model, outcome, formula, variables, column, X, y, n):
     """The zero-inflated and the two-step (hurdle) counts: two blocks, one per part, and the result rows."""
     hurdle = outcome.startswith("counts in two steps")
@@ -424,6 +442,10 @@ def _explain_zeros(model, outcome, formula, variables, column, X, y, n):
         print(f"Method: zero-inflated {kind} regression, run in R: pscl::zeroinfl({formula}{zero_formula}, dist = "
               f"\"{dist}\"){same}. Wald 95 % intervals and z-tests.")
     print(fit_line(fit, "mcfadden"))
+    for note in (endless_note(model, fit["count"], fit["count_se"], "the rate ratio"),
+                 endless_note(zero_model, fit["zero"], fit["zero_se"], "the odds ratio (0 or not)")):
+        if note:
+            print(note)
     zero_part = "more than 0" if hurdle else "extra zeros"
     return (_rows(model, fit["count"], fit["count_se"], "ratio", 0, {"part": "count"})
             + _rows(zero_model, fit["zero"], fit["zero_se"], "ratio", 0, {"part": zero_part}))

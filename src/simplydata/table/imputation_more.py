@@ -17,13 +17,14 @@ simplydata prepares the columns and words the answer; every number comes from st
 
 from __future__ import annotations
 
+import contextlib
 import math
 import warnings
 
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _list_words
+from .stat_tests import _list_words, _no_infinite
 
 MULTIPLE = "multiple imputation"
 
@@ -79,6 +80,27 @@ def mice_data(frame, seed):
     return StableMICEData(pd.DataFrame(frame), k_pmm=PMM_DONORS, rng=seed)
 
 
+def can_be_filled(columns) -> None:
+    """Stops where the empty cells of a number column cannot be filled in: {name: numbers, nan for an empty cell}."""
+    for name, values in columns.items():
+        _no_infinite(name, values, "its rows cannot be used to fill in the empty cells")
+        given = np.unique(values[~np.isnan(values)])
+        if len(given) < 2 and np.isnan(values).any():
+            raise SimplydataError(f'"{name}" has {"only one different value" if len(given) else "no value at all"}, so its '
+                                  "empty cells cannot be filled in from the other columns. Leave it out.")
+
+
+@contextlib.contextmanager
+def filling():
+    """Advice in place of the raw LinAlgError of a regression that fills in with too few rows."""
+    try:
+        yield
+    except np.linalg.LinAlgError:
+        raise SimplydataError("The empty cells could not be filled in: there are too few rows for the number of columns, "
+                              "or two columns say the same thing. Use fewer columns, or leave out empty_cells= to skip "
+                              "the rows with an empty cell.") from None
+
+
 def fill_in(columns, seed, what):
     """The filled-in tables (a list of pandas DataFrames with the keys of columns), statsmodels MICEData as
     explain() uses it (mice_data). R (mice) is started first, as explain() does, so that a missing R is said before
@@ -90,7 +112,7 @@ def fill_in(columns, seed, what):
                             "freedom, so its p-values differ")
     imputer = mice_data(columns, seed)
     filled = []
-    with warnings.catch_warnings():
+    with warnings.catch_warnings(), filling():
         warnings.simplefilter("ignore")
         imputer.update_all(BURN_IN)
         for _ in range(IMPUTATIONS):
@@ -131,6 +153,7 @@ def correlation_imputed(table, step, names, method, seed, level=95):
     if not gaps.any():
         print("There are no empty cells to fill in, so this is the ordinary correlation.")
         return None
+    can_be_filled(values)
     keys = {nm: f"v{i}" for i, nm in enumerate(names)}
     filled = fill_in({keys[nm]: values[nm] for nm in names}, seed,
                      "Pooling the correlations of the filled-in tables (R miceadds::micombine.cor())")
@@ -155,7 +178,8 @@ def correlation_imputed(table, step, names, method, seed, level=95):
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             r, p, low, high, fmi = pairs[(a, b)]
-            print(f'  "{a}" and "{b}": {_num(r)} ({level:g} % CI {_num(low)} to {_num(high)}).')
+            print(f'  "{a}" and "{b}": ' + ("no correlation can be worked out (a column hardly varies)." if math.isnan(r) else
+                                            f"{_num(r)} ({level:g} % CI {_num(low)} to {_num(high)})."))
             if len(names) == 2:
                 print("  " + _p_sentence(p, if_none="there were truly no link", this="a link this strong or stronger",
                                          not_shown="that there is no link"))
@@ -200,6 +224,9 @@ def survival_imputed(table, step, time, event, using, value, seed, example):
     if not gaps.any():
         print("There are no empty cells in the number columns to fill in, so this is the ordinary Cox model.")
         return None
+    if not events.any():
+        raise SimplydataError(f'{step}() found no events ("{event}" = {yes}), so there is nothing to explain.')
+    can_be_filled(values)
     status = events.astype(float)
     hazard = np.asarray(r_call(_R_HAZARD, packages=("mice",), what="The Nelson-Aalen estimate (R mice::nelsonaalen())",
                                source="mice::nelsonaalen", time=times, status=status), dtype=float).ravel()

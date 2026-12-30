@@ -85,7 +85,7 @@ import numpy as np
 from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
-from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
+from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES, interval_words
 from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _shape_notes, _skipped_note,
                          _spread, _whole)
 from .summaries import _p_clause, _p_shown
@@ -174,7 +174,7 @@ GLM_FAMILY = {"binomial": "binomial", "poisson": "poisson", "quasipoisson": "poi
 
 def _exp(x) -> float:
     """exp() that gives infinity instead of an error for a huge value (complete separation)."""
-    return math.exp(x) if x < 709 else math.inf
+    return math.exp(x) if x < 709 or math.isnan(x) else math.inf
 
 
 def _missing(value) -> bool:
@@ -1503,7 +1503,7 @@ class ModelWords:
         if model.get("time"):
             thing = "the rate (count per time)"
         ratio = _exp(beta)
-        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = interval_words(ci, _exp(low), _exp(high))
         if len(parts) == 1 and parts[0][1] is None:
             name = parts[0][0]
             return f'  {name}: each 1 more "{name}" multiplies {thing} by {_num(ratio)} ({interval}); {words}.'
@@ -1547,7 +1547,7 @@ class ModelWords:
                         f"{_num(high)}); {words}.")
             return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" ({ci} '
                     f"{_num(low)} to {_num(high)}); {words}.")
-        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = interval_words(ci, _exp(low), _exp(high))
         return f"  {name}: {who} multiplies {thing} by {_num(_exp(beta))} ({interval}); {words}."
 
     def _print_terms(self, model, coef, rows_text):
@@ -3578,7 +3578,7 @@ class ModelWords:
         curve (thin plate regression spline, smoothness chosen by REML) for each column of smooth."""
         from scipy import stats
 
-        from .models_more import fit_line
+        from .models_more import endless_note, fit_line
         from .models_r import gam_r
 
         out = gam_r(model, smooth)
@@ -3639,6 +3639,9 @@ class ModelWords:
             how = "deviance explained as R summary.gam()"
         print(fit_line({"aic": float(np.atleast_1d(out["aic"])[0]), "bic": float(np.atleast_1d(out["bic"])[0])},
                        start=start, method=how))
+        note = None if numbers else endless_note(part, beta, se, f"the {what}")
+        if note:
+            print(note)
         print("Note: a curve's shape is best seen in a picture: chart.draw_dots(...) with chart.draw_smooth_line() shows it.")
         self._closing(list(p[1:]) + list(sp))
         return self._term_table(part, coef, [], more_rows=rows)
@@ -3979,7 +3982,8 @@ class ModelWords:
 
         self._need_statsmodels()
 
-        from .imputation_more import mice_data
+        from .imputation_more import can_be_filled, filling, mice_data
+        from .models_more import endless_note
 
         names = [column] + variables
         size = len(raw[column])
@@ -4011,6 +4015,7 @@ class ModelWords:
             outcome_numbers = np.array([math.nan if _missing(v) else float(v == yes_value) for v in work[column]])
         else:
             outcome_numbers = work[column].astype(float)
+        can_be_filled({nm: outcome_numbers if nm == column else work[nm] for nm in filled_cols})
         frame, safe = {}, {}
         for i, nm in enumerate(names):
             key = f"v{i}"
@@ -4031,7 +4036,7 @@ class ModelWords:
                "so its p-values differ")
         imputer = mice_data(frame, seed)
         filled = []
-        with warnings.catch_warnings():
+        with warnings.catch_warnings(), filling():
             warnings.simplefilter("ignore")
             imputer.update_all(BURN_IN)
             for _ in range(IMPUTATIONS):
@@ -4072,6 +4077,10 @@ class ModelWords:
         tq = stats.t.ppf(0.975, df)
         coef = dict(beta=qbar, se=se, stat=stat, p=p, low=qbar - tq * se, high=qbar + tq * se, name="t", df=df)
         self._print_terms(model, coef, f"{model['n']} rows, {rows_with_gaps} of them with empty cells filled in")
+        note = None if outcome in ("numbers", "positive numbers") else endless_note(
+            model, qbar, se, "the odds ratio" if outcome == "yes or no" else "the rate ratio")
+        if note:
+            print(note)
         formula = f"{_r_name(column)} ~ " + " + ".join(_r_pieces(pieces, model.get("levels")))
         call = {"numbers": f"lm({formula})", "yes or no": f"glm({formula}, family = binomial)",
                 "counts": f"glm({formula}, family = poisson)",
