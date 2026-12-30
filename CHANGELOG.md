@@ -15,6 +15,12 @@ Only what is said changes; every number is the same as before. Tests: tests/test
   `exactly=True`; a formula that gave one value everywhere says that a narrow peak would be missed.
 - When SciPy doubts an area or volume (it may be infinite, or the steps ran out), the first sentence says so instead of
   a small error. The same note of SciPy is said once, with how many times it came.
+- `sdata.find_path_over_time()` says when it crossed the part between two switches (`heaviside(t - 50)`) in one step,
+  and gives the `between=` of each piece. With `time_step=` it says that the moment of `stop_when=` is not in the table.
+- A path that stops because a value shoots up is no longer called an empty tank, the time it names is the solver's own
+  last one, and `test_method="stiff"` is not advised after itself. A slope along another letter (`d2u/dx2`) is answered
+  honestly, not with `known={'d2u': 0.3}`. A second-order equation in a list is shown written as two, in your own
+  letters. An answer that SymPy leaves as an equation no longer sounds as if no formula exists.
 
 ### Fixed: a number where a formula has no value (2026-12-25)
 

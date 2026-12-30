@@ -106,3 +106,115 @@ def test_equal_notes_of_a_volume_are_said_once_with_their_count(capsys):
 def test_an_ordinary_volume_keeps_its_sentence(capsys):
     out = said_by(capsys, lambda: sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]}))[1]
     assert "y from 0 to 2: 1 (error below" in out and "Note" not in out
+
+
+# ---- paths over time
+PULSE = "dv/dt = -0.05*v + 500*(heaviside(t - 50) - heaviside(t - 50.02))"
+
+
+def test_a_path_that_stepped_over_a_switch_says_so_and_the_advice_works(capsys):
+    from scipy import integrate
+
+    table, out = said_by(capsys, lambda: sdata.find_path_over_time(PULSE, at_start={"v": 0}, between=[0, 100],
+                                                                   time_step=50))
+    parent = integrate.solve_ivp(lambda t, y: [-0.05 * y[0] + 500 * (np.heaviside(t - 50, .5)
+                                                                    - np.heaviside(t - 50.02, .5))],
+                                 (0, 100), [0.0], t_eval=[0, 50, 100], rtol=1e-6, atol=1e-6)
+    np.testing.assert_array_equal(table.as_pandas()["v"].to_numpy(), parent.y[0])
+    assert "Note: the formula switches at t = 50 and at t = 50.02, and the solver crossed the part between them" in out
+    assert "between=[0, 50], between=[50, 50.02] and between=[50.02, 100]" in out
+    value = 0.0
+    for piece in ([0, 50], [50, 50.02], [50.02, 100]):
+        table, out = said_by(capsys, lambda: sdata.find_path_over_time(PULSE, at_start={"v": value}, between=piece))
+        value = float(table.as_pandas()["v"].iloc[-1])
+        assert "switches" not in out
+    # by hand: 500/0.05 * (1 - exp(-0.05*0.02)) at the end of the pulse, then it dies away until t = 100
+    assert value == pytest.approx(10000 * (1 - math.exp(-0.001)) * math.exp(-0.05 * 49.98), rel=1e-4)
+
+
+ORDINARY_PATHS = [
+    ("dy/dt = -0.5*y", 10), ("dy/dt = 0.3*y*(1 - y/100)", 5), ("dy/dt = 2", 0), ("dy/dt = 2*t", 1),
+    ("dy/dt = sin(t)", 0), ("dy/dt = -y + cos(t)", 0), ("dy/dt = heaviside(t - 5)", 0),
+    ("dy/dt = -y + heaviside(t - 5)", 1), ("dy/dt = heaviside(t - 2) - heaviside(t - 7)", 0),
+    ("dy/dt = -0.5*y + 3*(heaviside(t - 3) - heaviside(t - 6))", 0), ("dy/dt = sign(t - 4)", 0),
+    ("dy/dt = -y*heaviside(t - 1)", 3), ("dy/dt = heaviside(t)", 0), ("dy/dt = heaviside(t - 50)", 0),
+    ("dy/dt = -0.1*(y - 20)", 90), ("dy/dt = sqrt(y)", 1), ("dy/dt = heaviside(y - 3)", 4),
+    ("dy/dt = -y**2", 1), ("dy/dt = exp(-t)", 0), ("dy/dt = 1/(1 + t)", 0), ("dy/dt = 0.1*t*y", 1),
+    ("dy/dt = -2*(y - 1)", 0), ("dy/dt = sign(sin(t))", 0), ("dy/dt = 3 - 0.2*y", 0), ("dy/dt = y - t", 1),
+    ("dy/dt = floor(t)", 0), ("dy/dt = abs(t - 5)", 0), ("dy/dt = -0.05*y*heaviside(5 - t)", 8),
+    ("d2y/dt2 = -4*y", {"y": 1, "dy/dt": 0}), ("d2y/dt2 = -9.81", {"y": 100, "dy/dt": 0}),
+    ("d2y/dt2 = -y - 0.2*dy/dt + heaviside(t - 4)", {"y": 0, "dy/dt": 0}),
+]
+
+
+@pytest.mark.parametrize("equation, start", ORDINARY_PATHS)
+def test_an_ordinary_path_gets_no_warning(capsys, equation, start):
+    start = start if isinstance(start, dict) else {"y": start}
+    for more in ({}, {"time_step": 2.5}):
+        out = said_by(capsys, lambda: sdata.find_path_over_time(equation, at_start=start, between=[0, 10], **more))[1]
+        assert "Note" not in out and "not in the table" not in out
+
+
+def test_the_solver_that_steps_over_a_long_pulse_says_so(capsys):
+    equation = "dy/dt = heaviside(t - 2) - heaviside(t - 7)"  # y ends at 5
+    for by, right in (("LSODA", False), ("RK45", True)):
+        table, out = said_by(capsys, lambda: sdata.find_path_over_time(equation, at_start={"y": 0}, between=[0, 10],
+                                                                       test_method=by))
+        assert (abs(table.as_pandas()["y"].iloc[-1] - 5) < 0.001) == right
+        assert ("the formula switches at t = 2 and at t = 7" in out) == (not right)
+
+
+def test_a_partial_derivative_is_not_a_known_value():
+    said = refused(lambda: sdata.find_path_over_time("du/dt = 0.5*d2u/dx2", at_start={"u": 1}, between=[0, 1]))
+    assert "known=" not in said
+    assert "a slope along another letter than t (d2u/dx2)" in said and "this word does not solve it" in said
+    said = refused(lambda: sdata.find_path_over_time("du/dt = -c*du/dx", at_start={"u": 1}, between=[0, 1]))
+    assert "(du/dx)" in said and "known=" not in said
+    said = refused(lambda: sdata.find_path_over_time("dy/dt = r*y", at_start={"y": 1}, between=[0, 1]))
+    assert "known={'r': 0.3}" in said  # a letter without a value keeps its advice
+
+
+def test_second_order_equations_in_a_list_are_written_as_two_that_work(capsys):
+    pair = ["d2x/dt2 = -7*x + 3*y - 0.1*dx/dt", "d2y/dt2 = 3*x - 4*y"]
+    said = refused(lambda: sdata.find_path_over_time(pair, at_start={"x": 1, "y": 0}, between=[0, 1]))
+    two = ["dx/dt = vx", "dvx/dt = -7*x + 3*y - 0.1*vx", "dy/dt = vy", "dvy/dt = 3*x - 4*y"]
+    assert "[" + ", ".join(f'"{e}"' for e in two) + "]. vx and vy then change too" in said
+    table = sdata.find_path_over_time(two, at_start={"x": 1, "vx": 0, "y": 0, "vy": 0}, between=[0, 1])
+    assert list(table.as_pandas().columns) == ["time", "x", "vx", "y", "vy"]
+
+
+def test_a_stop_between_two_times_of_the_table_says_that_it_is_not_in_it(capsys):
+    def path(**more):
+        return sdata.find_path_over_time("dh/dt = -0.1*sqrt(h)", at_start={"h": 4}, between=[0, 60],
+                                         stop_when="h <= 0.5", **more)
+
+    table, out = said_by(capsys, lambda: path(time_step=5))
+    last = table.as_pandas()["time"].iloc[-1]
+    assert f"That moment is not in the table, whose last row is t = {last:g}; without time_step=" in out
+    table, out = said_by(capsys, path)
+    assert "not in the table" not in out and table.as_pandas()["h"].iloc[-1] == pytest.approx(0.5, abs=1e-5)
+
+
+def test_a_value_that_shoots_up_is_not_called_an_empty_tank():
+    grows = dict(equations="dy/dt = y**2", at_start={"y": 1}, between=[0, 2])
+    said = refused(lambda: sdata.find_path_over_time(**grows))
+    assert "stopped early at t = 1:" in said and "y shoots up there" in said
+    assert 'stop_when="y >= 1000"' in said and "tank" not in said and "stiff" not in said
+    sdata.find_path_over_time(**grows, stop_when="y >= 1000")
+    said = refused(lambda: sdata.find_path_over_time(**grows, time_step=0.4))
+    assert "stopped early at t = 1:" in said  # the solver's own last time, not the last one of the table
+    said = refused(lambda: sdata.find_path_over_time("dy/dt = -y**2", at_start={"y": -1}, between=[0, 2]))
+    assert "y falls without end there" in said and 'stop_when="y <= -1000"' in said
+
+
+def test_the_stiff_solver_is_not_advised_after_itself():
+    stops = dict(equations="dh/dt = 1/(1 - t)", at_start={"h": 1}, between=[0, 2])
+    assert 'test_method="stiff"' in refused(lambda: sdata.find_path_over_time(**stops))
+    said = refused(lambda: sdata.find_path_over_time(**stops, test_method="stiff"))
+    assert 'test_method="stiff"' not in said and "h <= 0.001" in said and "or a shorter between=" not in said
+
+
+def test_an_answer_dsolve_leaves_as_an_equation_does_not_deny_a_formula(needs_sympy):
+    said = refused(lambda: sdata.find_path_over_time("dy/dt = 0.8*y*(1 - y/12)", at_start={"y": 0.5}, between=[0, 1],
+                                                     exactly=True))
+    assert "A formula for y may still exist; simplydata does not work it out." in said

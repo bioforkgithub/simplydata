@@ -572,6 +572,42 @@ def _velocity_letter(name: str, time: str) -> str:
     return f"d{name}_d{time}"
 
 
+def _written_as_two(texts) -> str:
+    """The equations of a list with each second-order one written as two, in the reader's own letters: the message of
+    a list that holds a second-order equation shows it."""
+    words = set(re.findall(r"[A-Za-z_]\w*", " ".join(texts)))
+    speeds = {}
+    for text in texts:
+        found = _SECOND.match(split_equation(text)[0])
+        if found:
+            speed = f"v{found.group(1)}"
+            while speed in words:
+                speed += "v"
+            words.add(speed)
+            speeds[found.group(1)] = (speed, found.group(2))
+    out = []
+    for text in texts:
+        left, sign, right = split_equation(text)
+        for name, (speed, time) in speeds.items():
+            right = re.sub(rf"\bd\s*{re.escape(name)}\s*/\s*d\s*{re.escape(time)}\b", speed, right)
+        found = _SECOND.match(left)
+        if found:
+            name, time = found.groups()
+            out.append(f"d{name}/d{time} = {speeds[name][0]}")
+            left = f"d{speeds[name][0]}/d{time}"
+        out.append(f"{left} {sign} {right}")
+    letters = [speed for speed, _ in speeds.values()]
+    return ("[" + ", ".join(f'"{e}"' for e in out) + f"]. {' and '.join(letters)} then change"
+            f"{'s' if len(letters) == 1 else ''} too, so give {'it' if len(letters) == 1 else 'them'} a value as well.")
+
+
+def _slopes_along_another_letter(right: str, time: str) -> list:
+    """The slopes in the text of a right side that are not over time, such as d2u/dx2 or du/dx."""
+    return [f"{top}/{below}" for top, below, letter in
+            re.findall(r"\b(d\s*\^?\s*\d?\s*[A-Za-z]\w*)\s*/\s*(d\s*([A-Za-z][A-Za-z_]*)(?:\s*\^?\s*\d)?)\b", right)
+            if letter != time]
+
+
 def _read_changes(equations, known, example, other_letters_allowed=False):
     """(texts, names, letters, rights, formulas, time, order): names are what the table shows (x, dx/dt), letters
     what the formulas use (x, dx_dt); order is 2 for one equation "d2x/dt2 = ...", else 1."""
@@ -594,8 +630,9 @@ def _read_changes(equations, known, example, other_letters_allowed=False):
         name, letter = (found or second).groups()
         if second:
             if len(texts) != 1:
-                raise SimplydataError("A second-order equation (d2x/dt2 = ...) works on its own: give it alone, not in "
-                                      "a list with others.")
+                raise SimplydataError("A second-order equation (d2x/dt2 = ...) works on its own, not in a list with "
+                                      "others. In a list, write it as two equations, with a letter of its own for "
+                                      f"the slope: {_written_as_two(texts)}")
             order = 2
         if time is not None and letter != time:
             raise SimplydataError(f"Every equation needs the same time letter; one uses d{time} and one d{letter}.")
@@ -621,6 +658,11 @@ def _read_changes(equations, known, example, other_letters_allowed=False):
     for text, f in zip(texts * len(formulas), formulas):
         other = [n for n in f.names if n not in allowed]
         if other and not other_letters_allowed:  # exactly=True keeps them as letters
+            slopes = _slopes_along_another_letter(text.partition("=")[2], time)
+            if slopes:
+                raise SimplydataError(f"{text} has a slope along another letter than {time} ({', '.join(slopes)}): "
+                                      "that is a partial differential equation, and this word does not solve it. It "
+                                      f"follows values that change with {time} alone.")
             raise SimplydataError(f"{text} uses {', '.join(other)}, which {'is' if len(other) == 1 else 'are'} not "
                                   f"changing and has no value. Give {'it' if len(other) == 1 else 'them'} with "
                                   f"known=, for example known={{{', '.join(repr(n) + ': 0.3' for n in other)}}}.")
@@ -718,15 +760,19 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
             print(f"{stop_text} is already true at the start ({time} = {_show(t0)}, "
                   + ", ".join(f"{n} = {_show(at_start[n])}" for n in names) + "), so the path stops there at once.")
             return Table(pd.DataFrame({"time": [t0], **{n: [float(at_start[n])] for n in names}}))
+    steps = []
+
+    def each_step(t, y):  # SciPy shows an event every step it keeps; this one only remembers them and never happens
+        steps.append((float(t), np.array(y, dtype=float)))
+        return 1.0
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        found = integrate.solve_ivp(change, (t0, t1), start, method=PATH_SCIPY[key], t_eval=times, events=events,
+        found = integrate.solve_ivp(change, (t0, t1), start, method=PATH_SCIPY[key], t_eval=times,
+                                    events=[*(events or []), each_step],
                                     rtol=RTOL, atol=ATOL)
     if found.status < 0:
-        reached = f" at {time} = {found.t[-1]:.6g}" if len(found.t) else ""
-        raise SimplydataError(f"The solver stopped early{reached}: {found.message} If a quantity runs out there (a "
-                              f"tank that is empty), stop a little above 0: stop_when=\"{names[0]} <= 0.001\". Or try "
-                              "test_method=\"stiff\", or a shorter between=.")
+        raise SimplydataError(_why_it_stopped(names, start, steps, time, found.message, key))
     import pandas as pd
 
     from .table import Table
@@ -738,18 +784,85 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
           + ", ".join(f"{n} = {_show(at_start[n])}" for n in names) + f"; {len(found.t)} times in the table"
           + (f" (every {_show(time_step)})" if time_step is not None else " (the solver's own steps; time_step= "
                                                                           "gives even ones)") + ".")
+    part, how_many = _part_stepped_over(rights, time, known, steps)
+    if part:
+        a, b = (f"{t:.10g}" for t in part)
+        print(f"Note: the formula switches at {time} = {a} and at {time} = {b}, and the solver crossed the part "
+              f"between them in one step, so what happens there may be missing from the table"
+              + (f" (the same holds for {how_many - 1} more such part{'s' if how_many > 2 else ''})" if how_many > 1
+                 else "") + f". Give one call for each piece, between=[{_show(t0)}, {a}], between=[{a}, {b}] and "
+              f"between=[{b}, {_show(t1)}], and start each one (at_start=) from the last row of the one before.")
     if order == 2:
         print(f"The second-order equation was solved as two first-order ones, with the speed {names[1]} as a "
               "second changing value (it is in the table too).")
     if stop_text is not None:
         hit = found.t_events[0]
         if len(hit):
-            print(f"Stopped when {stop_text}: at {time} = {_show(hit[0])}.")
+            print(f"Stopped when {stop_text}: at {time} = {_show(hit[0])}."
+                  + (f" That moment is not in the table, whose last row is {time} = {_show(found.t[-1])}; without "
+                     "time_step= the last row is that moment." if times is not None and len(found.t)
+                     and found.t[-1] != hit[0] else ""))
         else:
             print(f"{stop_text} never came true before {time} = {_show(t1)}.")
     print(f"Method: SciPy integrate.solve_ivp, {PATH_METHODS[key]}, relative and absolute tolerance {RTOL:g} "
           "(as R deSolve::ode).")
     return Table(pd.DataFrame(data))
+
+
+def _switches(text: str, time: str, known, low: float, high: float) -> set:
+    """The times between low and high where a Heaviside() or sign() of the time alone switches (SciPy brentq)."""
+    from scipy.optimize import brentq
+
+    out = set()
+    for node in ast.walk(_tree_of(text)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args
+                and node.func.id.lower() in ("heaviside", "sign")):
+            continue
+        inside = ast.unparse(node.args[0])
+        try:
+            read = read_formula(inside, known=known)
+        except SimplydataError:
+            continue
+        if read.names != [time]:  # a switch that depends on a changing value has no time of its own
+            continue
+        places = np.union1d(np.linspace(low, high, 2001), _own_numbers(inside, read.known, low, high))
+        ys = np.asarray(read({time: places}), dtype=float) * np.ones_like(places)
+        out.update(float(t) for t in places[ys == 0])
+        for i in np.flatnonzero(ys[:-1] * ys[1:] < 0):
+            out.add(float(brentq(lambda t: float(read({time: t})), places[i], places[i + 1])))
+    return {t for t in out if low < t < high}
+
+
+def _part_stepped_over(rights, time, known, steps):
+    """The first part of the path between two switches of the equations that the solver crossed in one step, as (from,
+    to), and how many there are; (None, 0) if there is none. A step that shows its solver a jump is made smaller by it,
+    so such a part was not seen, or seen only by a step that was then thrown away."""
+    times = np.array([t for t, _ in steps])
+    switches = sorted(set().union(*(_switches(r, time, known, times[0], times[-1]) for r in rights)))
+    parts = []
+    for low, high in zip(switches, switches[1:]):
+        k = int(np.searchsorted(times, low, side="right")) - 1
+        if k + 1 < len(times) and times[k + 1] >= high and (times[k], times[k + 1]) != (low, high):
+            parts.append((low, high))
+    return (parts[0] if parts else None), len(parts)
+
+
+def _why_it_stopped(names, start, steps, time, message, key) -> str:
+    """The message of a solver that stopped early. A value that shot up is not a tank that is empty, and "stiff" is no
+    advice for a path that was solved with it."""
+    t, last = steps[-1]
+    text = f"The solver stopped early at {time} = {t:.6g}: {message} "
+    grown = [i for i in range(len(names)) if not abs(last[i]) <= 1e6 * max(1.0, abs(start[i]))]
+    if grown:
+        i = grown[0]
+        limit = 1000 * 10.0 ** math.ceil(math.log10(max(1.0, abs(start[i]))))
+        rule = f"{names[i]} >= {limit:g}" if last[i] > 0 else f"{names[i]} <= {-limit:g}"
+        how = "shoots up" if last[i] > 0 else "falls without end"
+        return text + (f"{names[i]} {how} there (it was {last[i]:.3g} at the last step), so the path may not go "
+                       f"on beyond that {time}. Stop before it: stop_when=\"{rule}\", or a shorter between=.")
+    return text + ("If a quantity runs out there (a tank that is empty), stop a little above 0: "
+                   f"stop_when=\"{names[0]} <= 0.001\". Or try "
+                   + ("" if key == "stiff" else "test_method=\"stiff\", or ") + "a shorter between=.")
 
 
 def _stop_event(stop_when, names, time, known):
@@ -810,8 +923,9 @@ def _path_exactly(texts, names, letters, rights, time, at_start, t0, known, orde
         raise SimplydataError(f"{texts[0]} has more than one formula {where}; leave out exactly=True for the path in "
                               "numbers.")
     if solved.lhs != y(t) or solved.rhs.has(y(t)):
-        raise SimplydataError(f"SymPy could write the answer to {texts[0]} only as an equation, not as a formula for "
-                              f"{name}: {solved.lhs} = {solved.rhs}. Leave out exactly=True for the path in numbers.")
+        raise SimplydataError(f"SymPy dsolve gave the answer to {texts[0]} only as an equation, not solved for {name}: "
+                              f"{solved.lhs} = {solved.rhs}. A formula for {name} may still exist; simplydata does not "
+                              "work it out. Leave out exactly=True for the path in numbers.")
     answer = _guarded(sp.simplify, solved.rhs, what="SymPy simplify", hint=EXACTLY_HINT)
     if at_start is None:
         constants = sorted((str(s) for s in answer.free_symbols if str(s).startswith("C") and str(s)[1:].isdigit()))
