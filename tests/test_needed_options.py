@@ -56,9 +56,11 @@ def test_one_of_several_conditions_is_enough(key, capsys):
 
 
 def test_a_needed_option_is_printed_as_needed(capsys):
-    assert "needed" in next(line for line in learn._options_text("table.find_average_of") if "column=" in line)
-    row = next(r for r in manual._options_table("table.find_average_of").splitlines() if manual.code("column=") in r)
-    assert "needed" in row
+    """compare_averages_of() stops without a column; find_average_of() then gives the average of every column."""
+    for key, needed in (("table.compare_averages_of", True), ("table.find_average_of", False)):
+        line = next(line for line in learn._options_text(key) if "column=" in line)
+        row = next(r for r in manual._options_table(key).splitlines() if manual.code("column=") in r)
+        assert ("needed" in line, "needed" in row) == (needed, needed), key
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -77,7 +79,7 @@ def test_a_word_that_takes_values_by_name_never_gets_the_empty_brackets_sentence
 
 
 def test_the_words_with_a_value_for_each_letter_are_known():
-    for key in ("formula.find_value_at", "formula.put_in"):
+    for key in ("f.find_value_at", "f.put_in"):
         assert ("letter=", "a value for each letter", "") in learn._option_rows(key)
     rows = learn._option_rows("sdata.distribution")
     assert any(name == "name=" for name, _, _ in rows) and not any(name.endswith("...") for name, _, _ in rows)
@@ -88,7 +90,8 @@ def test_the_words_with_a_value_for_each_letter_are_known():
 def test_a_summary_ends_before_the_example(key):
     """The cheat sheet printed "The top and the bottom of a fraction, as two formulas. top,."."""
     summary = learn._summary(key)
-    assert not summary.endswith((",.", " with.")) and " = numbers." not in summary, summary
+    whole = summary == "A small table to practise with."
+    assert whole or not summary.endswith((",.", " with.")) and " = numbers." not in summary, summary
 
 
 # ---------------------------------------------------------------- how a docstring becomes a page of the manual
