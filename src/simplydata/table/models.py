@@ -1970,9 +1970,13 @@ class ModelWords:
                 print(f'{groups} groups in "{grouped_by}". Variance between groups {_num(fit["between"])} (on the '
                       f"{scale} scale).")
             self._print_slopes(model, scale)
-            note = _no_variance_note(model, grouped_by)
-            if note:
-                print(note)
+            from .models_more import endless_note
+
+            what = "the odds ratio" if fit["family"] == "binomial" else "the rate ratio"
+            for note in (_no_variance_note(model, grouped_by),
+                         endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), what)):
+                if note:
+                    print(note)
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:

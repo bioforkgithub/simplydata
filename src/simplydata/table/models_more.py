@@ -288,6 +288,9 @@ def explain_more(words, step, column, outcome, pieces, model):
               "OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. "
               f"Wald {level:g} % intervals and z-tests" + (" (statsmodels conf_int(alpha=), as R confint.default(level "
                                                            "=))." if level != 95 else "."))
+        note = one_end_note(model, column)
+        if note:
+            print(note)
         print(fit_line(fit, "mcfadden"))
         rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
         for (a, b), c in zip(zip(groups[:-1], groups[1:]), fit["cuts"]):
@@ -376,6 +379,9 @@ def _explain_ordered_gee(model, column, formula, variables):
     if count < 20:
         print(f"Note: only {count} groups; robust standard errors need many groups (at least 20 or so) and may be too "
               "small with fewer.")
+    note = one_end_note(model, column)
+    if note:
+        print(note)
     if fit["trouble"]:
         print("Note: statsmodels warned that the fit did not settle fully; check the results.")
     if fit.get("projected"):
@@ -400,6 +406,23 @@ def endless_note(model, beta, se, what) -> str | None:
     return (f"Note: {what} of {_list_words(names)} cannot be estimated, so the number, its interval and its p-value cannot be "
             "trusted, most often because one of the groups has no row of one kind (complete separation, such as a group "
             "without a single yes, or with only counts of 0). Use fewer columns or merge groups.")
+
+
+def one_end_note(model, column) -> str | None:
+    """Ordered groups: the note for a group whose rows are all in the lowest, or all in the highest, group of the outcome.
+    Its odds have no end, so the search stops somewhere and R gives a chance of 1 or 0 with hardly any error."""
+    names, y = model["groups_of_outcome"], np.asarray(model["y"])
+    found = []
+    for name, levels in model["levels"].items():
+        for level in levels:
+            codes = set(y[np.array([v == level for v in model["data"][name]], dtype=bool)].tolist())
+            if codes in ({0}, {len(names) - 1}):
+                place = "lowest" if codes == {0} else "highest"
+                found.append(f'every row of "{name}" {_label(level)} is in "{names[int(codes.pop())]}", the {place} group')
+    if not found:
+        return None
+    return (f'Note: {_list_words(found)} of "{column}". The odds of such a group have no end, so its numbers, their '
+            "intervals and their p-values cannot be trusted, however narrow they look. Use fewer columns or merge groups.")
 
 
 def _explain_zeros(model, outcome, formula, variables, column, X, y, n):

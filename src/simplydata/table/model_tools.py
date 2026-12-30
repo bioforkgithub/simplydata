@@ -347,6 +347,12 @@ class ModelToolWords:
             note = endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), f"the {pair_what}")
             if note:
                 print(note)
+        if model["kind"] == "ordered":
+            from .models_more import one_end_note
+
+            note = one_end_note(model, column)
+            if note:
+                print(note)
         call = model_call(model, pieces, grouped_by)
         yes = f" ({model['yes_words']})" if model.get("yes_words") else ""
         spec = f"~ {_r_name(for_each_group_in)} | {_r_name(column)}" if chances else f"~ {_r_name(for_each_group_in)}"

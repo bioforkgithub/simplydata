@@ -259,6 +259,27 @@ def test_own_slopes_keep_their_own_note(make, needs_r, capsys):
     assert "the same as without grouped_by=" not in out and "the model without own_slope_for= may be enough" in out
 
 
+@pytest.mark.parametrize("call", [
+    lambda t: t.find_model_averages_of("o", for_each_group_in="g", using=["x"], outcome="ordered groups",
+                                       in_order=["low", "mid", "high"]),
+    lambda t: t.explain("o", using=["x", "g"], outcome="ordered groups", in_order=["low", "mid", "high"])],
+    ids=["averages", "explain"])
+def test_a_group_at_one_end_of_ordered_groups_is_named(make, needs_r, call, capsys):
+    data = rows(o=np.random.default_rng(2).choice(["low", "mid", "high"], N))
+    call(make(data))
+    assert "have no end" not in capsys.readouterr().out
+    for end, place in (("low", "lowest"), ("high", "highest")):
+        call(make(data.assign(o=np.where(data["g"] == "b", end, data["o"]))))
+        assert f'Note: every row of "g" b is in "{end}", the {place} group of "o"' in capsys.readouterr().out
+
+
+def test_a_mixed_model_says_when_a_ratio_has_no_end(make, needs_r, capsys):
+    make(none_in_b()).explain("n", using=["x", "g"], outcome="counts", grouped_by="id")
+    assert "the rate ratio of" in capsys.readouterr().out
+    make(rows()).explain("n", using=["x", "g"], outcome="counts", grouped_by="id")
+    assert "cannot be estimated" not in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("how", [dict(grouped_by=["id", "same"]), dict(grouped_by="id", crossed_with="same")],
                          ids=["inside", "crossed"])
 @pytest.mark.parametrize("outcome", ["numbers", "counts"])
