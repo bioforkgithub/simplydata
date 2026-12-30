@@ -94,7 +94,7 @@ def test_help_shows_the_two_runnable_lines(capsys):
 
 
 def test_the_word_lists_still_read_the_summary_and_example():
-    assert learn._summary("draw_bars") == "Bars."
+    assert learn._summary("draw_bars") == "Bars that compare names or groups."
     assert learn._short_example("draw_bars") == 'chart.draw_bars(x="name", y="marks")'
     assert learn._summary("table.compare_correlations") == "Is one correlation stronger than another?"
 

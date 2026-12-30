@@ -1,5 +1,5 @@
 Interaction picture: parallel lines, no sign that the effect of "class" depends on "breakfast"; lines that cross or spread apart: a possible sign that it does, but chance can cross lines too (check with table.explain("marks", using=["class * breakfast"])).
-Error bars: the 95 % confidence interval of the average (where the true average very likely is).
+Error bars: the 95 % confidence interval of the average (about 95 of 100 such intervals hold the true average).
 Explaining "marks" from "class" and "breakfast" (180 rows). Each effect below holds the other columns fixed:
   intercept: 44.0, the expected "marks" when every number column is 0 and every group column is at its baseline.
   class "green" against "blue": "marks" is 2.44 higher (95 % CI -4.73 to 9.62); about 50 of 100 studies would show this much if there were truly none (p = 0.503).

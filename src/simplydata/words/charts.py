@@ -2616,7 +2616,7 @@ class ChartWords:
                   stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars",
                   pattern_colour=None, with_table_under=False, interval=None, edge_colour=None,
                   thickness=None) -> _Same:
-        """Bars.
+        """Bars that compare names or groups.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_bars(x="subject", y="marks", colour="class")
 
@@ -2722,7 +2722,7 @@ class ChartWords:
                    thickness=None, transparency=None, joined_by="straight lines", dotted=False, in_row_order=False,
                    move_layer_by=None, with_dots_every=None, colour_changes_with=None,
                    empty_cells="leave out", interval=None, one_line_for_each=None) -> _Same:
-        """Lines.
+        """Lines that show how something changes.
         chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)
 

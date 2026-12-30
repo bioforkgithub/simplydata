@@ -75,7 +75,7 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
           empty_values=None, skip_rows=None, encoding=None, table_number=None, read_as_text=None, columns=None,
           column_names=None, skip_lines_starting_with=None, table_name=None, fixed_widths=None,
           one_row_per_line=False, in_table=None) -> Table:
-    """Start a table.
+    """Make a table from a file, a web page or data you have.
 
     sdata.table(sdata.get_example("marks"))         a practice table
     sdata.table("my_file.xlsx")              a file (Excel, CSV, TSV, Parquet, JSON; Word, SPSS, Stata)

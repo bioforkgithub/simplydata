@@ -1132,7 +1132,7 @@ def find_where_smallest(formula=None, between=None, start=None, rules=None, whol
     """Find where a formula is smallest, and its value there.
 
     sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])   (the smallest value is -3, at x = 2)
-    The names in the formula (x, y, a, rate) are what to find. Give a range with between=
+    formula= is the formula, in quotes; its names (x, y, a, rate) are what to find. Give a range with between=
     ([0, 5] for one name; {"x": [0, 5], "y": [0, None]} for several, None = no limit) or
     starting guesses with start= (a number, or {"x": 1, "y": 2}). rules=["x + y <= 4", "x >= 0"]
     adds rules the answer must keep (=, <= or >=); whole_numbers=True asks for whole numbers
@@ -1160,8 +1160,8 @@ def find_where_biggest(formula=None, between=None, start=None, rules=None, whole
     """Find where a formula is biggest, and its value there.
 
     sdata.find_where_biggest("3*x + 2*y", rules=["x + y <= 4", "x + 3*y <= 6", "x >= 0", "y >= 0"])   (12, at x = 4, y = 0)
-    The same options as sdata.find_where_smallest(): between=, start=, rules=, whole_numbers=,
-    search="whole range", test_method=, known= (a dict, or a one-row result table from
+    The same options as sdata.find_where_smallest(): formula=, between=, start=, rules=, whole_numbers=,
+    search="whole range", test_method=, fast=, known= (a dict, or a one-row result table from
     table.fit_formula, so a fitted curve can be handed straight over). It works by finding
     the smallest value of minus the formula, and prints the biggest. Gives back a one-row
     table: each name, the biggest value, the method, whether it settled, and for linear
@@ -1283,7 +1283,7 @@ def solve(equations=None, between=None, start=None, test_method=None, known=None
     """Find the values that make an equation true.
 
     sdata.solve("x**3 - 2*x = 5", between=[0, 3])   (x = 2.09455)
-    One equation with one name: between=[low, high] finds the solutions in the range
+    equations= is one equation in quotes, or a list of them. One equation with one name: between=[low, high] finds the solutions in the range
     where the two sides cross (Brent's method, R uniroot() on each sign change, as
     rootSolve::uniroot.all()). It looks at 1000 steps across the range, so two solutions closer
     together than one step can be missed: give a narrower range to look there. start= finds one

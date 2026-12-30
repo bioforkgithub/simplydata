@@ -3387,7 +3387,7 @@ def _print_other_names(word) -> bool:
 def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     """Explain one word: what it does, its options and an example you can run. sdata.help("draw_bars")
 
-    sdata.help() on its own explains how to get help. Table words work too: sdata.help("keep_rows_where").
+    word= is the word to explain, in quotes. sdata.help() on its own explains how to get help. Table words work too: sdata.help("keep_rows_where").
     """
     if word is None:
         _print_help_overview()
@@ -3926,8 +3926,8 @@ LESSONS = [
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_dots(x="hours", y="marks")', "One dot per test: hours of study and the mark."),
                 ("chart.fit_line(with_confidence_band=True, show_equation=True)", "Add the best straight "
-                 "line (also called linear regression). with_confidence_band=True shades where the true "
-                 "line very likely is (the 95 % confidence interval). show_equation=True writes its "
+                 "line (also called linear regression). with_confidence_band=True shades how far "
+                 "the line could shift with other data like these (its 95 % confidence band). show_equation=True writes its "
                  "equation and R² (1 means the dots sit right on the line, 0 means no straight-line pattern). "
                  "The 54 dots come from 18 children, three each, so this line is a picture, not a test: the "
                  "band would be right for 54 different children."),
@@ -5255,7 +5255,7 @@ LESSONS = [
                 ('school = sdata.table(sdata.get_example("school"))', "A table of pupils."),
                 ('school.find_average_of("sleep", for_each_group_in="passed", interval=95)',
                  "The average hours of sleep of the pupils who passed and of those who did not, each with its "
-                 "95 % confidence interval: the range the true average is very likely in."),
+                 "95 % confidence interval: the values that fit the data well."),
                 ('school.compare_averages_of("sleep", for_each_group_in="passed")',
                  "Read the first sentence first: the pupils who did not pass slept about half an hour less "
                  "(0.485 hours), and the 95 % interval of the difference goes from 0.196 to 0.774 hours. That "
@@ -5407,7 +5407,8 @@ LESSONS = [
             "A p-value does not say how big or important the difference is: the effect size does "
             "that (omega-squared, Cohen's d, Cramer's V ...). And a large p-value does not show that "
             "there is no difference. It only means these data cannot tell.",
-            "A 95 % confidence interval is the range the true value is very likely in. A narrow one "
+            "A 95 % confidence interval shows the values that fit the data well: repeat the study many "
+            "times, and about 95 of 100 such intervals hold the true value. A narrow one "
             "means the data pin the value down well; a wide one means you need more data.",
             "Each test gives back a one-row table with all its numbers, so you can save it: "
             'result = table.compare_averages_of(...), then result.save("test.csv").',
@@ -8385,7 +8386,7 @@ def lesson_solutions(number: int) -> list[tuple[str, str]]:
 def show_lesson(number=None, solutions=False) -> None:
     """A lesson: an example to run, what each line does, and a task. sdata.show_lesson(1)
 
-    sdata.show_lesson() on its own lists all the lessons. solutions=True also shows a worked
+    number= is the number of the lesson. sdata.show_lesson() on its own lists all the lessons. solutions=True also shows a worked
     solution for each task: sdata.show_lesson(3, solutions=True).
     """
     if number is None:
