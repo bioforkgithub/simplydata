@@ -22,8 +22,16 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
 - `sdata.solve(exactly=True)` no longer names a number that does not make the equation true (`log(x)+log(x-3)=log(4)`
   is true at 4 only, not at -1).
+- An infinite value stops the model words, `explain_survival()`, `fit_line()` and `fit_curve()` (also on a chart) with
+  advice that names the column, not with a raw LinAlgError or a curve of nan. `fit_formula()` says how many such rows
+  it skips.
 - `find_columns_that_predict()` left out a column that holds one infinite value without a word, also the column that
   predicts best. It stops now, as the other model words.
+- `explain()`, `fit_line()` and `fit_curve()` stop when every number to explain is the same (R squared was -14.833), and
+  the count models when every count is 0. `fit_formula()` says that there is no R squared then.
+- `explain()` stops when a group column holds 1 and "1", and names numbers that are too big or too close together,
+  instead of "can be made exactly from the others". `find_average_of()` for the groups of a column with numbers and text
+  gives advice, not a raw TypeError.
 
 ### Fixed: statistics on unusual data (2026-12-30)
 

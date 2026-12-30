@@ -627,6 +627,12 @@ def _line_text(y, x, slope, intercept) -> str:
     return f"{y} = {num(slope)} * {x} {'-' if intercept < 0 else '+'} {num(abs(intercept))}"
 
 
+def _nothing_to_follow(y, ys, where="") -> None:
+    """Stops when y is the same in every row: a line or curve then has no differences to explain (R squared is 0 / 0)."""
+    if len(ys) and (ys == ys[0]).all():
+        raise SimplydataError(f'Every number in "{y}"{where} is the same, so there is nothing for a line or curve to follow.')
+
+
 def _least_squares_row(step, x, y, xs, ys, where=""):
     """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
     from scipy import stats
@@ -635,6 +641,9 @@ def _least_squares_row(step, x, y, xs, ys, where=""):
         raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}"{where}.')
     if np.ptp(xs) == 0:
         raise SimplydataError(f'Every number in "{x}"{where} is the same, so no line can be fitted.')
+    _st()._no_infinite(x, xs, "no line can be fitted")
+    _st()._no_infinite(y, ys, "no line can be fitted")
+    _nothing_to_follow(y, ys, where)
     fit = stats.linregress(xs, ys)
     n = len(xs)
     df = n - 2
@@ -923,6 +932,9 @@ class FittingWords:
             try:
                 if w is not None and np.any(w <= 0):
                     raise SimplydataError("weights= needs a number above 0 in every row used.")
+                for name in [x, y] + ([weights] if weights is not None else []):
+                    st._no_infinite(name, arrays[name], "no curve can be fitted")
+                _nothing_to_follow(y, ys, where)
                 if len(np.unique(xs)) <= of_degree:
                     raise SimplydataError(
                         f'A curve of degree {of_degree} needs at least {of_degree + 1} different values of "{x}"{where}, '
@@ -1090,6 +1102,9 @@ class FittingWords:
                              for k, v, lo, hi in zip(fit.names, fit.values, low, high))
 
         def quality(fit):
+            if math.isnan(fit.r2):
+                return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; no R squared, because "
+                        f'every number in "{parsed.left}" is the same.')
             if getattr(fit, "uncentred", False):  # no constant term: measured from 0, as R and statsmodels
                 return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
                         f"R squared = {fit.r2:.2f} (uncentred: the formula has no constant term, so it is measured "
@@ -1098,6 +1113,10 @@ class FittingWords:
                     f"R squared = {fit.r2:.2f} (only a rough guide for a curve).")
 
         done = [(label, fit) for label, _, fit in fits if not isinstance(fit, str)]
+        infinite = sum(fit.skipped for _, fit in done)
+        if infinite:
+            print(f"Note: {infinite} {'row' if infinite == 1 else 'rows'} with an infinite value (such as 1 / 0) "
+                  f"{'was' if infinite == 1 else 'were'} skipped.")
         if for_each_group_in is None:
             fit = done[0][1]
             print(f'Fitted "{parsed.text}" to {fit.n} rows: {values_text(fit)}. {quality(fit)}')

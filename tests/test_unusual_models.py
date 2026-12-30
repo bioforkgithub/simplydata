@@ -199,6 +199,23 @@ Y = [2, 1, 4, 3, 6, 5, 8, 9.0]
 G = list("aabbccdd")
 
 
+@pytest.mark.parametrize("hit", ["x", "y"])
+@pytest.mark.parametrize("call", [
+    lambda t: t.explain("y", using=["x"]),
+    lambda t: t.explain("y", using=["x"], grouped_by="g"),
+    lambda t: t.compare_models("y", using=["x"], against=["x", "z"]),
+    lambda t: t.check_model_of("y", using=["x"]),
+    lambda t: t.add_predicted_column("y", using=["x"]),
+    lambda t: t.fit_line(x="x", y="y"),
+    lambda t: t.fit_curve(x="x", y="y"),
+], ids=["explain", "grouped_by", "compare_models", "check_model_of", "add_predicted_column", "fit_line", "fit_curve"])
+def test_infinite_value_in_a_model_gives_advice(engine, call, hit):
+    data = {"x": list(X), "y": list(Y), "z": [1, 0, 1, 0, 0, 1, 1, 0], "g": G}
+    data[hit][3] = np.inf
+    with pytest.raises(SimplydataError, match=f'"{hit}" holds 1 infinite value .such as 1 / 0.'):
+        call(make(data, engine))
+
+
 @pytest.mark.parametrize("outcome", ["yes or no", "counts", "counts that vary a lot", "positive numbers"])
 def test_infinite_value_in_other_outcomes_gives_advice(engine, outcome):
     y = [0, 1, 0, 1, 1, 0, 1, 1] if outcome == "yes or no" else [2, 1, 4, 3, 6, 5, 8, 9]
@@ -228,6 +245,56 @@ def test_infinite_value_in_survival_gives_advice(engine):
     data = {"days": X, "died": [1, 0, 1, 1, 0, 1, 1, 0], "age": [50, 60, np.inf, 40, 55, 65, 45, 70]}
     with pytest.raises(SimplydataError, match='"age" holds 1 infinite value'):
         make(data, engine).explain_survival(time="days", event="died", using=["age"])
+
+
+@pytest.mark.parametrize("outcome", ["counts", "counts (overdispersed)", "counts that vary a lot"])
+def test_only_zeros_give_advice(engine, outcome):
+    with pytest.raises(SimplydataError, match='Every count in "n" is 0'):
+        make({"n": [0] * 8, "x": X}, engine).explain("n", using=["x"], outcome=outcome)
+
+
+@pytest.mark.parametrize("value", [0.1, 1.0])
+def test_a_column_without_a_spread_cannot_be_explained(engine, value, capsys):
+    data = {"x": X, "y": [value] * 8}
+    with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
+        make(data, engine).explain("y", using=["x"])
+    with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
+        make(data, engine).fit_line(x="x", y="y")
+    with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
+        make(data, engine).fit_curve(x="x", y="y")
+    capsys.readouterr()
+    make(data, engine).fit_formula("y = a + b * x")
+    out = capsys.readouterr().out
+    assert "no R squared" in out and "R squared = nan" not in out
+
+
+def test_a_formula_names_the_rows_it_skips(engine, capsys):
+    table = make({"x": X, "y": Y[:-1] + [np.inf]}, engine)
+    found = table.fit_formula("y = a + b * x").as_pandas()
+    assert "Note: 1 row with an infinite value (such as 1 / 0) was skipped." in capsys.readouterr().out
+    np.testing.assert_allclose(sorted(found["estimate"]), sorted(np.polyfit(X[:-1], Y[:-1], 1)), rtol=1e-6)
+
+
+def test_numbers_too_close_for_their_size_are_named(engine):
+    big = [1.7e9 + i for i in range(8)]
+    with pytest.raises(SimplydataError, match='"x" are too big, or too close') as stopped:
+        make({"x": big, "y": Y}, engine).explain("y", using=["x"])
+    assert "from the others" not in str(stopped.value)
+    with pytest.raises(SimplydataError, match="one can be made exactly from the others"):
+        make({"x": X, "twice": [2 * v for v in X], "y": Y}, engine).explain("y", using=["x", "twice"])
+
+
+def test_groups_written_the_same_way_give_advice():
+    mixed = sdata.table({"g": [1, 1, 1, "1", "1", "1", "z", "z"], "v": Y})
+    with pytest.raises(SimplydataError, match="turn_into_text"):
+        mixed.make_copy().find_average_of("v", for_each_group_in="g")
+    with pytest.raises(SimplydataError, match="turn_into_text"):
+        mixed.make_copy().explain("v", using=["g"])
+
+
+def test_interval_of_a_summary_names_the_infinite_value(engine):
+    with pytest.raises(SimplydataError, match='"v" holds 1 infinite value'):
+        make({"v": [1, 2, 3, 4, np.inf]}, engine).find_interval_of("v", summary="average")
 
 
 def test_infinite_time_gives_advice(engine):

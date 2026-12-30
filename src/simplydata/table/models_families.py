@@ -129,6 +129,8 @@ def outcome_values(column, outcome, y):
         return y
     if np.any(y < 0) or np.any(y != np.round(y)):
         raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}" (counts).')
+    if len(y) and not y.any():
+        raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
     if outcome in (ABOVE_ZERO, ABOVE_ZERO_A_LOT) and np.any(y == 0):
         raise SimplydataError(f'outcome="{outcome}" is for counts that cannot be 0 (a row is there only when there '
                               f'was at least one, such as the days of a hospital stay); "{column}" has '

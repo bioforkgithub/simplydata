@@ -833,6 +833,11 @@ class ModelWords:
                                           f"{int((y <= 0).sum())} are 0 or below.")
             elif outcome != "numbers" and (np.any(y < 0) or np.any(y != np.round(y))):
                 raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}" (counts).')
+            elif outcome != "numbers" and len(y) and not y.any():
+                raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
+            if outcome in ("numbers", "positive numbers") and len(y) > 1 and _spread(y) == 0:
+                raise SimplydataError(f'Every number in "{column}" is the same ({_num(y[0])}) in the rows used, so there '
+                                      "is nothing to explain.")
             if outcome == "numbers" and set(np.unique(y).tolist()) == {0.0, 1.0}:
                 print(f'Note: "{column}" holds only 0 and 1; for a yes/no outcome use outcome="yes or no".')
             return y, None
@@ -1011,6 +1016,7 @@ class ModelWords:
         """The groups of a group column in a model, the first being the baseline: the order turn_into_categories
         gave (as R uses the factor's levels and statsmodels a pandas Categorical's), otherwise sorted (as R)."""
         found = sorted(set(values.tolist()), key=_sort_key)
+        _labels_apart(name, found)
         order = category_order(self, name)
         if not order:
             return found
@@ -1217,7 +1223,16 @@ class ModelWords:
 
     @staticmethod
     def _rank_problem(X, labels) -> str:
-        """Name the columns that can be made exactly from the others."""
+        """Name the columns that can be made exactly from the others, or say that rounding hides their effects."""
+        others = X[:, 1:] / np.maximum(np.abs(X[:, 1:]).max(axis=0), np.finfo(float).tiny)
+        others = others - others.mean(axis=0)
+        size = np.abs(others).max(axis=0)
+        if np.all(size > 1e-14) and np.linalg.matrix_rank(others / np.where(size > 0, size, 1)) == others.shape[1]:
+            most = np.abs(X[:, 1:]).max(axis=0)
+            named = _list_words(_quoted(labels[j + 1]) for j in np.flatnonzero((most == most.max()) | (size < 1e-6)))
+            return (f"The model cannot be fitted: the numbers of {named} are too big, or too close together for their "
+                    "size, so rounding hides the effects. Give them in another unit, or take their smallest number away "
+                    "first, with table.add_column(...).")
         bad = []
         for j in range(1, X.shape[1]):
             others = np.delete(X, j, axis=1)
