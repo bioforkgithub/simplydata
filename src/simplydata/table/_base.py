@@ -349,6 +349,8 @@ class BaseTable:
     def __init__(self, data=None, sheet=None, fast: bool = False, _frame=None, _reading=None):
         if _frame is None:
             native = load_native(data, sheet=sheet, fast=fast, options=_reading)
+            if native is data and type(native).__module__.split(".")[0] == "pandas":
+                _stop_at_repeated_names(native)
             if fast and type(native).__module__.split(".")[0] == "pandas":
                 import polars as pl
 
@@ -1393,6 +1395,17 @@ def _same_but_capitals(path, in_table, there) -> None:
             f'"{path.name}" already has a table "{found[0]}", and the database counts "{in_table}" as the same name '
             f"(capital letters do not matter in table names).\nTo replace that table:  "
             f'table.save("{path.name}", in_table="{found[0]}"); or choose another name.')
+
+
+def _stop_at_repeated_names(frame) -> None:
+    """A pandas table may hold two columns of one name; no word could tell them apart (narwhals refuses them)."""
+    twice = list(dict.fromkeys(repr(c) for c in frame.columns[frame.columns.duplicated()]))
+    if twice:
+        new = [f'"column {i + 1}"' for i in range(min(len(frame.columns), 3))]
+        raise SimplydataError(
+            f"The pandas table has more than one column named {', '.join(twice)}, so a name would not say which column is "
+            "meant. Give each column a name of its own first, for example\n"
+            f"  df.columns = [{', '.join(new)}{', ...' if len(frame.columns) > 3 else ''}]")
 
 
 def _independent_native(native):

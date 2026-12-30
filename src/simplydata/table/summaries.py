@@ -470,6 +470,26 @@ def _say_percent(value) -> str:
     return f"{float(value):.1f} %"
 
 
+def _too_big_totals(frame, columns, groups=()) -> None:
+    """A note when a total of whole numbers does not fit the whole numbers of the engine: pandas and Polars then go
+    round to the other end (three times 2**62 gives a number below 0) and say nothing; R sum() gives a decimal."""
+    for column in columns:
+        if not frame.schema[column].is_integer():
+            continue
+        plain, exact = "simplydata whole total", "simplydata decimal total"  # names no group column has
+        found = frame.select(*groups, nw.col(column).alias(plain), nw.col(column).cast(nw.Float64).alias(exact))
+        totals = (nw.col(plain).sum(), nw.col(exact).sum())
+        found = found.group_by(list(groups), drop_null_keys=False).agg(*totals) if groups else found.select(*totals)
+        wrong = [d for t, d in zip(found[plain].to_list(), found[exact].to_list())
+                 if t is not None and abs(t - d) > 2 ** 31]  # going round moves a total by 2**32 or more
+        if wrong:
+            engine = "Polars" if frame.implementation.is_polars() else "pandas"
+            more = "" if len(wrong) == 1 else f" ({len(wrong)} of the totals are wrong in this way)"
+            print(f'Note: do not use this total of "{column}": the true total, about {max(wrong, key=abs):.3g}, is too big '
+                  f"for the whole numbers of the column, and {engine} itself then gives a wrong number{more}. Turn the "
+                  f'column into decimals first: table.add_column("{column}", "`{column}` * 1.0")')
+
+
 def _order(value):
     """Sort key for group names: numbers, then everything else, then empty last."""
     if _missing(value):
@@ -1497,6 +1517,8 @@ class SummaryWords:
             self._say_cross(result, groups, labels, periods=periods)
             _period_note(periods)
             _default_note(step)
+            if step == "find_total_of":
+                _too_big_totals(frame, columns, groups + [across])
             return result
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
@@ -1509,6 +1531,8 @@ class SummaryWords:
                                                     counts))  # each from its own column: no pandas row upcast
             print(sentence[0].upper() + sentence[1:] + ".")
             _default_note(step)
+            if step == "find_total_of":
+                _too_big_totals(frame, columns)
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
@@ -1526,6 +1550,8 @@ class SummaryWords:
                   f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
         _default_note(step)
+        if step == "find_total_of":
+            _too_big_totals(frame, columns, groups)
         return result
 
     def _weighted(self, step, column, weights, for_each, every, across, interval, kind="frequency"):
@@ -1664,7 +1690,8 @@ class SummaryWords:
             if not (math.isnan(low) or math.isnan(high)):
                 ends = f"{_say_number(low)} to {_say_number(high)}"
             elif math.isnan(low) and math.isnan(high):
-                ends = "too few values for an interval"
+                ends = ("no interval: the column holds an infinite value" if math.isinf(r[-4]) or (
+                    math.isnan(r[-4]) and r[-1]) else "too few values for an interval")
             elif math.isnan(high):
                 ends = f"at least {_say_number(low)}; too few values for an upper end"
             else:
@@ -1676,7 +1703,7 @@ class SummaryWords:
               f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
               f"{_holds_each(column, groups, said)}")
         print(f"Interval: {how}.")
-        if any(math.isnan(r[-3]) or math.isnan(r[-2]) for r in rows):
+        if any((math.isnan(r[-3]) or math.isnan(r[-2])) and (math.isfinite(r[-4]) or not r[-1]) for r in rows):
             print("Note: an end of the interval is empty where there are too few values to reach that level.")
         return table
 
@@ -2974,6 +3001,7 @@ class SummaryWords:
         print(f'Share of the total of "{column}" ({_say_number(grand)}) for each {_each(groups, periods)}: '
               f"{_say_groups(result._frame, groups, 'percent', periods, _say_percent)}.")
         _period_note(periods)
+        _too_big_totals(frame, [column])
         return result
 
     # ------------------------------------------------------------------ several measures at once
@@ -4018,6 +4046,10 @@ class SummaryWords:
         from scipy import stats
 
         if method == "pearson":
+            from .stat_tests import _no_infinite
+
+            for name, values in ((column_a, a), (column_b, b)):  # R cor.test() gives NaN
+                _no_infinite(name, values, "Pearson's r cannot be worked out", 'use test_method="spearman" (ranks)')
             result = stats.pearsonr(a, b, alternative=alternative)
         elif method == "spearman":
             result = stats.spearmanr(a, b, alternative=alternative)
