@@ -865,9 +865,11 @@ can write it up in a report or a paper.
 
 \section*{How this manual is built}
 \begin{description}[style=nextline,leftmargin=1.2em]
-  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that teach the whole
-    to start with simplydata in a day (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
-    the real chart and output it makes, and ends with tasks to try yourself.
+  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that get you
+    started with simplydata (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
+    the real chart and output it makes, and ends with tasks to try yourself. Where a line of an example ends with
+    ``Say in words \ldots'', stop and answer in your own words: it is there to think about, so it has no worked answer.
+    The tasks at the end of a lesson do.
   \item[{\hyperref[part:dictionary]{Part III: Dictionary of words}}] Every word, with what it does,
     its options, an example you can run and the library it uses underneath. It ends with
     \hyperref[maths:functions]{a complete list of the maths functions}.

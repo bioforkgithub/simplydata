@@ -656,10 +656,10 @@ EXTRA_NOTES = {
 
 
 
-def needs_r_text(what: str, packages=("vegan", "survival", "mice", "emmeans")) -> str:
-    """The "Needs R" box of a lesson or day: what needs R, and how to get it, in plain words."""
+def needs_r_text(what: str, packages: tuple) -> str:
+    """The "Needs R" box of a lesson or day: what needs R (whole sentences), and how to get it, in plain words."""
     listed = ", ".join(f'"{p}"' for p in packages)
-    return (f"{what} run R's own code, the same code R users run. Install it once: "
+    return (f"{what} For that, simplydata runs R's own code, the same code R users run. Install it once: "
             'pip install "simplydata[r]", then R from https://cran.r-project.org, then in R: '
             f"install.packages(c({listed})). Without R these words print a message "
             "that says what to install.")
@@ -3764,7 +3764,8 @@ LESSONS = [
                 chart.draw_all_dots(x="class", y="marks")
                 chart.save("lesson4_violins.png")"""),
              "A violin shows the whole shape of the marks: it is wide where many marks are and "
-             "thin where few are. A box shows only the middle half and the median."),
+             "thin where few are. A box shows the middle half, the median, how far the other marks reach (the "
+             "whiskers) and the outliers, but not where the marks crowd together."),
             (_sx("""\
                 import simplydata as sdata
                 weather = sdata.get_example("weather")
@@ -3811,7 +3812,7 @@ LESSONS = [
                 ("chart.fit_line(with_confidence_band=True, show_equation=True)", "Add the best straight "
                  "line (also called linear regression). with_confidence_band=True shades where the true "
                  "line very likely is (the 95 % confidence interval). show_equation=True writes its "
-                 "equation and R² (1 means the dots sit right on the line, 0 means no pattern at all). "
+                 "equation and R² (1 means the dots sit right on the line, 0 means no straight-line pattern). "
                  "The 54 dots come from 18 children, three each, so this line is a picture, not a test: the "
                  "band would be right for 54 different children."),
                 ('chart.save("lesson5_fit.png")', "Save it."),
@@ -3867,7 +3868,7 @@ LESSONS = [
                 marks = sdata.get_example("marks")
                 chart = sdata.chart(marks)
                 chart.draw_bars(x="class", y="marks", show="median")
-                chart.write_numbers_on_bars()
+                chart.write_numbers_on_bars(with_decimals=1)
                 chart.save("lesson5_median.png")"""),
              "Error bars go with averages, so error= comes out. The medians (A 74, B 68.5, C 57) "
              "are close to the averages (A 71.8, B 64.3, C 58.6): no single mark pulls them far."),
@@ -4213,15 +4214,18 @@ LESSONS = [
                 ("chart = sdata.chart(growth)", "Start a chart."),
                 ('chart.draw_bars(x="country", y="population")', "One bar per country."),
                 ("chart.set_range_y(0, 50)", "Keep the y-axis still, from 0 to 50."),
-                ('chart.animate(over="year")', "Make one picture for each year."),
+                ('chart.animate(over="year")', "Make one picture for each year. The note that is printed counts "
+                                               "the rows of all the years together; each picture has one row for "
+                                               "each bar."),
                 ('chart.save("lesson8_growth.gif")', "Save it as a .gif, a moving picture. Open "
                                                      "it in a web browser to watch."),
             ]),
             ("Your own program. Every chart follows the same plan: get the data, look, start, draw, "
              "words, look, save.", [
                 ("import simplydata as sdata", "1. Load simplydata."),
-                ('island = sdata.get_example("island")', "2. Get the data. For your own file, skip this line "
-                                                  'and write chart = sdata.chart("my_file.xlsx") below.'),
+                ('island = sdata.get_example("island")', "2. Get the data. For your own file, write "
+                                                  'island = sdata.table("my_file.xlsx") here, and your own '
+                                                  "column names in step 5."),
                 ("print(island)", "3. Look at the data before you draw it."),
                 ("chart = sdata.chart(island)", "4. Start a chart."),
                 ('chart.draw_contour(x="east", y="north", z="height")', "5. Draw: a map where each "
@@ -4236,7 +4240,7 @@ LESSONS = [
             ]),
         ],
         notes=[
-            "Those are all the charts! sdata.show_all_words() lists every word and sdata.help(\"word\") "
+            "Now you know the main charts, and there are more: sdata.show_all_words() lists every word and sdata.help(\"word\") "
             "explains any of them. Lessons 9 to 12 teach tables: how to look at your data, clean "
             "it and sum it up before you draw it.",
             'Your own data: save it from Excel as .xlsx or .csv, then chart = sdata.chart("my_file.xlsx"). '
@@ -4640,7 +4644,8 @@ LESSONS = [
                  'sorted_by="date")',
                  "The average of each day and the 6 days before it: a 7-day moving average, which "
                  "smooths out the busy weekends."),
-                ("table.show(rows=8)", "Look at the first 8 rows."),
+                ("table.show(rows=8)", "Look at the first 8 rows. NaN (\"not a number\") is how an empty cell is "
+                                       "printed: the first 6 days have no full week of 7 days yet."),
             ]),
             ("Names and dates typed in by people often need taking apart.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -5255,8 +5260,8 @@ LESSONS = [
                 ('clinic.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")',
                  "Each patient scored the pain at week 0, 4 and 8, one column each. compare_matched_columns compares "
                  "the three columns within each patient (the Friedman test, on ranks): the median pain falls "
-                 "from 6 to 5 to 4, far more than chance would give (p < 0.0001). For two columns, "
-                 "compare_before_and_after does the same."),
+                 "from 6 to 5 to 4, far more than chance would give (p < 0.0001). For two columns "
+                 "there is compare_before_and_after: it compares the averages, or the ranks with based_on=\"ranks\"."),
                 ('marks = sdata.table(sdata.get_example("marks"))',
                  "The marks table is the same kind of data: each child has a mark in all three subjects."),
                 ('marks.keep_columns("name", "subject", "marks")', "Keep only who, which subject and the mark."),
@@ -5326,13 +5331,11 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
-                table.keep_columns("month", "city", "temperature")
-                table.spread_into_columns(names_from="city", values_from="temperature")
-                table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")"""),
-             "Yes. The same 12 months were measured in each city, so the months are matched: make one column "
-             "for each city, then compare them within each month, as in example 8. If the cities truly did not "
-             "differ, differences this big would turn up in fewer than 1 in 10,000 studies (chi-square = 24.0, "
-             "p < 0.0001). The median is 17.0 degrees in Sunnyvale, 10.3 in Rainbridge and 1.00 in Frostby."),
+                table.compare_each_pair_of("temperature", for_each_group_in="city", matched_by="month")"""),
+             "Yes. The same 12 months were measured in each city, so the cities are compared within each month: "
+             "matched_by=\"month\". On average Sunnyvale is 6.88 degrees warmer than Rainbridge and 15.9 warmer than "
+             "Frostby, and Rainbridge is 9.06 warmer than Frostby. If two cities truly did not differ, a difference "
+             "this big would turn up in fewer than 1 in 10,000 studies (Holm-adjusted p < 0.0001 for each pair)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("growth"))
@@ -5501,8 +5504,8 @@ LESSONS = [
     ),
     dict(
         title="Models: explain one column from several others",
-        needs_r=needs_r_text('Only explain(..., empty_cells="multiple imputation") needs R: it pools its results with '
-                             "R (mice). The rest of the lesson needs no R. That option and the other R words"),
+        needs_r=needs_r_text('Only the last step of example 3 needs R: explain(..., empty_cells="multiple imputation") '
+                             "pools its results with R (mice). The rest of the lesson needs no R.", packages=("mice",)),
         learn=[
             "how to explain one column from several others at once (multiple regression)",
             "how to explain a yes/no column (logistic regression) and a column of counts (Poisson regression)",
@@ -5605,9 +5608,10 @@ LESSONS = [
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
                 table.explain("marks", using=["hours", "school"])"""),
-             "School as a whole matters a lot (F = 10.4, p < 0.0001); School D scores about 15 marks "
-             "more than School A for the same hours of study. grouped_by= would instead treat the "
-             "schools as a sample of many possible schools."),
+             "For the same hours of study, schools B, D, E, H, K and L score higher than School A (D the most, "
+             "about 15 marks) and School C scores lower. For F, G, I and J the data cannot tell. School as a whole "
+             "matters a lot (F = 10.4, p < 0.0001). grouped_by= would instead treat the schools as a sample of many "
+             "possible schools."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
@@ -5635,7 +5639,8 @@ LESSONS = [
     ),
     dict(
         title="Patterns across many columns",
-        needs_r=needs_r_text('add_nmds(), compare_profiles_of() and add_clusters() with k-means (the default)'),
+        needs_r=needs_r_text("add_nmds() and compare_profiles_of() (vegan), and add_clusters() (cluster), need R.",
+                             packages=("vegan", "cluster")),
         learn=[
             "how to sum up many columns in two new ones (principal components)",
             "how to measure how different rows are (Bray-Curtis and other distances)",
@@ -5683,14 +5688,16 @@ LESSONS = [
                 ("table.add_clusters(how_many=2)", 'k-means clustering: adds a column "cluster" with 1 or 2.'),
                 ('table.count_rows(for_each_group_in="cluster", across="grazed")',
                  "Did the clusters find the grazing? Cluster 1 is 14 grazed plots, cluster 2 is the 15 "
-                 "ungrazed plots and one grazed one."),
+                 "ungrazed plots and one grazed one. But the average silhouette width is only 0.20 (\"no real "
+                 "structure\"): the two groups lie close together and run into each other. Without the grazed "
+                 "column, the clusters alone could not tell you that there are two groups."),
             ]),
         ],
         notes=[
             "same_scale=True (the normal choice for PCA and clusters) puts every column on the same "
             "scale first, so a column with big numbers does not drown the others.",
-            "The signs and the rotation of PC and NMDS axes are arbitrary; only the distances between "
-            "the dots mean something.",
+            "The signs of PC axes are arbitrary, and so are the signs and the rotation of NMDS axes: look at the "
+            "distances between the dots, not at which side they lie on.",
             "Clarke's rule for NMDS stress: below 0.05 excellent, below 0.1 good, below 0.2 usable, "
             "above 0.2 hard to trust. Try dimensions=3 if the stress is high.",
             "PERMANOVA can mistake a difference in spread for a difference in make-up, so "
@@ -5715,7 +5722,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("school"))
                 table.add_principal_components(columns=["hours", "sleep", "marks", "days_absent"])"""),
              "PC1 (50 % of the spread) is mostly hours, marks and, the other way, days absent: pupils "
-             "who study more get better marks and miss fewer days. PC2 is mostly sleep."),
+             "who study more tend to get better marks and to miss fewer days. PC2 is mostly sleep."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("meadow"))
@@ -5736,14 +5743,19 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("meadow"))
                 table.add_clusters(how_many=2, test_method="hierarchical")
                 table.count_rows(for_each_group_in="cluster", across="grazed")"""),
-             "Exactly: cluster 1 is the 15 grazed plots and cluster 2 the 15 ungrazed ones."),
+             "Exactly: cluster 1 is the 15 grazed plots and cluster 2 the 15 ungrazed ones. The silhouette width is "
+             "again only 0.20, because the two groups lie close together. It is the match with the grazing that makes "
+             "these clusters believable, not the clusters alone."),
         ],
         words=["table.add_principal_components", "table.find_principal_components_of", "table.add_clusters",
                "table.find_distances_between_rows", "table.add_nmds", "table.compare_profiles_of", "draw_dots"],
     ),
     dict(
         title="Survival, and planning a study",
-        needs_r=needs_r_text('The proportional-hazards check inside explain_survival() (R survival::cox.zph()); the rest of the lesson needs no R. Without R that one check is left out with a note. The check and the other R words'),
+        needs_r=needs_r_text("Two steps need R; the rest of the lesson needs no R. The proportional-hazards check inside "
+                             "explain_survival() (survival) is left out with a note when you have no R. The last line of "
+                             "example 3, find_how_many_needed(for_test=\"compare_survival\", ...), needs gsDesign and "
+                             "powerSurvEpi.", packages=("survival", "gsDesign", "powerSurvEpi")),
         learn=[
             "how to draw survival curves (Kaplan-Meier) and compare them (log-rank test)",
             "how to explain the risk of an event from several columns (a Cox model)",
@@ -5786,7 +5798,8 @@ LESSONS = [
                 # S3b-2: one line, events first
                 ('sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percents=[30, 40])',
                  "Survival is planned in events first: to find a hazard ratio of 0.7 you need 247 events; if 30 % "
-                 "and 40 % have the event during the study, that is 706 people (needs R)."),
+                 "and 40 % have the event during the study, that is 706 people (needs R). So this trial, with 59 "
+                 "deaths among 120 patients, was much too small to find such a difference."),
             ]),
         ],
         notes=[
@@ -5894,8 +5907,8 @@ LESSONS = [
                  "Asym = 1.15 is where the culture levels off, xmid = 9.59 the hour it is half way up, and scal = "
                  "2.02 how fast it rises. Say in words what xmid means for this flask."),
                 ('table.fit_curve(x="hour", y="density", of_kind="gompertz growth")',
-                 "The same data with another growth curve (one change in the call). Compare the levels the two "
-                 "curves give."),
+                 "The same data with another growth curve (one change in the call). The two curves "
+                 "level off at about the same height: Asym is 1.15 for the first and 1.18 for this one."),
             ]),
             ("Exact answers with a formula (needs the extra simplydata[exact], SymPy: "
              "pip install \"simplydata[exact]\"). The letters stay letters, so the answers are formulas.", [
@@ -6004,7 +6017,7 @@ LESSONS = [
                "sdata.formula", "f.turn_into_sum", "f.turn_into_product", "f.find_slope_formula", "f.find_value_at",
                "sdata.find_area_under", "sdata.find_path_over_time",
                "table.fit_dose_response", "fit_dose_response"],
-        needs_r=needs_r_text("Only the last example part and the fourth task (fit_dose_response, R drc)",
+        needs_r=needs_r_text("Only the last example and the fourth task need R: fit_dose_response() (R drc).",
                              packages=("drc",)),
     ),
     dict(
@@ -6042,7 +6055,10 @@ LESSONS = [
                  "Fit it and keep the fitted distribution."),
                 ("fit.find_chance_that_value(is_at_least=10)", "The chance a pupil misses 10 days or more: 0.66 %."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_histogram(x="days_absent", show="density")', "The counts, as shares."),
+                ('chart.draw_histogram(x="days_absent", show="density", '
+                 'with_bins=[-0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5])',
+                 "The counts, as shares: one bar for each number of days, from 0 to 10. with_bins= is the list of "
+                 "where the bars start and end, so each bar stands around its own number."),
                 ('chart.fit_distribution("negative binomial")', "The fitted chance of each count, on top."),
                 ('chart.save("lesson20_absent.png")', "Save it."),
             ]),
@@ -6113,8 +6129,8 @@ LESSONS = [
     ),
     dict(
         title="Working with a model: check it, compare it, predict with it",
-        needs_r=needs_r_text("Only example 5, which you may leave out, needs R: find_model_averages_of() (R emmeans). The "
-                             "rest of the lesson needs no R. find_model_averages_of() and the other R words"),
+        needs_r=needs_r_text("Only example 5 and task 4, which you may leave out, need R: find_model_averages_of() "
+                             "(R emmeans). The rest of the lesson needs no R.", packages=("emmeans",)),
         learn=[
             "how to check a model from explain() with four pictures (check_model_of)",
             "how to find the rows that pull a model the most (show_rows_that_pull_model)",
@@ -6265,8 +6281,8 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("school"))
                 table.find_model_averages_of("marks", for_each_group_in="school", using=["hours"])"""),
              "With hours held at their average (5.00), School D has the highest average mark (57.7) and School C "
-             "the lowest (36.5). 22 of the 66 pairs of schools differ after Tukey's adjustment (p < 0.05). "
-             "This needs R (emmeans)."),
+             "the lowest (36.5). 22 of the 66 pairs of schools differ after Tukey's adjustment (p < 0.05): run it to "
+             "see all the pairs, since a long printout is cut short in the manual. This needs R (emmeans)."),
         ],
         words=["table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
                "table.add_predicted_column", "table.find_model_averages_of", "table.explain"],
@@ -6274,7 +6290,7 @@ LESSONS = [
     dict(
         title="Risks, diagnostic tests and agreement",
         needs_r=needs_r_text("Examples 1 to 4 and the tasks need no R. The optional examples 5 to 8 (a score and "
-                             "its trade-off curve, two devices, a questionnaire, risks allowing for age)",
+                             "its trade-off curve, two devices, a questionnaire, risks allowing for age) need R.",
                              packages=("pROC", "BlandAltmanLeh", "DescTools", "psych", "epiR")),
         learn=[
             "how to compare risks: in absolute terms first (out of 100), then as ratios, and how to draw them",
@@ -6305,6 +6321,7 @@ LESSONS = [
                 ('chart.draw_forest_plot(x="estimate", y="measure")',
                  "Each ratio as a dot with its 95 % interval, on a log scale, with a line at 1 (no effect). Both "
                  "intervals lie above the line."),
+                ("chart.put_ticks_x(1, 2, 5, 10)", "Plain numbers under the axis, so the 1 is easy to find."),
                 ('chart.save("risk_ratios.png")', "Save it."),
             ]),
             ("How good is a quick test, against the truth from a slow lab test?", [
@@ -6343,7 +6360,8 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
                 ('table.find_limits_of_agreement("device_a", "device_b")',
-                 "Device A reads on average 2.18 lower, and 95 % of the differences lie between -11.7 and 7.33."),
+                 "Device A reads on average 2.18 lower, and about 95 % of the differences lie between -11.7 and "
+                 "7.33, if the differences are bell-shaped."),
                 ("chart = table.start_chart()", "Start a chart."),
                 ('chart.draw_difference_dots(first="device_a", second="device_b")',
                  "The Bland-Altman chart: each difference (first minus second) against the average of the two, "
@@ -6362,7 +6380,9 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
                 ('table.compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")',
                  "Mantel-Haenszel odds ratio 1.76 (0.911 to 3.40), about the same as 1.71 without allowing for "
-                 "age (the interval of its risk ratio needs R epiR)."),
+                 "age (the interval of its risk ratio needs R epiR). Inside the three age groups the odds ratios look "
+                 "unlike: 8.33 under 50, 2.14 from 50 to 69 and 0.818 from 70. But the data cannot tell whether they "
+                 "truly differ (p = 0.107)."),
                 ('table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")',
                  "2.22 infections per 1000 patient-days in ward A and 10.0 in ward B, each with its exact "
                  "interval; compare_rates compares them."),
@@ -6417,8 +6437,10 @@ LESSONS = [
                 risks.keep_rows_where("measure", is_one_of=["risk ratio", "odds ratio"])
                 chart = risks.start_chart()
                 chart.draw_forest_plot(x="estimate", y="measure")
+                chart.put_ticks_x(1, 2, 3)
                 chart.save("infected_ratios.png")"""),
-             "Both intervals cross the line at 1, as the interval of the difference includes 0."),
+             "Both intervals cross the line at 1, as the interval of the difference includes 0. put_ticks_x writes "
+             "plain numbers under the axis."),
         ],
         words=["table.compare_risks", "draw_forest_plot", "table.compare_to_truth", "table.find_agreement_between",
                "draw_trade_off_curve", "table.compare_accuracy", "table.find_limits_of_agreement", "draw_difference_dots",
@@ -6431,7 +6453,7 @@ LESSONS = [
             "how to average over a window of time, such as the last 7 days",
             "how to smooth a noisy series, and test whether it has a trend",
         ],
-        needs_r=needs_r_text("find_trend_of() and its test", packages=("trend",)),
+        needs_r=needs_r_text("find_trend_of() and its test need R.", packages=("trend",)),
         parts=[
             ("Time series are readings in time order: one a day, a month or a second. A run of dates is the "
              "backbone of such a table.", [
@@ -6531,7 +6553,7 @@ LESSONS = [
             "how to forecast the next months, starting from the simplest forecast",
             "how to check a forecast on months it has not seen before trusting it",
         ],
-        needs_r=needs_r_text("forecast() and compare_forecasts_for()", packages=("forecast",)),
+        needs_r=needs_r_text("forecast() and compare_forecasts_for() need R.", packages=("forecast",)),
         parts=[
             ("Two museums counted their visitors every month for twelve years. A chart over time comes first: "
              "it shows the trend and the season at a glance.", [
@@ -6548,11 +6570,11 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("visitors"))', "The visitors table."),
                 ('table.keep_rows_where("museum", is_equal_to="Harbour Museum")', "Keep one museum: 144 of 288 rows."),
-                ('table.add_column_with_part_of_date("month_name", from_column="month", part="month")',
-                 "The month of each date."),
+                ('table.add_column_with_part_of_date("month_number", from_column="month", part="month")',
+                 "The month of each date, as a number: 1 is January and 12 is December."),
                 ('table.add_column_with_part_of_date("year", from_column="month", part="year")', "The year of each date."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_lines(x="month_name", y="visitors", colour="year")',
+                ('chart.draw_lines(x="month_number", y="visitors", colour="year")',
                  "Twelve lines, one per year, all with the same summer peak; later years lie higher."),
                 ('chart.save("visitor_seasons.png")', "Save it."),
             ]),
@@ -6575,8 +6597,9 @@ LESSONS = [
                  "Fitted on all but the last 12 months, it was off by 64.7 visitors a month on average at the "
                  "Harbour Museum (2.93 %) and 21.5 at the Hill Gallery (2.20 %)."),
                 ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")',
-                 "Four methods on the same held-back year: exponential smoothing is best for both museums (MASE "
-                 "0.469 and 0.348; below 1 is better than repeating last year's month)."),
+                 "Four methods on the same held-back year. MASE says how far off each one was, so smaller is better: "
+                 "exponential smoothing is best for both museums (0.693 and 0.515). The simple method, repeating last "
+                 "year's month (\"same season last time\"), gets 1.38 and 0.922."),
             ]),
             ("Now forecast the next year from all the data, and draw it after the lines.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -6634,7 +6657,8 @@ LESSONS = [
             "how to find the peaks and the dips of a signal",
             "more, if you want it: a smoother spectrum (Welch), and whether a series stays steady",
         ],
-        needs_r=needs_r_text("Only the last part, check_steady_over_time() and its two tests,", packages=("tseries", "urca")),
+        needs_r=needs_r_text("Only the last part needs R: check_steady_over_time() and its two tests.",
+                             packages=("tseries", "urca")),
         parts=[
             ("A sensor gives 200 readings a second for 5 seconds. Which cycles does its signal hold? The "
              "spectrum splits a recording into its frequencies, like a prism splits light into colours.", [
@@ -6661,8 +6685,9 @@ LESSONS = [
                 ('table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")',
                  "A Butterworth low-pass filter (steepness 4), as R signal::filtfilt(signal::butter(4, 0.1), x)."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_lines(x="time", y="signal")', "The raw signal."),
-                ('chart.draw_lines(x="time", y="slow")', "The slow part only: a clean 5-per-second wave."),
+                ('chart.draw_lines(x="time", y="signal", colour="grey")', "The raw signal, in grey."),
+                ('chart.draw_lines(x="time", y="slow", colour="blue")', "The slow part only, in blue: a clean "
+                                                                       "5-per-second wave."),
                 ("chart.set_range_x(0, 1)", "Show the first second."),
                 ('chart.save("filter.png")', "Save it."),
             ]),
@@ -6845,7 +6870,7 @@ LESSONS = [
                 spring = sdata.system("1 / (s**2 + 0.8*s + 4)")
                 loop = sdata.system("10").feed_into(spring).add_feedback()
                 loop.find_step_response(until=30)"""),
-             "It settles at 0.714, not at 1: a push in proportion to the error always leaves some error. The "
+             "It settles at 0.714, not at 1: here a push in proportion to the error leaves some error. The "
              "part that adds up the error over time removes it."),
             (_sx("""\
                 import simplydata as sdata
@@ -6860,7 +6885,7 @@ LESSONS = [
     ),
     dict(
         title=OUTLIERS_LESSON,
-        needs_r=needs_r_text("Only the second part and the third task (for_percentile=, R quantreg)",
+        needs_r=needs_r_text("Only the second part and the third task need R: for_percentile= (R quantreg).",
                              packages=("quantreg",)),
         learn=[
             "how a few rows far from the rest pull an ordinary model towards them",
@@ -6879,7 +6904,7 @@ LESSONS = [
                 ('table.explain("marks", using=["hours", "breakfast"], giving_outliers_less_weight=True)',
                  "The same model with Huber's weights: rows far from the line count less. The effect of study "
                  "hardly moves (2.87), and the printout lists the rows given less weight, by their row number. "
-                 "Say in words what that means: no few pupils decide the answer here."),
+                 "Say in words what that means: no small group of pupils decides the answer here."),
                 ('table.explain("marks", using=["hours", "breakfast"], robust_errors=True)',
                  "Not the same thing: robust_errors=True keeps the effects of the ordinary model (2.82) and only "
                  "changes their standard errors, so the intervals stay right when the spread is not the same "
@@ -6895,7 +6920,8 @@ LESSONS = [
                  "the class. Say in words what that 3.03 means."),
                 ('table.explain("marks", using=["hours"], for_percentile=[10, 50, 90])',
                  "One block per percentile: 2.78 at the bottom, 2.84 in the middle (the median line) and 3.03 at "
-                 "the top. Lines that are about parallel mean study helps the weak and the strong alike."),
+                 "the top. The lines are about parallel: an extra hour goes with about as many more marks at the "
+                 "bottom as at the top."),
             ]),
         ],
         notes=[
@@ -6946,8 +6972,9 @@ LESSONS = [
     # S3a-3 (checking and comparing): lesson 28 after S3a's lesson 27, found by title
     dict(
         title=INTERACTIONS_LESSON,
-        needs_r=needs_r_text("Example 1 needs no R. Examples 2 and 3 compare model averages with R emmeans: "
-                             "find_model_averages_of() with within_each_group_in= and comparing=", packages=("emmeans",)),
+        needs_r=needs_r_text("Example 1 and task 1 need no R. Examples 2 and 3 and the other tasks compare model "
+                             "averages with R emmeans: find_model_averages_of() with within_each_group_in= and "
+                             "comparing=.", packages=("emmeans",)),
         learn=[
             "how to draw an interaction picture: one line per group through the averages (draw_interaction_lines)",
             "how to test whether one effect depends on another column (an interaction in explain)",
@@ -7060,7 +7087,7 @@ LESSONS = [
         needs_r=needs_r_text("Examples 1 and 2 need no R (without R, explain_survival leaves out its proportional-"
                              "hazards check and Harrell's C, with a note). Example 3 finds the chance of an event when "
                              "another can come first with R's survival package: find_risk_over_time() with "
-                             "competing_with=", packages=("survival", "cmprsk")),
+                             "competing_with=.", packages=("survival", "cmprsk")),
         learn=[
             "how to turn dates into a time column and an event column (add_time_and_event_columns), and find the "
             "rate per patient-day",
@@ -7175,7 +7202,7 @@ LESSONS = [
     # S3b-1 (combining studies): lesson 30, found by title
     dict(
         title=COMBINING_LESSON,
-        needs_r=needs_r_text("Every example of this lesson combines studies with R metafor: combine_studies()",
+        needs_r=needs_r_text("Every example of this lesson combines studies with R metafor: combine_studies().",
                              packages=("metafor",)),
         learn=[
             "how to combine the results of several studies into one (a meta-analysis), and draw them as a forest plot",
@@ -7279,7 +7306,7 @@ LESSONS = [
     dict(
         title=DIVERSITY_LESSON,
         needs_r=needs_r_text("Every example of this lesson counts kinds with R vegan: add_diversity_columns() and "
-                             "draw_richness_curves()", packages=("vegan",)),
+                             "draw_richness_curves().", packages=("vegan",)),
         learn=[
             "how to read a community table: one row per sample, one column per kind (species, genes)",
             "richness, Shannon and Simpson, and what \"as diverse as 7 equally common kinds\" means",
@@ -7349,8 +7376,9 @@ LESSONS = [
                 genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB",
                          "aadA", "mphA", "vanA", "mcr1"]
                 table.add_diversity_columns(columns=genes, show="chao1")"""),
-             "show=\"chao1\": it averages 12.9, the same as the genes seen: with so many reads per gene, no gene is "
-             "seen only once or twice, so Chao1 expects nothing more to find."),
+             "show=\"chao1\": it averages 12.9, the same as the genes seen after rounding. Chao1 expects "
+             "unseen genes only where at least two genes were seen just once. Only sample FS5 has that, so only "
+             "sample FS5 gets one more gene (14 against 13)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("resistome"))
@@ -7381,7 +7409,7 @@ LESSONS = [
     dict(
         title=MAKEUP_LESSON,
         needs_r=needs_r_text("Every example of this lesson runs R: add_log_ratio_columns() (zCompositions, "
-                             "compositions), add_principal_coordinates() and explain_profiles_of() (vegan)",
+                             "compositions), add_principal_coordinates() and explain_profiles_of() (vegan).",
                              packages=("vegan", "zCompositions", "compositions")),
         learn=[
             "why counts of genes or species are compositional: the totals are set by the sequencing depth",
@@ -7401,7 +7429,7 @@ LESSONS = [
                  "clr_ columns: the log of each gene over the sample's geometric mean. 27 zeros are first replaced by "
                  "estimated small values, and the printout says so."),
                 ('table.find_correlation_between("clr_blaTEM", "clr_sul1")',
-                 "On log ratios the positive link is gone (r = -0.35, p = 0.095): it came from the depth."),
+                 "On log ratios the positive link is gone (r = -0.35, p = 0.095): much of it can come from the depth."),
             ]),
             ("The same table read two ways. PCoA draws the samples from their distances: Bray-Curtis on the counts, "
              "then Aitchison (the distance between the log ratios).", [
@@ -7414,8 +7442,10 @@ LESSONS = [
                  "warns that Bray-Curtis on raw counts mixes in the depth."),
                 ("chart = table.start_chart()", "A chart of the table with PCo1 and PCo2."),
                 ('chart.draw_dots(x="PCo1", y="PCo2", colour="site")',
-                 "The hospital effluent samples sit apart along PCo1; the treatment plant, harbour and fjord sediment "
-                 "follow each other along PCo2, from the sewage to the sea."),
+                 "Five of the six hospital samples sit apart along PCo1, together with one harbour sample (HB4). These "
+                 "six are the only samples with mcr1, and a gene that most samples lack weighs heavily in log ratios. "
+                 "The sixth hospital sample (HE4) sits near the treatment plant. Along PCo2, the treatment plant, "
+                 "harbour and fjord sediment follow each other roughly from the sewage to the sea."),
                 ('chart.save("lesson32_pcoa.png")', "Save the picture."),
             ]),
             ("What explains the make-up? explain_profiles_of tests columns such as temperature and salinity against "
@@ -7470,7 +7500,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("resistome"))
                 table.find_correlation_between("blaTEM", "reads")"""),
              "Each count grows with the sequencing depth of its sample, so two genes rise and fall together even "
-             "when their shares do not change (Pearson's spurious correlation)."),
+             "when their shares do not change: the depth is behind both."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("resistome"))
@@ -7486,7 +7516,7 @@ LESSONS = [
     dict(
         title=COAST_LESSON,
         needs_r=needs_r_text("The Rayleigh test (R circular), Moran's I (R spdep) and the return levels (R extRemes) "
-                             "in this lesson", packages=("circular", "spdep", "extRemes")),
+                             "in this lesson need R.", packages=("circular", "spdep", "extRemes")),
         learn=[
             "why directions cannot be averaged as plain numbers, and how to average them",
             "how to ask whether nearby places have alike values (Moran's I), and why the weights matter",
@@ -7582,7 +7612,7 @@ LESSONS = [
     # S3d-1 (planning and surveys): plan the experiment first, then the random list, then a fair sample; found by title
     dict(
         title=PLANNING_LESSON,
-        needs_r=needs_r_text("The design table (R agricolae) and the random assignments (R blockrand) in this lesson",
+        needs_r=needs_r_text("The design table (R agricolae) and the random assignments (R blockrand) in this lesson need R.",
                              packages=("agricolae", "blockrand")),
         learn=[
             "how to lay out an experiment so that unknown differences spread evenly over the treatments",
@@ -7594,7 +7624,7 @@ LESSONS = [
              "differ (light, draught), so each bench gets every combination once: randomised blocks.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('design = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, '
-                 'of_kind="randomised blocks", with_seed=2)',
+                 'of_kind="randomised blocks", with_seed=4)',
                  "12 plots: the 2 x 2 = 4 combinations, once in each of 3 blocks (benches), each block in its own "
                  "random order. \"plot\" is the order to work in; \"standard order\" numbers the combinations."),
                 ("design.show()", "The table to print and take to the greenhouse."),
@@ -7667,8 +7697,8 @@ LESSONS = [
     # S3d-2 (epidemiology and cause and effect): a "more" lesson, found by title
     dict(
         title=CAUSE_LESSON,
-        needs_r=needs_r_text("Parts 1 and 2 run R WeightIt, MatchIt and cobalt (compare_balanced_groups_of); part 3 "
-                             "needs no R", packages=("WeightIt", "MatchIt", "cobalt", "sandwich", "lmtest")),
+        needs_r=needs_r_text("Part 3 needs no R. Parts 1 and 2 need it: compare_balanced_groups_of() (R WeightIt, "
+                             "MatchIt and cobalt).", packages=("WeightIt", "MatchIt", "cobalt", "sandwich", "lmtest")),
         learn=[
             "why a plain comparison of groups that chose themselves can mislead",
             "how to make two groups alike in other columns (weighting and matching) and check that they are alike",
@@ -7771,7 +7801,7 @@ LESSONS = [
     dict(
         title=BAYES_LESSON,
         needs_r=needs_r_text("The Bayes factors (R BayesFactor) and the Bayesian model (R rstanarm, a large package) "
-                             "in this lesson", packages=("BayesFactor", "rstanarm", "posterior")),
+                             "in this lesson need R.", packages=("BayesFactor", "rstanarm", "posterior")),
         learn=[
             "how to say how many times as likely the data are if two groups differ as if they do not (a Bayes factor)",
             "what a credible interval says, and how it differs from a confidence interval",
@@ -7783,10 +7813,10 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "200 made-up patients in two wards."),
                 ('table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")',
-                 "The Bayes factor: how many times as likely the data are if the wards differ as if they do not. "
-                 "Below 1 the data favour no difference. The prior (a Cauchy curve of width 0.707) is printed."),
+                 "The Bayes factor is 4.88: the data are 4.88 times as likely if the wards differ as if they do not. "
+                 "Below 1 the data would favour no difference. The prior (a Cauchy curve of width 0.707) is printed."),
                 ('table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian", prior_width="wide")',
-                 "The same with a wider prior: the Bayes factor changes, so always say which prior you used."),
+                 "The same with a wider prior: the Bayes factor is now 3.88, so always say which prior you used."),
             ]),
             ("Did the pain go down after 4 weeks? The credible interval says where the average change probably "
              "lies, given the data and the prior.", [
@@ -7922,10 +7952,12 @@ LESSONS = [
                  'check_that="each row has one match", with_match_column=True)',
                  'Bring in the station columns, keeping every sample. check_that= stops the join if a station '
                  'appeared twice in the stations table; the new column "found in" says where each row was found.'),
-                ('samples.count_each("found in")', 'Some samples found no station: their names were typed with a '
-                                                   'space at the end ("St.3 ") or in other capitals ("st.3").'),
+                ('samples.count_each("found in")', 'Four samples found no station. Three names were typed with a '
+                                                   'space at the end ("St.3 ") or in other capitals ("st.3"); the '
+                                                   'fourth, Råvika, looks right but was typed with other characters.'),
                 ('samples.keep_rows_where("found in", is_equal_to="this table only")', "Look at them."),
-                ("samples.show()", "Fix the names (remove_extra_spaces_in, replace_values_in), then join again."),
+                ("samples.show()", "NaN marks an empty cell: no station was found. Fix the names "
+                                   "(remove_extra_spaces_in, replace_values_in), then join again."),
             ]),
             ("Work group by group: number the samples of each station, keep the first of each, and keep only the "
              "genes the lab found often.", [

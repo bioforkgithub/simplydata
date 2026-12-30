@@ -717,12 +717,11 @@ UNITS = {
             chart.draw_all_dots(x="city", y="temperature")
             chart.save("temperature.pdf")
             table.save("weather.xlsx")
-            table.keep_columns("month", "city", "temperature")
-            table.spread_into_columns(names_from="city", values_from="temperature")
-            table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")'''),
-            "The same 12 months were measured in each city, so the months are matched: one column for each city, then "
-            "compare_matched_columns. The cities differ (chi-square = 24.0, p < 0.0001). Figure, saved table and "
-            "test: the whole analysis in ten lines.")],
+            table.compare_each_pair_of("temperature", for_each_group_in="city", matched_by="month")'''),
+            "The same 12 months were measured in each city, so the cities are compared within each month: "
+            "matched_by=\"month\". Each pair of cities differs (Holm-adjusted p < 0.0001): Sunnyvale is on average 6.88 "
+            "degrees warmer than Rainbridge, and Rainbridge 9.06 warmer than Frostby. Figure, saved table and test: the "
+            "whole analysis in eight lines.")],
     ),
     # ------------------------------------------------------------ going further (lessons 16 to 21)
     "models_one": dict(
@@ -828,7 +827,8 @@ UNITS = {
     ),
     "lesson17": dict(
         lessons=[17],
-        needs_r="add_clusters() with k-means, add_nmds() and compare_profiles_of()",
+        needs_r="add_clusters(), add_nmds() and compare_profiles_of()",
+        r_packages=("vegan", "cluster"),
         words=["table.add_principal_components", "table.add_clusters", "table.add_nmds", "table.compare_profiles_of"],
         recall=[
             ("Which word adds the principal components PC1 and PC2?", "table.add_principal_components(how_many=2)"),
@@ -1872,7 +1872,7 @@ def plan(track: str, number: int) -> dict:
         found["solutions"] += unit.get("solutions", [])
         if unit.get("needs_r"):
             found["needs_r"].append(unit["needs_r"])
-            for package in unit.get("r_packages", ("vegan", "survival", "mice")):
+            for package in unit["r_packages"]:
                 if package not in found["r_packages"]:
                     found["r_packages"].append(package)
     return found
@@ -1884,7 +1884,8 @@ def needs_r_line(p: dict) -> str | None:
         return None
     from .learn import needs_r_text
 
-    return needs_r_text(" and ".join(p["needs_r"]), packages=p.get("r_packages") or ("vegan", "survival", "mice"))
+    words = " and ".join(p["needs_r"])
+    return needs_r_text(f"{words} need{'' if ' and ' in words else 's'} R.", packages=tuple(p["r_packages"]))
 
 
 def all_code() -> list[tuple[str, str]]:

@@ -787,9 +787,10 @@ def test_the_drop_of_station_b_is_a_step_and_the_lesson_says_so():
 
 @pytest.mark.parametrize("title, which, said, printed", [
     ("Tables: summaries", 2, "r = -0.02 (95 % CI -0.49 to 0.45, p = 0.93)", "r = -0.02 (Pearson, 18 rows)"),
-    ("Statistical tests", 1, "chi-square = 24.0, p < 0.0001", "chi-square = 24.0"),
-    ("Statistical tests", 1, "17.0 degrees in Sunnyvale, 10.3 in Rainbridge and 1.00 in Frostby",
-     '17.0 in "Sunnyvale", 10.3 in "Rainbridge" and 1.00 in "Frostby"'),
+    ("Statistical tests", 1, "Sunnyvale is 6.88 degrees warmer than Rainbridge", "the average of Rainbridge is 6.88 lower"),
+    ("Statistical tests", 1, "15.9 warmer than Frostby", "Frostby vs Sunnyvale: the average of Frostby is 15.9 lower"),
+    ("Statistical tests", 1, "Rainbridge is 9.06 warmer than Frostby", "the average of Frostby is 9.06 lower"),
+    ("Statistical tests", 1, "Holm-adjusted p < 0.0001 for each pair", "Holm-adjusted p < 0.0001"),
     ("A whole analysis", 0, "chi-square = 20.7, p < 0.0001", "chi-square = 20.7"),
     ("Working with a model", 0, "Harvey-Collier test, p = 0.007", "(p = 0.007)"),
 ])
@@ -855,3 +856,143 @@ def test_the_hexagon_texts_follow_the_real_colours():
                     .split("small hexagons: ")[1][:90])]
     for text in texts:
         assert "the lighter (yellower), the more" in text and "the darker, the more" not in text
+
+
+# ---------------------------------------------------------------- findings of the last reading of the manual (30 Dec 2026)
+def _all_comments(lesson):
+    return " ".join([comment for _, steps in lesson["parts"] for _, comment in steps]
+                    + [explain for _, explain in lesson["solutions"]])
+
+
+def test_the_forecast_lesson_gives_the_mase_numbers_of_its_printout():
+    comments = _example(_lesson(learn.FORECASTS_LESSON), "Four methods on the same held-back year")[2]
+    said = comments[comments.index("MASE"):]
+    printed = (ROOT / "docs" / "manual" / "output" / "lesson24_example4.txt").read_text(encoding="utf-8")
+    numbers = re.findall(r"\d+\.\d+", said)
+    assert numbers == ["0.693", "0.515", "1.38", "0.922"]
+    assert all(number in printed for number in numbers)
+    assert "smaller is better" in said
+
+
+# what the programs of the lessons ask of R (the packages a word stops without), as a pattern in the code
+NEEDS_R = {
+    r'empty_cells="multiple imputation"': ("mice",), r"\.add_nmds\(|\.compare_profiles_of\(|\.draw_richness_curves\(": ("vegan",),
+    r"\.add_clusters\(": ("cluster",), r"\.explain_survival\(": ("survival",),
+    r'for_test="compare_survival"[^\n]*percents=': ("gsDesign", "powerSurvEpi"),
+    r"\.fit_dose_response\(": ("drc",), r"\.find_model_averages_of\(": ("emmeans",),
+    r"\.find_limits_of_agreement\(": ("BlandAltmanLeh", "DescTools"), r"\.draw_trade_off_curve\(|\.compare_accuracy\(": ("pROC",),
+    r"\.find_reliability_of\(": ("psych",), r"\.find_trend_of\(": ("trend",), r"\.forecast\(|\.compare_forecasts_for\(": ("forecast",),
+    r"\.check_steady_over_time\(": ("tseries", "urca"), r"for_percentile=": ("quantreg",), r"competing_with=": ("survival",),
+    r"\.combine_studies\(": ("metafor",), r"\.add_diversity_columns\(|\.add_principal_coordinates\(|\.explain_profiles_of\(": ("vegan",),
+    r"\.add_log_ratio_columns\(": ("zCompositions", "compositions"), r'measure="aitchison"': ("zCompositions",),
+    r"of_kind=\"(?:randomised blocks|completely random)\"": ("agricolae",), r"\.make_random_assignments\(": ("blockrand",),
+    r"\.compare_balanced_groups_of\(": ("WeightIt", "MatchIt", "cobalt"),
+    r'\.compare_\w+\([^\n]*test_method="bayesian"': ("BayesFactor",), r'\.explain\([^\n]*test_method="bayesian"': ("rstanarm",),
+}
+
+
+@pytest.mark.parametrize("number", LESSON_NUMBERS)
+def test_the_needs_r_box_names_every_package_the_lesson_needs(number):
+    lesson = learn.LESSONS[number - 1]
+    code = "\n".join([line for _, steps in lesson["parts"] for line, _ in steps] + [c for c, _ in lesson["solutions"]])
+    code = re.sub(r"\n\s+(?=[a-z_]+=)", " ", code)  # a call written over two lines
+    needed = {package for pattern, packages in NEEDS_R.items() if re.search(pattern, code) for package in packages}
+    if number == 24:
+        assert "forecast" in needed
+    box = lesson.get("needs_r") or ""
+    listed = set(re.findall(r'"(\w+)"', box.split("install.packages(")[-1])) if box else set()
+    assert needed <= listed, f"lesson {number}: the box does not name {sorted(needed - listed)}"
+
+
+def test_the_needs_r_boxes_are_whole_sentences():
+    from simplydata import learn_days
+
+    boxes = [lesson["needs_r"] for lesson in learn.LESSONS if lesson.get("needs_r")]
+    for track in learn_days.TRACK_NAMES:
+        boxes += [line for line in (learn_days.needs_r_line(learn_days.plan(track, day)) for day in range(1, 31)) if line]
+    assert len(boxes) > 18
+    for box in boxes:
+        before, after = box.split(" For that, simplydata runs R's own code, the same code R users run. ")
+        assert before.endswith(".") and re.search(r"\b(needs?|runs?|combines|counts|compare|finds)\b", before), before
+        assert after.startswith("Install it once: ")
+
+
+def test_chao1_finds_almost_no_unseen_gene_and_the_lesson_says_why():
+    """Bias-corrected Chao1 by hand: genes seen + f1 (f1 - 1) / (2 (f2 + 1))."""
+    table = sdata.table(sdata.get_example("resistome")).as_pandas()
+    genes = table.loc[:, "blaTEM":"mcr1"]
+    once, twice, seen = (genes == 1).sum(axis=1), (genes == 2).sum(axis=1), (genes > 0).sum(axis=1)
+    chao1 = seen + once * (once - 1) / (2 * (twice + 1))
+    assert once.sum() > 0 and twice.sum() > 0
+    more = table["sample"][chao1 > seen].tolist()
+    said = _lesson(learn.DIVERSITY_LESSON)["solutions"][0][1]
+    assert "no gene is seen only once" not in said
+    assert more == table["sample"][once >= 2].tolist() == ["FS5"] and "only sample FS5 gets one more gene (14 against 13)" in said
+    assert (chao1[table["sample"] == "FS5"].item(), seen[table["sample"] == "FS5"].item()) == (14, 13)
+    assert f"{chao1.mean():.1f}" == f"{seen.mean():.1f}" == "12.9" and "averages 12.9" in said
+
+
+def test_the_map_of_the_resistome_names_the_two_samples_that_sit_elsewhere():
+    table = sdata.table(sdata.get_example("resistome")).as_pandas()
+    with_mcr1 = table.loc[table["mcr1"] > 0]
+    assert len(with_mcr1) == 6 and list(with_mcr1.loc[with_mcr1["site"] == "harbour", "sample"]) == ["HB4"]
+    assert set(table.loc[table["site"] == "hospital effluent", "sample"]) - set(with_mcr1["sample"]) == {"HE4"}
+    comments = _example(_lesson(learn.MAKEUP_LESSON), "sit apart along PCo1")[2]
+    assert "Five of the six hospital samples" in comments and "(HB4)" in comments and "(HE4)" in comments
+
+
+def _figure_of(code, chart="chart"):
+    space = {"__name__": "__main__"}
+    lines = [line for line in code.splitlines() if ".save(" not in line]
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile("\n".join(lines), "<example>", "exec"), space)
+    return space[chart].as_matplotlib()
+
+
+def test_the_bars_of_the_days_absent_stand_around_their_numbers():
+    axes = _figure_of(_example(_lesson("Distributions, chances"), "one bar for each number of days")[1]).axes[0]
+    bars = [p for p in axes.patches if p.get_width() > 0.9]
+    assert [round(p.get_x() + p.get_width() / 2, 6) for p in bars] == list(range(11))
+    absent = sdata.table(sdata.get_example("school")).as_pandas()["days_absent"]
+    assert [p.get_height() for p in bars] == pytest.approx([(absent == days).mean() for days in range(11)])
+    plt.close("all")
+
+
+def test_the_charts_of_the_lessons_can_be_read():
+    figure = _figure_of(_example(_lesson("Risks, diagnostic"), "a forest plot")[1])
+    figure.canvas.draw()
+    assert "1" in [label.get_text() for label in figure.axes[0].get_xticklabels()], "a plain 1 on the ratio axis"
+    figure = _figure_of(_example(_lesson(learn.CYCLES_LESSON), "The raw signal")[1])
+    raw, slow = figure.axes[0].get_lines()[:2]
+    assert raw.get_color() != slow.get_color()
+    figure = _figure_of(_lesson("Statistics: averages")["solutions"][0][0])
+    assert [text.get_text() for text in figure.axes[0].texts] == ["74.0", "68.5", "57.0"]
+    plt.close("all")
+
+
+def test_the_schools_that_differ_from_school_a_are_all_named(tmp_path, monkeypatch, capsys):
+    code, said = _lesson("Models: explain")["solutions"][0]
+    printed = _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+    found = re.findall(r'school "School (\w)" against "School A": "marks" is [\d.]+ (higher|lower).*?\(p [=<] ([\d.]+)\)', printed)
+    assert len(found) == 11
+    higher = [s for s, way, p in found if way == "higher" and float(p) < 0.05]
+    lower = [s for s, way, p in found if way == "lower" and float(p) < 0.05]
+    rest = [s for s, _, p in found if float(p) >= 0.05]
+    assert (higher, lower, rest) == (list("BDEHKL"), ["C"], list("FGIJ"))
+    assert "schools B, D, E, H, K and L score higher than School A" in said and "School C scores lower" in said
+
+
+@pytest.mark.parametrize("wrong", [
+    "compare_before_and_after does the same", "it came from the depth", "Pearson's spurious correlation", "helps the weak and the strong", "month_name",
+    "always leaves some error", "no few pupils", "Those are all the charts", "0 means no pattern at all", "run R's own code",
+])
+def test_sentences_that_were_wrong_do_not_come_back(wrong):
+    text = " ".join(_all_comments(lesson) + " ".join(lesson["notes"]) + (lesson.get("needs_r") or "")
+                    + "\n".join(line for _, steps in lesson["parts"] for line, _ in steps) for lesson in learn.LESSONS)
+    assert wrong not in text
+
+
+def test_an_empty_cell_in_a_printout_is_explained_where_it_comes_up_first():
+    first = next(lesson for lesson in learn.LESSONS if "NaN" in _all_comments(lesson))
+    assert first["title"] == learn.LESSONS[10]["title"]
+    assert "is how an empty cell is printed" in _all_comments(first)

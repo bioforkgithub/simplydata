@@ -108,13 +108,21 @@ tests/test_learn_days.py and tests/test_learn.py.
 - The worked answers now give the answer itself, so you can check your own: 90 rows for each shop, V = 0.074, b = -0.819.
 - The note on the forest chart names Cherria, which loses the most. A sudden drop in the river's nitrate is no longer
   taught as a steady trend, and seasons are no longer taken for one.
-- The cities of the weather table share their 12 months, so they are compared as matched columns. The project (days 25 to
+- The cities of the weather table share their 12 months, so they are compared within each month. The project (days 25 to
   29) allows for the 12 schools with `grouped_by="school"`, and the small project keeps all 180 marks.
 - "The data cannot tell" replaces "No" and "close enough" where the p-value is large.
 - The hexagon chart was described the wrong way round ("the darker, the more dots"): with the usual colours, dark means few
   and yellow means many. Corrected in `chart.draw_hexagon_bins()`, lesson 8 and the book of packages.
 - A day says which example needs R or an extra (`simplydata[web]`, `simplydata[xarray]`). The tasks of lesson 14 are
   shared between its two days.
+- The "Needs R" boxes are whole sentences and name the right packages; lesson 18 says that its survival plan needs R
+  (gsDesign, powerSurvEpi).
+- Lesson 24 gives the MASE numbers of its own printout and says that smaller is better. Lesson 31 gives the real reason
+  why Chao1 adds almost nothing, and lesson 32 names the two samples that sit elsewhere on the map (HB4 and HE4).
+- `system.draw_chart(show="poles and zeros")`: the legend stands beside the picture. Inside it, its x looked like one more
+  pole.
+- Charts of the lessons are easier to read: bars around their own number (lesson 20), a plain 1 on the ratio axis (lesson
+  22), the raw and the filtered signal in two colours (lesson 25). Many sentences of the lessons are more exact.
 
 ### Fixed: a number where a formula has no value (2026-12-25)
 

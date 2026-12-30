@@ -589,7 +589,8 @@ ANSWERS_WITH_NUMBERS = [
     ("tests_b", 0, "V = 0.074 and p = 0.404", "Cramer's V = 0.0739"),
     ("choose_test", 0, "Science is 6.89 higher (95 % CI -3.09 to 16.9, p = 0.164)", "-3.09 to 16.9"),
     ("choose_test", 1, "7.94 hours, against 8 (p = 0.390)", "(p = 0.390)"),
-    ("lesson15", 0, "chi-square = 24.0, p < 0.0001", "Friedman test (chi-square = 24.0"),
+    ("lesson15", 0, "on average 6.88 degrees warmer than Rainbridge", "the average of Rainbridge is 6.88 lower"),
+    ("lesson15", 0, "Rainbridge 9.06 warmer than Frostby", "the average of Frostby is 9.06 lower"),
     ("models_one", 0, "2.82 more marks for each extra hour (95 % CI 2.29 to 3.34)", '2.82 more "marks" (95 % CI 2.29 to 3.34)'),
     ("models_kinds", 0, "0.950 times as many days absent (95 % CI 0.788 to 1.15, p = 0.592)",
      "0.950 times as high (95 % CI 0.788 to 1.15)"),
@@ -662,9 +663,19 @@ def test_the_cities_are_compared_within_the_same_months():
     for code in codes:
         for call in re.findall(r"\.compare_[a-z_]+\([^\n]*", code):
             if 'for_each_group_in="city"' in call:
-                assert "matched_by=" in call, call
+                assert 'matched_by="month"' in call, call
+                compared += 1
             compared += '.compare_matched_columns("Sunnyvale"' in call
     assert compared == 3
+
+
+def test_the_temperature_of_the_cities_is_not_compared_as_matched_columns():
+    """All 12 months rank the cities alike (Kendall's W = 1): with R, compare_matched_columns stops on that table."""
+    weather = sdata.table(sdata.get_example("weather")).as_pandas()
+    ranks = weather.pivot(index="month", columns="city", values="temperature").rank(axis=1)
+    assert len(ranks.drop_duplicates()) == 1
+    for code in (learn.LESSONS[13]["solutions"][1][0], learn_days.UNITS["lesson15"]["solutions"][0][0]):
+        assert "temperature" in code and "compare_matched_columns" not in code
 
 
 def test_panels_a_and_b_of_the_project_figure_share_a_label_and_no_legend_covers_the_dots():
@@ -677,8 +688,8 @@ def test_the_tasks_of_lesson_14_are_set_once_and_after_their_examples():
     first, second = (" ".join(learn_days.UNITS[u]["do"]) for u in ("tests_a", "tests_b"))
     assert len(learn.LESSONS[13]["task"]) == 4
     assert "do tasks 1 and 3 of the lesson" in first and "do tasks 2 and 4 of the lesson" in second
-    # task 2 needs compare_matched_columns, which is example 8: a day of tests_b
-    assert "compare_matched_columns" in learn.LESSONS[13]["solutions"][1][0] and "examples 4, 6, 7 and 8" in second
+    # task 2 needs matched measurements, which are example 8: a day of tests_b
+    assert "matched_by=" in learn.LESSONS[13]["solutions"][1][0] and "examples 4, 6, 7 and 8" in second
     for do in (first, second):
         assert "the lesson's tasks" not in do
 
