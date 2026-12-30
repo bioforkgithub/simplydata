@@ -85,6 +85,8 @@ ALLOWED = {
                                            "refused (a rare group drew no row), never fitted with a pseudo-inverse",
     "table/models.py::ModelWords._explain_more": "matrix_rank: the same column check for the zero part's own columns "
                                                  "(zero_part_using=)",
+    "table/models.py::_no_end": "matrix_rank: decides whether the note about a risk or rate ratio without an end is "
+                                "printed; no number of the result (final check 2026-12-30)",
     "table/models.py::ModelWords._rank_problem": "names the columns that repeat others, for the error message",
     "table/models.py::ModelWords._whole_column_tests": "Wald chi-square b' V^-1 b from the fitted covariance",
     "table/models.py::ModelWords._model_notes": "variance inflation factors from the correlation matrix",
