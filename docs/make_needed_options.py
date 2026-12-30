@@ -98,7 +98,8 @@ class _Probe:
                              if any(_is_the_word(n, self.word) for n in ast.walk(line)))
         self.after = compile(ast.Module(program[at + 1:], []), "<after>", "exec")
         self.before = compile(ast.Module(program[:at], []), "<before>", "exec")
-        self.given = _given(key, self._call(self.line)) or {}
+        self.given = {name: v for name, v in (_given(key, self._call(self.line)) or {}).items()
+                      if not (isinstance(v, ast.Constant) and v.value is None)}  # (0, None): the second is left out
         self.space = None
 
     def _call(self, tree):
@@ -109,7 +110,7 @@ class _Probe:
         chart reads some options only when it is drawn."""
         tree = copy.deepcopy(self.line)
         call = self._call(tree)
-        keep = {name: v for name, v in _given(self.key, call).items() if name not in without}
+        keep = {name: v for name, v in _given(self.key, call).items() if name not in without and name != other}
         names = list(inspect.signature(learn._function(self.key)).parameters)
         by_name = {k.arg for k in call.keywords} | set(names[min((names.index(w) for w in without), default=len(names)):])
         call.args = [a for name, v in keep.items() if name not in by_name for a in (v if isinstance(v, tuple) else [v])]

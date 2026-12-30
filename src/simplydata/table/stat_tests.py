@@ -3370,7 +3370,11 @@ class StatTestWords:
             second += " " + _one_sided_sentence(looks, other)
             if_none = f"the {centre} were truly not {'above' if up == 'average' else 'below'} {shown}"
         print(first)
-        print(_p_sentence(r["p"], if_none, "a difference this big or bigger", f"that the {centre} is {shown}"))
+        if p_value_by == "bootstrap" and r["p"] == 0:  # a share of the draws: no draw that far out is not a chance of 0
+            print(f"None of the {resamples} averages drawn as if {if_none} was as far out as the one found: the chance is "
+                  f"small, but {resamples} draws cannot say how small (the table holds 0).")
+        else:
+            print(_p_sentence(r["p"], if_none, "a difference this big or bigger", f"that the {centre} is {shown}"))
         print(second)
         for note in r["notes"]:
             print(note)

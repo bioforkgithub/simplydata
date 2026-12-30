@@ -90,12 +90,12 @@ def test_help_shows_the_two_runnable_lines(capsys):
     assert 'table = sdata.get_example("marks")\ntable.find_average_of("marks", for_each_group_in="class")' in out
     sdata.help("draw_bars")
     out = capsys.readouterr().out
-    assert 'chart = sdata.chart(sdata.get_example("marks"))\nchart.draw_bars(x="name", y="marks")' in out
+    assert 'chart = sdata.chart(sdata.get_example("marks"))\nchart.draw_bars(x="subject", y="marks", colour="class")' in out
 
 
 def test_the_word_lists_still_read_the_summary_and_example():
     assert learn._summary("draw_bars") == "Bars that compare names or groups."
-    assert learn._short_example("draw_bars") == 'chart.draw_bars(x="name", y="marks")'
+    assert learn._short_example("draw_bars") == 'chart.draw_bars(x="subject", y="marks", colour="class")'
     assert learn._summary("table.compare_correlations") == "Is one correlation stronger than another?"
 
 

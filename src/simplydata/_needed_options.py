@@ -369,6 +369,7 @@ ONE_OF = {
     "draw_surface": (("z", "value"),),
     "draw_band": (("x", "y"),),
     "use_font_size": (("size", "title", "ticks"),),
+    "set_range_x": (("low", "high"),),
     "write_ticks_x_as": (("style", "starting_with", "ending_with"),),
     "write_ticks_y_as": (("style", "with_decimals", "starting_with", "ending_with"),),
     "add_second_y": (("y", "formula"),),
