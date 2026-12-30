@@ -367,8 +367,9 @@ CHAPTERS = [
             "can be for one patient. Then comes reliability: do the questions of a questionnaire hang together? "
             "The last entries are about tests. They compare a test with the truth, known from a better test. They "
             "give the share of sick people the test finds, and the share of well people it clears. A test that "
-            "gives a number gets a curve that tries every cut-off. All examples use the practice table "
-            "\"clinic\", with 200 made-up patients. Chapter 14 turns to resampling and many tests at once."),
+            "gives a number gets a curve that tries every cut-off. Most examples use the practice table \"clinic\", "
+            "with 200 made-up patients. The others use tables from R or counts typed in the code. Chapter 14 turns "
+            "to resampling and many tests at once."),
         built=True),
     Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
         "table.add_adjusted_p_value_column",),
@@ -380,7 +381,7 @@ CHAPTERS = [
             "bootstrap and shuffling tests reuse your own rows many times. Monte Carlo tests make up new data in "
             "which the starting claim is true. The third group asks the opposite question to a usual test. Are two "
             "things the same, within a margin you set beforehand? A large p-value can never show that. The examples "
-            "use the practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", "
+            "use the practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", \"meadow\", "
             "\"course_feedback\", \"trial\" and \"drug_levels\", and one small table made in the code. "
             "Chapter 15 turns to planning studies."),
         built=True),

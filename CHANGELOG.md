@@ -6,6 +6,19 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: the statistics book, pages 401 to 600 (2026-12-30)
+
+No result, default or word changes. Tests: tests/test_stats_book.py.
+
+- A p-value is no longer called "how likely chance is" (15.14): it says how often chance alone would give such a gap.
+- Six pointers in chapter 12 named chapter 9 for models of yes or no, counts and ordered groups; they are in chapter 10.
+- The non-inferiority example (14.11) says that shares of deaths may be compared only when everyone was followed equally
+  long, which is not so in the "trial" table, and points to `table.explain_survival`. "The data even favour the new
+  medicine" is taken out.
+- The rat liver example (12.20) uses the treatments of the published study: a control, compound 217, and compound 217 with
+  sugar, not "glucose" and "glucose and fructose". The numbers were right.
+- The intraclass correlation names the function that runs, R `psych::ICC(lmer = FALSE)`, not `irr::icc()`.
+
 ### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
 
 A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.

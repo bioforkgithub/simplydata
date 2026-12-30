@@ -2480,7 +2480,7 @@ BASIS["table.compare_survival followed_from="] = _b(
     "Leave it out when everyone was followed from time 0.",
     "R survdiff takes no start times. The log-rank test with delayed entry equals the score test of a Cox model "
     "with exact ties (coxph(Surv(start, stop, event) ~ group, ties = \"exact\")); the printout names that R "
-    "call and the reliability study checks against it (Channing House: equal to 1.6e-11).",
+    "call, and simplydata's reliability study compares the two on real data.",
     ("klein2003", "therneau2000"), "P5", "Refused with allowing_for=.", "starting value")
 BASIS["table.compare_survival average_time_up_to="] = _b(
     "The difference and ratio of restricted mean survival times up to the horizon you name (R survRM2::rmst2()); "
@@ -4255,13 +4255,14 @@ BASIS["table.compare_to_truth a column of numbers"] = _b(
     "with the condition scores higher than one without (Hanley & McNeil 1982).",
     ("delong1988", "youden1950", "hanley1982"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
 BASIS["table.find_agreement_between columns of numbers"] = _b(
-    "The intraclass correlation from R irr::icc(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
+    "The intraclass correlation from R psych::ICC(lmer = FALSE): two-way, absolute agreement, one rater (ICC(A,1), "
+    "Shrout and "
     "Fleiss' ICC(2,1)).",
     "raters=\"these only\" or \"different per row\"; checking_for=\"consistency\"; of=\"average of raters\"; "
     "test_method=\"lin\".",
     "The ICC form must be chosen and named; ICC(A,1) is the form for raters who are a sample of possible raters "
-    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). irr's own "
-    "default, the one-way model, would ignore that the same raters scored every row.",
+    "when single ratings will be used (Shrout & Fleiss 1979; McGraw & Wong 1996; Koo & Li 2016). The one-way model, "
+    "the default of R irr::icc(), would ignore that the same raters scored every row.",
     ("shrout1979", "mcgraw1996", "koo2016"), "P1", "The form is always printed beside the value.")
 BASIS["dist.find_density_at"] = _b(
     "The height of the SciPy density (pdf) at the value, with the parameters under R's names (shape, rate) turned "
@@ -9124,8 +9125,8 @@ BASIS["table.explain own_slope_for="] = _b(
     ("bates2015", "bolker2009", "schielzeth2009", "belenky2003"), "P2", "A singular fit gets its own note.",
     "published")
 BASIS["table.explain grouped_by= a list"] = _b(
-    "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for "
-    "the inner groups), reaching R lme4's optimum.",
+    "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for the "
+    "inner groups), which reaches the same best fit as R lme4's lmer().",
     "crossed_with= when the groupings cross; one column in grouped_by= for one grouping.",
     "Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups "
     "(Pinheiro & Bates 2000; Bates et al. 2015).",

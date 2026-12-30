@@ -325,7 +325,8 @@ QUOTED_ELSEWHERE = {
         17: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
     10: {2: {"5.80"},                       # the odds ratio of ward B in entry 1, beside its risk ratio
          10: {"2.70", "13.6"}},             # the averages of the thistle counts above 0, grazed and not (meadow table)
-    12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
+    12: {13: {"6.28", "46.0"},              # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
+         15: {"1.65", "1.42", "1.92"}},     # the same model with within_groups="independent" (run on 2026-12-30)
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
@@ -520,6 +521,7 @@ def test_every_work_an_entry_names_has_its_full_reference_in_its_sources():
 def test_no_work_note_of_the_makers_is_in_the_book():
     tex = make_stats_book.make()
     assert "fix batch" not in tex
+    assert "Channing House: equal" not in tex
 
 
 def test_no_number_of_the_book_can_break_at_its_decimal_point():
@@ -584,3 +586,49 @@ def test_a_picture_with_panels_side_by_side_gets_the_width_of_the_page():
     for wide in ("ch09_checking_models_entry02_bends_in_each_column", "ch09_checking_models_entry01_model_checks"):
         assert re.search(r"\[width=\\textwidth,[^]]*\]\{figures/" + wide, tex), wide
     assert re.search(r"\[width=0\.62\\textwidth,[^]]*\]\{figures/ch01_describing_data_entry17_draw_histogram", tex)
+
+
+def test_a_p_value_is_never_called_the_chance_of_chance():
+    """A p-value is worked out as if chance alone were at work, so it cannot be how likely chance is (Greenland et al.
+    2016, misinterpretation 2)."""
+    for c, n, e in _all_entries():
+        text = " ".join([e.idea, e.reading, *e.further])
+        assert not re.search(r"how likely (?:pure |mere )?(?:chance|luck) is", text), f"{c.number}.{n}"
+
+
+def test_a_pointer_to_an_outcome_names_the_chapter_that_teaches_it():
+    """Chapter 12 sent readers to chapter 9 for models of yes or no, counts and ordered groups; they are in chapter 10."""
+    taught: dict[str, set[int]] = {}
+    for c, _, e in _all_entries():
+        for key in e.keys:
+            for outcome in re.findall(r'outcome="([^"]+)"', key):
+                taught.setdefault(outcome, set()).add(c.number)
+    pointer = re.compile(r'outcome="([^"]+)"[^.()]*\(chapter (\d+)\)')
+    wrong = [f"{c.number}.{n}: outcome={o!r} (chapter {k})" for c, n, e in _all_entries()
+             for text in (e.idea, e.reading, *e.use_when, *e.not_when) for o, k in pointer.findall(text)
+             if o in taught and int(k) not in taught[o]]
+    assert not wrong, wrong
+    twelve = " ".join(e.idea for e in plan.entries(plan.chapter(12)))
+    assert not re.search(r"Chapter 9 (?:explained|showed)|chapter 8 or 9", twelve)
+
+
+def test_shares_of_deaths_are_compared_only_with_a_word_on_follow_up():
+    """14.11 compares the shares of deaths in "trial", where 61 of 120 patients were last seen alive at different times."""
+    from simplydata import get_example
+
+    trial = get_example("trial").as_pandas()
+    assert trial.loc[trial["died"] == "no", "days"].nunique() > 1
+    entry = next(e for _, _, e in _all_entries() if "table.compare_risks same_within=, not_higher=" in e.keys)
+    assert "followed equally long" in entry.reading and "table.explain_survival (chapter 11)" in entry.reading
+    assert "favour the new medicine" not in entry.reading
+    assert any("different lengths of time" in line for line in entry.not_when)
+
+
+def test_the_rats_got_the_treatments_of_the_published_study():
+    """Sokal and Rohlf's rats (R asbio, data set rat): a control, compound 217, and compound 217 with sugar. The book
+    said "glucose" and "glucose and fructose", which were never given."""
+    entry = next(e for _, _, e in _all_entries() if "table.compare_averages_of grouped_by=" in e.keys)
+    data = (ROOT / "validation" / "data" / "rat_glycogen.csv").read_text(encoding="utf-8")
+    for text in (make_stats_book.entry_code(entry), data, " ".join([entry.idea, entry.reading]),
+                 _printed(plan.chapter(12), 20)):
+        assert "compound 217" in text and "glucose" not in text
