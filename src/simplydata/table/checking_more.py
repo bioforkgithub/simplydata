@@ -2141,8 +2141,15 @@ def regression_checks(model, order=None, rows_back=None):
         run("Lagrange multiplier test for autocorrelation (chi-square)", own_lags)
 
     def goldfeld_quandt():
-        f, p, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
-        return float(f), float(store.df_fval[0]), float(p), "is the spread bigger in the second half of the rows?"
+        # statsmodels 0.15 het_goldfeldquandt(alternative="increasing") takes its p-value with the two degrees of
+        # freedom the wrong way round (its own two-sided branch, its store.df_fval and R lmtest::gqtest() have them
+        # right), which matters when the halves differ in size (an odd number of rows): F is statsmodels', the
+        # p-value is F's with store.df_fval
+        from scipy import stats
+
+        f, _, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
+        return float(f), float(store.df_fval[0]), float(stats.f.sf(f, *store.df_fval)), (
+            "is the spread bigger in the second half of the rows?")
 
     run("Goldfeld-Quandt test (F)", goldfeld_quandt)
     if timed:

@@ -21,7 +21,8 @@ and test_power.py.
 - Values that are all the same decimal (0.1, 0.1, 0.1), and changes that differ only by rounding, gave t = -4.56e+15 and
   "fewer than 1 in 10,000 studies". The t-tests, and `same_within=` on averages, stop where R `t.test()` stops ("data are
   essentially constant"), and Welch's ANOVA, the one-way ANOVA, Tukey's and Levene's tests stop as they did for whole
-  numbers. Numbers whose squares do not fit a computer number (around 1e200 or 1e-170) stop with that reason.
+  numbers; Yuen's test stops where R `WRS2::yuen()` gives NaN. Numbers whose squares
+  do not fit a computer number (around 1e200 or 1e-170) stop with that reason.
 - A group that skipping empty cells takes away whole is named in a note ("every row of "C" ...").
 - `compare_counts_to()` names the declared categories that have 0 rows and are not counted; the number is unchanged.
 - `find_rate_of()` and `compare_rates()` stop with advice when the time of a group adds up to 0 (a raw ZeroDivisionError
@@ -33,6 +34,9 @@ and test_power.py.
 - `find_total_of()` and `find_percent_of_rows_where()` (shares of a total) say when a total of whole
   numbers does not fit and pandas or Polars therefore gives a wrong number.
 - `sdata.table()` on a pandas table with two columns of one name gives advice, not a raw DuplicateError.
+- `check_model_of()`: the p-value of the Goldfeld-Quandt test is R `lmtest::gqtest()`'s. statsmodels takes its two
+  degrees of freedom the wrong way round, which changed the p-value when the number of rows is odd (stackloss, 21 rows:
+  0.920 before, 0.931 now). Test: tests/test_statsmodels_batch2.py; the explained difference in validation/ is gone.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of

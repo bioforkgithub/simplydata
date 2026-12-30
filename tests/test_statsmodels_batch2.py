@@ -239,7 +239,8 @@ def _parent_checks(y, X, timed, lag=None):
     recursive = np.asarray(d.recursive_olsresiduals(fit, skip=k)[3])[k:]
     hc = stats.ttest_1samp(recursive, 0)
     want = {"Durbin-Watson statistic": (durbin_watson(fit.resid), np.nan, np.nan),
-            "Goldfeld-Quandt test (F)": (gq[0], gq[3].df_fval[0], gq[1]),
+            # F's p-value with statsmodels' own df_fval, as R lmtest::gqtest(); gq[1] has the two df swapped
+            "Goldfeld-Quandt test (F)": (gq[0], gq[3].df_fval[0], stats.f.sf(gq[0], *gq[3].df_fval)),
             "White's specification test (chi-square)": (white[0], white[2], white[1]),
             "RESET test (F)": (float(np.squeeze(reset.fvalue)), reset.df_num, reset.pvalue),
             "Harvey-Collier test (t)": (abs(hc.statistic), len(recursive) - 1, hc.pvalue),
@@ -446,10 +447,11 @@ def test_in_time_order_with_weight_0_rows_is_refused():
 
 # ---------------------------------------------------------------- where statsmodels and R lmtest differ, and why
 def test_the_differences_from_r_lmtest_are_statsmodels_own_settings(needs_r):
-    """The word gives statsmodels' numbers for the Rainbow and Goldfeld-Quandt tests. R lmtest differs in two
-    settings, each shown here: Rainbow: statsmodels' middle half starts at row ceil(n / 4) + 1, R raintest's at the
-    ceiling of the first quartile of 1..n; Goldfeld-Quandt: statsmodels takes the p-value with the two degrees of
-    freedom swapped, which matters when n is odd. Harvey-Collier is not a setting but a fault of statsmodels 0.15:
+    """The word gives statsmodels' number for the Rainbow test. R lmtest differs in one setting, shown here:
+    statsmodels' middle half starts at row ceil(n / 4) + 1, R raintest's at the ceiling of the first quartile of 1..n.
+    Two faults of statsmodels 0.15 are not settings, and there the word gives R's numbers. Goldfeld-Quandt:
+    het_goldfeldquandt() takes its p-value with the two degrees of freedom swapped, which matters when n is odd (final
+    check, 2026-12-30; F and its df_fval are right). Harvey-Collier:
     linear_harvey_collier takes its t-test from index 3 of the recursive residuals whatever the number of model
     values k, so with k = 2 it leaves out the first one (Harvey & Collier 1977 and R use all n - k). The word gives
     R harvtest's test (chapter 9 fix round)."""
@@ -480,12 +482,48 @@ def test_the_differences_from_r_lmtest_are_statsmodels_own_settings(needs_r):
     # Rainbow: R with statsmodels' middle half gives the word's number (for these 83 rows both start at row 22, so
     # R's default agrees too; for the school table's 161 rows and stackloss's 21 they start one row apart)
     assert _row(got, "Rainbow test (F)")["value"] == pytest.approx(r["rain_sm"][0], rel=1e-9)
-    # Goldfeld-Quandt: the same F; R's p-value is the F distribution with statsmodels' degrees of freedom swapped
+    # Goldfeld-Quandt: the same F and p-value as R; statsmodels' own p-value has the degrees of freedom swapped
     row = _row(got, "Goldfeld-Quandt test (F)")
     assert row["value"] == pytest.approx(r["gq"][0], rel=1e-9)
     assert r["gqp"][0] == pytest.approx(stats.f.sf(row["value"], r["df"][0], r["df"][1]), rel=1e-9)
-    assert row["p-value"] == pytest.approx(stats.f.sf(row["value"], r["df"][1], r["df"][0]), rel=1e-9)
-    assert row["p-value"] != pytest.approx(r["gqp"][0], rel=1e-4)
+    assert row["p-value"] == pytest.approx(r["gqp"][0], rel=1e-9)
+    assert row["p-value"] == pytest.approx(0.048878218124222064, rel=1e-9)
+    assert d.het_goldfeldquandt(y, X)[1] == pytest.approx(stats.f.sf(row["value"], r["df"][1], r["df"][0]), rel=1e-9)
+
+
+# R 4.6.2: g <- lmtest::gqtest(lm(stack.loss ~ ., stackloss)); 0.9198702 before (final check, 2026-12-30)
+STACKLOSS_F, STACKLOSS_P = 0.296950041073409, 0.931364285350364
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_goldfeld_quandt_with_an_odd_number_of_rows_is_r_gqtest(fast):
+    from statsmodels.stats import diagnostic as d
+
+    y = [42, 37, 37, 28, 18, 18, 19, 20, 15, 14, 14, 13, 11, 12, 8, 7, 8, 8, 9, 15, 15]
+    x = {"air": [80, 80, 75, 62, 62, 62, 62, 62, 58, 58, 58, 58, 58, 58, 50, 50, 50, 50, 50, 56, 70],
+         "water": [27, 27, 25, 24, 22, 23, 24, 24, 23, 18, 18, 17, 18, 19, 18, 18, 19, 19, 20, 20, 20],
+         "acid": [89, 88, 90, 87, 87, 87, 93, 93, 87, 80, 89, 88, 82, 93, 89, 86, 72, 79, 80, 82, 91]}
+
+    def quandt(rows):
+        frame = pd.DataFrame({"loss": y, **x}).head(rows)
+        with sdata.hide_answer_lines():
+            got = sdata.table(frame, fast=fast).check_model_of("loss", using=list(x), show="numbers").as_pandas()
+        own = d.het_goldfeldquandt(frame["loss"].to_numpy(float), np.column_stack([np.ones(rows), frame[list(x)]]))
+        return _row(got, "Goldfeld-Quandt test (F)"), own
+
+    row, _ = quandt(21)
+    assert (row["value"], row["p-value"]) == (pytest.approx(STACKLOSS_F, rel=1e-9), pytest.approx(STACKLOSS_P, rel=1e-9))
+    row, own = quandt(20)  # an even number of rows: the halves are alike, statsmodels' own p-value is right
+    assert (row["value"], row["p-value"]) == (pytest.approx(own[0], rel=1e-12), pytest.approx(own[1], rel=1e-12))
+
+
+def test_goldfeld_quandt_agrees_with_r_now(needs_r):
+    from simplydata._r import r_call
+
+    r = r_call("g <- lmtest::gqtest(lm(stack.loss ~ ., datasets::stackloss)); list(f = unname(g$statistic), "
+               "p = g$p.value)", packages=("lmtest",))
+    assert float(np.asarray(r["f"])[0]) == pytest.approx(STACKLOSS_F, rel=1e-9)
+    assert float(np.asarray(r["p"])[0]) == pytest.approx(STACKLOSS_P, rel=1e-9)
 
 
 def test_rainbow_differs_from_r_only_by_where_the_middle_half_starts(needs_r):
