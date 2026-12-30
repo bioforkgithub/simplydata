@@ -792,11 +792,11 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
     based_on="ranks" or drawing_from=[dist_a, dist_b], values_per_group=[10, 20, 30]: simulated
     power, one row for each number (tries=10000, with_seed=1; SciPy stats.power).
     by_running=one_study, tries=1000: your own simulation for any test. one_study(seed) makes one
-    study's data with that seed and gives back its p-value:
-        def one_study(seed):
-            rng = np.random.default_rng(seed)
-            ...
-            return p_value
+    study's data with that seed and gives back its p-value, for example (after import numpy as np and from scipy
+    import stats):
+
+    def one_study(seed): return stats.ttest_ind(*np.random.default_rng(seed).normal([[0], [0.8]], 1, (2, 20))).pvalue
+
     simplydata runs it with seeds 1, 2, ... (so the answer repeats; everything it prints is silenced)
     and counts the p-values below significance=.
     As find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;

@@ -538,7 +538,9 @@ class PlaceWords:
         Prints each return level with its 95 % profile-likelihood interval (asymmetric, as return
         levels are), and the shape of the curve. Gives back one row per return period. For lows
         (low oxygen, low water), turn the column round first (table.add_column("minus_oxygen",
-        "-oxygen")). Numbers from R extRemes (fevd, return.level, ci). Needs R (extRemes).
+        "-oxygen")), and turn the sign of the answer back. The readings must not rise or fall over the years: with a
+        trend, such as a rising sea, the levels do not hold for the years to come; look for one first with
+        table.find_trend_of(...). Numbers from R extRemes (fevd, return.level, ci). Needs R (extRemes).
         Other names: GEV, GPD, peaks over threshold, return period, fevd.
         """
         from . import places_r

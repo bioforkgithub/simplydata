@@ -26,7 +26,8 @@ class SmoothingNumberWords:
         "exponential" (newest_weight=0.3: each value = 0.3 x the reading + 0.7 x the value before; alpha=, span=,
         half_life= or com= instead), "gaussian" (weights from a bell curve with a standard deviation of
         width=2 readings; ends= "reflect", SciPy's default, or "mirror"), "lowess" (smoothness= the share of
-        readings in each local fit, 2/3), "spline" (smoothness="auto" or R's lambda=), "whittaker"
+        readings in each local fit, 2/3), "loess" (R stats::loess() itself, smoothness= 0.75; needs simplydata[r]),
+        "spline" (smoothness="auto" or R's lambda=), "whittaker"
         (smoothness=100; bigger is smoother) or "wiener".
         Undo with numbers.undo().
         """

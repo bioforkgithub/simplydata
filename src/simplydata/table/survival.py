@@ -609,6 +609,8 @@ class SurvivalWords:
         default), as R summary(survfit(...)). Draw the curves with chart.draw_survival_curves(...).
         An event column with three or more kinds (relapse, death, alive) is refused: use
         table.find_risk_over_time(...) for the chance of one event when another can come first.
+        The curve is right only if the people whose follow-up ended early had the same risk as those who stayed: if
+        the sickest dropped out, it looks too good. With few events the interval is wide; read it with the curve.
 
         More: at_time_points=[365, 730] reads the survival at those times, one row per group and time
         (at_times= works too); a time after a group's last follow-up is left empty ("not followed that long").
@@ -894,6 +896,8 @@ class SurvivalWords:
         and the observed events are compared with these expected ones over the whole
         follow-up. Prints the answer in words and the observed vs expected events per group;
         gives back a one-row table of results.
+        The test is right only if the people whose follow-up ended early had the same risk as those who stayed. With
+        few events it can miss a real difference, so a large p-value does not show that the groups are alike.
 
         More: allowing_for="centre" compares the groups within each centre and adds the results up (the
         stratified log-rank test, R survdiff(... + strata(centre))); a column of text only.
@@ -1113,6 +1117,9 @@ class SurvivalWords:
         proportional-hazards check of R cox.zph()), and, with R, Harrell's C: how often the model ranks
         two rows the right way (measured on the rows it was fitted to, so likely too high for new rows).
         Gives back a table with one row per term.
+        The answer is right only if the people whose follow-up ended early had the same risk as those who stayed (among
+        rows alike in the using= columns). As a rough guide, have 10 or more events for each column in using=; with
+        fewer, the hazard ratios are uncertain.
 
         More: allowing_for="centre" gives each centre its own baseline risk (a stratified Cox model, R +
         strata(centre)): no hazard ratio for centre; using= would estimate one. A text column only.

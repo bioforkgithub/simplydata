@@ -243,12 +243,13 @@ class WindowGroupWords:
     @friendly
     def run(self: _Same, function=None, *more, **options):
         """Run a function you wrote on the table, inside a chain.
+
+        def keep_top(rows, how_many): return rows.keep_biggest_rows(how_many, by="marks")
+
         table = sdata.get_example("marks")
         table.run(keep_top, 3)
-
-          def keep_top(rows, how_many):
-              return rows.keep_biggest_rows(how_many, by="marks")
-          table.run(keep_top, 3).find_average_of("marks")
+        or go on in the same chain:
+        table.run(keep_top, 3).find_average_of("marks")
         The function gets the table itself (a simplydata table, so it uses simplydata words), and the other things
         you give run() go on to it: table.run(keep_top, 3) calls keep_top(table, 3), and table.run(f, limit=3)
         calls f(table, limit=3). You get back what the function gives back, so a function that gives back a table
