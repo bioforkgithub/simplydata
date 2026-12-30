@@ -398,8 +398,8 @@ def endless_note(model, beta, se, what) -> str | None:
     if not names:
         return None
     return (f"Note: {what} of {_list_words(names)} cannot be estimated, so the number, its interval and its p-value cannot be "
-            "trusted: one of the groups has no row of one kind (complete separation, such as a group without a single yes, "
-            "or with only counts of 0). Use fewer columns or merge groups.")
+            "trusted, most often because one of the groups has no row of one kind (complete separation, such as a group "
+            "without a single yes, or with only counts of 0). Use fewer columns or merge groups.")
 
 
 def _explain_zeros(model, outcome, formula, variables, column, X, y, n):

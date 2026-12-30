@@ -119,10 +119,12 @@ def test_only_percents_look_like_percents(make):
 
 
 def test_what_r_cannot_fit_has_a_plain_sentence_first(needs_r):
-    one = rows().head(5)
+    from simplydata._r import r_call
+
     with pytest.raises(SimplydataError) as stopped:
-        WORDS["percentile"][1](sdata.table(one))
-    assert str(stopped.value).startswith("R could not work this out with these data")
+        r_call("stop('singular matrix 7')", packages=("stats",), x=[1.0])
+    said = str(stopped.value)
+    assert said.startswith("R could not work this out with these data") and "singular matrix 7" in said.split("R stopped with:")[1]
 
 
 def none_in_b(**more):
@@ -162,7 +164,12 @@ def test_no_interval_where_r_gives_none(make, needs_r, capsys):
     found = make(none_in_b()).explain("n", using=["g"], outcome="counts in two steps").as_pandas()
     out = capsys.readouterr().out
     assert "infinite to infinite" not in out and "95 % CI cannot be worked out" in out
-    assert found["95 % CI high"].isna().any() and not np.isinf(found["95 % CI high"].astype(float)).any()
+    error = found["standard error"].astype(float)
+    assert error.isna().any() and found["95 % CI high"].isna().equals(error.isna())  # empty where R gives no error, only there
+    log_ratio = next(c for c in found.columns if c.startswith("log "))
+    with np.errstate(over="ignore"):
+        want = np.exp(found[log_ratio] + 1.959963984540054 * error)  # infinite only where R's own numbers are that big
+    np.testing.assert_allclose(found["95 % CI high"].astype(float), want, rtol=1e-9)
 
 
 def test_the_cox_model_stands_when_only_its_check_fails(make, needs_r, capsys):
