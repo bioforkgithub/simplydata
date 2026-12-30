@@ -217,6 +217,13 @@ def _no_end(X, fitted) -> bool:
     return bool(away.any() and np.linalg.matrix_rank(X[~away]) < X.shape[1])
 
 
+def _meeting(model, grouped_by, crossed) -> str:
+    """That each group meets several groups of the other column, or that none does (one column inside the other)."""
+    if len(set(zip(model["groups"].tolist(), model["grouping"]["crossed_groups"].tolist()))) == len(set(model["groups"])):
+        return f'each "{grouped_by}" group meets only one "{crossed}" group, so the two are not crossed'
+    return f'crossed: each "{grouped_by}" group meets several "{crossed}" groups'
+
+
 def _quoted(name) -> str:
     return f'"{name}"'
 
@@ -1884,8 +1891,8 @@ class ModelWords:
             crossed = (model.get("grouping") or {}).get("crossed")
             if crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
-                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" (crossed: each "{grouped_by}" '
-                      f'group meets several "{crossed}" groups). Variance between the "{grouped_by}" groups '
+                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '
+                      f'Variance between the "{grouped_by}" groups '
                       f'{_num(fit["between"])}, between the "{crossed}" groups {_num(fit["crossed"])} (on the {scale} '
                       "scale).")
                 if count < 5:
@@ -1941,8 +1948,8 @@ class ModelWords:
             if crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
                 total = between + fit["crossed"] + within
-                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" (crossed: each "{grouped_by}" '
-                      f'group meets several "{crossed}" groups). Variance between the "{grouped_by}" groups '
+                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '
+                      f'Variance between the "{grouped_by}" groups '
                       f"{_num(between)}, between the \"{crossed}\" groups {_num(fit['crossed'])}, and within "
                       f"{_num(within)}: about {round(between / total * 100)} % of the differences in \"{column}\" "
                       f'that the columns do not explain lies between the "{grouped_by}" groups and '

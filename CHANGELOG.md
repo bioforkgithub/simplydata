@@ -38,6 +38,13 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   `with_bins=[...]`, an empty place that a stacked area counts as 0, 1 and "1" that share a bar, a group of one row
   without an error bar, a name that matplotlib keeps out of the legend, a table with no rows. `show="count"` bars no
   longer call rows with an empty `y=` left out: they are counted.
+- The model words that need R give advice before R stops: an outcome that never varies, counts that are all 0, a column
+  with no value to fill in from, no event, a seed too big for R. What R cannot fit for another reason has a plain
+  sentence before R's own text.
+- The Cox model stands when only its proportional-hazards check fails (one event, or all times equal). "95 % CI infinite
+  to infinite" was written where R gives no interval; it now says that it cannot be worked out, and the cells are empty.
+- `outcome="shares"` calls numbers percents only when one is above 1: a share of exactly 1 no longer gets the advice to
+  divide by 100. `crossed_with=` says when the two columns are not crossed.
 - Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
 - `formula.find_value_at()` with lists of different lengths names the lengths. A limit such as that of log(x) at 0 says
   that it comes from above. A normal distribution fitted to numbers near 1e200 stops with the reason; a t distribution

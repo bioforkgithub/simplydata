@@ -36,7 +36,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words, _num, _skipped_note
+from .stat_tests import _label, _list_words, _num, _skipped_note, _spread
 from .summaries import _p_clause
 
 Z95 = 1.959963984540054
@@ -88,19 +88,22 @@ def outcome_codes(column, outcome, values, kind, in_order):
     if outcome in FAMILY_OUTCOMES + (NB_P,):  # statsmodels batch 4 (table/models_families.py)
         return outcome_values(column, outcome, y), None
     if outcome == "shares":
+        if len(y) > 1 and _spread(y) == 0:
+            raise SimplydataError(f'Every share in "{column}" is the same ({_num(y[0])}) in the rows used, so there is '
+                                  "nothing to explain.")
         if np.any(y <= 0) or np.any(y >= 1):
             hint = (" They look like percents: divide by 100 first, for example with "
-                    "table.add_column(\"share\", \"forest / 100\").") if np.all((y > 0) & (y < 100)) else ""
+                    "table.add_column(\"share\", \"forest / 100\").") if np.all((y > 0) & (y < 100)) and np.any(y > 1) else ""
             raise SimplydataError(f'outcome="shares" needs shares above 0 and below 1 in "{column}".{hint}')
         return y, None
     if np.any(y < 0) or np.any(y != np.round(y)):
         raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}".')
+    if len(y) and not y.any():
+        raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
     if not np.any(y == 0):
         other = "counts that vary a lot" if "vary a lot" in outcome else "counts"
         raise SimplydataError(f'"{column}" has no zeros, so there are no zeros to model and outcome="{outcome}" does '
                               f'not fit; use outcome="{other}".')
-    if outcome.startswith("counts in two steps") and np.all(y == 0):
-        raise SimplydataError(f'"{column}" holds only zeros, so there are no counts above 0 for the second step.')
     return y, None
 
 

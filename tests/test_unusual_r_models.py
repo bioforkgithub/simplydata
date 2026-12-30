@@ -58,6 +58,14 @@ WORDS = {
 }
 
 
+@pytest.mark.parametrize("word", WORDS)
+def test_an_infinite_value_is_named(make, word):
+    outcome, call = WORDS[word]
+    for name in ("x", outcome):
+        with pytest.raises(SimplydataError, match=f'"{name}" holds 1 infinite value'):
+            call(make(with_one(name, np.inf)))
+
+
 FILLED = {
     "explain": lambda t: t.explain("y", using=["x", "z"], **GAPS),
     "correlation": lambda t: t.find_correlation_between("x", "z", **GAPS),
@@ -85,6 +93,36 @@ def test_a_model_of_filled_in_tables_without_events_or_spread(make, needs_r):
         FILLED["Cox"](make(gaps))
     with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
         FILLED["explain"](make(gaps.assign(y=2.0)))
+
+
+@pytest.mark.parametrize("word", ["curve", "percentile", "crossed", "averages", "lasso"])
+def test_a_constant_outcome_is_named(make, word):
+    with pytest.raises(SimplydataError, match='Every number in "y" is the same'):
+        WORDS[word][1](make(rows(y=[2.0] * N)))
+
+
+def test_constant_shares_and_only_zeros_are_named(make):
+    with pytest.raises(SimplydataError, match='Every share in "share" is the same'):
+        WORDS["shares"][1](make(rows(share=[0.3] * N)))
+    for word in ("zeros", "two steps", "mixed counts"):
+        with pytest.raises(SimplydataError, match='Every count in "n" is 0'):
+            WORDS[word][1](make(rows(n=[0] * N)))
+
+
+def test_only_percents_look_like_percents(make):
+    with pytest.raises(SimplydataError, match="shares above 0 and below 1") as stopped:
+        WORDS["shares"][1](make(with_one("share", 1.0)))
+    assert "percent" not in str(stopped.value)
+    percents = rows()
+    with pytest.raises(SimplydataError, match="look like percents"):
+        WORDS["shares"][1](make(percents.assign(share=percents["share"] * 100)))
+
+
+def test_what_r_cannot_fit_has_a_plain_sentence_first(needs_r):
+    one = rows().head(5)
+    with pytest.raises(SimplydataError) as stopped:
+        WORDS["percentile"][1](sdata.table(one))
+    assert str(stopped.value).startswith("R could not work this out with these data")
 
 
 def none_in_b(**more):
@@ -125,3 +163,38 @@ def test_no_interval_where_r_gives_none(make, needs_r, capsys):
     out = capsys.readouterr().out
     assert "infinite to infinite" not in out and "95 % CI cannot be worked out" in out
     assert found["95 % CI high"].isna().any() and not np.isinf(found["95 % CI high"].astype(float)).any()
+
+
+def test_the_cox_model_stands_when_only_its_check_fails(make, needs_r, capsys):
+    found = make(rows(time=[5.0] * N)).explain_survival(using=["x"], **SURVIVAL).as_pandas()
+    assert "check could not be worked out" in capsys.readouterr().out
+    assert found["proportional hazards check p-value"].isna().all()
+    from simplydata._r import r_call
+
+    data = rows()
+    hr = r_call("unname(exp(coef(survival::coxph(survival::Surv(time, died) ~ x))))", packages=("survival",),
+                time=[5.0] * N, died=data["died"].to_numpy(dtype=float), x=data["x"].to_numpy())
+    np.testing.assert_allclose(found["hazard ratio"].iloc[0], np.asarray(hr).ravel()[0], rtol=1e-6)
+    found = make(rows()).explain_survival(using=["x"], **SURVIVAL).as_pandas()
+    assert "check could not be worked out" not in capsys.readouterr().out
+    assert found["proportional hazards check p-value"].notna().all()
+
+
+def test_columns_that_are_not_crossed_are_not_called_crossed(make, needs_r, capsys):
+    data = rows()
+    make(data.assign(it=data["id"])).explain("y", using=["x"], grouped_by="id", crossed_with="it")
+    assert 'meets only one "it" group' in capsys.readouterr().out
+    WORDS["crossed"][1](make(data))
+    assert 'crossed: each "id" group meets several "it" groups' in capsys.readouterr().out
+
+
+def test_an_infinite_group_is_named(make):
+    with pytest.raises(SimplydataError, match='"id" holds 1 infinite value'):
+        make(with_one("id", np.inf)).explain("y", using=["x"], grouped_by="id")
+
+
+def test_a_list_of_assignments_checks_its_seed_and_names():
+    with pytest.raises(SimplydataError, match="the biggest seed is 2147483647"):
+        sdata.make_random_assignments(how_many=12, groups=["A", "B"], with_seed=2**40)
+    with pytest.raises(SimplydataError, match="holds an empty name"):
+        sdata.make_random_assignments(how_many=12, groups=["A", None], with_seed=1)

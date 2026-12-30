@@ -460,15 +460,18 @@ def cox_zph(time, event, fit, terms, strata=None, entry=None) -> dict:
     found = r_call(
         f"fit <- survival::coxph({surv} ~ {formula}, ties = 'efron'); "
         "cc <- survival::concordance(fit); "
-        "list(zph = survival::cox.zph(fit, transform = 'km')$table, c = cc$concordance, c_se = sqrt(cc$var))",
+        "list(zph = tryCatch(survival::cox.zph(fit, transform = 'km')$table, error = function(e) NULL), "
+        "c = cc$concordance, c_se = sqrt(cc$var))",
         packages=("survival",), source="survival::cox.zph",
         what="The proportional-hazards check (R survival::cox.zph())",
         python_note="lifelines proportional_hazard_test is a similar check but gives different numbers",
         time=np.asarray(time, dtype=float), event=np.asarray(event, dtype=bool), **values)
+    c = dict(c=float(np.asarray(found["c"]).reshape(-1)[0]), c_se=float(np.asarray(found["c_se"]).reshape(-1)[0]))
+    if found.get("zph") is None:  # one event, or all times equal: the model stands, only its check has no answer
+        return dict(table=None, **c)
     table = np.asarray(found["zph"], dtype=float)
     table = table.reshape(len(terms) + 1, 3, order="F") if table.ndim == 1 else table
-    return dict(table=[(float(chi), int(round(df)), float(p)) for chi, df, p in table],
-                c=float(np.asarray(found["c"]).reshape(-1)[0]), c_se=float(np.asarray(found["c_se"]).reshape(-1)[0]))
+    return dict(table=[(float(chi), int(round(df)), float(p)) for chi, df, p in table], **c)
 
 
 def _group_without_event(x, names, events) -> None:
@@ -1258,6 +1261,10 @@ class SurvivalWords:
             with contextlib.redirect_stdout(r_notes):
                 checked = cox_zph(times, events, fit, terms, strata=strata, entry=entries)
             zph, concordance, zph_missing = checked["table"], (checked["c"], checked["c_se"]), None
+            if zph is None:
+                zph = [(math.nan, len(cols), math.nan) for cols in terms + [[]]]
+                r_notes.write("Note: the proportional-hazards check could not be worked out with these times and events "
+                              "(R cox.zph() stops), so nothing is said about whether the hazard ratios stay the same.\n")
         except RMissing as missing:  # the model stands without R; only the check is left out
             zph, concordance = [(math.nan, len(cols), math.nan) for cols in terms + [[]]], None
             zph_missing = str(missing)
