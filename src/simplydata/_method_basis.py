@@ -725,7 +725,8 @@ BASIS["draw_histogram"] = _b(
 BASIS["draw_boxes"] = _b(
     "Tukey's box plot (seaborn boxplot): the box from the first to the third quartile, whiskers to the last value "
     "within 1.5 x IQR of the box, dots beyond.",
-    "draw_violins() or draw_all_dots(); there is no option for other whiskers.",
+    "whiskers_reach= (another number of box heights, two percents such as [5, 95], or \"all values\"); draw_violins() "
+    "or draw_all_dots().",
     "The 1.5 x IQR whisker is Tukey's own rule (Exploratory Data Analysis, 1977), the one R boxplot(), seaborn and "
     "most software draw; McGill, Tukey & Larsen 1978 and Frigge, Hoaglin & Iglewicz 1989 describe the variants in "
     "use.",
@@ -733,14 +734,14 @@ BASIS["draw_boxes"] = _b(
 BASIS["draw_violins"] = _b(
     "A Gaussian density with Scott's bandwidth (seaborn's default), cut at the smallest and largest value, with a "
     "small box inside.",
-    "draw_boxes() or draw_all_dots(); there is no option for the bandwidth.",
+    "smoothness= (a number of times Scott's bandwidth); draw_boxes() or draw_all_dots().",
     "The violin plot is a box plot with a density trace (Hintze & Nelson 1998); Scott's rule is the default "
     "bandwidth of seaborn and SciPy (Scott 1992). Cutting at the data keeps the violin from showing impossible "
     "values, such as marks below 0.",
     ("hintze1998", "scott1992"), "P3", "", "convention")
 BASIS["draw_density"] = _b(
     "A Gaussian kernel density with Scott's bandwidth (seaborn's default); each group's curve has area 1.",
-    "draw_histogram(show=\"density\"); there is no option for the bandwidth.",
+    "smoothness= (a number of times Scott's bandwidth); draw_histogram(show=\"density\").",
     "Scott's rule is the default of seaborn and SciPy (Scott 1992); R uses Silverman's. Both are rules of thumb "
     "made for bell-shaped data (Silverman 1986). The curve runs a little past the data (seaborn's cut=3), unlike "
     "draw_violins().",
@@ -783,7 +784,8 @@ _TRUST_REGION_NIST = ("On the 27 NIST StRD nonlinear problems from both NIST sta
 BASIS["fit_formula"] = _b(
     "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), with Wald t "
     "intervals for each value, as summary(nls).",
-    "As table.fit_formula: test_method=\"levenberg-marquardt\" or \"dogbox\", search=\"whole range\", between=.",
+    "start=, between=. For another search method use table.fit_formula(), which has test_method=\"levenberg-marquardt\" "
+    "or \"dogbox\" and search=\"whole range\".",
     "Least squares is what R nls() fits. " + _TRUST_REGION_NIST + " The Wald "
     "intervals rest on a straight-line approximation; for strongly curved models Bates & Watts 1988 prefer "
     "profile-likelihood intervals, which R confint() gives and simplydata does not yet offer.",
@@ -7947,7 +7949,8 @@ for _word in ("sdata.put_in_rows_and_columns", "sdata.put_side_by_side", "sdata.
 BASIS["draw_boxes notched="] = _b(
     "notched=True: a notch round each median from the median minus to the median plus 1.57 times the box height "
     "over the square root of the number of values (matplotlib boxplot(notch=True) through seaborn; McGill, Tukey and "
-    "Larsen 1978), about a 95 % interval for the median; boxes whose notches do not overlap have medians that differ.",
+    "Larsen 1978), made for comparing two medians; when the notches of two boxes do not overlap, "
+    "that is evidence that their medians differ (roughly at the 5 % level, for two boxes).",
     "notched=False (normal) for plain boxes.",
     "Showing results: the notch shows how sure each median is, so two boxes can be compared by eye.", ("mcgill1978",),
     "P3", "True or False; not with median=, middle_half=, whisker_ends= (no values to work it out from).",
@@ -8136,7 +8139,8 @@ BASIS["use_log_scale_z"] = _b(
     "matplotlib Axes3D.set_zscale(\"log\"), with the numbers written plainly (2, 20, 200) instead of \"2 x 10^1\"; "
     "matplotlib's own choice of which ticks get a number is kept.",
     "through_zero=True (\"symlog\").",
-    "Showing results: plain numbers are read without decoding powers of ten, as on flat charts.", (), "P5",
+    "Showing results: plain numbers are read without decoding powers of ten, while the "
+    "flat log axes keep matplotlib's own way of writing them.", (), "P5",
     "Every height above 0, or a plain message.", "starting value")
 BASIS["draw_triangles_between_points"] = _b(
     "The Delaunay triangles of the points (matplotlib Triangulation), drawn as thin lines with a small dot at each "
@@ -9363,7 +9367,7 @@ BASIS["draw_share_tiles"] = _b(
     "share of the rows, the tiles as tall as each colour group's share in it, a gap of 0.01, no words on the tiles.",
     "draw_count_bars(stacked=True) for counts; compare_counts_of() for the test.",
     "Areas proportional to the counts show both the group sizes and the split inside each group, so a link between "
-    "the two columns shows as tiles at different heights (Friendly 1994).",
+    "the two columns can show as tiles at different heights (Friendly 1994); so does chance, which the test checks.",
     ("friendly1994",), "P3", "Two group columns; a third stops with advice (one chart for each of its groups).",
     "published")
 
