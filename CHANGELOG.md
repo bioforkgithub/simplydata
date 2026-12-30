@@ -220,6 +220,64 @@ A check of every page. No result, default or word changes. Tests: tests/test_sta
   and the note says that `chart.draw_smooth_line()` is another smoother than the model's curve.
 - The cut-points of ordered groups say that group columns are at their baseline.
 
+### Fixed: models, equations and charts of unusual data (2026-12-30)
+
+Tests: tests/test_unusual_models.py, tests/test_unusual_r_models.py,
+tests/test_unusual_equations.py and tests/test_unusual_charts.py.
+
+- `grouped_by=`, `matched_by=` and `crossed_with=` read whole-number ids as they are. Ids above 2**53 that lie close
+  together (10**18 + 50, 10**18 + 100) became one group, which gave other effects; ordinary ids give the same numbers.
+- `explain()`: risk ratios with a group without a single yes, and rate ratios with a group whose counts are all 0, have
+  no end (1.16e+14 times as high, p < 0.0001). A note now says that they cannot be trusted, as for odds ratios.
+- `p_value_by="shuffling"` and `"bootstrap"` give no p-value when a column holds an infinite value (p < 0.0001 before).
+- `sdata.solve(between=)` says what was searched: no longer "all solutions that cross were found" or "never cross", as
+  solutions closer together than one of the 1000 steps can be missed.
+- `sdata.solve(between=)` no longer lists a jump as a solution when the sides are far apart elsewhere in the range
+  (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
+- `sdata.solve(exactly=True)` no longer names a number that does not make the equation true (`log(x)+log(x-3)=log(4)`
+  is true at 4 only, not at -1).
+- An infinite value stops the model words, `explain_survival()`, `fit_line()` and `fit_curve()` (also on a chart) with
+  advice that names the column, not with a raw LinAlgError or a curve of nan. `fit_formula()` says how many such rows
+  it skips.
+- `find_columns_that_predict()` left out a column that holds one infinite value without a word, also the column that
+  predicts best. It stops now, as the other model words.
+- `explain()` with `curve_for=` or counts in two parts, and `explain_survival()` with `distribution=` or Fine-Gray, say
+  when a ratio has no end because a group has no yes, no count or no event (1.6e30 times as high, without a word).
+- `explain()`, `fit_line()` and `fit_curve()` stop when every number to explain is the same (R squared was -14.833), and
+  the count models when every count is 0. `fit_formula()` says that there is no R squared then.
+- `explain()` stops when a group column holds 1 and "1", and names numbers that are too big or too close together,
+  instead of "can be made exactly from the others". `find_average_of()` for the groups of a column with numbers and text
+  gives advice, not a raw TypeError.
+- Charts say what they do not show; what is drawn is the same: rows with an infinite value, values outside the edges of
+  `with_bins=[...]`, an empty place that a stacked area counts as 0, 1 and "1" that share a bar, a group of one row
+  without an error bar, a name that matplotlib keeps out of the legend, a table with no rows. `show="count"` bars no
+  longer call rows with an empty `y=` left out: they are counted.
+- The model words that need R give advice before R stops: an outcome that never varies, counts that are all 0, a column
+  with no value to fill in from, no event, a seed too big for R. What R cannot fit for another reason has a plain
+  sentence before R's own text.
+- The Cox model stands when only its proportional-hazards check fails (one event, or all times equal). "95 % CI infinite
+  to infinite" was written where R gives no interval; it now says that it cannot be worked out, and the cells are empty.
+- `outcome="shares"` calls numbers percents only when one is above 1: a share of exactly 1 no longer gets the advice to
+  divide by 100. `crossed_with=` says when the two columns are not crossed.
+- Mixed models with two groupings (`grouped_by=` with two columns, or `crossed_with=`): the note about a variance of
+  about 0 names the grouping it is true of. It said for either one that the model is the same as without `grouped_by=`,
+  also when the other grouping has a variance. The numbers are the same.
+- `outcome="ordered groups"`: a note names a group whose rows are all in the lowest or all in the highest group of the
+  outcome. It got a chance of 1.000 (95 % CI 1.000 to 1.000) without a word. Mixed models of counts and of yes or no have
+  the note about a ratio without an end too.
+- Two groupings that are one and the same (each group of one goes with one group of the other) no longer get a share
+  each: the printout says that only the sum of the two variances is known.
+- Numbers that differ only by rounding in the last digit (0.1 + 0.2 beside 0.3) count as the same in `explain()`,
+  `fit_line()` and `fit_curve()`, which stop with advice (an R squared of -2.000 was printed). `explain()` also says when the
+  numbers are too big or too close to 0 for their squares.
+- Groups inside groups with too few rows, a count that is the same in every row and `crossed_with=` with one group give
+  advice, where Python or R text was shown.
+- Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
+- `formula.find_value_at()` with lists of different lengths names the lengths. A limit such as that of log(x) at 0 says
+  that it comes from above. A normal distribution fitted to numbers near 1e200 stops with the reason; a t distribution
+  with very many degrees of freedom is called as good as a normal one; `find_middle_range(0.95)` says that it reads
+  0.95 %.
+
 ### Fixed: statistics on unusual data (2026-12-30)
 
 Each repaired case was checked beside R 4.6.2, SciPy or pandas; results that were right are the same as before. Tests:

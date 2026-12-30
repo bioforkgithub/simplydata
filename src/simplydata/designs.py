@@ -45,6 +45,8 @@ def _seed(step, with_seed, example, smallest=0):
         thing = "list" if step == "make_random_assignments" else "table"
         raise SimplydataError(f"with_seed= needs a whole number of {smallest} or more, like with_seed=1{why}. The same "
                               f"seed gives the same {thing} again.\nFor example:  {example}")
+    if with_seed > 2147483647:
+        raise SimplydataError(f"with_seed= is too big for R: the biggest seed is 2147483647.\nFor example:  {example}")
     return int(with_seed)
 
 
@@ -59,6 +61,8 @@ def _names(step, option, values, example, at_least=2):
     if isinstance(values, (str, bytes)) or not isinstance(values, (list, tuple)):
         raise SimplydataError(f"{option} needs a list of names in square brackets, like {option}"
                               f"[\"Bergen\", \"Oslo\"] (you gave {values!r}).\nFor example:  {example}")
+    if any(v is None or not str(v).strip() for v in values):
+        raise SimplydataError(f"{option} holds an empty name; give each a name.\nFor example:  {example}")
     names = [str(v) for v in values]
     if len(names) < at_least:
         raise SimplydataError(f"{option} needs at least {at_least} names (you gave {len(names)}).\n"

@@ -164,10 +164,12 @@ def draw_average_dots(ctx, x, y, colour, show, error, transparency=None):
     """draw_dots(show=, error=): one dot for each group's average (or median ...), with error bars: seaborn
     pointplot with the line between the dots left out."""
     from .._stats import SHOW, check_error
-    from .charts import _frame, _hue, _remember, _seaborn_colours
+    from .charts import _frame, _hue, _remember, _seaborn_colours, say_no_error_bar
 
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
+    if error:
+        say_no_error_bar(table, n)
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax, estimator=SHOW[show],
               errorbar=check_error("draw_dots", error, show), linestyle="none")
     _seaborn_colours(kw, table, n, ctx, fixed)

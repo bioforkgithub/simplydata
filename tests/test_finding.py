@@ -408,7 +408,7 @@ def test_solve_linear_system(capsys):
 def test_solve_errors():
     with pytest.raises(SimplydataError, match="needs an = sign"):
         solve("x**2 + 1")
-    with pytest.raises(SimplydataError, match="never cross between 0 and 3; try a wider between="):
+    with pytest.raises(SimplydataError, match="No crossing of the two sides of .* between 0 and 3; try a wider between="):
         solve("x**2 = -1", between=[0, 3])
     with pytest.raises(SimplydataError, match="more names to find"):
         solve("x + y = 3")

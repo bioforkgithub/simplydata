@@ -54,7 +54,8 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
-from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _p_shown, _skipped_note, _whole
+from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _p_shown, _skipped_note,
+                         _whole)
 from .summaries import _p_clause, _p_sentence
 
 Z95 = 1.959963984540054  # qnorm(0.975)
@@ -459,15 +460,30 @@ def cox_zph(time, event, fit, terms, strata=None, entry=None) -> dict:
     found = r_call(
         f"fit <- survival::coxph({surv} ~ {formula}, ties = 'efron'); "
         "cc <- survival::concordance(fit); "
-        "list(zph = survival::cox.zph(fit, transform = 'km')$table, c = cc$concordance, c_se = sqrt(cc$var))",
+        "list(zph = tryCatch(survival::cox.zph(fit, transform = 'km')$table, error = function(e) NULL), "
+        "c = cc$concordance, c_se = sqrt(cc$var))",
         packages=("survival",), source="survival::cox.zph",
         what="The proportional-hazards check (R survival::cox.zph())",
         python_note="lifelines proportional_hazard_test is a similar check but gives different numbers",
         time=np.asarray(time, dtype=float), event=np.asarray(event, dtype=bool), **values)
+    c = dict(c=float(np.asarray(found["c"]).reshape(-1)[0]), c_se=float(np.asarray(found["c_se"]).reshape(-1)[0]))
+    if found.get("zph") is None:  # one event, or all times equal: the model stands, only its check has no answer
+        return dict(table=None, **c)
     table = np.asarray(found["zph"], dtype=float)
     table = table.reshape(len(terms) + 1, 3, order="F") if table.ndim == 1 else table
-    return dict(table=[(float(chi), int(round(df)), float(p)) for chi, df, p in table],
-                c=float(np.asarray(found["c"]).reshape(-1)[0]), c_se=float(np.asarray(found["c_se"]).reshape(-1)[0]))
+    return dict(table=[(float(chi), int(round(df)), float(p)) for chi, df, p in table], **c)
+
+
+def _group_without_event(x, names, events) -> None:
+    """Prints a note when a group has no event: its ratio has no end, and the search stops at some huge number."""
+    bad = []
+    for column in dict.fromkeys(column for column, level, _ in names if level is not None):
+        at = [i for i, (c, level, _) in enumerate(names) if c == column and level is not None]
+        inside = [(names[at[0]][2], ~(x[:, at] != 0).any(axis=1))] + [(names[i][1], x[:, i] != 0) for i in at]
+        bad += [f'"{column}" {level}' for level, rows in inside if not events[rows].any()]
+    if bad:
+        print(f"Note: there is no event in {_list_words(bad)}, so the ratios of that column have no end, and neither they "
+              "nor their intervals and p-values can be trusted. Use fewer columns or merge groups.")
 
 
 def _ratio(log_value) -> float:
@@ -540,7 +556,11 @@ class SurvivalWords:
             filled = [None if is_empty(v) else v for v in values[c]]
             if c == for_each or not all(v is None or _is_number(v) for v in filled):  # a column of groups
                 _lost_groups_note(c, filled, kept[c])
+            else:
+                _no_infinite(c, np.array(kept[c], dtype=float), "it cannot be used here")
         times = check_time(kept[time], time)
+        if step == "explain_survival":
+            _no_infinite(time, times, "no model can be fitted")
         entries = check_entry(kept[followed_from], times, followed_from, time, keep) if followed_from else None
         return times, kept, entries, keep
 
@@ -1248,6 +1268,10 @@ class SurvivalWords:
             with contextlib.redirect_stdout(r_notes):
                 checked = cox_zph(times, events, fit, terms, strata=strata, entry=entries)
             zph, concordance, zph_missing = checked["table"], (checked["c"], checked["c_se"]), None
+            if zph is None:
+                zph = [(math.nan, len(cols), math.nan) for cols in terms + [[]]]
+                r_notes.write("Note: the proportional-hazards check could not be worked out with these times and events "
+                              "(R cox.zph() stops), so nothing is said about whether the hazard ratios stay the same.\n")
         except RMissing as missing:  # the model stands without R; only the check is left out
             zph, concordance = [(math.nan, len(cols), math.nan) for cols in terms + [[]]], None
             zph_missing = str(missing)
@@ -1355,6 +1379,7 @@ class SurvivalWords:
               + ", ".join(f"{i} = {k}" for i, k in enumerate(kinds[1:], start=2)) + ", 0 = every other value.")
         print(f"Note: for the risk of {kinds[0]} at any moment among those still free of both events (the "
               'cause-specific hazard ratios, best for asking what causes it), leave out test_method="fine-gray".')
+        _group_without_event(x, names, states == 1)
         if not fit["converged"]:
             print("Note: cmprsk::crr did not settle; treat the numbers with care.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
@@ -1394,6 +1419,7 @@ class SurvivalWords:
               f"{' + '.join(using)}, dist = \"{r_dist}\"); time ratios are exp(coefficient).")
         print("Note: a Cox model (leave distribution= out) gives hazard ratios instead, without choosing a "
               "distribution.")
+        _group_without_event(x, names, events)
         if not fit["converged"]:
             print("Note: survreg did not settle; treat the numbers with care.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)

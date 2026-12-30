@@ -54,7 +54,20 @@ def _sort_key(value):
 
 def _exp(x) -> float:
     """exp() that gives infinity instead of an error for a huge value (a part that runs away)."""
-    return math.exp(x) if x < 709 else math.inf
+    return math.exp(x) if x < 709 or math.isnan(x) else math.inf
+
+
+def all_the_same(values) -> str | None:
+    """None when the numbers differ; otherwise the words after "is the same": 0.1 + 0.2 beside 0.3 differs in the last digit
+    only, and a model of such rounding gives an R squared of -2. The limit is that of R t.test(), 10 times the rounding."""
+    if len(values) < 2 or np.ptp(values) > 10 * np.finfo(float).eps * np.abs(values).max():
+        return None
+    return "" if (values == values[0]).all() else " but for rounding in the last digits"
+
+
+def interval_words(ci, low, high) -> str:
+    """"95 % CI 1.2 to 3.4"; R gives NA where an estimate has no usable error."""
+    return f"{ci} cannot be worked out" if math.isnan(low) or math.isnan(high) else f"{ci} {_num(low)} to {_num(high)}"
 
 
 # ---------------------------------------------------------------------------- the outcome column
@@ -86,19 +99,23 @@ def outcome_codes(column, outcome, values, kind, in_order):
     if outcome in FAMILY_OUTCOMES + (NB_P,):  # statsmodels batch 4 (table/models_families.py)
         return outcome_values(column, outcome, y), None
     if outcome == "shares":
+        same = all_the_same(y)
+        if same is not None:
+            raise SimplydataError(f'Every share in "{column}" is the same ({_num(y[0])}){same} in the rows used, so there is '
+                                  "nothing to explain.")
         if np.any(y <= 0) or np.any(y >= 1):
             hint = (" They look like percents: divide by 100 first, for example with "
-                    "table.add_column(\"share\", \"forest / 100\").") if np.all((y > 0) & (y < 100)) else ""
+                    "table.add_column(\"share\", \"forest / 100\").") if np.all((y > 0) & (y < 100)) and np.any(y > 1) else ""
             raise SimplydataError(f'outcome="shares" needs shares above 0 and below 1 in "{column}".{hint}')
         return y, None
     if np.any(y < 0) or np.any(y != np.round(y)):
         raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}".')
+    if len(y) and not y.any():
+        raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
     if not np.any(y == 0):
         other = "counts that vary a lot" if "vary a lot" in outcome else "counts"
         raise SimplydataError(f'"{column}" has no zeros, so there are no zeros to model and outcome="{outcome}" does '
                               f'not fit; use outcome="{other}".')
-    if outcome.startswith("counts in two steps") and np.all(y == 0):
-        raise SimplydataError(f'"{column}" holds only zeros, so there are no counts above 0 for the second step.')
     return y, None
 
 
@@ -229,7 +246,7 @@ def _sentence(model, j, b, se, thing, level=95):
     q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
     ratio, low, high = _exp(b), _exp(b - q * se), _exp(b + q * se)
     who, numeric = _who(model, j)
-    interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
+    interval = interval_words(f"{level:g} % CI", low, high)
     if numeric:
         text = f"  {who} multiplies {thing} by {_num(ratio)} ({interval}); {_p_clause(p, NONE)}."
     elif numeric is False:
@@ -284,6 +301,9 @@ def explain_more(words, step, column, outcome, pieces, model):
               "OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. "
               f"Wald {level:g} % intervals and z-tests" + (" (statsmodels conf_int(alpha=), as R confint.default(level "
                                                            "=))." if level != 95 else "."))
+        note = one_end_note(model, column)
+        if note:
+            print(note)
         print(fit_line(fit, "mcfadden"))
         rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
         for (a, b), c in zip(zip(groups[:-1], groups[1:]), fit["cuts"]):
@@ -373,6 +393,9 @@ def _explain_ordered_gee(model, column, formula, variables):
     if count < 20:
         print(f"Note: only {count} groups; robust standard errors need many groups (at least 20 or so) and may be too "
               "small with fewer.")
+    note = one_end_note(model, column)
+    if note:
+        print(note)
     if fit["trouble"]:
         print("Note: statsmodels warned that the fit did not settle fully; check the results.")
     if fit.get("projected"):
@@ -384,6 +407,36 @@ def _explain_ordered_gee(model, column, formula, variables):
     for (a, b), c in zip(zip(names[:-1], names[1:]), fit["cuts"]):
         rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
     return rows
+
+
+def endless_note(model, beta, se, what) -> str | None:
+    """The note for a group whose ratio has no end (a group without a yes, a count or a zero): the search stops at some
+    huge number. A difference between two groups of more than exp(18), or one without a usable error, is never settled."""
+    X, beta, se = model["X"], np.asarray(beta, dtype=float), np.asarray(se, dtype=float)
+    names = [model["labels"][j] for j in range(1, len(beta)) if np.isin(X[:, j], (0, 1)).all()
+             and (abs(beta[j]) > 18 or not se[j] < 50)]
+    if not names:
+        return None
+    return (f"Note: {what} of {_list_words(names)} cannot be estimated, so the number, its interval and its p-value cannot be "
+            "trusted, most often because one of the groups has no row of one kind (complete separation, such as a group "
+            "without a single yes, or with only counts of 0). Use fewer columns or merge groups.")
+
+
+def one_end_note(model, column) -> str | None:
+    """Ordered groups: the note for a group whose rows are all in the lowest, or all in the highest, group of the outcome.
+    Its odds have no end, so the search stops somewhere and R gives a chance of 1 or 0 with hardly any error."""
+    names, y = model["groups_of_outcome"], np.asarray(model["y"])
+    found = []
+    for name, levels in model["levels"].items():
+        for level in levels:
+            codes = set(y[np.array([v == level for v in model["data"][name]], dtype=bool)].tolist())
+            if codes in ({0}, {len(names) - 1}):
+                place = "lowest" if codes == {0} else "highest"
+                found.append(f'every row of "{name}" {_label(level)} is in "{names[int(codes.pop())]}", the {place} group')
+    if not found:
+        return None
+    return (f'Note: {_list_words(found)} of "{column}". The odds of such a group have no end, so its numbers, their '
+            "intervals and their p-values cannot be trusted, however narrow they look. Use fewer columns or merge groups.")
 
 
 def _explain_zeros(model, outcome, formula, variables, column, X, y, n):
@@ -430,6 +483,10 @@ def _explain_zeros(model, outcome, formula, variables, column, X, y, n):
         print(f"Method: zero-inflated {kind} regression, run in R: pscl::zeroinfl({formula}{zero_formula}, dist = "
               f"\"{dist}\"){same}. Wald 95 % intervals and z-tests.")
     print(fit_line(fit, "mcfadden"))
+    for note in (endless_note(model, fit["count"], fit["count_se"], "the rate ratio"),
+                 endless_note(zero_model, fit["zero"], fit["zero_se"], "the odds ratio (0 or not)")):
+        if note:
+            print(note)
     zero_part = "more than 0" if hurdle else "extra zeros"
     return (_rows(model, fit["count"], fit["count_se"], "ratio", 0, {"part": "count"})
             + _rows(zero_model, fit["zero"], fit["zero_se"], "ratio", 0, {"part": zero_part}))

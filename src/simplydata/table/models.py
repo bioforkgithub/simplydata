@@ -85,8 +85,9 @@ import numpy as np
 from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
-from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
-from .stat_tests import _label, _labels_apart, _list_words, _lost_groups_note, _num, _shape_notes, _skipped_note, _whole
+from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES, all_the_same, interval_words
+from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _shape_notes, _skipped_note,
+                         _spreads, _whole)
 from .summaries import _p_clause, _p_shown
 
 OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot", "positive numbers")
@@ -173,7 +174,7 @@ GLM_FAMILY = {"binomial": "binomial", "poisson": "poisson", "quasipoisson": "poi
 
 def _exp(x) -> float:
     """exp() that gives infinity instead of an error for a huge value (complete separation)."""
-    return math.exp(x) if x < 709 else math.inf
+    return math.exp(x) if x < 709 or math.isnan(x) else math.inf
 
 
 def _missing(value) -> bool:
@@ -207,6 +208,66 @@ def _lost_levels(variables, raw, kinds, keep) -> None:
         for name in variables:
             if kinds[name] == "group":
                 _lost_groups_note(name, raw[name].tolist(), raw[name][keep].tolist())
+
+
+def _no_end(X, fitted) -> bool:
+    """Whether a model with a log link has an effect without an end (a group whose counts are all 0): rows predicted as
+    0, and the other rows alone do not settle every effect. A steep effect that the other rows do settle is fine."""
+    away = np.asarray(fitted, dtype=float) < 1e-8
+    return bool(away.any() and np.linalg.matrix_rank(X[~away]) < X.shape[1])
+
+
+def _meeting(model, grouped_by, crossed) -> str:
+    """That each group meets several groups of the other column, or that none does (one column inside the other)."""
+    if len(set(zip(model["groups"].tolist(), model["grouping"]["crossed_groups"].tolist()))) == len(set(model["groups"])):
+        return f'each "{grouped_by}" group meets only one "{crossed}" group, so the two are not crossed'
+    return f'crossed: each "{grouped_by}" group meets several "{crossed}" groups'
+
+
+def _one_grouping(groups, grouped_by, second) -> str:
+    """The sentence for two groupings that are one and the same, up to the sum of their variances."""
+    return (f'{groups} groups in "{grouped_by}", and each goes with only one "{second}" group, so the data cannot split the '
+            f'variance between "{grouped_by}" and "{second}": only its sum is known,')
+
+
+def _split_unknown(model) -> bool:
+    """Whether the two groupings of a mixed model are one and the same (each group of one goes with one group of the other):
+    the data then fix only the sum of the two variances."""
+    grouping = model.get("grouping") or {}
+    second = grouping.get("inner_groups") if grouping.get("inner") else grouping.get("crossed_groups")
+    if second is None:
+        return False
+    first, second = model["groups"].tolist(), second.tolist()
+    if grouping.get("inner"):  # numbered within each outer group
+        second = list(zip(first, second))
+    return len(set(zip(first, second))) == len(set(first)) == len(set(second))
+
+
+def _no_variance_note(model, grouped_by) -> str | None:
+    """The note for a variance of about 0 between groups: only the groups it is true of are named, and only when it is
+    true of all of them is the model the same as without them. Own slopes have their own note, see _print_slopes()."""
+    fit, grouping = model["fit"], model.get("grouping") or {}
+    if grouping.get("slopes") or (model["kind"] == "glmm" and not fit["singular"]):
+        return None
+    inner, crossed = grouping.get("inner"), grouping.get("crossed")
+    parts = [(f'the groups in "{grouped_by}"', fit["between"])]
+    if inner:
+        parts.append((f'the "{inner}" groups inside the "{grouped_by}" groups', fit["inner"]))
+    if crossed:
+        parts.append((f'the groups in "{crossed}"', fit["crossed"]))
+    if _split_unknown(model):  # how the two share the variance says nothing
+        parts = [(" and ".join(name for name, _ in parts), sum(variance for _, variance in parts))]
+    about_0 = 1e-6 * fit.get("within", 1)  # R isSingular(): a spread below 1e-4 of the spread within, 1 without one
+    none = [name for name, variance in parts if variance <= about_0]
+    if not none:
+        return None
+    without = "without grouped_by= and crossed_with=" if crossed else "without grouped_by="
+    if len(none) == len(parts):
+        return (f"Note: the variance between groups is about 0 (R calls this a singular fit): {_list_words(none)} "
+                f"cannot be told apart by these data, so the model is the same as {without}.")
+    rest = next(name for name, variance in parts if variance > about_0)
+    return (f"Note: the variance between {none[0]} is about 0 (R calls this a singular fit): they cannot be told apart by "
+            f"these data. The variance between {rest} is not 0, so the model is not the same as {without}.")
 
 
 def _quoted(name) -> str:
@@ -544,7 +605,16 @@ def _nested_mixed(X, y, outer, inner, reml=True):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         model = MixedLM(y, X, groups=outer, exog_re=np.ones((len(y), 1)), exog_vc=exog_vc)
-        result = model.fit(reml=reml, method=["powell", "lbfgs"])
+        try:
+            result = model.fit(reml=reml, method=["powell", "lbfgs"])
+        except (np.linalg.LinAlgError, ValueError):
+            if all(len(names) == 1 for names in inner_names.values()):
+                raise SimplydataError("Each group of the first column in grouped_by= holds only one group of the second, so "
+                                      "the data cannot split the variance between the two, and the model cannot be fitted. "
+                                      "Give the first column alone in grouped_by=.") from None
+            raise SimplydataError(f"The model with groups inside groups cannot be fitted to these {len(y)} rows: there are "
+                                  "too few rows for so many groups, or the rows of a group hardly differ. Give one "
+                                  "column in grouped_by= instead of two.") from None
     trouble = any(issubclass(w.category, ConvergenceWarning) for w in caught) or not result.converged
     # Powell stops a little short of the optimum (the school data: log-likelihood -616.183907 against lme4's
     # -616.183892); a BFGS step from there reaches lme4's (chapter 12 of the statistics book). Its own warnings do
@@ -781,13 +851,17 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of) if v is not None]
         names += [v for _, v in extra if v not in names]
+        # whole numbers that only say which rows belong together are read as they are: as decimals, ids above 2**53
+        # that lie close together would become one id
+        ids = {grouped_by, *(v for option, v in extra if option in ("matched_by=", "crossed_with=", "robust_errors="))}
+        ids -= {column, time, out_of, *variables}
         raw, missing, kinds = {}, {}, {}
         for name in names:
             dtype = frame.schema[name]
             if dtype.is_temporal():
                 raise SimplydataError(f'"{name}" holds dates or times, which {step}() cannot use. Make a number '
                                       "from them first, for example with table.add_column_with_part_of_date().")
-            if dtype.is_numeric():
+            if dtype.is_numeric() and not (name in ids and dtype.is_integer()):
                 values = frame[name].cast(nw.Float64).to_numpy().astype(float)
                 raw[name], missing[name], kinds[name] = values, np.isnan(values), "number"
             else:
@@ -799,6 +873,12 @@ class ModelWords:
         for option, value in extra:
             if option in ("matched_by=", "crossed_with="):
                 kinds[value] = "group"
+        used = np.ones(len(frame), dtype=bool)
+        if empty_cells != "multiple imputation":  # rows with an empty cell are left out, so they stop nothing here
+            used = ~np.any([missing[name] for name in names], axis=0)
+        for name in names:
+            if raw[name].dtype.kind == "f":  # also a grouped_by= column, where it would be a group of its own
+                _no_infinite(name, raw[name][used], "no model can be fitted")
         return terms, pieces, variables, raw, missing, kinds
 
     @staticmethod
@@ -815,6 +895,14 @@ class ModelWords:
                                           f"{int((y <= 0).sum())} are 0 or below.")
             elif outcome != "numbers" and (np.any(y < 0) or np.any(y != np.round(y))):
                 raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}" (counts).')
+            elif outcome != "numbers" and len(y) and not y.any():
+                raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
+            same = all_the_same(y) if outcome in ("numbers", "positive numbers") else None
+            if same is not None:
+                raise SimplydataError(f'Every number in "{column}" is the same ({_num(y[0])}){same} in the rows used, so there '
+                                      "is nothing to explain.")
+            if outcome == "numbers" and len(y) > 1:
+                _spreads([column], [y])  # stops when the numbers are too big or too close to 0 for their squares
             if outcome == "numbers" and set(np.unique(y).tolist()) == {0.0, 1.0}:
                 print(f'Note: "{column}" holds only 0 and 1; for a yes/no outcome use outcome="yes or no".')
             return y, None
@@ -993,6 +1081,7 @@ class ModelWords:
         """The groups of a group column in a model, the first being the baseline: the order turn_into_categories
         gave (as R uses the factor's levels and statsmodels a pandas Categorical's), otherwise sorted (as R)."""
         found = sorted(set(values.tolist()), key=_sort_key)
+        _labels_apart(name, found)
         order = category_order(self, name)
         if not order:
             return found
@@ -1051,6 +1140,9 @@ class ModelWords:
             if len(set(groups.tolist())) < 2:
                 raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
             self._need_statsmodels()
+            if kind == "glmm" and outcome == "counts" and (y == y[0]).all():
+                raise SimplydataError(f'Every count in "{column}" is the same ({_num(y[0])}) in the rows used, so there is '
+                                      "nothing for grouped_by= to tell apart.")
         model = dict(kind=kind, X=X, y=y, labels=labels, owner=owner, parts_of=parts_of, terms=terms, levels=levels,
                      kinds=kinds, n=n, yes_words=yes_words, groups=groups, keep=keep, outcome=outcome,
                      variables=variables, column=column, time=time, out_of=out_of, link=link, data=data,
@@ -1071,6 +1163,8 @@ class ModelWords:
             if grouping.get("crossed"):
                 grouping["crossed_groups"] = np.array(_labels_apart(grouping["crossed"], raw[grouping["crossed"]][keep]),
                                                       dtype=object)
+                if len(set(grouping["crossed_groups"].tolist())) < 2:
+                    raise SimplydataError(f'crossed_with="{grouping["crossed"]}" needs at least 2 groups.')
             grouping.update(model=model, outcome=outcome, tested=self._tested_terms(terms, owner))
             model["grouping"] = {key: value for key, value in grouping.items() if key != "model"}
             if kind == "gee" and grouping["corr"] in STATSMODELS_ONLY_STRUCTURES:
@@ -1199,7 +1293,16 @@ class ModelWords:
 
     @staticmethod
     def _rank_problem(X, labels) -> str:
-        """Name the columns that can be made exactly from the others."""
+        """Name the columns that can be made exactly from the others, or say that rounding hides their effects."""
+        others = X[:, 1:] / np.maximum(np.abs(X[:, 1:]).max(axis=0), np.finfo(float).tiny)
+        others = others - others.mean(axis=0)
+        size = np.abs(others).max(axis=0)
+        if np.all(size > 1e-14) and np.linalg.matrix_rank(others / np.where(size > 0, size, 1)) == others.shape[1]:
+            most = np.abs(X[:, 1:]).max(axis=0)
+            named = _list_words(_quoted(labels[j + 1]) for j in np.flatnonzero((most == most.max()) | (size < 1e-6)))
+            return (f"The model cannot be fitted: the numbers of {named} are too big, or too close together for their "
+                    "size, so rounding hides the effects. Give them in another unit, or take their smallest number away "
+                    "first, with table.add_column(...).")
         bad = []
         for j in range(1, X.shape[1]):
             others = np.delete(X, j, axis=1)
@@ -1219,8 +1322,9 @@ class ModelWords:
 
         fit, kind = model["fit"], model["kind"]
         beta = fit["beta"]
-        se = np.sqrt(np.diag(fit["cov"]))
-        stat = beta / se
+        with np.errstate(all="ignore"):  # an effect without an end has no usable error: the notes say so
+            se = np.sqrt(np.diag(fit["cov"]))
+            stat = beta / se
         if "satt" in fit:  # R lmerTest: Satterthwaite (or Kenward-Roger) t-tests and intervals, each with its own df
             satt = fit["satt"]
             return dict(beta=beta, se=se, stat=stat, p=satt["p"], low=satt["low"], high=satt["high"], name="t",
@@ -1469,7 +1573,7 @@ class ModelWords:
         if model.get("time"):
             thing = "the rate (count per time)"
         ratio = _exp(beta)
-        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = interval_words(ci, _exp(low), _exp(high))
         if len(parts) == 1 and parts[0][1] is None:
             name = parts[0][0]
             return f'  {name}: each 1 more "{name}" multiplies {thing} by {_num(ratio)} ({interval}); {words}.'
@@ -1513,7 +1617,7 @@ class ModelWords:
                         f"{_num(high)}); {words}.")
             return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" ({ci} '
                     f"{_num(low)} to {_num(high)}); {words}.")
-        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = interval_words(ci, _exp(low), _exp(high))
         return f"  {name}: {who} multiplies {thing} by {_num(_exp(beta))} ({interval}); {words}."
 
     def _print_terms(self, model, coef, rows_text):
@@ -1848,10 +1952,14 @@ class ModelWords:
             groups = len(set(model["groups"].tolist()))
             scale = model.get("link") or ("log-odds" if fit["family"] == "binomial" else "log")
             crossed = (model.get("grouping") or {}).get("crossed")
-            if crossed:
+            if _split_unknown(model):
+                second = crossed or model["grouping"]["inner"]
+                both = fit["between"] + (fit["crossed"] if crossed else fit["inner"])
+                print(_one_grouping(groups, grouped_by, second) + f" {_num(both)} (on the {scale} scale).")
+            elif crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
-                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" (crossed: each "{grouped_by}" '
-                      f'group meets several "{crossed}" groups). Variance between the "{grouped_by}" groups '
+                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '
+                      f'Variance between the "{grouped_by}" groups '
                       f'{_num(fit["between"])}, between the "{crossed}" groups {_num(fit["crossed"])} (on the {scale} '
                       "scale).")
                 if count < 5:
@@ -1865,10 +1973,13 @@ class ModelWords:
                 print(f'{groups} groups in "{grouped_by}". Variance between groups {_num(fit["between"])} (on the '
                       f"{scale} scale).")
             self._print_slopes(model, scale)
-            fit = dict(fit, singular=fit["singular"] and not (model.get("grouping") or {}).get("slopes"))
-            if fit["singular"]:
-                print(f'Note: the variance between groups is about 0 (R calls this a singular fit): the groups in '
-                      f'"{grouped_by}" cannot be told apart by these data, so the model is the same as without grouped_by=.')
+            from .models_more import endless_note
+
+            what = "the odds ratio" if fit["family"] == "binomial" else "the rate ratio"
+            for note in (_no_variance_note(model, grouped_by),
+                         endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), what)):
+                if note:
+                    print(note)
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:
@@ -1904,11 +2015,17 @@ class ModelWords:
             icc = between / (between + within)
             groups = len(set(model["groups"].tolist()))
             crossed = (model.get("grouping") or {}).get("crossed")
-            if crossed:
+            if _split_unknown(model):
+                second = crossed or model["grouping"]["inner"]
+                both = between + (fit["crossed"] if crossed else fit["inner"])
+                print(_one_grouping(groups, grouped_by, second) + f" {_num(both)}, and within {_num(within)}: about "
+                      f'{round(both / (both + within) * 100)} % of the differences in "{column}" that the columns do not '
+                      "explain lies between the groups.")
+            elif crossed:
                 count = len(set(model["grouping"]["crossed_groups"].tolist()))
                 total = between + fit["crossed"] + within
-                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" (crossed: each "{grouped_by}" '
-                      f'group meets several "{crossed}" groups). Variance between the "{grouped_by}" groups '
+                print(f'{groups} groups in "{grouped_by}" and {count} in "{crossed}" ({_meeting(model, grouped_by, crossed)}). '
+                      f'Variance between the "{grouped_by}" groups '
                       f"{_num(between)}, between the \"{crossed}\" groups {_num(fit['crossed'])}, and within "
                       f"{_num(within)}: about {round(between / total * 100)} % of the differences in \"{column}\" "
                       f'that the columns do not explain lies between the "{grouped_by}" groups and '
@@ -1916,7 +2033,6 @@ class ModelWords:
                 if count < 5:
                     print(f'Note: only {count} groups in "{crossed}"; with fewer than 5 its variance is poorly '
                           "estimated.")
-                fit = dict(fit, singular=fit.get("singular", False))
             elif fit.get("inner") is not None:
                 inner = model["grouping"]["inner"]
                 total = between + fit["inner"] + within
@@ -1925,11 +2041,9 @@ class ModelWords:
                       f'{round(between / total * 100)} % of the differences in "{column}" that the columns do not '
                       f'explain lies between the "{grouped_by}" groups and {round(fit["inner"] / total * 100)} % '
                       f'between the "{inner}" groups inside them.')
-                fit = dict(fit, singular=fit["inner"] <= 1e-6 * within)
             elif (model.get("grouping") or {}).get("slopes"):
                 print(f'{groups} groups in "{grouped_by}". Variance of the starting levels between groups '
                       f"{_num(between)} (where the number columns are 0), within groups {_num(within)}.")
-                fit = dict(fit, singular=False)
             else:
                 print(f'{groups} groups in "{grouped_by}". Variance between groups {_num(between)}, within groups '
                       f'{_num(within)}: about {round(icc * 100)} % of the differences in "{column}" that the columns '
@@ -1948,9 +2062,9 @@ class ModelWords:
                 print("P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R "
                       'confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R '
                       "lmerTest) instead, which give slightly larger p-values when there are few groups.")
-            if between <= 1e-6 * within or fit.get("singular"):
-                print(f'Note: the variance between groups is about 0 (R calls this a singular fit): the groups in '
-                      f'"{grouped_by}" cannot be told apart by these data, so the model is the same as without grouped_by=.')
+            note = _no_variance_note(model, grouped_by)
+            if note:
+                print(note)
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:
@@ -2195,6 +2309,10 @@ class ModelWords:
             if effects and events / effects < ROWS_PER_EFFECT:
                 notes.append(f"Note: only {events} rows in the smaller of yes and no for {_effects(effects)}; with "
                              f"fewer than {ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
+            if _no_end(X, fit["fitted"]):
+                notes.append("Note: some rows are predicted as certainly no (complete separation, such as a group "
+                             "without a single yes), so the risk ratios, their intervals and their p-values cannot be "
+                             "trusted. Use fewer columns or merge groups.")
         elif kind == "poisson":  # a Poisson model's information grows with the counts, not with the rows (chapter 10)
             events = int(np.sum(model["y"]))
             if effects and events / effects < ROWS_PER_EFFECT:
@@ -2203,6 +2321,10 @@ class ModelWords:
         elif effects and n / effects < ROWS_PER_EFFECT:
             notes.append(f"Note: only {n} rows for {_effects(effects)}; with fewer than {ROWS_PER_EFFECT} rows per "
                          "effect the results are unstable. Use fewer columns.")
+        if kind in ("poisson", "quasipoisson", "negbin") and _no_end(X, fit["fitted"]):
+            notes.append("Note: the count of some rows is predicted as certainly 0 (complete separation, such as a group "
+                         "with only counts of 0), so the rate ratios, their intervals and their p-values cannot be "
+                         "trusted. Use fewer columns or merge groups.")
         if kind == "poisson" and fit["df"] > 0:
             ratio = fit["deviance"] / fit["df"]
             if ratio > OVERDISPERSION:
@@ -3542,7 +3664,7 @@ class ModelWords:
         curve (thin plate regression spline, smoothness chosen by REML) for each column of smooth."""
         from scipy import stats
 
-        from .models_more import fit_line
+        from .models_more import endless_note, fit_line
         from .models_r import gam_r
 
         out = gam_r(model, smooth)
@@ -3605,6 +3727,9 @@ class ModelWords:
             how = "deviance explained as R summary.gam()"
         print(fit_line({"aic": float(np.atleast_1d(out["aic"])[0]), "bic": float(np.atleast_1d(out["bic"])[0])},
                        start=start, method=how))
+        note = None if numbers else endless_note(part, beta, se, f"the {what}")
+        if note:
+            print(note)
         print("Note: chart.draw_dots(...) with chart.draw_smooth_line() gives a rough idea of a curve's shape; it is "
               "another smoother, drawn through the dots as they are, not this model's curve.")
         self._closing(list(p[1:]) + list(sp))
@@ -3946,7 +4071,8 @@ class ModelWords:
 
         self._need_statsmodels()
 
-        from .imputation_more import mice_data
+        from .imputation_more import can_be_filled, filling, mice_data
+        from .models_more import endless_note
 
         names = [column] + variables
         size = len(raw[column])
@@ -3978,6 +4104,7 @@ class ModelWords:
             outcome_numbers = np.array([math.nan if _missing(v) else float(v == yes_value) for v in work[column]])
         else:
             outcome_numbers = work[column].astype(float)
+        can_be_filled({nm: outcome_numbers if nm == column else work[nm] for nm in filled_cols})
         frame, safe = {}, {}
         for i, nm in enumerate(names):
             key = f"v{i}"
@@ -3998,7 +4125,7 @@ class ModelWords:
                "so its p-values differ")
         imputer = mice_data(frame, seed)
         filled = []
-        with warnings.catch_warnings():
+        with warnings.catch_warnings(), filling():
             warnings.simplefilter("ignore")
             imputer.update_all(BURN_IN)
             for _ in range(IMPUTATIONS):
@@ -4039,6 +4166,10 @@ class ModelWords:
         tq = stats.t.ppf(0.975, df)
         coef = dict(beta=qbar, se=se, stat=stat, p=p, low=qbar - tq * se, high=qbar + tq * se, name="t", df=df)
         self._print_terms(model, coef, f"{model['n']} rows, {rows_with_gaps} of them with empty cells filled in")
+        note = None if outcome in ("numbers", "positive numbers") else endless_note(
+            model, qbar, se, "the odds ratio" if outcome == "yes or no" else "the rate ratio")
+        if note:
+            print(note)
         formula = f"{_r_name(column)} ~ " + " + ".join(_r_pieces(pieces, model.get("levels")))
         call = {"numbers": f"lm({formula})", "yes or no": f"glm({formula}, family = binomial)",
                 "counts": f"glm({formula}, family = poisson)",

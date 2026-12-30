@@ -509,6 +509,24 @@ def _order_of(dtype):
     return lambda value: (2, "", 0) if _missing(value) else (1, "", place[value])
 
 
+def _in_group_order(result, groups):
+    """The rows sorted by the groups; numbers and text in one pandas column have no order (a raw TypeError)."""
+    try:
+        return result.sort(groups, nulls_last=True)
+    except TypeError:
+        for name in groups:
+            kinds = {isinstance(v, str) for v in result[name].to_list() if not _missing(v)}
+            if len(kinds) > 1:
+                raise SimplydataError(f'"{name}" holds numbers and text, so its groups have no order. Make the column one '
+                                      f'kind first:\n  table.turn_into_text("{name}")') from None
+        from ._safe_save import mixed_columns, mixed_words
+
+        mixed = mixed_columns(result.to_native(), groups)  # other kinds in one column: dates beside numbers
+        if not mixed:
+            raise
+        raise SimplydataError(f"The groups cannot be put in order: {mixed_words(mixed[0])}") from None
+
+
 def _key(row) -> tuple:
     """A row of group values as a dictionary key: empty values all become None."""
     return tuple(None if _missing(v) else _plain(_as_datetime(v)) for v in row)
@@ -1344,15 +1362,7 @@ class SummaryWords:
 
     def _grouped(self, frame, groups: list[str], exprs):
         result = frame.group_by(groups, drop_null_keys=False).agg(*exprs)
-        try:
-            result = result.sort(groups, nulls_last=True)
-        except TypeError:  # text and numbers in one column have no order
-            from ._safe_save import mixed_columns, mixed_words
-
-            mixed = mixed_columns(result.to_native(), groups)
-            if not mixed:
-                raise
-            raise SimplydataError(f"The groups cannot be put in order: {mixed_words(mixed[0])}") from None
+        result = _in_group_order(result, groups)
         return self._new_table(nw.maybe_reset_index(result))
 
     def _periods(self, step: str, frame, groups, every):
@@ -1788,6 +1798,9 @@ class SummaryWords:
                                                         BOOTSTRAP_KINDS[test_method], resamples, with_seed, vectorized=False)
             notes.add(note)
             if math.isnan(low) or math.isnan(high):
+                from .stat_tests import _no_infinite
+
+                _no_infinite(column, x, "the resampled summaries have no interval")
                 notes.add(f'Note: the {test_method} interval could not be worked out for '
                           f'{" / ".join(_say_label(v) for v in key) or "the column"} (SciPy says the resampled '
                           'summaries take too few different values); try test_method="percentile bootstrap".')
@@ -3263,7 +3276,7 @@ class SummaryWords:
                        "q3": col.quantile(0.75, interpolation="linear"), "empty": nw.col(f"__empty {i}").sum()}
             exprs = [e.alias(f"__{k}") for k, e in raw.items()]
             if groups:
-                agg = frame.group_by(groups, drop_null_keys=False).agg(*exprs).sort(groups, nulls_last=True)
+                agg = _in_group_order(frame.group_by(groups, drop_null_keys=False).agg(*exprs), groups)
             else:
                 agg = frame.select(*exprs)
             own_values = self._own_measures(frame, groups, c, own, own_names) if own else {}
@@ -3921,7 +3934,7 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, names)
         self._need_columns(*names)
         frame = self._frame
-        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        keys = _in_group_order(frame.select(groups).unique(), groups).rows()
         rows, failed = [], []
         for key in keys:
             mask = None
@@ -3976,7 +3989,7 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, names)
         self._need_columns(*names)
         frame = self._frame
-        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        keys = _in_group_order(frame.select(groups).unique(), groups).rows()
         rows, failed = [], []
         for key in keys:
             mask = None

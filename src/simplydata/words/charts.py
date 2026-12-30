@@ -384,6 +384,10 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
                       measure=how, size_role="y", x=x, y=y, colour=group)
     if say_average and how == "mean":
         _say_rows_averaged(table, n)
+    if not stacked:
+        _say_one_bar_for_two(table, n["x"])
+    if error:
+        say_no_error_bar(table, n)
     ax = ctx.ax
     before = list(ax.containers)
     drawn_before = set(ax.patches) | set(ax.collections)
@@ -447,6 +451,32 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
     _remember(ctx, "bars", table, n, sideways=sideways)
 
 
+def _say_one_bar_for_two(table, x):
+    """seaborn names the bars by their text, so the number 1 and the text "1" share one bar."""
+    from .._core import chart_note
+
+    values = pd.unique(table[x].dropna())
+    names = pd.Series([str(v) for v in values], dtype=object)
+    twice = list(dict.fromkeys(names[names.duplicated()]))
+    if twice:
+        line = (f'Note: "{x}" holds different values that are written the same way ({", ".join(twice[:6])}), such as the '
+                "number 1 and the text \"1\"; they share one bar here, as in seaborn. To see them apart, give them "
+                "different names first.")
+        chart_note(("one bar for two", x), lambda _count, line=line: line)
+
+
+def say_no_error_bar(table, n):
+    """error=: a group of one row has no spread, so it is drawn without an error bar."""
+    from .._core import chart_note
+
+    keys = [k for k in dict.fromkeys((n["x"], n["colour"])) if k is not None]
+    drawn = ~table[n["y"]].isin([math.inf, -math.inf]) & table[n["y"]].notna()
+    alone = int((table[drawn].groupby(keys, sort=False, observed=True).size() == 1).sum())
+    if alone:
+        chart_note("no error bar", lambda count: f"Note: {count} group{'s have' if count != 1 else ' has'} only one row, so "
+                   f"{'they are' if count != 1 else 'it is'} drawn without an error bar.", alone)
+
+
 def _say_rows_averaged(table, n, key=None, words=None):
     """draw_bars without show=: each bar is the average of its rows (as seaborn's barplot). When some bar stands
     for more than one row, a note says so and how many rows a bar holds (all small charts together).
@@ -455,7 +485,8 @@ def _say_rows_averaged(table, n, key=None, words=None):
 
     key = key or _AVERAGED
     keys = [k for k in (n["x"], n["colour"]) if k is not None]
-    rows = table.dropna(subset=[n["y"]]).groupby(keys, sort=False, dropna=True, observed=True).size()
+    drawn = ~table[n["y"]].isin([math.inf, -math.inf]) & table[n["y"]].notna()  # seaborn leaves infinite values out too
+    rows = table[drawn].groupby(keys, sort=False, dropna=True, observed=True).size()
     if not len(rows):
         return
     low, high = int(rows.min()), int(rows.max())
@@ -1061,6 +1092,8 @@ def _nice_number(v) -> str:
     v = float(v)
     if v.is_integer() and abs(v) < 1e7:
         return str(int(v))
+    if abs(v) < 0.001:  # three decimals would write 0.0004 as 0
+        return f"{v:.3g}"
     digits = max(0, min(3, 2 - math.floor(math.log10(abs(v)))))
     text = f"{v:.{digits}f}"
     return text.rstrip("0").rstrip(".") if "." in text else text
@@ -1162,6 +1195,12 @@ def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, ha
     steps = joined_by == "steps"
     if stacked:
         baseline = AREA_STACKS.get(stacked, "zero") if isinstance(stacked, str) else "zero"
+        from .._core import chart_note
+
+        empty = int(wide.isna().sum().sum())
+        if empty:
+            chart_note("area empty", lambda count: f"Note: .draw_area(stacked=...): {count} place{'s' if count != 1 else ''} "
+                       "where a group has no value counted as 0 in the stack.", empty)
         ax.stackplot(xs, *[wide[c].fillna(0).to_numpy(dtype=float) for c in wide.columns],
                      labels=[str(c) for c in wide.columns], colors=colours,
                      alpha=opacity(transparency, 0.85), linewidth=thickness, baseline=baseline)
@@ -1276,6 +1315,17 @@ def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=Fal
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y", x=x, colour=group,
                       weights=weights)
+    if isinstance(bins, (list, tuple)):  # NumPy counts only what lies between the edges
+        values = pd.to_numeric(table[n["x"]], errors="coerce")
+        outside = int(((values < bins[0]) | (values > bins[-1])).sum())
+        if outside:
+            from .._core import chart_note
+
+            shares = {"percent": "; the percents are of the rows inside", "density": "; the bars are made from the rows "
+                      "inside"}.get(show, "")
+            chart_note(("outside", n["x"], bins[0], bins[-1]), lambda count: (
+                f'Note: {count} row{"s" if count != 1 else ""} with "{n["x"]}" outside the edges of with_bins= '
+                f"({bins[0]:g} to {bins[-1]:g}) {'are' if count != 1 else 'is'} not in this chart{shares}."), outside)
     if back_to_back:  # matplotlib gallery batch 4: the bihistogram
         return _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thickness, hatched,
                                   pattern_colour)
