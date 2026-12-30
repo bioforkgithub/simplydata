@@ -13,8 +13,7 @@ _WEATHER = '''
             df = pd.read_csv("weather.csv")
             fig, ax = plt.subplots()
 '''
-_NOT_IN_FACTS = ("Nothing chart_facts() reads changes, so nothing is compared here; "
-                 "tests/test_mpl_gallery_batches_3_4.py checks it against matplotlib's own objects.")
+_NOT_IN_FACTS = "simplydata's own tests check it against matplotlib's own objects."
 
 ENTRIES = [
     # ------------------------------------------------------------------ the four new words
@@ -297,6 +296,6 @@ ENTRIES = [
         compare="none",
         note="matplotlib's own call: backend_pdf.PdfPages, and Figure.savefig into it once for each chart, as the "
              "gallery's \"Multipage PDF\". A file holds no chart, so nothing is compared here; "
-             "tests/test_mpl_gallery_batches_3_4.py counts the pages.",
+             "simplydata's own tests count the pages.",
     ),
 ]

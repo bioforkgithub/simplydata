@@ -26,7 +26,9 @@ MAX_NODES = 100_000
 
 @friendly(others={"bc": "at_ends", "boundary": "at_ends", "x": "between"})
 def find_path_between_ends(equations=None, at_ends=None, between=None, known=None, step=None):
-    """Path between two ends. sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1])
+    """Solve a differential equation when the values at both ends are known.
+
+    sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1])
 
     path = sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1.5])
 

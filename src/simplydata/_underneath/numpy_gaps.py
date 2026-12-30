@@ -395,10 +395,8 @@ ENTRIES = [
             table.find_memory_used()
         """,
         compare="none",
-        note="Each library counts the memory its own way, and the sentence says which counted: a pandas table gives "
-             "pandas df.memory_usage(deep=True).sum() (the text in the cells and the row labels too), a Polars table "
-             "Polars df.estimated_size(). The two counts differ by design, so one library answer cannot stand for "
-             "both engines here; the reliability study compares each with its own library on real data.",
+        note="pandas df.memory_usage(deep=True).sum() for a pandas table, Polars df.estimated_size() for a Polars "
+             "table. Each library counts in its own way, so the two numbers differ; the sentence says which one counted.",
     ),
 
     # ---------------------------------------------------------------- B8: whole numbers written in another base

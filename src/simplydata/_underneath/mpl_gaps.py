@@ -182,7 +182,7 @@ ENTRIES = [
             chart.put_ticks_x(every="10 seconds")
         ''',
         compare="none",
-        note="checked in tests/test_mpl_gaps.py on times one second apart: the ticks come from matplotlib's "
+        note="checked by simplydata's own tests on times one second apart: the ticks come from matplotlib's "
              "SecondLocator(interval=10) (MicrosecondLocator for milliseconds and microseconds); the practice tables "
              "hold no clock times to the second, so nothing is compared here.",
     ),
@@ -238,7 +238,7 @@ ENTRIES = [
         ''',
         compare="none",
         note="the frames are drawn as for a .gif and written by matplotlib's animation.FFMpegWriter(fps=1 / "
-             "seconds_per_frame), which needs the ffmpeg program; tests/test_mpl_gaps.py checks the file is an MP4 "
+             "seconds_per_frame), which needs the ffmpeg program; simplydata's own tests check the file is an MP4 "
              "video, and that without ffmpeg the save stops with how to get it.",
     ),
     # ------------------------------------------------------------------ batch 3: small new names
@@ -408,8 +408,8 @@ ENTRIES = [
         ''',
         compare="none",
         note="the dots, lines, bars and shapes are set to be stored as a picture (matplotlib "
-             "Artist.set_rasterized(True)) before savefig writes the .pdf, .svg or .eps file; tests/test_mpl_gaps.py "
-             "checks the file holds an image and still holds the text as text.",
+             "Artist.set_rasterized(True)) before savefig writes the .pdf, .svg or .eps file; simplydata's own "
+             "tests check that the file holds an image and still holds the text as text.",
     ),
     # ------------------------------------------------------------------ batch 4: the look read back
     Entry(

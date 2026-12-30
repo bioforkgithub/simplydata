@@ -6,6 +6,14 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: short texts of the cheat sheet, the help and the Colab notebook (2026-12-30)
+
+- The cheat sheet names the practice table under each command that needs another one than "marks", and says when steps come
+  first. Short texts now fit their words: `add_rolling_column` (average, total or another summary), `add_rank_column` and
+  `turn_into_ranks` (1 for the biggest), `check_model_of`, `find_path_between_ends`, `find_parameter_that_gives`,
+  `system.turn_into_table`, `system.draw_chart`. A 95 % confidence interval at `error=` is explained as in the statistics
+  book. No public note names a test file. The Colab notebook says that step 6 averages only the rows kept.
+
 ### Fixed: fewer false patterns in random noise (2026-12-30)
 
 - `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"

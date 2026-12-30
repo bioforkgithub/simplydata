@@ -859,14 +859,16 @@ class System:
     # ------------------------------------------------------------------ table and chart
     @friendly
     def turn_into_table(self, form="transfer function"):
-        """The system as numbers: form="transfer function" (the coefficients of the top and the bottom,
+        """The system as a table of numbers. system.turn_into_table()
+
+        form= says which numbers: "transfer function" (the coefficients of the top and the bottom,
         highest power first: power of s (power of z in steps), numerator, denominator), "state space" (the
         matrices A, B, C, D in controller form: matrix, row, column, value; SciPy tf2ss, as R control::tf2ss),
         "poles and zeros" (kind, real part, imaginary part; the last row is the gain), "sections" (second-order
         sections, one row each: numerator 1 to 3 and denominator 1 to 3, highest power first, as SciPy's sos rows;
         SciPy tf2sos, or the filter's own sections, as R gsignal::tf2sos) or "partial fractions" (the formula as
         a sum of residue / (s - pole) terms, plus any direct terms: SciPy residue, residuez in steps, as R
-        gsignal::residue and residuez). system.turn_into_table()
+        gsignal::residue and residuez).
         """
         from scipy import signal
 
@@ -956,10 +958,12 @@ class System:
 
     @friendly(renamed={"units": "unit"})
     def draw_chart(self, show="bode", between=None, until=None, unit=None):
-        """A chart of the system: show="bode" (gain in decibels and phase against frequency on a log scale,
+        """A chart of the system. system.draw_chart()
+
+        show= says which chart: "bode" (gain in decibels and phase against frequency on a log scale,
         two panels; "gain and phase" is accepted), "step", "impulse", "poles and zeros" (x for poles, o for
         zeros; the unit circle for a system in steps; "pole-zero" is accepted) or "nyquist" (the frequency
-        response as one curve; a feedback loop is stable when it stays clear of -1). system.draw_chart()
+        response as one curve; a feedback loop is stable when it stays clear of -1).
 
         between= (frequencies, with "bode") and unit= as in find_frequency_response; until= (the last time, with
         "step" and "impulse") as in find_step_response. Gives back a chart (or a page of two charts for "bode"):

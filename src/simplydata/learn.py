@@ -470,8 +470,9 @@ OPTIONS = {
             'error="standard deviation" shows how far the values usually are from the '
             'average: how spread out they are. error="standard error" shows how sure we are '
             'about the average itself; it gets smaller as you collect more values. '
-            'error="confidence interval" is the 95 % confidence interval: the range the true '
-            'average is very likely to be in. Lines get a shaded band instead of bars. A line '
+            'error="confidence interval" is the 95 % confidence interval: repeat the study many '
+            'times, and about 95 of 100 such ranges hold the true average. Lines get a shaded '
+            'band instead of bars. A line '
             'is printed saying which one was drawn, so your figure caption can say it too. '
             'The short forms "sd", "se" and "ci" also work.'
         ),
@@ -3850,8 +3851,9 @@ LESSONS = [
             "Standard deviation or standard error? The standard deviation describes the values: how "
             "spread out they are. The standard error describes the average: how sure we are of it. "
             "It gets smaller as you collect more values, even when the values spread just as much.",
-            'error="confidence interval" draws the 95 % confidence interval: the range the true '
-            'average is very likely to be in. The short forms "sd", "se" and "ci" work too. Always '
+            'error="confidence interval" draws the 95 % confidence interval: repeat the study many '
+            'times, and about 95 of 100 such ranges hold the true average. The short forms "sd", '
+            '"se" and "ci" work too. Always '
             "say in your caption which error bars you drew.",
             "fit_curve(of_degree=2) fits a curve with one bend; draw_smooth_line() follows the dots freely.",
         ],

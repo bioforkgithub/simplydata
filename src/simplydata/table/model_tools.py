@@ -599,7 +599,7 @@ class ModelToolWords:
     @friendly(renamed={"bayesian": ("test_method", {True: "bayesian", False: None}), "seed": "with_seed"})
     def check_model_of(self, column=None, using=None, outcome="numbers", grouped_by=None, test_method=None, show=None,
                        with_seed=1, sorted_by=None, rows_back=None, effects="for the average group"):
-        """Four pictures to check a model from explain(), as R plot(lm(...)).
+        """Pictures to check a model from explain(), usually four, as R plot(lm(...)).
 
         table = sdata.get_example("school")
         table.check_model_of("marks", using=["hours", "breakfast"])
