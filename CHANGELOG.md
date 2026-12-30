@@ -42,6 +42,20 @@ names stopped in 0.3.0; old option names, old option values and options given by
 - The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
   children in a class). It is now a sentence in which each pupil counts once, with its interval, test, p-value and n.
 
+### Fixed: the manual on numbers, grids, systems and data science ideas (2026-12-30)
+
+- `grid.solve_for()` says rightly whether its answer fits. For a grid that is not square it always said that no x fits every
+  equation, also when one does. The answers themselves are the same as before.
+- The error of `grid @ other` names the words that exist, not a word planned for later.
+- Every option of the words on numbers, grids, blocks and systems, and of the words of `sdata`, now has its line in
+  `sdata.help()` and the manual (a few words follow with other corrections).
+- `sdata.solve_matrix_equation()` says which sign q has in SciPy, MATLAB and R; the stability test for a feedback loop, the
+  rules of `sdata.find_area_points()` and the special functions say exactly what they hold for.
+- "Data science ideas" and the chapters for users of pandas, NumPy and SymPy: row steps, reshaping, paired tests, p-values,
+  confidence intervals and rank tests are exact, and the example results sentence gives the average and SD of each group.
+- R functions that do not exist are no longer named. Tests: tests/test_words_the_manual_names.py and
+  tests/test_options_explained.py.
+
 ### Fixed: sentences that promised too much (2026-12-30)
 
 Only what is said changes; every number is the same as before. Tests: tests/test_clear_sentences.py.
