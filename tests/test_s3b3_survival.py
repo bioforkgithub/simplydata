@@ -489,6 +489,29 @@ def test_risk_curves_with_competing_events(mgus2):
         sdata.chart(mgus2).draw_risk_curves(time="etime", event="event", value="pcm")
 
 
+@pytest.mark.parametrize("fast", [False, True])
+def test_curves_and_competing_events_give_advice_where_r_stops(trial, needs_r, fast):
+    d = trial.assign(one="a", same=3.0)
+    d["kind"] = np.where(d["died"] == d["died"].iloc[0], "x", np.where(np.arange(len(d)) % 2, "y", "z"))
+    d["big"] = [np.inf] + d["age"].astype(float).tolist()[1:]
+    d["late"] = [np.inf] + d["days"].astype(float).tolist()[1:]
+    t = sdata.table(d, fast=fast)
+    curves = dict(event="died", for_each_group_in="treatment")
+    for call, words in (
+            (lambda: t.find_survival_over_time(time="late", allowing_for=["age"], **curves), "infinite value"),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["big"], **curves), "infinite value"),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["same"], **curves), '"same" has the same value'),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["one"], **curves), '"one" has the same value'),
+            (lambda: t.find_survival_over_time(time="days", event="died", for_each_group_in="one", allowing_for=["age"]),
+             "at least 2 groups"),
+            (lambda: t.compare_survival(time="late", event="kind", value="x", competing_with="y",
+                                        for_each_group_in="treatment"), "infinite value"),
+            (lambda: t.find_risk_over_time(time="days", event="kind", value="x", competing_with="y",
+                                           at_time_points=[100, np.inf]), "at_time_points= has an infinite time")):
+        with pytest.raises(SimplydataError, match=words):
+            call()
+
+
 def test_risk_curve_of_one_group_is_the_curve_without_groups(mgus2):
     how = dict(time="etime", event="event", value="pcm", competing_with="death")
     chart = sdata.chart(mgus2[mgus2["sex"] == "F"])

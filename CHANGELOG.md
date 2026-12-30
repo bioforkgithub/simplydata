@@ -54,6 +54,9 @@ and test_power.py.
   nothing (R leaves it out without a word); a note where no row or every row of a group is a yes, because R's interval
   then has next to no width; plain advice instead of R's raw text for infinite values, one group, one cluster and
   population sizes smaller than the sample. Tests: tests/test_s3d1_planning_surveys.py.
+- `find_survival_over_time(allowing_for=)`, `compare_survival(competing_with=)` and `find_risk_over_time()`: plain advice
+  instead of R's raw text for infinite values, a column with one value and a single group. Test:
+  tests/test_s3b3_survival.py.
 - Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
   that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
   `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
