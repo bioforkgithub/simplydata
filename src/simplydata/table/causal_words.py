@@ -91,7 +91,9 @@ class CausalWords:
         table = sdata.get_example("job_training")
         table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race",
         "married", "nodegree", "re74", "re75"])
-        In observational data the groups often differ before anything happens (older, sicker ...). This word
+        In observational data the groups often differ before anything happens (older, sicker ...). Only the
+        columns named in allowing_for= are made alike: a difference between the groups that was not measured, or
+        not named, can still explain the result. This word
         first models each row's chance of being in a group from the columns of allowing_for= (the propensity
         score, R glm), then makes the groups alike in those columns and compares the column:
         test_method="weighting" (the default) weights each row by 1 divided by its chance of being in its own

@@ -97,8 +97,12 @@ class MoreTestWords:
     def compare_matched_columns(self, *columns, based_on="ranks", test_method=None):
         """Do three or more measurements of the same rows differ, such as pain at week 0, 4 and 8?
 
-        table.compare_matched_columns("Maths", "Science", "English")   (one column per measurement)
-        Each row is one person (or plant, or field) measured in every column. The kind of
+        table = sdata.get_example("marks")
+        table.keep_columns("name", "subject", "marks")
+        table.spread_into_columns(names_from="subject", values_from="marks")
+        table.compare_matched_columns("Maths", "Science", "English")
+        It needs one column per measurement: the marks table has one row for each child and subject, so
+        spread_into_columns first gives each child one row. Each row is one person (or plant, or field) measured in every column. The kind of
         column decides the test, and the sentence says which:
         numbers: the Friedman test (R friedman.test(), SciPy friedmanchisquare), which compares
         the ranks within each row, so it needs no bell shape; effect size Kendall's W (0: the
@@ -111,8 +115,11 @@ class MoreTestWords:
         yes/no columns (two values, such as "yes"/"no" or True/False): Cochran's Q test
         (statsmodels cochrans_q, as R DescTools::CochranQTest()).
         With two columns it gives compare_before_and_after (Wilcoxon signed-rank). Rows with an
-        empty cell in any of the columns are skipped. based_on="averages" (the repeated-measures
-        ANOVA) is not here yet. Gives back a one-row table.
+        empty cell in any of the columns are skipped. Gives back a one-row table.
+        based_on="averages" stops here. The repeated-measures ANOVA, which compares the averages, takes one row for
+        each person and measurement, as the marks table has before it is spread:
+          table = sdata.get_example("marks")
+          table.compare_averages_of("marks", for_each_group_in="subject", matched_by="name")
         """
         step = "compare_matched_columns"
         example = 'table.compare_matched_columns("week_0", "week_4", "week_8")'
@@ -459,7 +466,9 @@ class MoreTestWords:
         """Do the values come in a random order, or in clumps or waves?
 
         table.check_random_order("marks")   (the rows in table order)
-        table.check_random_order("weight", sorted_by="date")
+        table = sdata.get_example("river")
+        table.keep_rows_where("station", is_equal_to="Station A")
+        table.check_random_order("level", sorted_by="date")
         The runs test: each value is above or below the median, and a run is an unbroken
         stretch on one side. Too few runs means values clump together (a trend or waves); too
         many means they flip back and forth. Values equal to the median are left out and there is no

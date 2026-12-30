@@ -89,6 +89,8 @@ class DistributionTableWords:
         censored_by="still_alive" names a yes/no column that is yes for the rows whose value
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
+          table = sdata.get_example("trial")
+          table.add_group_column("still_alive", rules={'died == "no"': "yes"}, otherwise="no")
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
         With "kernel density": smoothness=4 sets the bandwidth, how far each value's small bell
         curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
@@ -320,6 +322,8 @@ class DistributionTableWords:
         of the values must move how far to turn one group into the other (in the column's units; SciPy
         wasserstein_distance, or wasserstein_distance_nd for a list of columns). show="energy distance" gives the
         energy distance (SciPy energy_distance). One row per pair of groups.
+          table = sdata.get_example("marks")
+          table.keep_rows_where("subject", is_equal_to="Maths")
           table.compare_distributions_for("marks", for_each_group_in="class", show="wasserstein distance")
         """
         step = "compare_distributions_for"

@@ -659,7 +659,8 @@ class ModelToolWords:
         in bursts?), the OLS-CUSUM and Hansen's tests (do the effects stay the same over time?), and a recursive
         CUSUM picture; rows_back=4 sets how many rows back they look (statsmodels' defaults without it). The
         printout names only the tests that flag a problem; show="numbers" gives every one as a row:
-          table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4, show="numbers")
+          table = sdata.get_example("sensor")
+          table.check_model_of("signal", using=["vibration"], sorted_by="time", rows_back=4, show="numbers")
         """
         step = "check_model_of"
         if rows_back is not None and sorted_by is None:

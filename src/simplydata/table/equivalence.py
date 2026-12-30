@@ -8,7 +8,8 @@ simplydata only prepares the data and words the answer; every number comes from 
 * one column against a value: statsmodels DescrStatsW.ttost_mean, interval from ttest_1samp;
 * non-inferiority (same_within= with not_lower= or not_higher=): one one-sided test against the margin,
   statsmodels CompareMeans.ttest_ind(value=-margin, alternative="larger"), as R
-  TOSTER::t_TOST(hypothesis = "MET") or t.test(mu = -margin, alternative = "greater").
+  t.test(mu = -margin, alternative = "greater"). It is one half of TOSTER::t_TOST() with its default
+  hypothesis = "EQU"; hypothesis = "MET" asks the opposite, whether the difference lies beyond the margin.
 
 The answer is always one of three: the same within the margin, different, or the data cannot tell
 (the wording rule after a large p-value: never "no difference").

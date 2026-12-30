@@ -672,6 +672,7 @@ class BaseTable:
         one_file_for_each="site" writes one file for each group, each in a folder named after its group
         (by_site/site=N1/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
         write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_site/sales.csv":
+            table = sdata.get_example("resistome")
             table.save("by_site/", one_file_for_each="site")
         Nothing is written outside that folder.
         """

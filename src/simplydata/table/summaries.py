@@ -1919,8 +1919,8 @@ class SummaryWords:
         "quarter" or "year" periods (a date with a time zone on its own clock, read by Polars on both
         engines: local clock times before 1970 follow the main world time-zone data (IANA), the same on
         every computer):
-        table.turn_into_dates("year")
         table = sdata.get_example("growth")
+        table.turn_into_dates("year")
         table.find_average_of("population", for_each_group_in="year", every="year")
         interval=95 adds the 95 % confidence interval of each average (the t interval, as R
         t.test()) and gives back a table with the average, the interval and the count.
@@ -1931,6 +1931,7 @@ class SummaryWords:
         with_totals=True adds a "(total)" row and column to a cross table: the average of all the rows
         of that group (or subject), as pandas pivot_table(aggfunc="mean", margins=True); rows with an
         empty group are kept, as "(empty)", and count in the totals (pandas leaves them out):
+        table = sdata.get_example("marks")
         table.find_average_of("marks", for_each_group_in="class", across="subject", with_totals=True)
         """
         from .places import direction_note
@@ -2289,7 +2290,7 @@ class SummaryWords:
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
         A list of columns (of one kind) gives one row per column (and group), a "column" column first after
-        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "age"]).
+        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "marks"]).
         """
         for_each_group_in, every = self._old_places(
             "find_most_common_of", column, extra, for_each_group_in=for_each_group_in, every=every)
@@ -2788,16 +2789,18 @@ class SummaryWords:
         """What percent of the rows meet a condition, or each group's share.
 
         table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
         table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
-        With a condition (the same words as keep_rows_where: is_above, is_below, is_at_least, is_at_most,
+        One subject gives one row per child: each child is in the marks table three times, and an interval needs
+        rows that are independent. With a condition (the same words as keep_rows_where: is_above, is_below, is_at_least, is_at_most,
         is_equal_to, is_not_equal_to, is_between, is_one_of, contains, starts_with, ends_with, is_empty):
         the percent of rows that meet it, out of the rows with a value in the column, with
         its 95 % confidence interval (Clopper-Pearson exact interval, as R binom.test).
-        Without a condition:
-        table.find_percent_of_rows_where(for_each_group_in="class")   each group's percent of all rows
+        Without a condition, each group's percent of all rows:
+        table.find_percent_of_rows_where(for_each_group_in="class")
+        and with a column of numbers, each group's share of the total of that column:
         table = sdata.get_example("fruit")
-        table.find_percent_of_rows_where("count", for_each_group_in="shop")   each group's share of the total of a
-        column
+        table.find_percent_of_rows_where("count", for_each_group_in="shop")
         Percents go from 0 to 100. Without for_each_group_in= you get one number; with it a new table.
         interval_by= chooses the 95 % interval of a percent: "exact" (Clopper-Pearson, the default, as R
         binom.test()), "wilson" (Wilson score) or "agresti-coull"; the last two from statsmodels
@@ -2805,6 +2808,7 @@ class SummaryWords:
         Under a survey design (table.use_survey_design) a condition gives the population percent with
         survey's logit interval (R survey::svyciprop).
         capitals_matter=False makes the text words find "maths", "Maths" and "MATHS" alike:
+        table = sdata.get_example("marks")
         table.find_percent_of_rows_where("subject", is_equal_to="maths", capitals_matter=False)
         interval=90 gives 90 % intervals instead of 95 %, as on find_average_of(interval=).
         A list of columns with a condition gives one row per column (and group), a "column" column first after
@@ -3105,6 +3109,7 @@ class SummaryWords:
         table = sdata.get_example("marks")
         table.find_summary_of("marks", for_each_group_in="class", show=["average", "standard deviation", "count"])
         Several columns: table.find_summary_of(["marks", "hours"]).
+
         show= takes any of: "count" (numbers, empty cells left out), "average", "median",
         "total", "smallest", "biggest", "standard deviation" (sample, n - 1), "variance"
         (sample, n - 1), "standard error" (of the average), "confidence interval" (95 % t
@@ -3124,20 +3129,25 @@ class SummaryWords:
         (the first and last filled value, in the order of the rows: sort first with sort_by, as
         pandas groupby().first() / last() and Polars first() / last()). With every="month",
         show=["first", "biggest", "smallest", "last"] gives each month's open, high, low and close.
+
         Without show=: count, average, standard deviation, smallest, median,
         biggest. A measure of your own also works: a function that gets one group's
         numbers (a NumPy array) and gives back one number, show=["average", my_measure].
         The new table has one row for each column (and each group), so it can be saved
         or charted. every= groups a date column in for_each_group_in= by "week", "month", "year" ...
+
         "product" multiplies the values together (pandas prod(), Polars product()) and "entropy" is the Shannon
         entropy of the values as shares of their total, natural log (SciPy entropy, Polars entropy()).
+
         show=["joined text"] joins the text of each group into one cell, "; " between them (separator= for
         another), the mirror of split_into_rows (pandas groupby().agg("; ".join), Polars str.join):
           table.find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
+
         Different measures for different columns, one row for each group (pandas named aggregation, Polars
         group_by().agg()): show= a dict of column: measures, and leave out the column:
           table.find_summary_of(show={"marks": ["average", "count"], "hours": ["total"]}, for_each_group_in="class")
         The columns of that table are called "marks average", "marks count" and "hours total".
+
         More scipy.stats measures: "geometric standard deviation" (gstd), "power mean 3"
         (pmean), "cumulant 2" and "cumulant variance 2" (kstat, kstatvar), "l-moment 2" (lmoment), "l-skewness"
         and "l-kurtosis" (the L-moment ratios, as R lmom::samlmu), "central moment 3"
@@ -3148,8 +3158,10 @@ class SummaryWords:
         circvar), "differential entropy" (in nats), "percentile rank 70" (the percent at which the usual percentile
         rule gives 70, the inverse of "percentile 90": estimated_cdf), "percent at or below 70" (percentileofscore)
         and "sigma-clipped average" (sigmaclip). Each of these prints one line with its method.
+
         "huber scale" is Huber's proposal 2 scale, a spread that gives values far out less weight (statsmodels
         robust.scale.huber(), as R MASS::hubers()$s).
+
         in_bins_of= cuts a column of numbers into bins and summarises each bin (SciPy binned_statistic):
           table.find_summary_of("marks", show=["average", "count"], in_bins_of={"hours": 2})
         {"hours": 2} makes bins 2 wide, starting at a multiple of 2; {"hours": [0, 5, 10, 20]} gives the edges.
@@ -3560,16 +3572,42 @@ class SummaryWords:
         table.find_correlation_between("hours", "marks")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
-        test_method="pearson" (a straight-line link, the usual one), "spearman" (uses ranks,
+
+        With two columns it gives back the number r and prints the strength in words, with the p-value
+        from SciPy; rows with an empty cell in either column are skipped. With three or more columns
+        it gives back a correlation table (as pandas .corr()), and prints the strongest pairs:
+        table.find_correlation_between("hours", "marks", "height")
+        Each pair uses the rows where both columns have a number. show="p-value" gives the
+        table of p-values instead, and show="each pair" one row per pair (r, p-value,
+        rows), ready for add_adjusted_p_value_column(): testing many pairs makes a chance
+        finding more likely. for_each_group_in="class" (two columns) gives one row per group, the group column
+        first, then the columns of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R
+        cor.test() on each group); a group with too few rows is left out with a note.
+        Strength words for the size of r: below 0.2 very weak, from 0.2 weak, from 0.4
+        medium, from 0.6 strong, from 0.8 very strong (after Evans 1996).
+        The p-value is said as how often a link this strong or stronger would turn up in studies
+        like this one if there were truly no link ("about 3 of 100 studies", p = 0.031).
+        A correlation does not show that one thing causes the other.
+
+        Another measure: test_method="pearson" (a straight-line link, the usual one), "spearman" (uses ranks,
         for any link that keeps going one way) or "kendall" (Kendall's tau-b, also ranks: the
         share of pairs of rows that agree in order minus the share that disagree; as R
-        cor.test(method = "kendall"), SciPy kendalltau). With two columns also "chatterjee xi" (does
+        cor.test(method = "kendall"), SciPy kendalltau).
+        Spearman's p-value for fewer than 1290 rows without tied values comes
+        from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
+        without R, with a note).
+        "somers" (Somers' d) and "gamma" (Goodman and Kruskal's gamma) are for two columns of ordered groups
+        written as numbers, such as pain from 0 to 10: of the pairs of rows, the share that agree in order minus the
+        share that go the other way. gamma leaves out every pair with a tie; d (of the second column given the
+        first) leaves out only the pairs tied in the first. Both come with their interval from R DescTools (needs R).
+        With two columns also "chatterjee xi" (does
         the second column follow from the first, in any shape? SciPy chatterjeexi), "weighted kendall"
         (Kendall's tau that counts the top of the ranking most, SciPy weightedtau) or "multiscale graph"
         (any kind of link, p-value from 1000 shuffles, SciPy multiscale_graphcorr), "normal scores" (Pearson's r of
         the van der Waerden scores of the ranks, statsmodels corr_normal_scores) or "signs around median" (the
         quadrant correlation: the average product of the signs of each value's distance from its column's median,
         statsmodels corr_quadrant); these two give the measure without a p-value.
+
         test_method="hidden bell curves" (two columns, R polycor) reads each column of ordered groups as a hidden
         bell-shaped scale cut into groups; the kinds of the columns decide the measure: two columns of groups give the
         polychoric correlation (tetrachoric for two columns of two values, such as yes or no), a column of numbers and
@@ -3577,22 +3615,14 @@ class SummaryWords:
         turn_into_categories(in_order=); a column of exactly two values is taken in sorted order (no before yes);
         text groups with no order stop and say how to give it. It prints r, its standard error and polycor's
         chi-square check of the bell curves (polycor gives no p-value for r), and gives back r, or with
-        show="result table" a one-row table. Other names: polychoric, tetrachoric, polyserial, biserial. Prints the strength in words and the
-        p-value from SciPy; Spearman's p-value for fewer than 1290 rows without tied values comes
-        from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
-        without R, with a note). With two columns it gives back the number r; rows with an
-        empty cell in either column are skipped.
-        With three or more columns it gives back a correlation table (as pandas .corr()),
-        and prints the strongest pairs:
-        table.find_correlation_between("hours", "marks", "height")
-        Each pair uses the rows where both columns have a number. show="p-value" gives the
-        table of p-values instead, and show="each pair" one row per pair (r, p-value,
-        rows), ready for add_adjusted_p_value_column(): testing many pairs makes a chance
-        finding more likely. With two columns, show="result table" gives back a one-row table
+        show="result table" a one-row table. Other names: polychoric, tetrachoric, polyserial, biserial.
+
+        With two columns, show="result table" gives back a one-row table
         instead of r: r, its 95 % interval, the p-value (from the formula or, with
         p_value_by="shuffling", from shuffling; the interval from interval_by=), which directions
         were tested, the rows used and the strength in words; with three or more it is the same as
         show="each pair".
+
         allowing_for="height" (two columns and one to allow for) gives the partial correlation: the link left
         after taking out what both columns share with the third, from R ppcor::pcor.test() (Pearson,
         Spearman or Kendall). With show="result table" it is a one-row table of pcor.test()'s numbers: r,
@@ -3602,6 +3632,7 @@ class SummaryWords:
         column is taken out of the named column only, so it is the link between "hours" as it is and what is left
         of "marks" once "height" is taken out; from R ppcor::spcor.test(), with the same one-row result table:
         table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="marks")
+
         show="covariance" gives the covariance table instead (pandas
         DataFrame.cov(), dividing by n - 1, each pair on the rows where both columns have a number,
         as R cov(use = "pairwise.complete.obs")), also for two columns: covariances are in the units
@@ -3610,40 +3641,38 @@ class SummaryWords:
         pull less: the minimum covariance determinant (statsmodels CovDetMCD, deterministic starts, reweighted; as R
         robustbase::covMcd(nsamp = "deterministic")) on the rows with a number in every column. For experts, the field
         term of the estimator: "MCD" (the same as True), "S" (statsmodels CovDetS), "MM" (CovDetMM) or "M" (CovM).
-        Strength words for the size of r: below 0.2 very weak, from 0.2 weak, from 0.4
-        medium, from 0.6 strong, from 0.8 very strong (after Evans 1996).
-        The p-value is said as how often a link this strong or stronger would turn up in studies
-        like this one if there were truly no link ("about 3 of 100 studies", p = 0.031).
+
         sides=1, higher="positive" (or "negative") tests in one direction only, as decided before
         seeing the data (R cor.test(alternative = "greater")); two columns only.
         Two columns only: p_value_by="shuffling" gives the p-value from shuffling one column
         against the other shuffles=9999 times (with_seed=1; SciPy permutation_test), and
         interval_by="bootstrap" adds a 95 % interval of r from drawing the rows again with
         replacement resamples=9999 times (with_seed=1; SciPy bootstrap, BCa, as R boot::boot.ci()).
+
         With rows_back=12 and two columns (sorted_by= the time column): the correlation for shifts
         -12 to 12 (cross-correlation, as R ccf with the sign of the lag reversed): shift 2 pairs the
-        first column with the second 2 rows later. It says which column follows the other.
+        first column with the second 2 rows later. It says which column follows the other when that shift stands
+        out from random noise.
         empty_cells="multiple imputation" fills in the empty cells 20 times from the other columns named
         (statsmodels MICEData, as explain()) and pools the correlations with Rubin's rules on Fisher's z (R
         miceadds::micombine.cor()); with_seed= fixes the random filling.
+
         test_method="bayesian" (two columns) gives the Bayes factor and a 95 % credible interval of the
         correlation instead of a p-value: R BayesFactor::correlationBF() with a stretched beta prior
         whose width prior_width= sets ("medium" 1/3, the default; "wide" 0.577; "ultrawide" 1; or a
         number); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
-        for_each_group_in="class" (two columns) gives one row per group, the group column first, then the columns
-        of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R cor.test() on each
-        group); a group with too few rows is left out with a note.
+
         interval=90 sets the level of the interval of r (95 by default), as on compare_risks; interval_by= still
         chooses how it is found, and the two work together. Pearson: SciPy pearsonr confidence_interval(
         confidence_level=); Spearman and Kendall: R DescTools conf.level =; interval_by="bootstrap": SciPy bootstrap
         confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
         names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
         show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
+
         Two lists, table.find_correlation_between(["height", "weight"], ["marks", "hours"]), give the canonical
         correlation (the field term): the pairs of combinations of the two sets of columns that are most strongly
         correlated, one row per pair with "pair of combinations" (1, 2 ...), "correlation" and "p-value" (statsmodels
         CanCorr and its corr_test(), Wilks' lambda; as R cancor()). Rows with an empty cell are left out with a note.
-        A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
         from .stat_tests import _interval_level, _no_interval

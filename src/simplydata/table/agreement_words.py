@@ -366,8 +366,8 @@ class AgreementWords:
         table = sdata.get_example("clinic")
         table.find_limits_of_agreement("device_a", "device_b")
         Each row is one thing measured both ways. Prints how much the first reads higher or lower
-        on average, and the limits within which 95 % of the differences lie (average difference
-        plus and minus 1.96 standard deviations), each with its interval (R
+        on average, and the limits between which about 95 % of the differences lie if they are
+        bell-shaped (average difference plus and minus 1.96 standard deviations), each with its interval (R
         BlandAltmanLeh::bland.altman.stats(), simplydata[r]), and Lin's concordance correlation (R
         DescTools::CCC()). Whether the limits are close enough is a question for the field, not
         for statistics. chart.draw_difference_dots(first=..., second=...) draws it. Gives back a one-row
