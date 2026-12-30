@@ -108,12 +108,14 @@ def sentence(result, what, show, band):
     word = "correlation" if show == "correlation" else "partial correlation"
     verb, own = ("are", "themselves") if what == "The numbers" else ("is", "itself")  # nums.find_autocorrelation
     text = f"{what} {verb} most like {own} {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
-    clear = bool(result["outside"][best] and values[best] > 0)  # the band is the one the next sentence prints
-    if clear and lags[best] > 1:
-        text += f": a pattern that repeats about every {lags[best]} rows"
-    elif not result["outside"].any():
+    count = int(result["outside"].sum())  # the band is the one the next sentence prints
+    if not count:
         text += ", but no repeating pattern stands out from random noise"
-    count = int(result["outside"].sum())
+    elif not p < 0.05:  # each correlation has its own 95 % band, so one of 20 is often outside in pure noise
+        text += (f", but when {k} {word}s are looked at, one outside the band can come from chance alone" if k > 1
+                 else "")
+    elif result["outside"][best] and values[best] > 0 and lags[best] > 1:
+        text += f": a pattern that repeats about every {lags[best]} rows"
     band_words = (f"+/- {_num(result['half'][0])}" if band == "white noise" else "Bartlett's band, wider further back")
     text += (f". {count} of the {k} {word}s are outside the band expected from random noise ({band_words}). "
              f"Ljung-Box test up to {k} rows back: {_p_clause(p, NOISE)}.")

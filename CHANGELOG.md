@@ -6,6 +6,12 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: fewer false patterns in random noise (2026-12-30)
+
+- `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"
+  only when the Ljung-Box test they print is below 0.05 too. When it is not, they say that one correlation outside the
+  band can come from chance alone when many are looked at. No number changes. Tests: tests/test_time_series.py.
+
 ### Fixed: a repeating pattern in random noise; the statistics book, pages 599 to 797 (2026-12-30)
 
 Only what is said changes; every number is the same as before. Tests: tests/test_time_series.py, tests/test_stats_book.py.
