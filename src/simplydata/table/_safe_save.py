@@ -188,6 +188,24 @@ def note_short_seconds(frame, file_kind):
               "are not in the file; a .csv or .parquet file keeps them.")
 
 
+def note_shortened_numbers(frame, coloured=False):
+    """A web page shows decimals in pandas' own form, about 6 digits after the point (a coloured table: always 6)."""
+    import pandas as pd
+
+    names = []
+    for name, kind in frame.schema.items():
+        if kind.is_float():
+            cells = frame[name].drop_nulls().to_pandas().dropna()
+            shown = (cells.map("{:.6f}".format) if coloured else
+                     cells.to_string(index=False, header=False).splitlines()) if len(cells) else []
+            if (pd.to_numeric(pd.Series(list(shown), dtype=object), errors="coerce").to_numpy(dtype=float)
+                    != cells.to_numpy(dtype=float)).any():
+                names.append(name)
+    if names:
+        print(f"Note: the web page shows the numbers in {_some(names)} shortened; a .csv or .parquet file keeps every "
+              "digit.")
+
+
 def note_dates_as_text(frame, file_kind):
     import narwhals as nw
 

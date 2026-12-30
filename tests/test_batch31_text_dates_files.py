@@ -824,10 +824,17 @@ def test_text_that_becomes_a_formula_in_excel_is_said(fast, tmp_path, capsys):  
 
 
 @pytest.mark.parametrize("fast", ENGINES)
-def test_a_web_page_table_keeps_letters_and_digits(fast, tmp_path):  # S10
-    sdata.table({"n": ["Åse", "अ"], "x": [0.123456789012, 1.0]}, fast=fast).save(tmp_path / "t.html")
-    back = sdata.table(tmp_path / "t.html")
-    assert back.as_pandas().to_dict("list") == {"n": ["Åse", "अ"], "x": [0.123456789012, 1.0]}
+def test_a_web_page_table_keeps_letters_and_says_shortened_numbers(fast, tmp_path, capsys):  # S10
+    df = pd.DataFrame({"n": ["Åse", "अ"], "x": [0.1 + 0.2, 1.0], "y": [0.123456789012, None], "z": [1.5, 1e-9]})
+    sdata.table(df, fast=fast).save(tmp_path / "t.html")
+    said = capsys.readouterr().out
+    assert 'the web page shows the numbers in "x", "y" shortened; a .csv or .parquet file keeps every digit' in said
+    text = (tmp_path / "t.html").read_text(encoding="utf-8")
+    assert text == f'<meta charset="utf-8">\n{df.to_html(index=False)}\n'  # pandas' own number form
+    assert sdata.table(tmp_path / "t.html").get_column("n") == ["Åse", "अ"]
+    capsys.readouterr()
+    sdata.table({"x": [0.25, None, 1e20], "i": [1, 2, 2**60]}, fast=fast).save(tmp_path / "u.html")
+    assert "shortened" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("ending", ["xlsx", "dta"])

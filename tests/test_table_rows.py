@@ -498,6 +498,12 @@ def test_whole_numbers_with_a_gap_become_whole_text(engine):  # S5
     assert [v for v in t.get_column("id") if isinstance(v, str)] == ["1", "3"]
     assert [v for v in t.get_column("x") if isinstance(v, str)] == ["1.5", "2.0"]
     assert t.undo().as_pandas()["id"].dropna().tolist() == [1, 3]
+    for big in (1e20, -1e20, 2.0**63):  # whole, but bigger than a whole number can be: the same text as without a gap
+        gap = _engine_table({"row": [1, 1], "id": [big, None], "x": [1, 1]}, engine)
+        full = _engine_table({"id": [big, big], "x": [1, 1]}, engine).turn_into_text("id").get_column("id")[0]
+        assert float(full) == big and gap.make_copy().turn_into_text("id").get_column("id")[0] == full
+        gap.spread_into_columns(names_from="id", values_from="x")
+        assert gap.get_column_names() == ["row", full, "(empty)"]
 
 
 def test_true_and_false_next_to_an_empty_cell_become_numbers(engine, capsys):  # S6

@@ -26,7 +26,7 @@ names stopped in 0.3.0; old option names, old option values and options given by
   whole numbers is read. Repeated and missing column names are called the same on both engines.
 - Whole numbers with an empty cell become the text "1" and "3", not "1.0" and "3.0". A folder of files keeps 007 in a column
   that is text in one of the files, and group files saved as CSV come back with their kinds.
-- `.html` files keep every digit and say that they are UTF-8, so "Åse" is read as "Åse".
+- `.html` files say that they are UTF-8, so "Åse" is read as "Åse". A note says when the page shows numbers shortened.
 - With `fast=True`, ordered names (low, middle, high) keep their order.
 - `sdata.find_where_smallest()` and `find_where_biggest()` say that a narrow dip or peak would be missed when the formula
   gave one value everywhere.

@@ -26,7 +26,7 @@ import narwhals as nw
 from .. import _zone_clock
 from .._data import load_native
 from ._safe_save import (_some, could_not_save, finished_file, mixed_columns, mixed_words, note_dates_as_text, note_formulas,
-                         note_long_numbers, note_other_formulas, note_short_seconds, write_json)
+                         note_long_numbers, note_other_formulas, note_short_seconds, note_shortened_numbers, write_json)
 from ._same_line import line_run, reminder, where_your_code_is
 from .._errors import (MissingWordError, PickingError, SimplydataError, choice_error, column_error, friendly,
                        missing_word_error, old_word_error, other_name_error, suggest)
@@ -742,6 +742,8 @@ class BaseTable:
             note_short_seconds(self._frame, NO_ZONE_TYPES[kind])
         if kind in ("xml", "html"):
             note_dates_as_text(self._frame, "an XML file" if kind == "xml" else "a web page")
+        if kind == "html":
+            note_shortened_numbers(self._frame, coloured=colour_scale_on is not None)
         if kind in PAPER_TYPES:
             print(f"Saved the table as {path.name}: {len(frame)} rows and {len(frame.columns)} columns (empty cells "
                   "left blank).")
@@ -864,9 +866,9 @@ class BaseTable:
                     print("Note: Stata does not allow some of the column names, so pandas changed them in the file: "
                           + "; ".join(" ".join(line.split()) for line in renamed) + ".")
             else:
-                # pandas to_html, with every digit (its own way is 7), after a line that says how the page is saved:
+                # pandas to_html, with its own number form, after a line that says how the page is saved:
                 # without it a browser and pandas read_html take Åse for Ã…se
-                page = pandas_table.to_html(index=False, float_format=str)
+                page = pandas_table.to_html(index=False)
                 path.write_text(f'<meta charset="utf-8">\n{page}\n', encoding="utf-8", newline="\n")
         except SimplydataError:
             raise
