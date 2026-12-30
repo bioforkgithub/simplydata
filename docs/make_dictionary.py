@@ -6,7 +6,8 @@ Then it lists every simplydata word A to Z, with what it means, a short example,
 the package underneath (read from the tested code of simplydata._underneath where a word has it),
 the names other tools use for it, related words, and the page of the manual where it is explained
 (and the lesson that teaches it). A last part, "Coming from another tool?", lists every name from
-other tools (iloc, groupby, curve_fit, hist ...) and every old name, each pointing to the word.
+other tools (iloc, groupby, curve_fit, hist ...) with what sdata.help says about it, or that
+simplydata has no word for it, and every old name with its new one.
 
 Everything comes from simplydata itself, as for the manual: the words, their
 groups, summaries and examples from simplydata/learn.py, the options from each word's signature,
@@ -25,6 +26,7 @@ older manual than docs/manual/simplydata_manual.tex.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import inspect
 import os
@@ -95,16 +97,17 @@ FAMILIES = [
      lambda w: w.startswith("make_")),
     ("turn_...", "gives the same data in another form: numbers, text, dates, a table, rows into columns",
      lambda w: w.startswith("turn_")),
-    ("show_... and hide_...", "looks at the data, a part of the chart or the help, without changing anything",
+    ("show_... and hide_...", "shows or hides something: rows of the table, a part of the chart, the help",
      lambda w: w.startswith(("show_", "hide_"))),
     ("count_...", "counts rows, values, empty cells or numbers",
      lambda w: w.startswith("count_")),
-    ("find_..._of", "sums up one column in one number (or one number for each group)",
+    ("find_..._of", "works something out from a column: often one number (or one for each group), sometimes a table",
      lambda w: w.startswith("find_") and w.endswith("_of")),
     ("find_... and solve", "works out an answer: an average, a chance, where a formula is smallest, what solves "
      "an equation", lambda w: (w.startswith("find_") and not w.endswith("_of")) or w == "solve"),
-    ("compare_...", "a statistical test: is the difference bigger than chance? It names the test and gives "
-     "the p-value", lambda w: w.startswith("compare_")),
+    ("compare_...", "compares groups, columns, models or forecasts. Most are statistical tests: they name the test "
+     "and give the p-value, how often chance alone would give a difference at least this big",
+     lambda w: w.startswith("compare_")),
     ("check_...", "checks a model, a series or an order before you trust it",
      lambda w: w.startswith("check_")),
     ("fit_...", "finds the line, curve, formula or distribution that best matches the data",
@@ -125,7 +128,8 @@ FRONT = r"""
 \vspace{0.3em}
 {\sffamily\bfseries Learn basic Python, and simplydata takes you from your first table to sound statistics, in plain words, with its results checked against the field's standard tools.\par}
 \vspace{0.3em}
-{\sffamily\small\color{inkgrey} Version @VERSION@ \textbullet{} @WORDS@ words \textbullet{} @OTHERS@ names from other tools
+{\sffamily\small\color{inkgrey} Version @VERSION@ \textbullet{} @WORDS@ words \textbullet{} @OTHERS@ names from other tools:
+@WITHWORD@ lead to a word, @NOWORD@ have none, or none for the whole job, and say so
 \textbullet{} made from the code by \code{docs/make\_dictionary.py}\par}
 \end{titleblock}
 
@@ -138,10 +142,12 @@ each; the entries A to Z after them explain each word in full.
     are the first and the last word on that page, as in a printed dictionary.
   \item \textbf{Read what it means.} One line says what the word does, in the words of
     \code{sdata.help("word")}.
-  \item \textbf{Try the example.} Every example runs as written. Most use a practice table, named
+  \item \textbf{Try the example.} Most examples use a practice table, named
     in brackets after the example: \code{(marks)} means
     \code{table = sdata.table(sdata.get\_example("marks"))} for a table word, or
-    \code{chart = sdata.chart(sdata.get\_example("marks"))} for a chart word.
+    \code{chart = sdata.chart(sdata.get\_example("marks"))} for a chart word. A star, \needsmore{},
+    says that the example needs a line or more before it, such as a second table or a chart step
+    to go on: \code{sdata.help("word")} shows the whole program, ready to run.
   \item \textbf{See what runs underneath.} \textbf{Underneath} names the package that does the work
     (pandas, Polars, NumPy, seaborn, SciPy, R ...). Where the manual has a grey box ``The same
     underneath'', the line is read from its tested code, and the box shows the full code.
@@ -153,14 +159,18 @@ Some words belong to more than one thing: \code{save} saves a chart, a table or 
 the word has one entry with a part for each, marked
 \kind{chart}, \kind{table}, \kind{numbers} and so on:
 \begin{center}\small
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}@{}}
 \kind{sdata} \code{sdata.chart(...)} & called on simplydata itself\\
 \kind{table} \code{table.keep\_rows\_where(...)} & a step on a table\\
 \kind{chart} \code{chart.draw\_bars(...)} & a step on a chart\\
 \kind{option} \code{show="median"} & an option inside a chart step\\
 \kind{numbers} \code{numbers.find\_average()} & a step on numbers: \code{numbers = sdata.number\_list([12, 15, 9])}\\
-\kind{grid} \code{grid.get\_row(1)} & a step on a grid: \code{grid = sdata.number\_grid([[3, 5], [8, 6]])}\\
-\kind{distribution} \code{distribution.find\_chance\_that\_value(is\_above=60)} & a step on a distribution: \code{distribution = sdata.distribution("normal")}\\
+\kind{grid} \code{grid.get\_row(0)} & a step on a grid: \code{grid = sdata.number\_grid([[3, 5, 2], [8, 6, 4]])}\\
+\kind{block} \code{block.find\_shape()} & a step on a block, numbers in three directions or more: \code{block = sdata.number\_block(of\_shape=(24, 8, 12), filled\_with=0.5, directions\_named=["hour", "row", "column"])}\\
+\kind{distribution} \code{distribution.find\_chance\_that\_value(is\_above=60)} & a step on a distribution: \code{distribution = sdata.distribution("normal", average=50, standard\_deviation=10)}\\
+\kind{system} \code{system.find\_step\_response()} & a step on a system: \code{system = sdata.system("1 / (s**2 + 2*s + 5)")}\\
+\kind{formula} \code{formula.make\_simpler()} & a step on a formula: \code{formula = sdata.formula("(x + 2)**2 - 4")}\\
+\kind{curve} \code{curve.find\_value\_at(12)} & a step on a curve: \code{curve = sdata.curve\_through\_points(x=[0, 5, 10, 20, 30, 40], y=[8.1, 7.9, 6.2, 5.0, 4.4, 4.6])}\\
 \end{tabular}
 \end{center}
 Know the name from pandas, R, NumPy or matplotlib (\code{groupby}, \code{iloc}, \code{hist},
@@ -183,8 +193,8 @@ should do, then the details: \code{table.keep\_rows\_where("marks", is\_above=50
   \item \textbf{One option name means one thing everywhere}: \code{for\_each\_group\_in=} (a result for each
     group of a table), \code{in\_each="row"} (a result for each row of a grid), conditions start with \code{is\_} (\code{is\_above=}, \code{is\_between=[low, high]}),
     \code{colour=}, \code{from\_column=}.
-  \item \textbf{Counting starts at 1}, as people count: \code{numbers.get\_number\_at(1)} is the first number,
-    \code{grid.get\_row(1)} the top row.
+  \item \textbf{Positions count from 0}, as in Python: \code{numbers.get\_number\_at(0)} is the first number,
+    \code{grid.get\_row(0)} the top row.
   \item \textbf{Every change can be taken back} with \code{undo()}.
 \end{itemize}
 """
@@ -263,9 +273,16 @@ def entries() -> dict[str, list[str]]:
 
 def sort_key(word: str) -> tuple:
     """Dictionary order: an underscore counts as a space (fit_line before fitdist), and a name
-    written with its object in front (table.count) goes under its own first letter."""
-    plain = word.rpartition(".")[2].lower().strip("=")
-    return (plain.replace("_", " "), word)
+    written with its object in front (table.count, np.mean) goes under its own first letter."""
+    return (own_name(word).lower().strip("=").replace("_", " "), word)
+
+
+def own_name(word: str) -> str:
+    """The name without the object or package in front: np.strings.add -> add. A name whose dot is its own
+    (R's chisq.test) stays whole."""
+    fronts = {*WRITTEN.values(), *WRITTEN, *SHOWN_WITH_SPACE.values(), *NUMBER_SPACES.values()}
+    cut = max((len(f) + 1 for f in fronts if word.startswith(f + ".")), default=0)
+    return word[cut:]
 
 
 # a word whose result a pointer goes on with ('grid.get_part("diagonal").find_total()'): the kind of that result
@@ -293,13 +310,17 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "numbers.round_to": "nums"}
 
 
+@functools.lru_cache(maxsize=None)  # the same pointers are read many times; no caller changes the list
 def _calls(written: str) -> list[str]:
     """The words a pointer names: 'sdata.distribution("normal").find_chance_that_value(is_below=60)' -> ["dist.find_chance_that_value"]."""
-    found = []
+    found, inside = [], 0
     for m in re.finditer(r"(?<![\w.)])(sdata|table|chart|numbers|nums|grid|block|distribution|dist|formula)\.(\w+)\(",
                          written):
+        if m.start() < inside:  # in the brackets of the call before: a value (how_many=numbers.count()), not the word
+            continue
         base = f"{m.group(1)}.{m.group(2)}"
         end = make_manual._balanced(written, m.end() - 1, "(", ")")
+        inside = end or 0
         name = base
         chained = re.match(r"\.(\w+)\(", written[end:]) if end else None
         if chained:
@@ -318,32 +339,58 @@ def _calls(written: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def other_names() -> dict[str, list[str]]:
-    """{name from another tool: [keys of the simplydata words it points to]}, A to Z.
+# the words that only hand the data to the package underneath
+HAND_OVERS = {"table.as_pandas", "table.as_polars", "nums.as_numpy", "grid.as_numpy", "block.as_numpy",
+              "formula.as_sympy", "grid.as_sympy", "chart.as_matplotlib"}
+NO_WORD = ("; left to the library on purpose", "; coming later in simplydata", "; coming with the networks phase",
+           "simplydata has no word", "simplydata does not give it")
+
+
+def has_word(name: str, written: str) -> bool:
+    """False for a name whose job no simplydata word does: its pointer hands the data to the package underneath, or
+    says that the job is left to it. (to_pandas and its kin are done by the hand-over itself.)"""
+    if any(note in written for note in NO_WORD):
+        return False
+    return _calls(written)[0] not in HAND_OVERS or name.startswith(("to_", "as_"))
+
+
+def other_names() -> dict[str, list[tuple[str, str, str]]]:
+    """{name from another tool: [(the kind of its list, the name in that list, what sdata.help says)]}, A to Z.
 
     A name that is also a simplydata word is written with its object in front ("table.table",
     "sdata.put_in_rows_and_columns"), so it is not mistaken for the simplydata word. A name from a namespace of
-    pandas and Polars is always written with it ("str.replace", "dt.year", "groupby.filter").
+    pandas and Polars is always written with it ("str.replace", "dt.year", "groupby.filter"). One-word old names of
+    simplydata (heatmap, pie, density) stand here too: they are what people bring from other tools.
     """
     words = set(entries()) | {a for names in learn._aliases().values() for a in names}
-    found: dict[str, list[str]] = {}
+    found: dict[str, list[tuple[str, str, str]]] = {}
     for kind in OTHER_NAMES:
         for name, written in OTHER_NAMES[kind].items():
-            keys = _calls(written)
-            assert keys, f"the other name {name} points to no word"
+            assert _calls(written), f"the other name {name} points to no word"
             if kind in SHOWN_WITH_SPACE or kind in NUMBER_SPACES:  # np.mean, linalg.solve, sympy.diff, list.sum
                 shown = f"{SHOWN_WITH_SPACE.get(kind) or NUMBER_SPACES[kind]}.{name}"
             else:
                 shown = f"{WRITTEN[kind]}.{name}" if name in words else name
-            found.setdefault(shown, [])
-            found[shown] += [k for k in keys if k not in found[shown]]
+            if all(written != w for _, _, w in found.setdefault(shown, [])):
+                found[shown].append((kind, name, written))
+    for old, new, keys in old_names():  # heatmap, pie, density: an old name of ours that other tools use today
+        if new is None and "_" not in old:
+            for key in (k for k in keys if _calls(learn._call_form(k))):  # a word of a table, chart or number
+                found.setdefault(old, []).append((learn._kind(key), old, learn._call_form(key)))
     return {n: found[n] for n in sorted(found, key=sort_key)}
 
 
+def names_without_word() -> set[str]:
+    """The names from other tools that no simplydata word answers."""
+    return {shown for shown, pointers in other_names().items()
+            if not any(has_word(name, written) for _, name, written in pointers)}
+
+
 def other_names_of() -> dict[str, list[str]]:
-    """{key: [names other tools use for it]}: the other names turned round."""
+    """{key: [names other tools use for it]}: the other names turned round (only names the word answers)."""
     turned: dict[str, list[str]] = {}
-    for shown, keys in other_names().items():
+    for shown, pointers in other_names().items():
+        keys = [key for _, name, written in pointers if has_word(name, written) for key in _calls(written)]
         space, _, name = shown.rpartition(".")
         if space in SHOWN_WITH_SPACE.values() or space in NUMBER_SPACES.values():  # str.replace stays str.replace
             name = shown
@@ -408,6 +455,44 @@ def main_options(key: str) -> str:
     return shown
 
 
+# What the first pages define for all examples (FRONT and GLANCE print these lines), by kind of word.
+GIVEN = {"numbers": "numbers = sdata.number_list([12, 15, 9, 20, 14])",
+         "grid": "grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])",
+         "block": 'block = sdata.number_block(of_shape=(24, 8, 12), filled_with=0.5, directions_named=["hour", "row", '
+                  '"column"])',
+         "dist": 'distribution = sdata.distribution("normal", average=50, standard_deviation=10)',
+         "system": 'system = sdata.system("1 / (s**2 + 2*s + 5)")',
+         "formula": 'formula = sdata.formula("(x + 2)**2 - 4")',
+         "curve": "curve = sdata.curve_through_points(x=[0, 5, 10, 20, 30, 40], y=[8.1, 7.9, 6.2, 5.0, 4.4, 4.6])"}
+# the lines that make the practice table in brackets, or a chart of it
+_PRACTICE = re.compile(r'import simplydata as sdata|\w+ = sdata\.get_example\("\w+"\)|(?:#.*)?'
+                       r'|(?:table|chart) = sdata\.(?:table|chart)\((?:sdata\.get_example\("\w+"\)|\w+)\)')
+
+
+def given_lines(key: str) -> list[str]:
+    """The lines a reader types first for an example without a star: what the first pages say."""
+    kind, table = learn._kind(key), learn._example_table(key)
+    if kind in GIVEN:
+        return [GIVEN[kind]]
+    maker = {"table": "table", "chart": "chart", "option": "chart"}.get(kind)
+    return [f'{maker} = sdata.{maker}(sdata.get_example("{table}"))'] if maker and table else []
+
+
+def lines_before(key: str) -> list[str]:
+    """The lines sdata.help's program has before the word itself (the same lines the tests run before the example)."""
+    lines = learn.HELP_EXAMPLES[key].splitlines()
+    word, prefixes = learn._word(key), learn._prefixes(key)
+    at = next(i for i, line in enumerate(lines)
+              if (key in line if key in learn.OPTIONS else learn._find_call(line, word, prefixes)))
+    return lines[:at]
+
+
+def needs_lines_before(key: str) -> bool:
+    """True when the example needs more than the practice table, numbers, grid or system of the first pages."""
+    given = GIVEN.get(learn._kind(key))
+    return any(line != given and not _PRACTICE.fullmatch(line) for line in map(str.strip, lines_before(key)))
+
+
 def see_also(key: str) -> list[str]:
     """Related headwords: the other words of its group, the ones of the same family first."""
     own = headword(key)
@@ -439,6 +524,8 @@ def _sense(key: str, pages, turned, lessons) -> str:
     table = learn._example_table(key)
     if table:
         example += f" \\practice{{{esc(table)}}}"
+    if needs_lines_before(key):
+        example += r" \needsmore{}"
     out.append(f"\\eg{{{example}}}")
     options = main_options(key)
     if options:
@@ -462,7 +549,7 @@ def _sense(key: str, pages, turned, lessons) -> str:
 
 
 def _letter(word: str) -> str:
-    return word.rpartition(".")[2].lstrip("_")[0].upper()
+    return own_name(word).lstrip("_")[0].upper()
 
 
 def _words_part(pages) -> str:
@@ -488,28 +575,60 @@ def _words_part(pages) -> str:
     return "\n".join(out)
 
 
+def _entry(key: str) -> str:
+    """The key whose entry and manual page a word has: a grid summary (grid.find_total) shares those of the number
+    word (nums.find_total)."""
+    return key if key in learn._all_keys() else "nums." + key.partition(".")[2]
+
+
+def _page(key: str, pages) -> str:
+    return manual_page(make_manual.label(_entry(key)), pages)
+
+
 def _target(key: str, pages) -> str:
-    """A word as it is written, linked to its entry, and its manual page. A grid summary (grid.find_total)
-    shares the entry and the page of the number word (nums.find_total)."""
-    entry = key if key in learn._all_keys() else "nums." + key.partition(".")[2]
-    return (f"\\hyperref[{dict_label(headword(entry))}]{{{code(learn._call_form(key))}}}, "
-            f"{manual_page(make_manual.label(entry), pages)}")
+    """A word as it is written, linked to its entry, and its manual page."""
+    return f"\\hyperref[{dict_label(headword(_entry(key)))}]{{{code(learn._call_form(key))}}}, {_page(key, pages)}"
+
+
+def _pointer(name: str, written: str, pages) -> str:
+    """What the last part says about a name: the whole text of sdata.help, so that options and warnings stay, with the
+    manual pages; or, for a name without a word, that there is none and how the data goes to the package."""
+    keys = _calls(written)
+    if not has_word(name, written) and keys[0] in HAND_OVERS:
+        return (f"{{\\itshape no simplydata word}}; {code(learn._call_form(keys[0]))} hands the data to the package "
+                f"underneath, {_page(keys[0], pages)}")
+    call = make_manual._balanced(written, written.index("("), "(", ")") == len(written)
+    text = f"\\hyperref[{dict_label(headword(_entry(keys[0])))}]{{{code(written)}}}" if call and len(keys) == 1 \
+        else f"{{\\footnotesize {rich(written)}}}"
+    none = "" if has_word(name, written) else "{\\itshape no simplydata word for all of it}: "
+    return f"{none}{text}, " + ", ".join(dict.fromkeys(_page(k, pages) for k in keys))
 
 
 def _others_part(pages) -> str:
+    names, without = other_names(), names_without_word()
     out = [r"\clearpage\section*{Coming from another tool?}\label{other:names}",
-           "Names from pandas, Polars, R, NumPy, SciPy, matplotlib and seaborn, and everyday maths words. "
+           "Names from pandas, Polars, R, NumPy, SciPy, statsmodels, matplotlib and seaborn, and everyday maths words. "
            "In simplydata they never run: " + code('sdata.help("groupby")') + " (or typing "
-           + code("table.groupby()") + ") points to the simplydata word. Here each name points to the word "
-           "and the manual page that explains it. A name that is also a simplydata word is written with "
+           + code("table.groupby()") + ") says the same as this list. "
+           f"{len(names) - len(without)} of these {len(names)} names lead to a simplydata word, with the page of the "
+           "manual that explains it. Read the whole line: it says which options are needed, and where the word does "
+           f"the job in another way. The other {len(without)} have no simplydata word, or none for the whole job, and the "
+           "line says so; "
+           + code('sdata.help("name")') + " then shows how to do the job in the package itself. "
+           "The column names in the examples are ours: write your own. A name of a package is filed under the name "
+           "itself, " + code("np.mean") + " under M, and an R name under its first letter, " + code("chisq.test")
+           + " under C. A name that is also a simplydata word is written with "
            "its object in front, such as " + code("table.table") + ".",
            r"\begin{dictcolumns}"]
     letter = None
-    for name, keys in other_names().items():
-        if _letter(name) != letter:
-            letter = _letter(name)
+    for shown, pointers in names.items():
+        if _letter(shown) != letter:
+            letter = _letter(shown)
             out.append(f"\\letterhead{{{letter}}}")
-        out.append(f"\\othername{{{esc(name)}}}{{{'; '.join(_target(k, pages) for k in keys)}}}")
+        texts = [_pointer(name, written, pages) for _, name, written in pointers]
+        if len(texts) > 1:  # one name, several things: say which
+            texts = [f"\\kind{{{WRITTEN.get(kind, kind)}}} {text}" for (kind, _, _), text in zip(pointers, texts)]
+        out.append(f"\\othername{{{esc(shown)}}}{{{'; '.join(texts)}}}")
     out.append(r"\end{dictcolumns}")
     out.append(r"\section*{Old names}\label{old:names}")
     out.append("Words and options that were renamed. An old word name stops with a message that gives the new "
@@ -545,15 +664,16 @@ numbers.keep_each_number_that(is_above=10) # words change the numbers (undo() ta
 numbers.find_average()
 grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
 \end{verbatim}}
-Every example runs as written on the practice table in brackets after it: \code{(weather)} means
+An example uses the practice table in brackets after it: \code{(weather)} means
 \code{weather = sdata.get\_example("weather")}, then \code{chart = sdata.chart(weather)} for a chart
 word or \code{table = sdata.table(weather)} for a table word. Number words use
 \code{numbers = sdata.number\_list([12, 15, 9, 20, 14])}, grid words
 \code{grid = sdata.number\_grid([[3, 5, 2], [8, 6, 4]])} and system words
-\code{system = sdata.system("1 / (s**2 + 2*s + 5)")}. Steps such as \code{fit\_line} or
+\code{system = sdata.system("1 / (s**2 + 2*s + 5)")}. An example with a star, \needsmore{}, needs a line or
+more before it: steps such as \code{fit\_line} or
 \code{write\_title\_on\_top} go after a chart step such as \code{chart.draw\_dots(...)}, and \code{a},
 \code{b} in \code{sdata.put\_side\_by\_side(a, b)} are charts you made first. Each word is a link to its
-entry, and \code{sdata.help("word")} shows its example ready to run.
+entry, and \code{sdata.help("word")} shows the whole program, ready to run.
 """
 
 
@@ -576,6 +696,8 @@ def _glance_part() -> str:
             table = learn._example_table(key)
             if table:
                 example += f" \\practice{{{esc(table)}}}"
+            if needs_lines_before(key):
+                example += r" \needsmore{}"
             out.append(f"\\glanceword{{{word}}}{{{example}}}{{{rich(learn._summary(key))}}}")
     out.append(r"\end{glancetable}")
     return "\n".join(out)
@@ -656,6 +778,7 @@ PREAMBLE = r"""
 \newcommand{\means}[1]{\noindent#1\par}
 \newcommand{\eg}[1]{\noindent\hangindent=1em{\small\color{inkgrey}e.g.}\enspace{\small#1}\par}
 \newenvironment{dictcolumns}{\begin{multicols}{2}\raggedright\setlength{\parskip}{0.15em}}{\end{multicols}}
+\newcommand{\needsmore}{{\color{brand}$\star$}}
 \newcommand{\practice}[1]{{\small\color{inkgrey}(#1)}}
 \newcommand{\field}[2]{\noindent\hangindent=1em{\sffamily\footnotesize\bfseries\color{inkgrey}#1}\enspace{\small#2}\par}
 \newcommand{\where}[1]{\noindent\hangindent=1em{\sffamily\footnotesize\bfseries\color{brand}#1}\par}
@@ -695,9 +818,11 @@ HEADER = """\
 
 def make(pages: dict[str, tuple[str, str]], fingerprint: str) -> str:
     """The whole dictionary as LaTeX text, with the manual's page numbers in pages."""
+    names, without = len(other_names()), len(names_without_word())
     front = (FRONT.strip().replace("@VERSION@", esc(simplydata.__version__))
              .replace("@WORDS@", str(len(learn._all_keys())))
-             .replace("@OTHERS@", str(len(other_names())))
+             .replace("@OTHERS@", str(names)).replace("@WITHWORD@", str(names - without))
+             .replace("@NOWORD@", str(without))
              .replace("@MANUALCODE@", code(MANUAL_PDF_NAME)).replace("@MANUAL@", MANUAL_PDF_NAME))
     body = [
         HEADER.replace("@FINGERPRINT@", fingerprint),

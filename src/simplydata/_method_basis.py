@@ -8842,7 +8842,7 @@ BASIS["table.compare_spreads_of same_within="] = _b(
 BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
     "The first whole number whose power (statsmodels power_binom_tost) reaches power=, because statsmodels has no "
     'solver for this power; test_method="z" uses power_ztost_prop.',
-    'test_method="z" for the quick formula, when you will use p_value_by="formula".',
+    'test_method="z" for the quick formula, when you will use compare_percent_to(p_value_by="formula").',
     "The number belongs to the exact test that compare_percent_to(same_within=) uses. The power of an exact test "
     "goes up and down a little as rows are added, so a slightly larger number can fall just below power=. Taking the "
     "first number is simplydata's own rule; add some rows to be safe.",

@@ -654,6 +654,53 @@ def test_dictionary_lists_every_other_name_and_old_name():
         assert old in listed, old
 
 
+def test_the_dictionary_says_it_when_a_name_has_no_word():
+    """MarkovRegression, NominalGEE and 600 more were listed as if a simplydata word did their job."""
+    dictionary = _make_dictionary()
+    without, names = dictionary.names_without_word(), dictionary.other_names()
+    for name in ("MarkovRegression", "NominalGEE", "kriging", "read_pickle", "delete_iceberg", "np.logical_xor"):
+        assert name in without, name
+    for name in ("groupby", "iloc", "hist", "chisq.test", "rank", "to_pandas", "heatmap", "pie", "density"):
+        assert name in names and name not in without, name
+    part = dictionary._others_part(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8")))
+    for line in part.split(r"\section*{Old names}")[0].splitlines():
+        shown = re.match(r"\\othername\{(.*?)\}\{", line)
+        if shown and shown.group(1).replace("\\_", "_") in without:
+            assert "no simplydata word" in line, line
+    front = dictionary.make(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8")), "0")
+    counts = re.search(r"(\d+) names from other tools:\n(\d+) lead to a word, (\d+) have none", front).groups()
+    assert list(map(int, counts)) == [len(names), len(names) - len(without), len(without)]
+
+
+def test_the_dictionary_keeps_the_options_a_translation_needs():
+    """rank was printed as add_rank_column() alone, which counts from the other end."""
+    dictionary = _make_dictionary()
+    lines = {m.group(1): line for line in dictionary._others_part(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8"))).splitlines()
+             if (m := re.match(r"\\othername\{(.*?)\}\{", line))}
+    assert "biggest\\_first=False" in lines["rank"].replace(r"\allowbreak{}", "")
+    assert "sideways=True" in lines["barh"].replace(r"\allowbreak{}", "")
+    assert "numbers.count" not in lines["rng.shuffle"].split("how")[0]
+
+
+def test_an_r_name_is_filed_under_its_own_first_letter():
+    dictionary = _make_dictionary()
+    for name, letter in (("chisq.test", "C"), ("wilcox.test", "W"), ("epi.2by2", "E"), ("all.equal", "A"),
+                         ("np.mean", "M"), ("str.replace", "R"), ("np.strings.add", "A")):
+        assert dictionary._letter(name) == letter, name
+
+
+def _examples_without_a_star():
+    dictionary = _make_dictionary()
+    return [key for key in learn._all_keys() if key not in learn.OPTIONS and not dictionary.needs_lines_before(key)]
+
+
+@pytest.mark.parametrize("key", _examples_without_a_star())
+def test_a_dictionary_example_without_a_star_runs_with_what_the_first_pages_give(key, tmp_path, monkeypatch):
+    """The book said that every example runs as written; about 25 used a table or a grid it never made."""
+    lines = ["import simplydata as sdata", *_make_dictionary().given_lines(key), learn._short_example(key)]
+    _run("\n".join(lines), tmp_path, monkeypatch)
+
+
 @pytest.mark.parametrize("text, expected", [
     ("50 % & $5 #1 {a} ~ ^ \\ _", r"50 \% \& \$5 \#1 \{a\} \textasciitilde{} \textasciicircum{} \textbackslash{} \_"),
     ("20 °C, R²", r"20 \textdegree{}C, R\textsuperscript{2}"),

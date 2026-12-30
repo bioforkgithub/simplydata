@@ -176,9 +176,9 @@ def _cases(Case):
                  f <- geepack::geeglm(y ~ age + smoke, id = id, family = binomial, corstr = "exchangeable")
                  s <- summary(f)$coefficients
                  list(age = s["age", "Estimate"], smoke = s["smoke", "Estimate"], `smoke SE` = s["smoke", "Std.err"])
-             """, r_packages=("geepack",), r_tolerance=1e-3,
+             """, r_packages=("geepack",), r_tolerance=1e-6,
              note="statsmodels and geepack estimate the working correlation in slightly different ways, so they "
-                  "agree to about 4 digits."),
+                  "agree to about 6 digits."),
         Case("table.explain", 'within_groups="in time order": wheeze of 537 children at ages 7 to 10 from age and '
                               "the mother's smoking, neighbouring ages more alike (AR-1 GEE)", "ohio (geepack)",
              "real data", option='within_groups="in time order"', ours_r=("geepack",),

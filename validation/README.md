@@ -31,16 +31,19 @@ with Python 3.11 to 3.13 for every change.
    - the **published answer**: certified values from the NIST Statistical Reference Datasets, or the
      numbers printed in the paper (allowing for their printed rounding);
    - the **parent package** called directly, at a tight tolerance;
-   - **R**, as an independent second calculation, where R is installed.
+   - **R**, where R is installed. For most words this is a separate second calculation. Some words run an R
+     package themselves; when the reference is that same R package, it is not.
+
+   The report marks each reference that is *the same package, called directly*. Such a check shows that
+   simplydata gives the package the right data and settings and reads its answer rightly. It does not show
+   that the package is right; only a published answer or another program can tell that.
 
    NIST certified values are compared by the log relative error (LRE): the number of significant digits
    that agree. A word must match at least 9 digits; for the nonlinear (curve) problems, at least 6, the
    level at which statistical software is judged on them (McCullough 1999).
    In these cases, made-up data are used only for edge cases that no real dataset tests (empty cells, no
-   rows left, an exact line) and for three examples of the statistics book on practice tables (centring a
-   column within groups, a bootstrap test of two small fields, and a test of two effects with errors that
-   allow for schools): 6 of the 1866 cases, each labelled
-   *made-up* in the report.
+   rows left, an exact line) and for examples of the statistics book on practice tables (such as a
+   bootstrap test of two small fields): 6 of the 1866 cases, each labelled *made-up* in the report.
    Words that take no data at all (a system, a wave, a window shape) are checked against the answer
    worked out by hand from their formula; the report labels them *closed form*.
 
@@ -48,37 +51,56 @@ with Python 3.11 to 3.13 for every change.
    no random numbers; the NIST digits above, or the same method run to convergence, for an iterative fit;
    and for Monte Carlo answers either the same seed (then they must agree exactly) or, against another
    random number generator or an exact limit, 4 Monte Carlo standard errors, worked out for that check
-   (the tolerance "4 mcse"). A number that falls a little short of its tolerance for a stated reason that is
-   a limit of precision (for example the NIST Wampler polynomials, below) is listed as an *explained
-   difference*, with its reason, and counted apart from the passes and the failures.
+   (the tolerance "4 mcse"). A number that falls short of its tolerance for a stated reason is listed as an
+   *explained difference*, with its reason, and counted apart from the passes and the failures. There are
+   three kinds: a limit of precision (the NIST Wampler polynomials, below, which must still agree to 7
+   digits, or the check fails), another copy of the time-zone data in R, and a rule on which statsmodels and
+   R differ. In the last two, R must give simplydata's number when it works by simplydata's rule, or the
+   check fails.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1622
-   entries, counting the options that change what a word calls), the manual shows the same job written in
+2. **The same underneath** (`src/simplydata/_underneath/`). For 742 of simplydata's 772 words (1622 entries,
+   counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
    it says it makes; they are not checks against an independent answer, and 906 of the 1622 run on made-up
    practice tables (all practice tables are made up; 716 need no table). The report counts them together with the cases of
-   part 1, so its total number of checks mixes both kinds.
+   part 1, so its total number of checks mixes both kinds. A box that has nothing to compare (help, undo) is run
+   but not counted.
 
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for
    example Welch's t-test where SciPy's `ttest_ind` assumes equal spreads, or 10 histogram bins), the report lists it, so a difference is never hidden.
 
-The study now has 1866 cases on 130 datasets (115 with a published or certified answer, 1587 compared with the
-parent package and R, 6 made-up cases). The other 158 are closed-form checks: the exact answer is known from
+The study now has 1866 cases on 130 datasets: 115 with a published or certified answer, 1587 compared with the
+parent package and R, 6 made-up cases and 158 closed-form checks, where the exact answer is known from
 mathematics itself (a table of Laplace transforms, an OEIS sequence, the definition of a function).
+The number of cases says more than the number of checks: one check is one number, so a case that reshapes a table
+counts every cell, and 20 cases give more than half of all the numbers.
 The "datasets" include published sources that hold no data (power
 manuals, design tables, worked examples): 29 of the 1587 are simulation and formula checks against R that use no data at
 all; the other 1558 run on real data. A word passes when it agrees with the reference to the stated, justified
 tolerance. They cover 717 words, or 1603 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
+### What this study does not show
+
+- **That the packages underneath are right.** Where the reference is the package simplydata runs, agreement repeats
+  the package's own faults. The study found one: statsmodels swaps the two degrees of freedom in the p-value of its
+  Goldfeld-Quandt test, which shows when the two halves of the data differ in size. simplydata corrects it, so there
+  it differs from statsmodels and agrees with R. Others may be left where no second program was compared.
+- **That every option is checked.** A word counts as compared when it has one case or one box. Many options have a
+  case of their own (below), many others have none.
+- **That a method suits your data.** The study checks the numbers, not the choice of the test or the model.
+- **An outside opinion.** The cases were written by the makers of simplydata, not by an independent reviewer.
+- **Every computer.** The committed report is one run on Linux. The same checks run on Windows, macOS and Linux for
+  every change, but only that one report is kept.
+- **Pictures as you see them.** Charts are compared by the numbers they draw, not by how they look.
+
 ### Which words are compared, and where
 
-Counted on 2026-12-13: simplydata has 766 words (and 2 options listed as words, `show=` and `error=`). 736 of them
-have a same-underneath box (part 2), and most of those also have a case here (part 1). Of the 766:
+simplydata has 772 words (and 2 options listed as words, `show=` and `error=`). Of the 772:
 
-- **709 are compared with a reference here**: a case (part 1), or a box that compares a number, a table or a drawn
+- **715 are compared with a reference here**: a case (part 1), or a box that compares a number, a table or a drawn
   chart with the package underneath.
 - **27 are run but have nothing to compare**: the help and learning words (`sdata.help`, `sdata.show_all_words`,
   `sdata.show_lesson`, the 30-day words ...), the steps words (`undo` of tables, numbers, charts and formulas;
@@ -95,7 +117,8 @@ have a same-underneath box (part 2), and most of those also have a case here (pa
   `numbers.turn_into_z_scores`, `table.add_columns_from`, `table.remove_biggest_rows`,
   `table.remove_smallest_rows`, `table.run`, `table.turn_into_lengths_of_time` and `table.turn_into_yes_or_no`.
 
-The README gives the compared and run counts as they are now, counted again from this report with every change.
+These counts, and those of the README, are counted again from the code and the report with every change. The words named
+in the last point were listed on 2026-12-13.
 
 The separate test study (the notebooks of `simplydata_tests`; its sixth pass, counted on 2026-12-13 with simplydata
 0.3.0: 28,201 comparisons, each difference explained) compares many of these words a second time, on other

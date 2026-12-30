@@ -349,7 +349,7 @@ jobs:
           {
             echo "## Rebuild of $BRANCH at ${{ needs.plan.outputs.sha }}"
             echo; echo '```'
-            grep -o '\*\*[0-9][0-9]* checks passed.*skipped\*\*' validation/report.md | head -1 || true
+            grep -o '\*\*[0-9][0-9]* cases, .*skipped\*\*' validation/report.md | head -1 || true
             python validation/count_reduction.py
             echo '```'
             echo; echo "Changed files: $(wc -l < "$RUNNER_TEMP/out/changed.txt")"

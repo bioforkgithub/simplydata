@@ -386,7 +386,8 @@ NEEDS_PREP = {
     'compare_counts_of("result"': 'a "result" column, made with add_group_column first',
     'explain("case", using=["smoker"]': "a matched case-control table (R survival::infert or your own)",
     'explain("germinated"': "seed germination counts (R's orobanche data)",
-    'compare_before_and_after("Maths", "Science")': "the marks spread into one column per subject first",
+    'compare_before_and_after("Maths", "Science"': "the marks spread into one column per subject first (the forms "
+                                                    "with an option run in test_names_do_the_same_job.py)",
     'compare_matched_columns("week_0"': "a pain score in one column per week",
     'compare_correlations("hours", "marks"': "one subject kept first (one row per child)",
     'compare_each_pair_of("pain"': "a pain score for each patient and week",

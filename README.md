@@ -279,7 +279,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **772 words (commands) in 67 groups, with 693 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
-91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), checked by 51749 reliability checks.** Every word hands the work to
+91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), 715 of the words compared in a public reliability study of 1866 cases.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]`, `[venn]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -300,9 +300,10 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 715 of the
-772 words with the package underneath, and with R where R has the method (51749 checks). 27 more words are run there
+772 words with the package underneath, and with R where R has the method (1866 cases). 27 more words are run there
 but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
-counts are made again from the code and the report with every change.
+counts are made again from the code and the report with every change. A checked word is not a promise:
+[what the study does not show](https://github.com/bioforkgithub/simplydata/blob/main/validation/README.md#what-this-study-does-not-show) says where its limits are.
 
 The separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) compares simplydata
@@ -543,20 +544,21 @@ simplydata does not implement statistical methods itself. Every calculation is d
 established, peer-reviewed packages: Python packages (SciPy, statsmodels, pandas, NumPy and
 others), and R packages through rpy2 where Python has none. simplydata translates simple words
 into those calls, with the right settings, and says in the result which method was used. What we
-test is that translation: each answer is checked against the package underneath and against R.
+test is that translation: answers are checked against the package underneath, and against R where R has the method.
 
 ### How we check simplydata
 
 The [reliability report](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) runs simplydata words on real, published data (NIST
 certified values, Student's sleep data, Anscombe's quartet ...) and compares each answer with the
 published one, with the package underneath called directly, and with R. It lists the tolerance of
-every check, the package versions it ran with, and every setting where simplydata's default differs
+every check, whether the reference is a separate program or the same package called directly, the package versions
+it ran with, and every setting where simplydata's default differs
 from the package's own. A check passes when the word agrees with the reference to the stated, justified
 tolerance: about 1e-9 for calculations without iteration, the certified digits or the same method run to
 convergence for iterative fits, and the same seed or 4 Monte Carlo standard errors for simulations. The
-report's total also counts the "same underneath" checks, which show that a word makes the call it says it
+report's number of checks also counts the "same underneath" checks, which show that a word makes the call it says it
 makes; most of those run on the made-up practice tables, while the study's cases use real or published data
-(5 of them are made-up: three edge cases and two examples of the statistics book; a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
+(6 of the 1866 are made-up: edge cases and examples of the statistics book; a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
 ([how it works and the datasets](https://github.com/bioforkgithub/simplydata/blob/main/validation/README.md)). For the words that have it, the manual also
 shows the same job written in the package underneath, in a grey box that a test runs and checks.
 
