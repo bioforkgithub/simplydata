@@ -50,10 +50,11 @@ def test_security_names_every_temporary_file_the_source_makes():
 
 def test_the_privacy_pages_name_the_temporary_files_of_the_packages_underneath():
     security, readme = _one_line(_text("SECURITY.md")), _one_line(_text("README.md"))
-    for words in ("openpyxl", "DuckDB", "R keeps a session folder", "simplydata does not delete this file"):
+    for words in ("openpyxl", "`.simplydata-`", "DuckDB", "R keeps a session folder",
+                  "simplydata does not delete this file"):
         assert words in security
-    for words in ("does not delete it", "while an Excel file is saved", "an SPSS file read from a web address",
-                  "SQL query too big for the memory", "R's own session folder"):
+    for words in ("does not delete it", "`.simplydata-...`", "while an Excel file is saved",
+                  "an SPSS file read from a web address", "SQL query too big for the memory", "R's own session folder"):
         assert words in readme
     assert "The one exception holds no data" not in security
     assert "Temporary files are deleted at once" not in readme

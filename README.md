@@ -520,8 +520,9 @@ data" at the top of this page means the promises below, and automatic tests chec
   learning days in `.simplydata/progress.json` in your home folder (no data).
 - **A few jobs put a file with your data in a temporary place.** `chart.show_in_web_page()` in a script writes the page
   to your computer's temporary folder and does not delete it: it prints where the file is, so that you can. Others are
-  deleted when the job is done: a copy of the sheet while an Excel file is saved, an SPSS file read from a web address,
-  parts of an SQL query too big for the memory, and R's own session folder when Python ends.
+  deleted when the job is done: the unfinished file while `table.save()` writes (in a folder `.simplydata-...` beside the
+  target), a copy of the sheet while an Excel file is saved, an SPSS file read from a web address, parts of an SQL
+  query too big for the memory, and R's own session folder when Python ends.
   [SECURITY.md](https://github.com/bioforkgithub/simplydata/blob/main/SECURITY.md) says where each one is.
 - **What simplydata prints goes to your own screen.** The list of packages at the end of a script names packages
   and versions only, never a value or a column name.

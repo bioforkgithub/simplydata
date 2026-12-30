@@ -28,6 +28,10 @@ data never leaves your computer.
     pointing, to `simplydata_chart_....html` in your computer's temporary folder, so that your browser can open it.
     **simplydata does not delete this file.** It prints where the file is: delete it when you no longer need it. (In a
     notebook no such file is written; the page is kept in the notebook.)
+  - While `table.save()` writes a file, the unfinished file lies in a folder of its own beside the target (its name
+    begins with `.simplydata-`); it is removed as soon as the save ends, also after an error. If it cannot be removed,
+    simplydata prints where it is. Such a folder can also stay behind if the computer or Python is stopped in the
+    middle; it may hold rows of your table, so delete it.
   - Saving an Excel file: openpyxl, which writes it, puts a copy of the sheet in the temporary folder and deletes it
     when the file is saved.
   - An SPSS file read from a web address is put in a temporary folder for the moment pyreadstat reads it, then deleted.
