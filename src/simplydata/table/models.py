@@ -781,13 +781,17 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of) if v is not None]
         names += [v for _, v in extra if v not in names]
+        # whole numbers that only say which rows belong together are read as they are: as decimals, ids above 2**53
+        # that lie close together would become one id
+        ids = {grouped_by, *(v for option, v in extra if option in ("matched_by=", "crossed_with=", "robust_errors="))}
+        ids -= {column, time, out_of, *variables}
         raw, missing, kinds = {}, {}, {}
         for name in names:
             dtype = frame.schema[name]
             if dtype.is_temporal():
                 raise SimplydataError(f'"{name}" holds dates or times, which {step}() cannot use. Make a number '
                                       "from them first, for example with table.add_column_with_part_of_date().")
-            if dtype.is_numeric():
+            if dtype.is_numeric() and not (name in ids and dtype.is_integer()):
                 values = frame[name].cast(nw.Float64).to_numpy().astype(float)
                 raw[name], missing[name], kinds[name] = values, np.isnan(values), "number"
             else:

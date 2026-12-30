@@ -6,6 +6,13 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: models, equations and charts of unusual data (2026-12-30)
+
+Tests: tests/test_unusual_models.py, tests/test_unusual_equations.py.
+
+- `grouped_by=`, `matched_by=` and `crossed_with=` read whole-number ids as they are. Ids above 2**53 that lie close
+  together (10**18 + 50, 10**18 + 100) became one group, which gave other effects; ordinary ids give the same numbers.
+
 ### Fixed: statistics on unusual data (2026-12-30)
 
 Each repaired case was checked beside R 4.6.2, SciPy or pandas; results that were right are the same as before. Tests:
