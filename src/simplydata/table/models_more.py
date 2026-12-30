@@ -36,7 +36,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words, _num, _skipped_note, _spread
+from .stat_tests import _label, _list_words, _num, _skipped_note
 from .summaries import _p_clause
 
 Z95 = 1.959963984540054
@@ -52,6 +52,14 @@ def _sort_key(value):
 def _exp(x) -> float:
     """exp() that gives infinity instead of an error for a huge value (a part that runs away)."""
     return math.exp(x) if x < 709 or math.isnan(x) else math.inf
+
+
+def all_the_same(values) -> str | None:
+    """None when the numbers differ; otherwise the words after "is the same": 0.1 + 0.2 beside 0.3 differs in the last digit
+    only, and a model of such rounding gives an R squared of -2. The limit is that of R t.test(), 10 times the rounding."""
+    if len(values) < 2 or np.ptp(values) > 10 * np.finfo(float).eps * np.abs(values).max():
+        return None
+    return "" if (values == values[0]).all() else " but for rounding in the last digits"
 
 
 def interval_words(ci, low, high) -> str:
@@ -88,8 +96,9 @@ def outcome_codes(column, outcome, values, kind, in_order):
     if outcome in FAMILY_OUTCOMES + (NB_P,):  # statsmodels batch 4 (table/models_families.py)
         return outcome_values(column, outcome, y), None
     if outcome == "shares":
-        if len(y) > 1 and _spread(y) == 0:
-            raise SimplydataError(f'Every share in "{column}" is the same ({_num(y[0])}) in the rows used, so there is '
+        same = all_the_same(y)
+        if same is not None:
+            raise SimplydataError(f'Every share in "{column}" is the same ({_num(y[0])}){same} in the rows used, so there is '
                                   "nothing to explain.")
         if np.any(y <= 0) or np.any(y >= 1):
             hint = (" They look like percents: divide by 100 first, for example with "

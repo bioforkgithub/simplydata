@@ -85,9 +85,9 @@ import numpy as np
 from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
-from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES, interval_words
+from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES, all_the_same, interval_words
 from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _shape_notes, _skipped_note,
-                         _spread, _whole)
+                         _spreads, _whole)
 from .summaries import _p_clause, _p_shown
 
 OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot", "positive numbers")
@@ -897,9 +897,12 @@ class ModelWords:
                 raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}" (counts).')
             elif outcome != "numbers" and len(y) and not y.any():
                 raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
-            if outcome in ("numbers", "positive numbers") and len(y) > 1 and _spread(y) == 0:
-                raise SimplydataError(f'Every number in "{column}" is the same ({_num(y[0])}) in the rows used, so there '
+            same = all_the_same(y) if outcome in ("numbers", "positive numbers") else None
+            if same is not None:
+                raise SimplydataError(f'Every number in "{column}" is the same ({_num(y[0])}){same} in the rows used, so there '
                                       "is nothing to explain.")
+            if outcome == "numbers" and len(y) > 1:
+                _spreads([column], [y])  # stops when the numbers are too big or too close to 0 for their squares
             if outcome == "numbers" and set(np.unique(y).tolist()) == {0.0, 1.0}:
                 print(f'Note: "{column}" holds only 0 and 1; for a yes/no outcome use outcome="yes or no".')
             return y, None

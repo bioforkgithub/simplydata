@@ -629,8 +629,11 @@ def _line_text(y, x, slope, intercept) -> str:
 
 def _nothing_to_follow(y, ys, where="") -> None:
     """Stops when y is the same in every row: a line or curve then has no differences to explain (R squared is 0 / 0)."""
-    if len(ys) and (ys == ys[0]).all():
-        raise SimplydataError(f'Every number in "{y}"{where} is the same, so there is nothing for a line or curve to follow.')
+    from .models_more import all_the_same
+
+    same = all_the_same(ys)
+    if same is not None:
+        raise SimplydataError(f'Every number in "{y}"{where} is the same{same}, so there is nothing for a line or curve to follow.')
 
 
 def _least_squares_row(step, x, y, xs, ys, where=""):

@@ -53,6 +53,9 @@ tests/test_unusual_equations.py and tests/test_unusual_charts.py.
   the note about a ratio without an end too.
 - Two groupings that are one and the same (each group of one goes with one group of the other) no longer get a share
   each: the printout says that only the sum of the two variances is known.
+- Numbers that differ only by rounding in the last digit (0.1 + 0.2 beside 0.3) count as the same in `explain()`,
+  `fit_line()` and `fit_curve()`, which stop with advice (an R squared of -2.000 was printed). `explain()` also says when the
+  numbers are too big or too close to 0 for their squares.
 - Groups inside groups with too few rows, a count that is the same in every row and `crossed_with=` with one group give
   advice, where Python or R text was shown.
 - Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.

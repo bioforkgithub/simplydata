@@ -284,6 +284,22 @@ def test_a_column_without_a_spread_cannot_be_explained(engine, value, capsys):
     assert "no R squared" in out and "R squared = nan" not in out
 
 
+def test_numbers_that_differ_by_rounding_only_are_the_same(engine, capsys):
+    dust = [0.3, 0.1 + 0.2] * 4  # 0.30000000000000004: the model printed R squared -2.000
+    for call in (lambda t: t.explain("y", using=["x"]), lambda t: t.explain("y", using=["x"], outcome="positive numbers"),
+                 lambda t: t.fit_line(x="x", y="y"), lambda t: t.fit_curve(x="x", y="y")):
+        with pytest.raises(SimplydataError, match='"y" is the same.* but for rounding in the last digits'):
+            call(make({"x": X, "y": dust}, engine))
+    make({"x": X, "y": [1e6 + v / 1e4 for v in Y]}, engine).explain("y", using=["x"])  # small but real differences stay
+    assert "R squared = 0.869" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("size, words", [(1e-170, "too close to 0"), (1e170, "too big")])
+def test_numbers_whose_squares_do_not_fit_give_advice(engine, size, words):
+    with pytest.raises(SimplydataError, match=words):
+        make({"x": X, "y": [size * v for v in Y]}, engine).explain("y", using=["x"])
+
+
 def test_a_formula_names_the_rows_it_skips(engine, capsys):
     table = make({"x": X, "y": Y[:-1] + [np.inf]}, engine)
     found = table.fit_formula("y = a + b * x").as_pandas()
