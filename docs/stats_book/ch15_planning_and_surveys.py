@@ -1121,8 +1121,8 @@ ENTRIES = [
               "underneath:table.compare_counts_of after use_survey_design()"),
         reading=(
             "The estimated difference in the population, yes minus no, is -10.14. In these made-up data, schools "
-            "with an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative "
-            "number means lower. The "
+            "with an award score about 10 points lower. The printout says \"10.14 lower for yes than for no\", and gives "
+            "the difference with its sign, -10.14, beside it. The "
             "95 % interval runs from -36.3 to 16.02, so it holds 0. Say the two groups had the same average in the "
             "population. Then a gap this big or bigger would turn up in about 45 studies of 100 (p = 0.446). "
             "So the data cannot tell whether awards go with higher or lower scores. That is not proof of no "
