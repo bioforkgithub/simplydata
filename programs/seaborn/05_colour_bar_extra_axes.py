@@ -87,18 +87,7 @@ chart.draw_lines(x="month", y="temperature", colour="city")
 chart.write_names_at_end_of_lines()
 chart.save("line_names.png")
 
-# ---- Step 11: Let the axes cross at zero
-# In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a
-# formula, puts the axes through 0 with arrows, and writes x and y at their ends.
-# matplotlib job: moving the axis lines to cross at 0.
-chart = sdata.chart()
-chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
-chart.put_axes_through_zero(with_arrows=True)
-chart.label_x("x", where="right")
-chart.label_y("y", where="top")
-chart.save("through_zero.png")
-
-# ---- Step 12: Leave out a part of the y-axis
+# ---- Step 11: Leave out a part of the y-axis
 # When one bar is far above the others, the small bars are hard to read. This leaves out the part of the
 # y-axis between two values, and marks the break.
 # matplotlib job: breaking the y-axis into two panels.
@@ -107,7 +96,7 @@ chart.draw_bars(x="city", y="rain", show="total")
 chart.break_between_y(550, 1250)
 chart.save("broken_axis.png")
 
-# ---- Step 13: Put a small chart inside a big one
+# ---- Step 12: Put a small chart inside a big one
 # This makes a small chart of the total rain of each city, and puts it in the top right corner of the
 # temperature chart. set_range_y() and put_legend_at_bottom() first make room there.
 # matplotlib job: drawing a small chart inside another (an inset).

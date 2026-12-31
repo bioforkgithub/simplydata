@@ -1,6 +1,6 @@
 Loaded "Nile" from the R package datasets: 100 rows, 2 columns (R utils::data(Nile, package = "datasets")).
 The most likely change in "Nile" is after 1898: the average is 1098 up to 1898, then 850 from 1899 on (Pettitt's test, U* = 1617).
-  If there were truly no change in level, a split this clear would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+  If there were truly no change in level, a split this clear or clearer would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Method: Pettitt's rank test for one change in level, as R trend::pettitt.test(x) (run in R): U* is the largest Mann-Whitney statistic over every split, the change is after the reading where it is largest, and the averages and standard deviations of the two pieces are R mean() and sd(). Pettitt's p-value is an approximation (Pettitt 1979), good when it is below 0.5. The test finds one change only; for several, leave out based_on= (the PELT search).
 "Nile" changes once: the average is 1098 up to 1898, then 850 from 1899 on.
 Method: PELT search for changes in the average with the MBIC penalty, as R changepoint::cpt.mean(x / s, method = "PELT", penalty = "MBIC"), where s = mad(diff(x)) / sqrt(2). Dividing by s is simplydata's choice, not part of changepoint: cpt.mean assumes noise with standard deviation 1, and s is the noise size read from the differences between neighbours, so the jumps themselves do not inflate it (run in R).

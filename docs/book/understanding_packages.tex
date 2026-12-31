@@ -2603,20 +2603,7 @@ chart.save("line_names.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step10_line_names.pdf}\end{center}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Let the axes cross at zero}\par\nopagebreak
-In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a formula, puts the axes through 0 with arrows, and writes x and y at their ends.
-\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: moving the axis lines to cross at 0.}\par\nopagebreak
-\begin{lstlisting}[style=py]
-chart = sdata.chart()
-chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
-chart.put_axes_through_zero(with_arrows=True)
-chart.label_x("x", where="right")
-chart.label_y("y", where="top")
-chart.save("through_zero.png")
-\end{lstlisting}
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step11_through_zero.pdf}\end{center}
-
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Leave out a part of the y-axis}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Leave out a part of the y-axis}\par\nopagebreak
 When one bar is far above the others, the small bars are hard to read. This leaves out the part of the y-axis between two values, and marks the break.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: breaking the y-axis into two panels.}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -2625,10 +2612,10 @@ chart.draw_bars(x="city", y="rain", show="total")
 chart.break_between_y(550, 1250)
 chart.save("broken_axis.png")
 \end{lstlisting}
-\printedoutput{output/seaborn/05_colour_bar_extra_axes/step12.txt}
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step12_broken_axis.pdf}\end{center}
+\printedoutput{output/seaborn/05_colour_bar_extra_axes/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step11_broken_axis.pdf}\end{center}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Put a small chart inside a big one}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Put a small chart inside a big one}\par\nopagebreak
 This makes a small chart of the total rain of each city, and puts it in the top right corner of the temperature chart. \code{set\_\allowbreak{}range\_\allowbreak{}y()} and \code{put\_\allowbreak{}legend\_\allowbreak{}at\_\allowbreak{}bottom()} first make room there.
 \par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a small chart inside another (an inset).}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -2641,7 +2628,7 @@ chart.put_legend_at_bottom()
 chart.put_chart_inside(detail, where="top right")
 chart.save("inside.png")
 \end{lstlisting}
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step13_inside.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step12_inside.pdf}\end{center}
 
 \begin{learnedbox}You can put the colour bar under, above or left of a chart, hide it and show it again, choose its marks, write the numbers of the y-axis your way, add a second and a third y-axis, name lines at their ends, let the axes cross at 0, break the y-axis, and put a small chart inside a big one.\end{learnedbox}
 
@@ -3123,6 +3110,19 @@ warm.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature in Fahrenheit"
 warm.save("second_x.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step12_second_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Let the axes cross at zero}\par\nopagebreak
+In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a formula, puts the axes through 0 with arrows, and writes x and y at their ends.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: moving the axis lines to cross at 0.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart()
+chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+chart.put_axes_through_zero(with_arrows=True)
+chart.label_x("x", where="right")
+chart.label_y("y", where="top")
+chart.save("through_zero.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step13_through_zero.pdf}\end{center}
 
 \begin{learnedbox}You can choose the range of each axis and the space round the data, turn an axis around, use a log scale or another scale, and add a second axis in other units.\end{learnedbox}
 
@@ -8719,7 +8719,7 @@ table.show_first_rows(3)
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step01.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: How big is the difference, with an interval}\par\nopagebreak
-A p-value says how often a difference this big would turn up if the wards were truly alike, not how big the difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard deviations, with its 95 \% interval.
+A p-value says how often a difference this big or bigger would turn up if the wards were truly alike, not how big the difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard deviations, with its 95 \% interval.
 \par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: effect sizes with their intervals (\code{hedges\_\allowbreak{}g}, \code{omega\_\allowbreak{}squared}, \code{cramers\_\allowbreak{}v}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_averages_of("crp", for_each_group_in="ward")
@@ -10475,7 +10475,7 @@ table.explain("score_2000", using=["english_learners", "free_meals"])
 
 \begin{goodtoknow}What these R packages are for: These R packages look at many species or many genes at once: how diverse a sample is, how samples differ in make-up, maps of samples, and log ratios for counts that are parts of a whole.\end{goodtoknow}
 
-Its 3 programs look at many counts at once, such as resistance genes in water samples: diversity, log ratios, maps of samples, and tests of whether groups differ in make-up.
+Its 3 programs look at many counts at once, such as resistance genes in samples: diversity, log ratios, maps of samples, and tests of whether groups differ in make-up.
 
 \section{How diverse is each sample?}
 

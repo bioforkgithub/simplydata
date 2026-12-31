@@ -30,11 +30,11 @@ Start, show and save
 
 Chart types
 -----------
-  draw_bars                             chart.draw_bars(x="name", y="marks")
-  draw_lines                            chart.draw_lines(x="month", y="temperature", colour="city")
+  draw_bars                             chart.draw_bars(x="subject", y="marks", colour="class")
+  draw_lines                            chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)
   draw_dots                             chart.draw_dots(x="hours", y="marks")
-  draw_area                             chart.draw_area(x="year", y="population", colour="country")
+  draw_area                             chart.draw_area(x="month_number", y="temperature")
   draw_histogram                        chart.draw_histogram(x="marks", with_bins=10)
   draw_boxes                            chart.draw_boxes(x="class", y="marks")
 
-... (955 more lines)
+... (957 more lines)

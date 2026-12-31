@@ -1,1 +1,2 @@
 The total of "count" for each "day" and "fruit": Fri / apple 69, Fri / banana 48, Fri / cherry 16, Fri / grape 47, Mon / apple 39, Mon / banana 22, Mon / grape 13, Mon / pear 6 ... and 15 more (the new table has them all). The column "count" now holds the totals.
+Note: .draw_area(stacked=...): 7 places where a group has no value counted as 0 in the stack.

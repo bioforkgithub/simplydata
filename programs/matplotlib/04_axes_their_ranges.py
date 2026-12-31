@@ -106,6 +106,17 @@ warm.draw_dots(x="temperature", y="rain")
 warm.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature in Fahrenheit")
 warm.save("second_x.png")
 
+# ---- Step 13: Let the axes cross at zero
+# In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a
+# formula, puts the axes through 0 with arrows, and writes x and y at their ends.
+# matplotlib job: moving the axis lines to cross at 0.
+chart = sdata.chart()
+chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+chart.put_axes_through_zero(with_arrows=True)
+chart.label_x("x", where="right")
+chart.label_y("y", where="top")
+chart.save("through_zero.png")
+
 
 # ---- What you learned
 # You can choose the range of each axis and the space round the data, turn an axis around, use a log scale or

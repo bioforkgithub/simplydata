@@ -1,4 +1,4 @@
-The kernel density of "days" (120 values) with the gamma kernel: a smooth curve with a small gamma curve on each value, so no density falls below 0; bandwidth 20. Ask it chances and percentiles like any distribution.
+The kernel density of "days" (120 values) with the gamma kernel: a smooth curve with a small gamma curve on each value, so values below 0 get no density; bandwidth 20. Ask it chances and percentiles like any distribution.
 Method: statsmodels pdf_kernel_asym and cdf_kernel_asym(x, values, bw=20, kernel_type="gamma"), Chen's (2000) gamma kernel; percentiles by SciPy root finding on that chance.
 The heights of the density curve at 10 and 300 are 0.000726 and 0.00144 (kernel density, gamma kernel, bandwidth 20).
 The kernel density of "east" and "north" together (225 rows): a smooth surface with a small bell curve on each row (Gaussian kernels), bandwidths "east" 1.85699, "north" 1.85699. Ask it densities and chances with a value for each column, such as distribution.find_density_at({"east": 1, "north": 1}).

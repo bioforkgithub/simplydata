@@ -7,6 +7,6 @@ Each group against the first, "blue" (difference, Dunnett's adjustment (emmeans'
   red minus blue: difference 1.36 (95 % CI -2.19 to 4.92); adjusted p = 0.597 (dunnettx).
 Method: the model lm(marks ~ hours + class), then R emmeans::emmeans(m, ~ class) and contrast(e, method = "trt.vs.ctrl"), with emmeans' own adjustment for this method (dunnettx).
 The first group is "blue" (in sorted order). To compare each group with another one, put it first: in_order=['green', 'blue', 'red'].
-Adjusted p-values allow for making 2 comparisons: each says how often a difference this big would turn up among all of them if the groups truly did not differ.
+Adjusted p-values allow for making 2 comparisons: each says how often a difference this big or bigger would turn up among all of them if the groups truly did not differ.
 A large p-value does not show that there is no difference, only that the data cannot tell.
 Kept 1 of 5 rows where term is "green minus blue". The table was changed (table.undo() takes it back).

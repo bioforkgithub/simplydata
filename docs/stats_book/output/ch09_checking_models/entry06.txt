@@ -11,10 +11,10 @@ Under picture 3, two tests of equal spread (notes only: with many rows they flag
   Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 13.9, df = 1; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0002).
   White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 15.0, df = 2; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0006).
 Further checks (rows in "date" order) that flag a problem (p below 0.05); show="numbers" gives all 12:
-  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows? about 5 of 100 studies would show this much if all were fine (p = 0.048).
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows? about 5 of 100 studies would show this much if all were fine (p = 0.049).
   White's specification test (chi-square): is the model's form or spread wrong? about 1 of 100 studies would show this much if all were fine (p = 0.006).
   Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them) about 2 of 100 studies would show this much if all were fine (p = 0.020).
-Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (linear_harvey_collier() of statsmodels 0.15 leaves out the first 3 residuals, which is the same test only when the model has 3 values).
 What the further checks ask:
   Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
   Breusch-Godfrey test (chi-square): are residuals up to 4 rows apart alike?

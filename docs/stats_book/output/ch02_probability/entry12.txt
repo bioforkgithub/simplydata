@@ -10,3 +10,4 @@ simplydata table: 1 row, 13 columns
 Fitted a normal distribution to "marks" (54 values): average = 64.9 (standard error 2.03), standard deviation = 14.9 (1.43). Log-likelihood -222.5, AIC 448.9.
 Method: maximum likelihood, as R MASS::fitdistr(x, "normal").
 Note: the maximum-likelihood standard deviation divides by n, so it is a little smaller than R sd().
+Note: the fitted curve was scaled to the histogram's counts (density x 54 values x bar width 6.70).

@@ -4,3 +4,4 @@ Method: VAR(2), as statsmodels VAR(columns).fit(2) and forecast_interval(last 2 
 The past of "vibration" helps predict "signal" beyond signal's own past (Granger F test, 3 rows back, p < 0.0001).
 The past of "signal" helps predict "vibration" beyond vibration's own past (Granger F test, 3 rows back, p < 0.0001).
 Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test (ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping to predict is not the same as causing. (run in statsmodels)
+Note: this test needs columns that are steady over time (table.check_steady_over_time()). Two columns that wander can seem to help each other when they have nothing to do with each other.

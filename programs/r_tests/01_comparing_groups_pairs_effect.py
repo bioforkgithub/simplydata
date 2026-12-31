@@ -22,9 +22,9 @@ table = sdata.get_example("clinic")
 table.show_first_rows(3)
 
 # ---- Step 2: How big is the difference, with an interval
-# A p-value says how often a difference this big would turn up if the wards were truly alike, not how big the
-# difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard
-# deviations, with its 95 % interval.
+# A p-value says how often a difference this big or bigger would turn up if the wards were truly alike, not
+# how big the difference is. Next to the test, R adds Hedges' g: the difference between the two wards in
+# standard deviations, with its 95 % interval.
 # R (effectsize) job: effect sizes with their intervals (hedges_g, omega_squared, cramers_v).
 table.compare_averages_of("crp", for_each_group_in="ward")
 
