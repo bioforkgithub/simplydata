@@ -291,7 +291,7 @@ class TimeChartWords:
         chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_sticks(x="month_number", y="rain", colour="city")
         Good for values at separate places, such as correlations for each number of rows back.
-        colour="group" draws each group in its own colour. thickness=3 draws thicker sticks (normal is 1.5).
+        colour="city" draws each city in its own colour. thickness=3 draws thicker sticks (normal is 1.5).
         transparency=0.5 makes the sticks and dots half see-through (0 is solid), as the other draw_ words do.
         """
         thickness = check_thickness("draw_sticks", thickness)
@@ -482,7 +482,8 @@ class TimeChartWords:
         for name, part in ([] if angles else [(None, got)] if group is None else list(got.groupby(group, sort=False))):
             # the same cycles as the printed sentence: the strongest local peaks, not the 3 biggest values (which
             # can sit side by side on one broad peak)
-            at = strongest_cycles(part["frequency"].to_numpy(dtype=float), part[column].to_numpy(dtype=float))
+            at = strongest_cycles(part["frequency"].to_numpy(dtype=float), part[column].to_numpy(dtype=float),
+                                  show=show)
             for _, row in part.iloc[at].iterrows():
                 peaks.append((row["frequency"], row[column], row["repeats every"], rcParams["text.color"]))
         if self._steps and any(s.name == "spectrum" for s in self._steps):

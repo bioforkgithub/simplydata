@@ -446,14 +446,16 @@ class AccuracyWords:
         positive= says which value of the truth (and test) column means "has it" when it is not
         clear. prevalence=1 also shows the predictive values where 1 % have it.
         A column of numbers (such as "crp") gives the ROC analysis from R pROC: the AUC with its
-        DeLong interval, the best cut-off by Youden's index and the answer at that cut-off;
-        cut_off=3 gives the answer at a chosen cut-off. Higher scores count as positive;
+        DeLong interval, the best cut-off by Youden's index and the answer at that cut-off. That
+        cut-off was chosen on the same rows, so on new people it will usually do a little worse;
+        cut_off=3 gives the answer at a cut-off chosen beforehand. Higher scores count as positive;
         positive_when="lower" turns it round. Gives back one row per measure.
         show="how true the chances are" checks a column of predicted chances (from 0 to 1) made elsewhere, such as
         by another program or a published model: the Brier score (R DescTools::BrierScore(); 0 is perfect), and
         the calibration intercept (0 is right; below 0 the chances are too high overall) and calibration slope (1 is
         right; below 1 too extreme), with their intervals (statsmodels GLM Binomial on logit(chance), as R glm()).
         with_picture=True with it gives back the calibration picture instead of the table, as check_model_of draws it.
+        For your own table with the chances in a column "risk" and what happened in a column "low":
           table.compare_to_truth("risk", truth="low", show="how true the chances are")
         Other names: calibration, Brier score (R rms val.prob(), scikit-learn calibration_curve(), brier_score_loss()).
         """

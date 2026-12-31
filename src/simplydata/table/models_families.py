@@ -129,6 +129,8 @@ def outcome_values(column, outcome, y):
         return y
     if np.any(y < 0) or np.any(y != np.round(y)):
         raise SimplydataError(f'outcome="{outcome}" needs whole numbers of 0 or more in "{column}" (counts).')
+    if len(y) and not y.any():
+        raise SimplydataError(f'Every count in "{column}" is 0 in the rows used, so there is nothing to explain.')
     if outcome in (ABOVE_ZERO, ABOVE_ZERO_A_LOT) and np.any(y == 0):
         raise SimplydataError(f'outcome="{outcome}" is for counts that cannot be 0 (a row is there only when there '
                               f'was at least one, such as the days of a hospital stay); "{column}" has '
@@ -298,7 +300,7 @@ def _robust_line(robust, name):
 # ---------------------------------------------------------------------------- explain()
 def explain_family(model, outcome, formula, variables, column):
     """Fit and print one model for an outcome of FAMILY_OUTCOMES (or NB-P); gives back the result rows."""
-    from .models_more import fit_line
+    from .models_more import AS_IF_ZERO, fit_line
 
     options = model["family"]
     X, y, n = model["X"], model["y"], model["n"]
@@ -413,9 +415,10 @@ def explain_family(model, outcome, formula, variables, column):
                       f"truncation=0, p=2{', exposure=' + time if time else ''}) for {formula}{offset}; the same "
                       "estimates as R VGAM::vglm(family = posnegbinomial), whose standard errors use the expected "
                       "information and differ a little")
-        thing = "the expected count of the counts behind them (as if 0 could happen)"
+        thing = AS_IF_ZERO
     if time:
-        thing = f'the rate (the count per 1 of "{time}")'
+        above = ", as if 0 could happen" if thing == AS_IF_ZERO else ""
+        thing = f'the rate (the count per 1 of "{time}"{above})'
     params, bse = np.asarray(result.params), np.asarray(result.bse)
     beta, se = params[:k], bse[:k]
     print(f'Explaining "{column}" from {variables} ({n} rows{per_time}). Each rate ratio below holds the other '

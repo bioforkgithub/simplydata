@@ -112,7 +112,7 @@ def log_spaced(start, to, how_many) -> np.ndarray:
 
 
 class NumPyListWords:
-    """The NumPy words of plan section 2.4 on a list of numbers."""
+    """More NumPy words of a list of numbers."""
 
     @friendly
     def find_product(self):
@@ -171,7 +171,7 @@ class NumPyListWords:
         """Each number becomes its z-score: how many standard deviations it lies above the average.
         numbers.turn_into_z_scores()
 
-        The numbers version of table.add_z_score_column (reflex names #13, approved by Manish 2026-12-02): SciPy
+        The numbers version of table.add_z_score_column: SciPy
         stats.zscore(ddof=1), as R scale(). Empty values stay empty. Undo with numbers.undo().
         """
         from scipy import stats
@@ -188,9 +188,9 @@ class NumPyListWords:
 
     @friendly
     def turn_into_ranks(self: _Same, biggest_first=True, when_tied="share the best place") -> _Same:
-        """Each number becomes its place, where 1 is the best. numbers.turn_into_ranks()
+        """Each number becomes its place: 1 for the biggest. numbers.turn_into_ranks()
 
-        The numbers version of table.add_rank_column (reflex names #13, approved by Manish 2026-12-02), with its
+        The numbers version of table.add_rank_column, with its
         options: the biggest number gets place 1 (biggest_first=False gives 1 to the smallest); when_tied= says what
         numbers that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
         "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). pandas Series.rank(method="min" / "average" /
@@ -359,7 +359,7 @@ class NumPyListWords:
     def find_bin_of_each(self, edges=None, bins_include="left edge"):
         """For each number, the bin it falls in, numbered as NumPy digitize numbers them. bins = numbers.find_bin_of_each(edges=[0, 10, 20, 50])
 
-        Bin 1 is from the first edge to the second, and so on, exactly what NumPy digitize gives (as R findInterval):
+        Bin 1 is from the first edge to the second, and so on, as NumPy digitize numbers them (and R findInterval):
         a bin number is a label, not a position, because digitize keeps 0 for "below the first edge". As a position
         in Python's counting from 0, bin 1 is counts[0] of count_in_bins. bins_include="left
         edge" puts a number on an edge in the bin that starts there; "right edge" in the bin that ends there. The
@@ -404,6 +404,7 @@ class NumPyListWords:
 
         The numbers in both lists, smallest first (NumPy intersect1d, as R intersect then sort). Empty values are left
         out. Undo with numbers.undo().
+        other= are the other numbers, the first thing in the brackets.
         """
         return self._set_step(other, "keep_numbers_also_in", np.intersect1d, "in both lists",
                               "numbers.keep_numbers_also_in(other_numbers)")
@@ -414,6 +415,7 @@ class NumPyListWords:
 
         The numbers of this list that the other list does not have, smallest first (NumPy setdiff1d, as R setdiff
         then sort). Undo with numbers.undo().
+        other= are the other numbers, the first thing in the brackets.
         """
         return self._set_step(other, "remove_numbers_also_in", np.setdiff1d, "not in the other list",
                               "numbers.remove_numbers_also_in(other_numbers)")
@@ -424,6 +426,7 @@ class NumPyListWords:
 
         The numbers in this list or the other but not in both, smallest first (NumPy setxor1d). Undo with
         numbers.undo().
+        other= are the other numbers, the first thing in the brackets.
         """
         return self._set_step(other, "keep_numbers_in_only_one", np.setxor1d, "in only one of the lists",
                               "numbers.keep_numbers_in_only_one(other_numbers)")
@@ -433,6 +436,7 @@ class NumPyListWords:
         """Every different number of both lists, each once, smallest first. numbers.join_numbers_with(other_numbers)
 
         NumPy union1d, as R union then sort. Undo with numbers.undo().
+        other= are the other numbers, the first thing in the brackets.
         """
         return self._set_step(other, "join_numbers_with", np.union1d, "in either list",
                               "numbers.join_numbers_with(other_numbers)")
@@ -444,6 +448,7 @@ class NumPyListWords:
 
         [1, 2, 3] with [4, 5, 6] gives 1*4 + 2*5 + 3*6 = 32 (NumPy dot, as R sum(x * y) or crossprod). Both lists need
         the same length and no empty values. Nothing changes.
+        other= are the other numbers, the first thing in the brackets.
         """
         example = "numbers.find_dot_product_with(other_numbers)"
         mine = np.asarray(self._values).ravel()
@@ -464,6 +469,7 @@ class NumPyListWords:
         [1, 0, 0] with [0, 1, 0] gives [0, 0, 1]: the direction at right angles to both (NumPy cross, as R
         pracma::cross). Gives new numbers; these stay as they are. Two numbers each (directions on a flat page)
         give the one number of the turn between them.
+        other= are the other numbers, the first thing in the brackets.
         """
         example = "numbers.find_cross_product_with(other_numbers)"
         mine = np.asarray(self._values).ravel()
@@ -484,7 +490,7 @@ class NumPyListWords:
 
 
 class NumPySharedWords:
-    """The NumPy words of plan section 2.4 that numbers and grids share: positions and size."""
+    """More NumPy words that numbers and grids share: positions and size."""
 
     @friendly
     def find_positions_where(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
@@ -497,6 +503,9 @@ class NumPySharedWords:
         gives a table with a row and a column for each (NumPy argwhere), ready for
         grid.replace_numbers_where(at_positions=...); show="position in list" gives each one's position in the
         grid's numbers read row by row instead (NumPy flatnonzero). Nothing changes.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         import pandas as pd
 
@@ -553,7 +562,8 @@ class NumPySharedWords:
         if not isinstance(kind, str) or kind not in GRID_SIZES:
             raise choice_error("find_size", "kind", kind, list(GRID_SIZES))
         found = float(np.linalg.matrix_norm(values, ord=GRID_SIZES[kind]))
-        print(f"The size of the grid, the {kind}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")
+        said = "Frobenius size" if kind == "frobenius" else kind
+        print(f"The size of the grid, the {said}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")
         return found
 
 

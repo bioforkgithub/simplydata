@@ -405,10 +405,19 @@ def test_solve_linear_system(capsys):
         solve(["x + y = 3", "2*x + 2*y = 6"])
 
 
+def test_two_solutions_inside_one_step_are_missed_and_the_message_says_so():
+    """x = 1.0001 and 1.0002 lie inside one of the 1000 steps from 0 to 3: solve() does not see them, and says so."""
+    pair = "sin(x - 1.0001) * sin(x - 1.0002) = 0"
+    with pytest.raises(SimplydataError, match="closer together than 1 step of 1000 across the range can also be missed"):
+        solve(pair, between=[0, 3])
+    assert solve(pair, between=[1, 1.00031]).count_rows() == 2
+    assert "every solution" not in sdata.solve.__doc__
+
+
 def test_solve_errors():
     with pytest.raises(SimplydataError, match="needs an = sign"):
         solve("x**2 + 1")
-    with pytest.raises(SimplydataError, match="never cross between 0 and 3; try a wider between="):
+    with pytest.raises(SimplydataError, match="No crossing of the two sides of .* between 0 and 3; try a wider between="):
         solve("x**2 = -1", between=[0, 3])
     with pytest.raises(SimplydataError, match="more names to find"):
         solve("x + y = 3")
@@ -557,3 +566,22 @@ def test_review5_a_lowest_point_between_floating_point_numbers_gives_a_true_boun
     out = capsys.readouterr().out
     bound = float(out.split("is at least ")[1].split(",")[0])
     assert r["biggest value"] == -np.abs(r["x"] - 1 / 3) ** 0.5 >= bound
+
+
+def test_one_value_everywhere_says_that_a_narrow_dip_would_be_missed(capsys):  # final check S19
+    find_where_smallest("1 - exp(-100000*(x-3.333)**2)", between=[0, 10])
+    first = capsys.readouterr().out.splitlines()[0]
+    assert "if the curve has no narrow dip" in first and "give a narrower between=" in first
+    find_where_biggest("exp(-100000*(x-3.333)**2)", between=[0, 10])
+    assert "if the curve has no narrow peak" in capsys.readouterr().out.splitlines()[0]
+    find_where_smallest("(x - 3)**2", between=[0, 10])
+    assert "narrow" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("formula", ["log(x)", "sqrt(x - 0.9)", "9**9**9*x"])
+def test_a_formula_without_a_value_in_places_prints_no_raw_warning(formula, recwarn):  # final check SMALL 8
+    try:
+        find_where_smallest(formula, between=[-1, 1])
+    except SimplydataError:
+        pass
+    assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)]

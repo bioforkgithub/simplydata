@@ -13,5 +13,5 @@ Each pair of groups (difference, Tukey's adjustment for 3 comparisons):
   yes: blue minus red: difference 2.22 (95 % CI -4.03 to 8.46); Tukey-adjusted p = 0.679.
   yes: green minus red: difference 3.54 (95 % CI -2.40 to 9.47); Tukey-adjusted p = 0.338.
 Method: the model lm(marks ~ class * breakfast), then R emmeans::emmeans(m, ~ class | breakfast) and contrast(e, method = "pairwise"), with emmeans' own adjustment for this method (tukey); joint_tests(m) and joint_tests(m, by = "breakfast") for the F tests.
-Adjusted p-values allow for making 3 comparisons: each says how often a difference this big would turn up among all of them if the groups truly did not differ.
+Adjusted p-values allow for making 3 comparisons: each says how often a difference this big or bigger would turn up among all of them if the groups truly did not differ.
 A large p-value does not show that there is no difference, only that the data cannot tell.

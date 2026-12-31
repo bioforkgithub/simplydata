@@ -41,6 +41,7 @@ The .tex has no dates in it, so it only changes when the code changes; a test
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import inspect
 import io
@@ -125,6 +126,13 @@ GROUP_UNDERNEATH = {
                              "JSON file on your computer (json, pathlib)",
 }
 UNDERNEATH = {
+    # number lists
+    "nums.find_correlation_with": "SciPy (pearsonr, spearmanr, kendalltau)",
+    "nums.turn_into_z_scores": "SciPy (stats.zscore with ddof=1)",
+    "nums.turn_into_ranks": "pandas (Series.rank)",
+    "nums.find_interval": "SciPy (stats.bootstrap)",
+    "nums.count_different_values": "pandas (nunique)",
+    "nums.find_most_common": "pandas (value_counts)",
     # help
     "sdata.hide_answer_lines": "plain Python: inside the block sys.stdout is replaced (as contextlib.redirect_stdout), "
                                "and a line printed by simplydata is left out unless it starts with \"Note:\"",
@@ -865,11 +873,14 @@ can write it up in a report or a paper.
 
 \section*{How this manual is built}
 \begin{description}[style=nextline,leftmargin=1.2em]
-  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that teach the whole
-    to start with simplydata in a day (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
-    the real chart and output it makes, and ends with tasks to try yourself.
+  \item[{\hyperref[part:lessons]{Part II: Lessons}}] @LESSON_COUNT@ short lessons that get you
+    started with simplydata (the 30-day guide goes further). Each lesson shows code you can run, says what every line does, shows
+    the real chart and output it makes, and ends with tasks to try yourself. Where a line of an example ends with
+    ``Say in words \ldots'', stop and answer in your own words: it is there to think about, so it has no worked answer.
+    The tasks at the end of a lesson do.
   \item[{\hyperref[part:dictionary]{Part III: Dictionary of words}}] Every word, with what it does,
-    its options, an example you can run and the library it uses underneath.
+    its options, an example you can run and the library it uses underneath. It ends with
+    \hyperref[maths:functions]{a complete list of the maths functions}.
   \item[{\hyperref[part:ideas]{Part IV: Data science ideas}}] The ideas behind the numbers in plain
     words: average and median, standard deviation and standard error, confidence intervals,
     p-values, effect sizes, and a guide to which statistical test to use when.
@@ -897,7 +908,7 @@ will get.
 \unchapter{Install and first steps}{start:install}
 
 \section*{Install}
-Two sizes. \textbf{Light}: Python only (3.11 or newer), every word except the ones that need R;
+Two sizes. \textbf{Light}: Python only (3.11 to 3.13 are tested), every word except the ones that need R;
 a download of 150 to 210 MB, 0.7 to 0.8 GB on disk.
 \begin{lstlisting}[style=plain]
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
@@ -1087,7 +1098,8 @@ def esc(text: str) -> str:
         else:
             out.append(ch)
     text = "".join(out)
-    return text.replace("--", "-{}-").replace("``", "`{}`").replace("''", "'{}'")
+    # one {} between every two of them: a run of four dashes has three such places
+    return re.sub(r"-(?=-)", "-{}", text).replace("``", "`{}`").replace("''", "'{}'")
 
 
 def code(text: str) -> str:
@@ -1232,13 +1244,14 @@ def _solution_prefix(number: int, task: int) -> str:
 
 
 def jobs() -> list[tuple[str, str]]:
-    """(prefix, code) for every lesson example and every solution: what the build runs."""
+    """(prefix, code) for every lesson example, every solution and the example of the maths list: what the build runs."""
     found = []
     for number in range(1, len(learn.LESSONS) + 1):
         for part, source in enumerate(learn.lesson_code(number), start=1):
             found.append((_lesson_prefix(number, part), source))
         for task, (source, _) in enumerate(learn.lesson_solutions(number), start=1):
             found.append((_solution_prefix(number, task), source))
+    found.append(("maths_example1", MATHS_EXAMPLE))
     return found
 
 
@@ -1362,59 +1375,148 @@ def _lesson(number: int, aliases_lookup) -> str:
 def _options_table(key: str) -> str:
     """The options in the brackets, as sdata.help shows them: "needed", "normally ..." or nothing
     (no fixed value: the text above says what it does)."""
-    func = learn._function(key)
-    if func is None:
+    if learn._function(key) is None:
         return ""
-    params = [p for p in inspect.signature(func).parameters.values()
-              if p.name != "self" and p.kind is not p.VAR_KEYWORD
-              and not (p.kind is p.VAR_POSITIONAL and p.name == "extra")]
-    if not params:
+    rows = learn._option_rows(key)
+    if not rows:
         return r"\wordfield{Options}{none: just write the empty brackets.}"
-    rows = []
-    for p in params:
-        if p.kind is p.VAR_POSITIONAL:
-            rows.append((p.name + "...", "as many as you like, separated by commas"))
-        elif p.default is p.empty:
-            rows.append((p.name, "needed"))
-        elif p.default is None or type(p.default).__name__ == "_NotGiven":
-            rows.append((p.name + "=", ""))
-        else:
-            normal = f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)
-            rows.append((p.name + "=", "normally " + code(normal)))
-    body = "\n".join(f"{code(name)} & {what}\\\\" for name, what in rows)
+    body = "\n".join(f"{code(name)} & " + ("normally " + code(normal) if normal else what) + r"\\"
+                     for name, what, normal in rows)
     return ("\\wordfield{Options}{}\\par\\nopagebreak\n\\begin{optiontable}\n" + body + "\n\\end{optiontable}")
+
+
+_STARTS_LIKE_CODE = re.compile(r"(?:\w+ = )?(?:sdata|charts?|table|numbers|nums|grid|block|page|distribution|formula|system"
+                               r"|curve|density|result|new|everything)"
+                               r"\.\w+\(|\w+ = |def \w+\(|with sdata\.|(?:import|from) \w")
+
+
+def _is_python(text: str) -> bool:
+    try:
+        ast.parse(text)
+    except SyntaxError:
+        return False
+    return True
+
+
+def _end_of_call(text: str) -> int:
+    """Where the code at the start of a text ends: after the last bracket of a call and of the calls joined to it with a
+    dot. 0 when a bracket stays open."""
+    depth, quote, i = 0, None, 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0 and not re.match(r"\s*\.\w+\(|[\[(]", text[i + 1:]):
+                return i + 1
+        i += 1
+    return 0
+
+
+def _code_at(lines: list[str]) -> tuple[str, str, int] | None:
+    """(code, the words after it on its last line, how many lines) when the text starts with code, else None. A call
+    goes on over the lines until its brackets close; a sentence that only starts like code is not code."""
+    first = lines[0].strip()
+    if not _STARTS_LIKE_CODE.match(first):
+        return None
+    if first.endswith(":") and first.startswith(("def ", "with ")):
+        indent = len(lines[0]) - len(lines[0].lstrip())
+        count = 1
+        while count < len(lines) and len(lines[count]) - len(lines[count].lstrip()) > indent:
+            count += 1
+        text = "\n".join(line[indent:] for line in lines[:count])
+        return (text, "", count) if count > 1 and _is_python(text) else None
+    if not re.match(r"(?:\w+ = )?[\w.]+\(", first):
+        return (first, "", 1) if _is_python(first) else None
+    for count in range(1, min(len(lines), 12) + 1):
+        text = "\n".join(line.strip() for line in lines[:count])
+        end = _end_of_call(text)
+        if end:
+            main, rest = text[:end], text[end:]
+            if "\n" in rest or not _is_python(main) or not re.match(r"$| {2,}\S| \(with sdata\.get_example", rest):
+                return None
+            return main, rest.strip(), count
+    return None
+
+
+def doc_pieces(doc: str) -> list[list[tuple[str, str, str]]]:
+    """A docstring as paragraphs of pieces, in order: ("code", the code, the words beside it), ("columns", the left
+    column, the right one) or ("prose", the words, ""). tests/test_docstring_code.py runs the code pieces."""
+    paragraphs = []
+    for block in doc.split("\n\n"):
+        pieces, prose = [], []
+        lines = block.splitlines()
+        i, right_from = 0, None  # right_from: where the right column of the line before starts
+
+        def close():
+            if prose:
+                pieces.append(("prose", " ".join(prose), ""))
+                prose.clear()
+
+        while i < len(lines):
+            stripped = lines[i].strip()
+            indent = len(lines[i]) - len(lines[i].lstrip())
+            if right_from is not None and indent >= right_from:  # the right column goes on
+                kind, left, right = pieces[-1]
+                pieces[-1] = (kind, left, right + " " + stripped)
+                i += 1
+                continue
+            right_from = None
+            code_here = _code_at(lines[i:])
+            columns = re.search(r"\S( {3,})\S", re.sub(r'" +"', lambda m: "_" * len(m[0]), stripped))  # not " " itself
+            if code_here:
+                close()
+                main, beside, count = code_here
+                i += count
+                if beside and beside.count("(") > beside.count(")"):  # words that go on in the next line
+                    pieces.append(("code", main, ""))
+                    prose.append(beside)
+                else:
+                    pieces.append(("code", main, beside))
+                continue
+            i += 1
+            if columns:  # a line set out in two columns: code on the left, what it means on the right
+                close()
+                left, right = stripped[: columns.start(1)], stripped[columns.end(1):]
+                right_from = indent + columns.end(1)
+                pieces.append(("columns", left, " ".join(right.split())))
+            else:
+                prose.append(stripped)
+        close()
+        paragraphs.append(pieces)
+    return paragraphs
+
+
+def _code_lines(source: str) -> str:
+    """Code set line by line as code, each line with its indent."""
+    shown = []
+    for line in source.split("\n"):
+        indent = len(line) - len(line.lstrip())
+        space = rf"\hspace*{{{indent}ex}}" if indent else ""
+        shown.append(space + r"\codeline{" + esc(line.strip()) + "}")
+    return "\\\\{}\n".join(shown)
 
 
 def _doc_text(doc: str) -> str:
     """A docstring as LaTeX: paragraphs of prose, with lines that are only code set as code."""
     paragraphs = []
-    for block in doc.split("\n\n"):
-        pieces, prose = [], []
-        for line in block.splitlines():
-            stripped = line.strip()
-            columns = re.search(r"\S( {3,})\S", stripped)
-            if columns and "(with sdata.get_example" not in stripped:
-                # a line set out in two columns: code on the left, what it means on the right
-                if prose:
-                    pieces.append(rich(" ".join(prose)))
-                    prose = []
-                left, right = stripped[: columns.start(1)], stripped[columns.end(1):]
-                pieces.append(r"\codeline{" + esc(left) + r"}\enspace " + rich(" ".join(right.split())))
-                continue
-            if re.match(r"^(?:sdata|chart|table|numbers|nums|grid|page|distribution|formula)\.\w+\(|^\w+ = ", stripped):
-                if prose:
-                    pieces.append(rich(" ".join(prose)))
-                    prose = []
-                m = re.match(r"^(.*?)\s*(\(with sdata\.get_example\(.*\))?$", stripped)
-                main, with_table = m.group(1), m.group(2)
-                text = r"\codeline{" + esc(main) + "}"
-                if with_table:
-                    text += " " + rich(with_table)
-                pieces.append(text)
+    for found in doc_pieces(doc):
+        pieces = []
+        for kind, text, beside in found:
+            if kind == "prose":
+                pieces.append(rich(text))
+            elif kind == "columns":
+                pieces.append(r"\codeline{" + esc(text) + r"}\enspace " + rich(beside))
             else:
-                prose.append(stripped)
-        if prose:
-            pieces.append(rich(" ".join(prose)))
+                pieces.append(_code_lines(text) + (" " + rich(beside) if beside else ""))
         # {} after the line break: a piece that starts with "[" (a list in an example) is not read as \\[length]
         paragraphs.append("\\\\{}\n".join(pieces))
     return "\n\n".join(p for p in paragraphs if p)
@@ -1439,9 +1541,15 @@ def underneath_entry(key: str):
     return TESTED.get(key)
 
 
+# packages that often only open the table or draw the chart a word works on: named when the box is about them
+SET_THE_STAGE = ("pandas", "Polars", "NumPy", "matplotlib", "seaborn")
+R_ITSELF = ("base", "stats", "utils", "methods", "graphics", "grDevices")  # come with R, so not named beside it
+
+
 def underneath_name(key: str) -> str:
-    """The one-line "Underneath" field as LaTeX: read from the tested code where the word has an entry
-    ("seaborn barplot()"), else the name from the tables above."""
+    """The one-line "Underneath" field as LaTeX: the packages of the tested code where the word has an entry
+    ("seaborn", "R (vegan)"), else the name from the tables above. Names only: the tested code also opens the table and
+    draws with other packages, so a list of its functions would put some behind the wrong package."""
     from simplydata._underneath import library_calls
 
     entry = underneath_entry(key)
@@ -1449,7 +1557,14 @@ def underneath_name(key: str) -> str:
         return rich(_underneath(key))
     if entry.compare == "none":
         return rich(entry.note)
-    parts = [esc(library) + " " + ", ".join(code(c) for c in calls) for library, calls in library_calls(entry) if calls]
+    parts = []
+    found = library_calls(entry)
+    about = [found[0]] + [f for f in found[1:] if f[0] in entry.code or f[0] not in SET_THE_STAGE]
+    for library, calls in about:
+        packages = dict.fromkeys(c.split("::")[0] for c in calls if "::" in c)
+        packages = [p for p in packages if p not in R_ITSELF]
+        if calls:
+            parts.append(esc(library + (f" ({', '.join(packages)})" if packages else "")))
     return r" \textperiodcentered{} ".join(parts)
 
 
@@ -1466,7 +1581,7 @@ _HOW = {"value": "the number", "table": "the table", "result": "the numbers of t
 # what each chart fact is, in words, for the "Checked:" line
 _FACT_WORDS = {"bars": "the bars", "bar_colour_groups": "which bars share a colour", "dots": "the dots",
                "dot_size_shares": "the dot sizes", "dot_colour_groups": "which dots share a colour",
-               "lines": "the lines", "labels": "the axis labels", "ticks": "the tick labels", "legend": "the legend",
+               "lines": "the lines", "labels": "the axis labels and the title", "ticks": "the tick labels", "legend": "the legend",
                "limits": "the axis ranges", "scales": "the axis scales", "panels": "the number of panels",
                "texts": "the words written on the chart", "font_sizes": "the font sizes",
                "size": "the size of the chart", "legend_place": "the place of the legend", "colours": "the colours",
@@ -1504,6 +1619,39 @@ def _checked(entry) -> str:
     return listed + " (the chart's data, not its pixels)"
 
 
+def option_heading(option: str) -> tuple[str, str]:
+    """The heading of an option's box as LaTeX and the words after it: 'With test_method="tukey"', "the same job with this
+    option."; an entry for something else than an option says what it is: "With two groups", "After use_survey_design()"."""
+    first, _, rest = option.partition(" ")
+    if first in ("after", "on") and rest:
+        return f"{first.capitalize()} {code(rest)}", "the same job there." if first == "on" else "the same job after that step."
+    name = rest if first == "with" and rest else option
+    if "=" in name:
+        return "With " + code(name), "the same job with this option."
+    return "With " + rich(name), "the same job."
+
+
+BOX_PICTURE = "Picture of the code in the grey box above, not of the example before it: the chart simplydata draws."
+# said once, at the start of the dictionary, and not in each of the 250 boxes of the chart words
+_PAPER_LOOK = re.compile(r"simplydata also gives the charts? (?:its|their) paper look(?: \([^)]*\))?; that is left out here\. ?")
+
+
+def _as_sentences(text: str) -> str:
+    """The closing note of a box as whole sentences: without the sentence on the paper look, with a capital at the start,
+    and "It also" where "simplydata also" was just said."""
+    text = _PAPER_LOOK.sub("", text).strip()
+    first = re.match(r"[a-z]+(?=[ ,])", text)
+    if first and first.group(0) not in _KEEP_SMALL:
+        text = text[0].upper() + text[1:]
+    head, said, rest = text.partition("simplydata also ")
+    return head + said + re.sub(r"(?<=[.:] )simplydata also ", "It also ", rest)
+
+
+# words that keep their small letter at the start of a sentence: names of packages
+_KEEP_SMALL = {"simplydata", "pandas", "statsmodels", "matplotlib", "seaborn", "scipy", "numpy", "psych", "vegan",
+               "lavaan"}
+
+
 def _same_underneath(key: str, entry=None) -> str:
     """The grey box "The same underneath" (and, for a chart word, the one picture both programs draw). entry= an
     option's own entry: its box says which option it shows."""
@@ -1513,19 +1661,16 @@ def _same_underneath(key: str, entry=None) -> str:
     if entry is None:
         return ""
     if entry.compare == "none":  # an option with nothing underneath still says which option it is
-        lead = r"\textbf{With " + code(entry.option) + "}: " if entry.option else ""
-        return r"\undertext{" + lead + r"\textit{Nothing underneath:} " + rich(entry.note) + "}"
+        if not entry.option:  # the note stands in the line "Underneath" already
+            return ""
+        return (r"\undertext{\textbf{" + option_heading(entry.option)[0] + r"}: \textit{no code to compare.} "
+                + rich(_as_sentences(entry.note)) + "}")
     out = []
-    if entry.compare == "chart":
-        out.append(r"\begin{center}\begin{minipage}{\linewidth}\centering" + "\n"
-                   + r"\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]"
-                   + "{" + underneath_figure(entry.key) + "}\n"
-                   + r"\captionof*{figure}{The chart simplydata draws. The code below draws the same "
-                   + esc(_FACT_WORDS[entry.check[0]].replace("the ", "", 1)) + ", without simplydata's paper look.}" + "\n" + r"\end{minipage}\end{center}")
     badges = "".join(r"\libbadge{" + esc(library) + "}" for library in entry.code)
     out.append(r"\needspace{10\baselineskip}\begin{underneathbox}{" + badges + "}")
     if entry.option:
-        out.append(r"\undertext{\textbf{With " + code(entry.option) + "}: the same job with this option.}")
+        lead, says = option_heading(entry.option)
+        out.append(r"\undertext{\textbf{" + lead + "}: " + says + "}")
     for library, language, source in entry.blocks():
         if language == "r":
             out.append(r"\underlib{" + esc(R_LABEL) + "}")
@@ -1540,12 +1685,18 @@ def _same_underneath(key: str, entry=None) -> str:
             out.append(r"\undertext{" + f"({number}) " + rich(choice) + "}")
     if entry.python_note:
         out.append(r"\undertext{\textit{In Python only:} " + rich(entry.python_note) + "}")
-    if entry.also:
-        out.append(r"\undertext{" + rich(entry.also) + "}")
+    also = _as_sentences(entry.also)
+    if also:
+        out.append(r"\undertext{" + rich(also) + "}")
     engines = " (on a pandas and on a Polars table)" if key.startswith("table.") else ""
     out.append(r"\undertext{\textit{Checked:} a test runs both and compares " + esc(_checked(entry) + engines)
                + ".}")
     out.append(r"\end{underneathbox}")
+    if entry.compare == "chart":  # under the box: the example of the word can draw another chart
+        out.append(r"\begin{center}\begin{minipage}{\linewidth}\centering" + "\n"
+                   + r"\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]"
+                   + "{" + underneath_figure(entry.key) + "}\n"
+                   + r"\captionof*{figure}{" + BOX_PICTURE + "}\n" + r"\end{minipage}\end{center}")
     return "\n".join(out)
 
 
@@ -1565,7 +1716,12 @@ def _word_entry(key: str, aliases: dict) -> str:
         works = ", ".join(f"\\hyperref[{label(w)}]{{{code(f'chart.{w}()')}}}" for w in opt["words"])
         out.append(f"\\wordfield{{Works in}}{{{works}}}")
     else:
-        out.append(_doc_text(inspect.getdoc(learn._function(key)) or ""))
+        doc = inspect.getdoc(learn._function(key)) or ""
+        if key.startswith("grid."):  # a word that numbers and grids share: its first line shows the call on a grid
+            word = key.split(".")[1]
+            first, line_end, rest = doc.partition("\n")
+            doc = first.replace(f"numbers.{word}(", f"grid.{word}(") + line_end + rest
+        out.append(_doc_text(doc))
         out.append("")
         out.append(_options_table(key))
     if key in learn.EXTRA_NOTES:
@@ -1576,6 +1732,9 @@ def _word_entry(key: str, aliases: dict) -> str:
     if basis:
         out.append(r"\wordfield{Why this method}{\hyperref[" + basis_label(basis[0]) + r"]{How simplydata chooses "
                    r"methods}, page \pageref{" + basis_label(basis[0]) + "}: the default, the evidence and the checks.}")
+    if key in MATHS_WORDS:
+        out.append(r"\wordfield{All the functions}{\hyperref[" + MATHS_LABEL + "]{" + MATHS_TITLE + r"}, page \pageref{"
+                   + MATHS_LABEL + "}.}")
     out.append(r"\wordfield{Underneath}{" + underneath_name(key) + "}")
     table = learn._example_table(key)
     where = f"(it uses the practice table {code(table)})" if table else ""
@@ -1634,13 +1793,20 @@ def _method_basis() -> str:
            "the published evidence), and what simplydata checks in your data before it uses the method. "
            f"{counts['published']} defaults rest on published guidelines or method comparisons, "
            f"{counts['convention']} follow the convention of the package named so that results match it, and "
-           f"{counts['starting value']} are simplydata's own starting values, each changed with the option named. "
+           f"{counts['starting value']} are simplydata's own choices, marked as \"starting value\". Nearly all of them "
+           "can be changed with the option named; where one cannot, the entry says so. "
            "Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of "
            "the later batches were read by an automated review pass when they were designed, and in November 2026 "
            "every entry, with its references, was read again by automated review passes told to act as hostile "
            "statistical referees (AI review, not named human reviewers); their findings were applied. The same "
-           "text is in "
+           "text, with the section 'How the defaults were reviewed', is in "
            + code("docs/how_simplydata_chooses.md") + ".",
+           "Some words come back often. A test is conservative when it finds too little, and anti-conservative (too "
+           "liberal) when it finds too much. A robust (sandwich) standard error is worked out from the spread the data "
+           "show, not from the model. Sphericity means that the differences between any two repeated measurements vary "
+           "equally. A winsorised average moves the most extreme values to the nearest value kept. The jackknife works "
+           "a number out again with each row left out in turn. The canonical link is the link that belongs to a family "
+           "of models by its mathematics.",
            r"\unsection{The five principles}{basis:principles}",
            r"\begin{enumerate}"]
     for key, text in PRINCIPLES.items():
@@ -1706,6 +1872,206 @@ def _dictionary(aliases: dict) -> str:
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- the maths functions, one by one
+MATHS_LABEL = "maths:functions"
+MATHS_TITLE = "The maths functions: a complete list"
+MATHS_WORDS = ("sdata.formula", "nums.take_function", "table.add_column", "draw_curve")  # entries that link to it
+# one function of the list: its name and options, what it gives, how a formula writes it (here and not in preamble.tex,
+# which the other books read too)
+MATHS_COMMAND = r"""\newcommand{\mathsfunction}[3]{\par\vspace{0.35em}{\small\raggedright\hangindent=1.4em\hangafter=1\noindent
+  \texttt{\bfseries\color{codefg}#1}\enspace #2 {\color{inkgrey}#3}\par}}"""
+EVERYDAY_GROUPS = 4  # the first groups of _maths_functions.GROUP_ORDER; the later ones are for specialists
+
+# One function, four places (run as every lesson example is: figures/ and output/)
+MATHS_EXAMPLE = """\
+import simplydata as sdata
+formula = sdata.formula("10*sine_of_degrees(angle)")          # exact maths
+formula.find_value_at(angle=30)
+table = sdata.table({"angle": [0, 30, 60, 90]})
+table.add_column("height", "10*sine_of_degrees(angle)")       # a column of a table
+table.show()
+numbers = sdata.number_list([0, 30, 60, 90])
+numbers.take_function("sine of degrees")                      # a list of numbers
+numbers.show()
+chart = table.start_chart()
+chart.draw_dots(x="angle", y="height")
+chart.draw_curve("10*sine_of_degrees(x)", between=[0, 90])    # a curve on a chart
+chart.save("four_places.png")"""
+
+# The functions every formula begins with: they are signs of the formula language, so the name table of the maths family
+# does not hold them. (how it is written, what it gives, the word for a list of numbers); where each one works is
+# read from the code.
+FORMULA_BASICS = (
+    ("sqrt(x)", "the square root: sqrt(9) is 3", "take_square_root"),
+    ("abs(x)", "the size without the minus sign: abs(-4) is 4", "take_absolute_value"),
+    ("exp(x)", "e to the power x, where e is 2.71828...", "take_exp"),
+    ("log(x)", "the natural log, the way back from exp", "take_log"),
+    ("log(x, 10)", "the log to base 10: log(1000, 10) is 3", "take_log"),
+    ("log10(x)", "the same, in one word", "take_log"),
+    ("sin(x)", "the sine of an angle in radians", "take_sin"),
+    ("cos(x)", "the cosine of an angle in radians", "take_cos"),
+    ("tan(x)", "the tangent of an angle in radians", "take_tan"),
+    ("round(x, 2)", "rounded to 2 decimals; round(x) to a whole number", "round_to"),
+    ("floor(x)", "rounded down: floor(2.7) is 2", "round_down"),
+    ("ceil(x)", "rounded up: ceil(2.1) is 3", "round_up"),
+)
+
+
+def maths_places(name: str) -> str:
+    """Where formula text knows a function name: "T" a table's column (table.add_column), "C" curves, fits and
+    decimal searches (chart.draw_curve, fit_formula, sdata.solve ...), "E" exact maths (sdata.formula)."""
+    from simplydata import _formula
+    from simplydata.table import columns, stat_tests
+
+    return ("T" * (name in columns.FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
+            + "C" * (name in stat_tests.FIT_FUNCTIONS or name in columns.FUNCTION_SPELLINGS)
+            + "E" * (name in _formula.FUNCTIONS or name in _formula.SPELLINGS))
+
+
+_ONLY_IN = {"TCE": "", "CE": "not in table.add_column", "TC": "not in sdata.formula", "T": "only in table.add_column",
+            "E": "only in sdata.formula"}
+
+
+def maths_formula_names(entry) -> list[tuple[str, tuple, str]]:
+    """(name, its inputs in order, where it works) for each way to write a function in formula text."""
+    from simplydata._maths_functions import FORMULA_NAMES, FORMULA_SPELLING
+
+    found = [(name, spec.order, maths_places(name)) for name, spec in FORMULA_NAMES.items()
+             if spec.entry.plain == entry.plain]
+    if not entry.formula:  # the names formula text had before the table (arcsin, gamma, cbrt ...)
+        names = [entry.formula_name, *([entry.library_name] if entry.library_is_name else []), *entry.names,
+                 *FORMULA_SPELLING.get(entry.plain, ())]
+        found = [(name, entry.inputs, maths_places(name)) for name in dict.fromkeys(names) if maths_places(name)]
+    return found
+
+
+def _maths_entry(entry) -> str:
+    """One function: its name, its options, what it gives, how a formula writes it and its other names."""
+    from simplydata._maths_functions import NAMES, normal
+
+    options = ", ".join(f"{o}=" for o in entry.options)
+    about = rich(entry.about.rstrip(".")) + "."
+    if entry.domain and entry.domain not in entry.about:
+        about += " Takes numbers " + rich(entry.domain) + "."
+    if entry.whole:
+        others = [f"{o}=" for o in entry.whole if o != "x"]
+        said = (["the numbers"] if "x" in entry.whole else []) + [code(o) for o in others]
+        about += " Whole numbers only: " + " and ".join(said) + "."
+    for option, value in entry.defaults.items():
+        about += f" {code(option + '=')} may be left out" + ("." if value is None else f"; it is then {value}.")
+    if entry.complex_answer:
+        about += " The answer is a complex number: " + code("part=") + " says which part you want."
+    written, seen = {}, {normal(entry.plain)}
+    for name, order, places in maths_formula_names(entry):
+        seen.add(normal(name))
+        # the call with its inputs, then only the names of the other spellings with the same inputs
+        call = f"{name}({', '.join(order)})"
+        at = written.setdefault(places, [])
+        at.append((call if not at or at[0][1] != order else name, order))
+    pieces = []
+    for places, calls in written.items():
+        note = f" ({rich(_ONLY_IN[places])})" if _ONLY_IN[places] else ""
+        pieces.append(", ".join(code(shown) for shown, _ in calls) + note)
+    formula = "In a formula: " + "; ".join(pieces) + "." if pieces else "Not in a formula: only take_function knows it."
+    if not pieces:
+        formula = rich(formula)
+    spellings = [entry.library_name, *entry.names]
+    others = [n for n in dict.fromkeys(spellings) if normal(n) not in seen and NAMES.get(normal(n)) == entry.plain]
+    if others:
+        formula += " Other names in " + code("take_function") + ": " + ", ".join(code(n) for n in others) + "."
+    title = esc(f'"{entry.plain}"') + (r"\normalfont\ttfamily , " + esc(options) if options else "")
+    return f"\\mathsfunction{{{title}}}{{{about}}}{{{formula}}}"
+
+
+def _maths_functions_list() -> str:
+    """Every function of simplydata._maths_functions (and SymPy's own names in formula text), group by group."""
+    from simplydata import _formula_names
+    from simplydata._maths_functions import GROUP_ORDER, TABLE
+
+    def works(name, place):
+        return "yes" if place in maths_places(name) else "--"
+
+    def link(key):
+        return f"\\hyperref[{label(key)}]{{{code(learn._call_form(key))}}}"
+
+    out = [MATHS_COMMAND, f"\\unchapter{{{MATHS_TITLE}}}{{{MATHS_LABEL}}}",
+           f"simplydata knows {len(TABLE)} maths functions by name, and a few basic ones that every formula can use. "
+           "This chapter names them all, so that you know what there is. You need very few of them: \\textbf{start with "
+           "the table of basic functions and the first " + in_words(EVERYDAY_GROUPS) + " groups} (angles, powers and "
+           "logs, parts of numbers, whole numbers). The groups after them are for specialists, such as physicists, "
+           "engineers and statisticians, who will know the names they look for. SciPy, NumPy and SymPy do the maths.",
+           r"\unsection{Where you can type them}{maths:where}",
+           "The same function has two spellings. \\textbf{In a formula} (text in quotes, with brackets) the words are "
+           "joined by \\_: " + code("sine_of_degrees(x)") + ". \\textbf{As a name} for " + link("nums.take_function")
+           + " it is written with spaces and without brackets: " + code('"sine of degrees"') + ".",
+           listing(MATHS_EXAMPLE), output_block("maths_example1"),
+           figure_block("maths_example1", MATHS_EXAMPLE, "One function in four places:", 0.60, 0.28, numbered=False),
+           r"\begin{itemize}",
+           r"  \item \textbf{Formulas for a column of a table:} " + link("table.add_column") + " and "
+           + link("table.change_column") + ".",
+           r"  \item \textbf{Formulas for a curve, a fit or a search in decimals:} " + ", ".join(link(k) for k in (
+               "draw_curve", "fit_formula", "table.fit_formula", "sdata.solve", "sdata.find_where_smallest",
+               "sdata.find_where_biggest", "sdata.find_area_under", "sdata.find_volume_under",
+               "sdata.find_path_over_time")) + " and " + code("sdata.number_grid(from_formula=...)") + ".",
+           r"  \item \textbf{Exact maths:} " + link("sdata.formula") + ", " + link("sdata.find_sum_of_series")
+           + ", and " + code("sdata.solve") + " and " + code("sdata.find_area_under") + " with " + code("exactly=True") + ". These need one extra package, SymPy: "
+           + code('pip install "simplydata[exact]"') + ". All the other places work without it.",
+           r"  \item \textbf{Every number of a list, a grid or a block:} " + code("numbers.take_function(...)") + ", "
+           + code("grid.take_function(...)") + " and " + code("block.take_function(...)")
+           + ". The other inputs of a function are options: " + code('numbers.take_function("bessel J", order=1)') + ".",
+           r"\end{itemize}",
+           "\\textbf{Where they do not work.} The conditions of " + link("table.keep_rows_where") + ", "
+           + link("table.remove_rows_where") + " and " + link("table.keep_groups_where") + " do not take them: add a "
+           "column first, then compare with that column. Formula names are in small letters (" + code("sine_of_degrees")
+           + ", not " + code("Sine_of_degrees") + ") and have no spaces. " + code("take_function") + " does not know the "
+           "basic functions of the table below, because numbers have words of their own for them.",
+           r"\textbf{How to read the list.} \code{x} stands for each number. A name with an option, such as "
+           r"\code{other=}, needs that value too; in a formula it goes in the brackets, in the order shown. After "
+           "``In a formula'' come all the spellings that work: the simplydata name first, then the short names of the "
+           "libraries. Where a function has no value for a number, the answer is empty. In Python, "
+           + code("numbers.take_function()") + " with no name prints all the names.",
+           r"\unsection{Basic functions of a formula}{maths:basics}",
+           "The column heads say where each one works: " + code("add_column") + " for a table's column, "
+           + code("draw_curve") + " for curves, fits and searches in decimals, and " + code("formula")
+           + " for exact maths. The last column is the word for a list of numbers. " + code("pi")
+           + " is 3.14159... in all of them, and " + code("**") + " is a power: " + code("x**2") + " is x times x.",
+           r"\begin{center}\small\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccl@{}}",
+           r"\toprule \textbf{In a formula} & \textbf{What it gives} & \code{add\_column} & \code{draw\_curve} & "
+           r"\code{formula} & \textbf{On numbers}\\ \midrule"]
+    rows = [out.pop()]
+    for call, about, word in FORMULA_BASICS:
+        name = call.partition("(")[0]
+        rows.append(f"{code(call)} & {rich(about)} & {works(name, 'T')} & {works(name, 'C')} & {works(name, 'E')} & "
+                   f"\\hyperref[{label('nums.' + word)}]{{{code(word)}}}\\\\")
+    out += ["\n".join([out.pop(), *rows, r"\bottomrule\end{tabularx}\end{center}"]),
+            "For a cube root in " + code("sdata.formula") + " write " + code("x**(1/3)") + ", for x of 0 or more"
+            + ". For the inverse sine, cosine and tangent see the next group."]
+    for number, group in enumerate(GROUP_ORDER, start=1):
+        entries = [e for e in TABLE if e.group == group]
+        if number == EVERYDAY_GROUPS + 1:
+            out.append("\\par\\bigskip\\noindent\\textbf{From here on the functions are for specialists.} If you do "
+                       "not know a name, you do not need it.")
+        out.append(f"\\unsection{{{esc(group[0].upper() + group[1:])} ({len(entries)})}}{{maths:{number}}}")
+        out += [_maths_entry(e) for e in entries]
+    also = [e.name for e in _formula_names.NAMES if maths_places(e.name) != "E"]
+    out += [r"\unsection{More names for exact formulas}{maths:exact}",
+            f"These {len(_formula_names.NAMES)} names are SymPy's own. They work in the text of "
+            + code("sdata.formula") + ", " + code("sdata.solve(..., exactly=True)") + " and "
+            + code("sdata.find_sum_of_series") + ". The formulas of " + code("add_column") + " and "
+            + code("draw_curve") + " know only " + ", ".join(code(n) for n in also[:-1]) + " and " + code(also[-1])
+            + " of them. Capital letters matter: " + code("Max") + ", not " + code("max") + "."]
+    for group in _formula_names.GROUP_ORDER:
+        out.append(f"\\par\\medskip\\noindent\\textbf{{{esc(group[0].upper() + group[1:])}}}")
+        for e in _formula_names.NAMES:
+            if e.group == group:
+                out.append(f"\\mathsfunction{{{esc(e.name)}}}{{{rich(e.about)}.}}{{Example: "
+                           f"{code(f'{e.name}({e.sample})')}.}}")
+    out.append("\\par\\medskip\\noindent\\textbf{Constants}, written without brackets")
+    out += [f"\\mathsfunction{{{esc(name)}}}{{{rich(_formula_names.CONSTANTS_ABOUT[name])}}}{{}}"
+            for name in _formula_names.CONSTANTS]
+    return "\n\n".join(part for part in out if part)
+
+
 def _solutions() -> str:
     out = [r"\unchapter{Solutions to the tasks}{solutions}",
            "One worked solution for each ``Try it yourself'' task. There is often more than one good "
@@ -1736,8 +2102,11 @@ def _index(aliases: dict) -> str:
             entries.append((alias.lower(), f"{start}.{alias}()", key))
     entries.sort(key=lambda e: (e[0].strip("="), e[1]))
     lines = [r"\unchapter{Index of words}{index}",
-             "Every word and option, A to Z, with the page of its dictionary entry. Other spellings of a "
-             "word (such as " + code("chart.use_color()") + " for " + code("chart.use_colour()") + ") point to the same entry.",
+             "Every word, A to Z, with the page of its dictionary entry; of the options, only " + code("error=") + " and "
+             + code("show=") + " have an entry of their own. Other spellings of a "
+             "word (such as " + code("chart.use_color()") + " for " + code("chart.use_colour()") + ") point to the same entry. The functions a formula can use, such as "
+             + code("sine_of_degrees(x)") + ", have a list of their own: \\hyperref[" + MATHS_LABEL + "]{" + MATHS_TITLE
+             + "}, page~\\pageref{" + MATHS_LABEL + "}.",
              r"\begin{multicols}{2}\small\raggedright\setlength{\parskip}{0.1em}"]
     for _, shown, key in entries:
         lines.append(f"\\indexline{{{label(key)}}}{{{esc(shown)}}}")
@@ -1792,14 +2161,19 @@ def make() -> str:
         "for charts, SciPy or statsmodels for statistics, and R where simplydata runs R for you. The box is for "
         "readers who know one of these packages or want to learn it; if you are learning simplydata, you can "
         "skip it. Each setting that simplydata chooses for you is marked in the code with a number, (1), (2) "
-        "and so on, and explained under the code. A test runs the code in each box next to the simplydata word "
-        "and checks that both give the same result, so the box cannot drift from simplydata. The code in the box "
+        "and so on, and explained under the code. A test runs the code in each box next to the simplydata word, and "
+        "the line that begins with \\textit{Checked} names what it compares. simplydata also gives each chart its "
+        "paper look (fonts, colours, no top and right lines); the boxes leave that out. The code in the box "
         "reads the practice table from its file with the package itself, for example "
         + code('pd.read_csv("marks.csv")') + "; " + code('sdata.get_example("marks").save("marks.csv")')
-        + " writes that file, to run the box yourself. simplydata runs "
+        + " writes that file, to run the box yourself. The code for R starts from the columns it needs, under short "
+        "names such as x, y or g that the box does not make: give them your own columns first. "
+        "A box, and the picture under it, often use another practice table or other values than the example above: "
+        "the line that starts with \\# in the box is the simplydata step it matches. simplydata runs "
         "its table steps on pandas and Polars through narwhals; narwhals is only the link between the two and "
         "is not shown.",
         _dictionary(aliases),
+        _maths_functions_list(),
         r"\part{Data science ideas}\label{part:ideas}",
         r"\input{ideas}",
         r"\part{From pandas and Polars}\label{part:from-pandas}",

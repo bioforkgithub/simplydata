@@ -180,6 +180,8 @@ def _collect_entries(ctx):
             group_title = group_title or leg.get_title().get_text()
             leg.remove()
         more_h, more_l = ax.get_legend_handles_labels()
+        names = getattr(ax, "simplydata_names", {})  # a second or third y-axis: labelled= names its line
+        more_l = [names.get(label, label) for label in more_l]
         for h, label in zip(found_h + more_h, found_l + more_l):
             if not label or label.startswith("_") or label in labels:
                 continue
@@ -529,7 +531,8 @@ class LookWords:
     @friendly
     def add_to_legend(self: _Same, name, colour=None, drawn_as="line") -> _Same:
         """One more entry in the legend: a mark and a name of your own, for something not drawn as a group.
-        chart.add_to_legend("Flood level", colour="red") (with chart.draw_lines(x="day", y="flow"))
+        chart.add_to_legend("10 degrees", colour="black") (with chart.draw_lines(x="month_number", y="temperature",
+        colour="city") on sdata.get_example("weather"))
 
         drawn_as= is the mark: "line" (normal), "dot" or "box" (a filled square). colour= is its colour (normal:
         the colour of the text). Each call adds one entry, after the groups; a chart with no legend gets one.

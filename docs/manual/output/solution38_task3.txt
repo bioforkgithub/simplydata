@@ -1,0 +1,2 @@
+first + second = 20 and first = second + 4 when first = 12, second = 8   (SymPy solve, exact)
+These are all the solutions (the equations are polynomials, which SymPy solves completely).

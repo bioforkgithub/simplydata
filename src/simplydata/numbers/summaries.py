@@ -221,9 +221,12 @@ def own_summary(obj, by_running, over=None, in_each=None, show=None):
     result = np.apply_along_axis(one_number, -1, lines)
     names = obj._direction_names()
     along = " and ".join(names[a] for a in axes)
+    lines_of = f"line along {along}"
+    if values.ndim == 2:  # in a plain grid a line along the columns is one row
+        lines_of = {"column": "row", "row": "column"}.get(along, lines_of)
     call = (f"np.apply_along_axis({label}, {axes[0]}, {name})" if len(axes) == 1 else
             f"np.apply_along_axis({label}, -1, np.moveaxis({name}, {tuple(axes)}, ...).reshape(..., -1))")
-    print(f"{label} of each line along {along}: {amount(result.size, 'number')}.{said_empty} NumPy: {call}")
+    print(f"{label} of each {lines_of}: {amount(result.size, 'number')}.{said_empty} NumPy: {call}")
     return obj._after_reducing(result, axes)
 
 
@@ -251,7 +254,7 @@ class SummaryWords(SummaryCore):
         numbers.find_average()
         weights= gives the weighted average: each number counts as much as its weight, one weight for each number
         (NumPy np.average(numbers, weights=weights); the same meaning as table.find_average_of(weights=)).
-        numbers.find_average(weights=[1, 2, 1])
+        numbers.find_average(weights=[1, 2, 1, 2, 1])   (for five numbers)
         """
         if weights is not None:
             return self._weighted_average(weights)
@@ -268,6 +271,7 @@ class SummaryWords(SummaryCore):
 
         numbers.find_percentile(90)
         Uses NumPy's usual "linear" method, the same as pandas and R. Empty values are skipped.
+        percent= is a number from 0 to 100, the first thing in the brackets.
         """
         return self._summary("percentile", np.nanpercentile, q=self._check_percent(percent))
 
@@ -349,10 +353,11 @@ class SummaryWords(SummaryCore):
 
         numbers = sdata.number_list([1, 2, 3, 4, 5])
         numbers.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))
-        The numbers version of table.find_correlation_between (reflex names #12, approved by Manish 2026-12-02):
+        The numbers version of table.find_correlation_between:
         the same test_method= ("pearson", "spearman", "kendall") and show= ("r", "result table"), and the same
         parents (SciPy pearsonr, spearmanr, kendalltau). The two lists are paired by position, so they need the same
         length; a pair with an empty value is left out.
+        other_numbers= are the other numbers, the first thing in the brackets.
         """
         import pandas as pd
 
@@ -385,6 +390,7 @@ class SummaryWords(SummaryCore):
         The same as table.find_interval_of("marks", "median"): summary= is the measure ("average", "median",
         "standard deviation" ...), interval= the level, resamples= and with_seed= the bootstrap (SciPy
         stats.bootstrap, BCa).
+        test_method="bootstrap" is the way the interval is found.
         """
         return self._as_column().find_interval_of("numbers", summary=summary, interval=interval,
                                                   test_method=test_method, resamples=resamples, with_seed=with_seed)
@@ -398,8 +404,9 @@ class GridSummaryWords(SummaryCore):
         """Your own summary of each row or column: a function you wrote gives one number for each.
 
         def spread(x): return x.max() - x.min()
+
         grid.find_summary(by_running=spread, in_each="row")
-        The numbers' word with the grid's in_each= (NumPy gaps B5): the function gets each line as a NumPy array
+        The numbers' word with the grid's in_each=: the function gets each line as a NumPy array
         (empty numbers as they are, NaN) and gives back one number (NumPy apply_along_axis). Without in_each= or over=,
         one number from all the numbers. For the usual measures: grid.get_all_numbers().find_summary(show=[...]).
         """
@@ -432,5 +439,6 @@ class GridSummaryWords(SummaryCore):
 
         grid.find_percentile(90)   or   grid.find_percentile(90, in_each="column")
         Uses NumPy's usual "linear" method, the same as pandas and R. Empty values are skipped.
+        percent= is a number from 0 to 100, the first thing in the brackets.
         """
         return self._summary("percentile", np.nanpercentile, in_each, q=self._check_percent(percent))

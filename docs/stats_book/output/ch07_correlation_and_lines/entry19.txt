@@ -1,2 +1,3 @@
 Kept 25 of 75 rows where flask is "A". The table was changed (table.undo() takes it back).
 Kept 25 of 75 rows where flask is "A". The table was changed (table.undo() takes it back).
+Kept 25 of 75 rows where flask is "A". The table was changed (table.undo() takes it back).

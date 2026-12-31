@@ -21,9 +21,12 @@ block the network on every run.
 2. Raise the version in `src/simplydata/__init__.py` and add the changes to `CHANGELOG.md` in
    the same pull request. Rebuild the manual, the dictionary and the 30-day guide
    (`python docs/make_manual.py`) so the PDFs match the release.
-3. After the merge, publish a release on GitHub with the tag `vX.Y.Z`.
-   `.github/workflows/publish.yml` then builds the package and uploads it to PyPI.
-4. Release on conda-forge at the same time, with the same version. There is no conda-forge
+3. Check that private vulnerability reporting is on in the repository settings on GitHub: `SECURITY.md` sends people to
+   its **"Report a vulnerability"** button, which is not there while the setting is off.
+4. After the merge, publish a release on GitHub with the tag `vX.Y.Z`.
+   `.github/workflows/publish.yml` then builds the package and uploads it to PyPI. It stops before it builds when the tag
+   is not the version in `src/simplydata/__init__.py`.
+5. Release on conda-forge at the same time, with the same version. There is no conda-forge
    feedstock yet: the recipe is still in review (conda-forge/staged-recipes pull request
    #35769). Once the feedstock exists, the conda-forge bot will follow PyPI by itself: after
    each PyPI upload it opens a pull request on the feedstock; check that its requirements match
@@ -65,7 +68,7 @@ Open every pull request as a **draft** and mark it **ready for review** when the
 
 ## The supported version ranges
 
-Every dependency in `pyproject.toml` has a range such as `pandas>=2.2,<4`.
+Every dependency in `pyproject.toml` has a range such as `pandas>=3.0.6,<4`.
 
 - The **lower bound** is the oldest release that is tested.
   `.github/workflows/oldest-versions.yml` installs the oldest release each range allows (uv's
@@ -113,7 +116,7 @@ runs once a week instead of once per package:
 
 - **If all checks pass,** merge.
 - **If a major release breaks a word,** fix the word first (see below), in the same pull request or a new one.
-  A major release may also need a range widened by hand (for example `pandas>=2.2,<4` to `pandas>=2.2,<5`).
+  A major release may also need a range widened by hand (for example `pandas>=3.0.6,<4` to `pandas>=3.0.6,<5`).
 
 ## How to fix a broken word
 
@@ -156,9 +159,9 @@ happening; the parent package still does all the maths.
 2. **All pairs:** call `need_memory(step, bytes_needed, what, instead)` before the big
    allocation, with an estimate from `pairs(n, m)` or `pair_bytes(n, m, bytes_per_pair,
    copies)`. It refuses with a plain sentence above the limit of one word (2 GB of working
-   memory, 1 GB = 1,000,000,000 bytes, the same on every computer, so whether a word runs never
-   depends on the machine) or above half of the memory free now (on Linux, of what a container
-   allows). `what` names what was to be made with the rows or pairs, and `instead` gives the way
+   memory, 1 GB = 1,000,000,000 bytes) or above half of the memory free now (on Linux, of what a
+   container allows), whichever is smaller. So a big job can run on one computer and stop on
+   another; the answers never change. `what` names what was to be made with the rows or pairs, and `instead` gives the way
    out. R words pass the R-side estimate. An extra that is not the answer (such as the
    silhouette width) may be skipped with a sentence instead.
 3. **The guard test:** `tests/test_no_unguarded_all_pairs.py` reads the source and fails for a

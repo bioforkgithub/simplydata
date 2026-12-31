@@ -26,7 +26,9 @@ MAX_NODES = 100_000
 
 @friendly(others={"bc": "at_ends", "boundary": "at_ends", "x": "between"})
 def find_path_between_ends(equations=None, at_ends=None, between=None, known=None, step=None):
-    """Path between two ends. sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1])
+    """Solve a differential equation when the values at both ends are known.
+
+    sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1])
 
     path = sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1.5])
 
@@ -35,9 +37,11 @@ def find_path_between_ends(equations=None, at_ends=None, between=None, known=Non
     is y = 0 at the first end and y = 1 at the last; None leaves an end free ({"y": [0, None], "dy/dx": [None,
     2]}). There must be as many known values as values that change (two for one d2y/dx2 equation). between= is the
     first and last place, known= fixes other letters, step= the gap between the places in the table (else 101
-    evenly spaced places). SciPy integrate.solve_bvp (collocation, tolerance 1e-8, as MATLAB bvp4c and R
-    bvpSolve::bvpcol()); the sentence says whether it settled, after how many steps and on how many points.
+    evenly spaced places). SciPy integrate.solve_bvp (collocation, as MATLAB bvp4c and R
+    bvpSolve::bvpcol(), with simplydata's own tolerance of 1e-8); the sentence says whether it settled, after how many
+    steps and on how many points.
     Gives back a table: the place, then each value that changes.
+    equations= is the first thing in the brackets: one equation as text, or a list of them.
     """
     from scipy import integrate
 
@@ -130,8 +134,9 @@ def find_path_between_ends(equations=None, at_ends=None, between=None, known=Non
         print(f"The second-order equation was solved as two first-order ones, with the slope {names[1]} as a second "
               "changing value (it is in the table too).")
     print(f"Method: SciPy integrate.solve_bvp (4th-order collocation with control of the residual, Kierzenka and "
-          f"Shampine 2001), tolerance {TOLERANCE:g}, as MATLAB bvp4c and R bvpSolve::bvpcol().")
-    print(f"Search: collocation; it settled (converged) after {int(found.niter):,} steps on {found.x.size:,} points "
+          f"Shampine 2001), as MATLAB bvp4c and R bvpSolve::bvpcol(), with a tolerance of {TOLERANCE:g}.")
+    print(f"Search: collocation; it settled (converged) after {int(found.niter):,} "
+          f"step{'' if found.niter == 1 else 's'} on {found.x.size:,} points "
           f"(largest residual {float(np.max(found.rms_residuals)):.2g}), and the equations were worked out "
           f"{calls[0]:,} times.")
     return Table(pd.DataFrame(data))

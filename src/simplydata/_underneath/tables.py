@@ -262,7 +262,7 @@ ENTRIES += [
             df = pd.DataFrame({"price": ["12.5", "1,200", "12,5", " 3 ", "n/a", None]})
             # turn_into_numbers("price")
             text = df["price"].str.replace(r"\\s", "", regex=True)
-            thousands = text.str.fullmatch(r"[+-]?\\d{1,3}(,\\d{3})+(\\.\\d+)?", na=False)   # (1)
+            thousands = text.str.fullmatch(r"[+-]?[1-9]\\d{0,2}(,\\d{3})+(\\.\\d+)?", na=False)  # (1)
             comma = text.str.fullmatch(r"[+-]?\\d*,\\d+", na=False) & ~thousands          # (2)
             text = text.where(~thousands, text.str.replace(",", ""))
             text = text.where(~comma, text.str.replace(",", "."))
@@ -270,7 +270,8 @@ ENTRIES += [
             df.assign(price=text.where(number).astype(float))                          # (3)
         """},
         compare="table",
-        choices=("a comma between groups of three digits is a thousands mark: 1,200 is twelve hundred.",
+        choices=("a comma between groups of three digits is a thousands mark: 1,200 is twelve hundred. After a lone 0 "
+                 "it is a decimal comma: 0,125 is an eighth.",
                  "any other single comma is a decimal comma: 12,5 is twelve and a half.",
                  "a cell that is not a number after that becomes empty, as pd.to_numeric(errors=\"coerce\"); "
                  "simplydata says how many and shows up to 3 of them. Blank text is simply empty.",),
@@ -386,14 +387,16 @@ ENTRIES += [
                 df = pl.read_csv("marks.csv")
                 ages = pl.DataFrame({"name": ["Asha", "Ben"], "age": [12, 13]})
                 # join_with(ages, using="name", keep="all rows from this table")
-                df.join(ages, on="name", how="left", suffix="_other")   # (1)
+                df.join(ages, on="name", how="left", suffix="_other",
+                        maintain_order="left_right")                    # (1)
             """,
         },
         compare="table",
         choices=("a column found in both tables (other than using=) keeps its name in this table and gets "
                  "\"_other\" in the other table's copy.",),
         also="keep=\"matching rows\" (the default) is an inner join and \"all rows from both\" a full join. On a "
-             "Polars table the order of the rows is Polars' own (the join is given no maintain_order=). "
+             "Polars table the rows keep this table's order too, each with its matches in the other table's order: "
+             "Polars promises that only with maintain_order=\"left_right\". "
              "simplydata also says how many rows found a match, and warns when a name appears twice in the "
              "other table (rows would be repeated).",
     ),
@@ -777,13 +780,13 @@ ENTRIES += [
             df = pd.read_csv("shop.csv", parse_dates=["date"])
             # show()
             shown = df.copy()                                      # (1)
-            for name in shown.select_dtypes("float").columns:      # (3)
+            for name in shown.select_dtypes("float").columns:      # (2)
                 filled = shown[name].dropna()
                 if shown[name].isna().any() and len(filled) and (filled == filled.round()).all():
                     shown[name] = pd.Series([v if v != v else int(v) for v in shown[name]],
                                             index=shown.index, dtype=object)
             with pd.option_context("display.max_rows", None, "display.max_columns", None,
-                                   "display.width", None):        # (2)
+                                   "display.width", None):        # (3)
                 print(shown)
         """},
         compare="printed",
@@ -1341,7 +1344,8 @@ ENTRIES += [
         compare="table",
         choices=("dates are written year-month-day (2026-01-01), with the time of day only when some date has one; "
                  "Polars' own cast to text would add 00:00:00.000000 to every cell.",),
-        also="Numbers become their text (astype(str), cast(pl.String)); True/False become \"True\" and \"False\"; "
+        also="Numbers become their text (astype(str), cast(pl.String)), whole numbers without a point also when a cell "
+             "is empty (\"1\", where pandas would write \"1.0\"); True/False become \"True\" and \"False\"; "
              "empty cells stay empty (pandas' astype(str) would write \"nan\"). " + SAID,
     ),
     Entry(
@@ -1892,8 +1896,9 @@ ENTRIES += [
         choices=("columns are matched by their names, so the other table's columns may come in any order; pandas' "
                  "concat matches them by name itself, Polars' needs them put in the same order first "
                  "(select(df.columns)).",),
-        also="simplydata stops with a message that names the columns found in only one of the two tables, or the "
-             "columns that hold different kinds of values. The new rows go under, numbered on from the last. "
+        also="A column that only one of the two tables has is kept, with empty cells in the rows of the other and a "
+             "note that names it. simplydata stops when a column would mix different kinds of values, such as text "
+             "and numbers. The new rows go under, numbered on from the last. "
              + SAID,
     ),
     Entry(
@@ -1955,7 +1960,8 @@ ENTRIES += [
         choices=("rows and new columns stay in the order they first appear (Jan, Feb ...; Sunnyvale first), on both "
                  "engines; pandas' pivot sorts them (Apr, Aug ...; Frostby first).",),
         also="All the other columns say which row is which. When two rows would fill the same cell simplydata "
-             "stops and suggests find_average_of() first, instead of choosing one. When another column differs "
+             "stops, names one such pair and says how to combine them with show=, instead of choosing one. When "
+             "another column differs "
              "between rows that would merge, so that the new columns get empty cells, a note names that column. "
              + SAID,
     ),
@@ -2737,7 +2743,7 @@ ENTRIES += [
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
                 # keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
-                df[df["subject"].str.lower() == "maths"]
+                df[df["subject"].str.casefold() == "maths"]
             """,
             "Polars": """
                 import polars as pl
@@ -2747,7 +2753,8 @@ ENTRIES += [
             """,
         },
         compare="table",
-        also="matches_pattern= takes a regular expression (pandas and Polars str.contains), and capitals_matter=False "
+        also="simplydata compares by str.casefold() on both engines; Polars has only to_lowercase(), which gives the "
+             "same here but not for every letter (Straße and STRASSE). matches_pattern= takes a regular expression (pandas and Polars str.contains), and capitals_matter=False "
              "puts (?i) in front of it. " + SAID,
     ),
     Entry(

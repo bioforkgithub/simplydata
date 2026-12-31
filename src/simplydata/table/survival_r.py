@@ -33,6 +33,13 @@ def _call(code, packages, what, python_note=None, **values):
     return r_call(code, what=what, python_note=python_note, **values)
 
 
+def _no_infinite_time(time) -> None:
+    """R stops with a raw text at an infinite time in these models and tests."""
+    from .stat_tests import _no_infinite
+
+    _no_infinite("time=", time, "it cannot be used here")
+
+
 def _codes(groups):
     """Group labels as text for R, in simplydata's order (factor levels kept as given)."""
     return np.array([str(g) for g in groups], dtype=object)
@@ -66,11 +73,14 @@ def risk_curves(time, state, kinds, groups=None, levels=None, at=None):
     out = _call(code, SURVIVAL, "The chance of each kind of event over time (R survival::survfit, Aalen-Johansen)",
                 python_note="statsmodels CumIncidenceRight gives the same estimates, without intervals", **values)
     n = len(np.atleast_1d(out["time"]))
+    strata = [str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else []
+    if groups is not None and not strata:  # survfit(... ~ g) names no strata when g has one group
+        strata = [str(levels[0])] * n
     shaped = {k: np.asarray(out[k], dtype=float).reshape(n, len(kinds), order="F") if n else np.zeros((0, len(kinds)))
               for k in ("events", "risk", "low", "high")}
     return dict(time=np.atleast_1d(np.asarray(out["time"], dtype=float)),
                 at_risk=np.atleast_1d(np.asarray(out["at_risk"], dtype=float)),
-                strata=[str(s) for s in np.atleast_1d(out["strata"])] if out["strata"] is not None else [], **shaped)
+                strata=strata, **shaped)
 
 
 def grays_test(time, state, groups, levels, strata=None):
@@ -78,6 +88,7 @@ def grays_test(time, state, groups, levels, strata=None):
     strata, cencode = 0)$Tests. Gives {kind code: (statistic, p, df)}."""
     values = {"time": np.asarray(time, dtype=float), "state": np.asarray(state, dtype=float),
               "g": _codes(groups), "g_levels": np.array([str(v) for v in levels], dtype=object)}
+    _no_infinite_time(values["time"])
     code = "g <- factor(g, levels = g_levels); "
     if strata is not None:
         values["s"] = _codes(strata)
@@ -88,7 +99,8 @@ def grays_test(time, state, groups, levels, strata=None):
     out = _call(code, ("cmprsk",), "Gray's test (R cmprsk::cuminc)",
                 python_note="no Python package gives Gray's test", **values)
     kinds = [int(float(k)) for k in np.atleast_1d(out["kind"])]
-    return {k: (float(s), float(p), int(round(float(d)))) for k, s, p, d in
+    # a chi-square of -1 (with p = 1) is cuminc()'s sign that it has no answer: its matrix of variances is singular
+    return {k: (float(s) if s >= 0 else np.nan, float(p) if s >= 0 else np.nan, int(round(float(d)))) for k, s, p, d in
             zip(kinds, np.atleast_1d(out["stat"]), np.atleast_1d(out["p"]), np.atleast_1d(out["df"]))}
 
 
@@ -185,6 +197,19 @@ def adjusted_curves(time, event, groups, levels, columns, at=None):
     event time."""
     values = {"time": np.asarray(time, dtype=float), "event": np.asarray(event, dtype=float),
               "g": _codes(groups), "g_levels": np.array([str(v) for v in levels], dtype=object)}
+    from .._errors import SimplydataError
+    from .stat_tests import _no_infinite
+
+    _no_infinite_time(values["time"])
+    if len(levels) < 2:
+        raise SimplydataError(f'allowing_for= adjusts the curves of at least 2 groups; there is only "{levels[0]}". Leave '
+                              "allowing_for= out.")
+    for name, (column, is_text) in columns.items():
+        if len({str(v) for v in column} if is_text else set(column)) < 2:
+            raise SimplydataError(f'"{name}" has the same value in every row, so there is nothing to allow for. Leave it '
+                                  "out of allowing_for=.")
+        if not is_text:
+            _no_infinite(name, np.asarray(column, dtype=float), "the curves cannot be adjusted for it")
     parts = ["time = time", "event = event", "group = factor(g, levels = g_levels)"]
     for i, (_, (column, is_text)) in enumerate(columns.items()):
         values[f"c{i}"] = _codes(column) if is_text else np.asarray(column, dtype=float)

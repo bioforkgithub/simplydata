@@ -26,12 +26,13 @@ spring = sdata.system("1 / (s**2 + 2*s + 5)")
 spring.find_step_response(until=10)
 
 # ---- Step 3: The answer to a kick
-# A short kick at time 0: the output jumps, swings and dies away.
+# A short kick at time 0: the output starts at 0, swings up to its highest point after about half a second,
+# and dies away.
 # SciPy job: the impulse response (impulse).
 spring.find_impulse_response(until=10)
 
 # ---- Step 4: The answer to any input
-# Here the input is a square wave that switches on and off. The output follows it with a delay.
+# Here the input is a square wave that jumps between 1 and -1. The output follows it with a delay.
 # SciPy job: simulating a system (lsim).
 push = sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400)
 answer = spring.find_response_to(push)

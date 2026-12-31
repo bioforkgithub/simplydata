@@ -328,6 +328,20 @@ def test_risk_with_competing_events_matches_r(mgus2, engine, capsys):
     assert "the chance of" in printed and "would come out as" in printed and "too high" in printed
 
 
+@pytest.mark.parametrize("points", [None, [120, 240]])
+def test_risk_with_one_group_is_the_risk_without_groups(mgus2, engine, capsys, points):
+    # R survfit(... ~ g) names no strata when g has one group: the table was empty, with "no events of any kind"
+    how = dict(time="etime", event="event", value="pcm", competing_with="death", at_time_points=points)
+    one = make(mgus2[mgus2["sex"] == "F"], engine)
+    plain = frame(one.find_risk_over_time(**how))
+    capsys.readouterr()
+    grouped = frame(one.find_risk_over_time(for_each_group_in="sex", **how))
+    printed = capsys.readouterr().out
+    assert "no events of any kind" not in printed and "had had" in printed
+    assert len(plain) and set(grouped["sex"]) == {"F"}
+    pd.testing.assert_frame_equal(grouped.drop(columns="sex"), plain)
+
+
 def test_competing_values_are_checked(mgus2):
     t = sdata.table(mgus2)
     with pytest.raises(SimplydataError, match="needs value="):
@@ -475,6 +489,37 @@ def test_risk_curves_with_competing_events(mgus2):
         sdata.chart(mgus2).draw_risk_curves(time="etime", event="event", value="pcm")
 
 
+@pytest.mark.parametrize("fast", [False, True])
+def test_curves_and_competing_events_give_advice_where_r_stops(trial, needs_r, fast):
+    d = trial.assign(one="a", same=3.0)
+    d["kind"] = np.where(d["died"] == d["died"].iloc[0], "x", np.where(np.arange(len(d)) % 2, "y", "z"))
+    d["big"] = [np.inf] + d["age"].astype(float).tolist()[1:]
+    d["late"] = [np.inf] + d["days"].astype(float).tolist()[1:]
+    t = sdata.table(d, fast=fast)
+    curves = dict(event="died", for_each_group_in="treatment")
+    for call, words in (
+            (lambda: t.find_survival_over_time(time="late", allowing_for=["age"], **curves), "infinite value"),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["big"], **curves), "infinite value"),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["same"], **curves), '"same" has the same value'),
+            (lambda: t.find_survival_over_time(time="days", allowing_for=["one"], **curves), '"one" has the same value'),
+            (lambda: t.find_survival_over_time(time="days", event="died", for_each_group_in="one", allowing_for=["age"]),
+             "at least 2 groups"),
+            (lambda: t.compare_survival(time="late", event="kind", value="x", competing_with="y",
+                                        for_each_group_in="treatment"), "infinite value"),
+            (lambda: t.find_risk_over_time(time="days", event="kind", value="x", competing_with="y",
+                                           at_time_points=[100, np.inf]), "at_time_points= has an infinite time")):
+        with pytest.raises(SimplydataError, match=words):
+            call()
+
+
+def test_risk_curve_of_one_group_is_the_curve_without_groups(mgus2):
+    how = dict(time="etime", event="event", value="pcm", competing_with="death")
+    chart = sdata.chart(mgus2[mgus2["sex"] == "F"])
+    one, plain = ([ln for ln in made._render().axes[0].lines if ln.get_drawstyle().startswith("steps")][0].get_ydata()
+                  for made in (chart.draw_risk_curves(colour="sex", **how), chart.draw_risk_curves(**how)))
+    assert max(plain) > 0 and one.tolist() == plain.tolist()
+
+
 # ---------------------------------------------------------------- add_time_and_event_columns
 ADMISSIONS = pd.DataFrame({
     "admitted": pd.to_datetime(["2024-01-01", "2024-01-05", "2024-02-01", "2024-03-01", "2024-03-10", "2024-12-20"]),
@@ -601,3 +646,119 @@ def test_split_rows_get_the_delayed_entry_note(capsys):
     data = pd.DataFrame({"start": [0, 40, 0, 0], "stop": [40, 90, 60, 80], "e": [0, 1, 1, 0]})
     sdata.table(data).find_survival_over_time(time="stop", event="e", followed_from="start")
     assert "split into rows" in capsys.readouterr().out
+
+
+def test_a_list_as_time_or_event_gets_advice(trial):
+    table = sdata.table(trial)
+    for call in ({"time": ["days", "age"], "event": "died"}, {"time": "days", "event": ["died"]}):
+        with pytest.raises(SimplydataError, match="as a column name in quotes"):
+            table.compare_survival(for_each_group_in="treatment", **call)
+        with pytest.raises(SimplydataError, match="as a column name in quotes"):
+            table.explain_survival(using=["age"], **call)
+
+
+@pytest.mark.parametrize("data, no_answer", [
+    ({"t": [1.0, 1.0, 2.0], "e": ["death", "none", "rel"], "g": ["a", "a", "b"]}, "asked"),
+    ({"t": [1.0, 2.0, 3.0], "e": ["rel", "rel", "death"], "g": ["a", "b", "b"]}, "rival")])
+def test_grays_test_without_an_answer_is_said(data, no_answer, needs_r, capsys):
+    # R: cmprsk::cuminc(...)$Tests gives stat = -1, pv = 1 as its sign for "cannot be worked out"
+    out = sdata.table(data).compare_survival(time="t", event="e", value="rel", competing_with="death",
+                                             for_each_group_in="g").as_pandas()
+    said = capsys.readouterr().out
+    assert "chi-square = -1" not in said.replace("chi-square of -1", "") and "p = 1.000" not in said
+    assert "marks a test without an answer" in said
+    assert ("(no answer)" in said) == (no_answer == "asked")
+    assert ("(the competing event) the same test has no answer" in said) == (no_answer == "rival")
+    assert out["statistic"].isna()[0] == out["p-value"].isna()[0] == (no_answer == "asked")
+
+
+def test_long_ids_are_not_called_the_same_value(trial):
+    data = pd.DataFrame({"t": np.arange(1.0, 31.0), "e": [1, 0] * 15, "id": [10**18 + i for i in range(30)], "c": 7})
+    with pytest.raises(SimplydataError, match='"id" differ only in digits that a model cannot hold'):
+        sdata.table(data).explain_survival(time="t", event="e", using=["id"])
+    with pytest.raises(SimplydataError, match='"c" has the same value in every row'):
+        sdata.table(data).explain_survival(time="t", event="e", using=["c"])
+
+
+def test_an_infinite_time_is_said(needs_r, capsys):
+    from simplydata._r import r_call
+
+    data = {"t": [1.0, 2.0, 3.0, 4.0, 5.0, math.inf], "e": [1, 0, 1, 1, 0, 1], "g": ["a", "b"] * 3,
+            "k": ["rel", "none", "death", "rel", "none", "rel"]}
+    calls = [lambda t: t.find_risk_over_time(time="t", event="e"),
+             lambda t: t.find_risk_over_time(time="t", event="k", value="rel", competing_with="death"),
+             lambda t: t.find_survival_over_time(time="t", event="e", average_time_up_to=4),
+             lambda t: t.compare_survival(time="t", event="e", for_each_group_in="g", average_time_up_to=4),
+             lambda t: t.find_survival_over_time(time="t", event="e", test_method="life table", at_time_points=[0, 2])]
+    for call in calls:
+        result = call(sdata.table(data)).as_pandas()
+        assert capsys.readouterr().out.count('"t" holds 1 infinite value') == 1
+        call(sdata.table({**data, "t": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}))
+        assert "infinite value" not in capsys.readouterr().out
+    risk = sdata.table(data).find_risk_over_time(time="t", event="e").as_pandas()["risk"]
+    parent = r_call("1 - summary(survival::survfit(survival::Surv(t, e) ~ 1))$surv", what="survfit",
+                    t=np.array(data["t"]), e=np.array(data["e"], dtype=float))
+    assert risk.tolist() == pytest.approx(np.asarray(parent, dtype=float).tolist(), rel=1e-12)
+    assert len(result) == 2
+
+
+def test_a_group_that_all_had_the_event_was_followed_to_the_end(needs_r, capsys):
+    data = {"t": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "g": ["a"] * 4 + ["b"] * 4,
+            "k": ["rel", "death", "rel", "death", "rel", "rel", "none", "none"], "e": [1, 1, 1, 1, 1, 1, 0, 0]}
+    table = sdata.table(data)
+    table.find_risk_over_time(time="t", event="k", value="rel", competing_with="death", for_each_group_in="g",
+                              at_time_points=[5, 9])
+    table.find_risk_over_time(time="t", event="e", for_each_group_in="g", at_time_points=[5, 9])
+    table.find_survival_over_time(time="t", event="e", for_each_group_in="g", at_time_points=[5, 9])
+    said = capsys.readouterr().out
+    assert said.count('nobody was left to follow after "t" 4') == 6  # a at 5 and at 9, in the three answers
+    assert said.count('not followed that long (the last "t" is 8)') == 3  # b at 9
+
+
+def test_a_pooled_cox_model_names_the_group_without_events(needs_r, capsys):
+    rng = np.random.default_rng(3)
+    n = 60
+    data = pd.DataFrame({"t": rng.exponential(5, n) + 0.1, "e": (rng.random(n) < 0.7).astype(int),
+                         "g": ["p", "q", "s"] * 20, "x": rng.normal(size=n)})
+    data.loc[::7, "x"] = np.nan
+    call = dict(time="t", event="e", using=["g", "x"], empty_cells="multiple imputation", with_seed=1)
+    sdata.table(data).explain_survival(**call)
+    assert "there is no event in" not in capsys.readouterr().out
+    data.loc[data["g"] == "s", "e"] = 0
+    sdata.table(data).explain_survival(**call)
+    assert 'Note: there is no event in "g" s' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- points of the closing audit (2026-12-31)
+def test_a_life_table_says_not_known_when_nobody_is_left(engine, needs_r, capsys):
+    table = make_table(pd.DataFrame({"t": [1.0, 2, 3, 4], "e": [1, 1, 1, 1]}), fast=engine == "polars")
+    table.find_survival_over_time(time="t", event="e", test_method="life table", at_time_points=[0, 2, 5, 9])
+    out = capsys.readouterr().out
+    assert "9 to end: 0 at the start" in out and "survival at the start not known." in out
+    assert "nan" not in out
+
+
+@pytest.mark.parametrize("more", [{}, {"test_method": "life table"}])
+def test_an_infinite_time_point_stops_with_advice(engine, more):
+    table = make_table(pd.DataFrame({"t": [1.0, 2, 3, 4], "e": [1, 1, 1, 0]}), fast=engine == "polars")
+    with pytest.raises(SimplydataError, match="has an infinite time or an empty one; give"):
+        table.find_survival_over_time(time="t", event="e", at_time_points=[0, 2, math.inf], **more)
+
+
+def test_a_parametric_model_of_3_rows_says_that_its_p_value_means_nothing(engine, needs_r, capsys):
+    from simplydata.table.survival_r import survival_regression
+
+    t, e, x = [1.0, 2, 4], [1, 1, 0], [1.0, 2, 3]
+    table = make_table(pd.DataFrame({"t": t, "e": e, "x": x}), fast=engine == "polars")
+    result = table.explain_survival(time="t", event="e", using=["x"], distribution="weibull")
+    out = capsys.readouterr().out
+    assert "Note: 2 events for 3 numbers to work out" in out
+    assert "so small a table cannot carry a p-value" in out
+    p = survival_regression(np.array(t), np.array(e, dtype=bool), np.array(x)[:, None], "weibull")["p"][0]
+    assert result.get_row(0)["p-value"] == p < 0.0001  # R's number, unchanged
+
+
+def test_a_parametric_model_with_enough_events_has_no_such_note(engine, needs_r, capsys):
+    trial = make_table(example_frame("trial"), fast=engine == "polars")
+    trial.explain_survival(time="days", event="died", using=["age"], distribution="weibull")
+    assert "so small a table" not in capsys.readouterr().out

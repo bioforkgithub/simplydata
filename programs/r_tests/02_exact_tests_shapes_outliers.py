@@ -27,9 +27,10 @@ table.show_first_rows(3)
 # R (BSDA) job: a t-test from summary numbers (tsum.test).
 sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])
 
-# ---- Step 3: An exact test of a small two-by-two table
+# ---- Step 3: An exact test of a two-by-two table
 # Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and
-# often finds a real difference more easily.
+# often finds a real difference more easily. Choose one test before you look: to run several and keep the
+# smallest p-value is not fair.
 # R (Exact) job: Barnard's unconditional exact test (exact.test).
 table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")
 
@@ -58,14 +59,15 @@ table.compare_before_and_after("in_pain_before", "in_pain_after")
 table.compare_shape_to("crp", test_method="lilliefors")
 
 # ---- Step 8: Test the value farthest from the rest
-# Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others.
-# "dixon" and "rosner" are other outlier tests.
+# Grubbs' test checks whether the blood pressure farthest from the average is too far to belong with the
+# others. It needs bell-shaped values: in a column with a long tail, such as CRP, it calls ordinary high
+# values outliers. "dixon" and "rosner" are other outlier tests.
 # R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).
-table.show_rows_with_outliers("crp", test_method="grubbs")
+table.show_rows_with_outliers("device_a", test_method="grubbs")
 
 # ---- Step 9: Do two groups have the same shape
-# This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R
-# gives the exact p-value.
+# This compares the whole spread of CRP values in the two wards, not only the middle. For groups as large as
+# these the p-value is an approximation, and the answer says so.
 # R job: the two-sample Kolmogorov-Smirnov test (ks.test).
 table.compare_shapes_of("crp", for_each_group_in="ward")
 
@@ -83,7 +85,7 @@ table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
 
 # ---- Step 12: Several columns bell-shaped together
 # Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test
-# looks at them together.
+# looks at them together, here in a second practice table: made-up scores of 301 pupils.
 # R (MVN) job: a multivariate normality test (hz).
 abilities = sdata.get_example("ability_tests")
 abilities.compare_shape_to(["x1", "x2", "x3"], "normal")

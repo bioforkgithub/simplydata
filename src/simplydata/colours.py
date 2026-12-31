@@ -147,6 +147,7 @@ def change_colour(colour=None, lightness=None, colour_strength=None, colour_stre
     colour_strength_times=0.5 makes the colour half as strong (seaborn desaturate(color, prop)), and
     full_colour_strength=True makes it as strong as it can be (seaborn saturate). Gives back the new colour as a
     code such as "#3a5fcd", which every colour word takes.
+    colour= is the first thing in the brackets: a name or a code.
     """
     import seaborn as sns
     from matplotlib.colors import is_color_like, to_hex

@@ -91,8 +91,8 @@ ENTRIES = [
         ),
         not_when=(
             "You want to know whether the pattern is more than chance. Use table.compare_counts_of (chapter 6).",
-            "The rows come in pairs, such as the same people asked twice. The counts then need a paired test; "
-            "see table.compare_counts_of (chapter 6).",
+            "The rows come in pairs, such as the same people asked twice. The counts then need a paired test. Use "
+            "table.compare_before_and_after (chapter 4).",
             "One column holds measured numbers. Summarise it for each group with "
             "find_summary_of(for_each_group_in=) (summary tables, this chapter).",
             "You want the risk of an event in two groups, and the ratio of the risks. Use table.compare_risks "
@@ -103,7 +103,7 @@ ENTRIES = [
             "The table has one line for each shop and one column for each kind of fruit. The Corner shop made 14 "
             "sales in all, the Market stall 19. The line \"(total)\" holds the totals of each kind: 9 apples, 8 "
             "bananas and so on. Its last number is the size of the whole table: 33 sales. These totals are the "
-            "counts of the frequency table in the last entry. Now read along the lines. The Corner shop has more "
+            "counts of the frequency table in the previous entry. Now read along the lines. The Corner shop has more "
             "sales of apples, 5 against 4. The Market stall has more of grapes, 4 against 1, and of bananas, 5 "
             "against 3. The counts are small, so gaps like these can easily be chance. A cross table only "
             "describes; it does not test. Rows with an empty shop or fruit would stay in the table, as a group "
@@ -291,7 +291,9 @@ ENTRIES = [
             "pandas, so they give the same numbers. The third line turns the question round. In class A, 77.8 % "
             "of the marks are above 60: 14 of 18. In class C only 44.4 % are: 8 of 18. “Above” means strictly "
             "above, so a mark of exactly 60 does not count. The new table also holds an exact 95 % confidence "
-            "interval for each percent. Chapter 3 explains it. Three more measures live in find_summary_of. "
+            "interval for each percent. Chapter 3 explains it. It takes the 18 marks as separate, but they are 3 "
+            "marks from each of 6 children, so here it may be too narrow. Three more measures live in "
+            "find_summary_of. "
             "show=[\"percent at or below 70\"] gives the share of values at or below 70. "
             "show=[\"percentile rank 70\"] says what percent of values lie below 70, read off the same straight-line rule. show=[\"expectile 90\"] gives "
             "a measure like a percentile; skip it unless your field uses it."
@@ -461,8 +463,9 @@ ENTRIES = [
         code=("underneath:table.find_summary_of in_bins_of=", 'underneath:table.find_summary_of show="share of values"'),
         reading=(
             "The first block gives the average mark in each bin of hours. The bins are 2 hours wide, from 0 to "
-            "10. Children who studied under 2 hours have an average of 40.67. Those who studied 8 hours or more "
-            "have an average of 82.5. The averages rise at every step. The method line says what happens to a "
+            "10. The marks that go with under 2 hours of study have an average of 40.67. Those that go with 8 hours "
+            "or more have an average of 82.5. The averages rise at every step. The method line says what happens to "
+            "a "
             "value on an edge. The number under the block, 53.6 with all its decimals, is the average of the "
             "second bin. It is read from the result table with get_cell_at. The second block counts the hours in "
             "each bin: 6, 13, 8, 19 and 8. These are the bars of a histogram of hours with these bins. They add "
@@ -574,8 +577,8 @@ ENTRIES = [
             "Every value is above zero.",
         ),
         not_when=(
-            "Some values are zero or below. These means do not exist then; use table.find_median_of (this "
-            "chapter).",
+            "Some values are zero or below. These means are of no use then, and simplydata leaves them empty. Use "
+            "table.find_median_of (this chapter).",
             "The values add up rather than multiply, such as marks. Use table.find_average_of (this chapter).",
             "You want to compare groups on a log scale. Use table.compare_averages_of on the logs of the values "
             "(chapter 4).",
@@ -1026,7 +1029,7 @@ ENTRIES = [
             "low 30s. The second chart has a box for each class, with every mark as a dot on top. The line in "
             "each box is the median, and the box holds the middle half. The boxes step down from class A to "
             "class C. In class B one mark, 33, lies below the whisker: an outlier by the box rule. Emil's 47 lies "
-            "inside the whiskers of class A here. The last entry flagged it among the Maths marks only. Here all "
+            "inside the whiskers of class A here. The previous entry flagged it among the Maths marks only. Here all "
             "three subjects share the box. The third chart is the Q-Q plot of all the marks. The dots lie close "
             "to the straight line, with small bends. That fits a skewness and a kurtosis near 0. draw_violins "
             "draws violins: a box with the outline of the values around it. In a report, show a chart of the "
@@ -1081,7 +1084,7 @@ ENTRIES = [
         reading=(
             "This code draws two charts and prints nothing. The first has one density curve for each class. The "
             "curve of class A lies furthest right, so its marks are highest. Class C lies furthest left, and its "
-            "curve is wider and flatter. The curves overlap a lot: many children in class C score more than many "
+            "curve is the flattest. The curves overlap a lot: many children in class C score more than many "
             "in class A. The curves run past the lowest and highest marks, even above 100. That is how density "
             "curves work; no child scored there. The second chart has one cumulative share line for each class. "
             "Read across at 0.5 to find the median of each class. Read up from 60 marks to find the share of "
@@ -1174,8 +1177,9 @@ ENTRIES = [
             "below the top of each bar. The trouble is that error bars can mean different things. They can show "
             "the standard deviation, which describes how far the values spread. They can show how sure we are of "
             "each average, which shrinks as groups get bigger (chapter 3). Or they can show a confidence "
-            "interval. The same picture then means very different things. Studies found that researchers often "
-            "misread error bars when the kind is not said. So simplydata has no default kind on bars. You must "
+            "interval. The same picture then means very different things. A study of published researchers found "
+            "that many misjudge what error bars show, and mix up the kinds. So simplydata has no default kind on "
+            "bars. You must "
             "name one, and it prints the kind for the caption. show= chooses what the bar stands for, such as the "
             "median or the total. Better still, draw every value as a dot with draw_all_dots."
         ),

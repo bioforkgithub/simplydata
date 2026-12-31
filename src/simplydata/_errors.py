@@ -60,6 +60,10 @@ class SimplydataFileNotFoundError(SimplydataError, FileNotFoundError):
     """A file that is not there, or a folder to save into that is not there: also a FileNotFoundError, as open()."""
 
 
+class SimplydataPermissionError(SimplydataError, PermissionError):
+    """A file or folder that may not be written now; also a PermissionError, so except PermissionError works too."""
+
+
 class SimplydataIndexError(SimplydataError, IndexError):
     """A position that is not there (row 999 of 54 rows): also an IndexError, as a list's [999]."""
 
@@ -327,13 +331,16 @@ SAME_MEANING_VALUES = {"mean": "average", "avg": "average", "ffill": "value abov
                        "interpolate": "line between neighbours"}
 
 
-def choice_error(step: str, option: str, value, choices) -> SimplydataValueError:
+def choice_error(step: str, option: str, value, choices, other_names=()) -> SimplydataValueError:
+    """other_names: the other names that work too (short names, SymPy's own), listed after the choices."""
     lines = [f'.{step}() does not know {option}="{value}".']
     meant = SAME_MEANING_VALUES.get(str(value).strip().lower())
     guesses = [meant] if meant in [str(c) for c in choices] else suggest(value, choices, n=1)
     if guesses:
         lines.append(f'Did you mean {option}="{guesses[0]}"?')
     lines.append("You can use: " + ", ".join(f'"{c}"' for c in choices))
+    if other_names:
+        lines.append("Other names that work too: " + ", ".join(f'"{c}"' for c in other_names))
     return SimplydataValueError("\n".join(lines))
 
 

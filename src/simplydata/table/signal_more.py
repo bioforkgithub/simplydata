@@ -137,10 +137,11 @@ class SignalMoreTableWords:
         if isinstance(sorted_by, str):  # checked as the column is (never a raw KeyError: chain sweep, cause 10)
             self._need_columns(sorted_by)
         groups = self._group_columns(step_name, for_each, [column]) if for_each is not None else []
+        series = series_of(self, column, sorted_by, for_each, step_name, example)  # stops with advice at a wrong sorted_by=
         raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
         parts = []
         apart_readings = None
-        for one in series_of(self, column, sorted_by, for_each, step_name, example):
+        for one in series:
             if sorted_by is not None and (apart is not None or wide_at_least is not None):
                 need_regular(one, step_name, sorted_by)  # both are turned into a number of readings
             step = one.step if sorted_by is not None else 1.0

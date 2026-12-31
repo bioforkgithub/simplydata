@@ -30,7 +30,7 @@ import numpy as np
 from .._errors import SimplydataError, friendly
 from .rows import _NOT_GIVEN  # with_seed= of find_columns_that_predict: given or not
 from .models import _design, _exp, _label, _list_words, _quoted, _r_name, _sort_key
-from .stat_tests import _num, _skipped_note, _whole
+from .stat_tests import _labels_apart, _lost_groups_note, _no_infinite, _num, _skipped_note, _spread, _whole
 from .summaries import _p_clause, _p_shown
 
 LEVELS_WARNING = ("these levels are shrunk towards the average and carry uncertainty; do not use them as data in a "
@@ -176,7 +176,7 @@ def explain_gls(words, column, using, spread, order, others):
             raise SimplydataError(f'spread_changes_with="{spread}" holds 0 in {int((s == 0).sum())} rows; a spread that '
                                   "grows as a power of a column needs values that are not 0 (R nlme::varPower()).")
         if spread_kind == "group":
-            s = np.array([_label(v) for v in s], dtype=object)
+            s = np.array(_labels_apart(spread, s), dtype=object)
             counts = {g: int(np.sum(s == g)) for g in set(s.tolist())}
             if len(counts) < 2:
                 raise SimplydataError(f'spread_changes_with="{spread}" needs at least 2 groups.')
@@ -862,6 +862,7 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
     """find_model_averages_of with comparing=, within_each_group_in= or over_range_of=: R emmeans."""
     from .checking_r import model_contrasts
     from .model_tools import AVERAGE_OUTCOMES, AVERAGE_WORDS, RATIO_PAIRS, model_call
+    from .models_more import print_endless
 
     step = "find_model_averages_of"
     example = ('with sdata.get_example("school"): table.find_model_averages_of("marks", for_each_group_in="school", '
@@ -977,6 +978,8 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
                "standard error": float(out["pse"][i]), "degrees of freedom": float(out["pdf"][i]),
                "statistic": float(out["stat"][i]), P_COLUMNS.get(adjust_key, f"p-value ({adjust_key})"): p}
         rows.append(row)
+    if ratio:
+        print_endless(model, f"the {RATIO_PAIRS.get(outcome, 'ratio')}")
     spec = f"~ {_r_name(for_each)}" + (f" | {_r_name(within)}" if within is not None else "")
     scale = "" if outcome == "numbers" else ', type = "response"'
     method_words = method if method else "list(...) of the weights"
@@ -998,7 +1001,7 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
         print(f"The comparisons are ratios: 1 means no difference ({pair_what}).")
     if adjust_key != "none" and n_contrasts > 1:
         print(f"Adjusted p-values allow for making {n_contrasts} comparisons: each says how often a difference this "
-              "big would turn up among all of them if the groups truly did not differ.")
+              "big or bigger would turn up among all of them if the groups truly did not differ.")
     if any(float(p) >= 0.05 for p in out["p"]):
         print("A large p-value does not show that there is no difference, only that the data cannot tell.")
     for i, level in enumerate(out["level"]):
@@ -1065,6 +1068,8 @@ def _print_within(words, model, out, for_each, within, rows):
 
 def _averages_over_range(words, model, column, for_each, over_range, how_text, call, what, with_picture=False):
     from .checking_r import model_contrasts
+    from .model_tools import RATIO_PAIRS
+    from .models_more import print_endless
 
     if model["kinds"][over_range] != "number":
         raise SimplydataError(f'over_range_of="{over_range}" holds groups; it needs a number column (the model averages '
@@ -1089,6 +1094,8 @@ def _averages_over_range(words, model, column, for_each, over_range, how_text, c
             print(f"{'    ' if g is not None else '  '}{over_range} {_num(x[i])}: {what} {_num(out['average'][i])} "
                   f"(95 % CI {_num(out['low'][i])} to {_num(out['high'][i])})")
     print(f"  (all {len(x)} rows are in the table that comes back)")
+    if model["outcome"] in RATIO_PAIRS:
+        print_endless(model, f"the {RATIO_PAIRS[model['outcome']]}")
     colour = f', colour="{for_each}"' if for_each is not None else ""
     if not with_picture:
         print(f'To draw them: chart = sdata.chart(result), then chart.draw_lines(x="{over_range}", y="model average"'
@@ -1177,8 +1184,10 @@ def nested_averages(words, column, for_each, grouped_by):
     _skipped_note(int(empty.sum()), [column, for_each, grouped_by])
     keep = ~empty
     y = y[keep]
-    groups = [_label(g) for g, k in zip(groups, keep) if k]
-    units = [_label(u) for u, k in zip(units, keep) if k]
+    left = [g for g, k in zip(groups, keep) if k]
+    _lost_groups_note(for_each, groups, left)
+    groups = _labels_apart(for_each, left)
+    units = _labels_apart(grouped_by, [u for u, k in zip(units, keep) if k])
     seen = {}
     for g, u in zip(groups, units):
         seen.setdefault(u, set()).add(g)
@@ -1244,8 +1253,8 @@ def manova(words, columns, for_each):
     from statsmodels.multivariate.manova import MANOVA
 
     step = "compare_averages_of"
-    example = ('with sdata.get_example("iris"): table.compare_averages_of(["sepal_length", "petal_length"], '
-               'for_each_group_in="species")')
+    example = ('with sdata.get_example("school"): table.compare_averages_of(["marks", "hours"], '
+               'for_each_group_in="breakfast")')
     if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
         raise SimplydataError(f"A list in the first place compares two or more different number columns at once (a "
                               f"MANOVA).\nFor example, {example}")
@@ -1265,7 +1274,11 @@ def manova(words, columns, for_each):
     empty = np.isnan(Y).any(axis=1) | np.array([g is None or (isinstance(g, float) and math.isnan(g)) for g in groups])
     _skipped_note(int(empty.sum()), [*columns, for_each])
     Y = Y[~empty]
-    groups = [_label(g) for g, e in zip(groups, empty) if not e]
+    left = [g for g, e in zip(groups, empty) if not e]
+    _lost_groups_note(for_each, groups, left)
+    groups = _labels_apart(for_each, left)
+    for i, c in enumerate(columns):  # R manova() stops too ("NA/NaN/Inf in 'y'")
+        _no_infinite(c, Y[:, i], "the averages cannot be compared")
     order = sorted(set(groups), key=_sort_key)
     if len(order) < 2:
         raise SimplydataError(f'"{for_each}" needs at least 2 groups.')
@@ -1374,7 +1387,11 @@ def box_m(words, columns, for_each):
     empty = np.isnan(Y).any(axis=1) | np.array([g is None or (isinstance(g, float) and math.isnan(g)) for g in groups])
     _skipped_note(int(empty.sum()), [*columns, for_each])
     Y = Y[~empty]
-    groups = np.array([_label(g) for g, e in zip(groups, empty) if not e], dtype=object)
+    left = [g for g, e in zip(groups, empty) if not e]
+    _lost_groups_note(for_each, groups, left)
+    groups = np.array(_labels_apart(for_each, left), dtype=object)
+    for i, c in enumerate(columns):
+        _no_infinite(c, Y[:, i], "the spreads cannot be compared")
     order = sorted(set(groups), key=_sort_key)
     if len(order) < 2:
         raise SimplydataError(f'"{for_each}" needs at least 2 groups.')
@@ -1597,7 +1614,20 @@ def canonical_correlation(words, first, second):
     if len(data) <= len(columns) + 1:
         raise SimplydataError(f"The canonical correlation of {len(columns)} columns needs more than {len(columns) + 1} "
                               f"rows with every value; there are {len(data)}.")
-    model = CanCorr(data[:, :len(first)], data[:, len(first):])
+    for i, c in enumerate(columns):
+        _no_infinite(c, data[:, i], "the correlation cannot be worked out")
+        if _spread(data[:, i]) == 0:
+            raise SimplydataError(f'Every value of "{c}" is the same, so it cannot go up or down with anything. Leave it '
+                                  "out.")
+    try:
+        model = CanCorr(data[:, :len(first)], data[:, len(first):])
+    except ValueError as problem:  # "endog is collinear." or "exog is collinear."
+        if "collinear" not in str(problem):
+            raise
+        names = first if str(problem).startswith("endog") else second
+        raise SimplydataError(f"In {_list_words(_quoted(c) for c in names)}, one column can be made exactly from the "
+                              "others (the same thing measured twice), so statsmodels CanCorr cannot use them together. "
+                              "Leave one out.") from None
     tests = model.corr_test().stats
     rows = [{"pair of combinations": i + 1, "correlation": float(tests["Canonical Correlation"].iloc[i]),
              "p-value": float(tests["Pr > F"].iloc[i])} for i in range(len(tests))]
@@ -1716,7 +1746,7 @@ def explain_gap(words, column, using, split_by):
     empty_group = np.array([g is None or (isinstance(g, float) and math.isnan(g)) for g in groups])
     keep = ~np.any([missing[nm] for nm in [column, *variables]], axis=0) & ~empty_group
     _skipped_note(int((~keep).sum()), [column, *variables, split_by])
-    labels_of = [_label(g) for g, k in zip(groups, keep) if k]
+    labels_of = _labels_apart(split_by, [g for g, k in zip(groups, keep) if k])
     order = sorted(set(labels_of), key=_sort_key)
     if len(order) != 2:
         raise SimplydataError(f'split_gap_between= needs a column with exactly two groups; "{split_by}" has '
@@ -2118,8 +2148,15 @@ def regression_checks(model, order=None, rows_back=None):
         run("Lagrange multiplier test for autocorrelation (chi-square)", own_lags)
 
     def goldfeld_quandt():
-        f, p, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
-        return float(f), float(store.df_fval[0]), float(p), "is the spread bigger in the second half of the rows?"
+        # statsmodels 0.15 het_goldfeldquandt(alternative="increasing") takes its p-value with the two degrees of
+        # freedom the wrong way round (its own two-sided branch, its store.df_fval and R lmtest::gqtest() have them
+        # right), which matters when the halves differ in size (an odd number of rows): F is statsmodels', the
+        # p-value is F's with store.df_fval
+        from scipy import stats
+
+        f, _, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
+        return float(f), float(store.df_fval[0]), float(stats.f.sf(f, *store.df_fval)), (
+            "is the spread bigger in the second half of the rows?")
 
     run("Goldfeld-Quandt test (F)", goldfeld_quandt)
     if timed:
@@ -2236,8 +2273,8 @@ def print_regression_checks(found, sorted_by):
           "linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, "
                                          "breaks_hansen and recursive_olsresiduals)" if sorted_by else ")")
           + "; R lmtest gives the same numbers for most of them."
-          + (f" The Harvey-Collier test: {harvey} (statsmodels' own linear_harvey_collier() takes its t-test from the "
-             "wrong row unless the model has 3 values)." if harvey else ""))
+          + (f" The Harvey-Collier test: {harvey} (linear_harvey_collier() of statsmodels 0.15 leaves out the "
+             "first 3 residuals, which is the same test only when the model has 3 values)." if harvey else ""))
 
 
 def cusum_chart(found, sorted_by, times):

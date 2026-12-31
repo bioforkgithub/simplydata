@@ -158,10 +158,11 @@ def _lomb_scargle(y, times):
     return (np.asarray(out["f"], dtype=float), np.asarray(out["p"], dtype=float))
 
 
-def strongest_cycles(freq, values, top=TOP):
+def strongest_cycles(freq, values, top=TOP, show="power"):
     """The positions (in freq) of the strongest cycles: the local peaks above frequency 0 (SciPy signal.find_peaks, the
-    ends counting as peaks), strongest first, at most top of them. The sentence of find_spectrum_of names them
-    and chart.spectrum labels them, so both always show the same cycles."""
+    ends counting as peaks), strongest first, at most top of them. A peak that is only the rounding of the strongest one
+    is left out: its size is below NumPy's own limit for rounding, matrix_rank's n * eps of the biggest. The
+    sentence of find_spectrum_of names them and chart.spectrum labels them, so both always show the same cycles."""
     from scipy.signal import find_peaks
 
     freq, values = np.asarray(freq, dtype=float), np.asarray(values, dtype=float)
@@ -171,7 +172,13 @@ def strongest_cycles(freq, values, top=TOP):
     tops = tops - 1
     if not len(tops):
         tops = np.array([int(np.argmax(p))])
-    return where[tops[np.argsort(-p[tops], kind="stable")][:top]]
+    order = tops[np.argsort(-p[tops], kind="stable")]
+    rounding = 2 * len(freq) * float(np.finfo(float).eps)  # of the size of a cycle; its power is the square
+    if show == "decibels":
+        real = p[order] - p[order[0]] >= 20 * np.log10(rounding)
+    else:
+        real = p[order] >= p[order[0]] * (rounding if show == "amplitude" else rounding ** 2)
+    return where[order[real | (order == order[0])][:top]]
 
 
 def _top_sentence(freq, power, what, per, periods):

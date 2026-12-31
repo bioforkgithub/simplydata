@@ -1,1 +1,13 @@
 Principal components of 10 columns: PC1 explains 29.9 % of the spread, PC2 15.2 % (45.1 % together). Method: singular value decomposition, as R prcomp(scale. = TRUE). The sign of each component is arbitrary.
+Kept 3 columns: component, spread explained (%), cumulative (%).
+  component  spread explained (%)  cumulative (%)
+0       PC1             29.866829       29.866829
+1       PC2             15.199847       45.066676
+2       PC3             12.055488       57.122164
+3       PC4             10.184645       67.306809
+4       PC5              9.340841       76.647649
+5       PC6              7.430642       84.078292
+6       PC7              5.334517       89.412808
+7       PC8              5.038959       94.451767
+8       PC9              3.512088       97.963855
+9      PC10              2.036145      100.000000

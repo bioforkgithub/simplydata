@@ -16,6 +16,7 @@ import numpy as np
 from .. import distributions as _d
 from .._errors import SimplydataError, friendly
 from .._memory_guard import need_memory
+from .stat_tests import _same_label_note
 from .summaries import GROUPS_IN_SENTENCE, _key, _order, _say_label
 
 DEFAULT_COMPARED = ("normal", "lognormal", "gamma", "weibull")
@@ -60,6 +61,7 @@ class DistributionTableWords:
             verb = "was" if skipped == 1 else "were"
             print(f'Note: {skipped} {rows} with an empty cell in "{column}" {verb} skipped.')
         order = sorted(by_group, key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         out = [(key, " / ".join(_say_label(x) for x in key), np.asarray(by_group[key], dtype=float)) for key in order]
         return groups, out
 
@@ -86,21 +88,24 @@ class DistributionTableWords:
         Empty cells are skipped.
         "kernel density" gives a smooth curve that follows the values, with no family chosen:
         SciPy gaussian_kde with Silverman's bandwidth (statsmodels bw_silverman), as R density(x).
-        censored_by="still_alive" (families for 100 %) names a yes/no column that is yes for the rows whose value
+        censored_by="still_alive" names a yes/no column that is yes for the rows whose value
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
+          table = sdata.get_example("trial")
+          table.add_group_column("still_alive", rules={'died == "no"': "yes"}, otherwise="no")
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
-        With "kernel density" (statsmodels batch 5): smoothness=4 sets the bandwidth, how far each value's small bell
+        With "kernel density": smoothness=4 sets the bandwidth, how far each value's small bell
         curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
           table = sdata.get_example("island")
           density = table.fit_distribution_to(["east", "north"], "kernel density")
           density.find_density_at({"east": 4, "north": 7})
         (statsmodels KDEMultivariate, the normal-reference bandwidths; find_chance_that_value(is_at_most={...}) gives
-        the chance that every column is at most its value). given="hours" gives the density of the column for each
+        the chance that every column is at most its value). given="hours" (the marks table) gives the density of the
+        column for each
         value of "hours" (statsmodels KDEMultivariateConditional): density.find_density_at({"marks": 60, "hours": 5})
         is the density of marks at 60 when hours is 5. smoothness= then takes one number per column, the given ones
-        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so no density falls
-        below 0 (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
+        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so values below 0
+        get no density (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
         for it: table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20).
         """
         step = "fit_distribution_to"
@@ -109,7 +114,7 @@ class DistributionTableWords:
                                          ("window_shape=", window_shape)) if v is not None]
         if (kernel_options or isinstance(column, (list, tuple))) and not _d._is_kernel(distribution):
             what = "A list of columns" if isinstance(column, (list, tuple)) else ", ".join(kernel_options)
-            raise SimplydataError(f'{what} goes with "kernel density" (statsmodels batch 5): a named distribution '
+            raise SimplydataError(f'{what} goes with "kernel density": a named distribution '
                                   'such as "gamma" is fitted to one column.\nFor example:  '
                                   'table.fit_distribution_to(["east", "north"], "kernel density")   (with '
                                   'sdata.get_example("island"))')
@@ -255,6 +260,7 @@ class DistributionTableWords:
         values = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in columns])
         keys = [_key(r) for r in frame.select(groups).rows()]
         order = sorted(set(keys), key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         if len(order) < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in {", ".join(groups)}.')
         parts = {k: values[[i for i, key in enumerate(keys) if key == k]] for k in order}
@@ -315,11 +321,13 @@ class DistributionTableWords:
         distribution with its values, log-likelihood, AIC, BIC, the AIC difference from the
         best, and the Anderson-Darling, Kolmogorov-Smirnov and Cramer-von Mises statistics, as
         R fitdistrplus::gofstat(). An AIC difference below 2 is too small to choose between them.
-        show="wasserstein distance" (families for 100 %) compares the groups' own values instead, with no
+        show="wasserstein distance" compares the groups' own values instead, with no
         distribution fitted: the distance between the values of each pair of for_each_group_in= groups, how much
         of the values must move how far to turn one group into the other (in the column's units; SciPy
         wasserstein_distance, or wasserstein_distance_nd for a list of columns). show="energy distance" gives the
         energy distance (SciPy energy_distance). One row per pair of groups.
+          table = sdata.get_example("marks")
+          table.keep_rows_where("subject", is_equal_to="Maths")
           table.compare_distributions_for("marks", for_each_group_in="class", show="wasserstein distance")
         """
         step = "compare_distributions_for"
@@ -372,8 +380,11 @@ class DistributionTableWords:
         Gives back statsmodels' own result: a new table with one column of the values, in the order statsmodels
         gives them (the values below a limit first, then the measured ones, each part from small to large; in
         the order of the rows when it uses half the limit). The values are not put back into the rows of the table, because ROS gives likely values for
-        the set, not for each row. Use them for averages, spreads and tests: for example
-        sdata.table(...).find_average_of("arsenic").
+        the set, not for each row. Use them for the average and the spread of the whole set, not in a test: the values
+        below the limit were not
+        measured but read off a line, and a test would take them as measured and be too sure of its answer.
+          likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+          average = likely.find_average_of("arsenic")
         """
         import pandas as pd
         from statsmodels.imputation.ros import impute_ros
@@ -424,6 +435,6 @@ class DistributionTableWords:
         order = ("in the order of the rows" if substitution else
                  "the values below a limit first, then the measured ones, each part from small to large")
         print(f"The values come back as statsmodels gives them ({order}), not put back into rows: ROS gives likely "
-              "values for the set, for averages, spreads and tests.")
+              "values for the set, for the average and the spread, not for tests.")
         out = nw.from_dict({column: np.asarray(found["final"], dtype=float)}, backend=self._frame.implementation)
         return self._new_table(out)

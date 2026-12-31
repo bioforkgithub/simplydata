@@ -22,8 +22,9 @@ table = sdata.get_example("clinic")
 table.show_first_rows(3)
 
 # ---- Step 2: How big is the difference, with an interval
-# A p-value says whether a difference is likely real, not how big it is. Next to the test, R adds Hedges' g:
-# the difference between the two wards in standard deviations, with its 95 % interval.
+# A p-value says how often a difference this big or bigger would turn up if the wards were truly alike, not
+# how big the difference is. Next to the test, R adds Hedges' g: the difference between the two wards in
+# standard deviations, with its 95 % interval.
 # R (effectsize) job: effect sizes with their intervals (hedges_g, omega_squared, cramers_v).
 table.compare_averages_of("crp", for_each_group_in="ward")
 
@@ -51,22 +52,25 @@ table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="ls
 # R (FSA) job: Dunn's pair test after a rank test (dunnTest, then p.adjust).
 table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="dunn")
 
-# ---- Step 7: Letters for groups that do not differ
-# Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.
+# ---- Step 7: Letters for groups that are not clearly different
+# Instead of a row for each pair, each group gets letters. Groups that share a letter are not clearly
+# different; that does not show that they are the same.
 # R (multcompView) job: a compact letter display (multcompLetters).
 table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
 
 # ---- Step 8: Compare the spreads of two wards
 # The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It
-# needs bell-shaped values.
+# needs bell-shaped values, so it looks at the blood pressures of device A and not at CRP, which has a long
+# tail.
 # R (stats) job: the F test of two variances (var.test).
-table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
+table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="f")
 
 # ---- Step 9: Compare the spreads by ranks
-# The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the queue
-# of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.
+# The Ansari-Bradley test needs no bell shape, only two groups with about the same middle. It scores each
+# value by how near it lies to an end of the queue of both wards. With tied values SciPy's p-value differs
+# from R's, so simplydata then runs R itself.
 # R (stats) job: the Ansari-Bradley test with tied values (ansari.test).
-table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
+table.compare_spreads_of("device_a", for_each_group_in="ward", test_method="ansari")
 
 # ---- Step 10: Compare groups on trimmed averages
 # A few very high values can hide a difference. This sets aside the lowest and highest 20 % of each age group

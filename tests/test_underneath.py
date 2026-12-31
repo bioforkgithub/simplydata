@@ -375,7 +375,8 @@ def test_manual_shows_each_entry_in_a_grey_box_after_its_example():
             assert "underneathbox" not in part, key
             continue
         if all(e.compare == "none" for e in mine):  # nothing underneath: one line after the example, no box
-            assert part.index("Example you can run") < part.index("Nothing underneath:"), key
+            for entry in mine:
+                assert manual.rich(manual._as_sentences(entry.note) if entry.option else entry.note) in part, entry.key
             assert "underneathbox" not in part, key
             continue
         assert part.index("Example you can run") < part.index(r"\begin{underneathbox}"), key
@@ -385,9 +386,9 @@ def test_manual_shows_each_entry_in_a_grey_box_after_its_example():
             if entry.uses_r:
                 assert manual.esc(R_LABEL) in part
             if entry.option:
-                assert r"\textbf{With " + manual.code(entry.option) + "}" in part, entry.key
+                assert r"\textbf{" + manual.option_heading(entry.option)[0] + "}: " in part, entry.key
             if entry.compare == "chart":
-                assert "The chart simplydata draws." in part
+                assert manual.BOX_PICTURE in part
                 assert (ROOT / "docs" / "manual" / manual.underneath_figure(entry.key)).is_file(), entry.key
         assert r"\wordfield{Underneath}{" + manual.underneath_name(key) + "}" in part
 
@@ -470,3 +471,21 @@ def test_every_panel_reads_inset_axes_too():
     inner.set_visible(False)
     assert len(chart_facts(ax)["every_panel"]) == 1
     plt.close("all")
+
+
+def test_the_underneath_line_names_packages_and_no_function():
+    """The line gives package names only. It used to put every function of the tested code behind one name, such as
+    "matplotlib barplot()": barplot is seaborn's, so a reader found nothing under matplotlib."""
+    manual = _docs_module("make_manual")
+    for entry in ENTRIES:
+        if entry.option or entry.compare == "none":
+            continue
+        line = manual.underneath_name(entry.key)
+        assert "()" not in line and "::" not in line, f"{entry.key}: {line}"
+        assert line, entry.key
+        names = line.split(r" \textperiodcentered{} ")
+        assert not [n for n in names for other in names if n != other and n in other.split(" and ")], f"{entry.key}: {line}"
+    assert manual.underneath_name("table.compare_each_pair_of") == r"SciPy \textperiodcentered{} statsmodels"
+    assert manual.underneath_name("draw_shared_circles") == "matplotlib-venn"
+    assert manual.underneath_name("save") == "matplotlib"
+    assert manual.underneath_name("draw_richness_curves").startswith("R (vegan)")

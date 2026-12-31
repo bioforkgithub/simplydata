@@ -727,8 +727,7 @@ ENTRIES = [
                  "the numbers; pandas' value_counts() leaves them out by default.",
                  "percents are rounded to 1 decimal place.",
                  "the biggest count comes first and equal counts keep pandas' value_counts() order (the order they "
-                 "first appear), the same every time (owner's decision of 2026-12-01: the parent package orders "
-                 "ties).",),
+                 "first appear), the same every time (the parent package orders ties).",),
         also="simplydata also lists the counts in a sentence. The result is a simplydata table (number, count, "
              "percent), so table words work on it.",
     ),
@@ -1108,9 +1107,7 @@ ENTRIES = [
         choices=("the numbers are written as one column called \"value\", without row numbers (index=False), so "
                  "the file reads back as it was.",),
         also="The end of the name decides the type: .xlsx, .tsv, .parquet and .json work as for tables, and .wav "
-             "writes a sound file (SciPy io.wavfile, with time_step=). A current limitation of simplydata's own "
-             "reader: sdata.table() guesses the separator of a file with only one column wrongly, so such a file "
-             "is read back here with separator=\",\" (pandas read_csv reads it as it is).",
+             "writes a sound file (SciPy io.wavfile, with time_step=).",
     ),
     Entry(
         word="nums.as_numpy",

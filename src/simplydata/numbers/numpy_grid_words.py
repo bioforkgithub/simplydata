@@ -210,7 +210,7 @@ def log_determinant(values):
 
 
 class NumPyGridWords:
-    """The NumPy and SciPy words of plan section 2.4 on a grid."""
+    """More NumPy and SciPy words of a grid."""
 
     @friendly(others={"from_the_left": "other_first"})
     def multiply_as_matrix_by(self, other=None, other_first=False):
@@ -304,6 +304,7 @@ class NumPyGridWords:
         below (NumPy triu), "lower triangle" the other way (tril); as_list=True gives those numbers as a list instead,
         row by row (NumPy triu_indices, tril_indices). The total of the diagonal (the trace) is
         grid.get_part("diagonal").find_total(). Nothing changes.
+        name= is the name of the part, the first thing in the brackets.
         """
         if name not in PARTS:
             raise choice_error("get_part", "name", name, list(PARTS))

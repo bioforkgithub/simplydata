@@ -322,6 +322,7 @@ class TimeStepWords:
         more (statsmodels KernelReg: a local straight line with a Gaussian kernel, the bandwidth chosen by
         cross-validation, or smoothness= the bandwidth itself in the units of sorted_by=). sorted_by= is its x, any
         number column, with repeats allowed and uneven steps:
+          table = sdata.get_example("trial")
           table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")
         """
         from .. import _smoothing

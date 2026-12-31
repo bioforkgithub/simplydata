@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -46,12 +46,12 @@ small.find_shape()
 # ---- Step 5: Hide the notes about stretching
 # When blocks are combined, a note says which numbers were used again. sdata.hide_stretching_notes() stops
 # those notes.
-# NumPy job: switching off the broadcasting notes.
+# simplydata's own job: switching off the broadcasting notes.
 sdata.hide_stretching_notes()
 
 # ---- Step 6: Show the notes again
 # sdata.show_stretching_notes() brings them back. They are on unless you hide them.
-# NumPy job: switching on the broadcasting notes.
+# simplydata's own job: switching on the broadcasting notes.
 sdata.show_stretching_notes()
 
 # ---- Step 7: Sum up each line with your own measure
@@ -66,7 +66,7 @@ block.find_summary(by_running=rise, over="north").show()
 # find_dot_product_with() multiplies the two blocks where north matches and adds up over north. It gives one
 # number for each east.
 # NumPy job: multiplying and summing over named axes (einsum).
-block.find_dot_product_with(weights, over=["north"])
+block.find_dot_product_with(weights, over=["north"]).show()
 
 
 # ---- What you learned

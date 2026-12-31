@@ -116,6 +116,13 @@ def _cell(value):
     return value.item() if hasattr(value, "item") else value
 
 
+def _cell_words(value) -> str:
+    """A cell in a sentence: a whole number without ".0" (98, not 98.0), anything else as Python writes it."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
+        return str(int(value))
+    return repr(value)
+
+
 class MoreTableWordsThree:
     # ================================================================== text
     @friendly(others={"width": "to_length", "length": "to_length"})
@@ -123,6 +130,7 @@ class MoreTableWordsThree:
         """Add zeros in front of the text in a column until it has a length: "7" becomes "007".
 
         table = sdata.get_example("fjord_samples")
+        table.turn_into_text("sample_id")
         table.add_zeros_in_front_of("sample_id", to_length=3)
         Sample IDs typed as 7 in one file and 007 in another then match in a join. A longer text
         is never cut ("1234" stays "1234"), the sentence says how many there were, and an empty
@@ -382,8 +390,8 @@ class MoreTableWordsThree:
         if cells:
             row, column, this, that = cells[0]
             more = f" ({len(cells)} cells differ; show_differences_from lists them)" if len(cells) > 1 else ""
-            print(f'The tables are not the same: the first difference is in row {row}, column "{column}": {this!r} '
-                  f"here, {that!r} in the other table{more}.")
+            print(f'The tables are not the same: the first difference is in row {row}, column "{column}": {_cell_words(this)} '
+                  f"here, {_cell_words(that)} in the other table{more}.")
             return False
         kinds = [str(c) for c in self._columns if self._frame.schema[c] != there.schema[c]]
         if kinds:
@@ -502,6 +510,7 @@ class MoreTableWordsThree:
         need_memory("join_with", CROSS_BYTES_PER_CELL * pairs * width,
                     f"every row with every row ({len(self._frame):,} x {len(right):,} = {pairs:,} rows of {width} "
                     "columns)", "Keep fewer rows of either table first, or join on a column with using=.")
+        self._no_name_twice(right)
         # pandas merge(how="cross", suffixes=("", "_other")), Polars join(how="cross", suffix="_other")
         frame = self._frame.join(right, how="cross", suffix=JOIN_SUFFIX)
         print(f"Every row with every row: {len(self._frame)} x {len(right)} = {_rows(len(frame))}.")
@@ -521,13 +530,7 @@ class MoreTableWordsThree:
                     f"where=, which looks at every pair of rows ({len(self._frame):,} x {len(right):,} = {pairs:,} "
                     f"pairs of {width} columns)", "Keep fewer rows or columns first, or join on a column with using= "
                     "and then keep_rows_where.")
-        clash = [c for c in right.columns if c in self._columns and f"{c}{JOIN_SUFFIX}" in self._columns]
-        if clash:
-            name = clash[0]
-            raise SimplydataError(f'Both tables have a column "{name}", so the copy from the other table would be '
-                                  f'called "{name}{JOIN_SUFFIX}", but this table already has a column with that name. '
-                                  f'Rename one first, for example table.rename_column("{name}{JOIN_SUFFIX}", '
-                                  'to="...").')
+        self._no_name_twice(right)
         frame = self._frame.join(right, how="cross", suffix=JOIN_SUFFIX)  # every pair, the other's names _other
         joined = self._new_table(frame)
         cond, note = joined._read_condition("join_with", where)

@@ -43,6 +43,8 @@ def _frame_and_formula(model, coding):
     """A data frame with safe names and an R/patsy formula for the model's terms."""
     import pandas as pd
 
+    from .stat_tests import _labels_apart
+
     names = {v: f"v{i}" for i, v in enumerate(model["variables"])}
     data = {"y": model["y"]}
     for v in model["variables"]:
@@ -53,6 +55,7 @@ def _frame_and_formula(model, coding):
         parts = []
         for v in term:
             if model["kinds"][v] == "group":
+                _labels_apart(v, frame[names[v]].tolist())
                 frame[names[v]] = frame[names[v]].astype(str)
                 parts.append(f"C({names[v]}, {coding})")
             else:

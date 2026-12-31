@@ -203,15 +203,19 @@ def _jnjnp_table(found, count, call):
 def find_area_points(name=None, how_many=5, alpha=None, beta=None, p=None, q=None, degree=None):
     """The points and weights of an area rule, from SciPy. points = sdata.find_area_points("legendre", how_many=5)
 
-    A table with a point and a weight column: the area under f between the ends of the rule is about the total of
-    weight * f(point), and exact for a polynomial of degree up to 2 * how_many - 1 (Gauss's rule). name= the
-    polynomial by the plain names of numbers.take_function: "legendre polynomial" (or "legendre"; from -1 to 1),
+    A table with a point and a weight column. For "legendre" the area under f from -1 to 1 is about the total of
+    weight * f(point). The other polynomials have a weight function of their own, and the total is about the area
+    under that function times f: e**-x for "laguerre polynomial", e**(-x**2) for "hermite polynomial", 1 / sqrt(1 -
+    x**2) for "chebyshev T"; the sentence says it for each. All these are Gauss's rules: exact when f is a
+    polynomial of degree up to 2 * how_many - 1. name= the polynomial by the plain names
+    of numbers.take_function: "legendre polynomial" (or "legendre"; from -1 to 1),
     "shifted legendre polynomial", "chebyshev T", "chebyshev U", "chebyshev C", "chebyshev S", "shifted chebyshev T",
     "shifted chebyshev U", "jacobi polynomial" (alpha=, beta=), "shifted jacobi polynomial" (p=, q=), "gegenbauer
     polynomial" (alpha=), "laguerre polynomial" (0 to infinity), "generalized laguerre polynomial" (alpha=),
     "hermite polynomial", "probabilists hermite polynomial"; SciPy's names work too ("roots_legendre", "p_roots").
-    "newton cotes" gives the weights of how_many equally spaced points (scipy.integrate newton_cotes), and
-    "lebedev" the points on a sphere for degree= (scipy.integrate lebedev_rule): a table with x, y, z and weight.
+    "newton cotes" gives the weights of how_many equally spaced points (scipy.integrate newton_cotes; the area
+    is the step between the points times the total), and "lebedev" the points on a sphere for degree=
+    (scipy.integrate lebedev_rule): a table with x, y, z and weight.
     """
     from scipy import integrate, special
 

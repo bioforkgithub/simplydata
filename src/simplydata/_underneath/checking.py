@@ -18,7 +18,8 @@ SCHOOL = """
 """
 RATS = """
     import numpy as np
-    treatment = np.array(["control"] * 12 + ["glucose"] * 12 + ["glucose and fructose"] * 12, dtype=object)
+    treatment = np.array(["control"] * 12 + ["compound 217"] * 12 + ["compound 217 + sugar"] * 12,
+                         dtype=object)
     rat = np.array([f"rat {i // 6 + 1}" for i in range(36)], dtype=object)
     glycogen = np.array([131, 130, 131, 125, 136, 142, 150, 148, 140, 143, 160, 150, 157, 145, 154, 142, 147, 153,
                          151, 155, 147, 147, 162, 152, 134, 125, 138, 138, 135, 136, 138, 140, 139, 138, 134, 127],
@@ -405,7 +406,7 @@ OPTION_ENTRIES = [
         option="grouped_by=",
         data="made-up",
         ours="""
-            rats = {"treatment": ["control"] * 12 + ["glucose"] * 12 + ["glucose and fructose"] * 12,
+            rats = {"treatment": ["control"] * 12 + ["compound 217"] * 12 + ["compound 217 + sugar"] * 12,
                     "rat": [f"rat {i // 6 + 1}" for i in range(36)],
                     "glycogen": [131, 130, 131, 125, 136, 142, 150, 148, 140, 143, 160, 150, 157, 145, 154, 142, 147,
                                  153, 151, 155, 147, 147, 162, 152, 134, 125, 138, 138, 135, 136, 138, 140, 139, 138,

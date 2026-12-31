@@ -215,9 +215,9 @@ def _extremes_error(error, values: str):
     from .._errors import SimplydataError
 
     said = str(error)
-    if not said.startswith("R stopped with:"):
+    if "R stopped with:" not in said:
         return error
-    lines = [line.strip() for line in said[len("R stopped with:"):].splitlines() if line.strip()]
+    lines = [line.strip() for line in said.split("R stopped with:", 1)[1].splitlines() if line.strip()]
     fact = lines[-1] if lines else said
     if fact.startswith("ci: ") or (fact.startswith("Error") and ": " in fact):  # R's own "where" part left out
         fact = fact.split(": ", 1)[1]

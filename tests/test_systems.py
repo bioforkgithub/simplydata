@@ -314,6 +314,8 @@ def test_system_charts(s1, tmp_path):
     assert line.get_xdata()[-1] == pytest.approx(6)
     assert line.get_ydata()[-1] == pytest.approx(frame(s1.find_step_response(until=6))["output"].iloc[-1])
     pz = s1.draw_chart(show="poles and zeros")._render().axes[0]
+    pz.figure.canvas.draw()  # the legend's own x stands outside the axes, or it looks like one more pole
+    assert pz.get_legend().get_window_extent().x0 > pz.get_window_extent().x1
     offsets = pz.collections[0].get_offsets()
     assert sorted(offsets[:, 1]) == pytest.approx([-2, 2])
     assert pz.get_xlabel() == "real part" and pz.get_ylabel() == "imaginary part"

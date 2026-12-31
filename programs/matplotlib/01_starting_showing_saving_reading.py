@@ -16,9 +16,9 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and
-# their height.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# This reads the practice table marks: the made-up marks of 18 students in 3 subjects, with the hours each
+# studied and their height.
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 table.show_first_rows(3)
 
@@ -38,8 +38,8 @@ chart.show()
 chart.save("dots.png")
 
 # ---- Step 4: Choose the size
-# set_size() makes the chart 12 cm wide and 8 cm high. The saved file has exactly this size, which helps when
-# a journal asks for a fixed width.
+# set_size() makes the chart 12 cm wide and 8 cm high. The saved file has this size, which helps when a
+# journal asks for a fixed width.
 # matplotlib job: setting the size of a figure.
 chart.set_size(width=12, height=8, unit="cm")
 chart.save("small.png")
@@ -64,7 +64,7 @@ sdata.use_style("paper")
 
 # ---- Step 7: Ask for the size
 # get_size() gives back the width and the height of the saved chart, here in centimetres. It is the size that
-# set_size() asked for, a tiny bit smaller, because a saved picture is made of whole dots.
+# set_size() asked for, up to one dot smaller, because a saved picture is made of whole dots.
 # matplotlib job: reading the size of a figure.
 chart.get_size(unit="cm")
 
@@ -97,7 +97,7 @@ look.show_first_rows(5)
 # ---- Step 12: Say in words what the chart shows
 # say_what_it_shows() writes a few sentences about the chart: what is drawn, and the name and the range of
 # each axis. You can use them as a caption, or for a reader who cannot see the picture.
-# matplotlib job: describing a figure in words.
+# simplydata's own job: describing a chart in words.
 chart.say_what_it_shows()
 
 # ---- Step 13: Hand the chart to matplotlib

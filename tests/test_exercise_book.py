@@ -9,12 +9,16 @@ chapter, run so that readers see the correct output. So:
 """
 
 import ast
+import contextlib
+import io
 import json
 import re
 import sys
 from pathlib import Path
 
 import pytest
+
+import simplydata as sdata
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs"))
@@ -93,3 +97,67 @@ def test_book_and_notebooks_match_their_source():
         assert [(c["cell_type"], "".join(c["source"])) for c in stored["cells"]] == [
             (c["cell_type"], "".join(c["source"])) for c in made["cells"]
         ]
+
+
+def _answer(number, item):
+    """The simplydata object names and the printed text of one model answer."""
+    names = {}
+    code = make_exercise_book.CHAPTERS[number - 1][3][item - 1][4]
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        exec(code, {"sdata": sdata}, names)
+    return names, printed.getvalue()
+
+
+def test_taking_back_one_step_leaves_all_the_maths_rows():
+    """Exercise 2.6: 7 Maths rows above 70, then 18 Maths rows in all (not the 54 rows of every subject)."""
+    names, printed = _answer(2, 6)
+    assert re.findall(r"The table has (\d+) rows", printed) == ["7", "18", "7"]
+    assert "18 Maths rows in all" in make_exercise_book.IN_WORDS["2.6"]
+
+
+def test_a_shop_has_one_colour_in_both_charts():
+    """Exercise 2.10: Southside, the only shop among the quiet days, keeps its colour from the first chart."""
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_hex
+
+    names, _ = _answer(2, 10)
+    colours = []
+    for chart in (names["busy"], names["quiet"]):
+        legend = chart.as_matplotlib().axes[0].get_legend()
+        marks = [getattr(mark, "get_markerfacecolor", getattr(mark, "get_facecolor", None))()
+                 for mark in legend.legend_handles]
+        colours.append({text.get_text(): to_hex(mark if isinstance(mark, str) else tuple(mark))
+                        for text, mark in zip(legend.get_texts(), marks)})
+    plt.close("all")
+    assert set(colours[0]) == {"Northgate", "Southside"} and set(colours[1]) == {"Southside"}
+    assert colours[0]["Southside"] == colours[1]["Southside"] != colours[0]["Northgate"]
+
+
+def test_the_figures_said_in_words_are_the_figures_of_the_answers():
+    said = make_exercise_book.IN_WORDS
+    shop = sdata.get_example("shop").as_pandas().astype({"sales": float, "customers": float})
+    for order, text in ((False, "busiest"), (True, "quietest")):
+        days = shop.sort_values("sales", ascending=order).head(20)
+        low, high = (f"{value:.0f}" for value in (days["customers"].min(), days["customers"].max()))
+        assert re.search(f"{text}( days)? have {low} to {high}", said["2.10"]), text
+    assert set(days["shop"]) == {"Southside"}
+    empty = shop.isna().sum()
+    assert f"sales has {empty['sales']} and customers has {empty['customers']}" in said["1.6"]
+    science = sdata.get_example("marks").as_pandas().query("subject == 'Science'")
+    assert f"r = {science['hours'].corr(science['marks']):.2f}" in said["4.6"]
+    school = sdata.get_example("school").as_pandas()
+    averages = school.groupby("breakfast")["marks"].mean()
+    assert f"{averages['yes']:.1f} with breakfast and {averages['no']:.1f} without" in said["4.10"]
+    each = school.groupby(["school", "breakfast"])["marks"].mean().unstack()
+    assert f"{(each['yes'] > each['no']).sum()} of the {len(each)} schools" in said["4.10"]
+
+
+def test_the_words_stand_under_their_answers():
+    for number, path in enumerate(NOTEBOOKS, start=1):
+        cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+        ids = [cell["id"] for cell in cells]
+        for key, words in make_exercise_book.IN_WORDS.items():
+            chapter, item = key.split(".")
+            if int(chapter) == number:
+                assert words in "".join(cells[ids.index(f"a{number}-{item}") + 1]["source"]), key

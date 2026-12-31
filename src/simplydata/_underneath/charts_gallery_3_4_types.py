@@ -34,8 +34,8 @@ def _pattern(word, call, data, note):
     return Entry(word=word, option="pattern_colour=", data=data, ours=f'''
             chart = sdata.chart(sdata.get_example("{data}"))
             chart.{call}
-''', compare="none", note=note + " The patterns are pixels, which chart_facts does not compare; "
-                      "tests/test_mpl_gallery_batch_4_charts.py checks the colour of every pattern, and the "
+''', compare="none", note=note + " The patterns are pixels, which are not compared here; "
+                      "simplydata's own tests check the colour of every pattern, and the "
                       "reliability study compares it with matplotlib's on real data.")
 
 
@@ -203,7 +203,7 @@ ENTRIES = [
              "sqrt(chi2.ppf(0.95, 2)) = 2.45 for with_oval=True, so it holds about 95 % of the dots if they are "
              "normal (with_oval=0.68: about 68 %). matplotlib's Affine2D turns that Ellipse into its outline in the "
              "chart's numbers, drawn as a PathPatch, so chart.get_numbers_drawn() reads it where it is; the gallery's "
-             "Ellipse keeps its size in a transform chart_facts does not read, so the tests and the reliability study "
+             "Ellipse keeps its size in a transform, not in the chart's numbers, so the tests and the reliability study "
              "compare the outline, centre and shape with the gallery's.",
     ),
     # ------------------------------------------------------------------ draw_polar

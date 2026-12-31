@@ -192,7 +192,7 @@ def test_words_prints_every_word_in_its_group(capsys):
         assert group in out
         for key in keys:
             assert f"  {learn._display(key)} " in out
-    assert 'chart.draw_bars(x="name", y="marks")' in out
+    assert 'chart.draw_bars(x="subject", y="marks", colour="class")' in out
     assert 'table.keep_rows_where("marks", is_above=50)' in out
     assert "(also: use_color)" in out
 
@@ -272,7 +272,7 @@ def test_help_finds_number_words(typed, expected, capsys):
 def test_help_table_word_options_hide_internal_details(capsys):
     sdata.help("keep_rows_where")
     out = capsys.readouterr().out
-    assert "  is_above=\n" in out and "not given" not in out and "extra" not in out
+    assert re.search("  is_above= +one of these is needed", out) and "not given" not in out and "extra" not in out
 
 
 def test_help_unknown_word_says_did_you_mean(capsys):
@@ -368,10 +368,10 @@ LESSON_NUMBERS = range(1, len(learn.LESSONS) + 1)
 
 
 def test_the_lesson_count(capsys):
-    assert len(learn.LESSONS) == 37
+    assert len(learn.LESSONS) == 38
     sdata.show_lesson()
     out = capsys.readouterr().out
-    assert "37 lessons" in out
+    assert "38 lessons" in out
     for i in LESSON_NUMBERS:
         assert f"sdata.show_lesson({i})" in out
 
@@ -419,9 +419,9 @@ def test_lessons_use_tables_and_charts(number):
         assert gone not in code, f"lesson {number} uses {gone}"
 
 
-@pytest.mark.parametrize("bad", [0, 38, "1", 1.0, True])
+@pytest.mark.parametrize("bad", [0, 39, "1", 1.0, True])
 def test_wrong_lesson_number_is_explained(bad):
-    with pytest.raises(sdata.SimplydataError, match="lessons 1 to 37"):
+    with pytest.raises(sdata.SimplydataError, match="lessons 1 to 38"):
         sdata.show_lesson(bad)
 
 
@@ -654,6 +654,53 @@ def test_dictionary_lists_every_other_name_and_old_name():
         assert old in listed, old
 
 
+def test_the_dictionary_says_it_when_a_name_has_no_word():
+    """MarkovRegression, NominalGEE and 600 more were listed as if a simplydata word did their job."""
+    dictionary = _make_dictionary()
+    without, names = dictionary.names_without_word(), dictionary.other_names()
+    for name in ("MarkovRegression", "NominalGEE", "kriging", "read_pickle", "delete_iceberg", "np.logical_xor"):
+        assert name in without, name
+    for name in ("groupby", "iloc", "hist", "chisq.test", "rank", "to_pandas", "heatmap", "pie", "density"):
+        assert name in names and name not in without, name
+    part = dictionary._others_part(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8")))
+    for line in part.split(r"\section*{Old names}")[0].splitlines():
+        shown = re.match(r"\\othername\{(.*?)\}\{", line)
+        if shown and shown.group(1).replace("\\_", "_") in without:
+            assert "no simplydata word" in line, line
+    front = dictionary.make(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8")), "0")
+    counts = re.search(r"(\d+) names from other tools:\n(\d+) lead to a word, (\d+) have none", front).groups()
+    assert list(map(int, counts)) == [len(names), len(names) - len(without), len(without)]
+
+
+def test_the_dictionary_keeps_the_options_a_translation_needs():
+    """rank was printed as add_rank_column() alone, which counts from the other end."""
+    dictionary = _make_dictionary()
+    lines = {m.group(1): line for line in dictionary._others_part(dictionary.pages_in(DICTIONARY.read_text(encoding="utf-8"))).splitlines()
+             if (m := re.match(r"\\othername\{(.*?)\}\{", line))}
+    assert "biggest\\_first=False" in lines["rank"].replace(r"\allowbreak{}", "")
+    assert "sideways=True" in lines["barh"].replace(r"\allowbreak{}", "")
+    assert "numbers.count" not in lines["rng.shuffle"].split("how")[0]
+
+
+def test_an_r_name_is_filed_under_its_own_first_letter():
+    dictionary = _make_dictionary()
+    for name, letter in (("chisq.test", "C"), ("wilcox.test", "W"), ("epi.2by2", "E"), ("all.equal", "A"),
+                         ("np.mean", "M"), ("str.replace", "R"), ("np.strings.add", "A")):
+        assert dictionary._letter(name) == letter, name
+
+
+def _examples_without_a_star():
+    dictionary = _make_dictionary()
+    return [key for key in learn._all_keys() if key not in learn.OPTIONS and not dictionary.needs_lines_before(key)]
+
+
+@pytest.mark.parametrize("key", _examples_without_a_star())
+def test_a_dictionary_example_without_a_star_runs_with_what_the_first_pages_give(key, tmp_path, monkeypatch):
+    """The book said that every example runs as written; about 25 used a table or a grid it never made."""
+    lines = ["import simplydata as sdata", *_make_dictionary().given_lines(key), learn._short_example(key)]
+    _run("\n".join(lines), tmp_path, monkeypatch)
+
+
 @pytest.mark.parametrize("text, expected", [
     ("50 % & $5 #1 {a} ~ ^ \\ _", r"50 \% \& \$5 \#1 \{a\} \textasciitilde{} \textasciicircum{} \textbackslash{} \_"),
     ("20 °C, R²", r"20 \textdegree{}C, R\textsuperscript{2}"),
@@ -743,3 +790,256 @@ def test_new_numbers_words_are_exported():
     assert callable(sdata.show_all_words) and callable(sdata.table)  # functions, not the subpackages
     for name in ("number_list", "number_grid", "make_random_numbers", "Numbers", "NumberGrid"):
         assert name in sdata.__all__
+
+
+# ---------------------------------------------------------------- the lessons say what the data say
+def _lesson(title):
+    return next(lesson for lesson in learn.LESSONS if lesson["title"].startswith(title))
+
+
+def _printed_by_lesson(code, folder, monkeypatch, capsys):
+    capsys.readouterr()
+    _run(code, folder, monkeypatch)
+    return " ".join(capsys.readouterr().out.split())
+
+
+def _example(lesson, start):
+    """(intro, program, comments) of the example whose intro or comments hold a sentence."""
+    for intro, steps in lesson["parts"]:
+        comments = " ".join(comment for _, comment in steps)
+        if start in intro + " " + comments:
+            return intro, "\n".join(code for code, _ in steps), comments
+    raise AssertionError(f"no example says {start!r}")
+
+
+def test_the_note_on_the_forest_chart_names_the_country_that_loses_the_most():
+    code = _lesson("Hard tricks")["solutions"][1][0]
+    named = re.search(r'write_note\("(\w+) loses the most"', code)[1]
+    growth = sdata.table(sdata.get_example("growth")).as_pandas().sort_values("year").groupby("country")["forest"]
+    assert named == (growth.first() - growth.last()).idxmax()
+
+
+def test_the_drop_of_station_b_is_a_step_and_the_lesson_says_so():
+    river = sdata.table(sdata.get_example("river")).as_pandas()
+    river = river[river["station"] == "Station B"].assign(date=lambda d: pd.to_datetime(d["date"]))
+    before, after = river[river["date"] < "2025-03-15"], river[river["date"] >= "2025-05-01"]
+    assert before["nitrate"].mean() - after["nitrate"].mean() > 1.4, "one big step"
+    for part in (before, after):  # and no fall before or after it
+        year = (part["date"] - part["date"].min()).dt.days / 365.25
+        assert year.corr(part["nitrate"]) > 0
+    _, _, comments = _example(_lesson(learn.TIME_SERIES_LESSON), "0.927")
+    assert "fell in one step in spring 2025" in comments and "Always draw a series" in comments
+    assert "drops suddenly in spring 2025" in _example(_lesson(learn.TIME_SERIES_LESSON), "The smoothed nitrate")[2]
+
+
+@pytest.mark.parametrize("title, which, said, printed", [
+    ("Tables: summaries", 2, "r = -0.02 (95 % CI -0.49 to 0.45, p = 0.93)", "r = -0.02 (Pearson, 18 rows)"),
+    ("Statistical tests", 1, "Sunnyvale is 6.88 degrees warmer than Rainbridge", "the average of Rainbridge is 6.88 lower"),
+    ("Statistical tests", 1, "15.9 warmer than Frostby", "Frostby vs Sunnyvale: the average of Frostby is 15.9 lower"),
+    ("Statistical tests", 1, "Rainbridge is 9.06 warmer than Frostby", "the average of Frostby is 9.06 lower"),
+    ("Statistical tests", 1, "Holm-adjusted p < 0.0001 for each pair", "Holm-adjusted p < 0.0001"),
+    ("A whole analysis", 0, "chi-square = 20.7, p < 0.0001", "chi-square = 20.7"),
+    ("Working with a model", 0, "Harvey-Collier test, p = 0.007", "(p = 0.007)"),
+])
+def test_lesson_answers_give_the_numbers_that_are_printed(title, which, said, printed, tmp_path, monkeypatch, capsys):
+    code, explain = _lesson(title)["solutions"][which]
+    assert said in explain
+    assert printed in _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+
+
+def test_a_large_p_value_is_not_read_as_a_good_fit(tmp_path, monkeypatch, capsys):
+    _, code, comments = _example(_lesson("Statistical tests"), "as a survey said?")
+    assert "close enough" not in comments and "the data cannot tell it from 60 %" in comments
+    assert "115 of 180 is 63.9 %" in comments and round(100 * 115 / 180, 1) == 63.9
+    assert "about 29 of 100 studies" in comments
+    assert "about 29 of 100 studies" in _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+
+
+def test_the_whole_analysis_asks_the_question_it_answers():
+    intro, code, _ = _example(_lesson("A whole analysis"), "with one question")
+    assert "do the marks differ between the classes?" in intro and "study longer" not in intro
+    assert 'compare_averages_of("marks", for_each_group_in="class")' in code
+
+
+def test_the_lesson_on_empty_cells_says_which_table_has_none():
+    intro, code, _ = _example(_lesson("Tables: clean the data"), "Real data often has empty cells")
+    assert "The marks table has none" in intro and 'get_example("marks")' in code
+    assert not sdata.table(sdata.get_example("marks")).as_pandas().isna().any().any()
+    assert sdata.table(sdata.get_example("shop")).as_pandas().isna().any().any(), "so 'the practice tables' was false"
+
+
+def test_words_named_in_an_answer_are_the_words_of_its_program():
+    code, explain = _lesson("Fitting curves")["solutions"][2]
+    assert "sdata.find_where_biggest(" in code and explain.startswith("find_where_biggest gives 25")
+
+
+def test_a_line_through_three_dots_per_child_is_called_a_picture():
+    """The marks table has 54 rows of 18 children: a line through them is no test on 54 children."""
+    marks = sdata.table(sdata.get_example("marks")).as_pandas()
+    assert (len(marks), marks["name"].nunique()) == (54, 18)
+    assert "The 54 dots come from 18 children" in _example(_lesson("Statistics: averages"), "Add the best straight")[2]
+    assert "Each child has three dots" in _example(_lesson("Several charts together"), "Add a fit line")[2]
+
+
+@pytest.mark.parametrize("title, extra", [("Hard tricks", "web"), ("Numbers: lists and grids", "xarray")])
+def test_an_example_that_needs_an_extra_says_so_first(title, extra):
+    number, (intro, _) = next((i, part) for i, part in enumerate(_lesson(title)["parts"], 1) if f"simplydata[{extra}]" in part[0])
+    assert number == 6 and intro.startswith("Leave this out, or first install the extra: pip install ")
+
+
+def test_the_hexagon_texts_follow_the_real_colours():
+    """With the usual colours the fullest hexagon is the lightest: the word, lesson 8 and the book say so."""
+    marks = sdata.table(sdata.get_example("marks"))
+    figure = sdata.chart(marks).draw_hexagon_bins(x="hours", y="height", with_bins=8).as_matplotlib()
+    hexagons = next(c for axes in figure.axes for c in axes.collections if type(c).__name__ == "PolyCollection")
+    counts = hexagons.get_array()
+    red, green, blue, _ = hexagons.cmap(hexagons.norm([counts.min(), counts.max()])).T
+    few, many = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    plt.close("all")
+    assert counts.max() > counts.min() and many > few + 0.3
+    assert red[1] > 0.8 and green[1] > 0.8 and blue[1] < 0.4, "the fullest is yellow"
+    texts = [sdata.Chart.draw_hexagon_bins.__doc__, _example(_lesson("Hard tricks"), "hexagons across")[2],
+             re.sub(r'"\s+"', "", (ROOT / "docs" / "book" / "steps.py").read_text(encoding="utf-8")
+                    .split("small hexagons: ")[1][:90])]
+    for text in texts:
+        assert "the lighter (yellower), the more" in text and "the darker, the more" not in text
+
+
+# ---------------------------------------------------------------- findings of the last reading of the manual (30 Dec 2026)
+def _all_comments(lesson):
+    return " ".join([comment for _, steps in lesson["parts"] for _, comment in steps]
+                    + [explain for _, explain in lesson["solutions"]])
+
+
+def test_the_forecast_lesson_gives_the_mase_numbers_of_its_printout():
+    comments = _example(_lesson(learn.FORECASTS_LESSON), "Four methods on the same held-back year")[2]
+    said = comments[comments.index("MASE"):]
+    printed = (ROOT / "docs" / "manual" / "output" / "lesson24_example4.txt").read_text(encoding="utf-8")
+    numbers = re.findall(r"\d+\.\d+", said)
+    assert numbers == ["0.693", "0.515", "1.38", "0.922"]
+    assert all(number in printed for number in numbers)
+    assert "smaller is better" in said
+
+
+# what the programs of the lessons ask of R (the packages a word stops without), as a pattern in the code
+NEEDS_R = {
+    r'empty_cells="multiple imputation"': ("mice",), r"\.add_nmds\(|\.compare_profiles_of\(|\.draw_richness_curves\(": ("vegan",),
+    r"\.add_clusters\(": ("cluster",), r"\.explain_survival\(": ("survival",),
+    r'for_test="compare_survival"[^\n]*percents=': ("gsDesign", "powerSurvEpi"),
+    r"\.fit_dose_response\(": ("drc",), r"\.find_model_averages_of\(": ("emmeans",),
+    r"\.find_limits_of_agreement\(": ("BlandAltmanLeh", "DescTools"), r"\.draw_trade_off_curve\(|\.compare_accuracy\(": ("pROC",),
+    r"\.find_reliability_of\(": ("psych",), r"\.find_trend_of\(": ("trend",), r"\.forecast\(|\.compare_forecasts_for\(": ("forecast",),
+    r"\.check_steady_over_time\(": ("tseries", "urca"), r"for_percentile=": ("quantreg",), r"competing_with=": ("survival",),
+    r"\.combine_studies\(": ("metafor",), r"\.add_diversity_columns\(|\.add_principal_coordinates\(|\.explain_profiles_of\(": ("vegan",),
+    r"\.add_log_ratio_columns\(": ("zCompositions", "compositions"), r'measure="aitchison"': ("zCompositions",),
+    r"of_kind=\"(?:randomised blocks|completely random)\"": ("agricolae",), r"\.make_random_assignments\(": ("blockrand",),
+    r"\.compare_balanced_groups_of\(": ("WeightIt", "MatchIt", "cobalt"),
+    r'\.compare_\w+\([^\n]*test_method="bayesian"': ("BayesFactor",), r'\.explain\([^\n]*test_method="bayesian"': ("rstanarm",),
+}
+
+
+@pytest.mark.parametrize("number", LESSON_NUMBERS)
+def test_the_needs_r_box_names_every_package_the_lesson_needs(number):
+    lesson = learn.LESSONS[number - 1]
+    code = "\n".join([line for _, steps in lesson["parts"] for line, _ in steps] + [c for c, _ in lesson["solutions"]])
+    code = re.sub(r"\n\s+(?=[a-z_]+=)", " ", code)  # a call written over two lines
+    needed = {package for pattern, packages in NEEDS_R.items() if re.search(pattern, code) for package in packages}
+    if number == 24:
+        assert "forecast" in needed
+    box = lesson.get("needs_r") or ""
+    listed = set(re.findall(r'"(\w+)"', box.split("install.packages(")[-1])) if box else set()
+    assert needed <= listed, f"lesson {number}: the box does not name {sorted(needed - listed)}"
+
+
+def test_the_needs_r_boxes_are_whole_sentences():
+    from simplydata import learn_days
+
+    boxes = [lesson["needs_r"] for lesson in learn.LESSONS if lesson.get("needs_r")]
+    for track in learn_days.TRACK_NAMES:
+        boxes += [line for line in (learn_days.needs_r_line(learn_days.plan(track, day)) for day in range(1, 31)) if line]
+    assert len(boxes) > 18
+    for box in boxes:
+        before, after = box.split(" For that, simplydata runs R's own code, the same code R users run. ")
+        assert before.endswith(".") and re.search(r"\b(needs?|runs?|combines|counts|compare|finds)\b", before), before
+        assert after.startswith("Install it once: ")
+
+
+def test_chao1_finds_almost_no_unseen_gene_and_the_lesson_says_why():
+    """Bias-corrected Chao1 by hand: genes seen + f1 (f1 - 1) / (2 (f2 + 1))."""
+    table = sdata.table(sdata.get_example("resistome")).as_pandas()
+    genes = table.loc[:, "blaTEM":"mcr1"]
+    once, twice, seen = (genes == 1).sum(axis=1), (genes == 2).sum(axis=1), (genes > 0).sum(axis=1)
+    chao1 = seen + once * (once - 1) / (2 * (twice + 1))
+    assert once.sum() > 0 and twice.sum() > 0
+    more = table["sample"][chao1 > seen].tolist()
+    said = _lesson(learn.DIVERSITY_LESSON)["solutions"][0][1]
+    assert "no gene is seen only once" not in said
+    assert more == table["sample"][once >= 2].tolist() == ["FS5"] and "only sample FS5 gets one more gene (14 against 13)" in said
+    assert (chao1[table["sample"] == "FS5"].item(), seen[table["sample"] == "FS5"].item()) == (14, 13)
+    assert f"{chao1.mean():.1f}" == f"{seen.mean():.1f}" == "12.9" and "averages 12.9" in said
+
+
+def test_the_map_of_the_resistome_names_the_two_samples_that_sit_elsewhere():
+    table = sdata.table(sdata.get_example("resistome")).as_pandas()
+    with_mcr1 = table.loc[table["mcr1"] > 0]
+    assert len(with_mcr1) == 6 and list(with_mcr1.loc[with_mcr1["site"] == "harbour", "sample"]) == ["HB4"]
+    assert set(table.loc[table["site"] == "hospital effluent", "sample"]) - set(with_mcr1["sample"]) == {"HE4"}
+    comments = _example(_lesson(learn.MAKEUP_LESSON), "sit apart along PCo1")[2]
+    assert "Five of the six hospital samples" in comments and "(HB4)" in comments and "(HE4)" in comments
+
+
+def _figure_of(code, chart="chart"):
+    space = {"__name__": "__main__"}
+    lines = [line for line in code.splitlines() if ".save(" not in line]
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile("\n".join(lines), "<example>", "exec"), space)
+    return space[chart].as_matplotlib()
+
+
+def test_the_bars_of_the_days_absent_stand_around_their_numbers():
+    axes = _figure_of(_example(_lesson("Distributions, chances"), "one bar for each number of days")[1]).axes[0]
+    bars = [p for p in axes.patches if p.get_width() > 0.9]
+    assert [round(p.get_x() + p.get_width() / 2, 6) for p in bars] == list(range(11))
+    absent = sdata.table(sdata.get_example("school")).as_pandas()["days_absent"]
+    assert [p.get_height() for p in bars] == pytest.approx([(absent == days).mean() for days in range(11)])
+    plt.close("all")
+
+
+def test_the_charts_of_the_lessons_can_be_read():
+    figure = _figure_of(_example(_lesson("Risks, diagnostic"), "a forest plot")[1])
+    figure.canvas.draw()
+    assert "1" in [label.get_text() for label in figure.axes[0].get_xticklabels()], "a plain 1 on the ratio axis"
+    figure = _figure_of(_example(_lesson(learn.CYCLES_LESSON), "The raw signal")[1])
+    raw, slow = figure.axes[0].get_lines()[:2]
+    assert raw.get_color() != slow.get_color()
+    figure = _figure_of(_lesson("Statistics: averages")["solutions"][0][0])
+    assert [text.get_text() for text in figure.axes[0].texts] == ["74.0", "68.5", "57.0"]
+    plt.close("all")
+
+
+def test_the_schools_that_differ_from_school_a_are_all_named(tmp_path, monkeypatch, capsys):
+    code, said = _lesson("Models: explain")["solutions"][0]
+    printed = _printed_by_lesson(code, tmp_path, monkeypatch, capsys)
+    found = re.findall(r'school "School (\w)" against "School A": "marks" is [\d.]+ (higher|lower).*?\(p [=<] ([\d.]+)\)', printed)
+    assert len(found) == 11
+    higher = [s for s, way, p in found if way == "higher" and float(p) < 0.05]
+    lower = [s for s, way, p in found if way == "lower" and float(p) < 0.05]
+    rest = [s for s, _, p in found if float(p) >= 0.05]
+    assert (higher, lower, rest) == (list("BDEHKL"), ["C"], list("FGIJ"))
+    assert "schools B, D, E, H, K and L score higher than School A" in said and "School C scores lower" in said
+
+
+@pytest.mark.parametrize("wrong", [
+    "compare_before_and_after does the same", "it came from the depth", "Pearson's spurious correlation", "helps the weak and the strong", "month_name",
+    "always leaves some error", "no few pupils", "Those are all the charts", "0 means no pattern at all", "run R's own code",
+])
+def test_sentences_that_were_wrong_do_not_come_back(wrong):
+    text = " ".join(_all_comments(lesson) + " ".join(lesson["notes"]) + (lesson.get("needs_r") or "")
+                    + "\n".join(line for _, steps in lesson["parts"] for line, _ in steps) for lesson in learn.LESSONS)
+    assert wrong not in text
+
+
+def test_an_empty_cell_in_a_printout_is_explained_where_it_comes_up_first():
+    first = next(lesson for lesson in learn.LESSONS if "NaN" in _all_comments(lesson))
+    assert first["title"] == learn.LESSONS[10]["title"]
+    assert "is how an empty cell is printed" in _all_comments(first)

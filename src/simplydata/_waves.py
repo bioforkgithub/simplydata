@@ -31,6 +31,7 @@ def make_wave(shape="sine", frequency=1, time_step=None, how_many=None, high_sha
     with bandwidth= (centred in the middle); "impulse" is 1 at position at= (from 0, as SciPy unit_impulse) and 0 elsewhere.
     SciPy signal.square, sawtooth, chirp, gausspulse, unit_impulse; R gsignal gives the same. The
     numbers remember their time step.
+    shape= is the first thing in the brackets ("sine" unless you say).
     """
     from scipy import signal
 
@@ -95,6 +96,7 @@ def make_window_shape(name="hann", how_many=64, periodic=False):
     Any SciPy window name: "hann", "hamming", "blackman", "bartlett", "kaiser" (give ("kaiser", 5)),
     "tukey" ... Symmetric by default, as R gsignal::hann and NumPy hanning; periodic=True gives the
     version used inside spectra (SciPy get_window's default).
+    name= is the first thing in the brackets ("hann" unless you say); how_many= is the number of weights.
     """
     from scipy import signal
 
@@ -141,6 +143,7 @@ def find_inverse_fourier_transform(table=None):
     the numbers back (to about 1e-12). Its rows must stay
     as they were made: to take frequencies out, set their real and imaginary parts to 0 (removing or
     reordering rows is refused, since the number of readings then no longer fits).
+    table= is the first thing in the brackets.
     """
     from scipy import fft
 

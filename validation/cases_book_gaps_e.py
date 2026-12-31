@@ -463,9 +463,8 @@ def _cases(Case):
                   "practice table school (12 schools, pupils of one school alike). R car::linearHypothesis() with "
                   "sandwich::vcovCL() gives the same F but uses the residual degrees of freedom (158), so its p-value "
                   "is checked against the F distribution on 158 degrees of freedom."),
-        Case("table.check_model_of", "Prestige, as the book reads it from R: the added-variable and "
-             "component-plus-residual pictures of prestige from income, education and women, and a curve for "
-             "income", "Prestige", "real data", option='show="bends in each column"',
+        Case("table.check_model_of", "Prestige, as the book reads it from R: the effects of income, education and women that "
+             "the lines of the added-variable pictures have as their slopes (the pictures are drawn, not compared)", "Prestige", "real data", option='show="bends in each column"',
              ours="""
                  table = sdata.get_example("Prestige", from_r_package="carData")
                  straight = table.explain("prestige", using=["income", "education", "women"])

@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table fjord_samples: 60 water samples from a fjord, with the station, the time, the
-# depth and the people on the boat. It keeps four columns, so the table fits on the page.
+# This reads the practice table fjord_samples: 60 water samples from a made-up fjord, with the station, the
+# time, the depth and the people on the boat. It keeps four columns, so the table fits on the page.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("fjord_samples")
 table.keep_columns("sample_id", "station", "crew", "notes")

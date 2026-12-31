@@ -15,8 +15,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table marks: the marks of 18 students in three subjects. Every step below only reads
-# the table.
+# This reads the practice table marks: the made-up marks of 18 students in three subjects. Every step below
+# only reads the table.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("marks")
 
@@ -32,7 +32,7 @@ table.find_average_of("marks")
 table.find_average_of("marks", for_each_group_in="subject")
 
 # ---- Step 4: Find the total
-# This adds up the hours of homework of each class.
+# This adds up the hours of study of each class.
 # pandas job: the sum of a column, for each group.
 table.find_total_of("hours", for_each_group_in="class")
 

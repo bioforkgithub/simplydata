@@ -97,7 +97,9 @@ def test_use_scale_y_square_root_is_matplotlibs_function_scale():
     hand.set_yscale("function", functions=(lambda v: np.sqrt(np.clip(v, 0, None)), np.square))
     hand.set_ylim(max(low, 0), high)
     assert ax.get_ylim() == pytest.approx(hand.get_ylim())
-    assert np.allclose(ax.transData.transform([[5, 64]]), ax.transData.transform([[5, 64]]))
+    # where three dots stand in the frame (0 to 1), beside the chart drawn by hand; it was compared with itself before
+    ours, theirs = ((a.transScale + a.transLimits).transform([[5, 25], [5, 64], [8, 81]]) for a in (ax, hand))
+    assert np.allclose(ours, theirs)
     table = scales(chart)
     assert table.loc[table["scale"] == "y", "kind"].item() == "square root"
 

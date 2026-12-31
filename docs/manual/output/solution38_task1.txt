@@ -1,0 +1,4 @@
+The formula 3*hours + 5, with the letter hours.
+3*hours + 5 at hours = 4: 17   (SymPy subs and evalf)
+5 + 3*hours = 26 when hours = 7   (SymPy solve, exact)
+These are all the solutions (SymPy solveset gives the same set).

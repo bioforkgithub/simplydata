@@ -295,3 +295,127 @@ def test_book_tex_is_current():
     written = make_book.TEX.read_text(encoding="utf-8")
     assert written == make_book.make(), "docs/book/understanding_packages.tex is out of date: run docs/make_book.py --tex"
     assert make_book.title() in written and make_book.SUBTITLE in written
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30: what the book says is true
+def test_every_step_shows_its_code_in_the_book():
+    """A step whose only line is a comment (# web.show_in_web_page()) had no code at all in the book."""
+    import make_book
+
+    empty = [f"{c.folder}/{p.file} step {n}" for c, p in _all_programs()
+             for n, source in enumerate(make_book.program_code_by_step(c, p), start=1) if not source.strip()]
+    assert not empty, empty
+
+
+def test_the_front_matter_has_no_unfinished_sentence():
+    import make_book
+
+    if all(c.built for c in plan.CHAPTERS):
+        assert "come next, in this order" not in make_book._front_matter()
+
+
+def test_the_job_lines_name_who_does_the_job():
+    """Reading a table is pandas' job in every chapter, and no package takes simplydata's own steps back."""
+    import make_book
+
+    wrong = []
+    for c, p in _all_programs():
+        for step in make_book.program_steps(c, p):
+            who = make_book._job_line(c, step).split(" job: ")[0]
+            if step.job.startswith("reading a table from a file") and "Polars" not in step.job and who != "pandas":
+                wrong.append(f"{c.folder}/{p.file}: {who} reads the table")
+    assert not wrong, "\n".join(wrong)
+    own = [key for key in steps.STEPS
+           if key.rpartition(".")[2] in ("undo", "redo", "show_steps", "start_again", "say_what_it_shows")]
+    assert own and not [key for key in own if not steps.STEPS[key].own]
+    for key, who in {"show_when_pointing": "plotly", "draw_smooth_line": "statsmodels", "block.save": "xarray",
+                     "grid.find_determinant": "SciPy", "table.find_median_of": "pandas"}.items():
+        assert steps.STEPS[key].who == who, key
+
+
+def test_a_unit_in_a_chart_label_is_the_unit_of_the_practice_table():
+    from simplydata.data import EXAMPLES
+
+    unit = re.search(r'"wind_speed", labelled="Wind \((.+?)\)"', steps.STEPS["add_third_y"].code).group(1)
+    assert EXAMPLES["weather"][1]["wind_speed"].endswith(f"in {unit}")
+
+
+def _chart_of(key: str, name: str, setup: str):
+    """Run the code of a step on its practice table (nothing is saved) and give back its chart."""
+    import simplydata as sdata
+
+    space = {"sdata": sdata}
+    for code in (setup, steps.STEPS[key].code):
+        exec(re.sub(r'\n\w+\.save\(".*?"\)', "", code), space)
+    return space[name]
+
+
+def test_the_area_step_draws_the_total_of_each_day():
+    import simplydata as sdata
+
+    axes = _chart_of("draw_area", "area", 'table = sdata.get_example("fruit")').as_matplotlib().axes[0]
+    top: dict = {}
+    for band in axes.collections:
+        for path in band.get_paths():
+            for x, y in path.vertices:
+                top[round(float(x))] = max(top.get(round(float(x)), 0), float(y))
+    fruit = sdata.get_example("fruit")
+    sold = {day: fruit.make_copy().keep_rows_where("day", is_equal_to=day).find_total_of("count")
+            for day in ("Mon", "Tue", "Wed", "Thu", "Fri")}
+    assert [t.get_text() for t in axes.get_xticklabels()] == list(sold)
+    assert [top[i] for i in range(5)] == list(sold.values())
+
+
+def test_the_arrow_step_draws_inside_the_chart():
+    """The arrow stood at 55 on an axis that ends near 52, so neither it nor its word was in the picture."""
+    setup = 'table = sdata.get_example("fruit")\n' + steps.STEPS["draw_rectangle"].code
+    figure = _chart_of("draw_arrow", "shapes", setup).as_matplotlib()
+    figure.canvas.draw()
+    axes = figure.axes[0]
+    words = [t for t in axes.findobj(lambda a: hasattr(a, "get_text")) if t.get_text() == "dearer"]
+    assert words
+    box, inside = words[0].get_window_extent(), axes.get_window_extent()
+    assert inside.y0 < box.y0 and box.y1 < inside.y1 and inside.x0 < box.x0 and box.x1 < inside.x1
+
+
+# ---------------------------------------------------------------- the check of chapters 8 to 21 (2026-12-30)
+def _from_scipy_on() -> list:
+    folders = [c.folder for c in plan.CHAPTERS]
+    return [(c, p) for c, p in _all_programs() if folders.index(c.folder) >= folders.index("scipy")]
+
+
+@pytest.mark.parametrize("item", _all_programs(), ids=_program_id)
+def test_a_made_up_table_is_called_made_up_at_its_first_use(item):
+    """The trials of the "bcg" table are made up; the book gave their combined answer as a real vaccine's."""
+    import make_book
+    from simplydata.data import EXAMPLES
+
+    seen = set()
+    for step in make_book.program_steps(*item):
+        for name in re.findall(r'get_example\("(\w+)"\)', step.code):
+            if name not in seen and re.search(r"made[- ]up", str(EXAMPLES[name]), flags=re.I):
+                assert re.search(r"made-up", step.text, flags=re.I), f"{step.title}: say that {name} is made up"
+            seen.add(name)
+
+
+@pytest.mark.parametrize("item", _from_scipy_on(), ids=_program_id)
+def test_a_step_that_draws_has_its_picture_in_the_book(item):
+    import make_book
+
+    chapter, program = item
+    for n, step in enumerate(make_book.program_steps(chapter, program), start=1):
+        if re.search(r"\.(draw_\w+|check_model_of)\(", step.code):
+            names = re.findall(r'\.save\("(\w+)\.png"\)', step.code)
+            assert names, f"{step.title}: it draws, but saves no picture"
+            for name in names:
+                assert (make_book.FIGURES / f"{chapter.folder}_{program.file}_step{n:02d}_{name}.pdf").exists()
+
+
+def test_no_program_compares_make_up_on_raw_read_counts():
+    """With totals from 1,285 to 59,389 reads the first axis of the map followed the totals, not the make-up.
+    (Plants counted in a plot, as in the SciPy chapter, are real amounts: there raw counts are right, as the note says.)"""
+    import make_book
+
+    warned = [f.name for f in (make_book.OUTPUT / "r_ecology").rglob("*.txt")
+              if "very different totals" in f.read_text(encoding="utf-8")]
+    assert not warned

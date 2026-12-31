@@ -42,7 +42,8 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
-from .stat_tests import _direction, _label, _list_words, _non_inferiority, _one_sided_sentence, _skipped_note, _whole
+from .stat_tests import _direction, _label, _labels_apart, _list_words, _lost_groups_note
+from .stat_tests import _non_inferiority, _one_sided_sentence, _skipped_note, _whole
 from .stat_tests import _num as _num_plain
 from .summaries import _check_percent, _p_sentence, _p_shown
 
@@ -115,12 +116,17 @@ def _say_pct(share) -> str:
 
 
 # ---------------------------------------------------------------------------- risks engine
+def _not_adjusted(comparisons) -> str:
+    return (f"Note: these are {comparisons} comparisons, each with a p-value of its own; the p-values are not adjusted "
+            "for making several, so a false alarm is more likely than in one test.")
+
+
 def risk_engine(counts, against, level, what, p_value_by="formula", strata=None, same_within=None, up=None,
-                alternative="two-sided", group_word="in", claim=None):
+                alternative="two-sided", group_word="in", claim=None, adjust=""):
     """compare_risks on counts: counts = {group: (events, total)} in the order to show; against = the
     reference group. strata = (name, {stratum: {group: (events, total)}}) for Mantel-Haenszel. claim: None or
     "not_higher" (from not_higher=, see stat_tests._non_inferiority). Prints the sentences and gives back the
-    list of result rows."""
+    list of result rows. adjust: how to adjust the p-values of several groups, for the note about them."""
     from scipy import stats
     from statsmodels.stats import contingency_tables as ct
     from statsmodels.stats.proportion import confint_proportions_2indep, proportion_confint
@@ -237,6 +243,8 @@ def risk_engine(counts, against, level, what, p_value_by="formula", strata=None,
               "the difference (as R DescTools::BinomDiffCI(method = \"score\")), Wald intervals on the log scale "
               "for the ratios (statsmodels Table2x2, as R epitools::riskratio())" +
               ("; the odds ratio and its interval as R fisher.test()." if p_value_by == "exact" else "."))
+    if len(others) > 1:
+        print(_not_adjusted(len(others)) + adjust)
     if strata is not None:
         rows += _mantel_haenszel(strata, others[0], against, level, rows)
     return rows
@@ -458,7 +466,7 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
         print(f"The risk difference ({first} minus {second}) is {_num(diff * 100)} percentage points; the 90 % "
               f"interval, {_num(lo90)} to {_num(hi90)}, {inside} {span}, {answer}.")
         print(_p_sentence(p, f"the difference were truly outside {span} percentage points",
-                          "a difference this far inside the margin", "that they differ by more than the margin"))
+                          "a difference this far inside the margin or further", "that they differ by more than the margin"))
         print(f"Method: two one-sided tests (TOST, Wald z-tests of two percents, statsmodels tost_proportions_2indep), "
               f"as R TOSTER::twoprop_test(alternative = \"equivalence\"); the larger p counts ({_p_shown(p_low)} against "
               f"{low:g}, {_p_shown(p_high)} against {high:g}). The 90 % interval goes with the two 5 % tests.")
@@ -486,7 +494,7 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
     print(f"The risk difference ({first} minus {second}) is {_num(diff * 100)} percentage points; the one-sided 95 % "
           f"interval is {ends}, {answer}.")
     print(_p_sentence(p, f"the risk in {named} were truly {worse} than in {other} by {amount} points or more",
-                      "a difference this far from that", f"that it is {worse} by more than {amount} points"))
+                      "a difference this far from that or further", f"that it is {worse} by more than {amount} points"))
     print("Method: one one-sided Wald z-test against the margin (non-inferiority, statsmodels test_proportions_2indep),"
           " as R TOSTER::twoprop_test(); one-sided, which must be chosen before seeing the data.")
     return [{"measure": "risk difference (percentage points), non-inferiority", "group": group, "against": against,
@@ -594,6 +602,8 @@ def rate_engine(counts, against, level, per, unit, what, same_within=None, up=No
         rows.append({"measure": "rate ratio", "group": group, "against": against, "estimate": ratio,
                      f"estimate {ci} low": low, f"estimate {ci} high": high, "p-value": p,
                      "method": "exact conditional test (statsmodels test_poisson_2indep); interval from R poisson.test()"})
+    if len(others) > 1:
+        print(_not_adjusted(len(others)) + " add_adjusted_p_value_column(...) on the new table adjusts them (Holm).")
     return rows
 
 
@@ -651,7 +661,7 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
                   "the data cannot tell": f"so the data cannot tell whether the rates are the same within {span}"}[verdict]
         shown = "" if math.isnan(ci_low) else f"; the 90 % interval is {_num(ci_low)} to {_num(ci_high)}"
         print(f"The rate ratio ({group} against {against}) is {_num(ratio)}{shown}, {answer}.")
-        print(_p_sentence(p, f"the rate ratio were truly outside {span}", "a ratio this far inside the margin",
+        print(_p_sentence(p, f"the rate ratio were truly outside {span}", "a ratio this far inside the margin or further",
                           "that they differ by more than the margin"))
         print(f"Method: two one-sided exact conditional tests (TOST, statsmodels tost_poisson_2indep), as two R "
               f"poisson.test(r = ) one-sided tests ({_p_shown(p_low)} against {_num(low)}, {_p_shown(p_high)} against "
@@ -676,7 +686,7 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
           + ("" if math.isnan(ci_low) else f"the one-sided 95 % interval is "
              f"{'at least ' + _num(ci_low) if looks_up else 'at most ' + _num(ci_high)}; ")
           + (f"so {claim_words}." if p < 0.05 else f"so the data cannot show that {claim_words}."))
-    print(_p_sentence(p, f"the rate ratio were truly {beyond} {_num(edge)}", "a ratio this far from that",
+    print(_p_sentence(p, f"the rate ratio were truly {beyond} {_num(edge)}", "a ratio this far from that or further",
                       f"that it is {beyond} {_num(edge)}"))
     print(f"Method: one one-sided exact conditional test against the margin (non-inferiority, statsmodels "
           f'test_poisson_2indep), as R poisson.test(r = {_num(edge)}, alternative = "{side}"); one-sided, which must be '
@@ -746,7 +756,9 @@ def check_sides(step, sides, higher, lower, alternative, against, groups, exampl
 
 class RiskWords:
     # ------------------------------------------------------------------ helpers
-    def _two_columns_frame(self, step, names, example):
+    def _two_columns_frame(self, step, names, example, groups=None):
+        """The rows with every one of these columns filled in (the others skipped with a note). groups= is the column
+        that makes the groups: its groups must be told apart, and one that loses every row is named."""
         self._need_columns(*names)
         frame = self._frame
         floats = [c for c in names if frame.schema[c].is_float()]
@@ -754,6 +766,9 @@ class RiskWords:
             frame = frame.with_columns(nw.col(c).fill_nan(None) for c in floats)
         kept = frame.select(*names).drop_nulls()
         _skipped_note(len(frame) - len(kept), names)
+        if groups is not None:
+            _labels_apart(groups, set(kept[groups].to_list()))
+            _lost_groups_note(groups, frame[groups].to_list(), kept[groups].to_list())
         return kept
 
     def _many_rows_table(self, rows):
@@ -820,7 +835,9 @@ class RiskWords:
         if len(set(names)) != len(names):
             raise SimplydataError(f"{step}() needs different columns for the outcome, for_each_group_in= and allowing_for=.\n"
                                   f"For example, {example}")
-        kept = self._two_columns_frame(step, names, example)
+        kept = self._two_columns_frame(step, names, example, groups=for_each_group_in)
+        if allowing_for:
+            _labels_apart(allowing_for, set(kept[allowing_for].to_list()))
         outcomes = kept[outcome].to_list()
         event, event_words = _event_value(step, outcome, outcomes, value, option="value")
         keys = kept[for_each_group_in].to_list()
@@ -863,7 +880,9 @@ class RiskWords:
 
             return self._many_rows_table(attributable_rows(counts, _label(ref), level, what, for_each_group_in))
         rows = risk_engine(counts, _label(ref), level, what, p_value_by, strata, same_within,
-                           None if up is None else _label(up), alt, claim=claim)
+                           None if up is None else _label(up), alt, claim=claim,
+                           adjust=f' To adjust them (Holm): table.compare_each_pair_of("{outcome}", for_each_group_in='
+                                  f'"{for_each_group_in}", based_on="percents", value={event!r}).')
         return self._many_rows_table(rows)
 
     # ------------------------------------------------------------------ rates
@@ -880,7 +899,7 @@ class RiskWords:
         for c in (events, time):
             if not self._frame.schema[c].is_numeric():
                 raise SimplydataError(f'{step}() needs numbers in "{c}".\nFor example, {example}')
-        kept = self._two_columns_frame(step, names, example)
+        kept = self._two_columns_frame(step, names, example, groups=for_each)
         ev = kept[events].to_numpy().astype(float)
         tm = kept[time].to_numpy().astype(float)
         if (ev < 0).any() or (ev != np.round(ev)).any():
@@ -888,10 +907,24 @@ class RiskWords:
         if (tm < 0).any():
             raise SimplydataError(f'"{time}" should hold times of 0 or more (such as days or years of follow-up).')
         if for_each is None:
-            return {"all rows": (float(ev.sum()), float(tm.sum()))}, ["all rows"]
+            return self._some_time({"all rows": (float(ev.sum()), float(tm.sum()))}, time), ["all rows"]
         keys = np.asarray(kept[for_each].to_list(), dtype=object)
         groups = sorted(set(keys.tolist()), key=lambda k: (str(type(k)), k))
-        return {_label(g): (float(ev[keys == g].sum()), float(tm[keys == g].sum())) for g in groups}, groups
+        return self._some_time({_label(g): (float(ev[keys == g].sum()), float(tm[keys == g].sum())) for g in groups},
+                               time), groups
+
+    @staticmethod
+    def _some_time(counts, time):
+        """The counts of a rate; stops when a group (or the whole table) was followed for no time at all."""
+        none = [g for g, (_, total) in counts.items() if total == 0]
+        if none and list(counts) == ["all rows"]:
+            raise SimplydataError(f'"{time}" adds up to 0, so there is no rate to give: a rate is events divided by '
+                                  "time. Check the column.")
+        if none:
+            raise SimplydataError(f'"{time}" adds up to 0 in {_list_words(chr(34) + g + chr(34) for g in none)}, so there '
+                                  "is no rate to give there: a rate is events divided by time. Check those rows, or take "
+                                  "the group out first with table.remove_rows_where(...).")
+        return counts
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def find_rate_of(self, events=None, time=None, for_each_group_in=None, per=1000, interval=95, allowing_for=None,
@@ -955,7 +988,7 @@ class RiskWords:
         rates per 1000 units of time, as per=): observed / expected, the standardised ratio (SMR) of each
         group (for_each_group_in= is optional here) with its exact Poisson interval (R
         epiR::epi.indirectadj(); p-value from R poisson.test()).
-        test_method="e-test" (families for 100 %, 2 groups): Krishnamoorthy and Thomson's E-test of two Poisson
+        test_method="e-test" (2 groups): Krishnamoorthy and Thomson's E-test of two Poisson
         rates (SciPy poisson_means_test), often more powerful than the exact conditional test; gives back one row.
         """
         step = "compare_rates"

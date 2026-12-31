@@ -281,7 +281,7 @@ ENTRIES = [
         code=('underneath:table.compare_counts_of test_method="barnard"',
               'underneath:table.compare_counts_of test_method="boschloo"'),
         reading=(
-            "Both parts use classes A and C, as in the last entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's "
+            "Both parts use classes A and C, as in the previous entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's "
             "test gives p = 0.146, and so does Boschloo's test. Fisher's test gave 0.242. So the two unconditional "
             "tests give smaller p-values on the same table, as expected. If the share truly did not depend on the "
             "class, a difference this big or bigger would turn up in about 15 studies of 100. So there is no clear "
@@ -502,12 +502,13 @@ ENTRIES = [
         reading=(
             "The first part gives the percent infected: 26.8 % from 50 to 69, 31.2 % at 70 or over and 14.8 % under "
             "50. Then one line for each pair. 70 or over against under 50 differs most: 16.4 percentage points higher, "
-            "with an interval from 0.967 to 30.5. Its adjusted p is 0.183. If the two groups truly had the same "
-            "percent, a difference this big or bigger would turn up in about 18 studies of 100. That allows for the 3 "
-            "pairs. The interval misses 0, but it is not adjusted. Even before adjustment its p-value is 0.061. The "
+            "with an interval from 0.967 to 30.5. Its adjusted p is 0.183. If all three groups truly had the same "
+            "percent, at least one of the 3 pairs would give so strong a sign in at most about 18 studies of 100. "
+            "The interval misses 0, but it is not adjusted. Even before adjustment its p-value is 0.061. The "
             "test uses Yates' correction and the interval does not, so near 0.05 they can disagree. So no pair gives a "
             "clear sign. The other pairs give adjusted p = 0.299 and 0.688. The second part uses the table \"school\". "
-            "Classes blue and green are each compared with red. Red passed 46.7 %, blue 40.0 % and green 43.3 %. Both "
+            "Classes blue and green are each compared with red, with the 12 schools left out. Red passed 46.7 %, "
+            "blue 40.0 % and green 43.3 %. Both "
             "adjusted p-values are 0.922: no clear sign of a difference. In a report, write: \"Pairwise chi-square "
             "tests with Holm's adjustment found no clear difference between age groups. The largest gap was 16.4 "
             "percentage points, 70 or over against under 50; adjusted p = 0.183.\""
@@ -738,7 +739,7 @@ ENTRIES = [
             "exposed: 33.3 %. So a third of ward B's infections go with being in ward B. Its interval runs from "
             "-8.30 % to 59.3 %. A minus would mean fewer infections in ward B. So the data also fit no extra risk "
             "at all. This interval comes from a score interval of the risk ratio. So it does not quite match the "
-            "risk ratio's interval in the last entry. Line 3 gives the population attributable fraction: 20.0 %. "
+            "risk ratio's interval in the previous entry. Line 3 gives the population attributable fraction: 20.0 %. "
             "So a fifth of all the infections, in both wards, go with ward B. It is smaller, because only half "
             "the patients were in ward B. Line 4 says that epiR gives no valid 95 % interval for it. epiR's "
             "interval joins the ends of two separate intervals. This interval is not a true 95 % interval, so "

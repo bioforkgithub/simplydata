@@ -60,7 +60,7 @@ from .._errors import SimplydataError, friendly
 from . import _compositions as comp
 from .._memory_guard import need_memory, pair_bytes
 from .community_r import R_BYTES_PER_PAIR, R_ONLY_MEASURES, distance_code, keep_fewer, packages_for, pairs_words
-from .stat_tests import _list_words, _num, _p_sentence, _p_shown, _skipped_note
+from .stat_tests import _labels_apart, _list_words, _num, _p_sentence, _p_shown, _skipped_note
 
 CLUSTER_METHODS = ("k-means", "hierarchical")
 LINKAGES = {"ward": "ward.D2", "average": "average", "complete": "complete", "single": "single",
@@ -600,8 +600,10 @@ class PatternWords:
         in the order they first appear in the table. Prints the size of each cluster, the share
         of the spread that lies between clusters (straight-line distances), and the average
         silhouette width (R cluster::silhouette, when R is there) with Kaufman and Rousseeuw's
-        guide: clusters always appear, even in random data, and the width says whether they are
-        real. show="silhouette" gives each row's width instead of the table. Rows with an empty
+        guide. Clusters always appear, even in random data: the width says how clearly the clusters
+        are apart, and it does not prove that they are real. how_many="automatic" starts at 2, so it can
+        never say that there is only one group. show="silhouette" gives each row's width instead of the table. Rows
+        with an empty
         cell get an empty cluster cell.
         More linkages (SciPy cluster.hierarchy): "centroid" (the distance between the clusters' centres) and
         "median" (the centre of a joined cluster halfway between its two parts), for straight-line distances only,
@@ -762,7 +764,7 @@ class PatternWords:
                   f"(Kaufman & Rousseeuw's guide: {SILHOUETTE_GUIDE}; R cluster::silhouette). Clusters "
                   "always appear, even in random data.")
         else:
-            print("Note: the silhouette width, which says whether the clusters are real, needs R (cluster package).")
+            print("Note: the silhouette width, which says how clearly the clusters are apart, needs R (cluster package).")
         if chose_linkage:
             print(f'simplydata chooses linkage="{linkage}" for {MEASURES[measure or "euclidean"]} distances (the same '
                   "as chart.draw_cluster_tree).")
@@ -1064,6 +1066,8 @@ class PatternWords:
         and column, with the permutation p-value of each column from permutations= shuffles (as
         vegan::simper's default): columns with large and variable counts rise to the top even
         when they do not differ, so read it as a description.
+        Shuffling is fair only between rows that could change places: when plots of the same field are more alike, the
+        p-value can be too small.
         """
         step = "compare_profiles_of"
         example = (f'with sdata.get_example("meadow"): table.compare_profiles_of(columns={MEADOW_PLANTS}, '
@@ -1099,7 +1103,7 @@ class PatternWords:
             raise SimplydataError(f'{step}() needs at least 2 groups in "{for_each_group_in}"; it found {a}.')
         codes = np.array([order.index(k) for k in keys])
         sizes = np.bincount(codes, minlength=a)
-        group_names = [str(k) for k in order]
+        group_names = _labels_apart(for_each_group_in, order)
         if (sizes < 2).any():
             small = [g for g, s in zip(group_names, sizes) if s < 2]
             raise SimplydataError(f"{step}() needs at least 2 rows in each group; "

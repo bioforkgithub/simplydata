@@ -1,1 +1,4 @@
 Ran the query with DuckDB on this table (called data in the query): 2 rows, 2 columns.
+     station   nitrate
+0  Station A  3.285076
+1  Station B  3.587355

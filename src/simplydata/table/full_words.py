@@ -52,7 +52,7 @@ def _values_said(values) -> str:
 
 
 class FullWords:
-    """The table words of the families for 100 % plan, batches 1-2 (section 2.1)."""
+    """More words of a table."""
 
     # ------------------------------------------------------------------ the different values of a column
     @friendly
@@ -147,9 +147,10 @@ class FullWords:
                   "leave them out too).")
         if for_each_group_in is not None:
             groups = self._group_columns(step, for_each_group_in, columns)
-            sums = frame.group_by(groups, drop_null_keys=False).agg(
-                nw.col("__hits").sum().alias("__h"), nw.col("__counted").sum().alias("__c")).sort(groups,
-                                                                                                 nulls_last=True)
+            from .summaries import _in_group_order
+
+            sums = _in_group_order(frame.group_by(groups, drop_null_keys=False).agg(
+                nw.col("__hits").sum().alias("__h"), nw.col("__counted").sum().alias("__c")), groups)
             answer_name = "every value" if every_value else "any value"
             answer = (nw.col("__h") == nw.col("__c")) if every_value else (nw.col("__h") > 0)
             result = sums.with_columns(answer.alias(answer_name)).select(*groups, answer_name)
@@ -174,13 +175,15 @@ class FullWords:
                 print(f'Yes: every value {what} meets "{phrase}" ({total} {values}).')
             else:
                 first = index.filter(nw.col("__hits") < nw.col("__counted"))["__row"].item(0)
-                print(f'No: {total - hits} of the {total} {values} {what} do not meet "{phrase}" (the first in row '
+                print(f'No: {total - hits} of the {total} {values} {what} {"does" if total - hits == 1 else "do"} not meet '
+                      f'"{phrase}" (the first in row '
                       f"{first}).")
         else:
             answer = hits > 0
             if answer:
                 first = index.filter(nw.col("__hits") > 0)["__row"].item(0)
-                print(f'Yes: {hits} of the {total} {values} {what} meet "{phrase}" (the first in row {first}).')
+                print(f'Yes: {hits} of the {total} {values} {what} {"meets" if hits == 1 else "meet"} "{phrase}" (the '
+                      f"first in row {first}).")
             else:
                 print(f'No: none of the {total} {values} {what} meets "{phrase}".')
         return bool(answer)
@@ -315,7 +318,11 @@ class FullWords:
         def make(frame, over):
             import polars as pl
 
-            polars = frame.to_polars()
+            from ._safe_save import stop_if_mixed
+
+            needed = frame.select(*dict.fromkeys([*keys, from_column]))
+            stop_if_mixed(needed)
+            polars = needed.to_polars()
             ids = pl.col(from_column).rle_id()  # Polars rle_id(): 0, 0, 1, 2, 2 ..., counted from 0 as in Python
             polars = polars.with_columns((ids.over(keys) if keys else ids).cast(pl.Int64).alias(name))
             column = polars[name]

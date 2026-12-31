@@ -59,7 +59,7 @@ sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x":
 
 # ---- Step 8: Pair workers with jobs
 # Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job,
-# for the smallest total cost.
+# for the smallest total cost. The answer counts the workers (rows) and the jobs (columns) from 0.
 # SciPy job: the assignment problem (linear_sum_assignment).
 sdata.find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])
 

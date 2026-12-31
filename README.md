@@ -46,7 +46,7 @@ packages and the bridge to it (rpy2), in one conda environment called `simplydat
 
 | | Light | Full |
 |---|---|---|
-| You need | Python 3.11 or newer | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
+| You need | Python 3.11, 3.12 or 3.13 (the tested versions; newer ones are not tested yet) | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
 | Download | 150 to 210 MB | 1.0 to 1.2 GB |
 | On disk | 0.7 to 0.8 GB | 3.1 GB (macOS) to 4.0 GB (Windows) |
 
@@ -85,7 +85,7 @@ table = sdata.get_example("marks")              # a practice table; yours: sdata
 table.show_first_rows()                                        # look at it
 table.keep_rows_where("subject", is_equal_to="Maths")          # one row for each child
 table.keep_rows_where("class", is_one_of=["A", "B"])           # the two classes to compare
-table.compare_averages_of("marks", for_each_group_in="class")  # a real difference, or chance?
+table.compare_averages_of("marks", for_each_group_in="class")  # how big is the difference?
 
 chart = table.start_chart()
 chart.draw_boxes(x="class", y="marks")
@@ -125,6 +125,7 @@ first sight.
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("marks")
 table.keep_rows_where("marks", is_above=50)
 ```
@@ -141,6 +142,7 @@ df[df["marks"] > 50]
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("trial")
 table.compare_averages_of("days", for_each_group_in="treatment")
 ```
@@ -161,6 +163,7 @@ res = stats.ttest_ind(a, b, equal_var=False)
 <tr><td>
 
 ```python
+import simplydata as sdata
 table = sdata.get_example("weather")
 table.keep_columns("month", "city", "temperature")
 table.spread_into_columns(names_from="city", values_from="temperature")
@@ -276,7 +279,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **772 words (commands) in 67 groups, with 693 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
-91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), checked by 51751 reliability checks.** Every word hands the work to
+91 R packages that it runs (plus R's own `stats`, and 25 more used only to check its answers), 715 of the words compared in a public reliability study of 1867 cases.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]`, `[venn]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -297,9 +300,10 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 715 of the
-772 words with the package underneath, and with R where R has the method (51751 checks). 27 more words are run there
+772 words with the package underneath, and with R where R has the method (1867 cases). 27 more words are run there
 but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
-counts are made again from the code and the report with every change.
+counts are made again from the code and the report with every change. A checked word is not a promise:
+[what the study does not show](https://github.com/bioforkgithub/simplydata/blob/main/validation/README.md#what-this-study-does-not-show) says where its limits are.
 
 The separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) compares simplydata
@@ -320,8 +324,8 @@ import simplydata as sdata
 sdata.show_lesson(1)
 ```
 
-There are thirty-seven short lessons, from your first chart and table to models, survival, meta-analysis and
-Bayesian answers; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
+There are thirty-eight short lessons, from your first chart and table to models, survival, meta-analysis,
+Bayesian answers and exact maths; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
 an example you can run, says what every line does, explains the idea behind it (average or median, standard
 deviation or standard error, p-values) and ends with a small task to try yourself.
 
@@ -363,7 +367,7 @@ the manual for each lesson and word, and the answers at the back.
 ### Manual
 
 **[The simplydata manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf)** has everything in one book:
-all thirty-seven lessons with the real charts and output they make, every word explained (its options,
+all thirty-eight lessons with the real charts and output they make, every word explained (its options,
 an example you can run and the library that does the work underneath), the data science ideas
 behind the numbers (average or median, standard deviation or standard error, confidence intervals,
 p-values, effect sizes, and which statistical test to use when), and a worked solution for every
@@ -455,7 +459,7 @@ words.
 
 ### pip
 
-**pip** (needs Python 3.11 or newer):
+**pip** (needs Python 3.11 or newer; 3.11, 3.12 and 3.13 are tested):
 
 ```
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
@@ -514,8 +518,13 @@ data" at the top of this page means the promises below, and automatic tests chec
   address. Everything else, R included, runs fully offline.
 - **Files are written only where you ask:** `table.save(...)`, `chart.save(...)`, `numbers.save(...)` and
   `save_as=`. R draws into nothing, never into an `Rplots.pdf`. `sdata.start_30_days()` keeps the dates of your
-  learning days in `.simplydata/progress.json` in your home folder (no data). Temporary files are deleted at once:
-  an SPSS file read from a web address, and R's own session folder when Python ends.
+  learning days in `.simplydata/progress.json` in your home folder (no data).
+- **A few jobs put a file with your data in a temporary place.** `chart.show_in_web_page()` in a script writes the page
+  to your computer's temporary folder and does not delete it: it prints where the file is, so that you can. Others are
+  deleted when the job is done: the unfinished file while `table.save()` writes (in a folder `.simplydata-...` beside the
+  target), a copy of the sheet while an Excel file is saved, an SPSS file read from a web address, parts of an SQL
+  query too big for the memory, and R's own session folder when Python ends.
+  [SECURITY.md](https://github.com/bioforkgithub/simplydata/blob/main/SECURITY.md) says where each one is.
 - **What simplydata prints goes to your own screen.** The list of packages at the end of a script names packages
   and versions only, never a value or a column name.
 - **Checked on every change.** [tests/test_privacy.py](https://github.com/bioforkgithub/simplydata/blob/main/tests/test_privacy.py)
@@ -535,20 +544,21 @@ simplydata does not implement statistical methods itself. Every calculation is d
 established, peer-reviewed packages: Python packages (SciPy, statsmodels, pandas, NumPy and
 others), and R packages through rpy2 where Python has none. simplydata translates simple words
 into those calls, with the right settings, and says in the result which method was used. What we
-test is that translation: each answer is checked against the package underneath and against R.
+test is that translation: answers are checked against the package underneath, and against R where R has the method.
 
 ### How we check simplydata
 
 The [reliability report](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) runs simplydata words on real, published data (NIST
 certified values, Student's sleep data, Anscombe's quartet ...) and compares each answer with the
 published one, with the package underneath called directly, and with R. It lists the tolerance of
-every check, the package versions it ran with, and every setting where simplydata's default differs
+every check, whether the reference is a separate program or the same package called directly, the package versions
+it ran with, and every setting where simplydata's default differs
 from the package's own. A check passes when the word agrees with the reference to the stated, justified
 tolerance: about 1e-9 for calculations without iteration, the certified digits or the same method run to
 convergence for iterative fits, and the same seed or 4 Monte Carlo standard errors for simulations. The
-report's total also counts the "same underneath" checks, which show that a word makes the call it says it
+report's number of checks also counts the "same underneath" checks, which show that a word makes the call it says it
 makes; most of those run on the made-up practice tables, while the study's cases use real or published data
-(5 of them are made-up: three edge cases and two examples of the statistics book; a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
+(6 of the 1867 are made-up: edge cases and examples of the statistics book; a few simulation checks need no data). Anyone can rerun it with one command: `python validation/make_report.py`
 ([how it works and the datasets](https://github.com/bioforkgithub/simplydata/blob/main/validation/README.md)). For the words that have it, the manual also
 shows the same job written in the package underneath, in a grey box that a test runs and checks.
 
@@ -568,12 +578,12 @@ shows the same job written in the package underneath, in a grey box that a test 
   group with too few rows.
 - simplydata does not check whether the rows are independent. If the same person, plot or school appears in
   several rows, say so: `matched_by=`, `grouped_by=`, `compare_matched_columns`, or one row per person.
-- Every printout names the method used, and every default can be changed with an option.
+- Every printout names the method used, and nearly every default can be changed with an option.
 - The defaults of each batch were read by an automated review pass when they were designed, and in November 2026
   every entry the table below had then, with its references, was read again by automated review passes told to act
   as hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1114 defaults: for each, the default,
+[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1115 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 
@@ -672,9 +682,9 @@ What changed in each release is in [CHANGELOG.md](https://github.com/bioforkgith
 
 If simplydata helps your work, please cite the archived software:
 
-> bioforkgithub. simplydata: simple words for data science in Python. Zenodo. https://doi.org/10.5281/zenodo.24210045
+> Victor, M. P. (2026). simplydata: simple words for data science in Python. Zenodo. https://doi.org/10.5281/zenodo.24210045
 
-This DOI always points to the latest version; each release also has its own DOI on Zenodo. GitHub's "Cite this repository" button gives the same citation in other formats.
+This DOI always points to the latest version; each release also has its own DOI on Zenodo. GitHub's "Cite this repository" button names the same author, title and DOI, in other formats.
 
 ## Licence
 

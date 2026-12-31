@@ -225,7 +225,8 @@ ENTRIES = [
         ),
         code=("underneath:table.explain matched_by=",),
         reading=(
-            "The code types a small table of 8 pairs, each a case and its control. The model explains being a case "
+            "The code types a small made-up table of 8 pairs, each a case and its control. The model explains being "
+            "a case "
             "from smoking, within the 8 matched sets. Smoking goes with 4.00 times the odds of being a case (95 % "
             "CI 0.447 to 35.8). If smoking truly made no difference, a ratio this far from 1 would turn up in "
             "about 1 in 5 studies (p = 0.215). So there is no clear sign that smoking goes with being a case. The "
@@ -556,7 +557,8 @@ ENTRIES = [
             "patient first decides to see a doctor. After that, the doctor decides how many visits follow. A hurdle "
             "model fits the two steps apart. The first step is a logistic model for 0 against more than 0. It gives "
             "odds ratios for a count above 0. The second step models the counts above 0 alone. It is a count model "
-            "with 0 left out, so its counts start at 1, as in the next entry. It gives rate ratios. Here every 0 "
+            "with 0 left out, as in the next entry. It gives rate ratios. They are about the count as if 0 could "
+            "happen, not about the average of the counts above 0. Here every 0 "
             "comes from the first step. That is the difference "
             "from a zero-inflated model, where a 0 can come from either part. outcome=\"counts in two steps\" uses "
             "a Poisson second step. \"counts in two steps that vary a lot\" uses a negative binomial one. "
@@ -581,12 +583,14 @@ ENTRIES = [
             "whether a plot has any thistle. Grazed plots have 0.116 times the odds of a count above 0 (95 % CI "
             "0.00508 to 2.65). A ratio this far from 1 would turn up in about 18 studies of 100 (p = 0.177). So "
             "the data cannot tell whether grazing changes whether thistles appear. Only 6 plots have no thistle, so "
-            "this step has little to go on. The second step takes the plots with thistles. There, grazed plots "
-            "have 0.206 times the expected thistles (95 % CI 0.127 to 0.336, p < 0.0001). Nettles show no clear "
-            "sign of an effect in either step. So grazing clearly lowers how many thistles grow. Whether it also "
-            "changes whether any grow, these 30 plots cannot say. In a report, write it like this. \"Where thistles "
-            "grew, grazed plots had fewer (rate "
-            "ratio 0.206, 95 % CI 0.127 to 0.336; hurdle model).\""
+            "this step has little to go on. The second step uses the plots with thistles. As if 0 could happen, "
+            "grazed plots have 0.206 times the expected thistles (95 % CI 0.127 to 0.336, p < 0.0001). The plots "
+            "with thistles average 2.70 when grazed and 13.6 when not, nearly the same ratio. With counts close to "
+            "0, the two can lie far apart. Nettles show no clear "
+            "sign of an effect in either step. So grazed plots clearly had fewer thistles. Whether they also more "
+            "often had none, these 30 plots cannot say. In a report, write it like this. \"Grazed plots had fewer "
+            "thistles (rate ratio 0.206, 95 % CI 0.127 to 0.336; count part of a hurdle model, as if 0 could "
+            "happen).\""
         ),
         references=("mullahy1986", "zeileis2008"),
         terms=("hurdle model",),

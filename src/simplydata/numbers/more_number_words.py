@@ -1,7 +1,7 @@
 """Words for numbers, grids and blocks alike (the NumPy + SciPy phase, batch 1; approved by Manish 2026-11-25).
 
 * rounding: round_down, round_up, take_whole_part (round_to, on main, rounds to the nearest)
-* angles: take_sin, take_cos, take_tan (radians, as NumPy; degrees=True for degrees), change_angles_to
+* angles: take_sin, take_cos, take_tan (radians, as NumPy; full_turn=360 for degrees), change_angles_to
 * yes or no: turn_into_yes_or_no, keep_numbers_where, remove_numbers_where, replace_numbers_where, & | ~,
   count_numbers_that, check_if_any_number, check_if_all_numbers
 * comparing and positions: check_if_same_as, find_where_biggest, find_where_smallest
@@ -331,6 +331,7 @@ class MoreNumberWords:
     def _trig(self, func, full_turn):
         """full_turn= (reflex names #17, approved by Manish 2026-12-02): how big a full turn of the numbers is,
         "radians" (2 x pi, NumPy's own, the default), "degrees" (360) or a number such as 24 for hours."""
+        from .._maths_functions import looks_like_degrees
         from ..table.places import full_turn_of
 
         word = f"take_{func.__name__}"
@@ -351,6 +352,9 @@ class MoreNumberWords:
         else:
             unit, call = f"a full turn of {turn:g}", f"np.{func.__name__}({self._name} * 2 * np.pi / {turn:g})"
         print(f"The {func.__name__} of every number; angles in {unit}. NumPy: {call}")
+        if radians and looks_like_degrees(values):
+            print(f"Note: these numbers look like degrees. If they are, write {self._name}.{word}(full_turn=360); "
+                  f"{self._name}.undo() takes this step back.")
         return self._change(f"take {func.__name__}" + ("" if radians else f" (full turn {turn:g})"), new)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
@@ -358,8 +362,7 @@ class MoreNumberWords:
         """The sine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
         numbers.take_sin(full_turn=360)
 
-        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
-        spelling degrees=True stopped working in version 0.4.0."""
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months."""
         return self._trig(np.sin, full_turn)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
@@ -367,8 +370,7 @@ class MoreNumberWords:
         """The cosine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
         numbers.take_cos(full_turn=360)
 
-        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
-        spelling degrees=True stopped working in version 0.4.0."""
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months."""
         return self._trig(np.cos, full_turn)
 
     @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
@@ -377,7 +379,7 @@ class MoreNumberWords:
         numbers.take_tan(full_turn=360)
 
         At 90 degrees the tangent has no finite value; NumPy gives a very big number there. full_turn= is how big a
-        full turn of the numbers is, as on draw_polar; its old spelling degrees=True stopped working in version 0.4.0.
+        full turn of the numbers is, as on draw_polar.
         """
         return self._trig(np.tan, full_turn)
 
@@ -471,6 +473,9 @@ class MoreNumberWords:
         infinity" (np.isposinf), "real" (np.isreal) and "complex" (np.iscomplex): simplydata numbers are real
         numbers, so "real" is always yes and "complex" always no; "not a time" (np.isnat) is always no, as numbers
         hold no dates (an empty date in a table column is is_empty=True there).
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         if extra:
             raise SimplydataError("turn_into_yes_or_no() needs one condition, like is_above=20."
@@ -580,6 +585,7 @@ class MoreNumberWords:
         deep = depth.turn_into_yes_or_no(is_above=100) makes the yes or no values. Numbers drop the others (NumPy
         numbers[deep]); a grid or block keeps its shape and the others become empty (NumPy np.where(deep, numbers, nan);
         xarray's where does the same).
+        yes_no= are the yes or no values, one for each number, the first thing in the brackets.
         """
         return self._where("keep_numbers_where", yes_no, keep=True)
 
@@ -588,6 +594,7 @@ class MoreNumberWords:
         """Remove the numbers where the yes or no values say yes. numbers.remove_numbers_where(land)
 
         Numbers drop them (NumPy numbers[~land]); a grid or block keeps its shape and they become empty.
+        yes_no= are the yes or no values, one for each number, the first thing in the brackets.
         """
         return self._where("remove_numbers_where", yes_no, keep=False)
 
@@ -622,6 +629,7 @@ class MoreNumberWords:
         positions instead (from 0, as in Python; on a grid, the table find_positions_where gives, or (row, column) pairs; NumPy
         put). rules=[(cold, -1), (warm, 1)] gives each number the value of the first rule whose yes or no values say
         yes, and leaves the others as they are, or gives them with_value= (NumPy select).
+        yes_no= are the yes or no values, one for each number, the first thing in the brackets.
         """
         from .numpy_grid_words import replace_at_positions, replace_by_rules
 
@@ -670,6 +678,9 @@ class MoreNumberWords:
         On yes or no values without a test, it counts the yes. Grids and blocks take over= (sst.count_numbers_that(
         is_above=25, over="time") gives warm days per grid cell) or in_each=. NumPy
         np.count_nonzero(numbers > 25, axis=).
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         if extra:
             raise SimplydataError("count_numbers_that() needs one condition, like is_above=25."
@@ -738,6 +749,9 @@ class MoreNumberWords:
         is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_all_numbers(
         is_="finite") says whether none is empty or infinite (NumPy np.isfinite(numbers).all(), the check of
         np.asarray_chkfinite); here empty numbers are tested too.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list.
         """
         if extra:
             raise SimplydataError("check_if_all_numbers() needs one condition, like is_at_least=0.")
@@ -754,6 +768,9 @@ class MoreNumberWords:
         Empty numbers are skipped. over= gives one answer for each position of the other directions. NumPy np.any.
         is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_any_number(
         is_="infinite") (NumPy np.isinf(numbers).any()); here empty numbers are tested too.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list.
         """
         if extra:
             raise SimplydataError("check_if_any_number() needs one condition, like is_above=30.")
@@ -768,6 +785,7 @@ class MoreNumberWords:
 
         The same shape and the same numbers; two empty values count as the same. within= allows a difference up to
         that much (0.1 + 0.2 is not exactly 0.3 in a computer). NumPy np.array_equal, or np.allclose(rtol=0, atol=within).
+        other= are the other numbers, the first thing in the brackets.
         """
         example = f"{self._name}.check_if_same_as(other, within=0.001)"
         if other is None:
@@ -858,6 +876,7 @@ class MoreNumberWords:
         as_blocks=True puts a copy of the other numbers, times each number, in its place (NumPy kron).
         column_by_column=True with as_blocks=True does that for each column of two grids with the same number of
         columns, column 1 with column 1 and so on (the Khatri-Rao product; SciPy linalg.khatri_rao).
+        other= are the other numbers, the first thing in the brackets. by_multiplying=True says the default by name.
         """
         from .blocks import NumberBlock
         from .numbers import NumberGrid

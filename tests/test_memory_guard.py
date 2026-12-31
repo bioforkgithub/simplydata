@@ -1,7 +1,7 @@
 """The memory guard (src/simplydata/_memory_guard.py) and memory batch 1: SciPy's resampling in batches.
 
-(a) need_memory refuses BEFORE anything big is made: above the fixed limit of one word (2 GB, the same on every
-    computer) or above half of the free memory (monkeypatched here), quickly and without allocating;
+(a) need_memory refuses BEFORE anything big is made: above the fixed limit of one word (2 GB) or
+    above half of the free memory (monkeypatched here), quickly and without allocating;
 (c) the resampling words stay linear: twice the values take less than 2.5 times the memory (tracemalloc, in a
     fresh process; on Linux that process also gets RLIMIT_AS, 2 GB above what its imports reserved, so a mistake
     cannot take the machine down);
@@ -352,7 +352,7 @@ def test_word_compare_shapes_anderson_darling_identical(monkeypatch):
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            plain = stats.anderson_ksamp([A, B, c], midrank=True, method=stats.PermutationMethod(
+            plain = stats.anderson_ksamp([A, B, c], variant="midrank", method=stats.PermutationMethod(
                 n_resamples=999, rng=np.random.default_rng(1)))
     assert got[0]["p-value"] == plain.pvalue
 

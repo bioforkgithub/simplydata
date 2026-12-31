@@ -492,6 +492,7 @@ class MoreTableWords:
         across=["q1", "q2", "q3"] goes from left to right along each row instead, one new column for each
         ("so_far_q1", "so_far_q2", "so_far_q3"), with show="total", "product", "smallest" or "biggest" (pandas
         cumsum(axis=1), Polars cum_sum_horizontal and cum_fold):
+          table = sdata.table({"shop": ["Northgate", "Harbour"], "q1": [10, 7], "q2": [12, 9], "q3": [8, 11]})
           table.add_running_column("so_far", across=["q1", "q2", "q3"], show="total")
         """
         from .windows_groups import running_across, window_function
@@ -541,6 +542,7 @@ class MoreTableWords:
         elif percent is not None:
             raise SimplydataError('percent= goes with show="percentile".')
         method = RUNNING_SHOWS.get(show) if show in RUNNING_SHOWS else None
+        too_big: list = []  # the column and its values from decimals, for the note on totals that do not fit
 
         def make(frame, over):
             if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7): RecursiveLS
@@ -554,7 +556,11 @@ class MoreTableWords:
                 for other in columns[1:]:
                     filled = filled & ~nw.col(other).is_null()
                 return frame.with_columns(nw.when(filled).then(nw.col(name)).alias(name))
-            return frame.with_columns(over(getattr(nw.col(columns[0]), method)()).alias(name))
+            made = frame.with_columns(over(getattr(nw.col(columns[0]), method)()).alias(name))
+            if show in ("total", "product") and frame.schema[columns[0]].is_integer():
+                wide = frame.with_columns(nw.col(columns[0]).cast(nw.Float64))
+                too_big.append((made, wide.with_columns(over(getattr(nw.col(columns[0]), method)()).alias(name))[name]))
+            return made
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {columns[0]}" if function is not None else
@@ -564,7 +570,12 @@ class MoreTableWords:
                 f"{_ordinal(percent)} percentile of {columns[0]}" if show == "percentile" else
                 f"place (rank) of {columns[0]}" if show == "rank" else f"{show} of {columns[0]}")
         print(f'Each "{name}" is the {what} from the first row up to this one{group}, {how}.')
-        return self._row_after_row(name, keys, order, make, f'add running column "{name}" = {what}{group}')
+        answer = self._row_after_row(name, keys, order, make, f'add running column "{name}" = {what}{group}')
+        from .summaries import _too_big_running
+
+        for made, in_decimals in too_big:
+            _too_big_running(made, columns[0], name, in_decimals, show)
+        return answer
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_row_number_column(self: _Same, name=None, for_each_group_in=None, sorted_by=None) -> _Same:
@@ -644,6 +655,10 @@ class MoreTableWords:
                 self._need_columns(column)
                 if word != "count":
                     self._need_numbers(column, step=step)
+                if word == "total":
+                    from .summaries import _too_big_totals
+
+                    _too_big_totals(frame, [column], keys)
                 expr = getattr(nw.col(column), SUMMARY_WORDS[word])()
             key = f"_simplydata_group_{i}_"
             made.append(expr.over(*keys).alias(key))

@@ -108,9 +108,9 @@ ENTRIES = [
             "You want a list of the rows that pull the model most. Use table.show_rows_that_pull_model (this "
             "chapter).",
         ),
-        code=("case:table.check_model_of|Prestige, as the book reads it from R: the added-variable and "
-              "component-plus-residual pictures of prestige from income, education and women, and a curve for "
-              "income",),
+        code=("case:table.check_model_of|Prestige, as the book reads it from R: the effects of income, education and "
+              "women that the lines of the added-variable pictures have as their slopes (the pictures are drawn, "
+              "not compared)",),
         reading=(
             "The code reads \"Prestige\" from R: 102 Canadian jobs, all used. The prestige score comes from a survey in the "
             "mid-1960s. Pay, schooling and women come from the 1971 census. In the straight model, each extra dollar of "
@@ -346,7 +346,7 @@ ENTRIES = [
             "flag a problem. The Breusch-Pagan test gives chi-square = 13.9 with 1 degree of freedom. If the spread "
             "were truly even, a chi-square this big or bigger would turn up in fewer than 1 in 1000 studies "
             "(p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: "
-            "Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's "
+            "Goldfeld-Quandt (p = 0.049), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's "
             "specification test asks about the form and the spread together. The Breusch-Godfrey, ARCH and OLS-CUSUM tests do not "
             "flag. So there is no clear sign that next-door days are alike, though that does not prove they are "
             "not. The flags point to uneven spread. The Goldfeld-Quandt and Rainbow tests read the days in date "
@@ -529,10 +529,11 @@ ENTRIES = [
             "would turn up in about 80 studies of 100 (p = 0.795). The data cannot tell them apart. Three jobs pass the "
             "pull cut-off: the minister (Cook's distance 0.566), the conductor (0.224) and the reporter (0.0990). As a "
             "check, the code drops the first two, as Fox and Weisberg do. The effects become 0.867 and 0.332, and F = 6.51. "
-            "A gap this big would turn up in about 2 studies of 100 (p = 0.015). But the two were picked after fitting, not "
+            "A gap this big or bigger would turn up in about 1 study of 100 (p = 0.015). But the two were picked "
+            "after fitting, not "
             "for wrong data, so this p-value is too small. Still, the answer rests on two jobs. On the school table, "
             "test_whether=\"hours = sleep\" with robust_errors=\"school\" gives F = 0.313, with 1 and 11 degrees of freedom (p "
-            "= 0.587). R uses 158 degrees of freedom (p = 0.577). Either way the data cannot tell. Twelve schools are few "
+            "= 0.587). R uses 158 degrees of freedom (p = 0.577). Twelve schools are few "
             "for these errors (chapter 8). In a report, write: \"The effects of income and education did not differ clearly "
             "(F = 0.0682; df 1 and 42; p = 0.795). The answer rested on two jobs.\""
         ),
@@ -908,9 +909,10 @@ ENTRIES = [
             "cell, so 161 rows are used. Breakfast and class become 0/1 columns, so there are 5 to choose from. The "
             "lasso keeps 2: hours, with an effect of 2.07, and sleep, with 0.603. Both are shrunk towards 0. It leaves "
             "out breakfast and the two class columns, though chapter 8 found breakfast linked with marks. The lasso "
-            "asks what helps to predict, not what is linked. Cross-validation tried 65 penalties. The chosen one, 1.68, is "
-            "the largest within one wobble of the best, 0.0281. Its error on left-out rows is 81.3, against 73.9 at "
-            "the best. So the simpler choice costs a little accuracy. There are no p-values, and the printout says "
+            "asks what helps to predict, not what is linked. Cross-validation tried 65 penalties. The best one, "
+            "0.0281, has the smallest error on left-out rows, 73.9. The chosen one, 1.68, is the largest whose "
+            "error, 81.3, lies within one wobble of that. So the simpler choice costs a little accuracy. There are "
+            "no p-values, and the printout says "
             "why. The second part does the same for passing. It keeps hours and sleep again, as odds ratios of 1.31 "
             "and 1.16. In a report, write it like this. \"The lasso, with its penalty chosen by 10-fold "
             "cross-validation, kept hours and sleep; these were not tested further.\""

@@ -11,6 +11,7 @@ table or number list is. IPython is looked up, never imported: in a plain script
 
 from __future__ import annotations
 
+import base64
 import dis
 import sys
 
@@ -110,4 +111,7 @@ def display_unless_just_shown(obj) -> None:
         found = html(obj)
         if found is not None:
             data["text/html"] = found
+    png = getattr(type(obj), "_repr_png_", None)  # a chart: its picture, as text for the notebook's file (base64)
+    if png is not None:
+        data["image/png"] = base64.b64encode(png(obj)).decode("ascii")
     display(data, raw=True)

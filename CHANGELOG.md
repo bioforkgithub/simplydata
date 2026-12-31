@@ -4,7 +4,593 @@ Each release lists what was added, changed or fixed. A renamed word, option or o
 release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
 names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
-## Unreleased
+## 0.4.3 (2026-12-31)
+
+### Fixed: points of the closing audit (2026-12-31)
+
+- The sentence under `find_likely_values_below_limit_of()` no longer says that the values are for tests.
+- The note on rows that repeat one person names only the options that the outcome of the model takes.
+- A p-value is said to count results this big *or bigger* in every printed sentence, lesson and book text.
+- A rank test with too few rows for an interval says that no limit can be given, not "from at least infinite"; two notes of R that
+  said nothing about the table are left out or repaired.
+- Survival: "not known" instead of nan in a life table where nobody is left; an infinite `at_time_points=` stops with advice; a
+  model with `distribution=` and no more events than numbers to work out says that its p-value means nothing.
+- `say_what_it_shows()` gives the ends of an axis with as many digits as `get_scales_drawn()`.
+- A fast table from a CSV file with a whole number above 9.2e18 can be shown, saved and drawn, up to 1.8e19 as in a normal table;
+  above that it stops with advice at opening.
+- `simplydata[exact]` asks for SymPy below 1.15: its trial version loses an exact curve length that 1.14 gives.
+- A fast table says which text columns of a CSV file hold only numbers with spaces around them, and how to make numbers of them.
+
+### Fixed: last small points of the checks (2026-12-30)
+
+- Groups that are written the same way (the number 1 and the text "1" in one pandas column) are said once, in the same words,
+  by `fit_line()`, `fit_curve()`, `fit_formula()`, `fit_distribution_to()`, `compare_distributions_for()`, `compare_shape_to()`,
+  the words over time, `count_each()`, `find_most_common_of()` and the averages with `interval=`, `weights=`, `across=` or two
+  group columns. `compare_profiles_of()` gave them to R as one group; it now stops with advice.
+- `find_total_of()` says once, not twice, that a total is too big for whole numbers.
+- `fit_line()` and `fit_curve()` stop with the advice of `explain()` when the numbers are too big or too close to 0 for their
+  squares. They answered with a slope of 0, "infinite" or p = 1.
+- Gray's test in `compare_survival()` says that it has no answer where R `cuminc()` marks this with a chi-square of -1; the
+  statistic and the p-value are then empty.
+- `find_model_averages_of()` with `comparing=`, `within_each_group_in=` or `over_range_of=` names a group whose ratio has no end,
+  as it did without them. `outcome="groups"` names a group that has no row in one of the groups of the outcome. An interval of
+  a chance that runs from below 0 to above 1 is said to say nothing.
+- The pooled Cox model (`empty_cells="multiple imputation"`) names a group without events.
+- Own slopes with `crossed_with=`: the note about a variance of about 0 names the crossed groups when it is theirs.
+- A survey without degrees of freedom left says that it gives no interval and no p-value. The difference of two averages in a
+  survey is said as "higher" or "lower".
+- The survival words say when a time is infinite, and when a group is empty at a time because everybody had had the event.
+  Ids that differ only after 16 digits are no longer called "the same value in every row".
+- `make_design_table()` refuses 1 beside 1.0, and an empty number, as levels.
+- Advice instead of a Python error: a list as `time=` or `event=` in `compare_survival()` and `explain_survival()`, and a number
+  as the second thing in `compare_distributions_for()`, `find_each_peak_that()` and `find_each_dip_that()`.
+
+### Fixed: sentences of the manual that were not true (2026-12-30)
+
+- Three "The same underneath" boxes now say what the program does: `join_with()` keeps the order of the rows on Polars too,
+  `remove_each_frequency_that(and_multiples=True)` leaves the average alone, and `add_rows_from()` keeps a column that only
+  one table has.
+- The box of `sdata.number_list()` names an example where `np.arange` really goes past the end: `np.arange(1, 1.3, 0.1)`.
+- The example with `censored_by=` in `fit_distribution_to()` can be typed as it stands; it makes the column it uses.
+- `add_clusters()` no longer says that the silhouette width shows whether clusters are real. It says how clearly they are
+  apart; and `how_many="automatic"` can never answer "one group".
+- `forecast(show="what helps predict")` says, in the help and in the printout, that the columns must be steady over time.
+- Conditions that were missing are said: the survival words (people whose follow-up ended early), `find_return_levels_of()`
+  (no trend over the years), `combine_studies(p_values=)` (the direction of the effects), `find_change_points_in()`,
+  `compare_profiles_of()` and `add_axes_that_separate_groups()`.
+- Values filled in by `find_likely_values_below_limit_of()` are for averages and spreads, not for tests.
+- The help of `explain()` starts with the everyday part and what the answer rests on; the rest follows in short parts, with
+  the part for experts at the end.
+- The help of the words for samples and genes shows `measure="aitchison"` for reads whose totals differ much.
+
+### Fixed: the dictionary of words and `sdata.help()`, from the last check before the launch (2026-12-30)
+
+Texts only; every number is the same as before.
+
+- `sdata.help()`, the manual and the dictionary say "needed" for each option a word stops without. It stood only beside a
+  few; now it is found by calling every word without each option. Where one of several is enough, such as `is_above=` or
+  `is_below=`, they say "one of these is needed".
+- Words that take a value for each letter (`formula.find_value_at(x=2)`, `formula.put_in(x=2)`) say so, not "none: just write
+  the empty brackets".
+- Examples in the entries of the manual can be typed as they stand. Code over several lines is set whole as code, and a
+  sentence that only starts like code is set as a sentence. A new test runs every line of code in the texts of all words.
+- The non-inferiority test (`same_within=` with `not_lower=` or `not_higher=`) names the right R line, `t.test()`. It named
+  TOSTER with `hypothesis = "MET"`, which answers the opposite question.
+- `sdata.solve()` and `sdata.find_where_smallest()` say what they do not see: a pair of solutions close together, and a
+  narrow dip.
+- Clearer warnings: filling empty cells and later p-values, small samples and ranks, a cut-off judged on its own rows,
+  "about 95 %" limits, columns that were not measured.
+- The boxes "The same with the packages underneath" say when their picture belongs to the code below it, and name R
+  psych for the intraclass correlation, as the word itself does.
+
+### Fixed: tables and files, from the last check before the launch (2026-12-30)
+
+- A save that fails no longer damages the file that was there before. The new file is written whole beside the old one
+  and takes its place only when it is finished; a sheet, an HDF5 table and a database table are replaced whole or not at
+  all. Every file type is tested. Cells a file type cannot hold are said in plain words, with what to do.
+- `turn_into_numbers()` reads "0,125" as 0.125, not 125. When one column uses the comma both as a thousands mark and as a
+  decimal comma, a note gives an example of each. True and False next to an empty cell become 1 and 0 on pandas too, and a
+  number with more digits than a decimal can keep is said.
+- `turn_into_dates()` no longer reads "15/03/26" as the year 26 or 15 on the fast engine: such cells become empty there
+  too, and are counted. A note says when some dates of a column were read day first and others month first.
+- `join_with()`: an empty key never matches an empty key, also with `keep="all rows from the other table"` and with NaN in a
+  Polars table; `keep="all rows from both"` keeps a column of yours called `id_other`. A date against a text date, and a new
+  name that is already taken, stop with the right advice.
+- `gather_into_rows()` and `add_rows_from()` stop when one column would mix numbers, text, dates or true/false values; the
+  fast engine turned dates into huge numbers.
+- `.json` and `.jsonl` files keep every digit of a number (3.2e-15 was written as 0.0) and are read back exactly equal.
+- A big CSV file (fast mode) gives the same table as a small one: "NA" is an empty cell, and a decimal or a text after 10,000
+  whole numbers is read. Repeated and missing column names are called the same on both engines.
+- Whole numbers with an empty cell become the text "1" and "3", not "1.0" and "3.0". A folder of files keeps 007 in a column
+  that is text in one of the files, and group files saved as CSV come back with their kinds.
+- `.html` files say that they are UTF-8, so "Åse" is read as "Åse". A note says when the page shows numbers shortened.
+- With `fast=True`, ordered names (low, middle, high) keep their order.
+- `sdata.find_where_smallest()` and `find_where_biggest()` say that a narrow dip or peak would be missed when the formula
+  gave one value everywhere.
+- New notes, for what pandas, Polars, Excel or Stata do: a total or formula past the biggest whole number; long IDs that lose
+  digits next to an empty cell, in Excel and in Stata; text that begins with "=" and becomes a formula in Excel; infinite
+  numbers, which are empty cells in .json and .jsonl files; the results
+  of formulas on the other sheets of a workbook; dates read back as text; parts of a second; time zones in DuckDB.
+- Plain advice instead of an error of the parent package: an empty file, a file in another encoding (the encoding is looked
+  up in the file), text and numbers in one column, two columns of one name. `undo()` says when its 30 steps are used up.
+
+### Fixed: the statistics book says where its data are made up (2026-12-30)
+
+- Every entry that uses a made-up practice table now says so right under its question ("The data."), as entries are looked
+  up one by one. Findings about a vaccine, passive smoking, two tablets and schools say it in the sentence, too: no real
+  vaccine is meant by "cut the risk by about 15 %". No result changes. Test: tests/test_stats_book.py.
+
+### Fixed: short texts of the cheat sheet, the help and the Colab notebook (2026-12-30)
+
+- The cheat sheet names the practice table under each command that needs another one than "marks", and says when steps come
+  first. Short texts now fit their words: `add_rolling_column` (average, total or another summary), `add_rank_column` and
+  `turn_into_ranks` (1 for the biggest), `check_model_of`, `find_path_between_ends`, `find_parameter_that_gives`,
+  `system.turn_into_table`, `system.draw_chart`. A 95 % confidence interval at `error=` is explained as in the statistics
+  book. No public note names a test file. The Colab notebook says that step 6 averages only the rows kept.
+
+### Fixed: how simplydata chooses methods, second half (2026-12-30)
+
+No default and no number changes; only what is said. Tests: tests/test_method_basis_claims.py, tests/test_s3c2_factors.py.
+
+- The memory limit is 2 GB for one word, or less when under 4 GB is free; it was said to be the same on every computer.
+- R is named beside SciPy only where the reliability study compares the two; MATLAB, which it does not run, no longer is.
+- `grid.smooth()` names its default, the moving average of 5 cells with empty edges. `grid.show_first_rows()` and
+  `show_last_rows()` name `how_many=`, not the old `rows=`; `table.make_map_of()` names `smoothness=`, not `outside=`.
+- `table.add_rows_from()`: a column of one table only is kept, with a note, and kinds that would mix stop with advice.
+- `table.find_hidden_factors_behind()` no longer calls 0.6 "Kaiser's guide" for the KMO: Kaiser & Rice (1974) call only
+  values below 0.50 unacceptable. The note and the entry now say the same.
+- Sources say no more than they found: Milligan & Cooper 1985, Demidenko 2007, Veroniki 2016, Peters 2007, IntHout 2014,
+  Hosmer 1997, Anderson & Walsh 2013, Noether 1987. MATLAB and scikit-image count corners when they label patches.
+- 17 references have their pages, and 8 lose a doubled full stop. New: Kaiser & Rice 1974, Moritz 2000.
+
+### Fixed: the texts of the chart words (2026-12-30)
+
+No word, option or result changes. Tests: tests/test_chart_texts.py, tests/test_underneath.py.
+
+- The help example of a chart word now draws the chart that its manual entry shows. Before, about 55 examples drew another
+  one. The examples in the docstrings that make their own chart run as they are printed.
+- The reasons for draw_boxes, draw_violins and draw_density said that options were missing which exist (whiskers_reach=,
+  smoothness=). The entries of fit_formula and animate named options those words do not have.
+- Notches that do not overlap are evidence that two medians differ, not proof; tiles at different heights can come from
+  chance.
+- The box of draw_threshold_check now draws the curves with their intervals, and the tests compare the curves, the
+  letter, the shape of the plot and the hidden frame.
+- The wind of the weather table is in km/h; the example of add_third_y called it m/s.
+
+### Fixed: names from other tools, the Dictionary and what the reliability study says (2026-12-30)
+
+- `sdata.help()` with a name from another tool: `rank`, `rankdata`, `min_rank` and `dense_rank` now lead to a call that
+  gives place 1 to the smallest value, as those tools do. Also corrected: `drop_nans`, `arg_sort`, `complete.cases`,
+  `left_join`, `clip`, `pct_change`, `rowSums`, `cummean`, `sin` (radians), `deg2rad`, `Probit`, `dunnett`, `siegelslopes`,
+  `np.std` (says n - 1), `shuffle`, `geom_bar`, `read_sql` and more. The commonest names of base R, tidyverse, ggplot2 and
+  scikit-learn that led nowhere now lead to a word, or say that there is none. More than 200 names are compared with the
+  original on data with ties and empty cells: tests/test_names_do_the_same_job.py.
+- The Dictionary prints the whole pointer, so options and warnings stay; says "no simplydata word" where there is none and
+  counts those names apart; files R names such as `chisq.test` under their first letter; explains blocks, formulas, systems
+  and curves; and marks with a star each example that needs a line before it.
+- The reliability study leads with cases and words, not with the number of checks. Its report marks each comparison with
+  the same package called directly, names every kind of explained difference, and leaves out of the count the boxes with
+  nothing to compare. An explained NIST number that agrees to fewer than 7 digits now fails. Tighter tolerances for the
+  Bayes factors, GEE and multiple imputation. New section "What this study does not show" in validation/README.md.
+
+### Fixed: fewer false patterns in random noise (2026-12-30)
+
+- `table.find_autocorrelation_of()` and `numbers.find_autocorrelation()` name "a pattern that repeats about every N rows"
+  only when the Ljung-Box test they print is below 0.05 too. When it is not, they say that one correlation outside the
+  band can come from chance alone when many are looked at. No number changes. Tests: tests/test_time_series.py.
+
+### Fixed: "How simplydata chooses methods" (2026-12-30)
+
+No default, word, option or number changes. Tests: tests/test_method_basis_says_what_is_true.py.
+
+- 74 entries gave one fixed sentence instead of a reason. Each now says what the choice is good for, when to take it and
+  when not, or that it is simplydata's own choice.
+- "Convention" now only means that the package named does this. 88 defaults of simplydata's own (Holm's method for
+  percents against one group, day before month in `table.turn_into_dates()`, the look of the charts ...) are labelled as its own
+  choice, and tests known only from the paper of their inventor no longer count as a published comparison.
+- The text no longer promises an option for every default; it says "we know of no study" instead of "no study fixes this".
+- Corrected: a normality pre-test (Rochon et al. 2012), epsilon squared (Okada 2013), Conover after Friedman, "missing at
+  random", the window of 3 rows of `table.add_rolling_column()`, `spread_power=2`, tolerances of the solvers, and R
+  `splinefun(...)(x)`.
+- Modified Poisson regression "rarely fails to converge"; the text and the message of `show="risk ratios"` said "always".
+- What simplydata does differently from WRS2, epiR, irr, BayesFactor and statsmodels was run again with the versions
+  named; the entries and the printed lines say what differs, not that a package is wrong.
+- Every work named in a reason is in its references, and the other way round; Yates 1934a and 1934b are told apart.
+
+### Fixed: a repeating pattern in random noise; the statistics book, pages 599 to 797 (2026-12-30)
+
+Only what is said changes; every number is the same as before. Tests: tests/test_time_series.py, tests/test_stats_book.py.
+
+- `table.find_autocorrelation_of()` said "a pattern that repeats about every N rows" of 39 out of 40 columns of random
+  numbers. It now says so only when that correlation is outside the noise band it prints; when none is, it says that no
+  repeating pattern stands out from random noise.
+- `table.find_trend_of(repeats_every=)` says that its p-value assumes independent readings within a cycle too, not only
+  from one cycle to the next.
+- The book: why a MASE is above 1 (18.21), what the seasonal Mann-Kendall test does not allow for (18.5), which entry of
+  chapter 20 teaches mediation, a report sentence without a p-value that ignores the four sites (17.17), and chance as a
+  reason for the gap between two effects (20.2). The glossary is in one alphabet, "Underneath" no longer credits SciPy
+  or statsmodels with the pandas and NumPy steps before the test, and the advice for planning topics no longer saves
+  a table that does not exist yet.
+
+### Fixed: the exercise book, the chaining book and the "Underneath" line (2026-12-30)
+
+- Exercise 2.6 now takes back one step and counts 18 Maths rows (it counted all 54 rows); a shop keeps its colour in both
+  charts of 2.10; seven answers also say in words what the numbers mean. The chaining book fills empty sales shop by shop,
+  says that its island picture is turned against a real map, and takes its version from the library.
+- The "Underneath" line of the manual, the dictionary and the cheat sheet names packages only; it gave "matplotlib barplot()",
+  which is seaborn's.
+
+### Fixed: the statistics book, pages 401 to 600 (2026-12-30)
+
+No result, default or word changes. Tests: tests/test_stats_book.py.
+
+- A p-value is no longer called "how likely chance is" (15.14): it says how often chance alone would give such a gap.
+- Six pointers in chapter 12 named chapter 9 for models of yes or no, counts and ordered groups; they are in chapter 10.
+- The non-inferiority example (14.11) says that shares of deaths may be compared only when everyone was followed equally
+  long, which is not so in the "trial" table, and points to `table.explain_survival`. "The data even favour the new
+  medicine" is taken out.
+- The rat liver example (12.20) uses the treatments of the published study: a control, compound 217, and compound 217 with
+  sugar, not "glucose" and "glucose and fructose". The numbers were right.
+- The intraclass correlation names the function that runs, R `psych::ICC(lmer = FALSE)`, not `irr::icc()`.
+
+### Fixed: "Understanding 103 Packages", chapters 0 to 7 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_book.py, tests/test_charts.py,
+tests/test_s3a3_checking.py.
+
+- `draw_area(stacked=...)` prints a note when it averaged several rows at one x: its top edge is then not the total. The
+  help text says so too. The book's example adds the rows up first, so its top edge is the total of each day.
+- A legend that is moved (`put_legend_at_bottom()` and its family) names the line of `add_second_y()` and `add_third_y()`
+  once, by its `labelled=` name; it stood there a second time by its column. Test: tests/test_mpl_gallery_batches_3_4.py.
+- The sentence of `draw_interaction_lines()` says that crossing lines are a possible sign, which a test must check.
+- The job lines name the package that does the job: pandas reads the tables in every chapter, undo() is simplydata's own.
+- Wind is in km/h; the arrow is inside its chart; the forest plot shows studies; the yearly cycle comes from 12 years of data.
+- Steps that asked for a table now show it, and charts drawn over their own data or legend have room.
+- Here too, every made-up practice table is called made-up at its first use.
+
+### Fixed: "Understanding 103 Packages", chapters 8 to 21 (2026-12-30)
+
+- `explain()` with `robust_errors=` no longer says, for counts that vary more than a Poisson model allows, that the
+  intervals are too narrow: robust errors allow for that, and the note now says so.
+- `formula.find_turning_points()` calls a point such as 0 of `x**3` a flat step in its sentence, not a turning point.
+  The table it gives back is the same.
+- Every made-up practice table is called made-up at its first use, also the vaccine trials, the sea levels, the job
+  course, the ability tests and the sampled schools.
+- Every step that draws saves its picture, and the book shows it: 18 pictures more, among them two maps of samples.
+- The gene counts are turned into shares before samples are compared, so the maps no longer follow the number of reads.
+- Methods are shown on data that suit them: change points on a river, a forecast test without the shared season,
+  chances checked on new patients, tests of spread and outliers on bell-shaped values, neighbours on months.
+- The text says what a p-value is, when groups made alike are still not alike, that the default priors allow impossible
+  marks, and what the numbers of a step do not show. Answers that were only described are now printed.
+
+### Fixed: the statistics book, pages 1 to 400 (2026-12-30)
+
+A check of every page. No result, default or word changes. Tests: tests/test_stats_book.py, tests/test_model_sentences.py.
+
+- The "school" table has 180 pupils of 12 schools. The examples that test its pupils as separate rows (chapters 3 to 7)
+  now say so, and point to `table.explain(..., grouped_by="school")`, which gives an interval that allows for it.
+- An adjusted p-value is explained for all the pairs together, not for one pair.
+- Every work named in an entry has its full reference in that entry's Sources (it was missing about 160 times).
+- Signposts for paired rows name a word for paired rows; the reading of 8.10 quotes 21 of 100, as printed, not 22.
+- A number no longer breaks at its decimal point at the end of a line; pictures with panels side by side are larger.
+- `explain(..., outcome="counts in two steps")` says that its rate ratios are about the expected count as if 0 could
+  happen, not the average of the counts above 0; `outcome="counts above zero"` uses the same words.
+- A curve with `repeats_every=` is compared with a flat line (0 effective degrees of freedom), not with a straight line,
+  and the note says that `chart.draw_smooth_line()` is another smoother than the model's curve.
+- The cut-points of ordered groups say that group columns are at their baseline.
+
+### Fixed: models, equations and charts of unusual data (2026-12-30)
+
+Tests: tests/test_unusual_models.py, tests/test_unusual_r_models.py,
+tests/test_unusual_equations.py and tests/test_unusual_charts.py.
+
+- `grouped_by=`, `matched_by=` and `crossed_with=` read whole-number ids as they are. Ids above 2**53 that lie close
+  together (10**18 + 50, 10**18 + 100) became one group, which gave other effects; ordinary ids give the same numbers.
+- `explain()`: risk ratios with a group without a single yes, and rate ratios with a group whose counts are all 0, have
+  no end (1.16e+14 times as high, p < 0.0001). A note now says that they cannot be trusted, as for odds ratios.
+- `p_value_by="shuffling"` and `"bootstrap"` give no p-value when a column holds an infinite value (p < 0.0001 before).
+- `sdata.solve(between=)` says what was searched: no longer "all solutions that cross were found" or "never cross", as
+  solutions closer together than one of the 1000 steps can be missed.
+- `sdata.solve(between=)` no longer lists a jump as a solution when the sides are far apart elsewhere in the range
+  (`floor(x) - 4.5 + (x-5)**8 = 0` had 4 and 5 beside its two true solutions). Steep and flat curves keep theirs.
+- `sdata.solve(exactly=True)` no longer names a number that does not make the equation true (`log(x)+log(x-3)=log(4)`
+  is true at 4 only, not at -1).
+- An infinite value stops the model words, `explain_survival()`, `fit_line()` and `fit_curve()` (also on a chart) with
+  advice that names the column, not with a raw LinAlgError or a curve of nan. `fit_formula()` says how many such rows
+  it skips.
+- `find_columns_that_predict()` left out a column that holds one infinite value without a word, also the column that
+  predicts best. It stops now, as the other model words.
+- `explain()` with `curve_for=` or counts in two parts, and `explain_survival()` with `distribution=` or Fine-Gray, say
+  when a ratio has no end because a group has no yes, no count or no event (1.6e30 times as high, without a word).
+- `explain()`, `fit_line()` and `fit_curve()` stop when every number to explain is the same (R squared was -14.833), and
+  the count models when every count is 0. `fit_formula()` says that there is no R squared then.
+- `explain()` stops when a group column holds 1 and "1", and names numbers that are too big or too close together,
+  instead of "can be made exactly from the others". `find_average_of()` for the groups of a column with numbers and text
+  gives advice, not a raw TypeError.
+- Charts say what they do not show; what is drawn is the same: rows with an infinite value, values outside the edges of
+  `with_bins=[...]`, an empty place that a stacked area counts as 0, 1 and "1" that share a bar, a group of one row
+  without an error bar, a name that matplotlib keeps out of the legend, a table with no rows. `show="count"` bars no
+  longer call rows with an empty `y=` left out: they are counted.
+- The model words that need R give advice before R stops: an outcome that never varies, counts that are all 0, a column
+  with no value to fill in from, no event, a seed too big for R. What R cannot fit for another reason has a plain
+  sentence before R's own text.
+- The Cox model stands when only its proportional-hazards check fails (one event, or all times equal). "95 % CI infinite
+  to infinite" was written where R gives no interval; it now says that it cannot be worked out, and the cells are empty.
+- `outcome="shares"` calls numbers percents only when one is above 1: a share of exactly 1 no longer gets the advice to
+  divide by 100. `crossed_with=` says when the two columns are not crossed.
+- Mixed models with two groupings (`grouped_by=` with two columns, or `crossed_with=`): the note about a variance of
+  about 0 names the grouping it is true of. It said for either one that the model is the same as without `grouped_by=`,
+  also when the other grouping has a variance. The numbers are the same.
+- `outcome="ordered groups"`: a note names a group whose rows are all in the lowest or all in the highest group of the
+  outcome. It got a chance of 1.000 (95 % CI 1.000 to 1.000) without a word. Mixed models of counts and of yes or no have
+  the note about a ratio without an end too.
+- Two groupings that are one and the same (each group of one goes with one group of the other) no longer get a share
+  each: the printout says that only the sum of the two variances is known.
+- Numbers that differ only by rounding in the last digit (0.1 + 0.2 beside 0.3) count as the same in `explain()`,
+  `fit_line()` and `fit_curve()`, which stop with advice (an R squared of -2.000 was printed). `explain()` also says when the
+  numbers are too big or too close to 0 for their squares.
+- Groups inside groups with too few rows, a count that is the same in every row and `crossed_with=` with one group give
+  advice, where Python or R text was shown.
+- Numbers below 0.001 on a heatmap are written with 3 digits (0.0004), not as 0.
+- `formula.find_value_at()` with lists of different lengths names the lengths. A limit such as that of log(x) at 0 says
+  that it comes from above. A normal distribution fitted to numbers near 1e200 stops with the reason; a t distribution
+  with very many degrees of freedom is called as good as a normal one; `find_middle_range(0.95)` says that it reads
+  0.95 %.
+
+### Fixed: statistics on unusual data (2026-12-30)
+
+Each repaired case was checked beside R 4.6.2, SciPy or pandas; results that were right are the same as before. Tests:
+tests/test_table_stat_tests.py, test_s1_risks.py, test_s1_equivalence.py, test_table_summaries.py, test_time_series.py
+and test_power.py.
+
+- `compare_before_and_after()` on two yes/no columns in which no row changed said p < 0.0001 (chi-square = infinite). It
+  stops now: there is no change to test (R `mcnemar.test()` gives NaN). With as many changes one way as the other it
+  makes no continuity correction, as R: 5 and 5 changes give chi-square 0 and p = 1, not 0.1 and 0.752.
+- Groups that are written the same way in one pandas column (the number 1 and the text "1") took each other's place, so
+  `compare_risks()`, `compare_rates()`, `find_rate_of()`, the MANOVA, the size of an effect, mixed models, robust errors
+  and strata lost rows or a group. They stop now and say how to make the column one kind.
+- Values that are all the same decimal (0.1, 0.1, 0.1), and changes that differ only by rounding, gave t = -4.56e+15 and
+  "fewer than 1 in 10,000 studies". The t-tests, and `same_within=` on averages, stop where R `t.test()` stops ("data are
+  essentially constant"), and Welch's ANOVA, the one-way ANOVA, Tukey's and Levene's tests stop as they did for whole
+  numbers; Yuen's test stops where R `WRS2::yuen()` gives NaN. Numbers whose squares
+  do not fit a computer number (around 1e200 or 1e-170) stop with that reason.
+- A group that skipping empty cells takes away whole is named in a note ("every row of "C" ...").
+- `compare_counts_to()` names the declared categories that have 0 rows and are not counted; the number is unchanged.
+- `find_rate_of()` and `compare_rates()` stop with advice when the time of a group adds up to 0 (a raw ZeroDivisionError
+  before). An infinite value in a Pearson correlation (also with `rows_back=`), a canonical correlation, a MANOVA, Box's
+  M or a test of a bell shape, columns that repeat each other in a canonical correlation, and a Kruskal-Wallis test on
+  equal values stop with advice too.
+- The correlation with `rows_back=` says that one column "follows" the other only when that shift is outside the band
+  of random noise, and says so when a date column is not in order and `sorted_by=` is not given.
+- `find_total_of()` and `find_percent_of_rows_where()` (shares of a total) say when a total of whole
+  numbers does not fit and pandas or Polars therefore gives a wrong number.
+- `sdata.table()` on a pandas table with two columns of one name gives advice, not a raw DuplicateError.
+- `check_model_of()`: the p-value of the Goldfeld-Quandt test is R `lmtest::gqtest()`'s. statsmodels takes its two
+  degrees of freedom the wrong way round, which changed the p-value when the number of rows is odd (stackloss, 21 rows:
+  0.920 before, 0.931 now). Test: tests/test_statsmodels_batch2.py; the explained difference in validation/ is gone.
+- `compare_matched_columns()` when every row puts the columns in the same order, and `compare_averages_of(based_on="ranks")`
+  when all values inside every group are the same: the test runs with its effect size, and a note says why there is no
+  interval (before, a raw R error from effectsize's bootstrap). Tests: tests/test_s1_part_a.py, test_table_stat_tests.py.
+- `compare_averages_of()` with three or more groups: a note when R effectsize's interval does not hold the value of
+  omega-squared or epsilon-squared itself (for example 0.00305 with 0 to 0). The numbers are R's and have not changed.
+- `find_risk_over_time()` and `chart.draw_risk_curves()` with `competing_with=` and a column that holds only one group:
+  the chances of that group, the same as without groups. Before, an empty table with "no events of any kind", and a
+  flat curve at 0. Test: tests/test_s3b3_survival.py.
+- Survey answers (`use_survey_design()`): the average, total, median, percentile or percent of a group without a filled
+  value stays empty, with a note (before: 0 with 0 to 0); `compare_averages_of()` and `explain()` stop when the values
+  are constant (before: a difference of rounding size with p < 0.0001); in `explain()`, text columns whose values are
+  digits keep their own names, with 11 or more columns no estimate stands under the name of another column, and empty
+  text cells are no longer a group called "nan" (pandas). Tests: tests/test_s3d1_planning_surveys.py.
+- Survey answers: groups such as 1 and "1" stop with advice (they were merged); `explain()` names a column that adds
+  nothing (R leaves it out without a word); a note where no row or every row of a group is a yes, because R's interval
+  then has next to no width; plain advice instead of R's raw text for infinite values, one group, one cluster and
+  population sizes smaller than the sample. Tests: tests/test_s3d1_planning_surveys.py.
+- `find_survival_over_time(allowing_for=)`, `compare_survival(competing_with=)` and `find_risk_over_time()`: plain advice
+  instead of R's raw text for infinite values, a column with one value and a single group. Test:
+  tests/test_s3b3_survival.py.
+- Smaller things: equal averages are called the same (not "0 lower"); `compare_percent_to(value="yes")` points out rows
+  that hold "Yes"; `compare_risks()` and `compare_rates()` with 3 or more groups say that the p-values are not adjusted;
+  `find_average_of(interval=95)` no longer calls an infinite value "too few values"; `groups=` of
+  `sdata.find_how_many_needed()` takes a NumPy whole number; the example in a MANOVA message uses a table that exists.
+- A pandas column that holds both the number 1 and the text "1" gets advice instead of a raw error as the groups of
+  `count_each()`, `show_rows_with_outliers()`, `remove_rows_with_outliers()`, `run_on_each_group()`,
+  `check_if_any_value_in()`, `check_if_all_values_in()`, `add_run_number_column()` and `find_summary_of(show=["joined text"])`;
+  `compare_counts_of()`, `compare_each_pair_of(matched_by=)` and `explain()` with such an outcome stop with advice, because
+  both groups were printed as "1"; so do `compare_balanced_groups_of(allowing_for=)` and `explain(spread_changes_with=)`,
+  which merged them. Tests: tests/test_table_summaries.py, tests/test_table_stat_tests.py.
+- The note on totals too big for whole numbers now also comes with `add_running_column()`, `find_summary_of()`,
+  `keep_groups_where()`, `remove_groups_where()` and the total row of a cross table. Test: tests/test_table_summaries.py.
+
+### Fixed: the example sentence in "Writing it up" (2026-12-30)
+
+- The manual's example of a results sentence counted each child three times ("n = 18 per class", p = 0.023; there are 6
+  children in a class). It is now a sentence in which each pupil counts once, with its interval, test, p-value and n.
+
+### Fixed: the manual on numbers, grids, systems and data science ideas (2026-12-30)
+
+- `grid.solve_for()` says rightly whether its answer fits. For a grid that is not square it always said that no x fits every
+  equation, also when one does. The answers themselves are the same as before.
+- The error of `grid @ other` names the words that exist, not a word planned for later.
+- Every option of the words on numbers, grids, blocks and systems, and of the words of `sdata`, now has its line in
+  `sdata.help()` and the manual (a few words follow with other corrections).
+- `sdata.solve_matrix_equation()` says which sign q has in SciPy, MATLAB and R; the stability test for a feedback loop, the
+  rules of `sdata.find_area_points()` and the special functions say exactly what they hold for.
+- "Data science ideas" and the chapters for users of pandas, NumPy and SymPy: row steps, reshaping, paired tests, p-values,
+  confidence intervals and rank tests are exact, and the example results sentence gives the average and SD of each group.
+- R functions that do not exist are no longer named. Tests: tests/test_words_the_manual_names.py and
+  tests/test_options_explained.py.
+
+### Fixed: sentences that promised too much (2026-12-30)
+
+Only what is said changes; every number is the same as before. Tests: tests/test_clear_sentences.py.
+
+- `sdata.find_area_under()` gave "0 (error below 0)" for `exp(-10000*(x - 50)**2)` between 0 and 1000. The first
+  sentence now says that a narrow part of the curve was missed, where it is, and to give a narrower `between=` or
+  `exactly=True`; a formula that gave one value everywhere says that a narrow peak would be missed.
+- When SciPy doubts an area or volume (it may be infinite, or the steps ran out), the first sentence says so instead of
+  a small error. The same note of SciPy is said once, with how many times it came.
+- `sdata.find_path_over_time()` says when it crossed the part between two switches (`heaviside(t - 50)`) in one step,
+  and gives the `between=` of each piece. With `time_step=` it says that the moment of `stop_when=` is not in the table.
+- A path that stops because a value shoots up is no longer called an empty tank, the time it names is the solver's own
+  last one, and `test_method="stiff"` is not advised after itself. A slope along another letter (`d2u/dx2`) is answered
+  honestly, not with `known={'d2u': 0.3}`. A second-order equation in a list is shown written as two, in your own
+  letters. An answer that SymPy leaves as an equation no longer sounds as if no formula exists.
+- `sdata.find_where_biggest()` and `find_where_smallest()` say "a peak" or "a dip", and where a better value stands,
+  when one of the points checked first is better. "After 1 steps" is now "after 1 step".
+- The strongest cycles of a spectrum no longer name one that is only rounding (below NumPy's limit, n * eps).
+- `grid.solve_for()` no longer says "exactly" when LAPACK's own limit for the error reaches the digits shown.
+- `grid.break_down(test_method="diagonal form")` says when its order is not that of `grid.find_eigenvalues()`;
+  `grid.find_null_space(exactly=True)` says "whole-number" only of whole numbers; `grid.find_angles_to()` says that the
+  columns are the directions when they look like rows.
+- `formula.find_where_undefined()` says "none among the real numbers", and an endless set of solutions is said in words:
+  b = 2*pi*n or b = 2*pi*n + pi, for every whole number n.
+
+### Fixed: undo() at the Python prompt (2026-12-30)
+
+- Two lines typed one after the other at the Python prompt could be taken for one line, so that `table.undo()` took back
+  both steps. Each typed line is now a line of its own; a chain on one line is still taken back whole. Programs in a file
+  were right before. Tests: tests/test_undo_at_the_prompt.py.
+
+### Fixed: the 30-day course (2026-12-30)
+
+Only the texts, tasks and worked answers of the days and lessons change; every word works as before. Tests:
+tests/test_learn_days.py and tests/test_learn.py.
+
+- The worked answers now give the answer itself, so you can check your own: 90 rows for each shop, V = 0.074, b = -0.819.
+- The note on the forest chart names Cherria, which loses the most. A sudden drop in the river's nitrate is no longer
+  taught as a steady trend, and seasons are no longer taken for one.
+- The cities of the weather table share their 12 months, so they are compared within each month. The project (days 25 to
+  29) allows for the 12 schools with `grouped_by="school"`, and the small project keeps all 180 marks.
+- "The data cannot tell" replaces "No" and "close enough" where the p-value is large.
+- The hexagon chart was described the wrong way round ("the darker, the more dots"): with the usual colours, dark means few
+  and yellow means many. Corrected in `chart.draw_hexagon_bins()`, lesson 8 and the book of packages.
+- A day says which example needs R or an extra (`simplydata[web]`, `simplydata[xarray]`). The tasks of lesson 14 are
+  shared between its two days.
+- The "Needs R" boxes are whole sentences and name the right packages; lesson 18 says that its survival plan needs R
+  (gsDesign, powerSurvEpi).
+- Lesson 24 gives the MASE numbers of its own printout and says that smaller is better. Lesson 31 gives the real reason
+  why Chao1 adds almost nothing, and lesson 32 names the two samples that sit elsewhere on the map (HB4 and HE4).
+- `system.draw_chart(show="poles and zeros")`: the legend stands beside the picture. Inside it, its x looked like one more
+  pole.
+- Charts of the lessons are easier to read: bars around their own number (lesson 20), a plain 1 on the ratio axis (lesson
+  22), the raw and the filtered signal in two colours (lesson 25). Many sentences of the lessons are more exact.
+
+### Fixed: a number where a formula has no value (2026-12-25)
+
+- `formula.find_value_at(x=2)` of 1/(x - 2) gave 7.27e+134, and of (x**2 - 4)/(x - 2) 5.8e-11: what SymPy evalf leaves of
+  x - 2 at 2 is not 0. It stops now and says that the formula has no value there, for every formula with a bottom, a log
+  or a function with poles, also with several letters and with decimals (1/(3*x - 0.3) at 0.1). `sqrt(x - 2)` at 2 is 0,
+  not 3.7e-68. Many values at once give inf or an empty value there, also where rounding made it a number. Every value
+  that exists is the same as before.
+- The same in `put_in()`, `show_as_decimal()`, `list_terms()` and `find_value_at()` of an exact grid.
+- `sdata.check_solution()` says False, and why, when a side has no value at the solution; a rule such as 1/(x - 2) > 0
+  stopped with SymPy's own error there.
+- `sdata.find_sum_of_series("1/((n-5)**2)", between=[1, "infinity"])` gave 1.5e+287; it stops and names the term without a
+  value.
+
+### Added: the manual explains the maths (2026-12-25)
+
+- A new chapter of the manual, "The maths functions: a complete list", names every maths function a formula and
+  `numbers.take_function()` know: what it gives, its options, how a formula writes it, its other names and where it
+  works. The everyday ones come first. It is made from the table in the code, so it cannot go out of date. Tests:
+  tests/test_manual_maths_list.py.
+- Lesson 38, "Exact maths, step by step": formulas with letters, equations, exact answers against decimals, angles in
+  degrees, and what a slope and an area under a curve tell you (`sdata.show_lesson(38)`; needs `simplydata[exact]`).
+- The help of `sdata.formula()`, `sdata.solve()`, `numbers.take_function()` and 13 other maths words says in plain words
+  what the idea means, such as a slope, a limit, a prime number or an inverse. 12 more got such a note: `grid.find_rank()`,
+  `grid.find_null_space()`, `grid.find_column_space()`, `grid.break_down()`, `grid.find_condition_number()`,
+  `grid.take_matrix_exp()`, `sdata.solve_matrix_equation()`, `formula.find_fact()`, `formula.find_repeated_parts()`,
+  `formula.make_simpler()`, `formula.find_fourier_series()` and `formula.take_transform()`.
+
+### Fixed: function names in formulas, and the help (2026-12-25)
+
+- `arcsin`, `arccos`, `arctan` and `arctan2` (also `asin`, `acos`, `atan`, `atan2`) now work in `table.add_column()`,
+  as they already did in curves and exact formulas (NumPy). Before, they were refused with the wrong advice.
+- `round(x)` and `round(x, 1)` work in the formulas of curves, fits and searches (NumPy round, as in `add_column`), and
+  `log10(x)` and `log1p(x)` in `sdata.formula()` (SymPy log). `sdata.formula("cbrt(x)")` stays refused, because NumPy
+  and SymPy give different cube roots below 0; the message now says how to write each.
+- A long name that a formula does not know, such as `inverse_sine(x)`, is answered with the name to write (`arcsin`).
+  The help of `numbers.take_function()` no longer promises that every name works in a formula.
+- A formula without letters says "with no letters". Notes meant for the makers of simplydata are gone from the help, the
+  messages and the documents. Tests: tests/test_formula_names.py and tests/test_no_makers_notes.py.
+
+### Fixed: how some answers are shown and worded (2026-12-25)
+
+- `table.show(with_decimals=0)` still wrote a point: 429.0. It now shows whole numbers, 429; the table keeps every
+  digit, as before. Tests: tests/test_shown_answers.py.
+- `sdata.solve(..., exactly=True)` with several equations now says "These are all the solutions" exactly where SymPy
+  guarantees it. Equations with fractions, such as `1/x + 1/y = 5` with `1/x - 1/y = 1`, now get that sentence. Two
+  kinds had it wrongly and lost it: polynomials with more solutions than SymPy can write down, and answers in which
+  other letters stay (`a*x + y = 1`), which may not hold for every value of those letters.
+- A table or a number list showed `-0.000000` for a zero with a minus sign, such as `cosine_of_degrees(90)`. It now
+  shows 0.000000; the stored number is not touched.
+- `sin()`, `cos()` and `tan()` in the formula of `table.add_column()`, and `numbers.take_sin()`, `take_cos()` and
+  `take_tan()`, now say so when their numbers look like degrees (all multiples of 15, such as 30, 45, 60, 90) and name
+  the way to write degrees. The answers are the same as before.
+- `sdata.solve("2*x + 1 = 7")` said "all 1 solutions of a polynomial of degree 1, from the eigenvalues of its companion
+  matrix". An equation with one solution now gets its own sentence, which names what NumPy does there: it divides.
+- `table.fit_line()` wrote a line with a minus as `5.07 * amperes + -0.0433`, with and without
+  `for_each_group_in=`. It now writes `5.07 * amperes - 0.0433`.
+- A table with a column of pandas' own decimals (`Float64`) that holds whole numbers and an empty cell can be shown
+  again; it stopped with "boolean value of NA is ambiguous". Its empty cells are written `<NA>`, as pandas writes them.
+- `chart.write_names_on_dots()` works after `chart.draw_lines(with_dots=True)`; it stopped with "the last chart type
+  is lines". Several rows that share one dot need one name, otherwise it stops with advice.
+- `sdata.put_one_above_other(same_x=True)` lines the charts up: they shared the x range, but a chart with wider
+  numbers on its y-axis started further to the right. The same for `same_y=True` side by side and in rows and columns.
+- `chart.put_ticks_x()`, `put_ticks_y()` and `put_ticks_z()` on a log scale write the number of every tick you place:
+  2, 40 and 900 had marks without numbers. `how_many=` and `whole_numbers=True` lost numbers the same way.
+- A chart is shown once when `chart.show()` ends a notebook cell; it was shown twice. In a later cell, or when a word
+  changed it after `show()`, the end of the cell shows it as before.
+- `sdata.number_grid(from_formula="row * column", rows=3, columns=4)` works without SymPy, with NumPy alone, as its
+  help says; it stopped with "sdata.formula() needs SymPy".
+- `sdata.polynomial()` takes numbers written as text, such as `roots=[2, "1/3"]`, as exact numbers, also in
+  `numbers=`, `x=` and `y=`; it stopped with "roots= needs numbers, but "1/3" is text".
+- `sdata.solve("4.5/7.5 = 5.4/ec")` finds ec = 9 instead of asking for `between=`: an equation with the letter in the
+  bottom of a fraction is solved when it is a straight-line equation once the bottoms are multiplied out, and no bottom
+  is 0 at the solution. Any other one still asks for `between=` or `start=`.
+- `find_number_fact()` and `find_fact()` list every name they know when a name is unknown: also the other names that
+  work, such as "gcd" and "lcm", which were missing.
+- A formula without letters that has no value says "The formula has no value ..."; it said "At  the formula ...".
+- `sdata.formula("I*x")` says that I is read as a letter, as it says for i.
+- Many values of a formula with exp(x) - 1 or log(1 + x) are worked out by NumPy expm1 and log1p, so they are right near
+  0 too: `sdata.formula("exp_minus_1(x)")` at 1e-20 gives 1e-20 in a list, as for one value, where it gave 0.
+- A formula made from another one (a slope, an area formula, a simpler form, `put_in()` ...) still takes a value for a
+  letter that dropped out: the slope of 0.6*t is 0.6 at t = 5. It stopped, as "t" was not one of its letters.
+- A sentence with an average or another result no longer writes a number that is not whole as a whole one: the average
+  of 1.99 and 2 is written 1.995, where it was 2 (450.9975 is written 450.998, where it was 451). The result itself was
+  always right.
+- When `make_simpler()` or another rewriting of a formula takes away a place without a value, a note names it.
+- Sentences no longer run together: `2: 7` for a group named 2, `central moment 2 = 8.75`, `column "1st" is column
+  "2nd"`.
+- Exact answers read plainly: 0.1 and 2.0, where 0.100000000000000 and 2.00000000000000 were written, and no
+  "12 (about 12)" or "12 as a decimal: 12".
+- `table.show(with_decimals=2)` says so when a number that is not 0 is too small and is shown as 0.
+- Advice where it was missing: `solve()` of two equations without a start names `exactly=True`;
+  `find_path_over_time()` says where it stopped and how to stop before a tank is empty; `find_where_undefined()` says
+  what a root or a log needs; `change_unit_in()` says that a whole number is too big for the column.
+- `chart.write_note()` at a place outside the axes says that the note cannot be seen.
+- `sdata.list_ways_to_choose()` and `sdata.list_ways_to_order()` take a `range(...)` wherever they take a list.
+- A column with a whole number too big for it says so, and how to go on, in every summary, `add_column()`, the charts of
+  numbers and `keep_rows_where()` too, where they said that the column has no numbers.
+- **A wrong limit**: `formula.find_limit_as()` of a formula with cases (Piecewise) took, at the place where one case ends,
+  the case of the place itself for both sides. Each side now has its own case, and different sides are said. A limit at
+  infinity of such a formula, which stopped with a SymPy error, now works.
+- `sdata.table(..., fast=True)` with a whole number too big for it gives the same advice, where it stopped with a raw error.
+- `formula.find_turning_points()` and `formula.find_where_undefined()` name the points in the order of the table.
+- Two formulas with `+ - * /` or `**` between them stop with advice: write one formula text.
+- `sdata.solve(exactly=True)` says that there is no solution also when equations with decimals contradict each other.
+- `atn(x)` and `arctg(x)` in a formula lead to `arctan()`, no longer to `atanh()` or `arg()`.
+- `log2(x)` works in every formula text, as `log10(x)` does (NumPy `log2`).
+
+### Fixed: what the documents promise, and bad web addresses (2026-12-30)
+
+- SECURITY.md and the README name every job that puts a file with your data in a temporary place, and say that the page
+  of `chart.show_in_web_page()` stays there until you delete it. Nothing changed in what the words do.
+- `sdata.table()` answers a web address with a mistake, a space or a password in it, and a damaged .xml file, with plain
+  advice instead of a raw Python error. It never prints a password from an address.
+- The README says which Python versions are tested, and names the author as CITATION.cff does. DATA_LICENSES.md lists
+  every stored file, and LICENSE is the plain MIT text. The website has a first page.
+- A release stops when its tag is not the version of the package. Tests: tests/test_front_pages.py.
 
 ### Fixed: packages named that did no work (2026-12-24)
 
@@ -13,6 +599,38 @@ names stopped in 0.3.0; old option names, old option values and options given by
   `table.undo()` python-docx and openpyxl. The lists of 33 words are now shorter. An option that does call a package
   still names it. `distribution.turn_into_table()` now names SciPy, which it left out.
   Tests: tests/test_cite.py.
+
+### Fixed: `sdata.solve()` tells "no solution" from "endless solutions" (2026-12-24)
+
+- Two equations that contradict each other (parallel lines) and two that say the same thing gave one and the same error.
+  Each now has its own sentence.
+- `exactly=True` said "no solution SymPy can write down exactly" where there is no solution at all; it now says so, and
+  only where it is proved (SymPy groebner). An equation SymPy cannot solve exactly, such as `cos(x) = x`, stops with
+  advice, not with SymPy's own error. Tests: tests/test_no_solution_messages.py.
+
+### Changed: the long note on undo() and make_copy() is said once (2026-12-24)
+
+- When a chain drops rows, the long note on how to go back is said the first time in a session; later chains get the
+  short one: "The table was changed (table.undo() takes it back)."
+- A chain that begins with `make_copy()` gets no such note: the original is kept already. Tests:
+  tests/test_undo_note_once.py.
+
+### Fixed: small heatmaps could show another row's name (2026-12-24)
+
+- `chart.draw_heatmap()` with `.draw_one_chart_for_each_group_in()`: when the groups listed their names in a different
+  order, or some names were missing, the numbers and colours of one small chart stood beside the names of another, with
+  no warning. **Please draw such charts again.** Every small chart now has the rows and columns of the whole table, in
+  the same order; a square with no number stays empty. `drawn_as="squares by size"` and `in_rings=True` too.
+- Small heatmaps that cannot share one set of names (`cluster=True`, or a heatmap of all columns whose charts have
+  different rows) now stop and say to add `same_x=False` or `same_y=False`.
+- `chart.order_y()` was ignored on a heatmap with empty squares when the x-axis had an order of its own, such as days.
+  Tests: tests/test_heatmap_names.py.
+
+### Fixed: ready for SciPy 2.0 (2026-12-24)
+
+- `table.compare_shapes_of()` with three or more groups used an option of SciPy that SciPy 2.0 takes away. It now uses
+  the option that replaced it; the results are the same. simplydata still asks for a SciPy below 2.0 until all tests
+  pass on it (issue #177). Tests: tests/test_full_stats.py.
 
 ## 0.4.2 (2026-12-24)
 
@@ -6226,7 +6844,7 @@ slopes and areas under splines.
 - `chart.all_dots` drawn over `boxes` or `violins` uses dark grey dots (or, in colour groups, a
   dark rim), so the dots no longer vanish into boxes of the same colour; `colour=` still wins.
 
-## 0.1.0 (2026-11-12)
+## 0.1.0 (2026-11-14)
 
 The first release: charts, tables, numbers and statistical tests in one small vocabulary.
 

@@ -522,3 +522,43 @@ def test_fit_line_is_the_main_name_and_fit_straight_line_stops(engine, capsys):
         t.fit_straight_line(x="hours", y="marks")
     assert "is now called" not in capsys.readouterr().out
     assert "fit_line" in t._word_names() and "fit_straight_line" not in t._word_names()
+
+
+@pytest.mark.parametrize("size", [1e200, 1e-200, 1e-320])
+@pytest.mark.parametrize("column", ["a", "b"])
+def test_numbers_too_big_or_too_small_for_a_line_or_curve_get_advice(size, column, capsys):
+    a = np.arange(1.0, 13.0)
+    data = {"a": a, "b": 2 * a + np.resize([0.3, -0.5, 0.1], 12), "g": ["u", "v"] * 6}
+    data[column] = data[column] * size
+    table = make_table(pd.DataFrame(data))
+    way = "too big" if size > 1 else "too close to 0"
+    for call in ({}, {"for_each_group_in": "g"}, {"with_bends": 1}, {"changes_at": float(data["a"][6])}):
+        with pytest.raises(SimplydataError, match=f'"{column}" are {way}.*another unit first'):
+            table.fit_line(x="a", y="b", **call)
+    with pytest.raises(SimplydataError, match=f"{way}.*another unit first"):
+        table.fit_curve(x="a", y="b", of_degree=2)
+
+
+def test_big_numbers_that_do_fit_keep_their_line_and_curve():
+    a = np.arange(1.0, 13.0)
+    b = 2 * a + np.resize([0.3, -0.5, 0.1], 12)
+    plain, big = (make_table(pd.DataFrame({"a": a * s, "b": b * s})) for s in (1.0, 1e100))
+    for fit in (lambda t: t.fit_line(x="a", y="b"), lambda t: t.fit_curve(x="a", y="b", of_degree=2)):
+        first, second = (fit(t).as_pandas() for t in (plain, big))
+        assert second["p-value"].tolist() == pytest.approx(first["p-value"].tolist(), rel=1e-6)
+
+
+@pytest.mark.parametrize("more", [{"test_method": "deming"}, {"test_method": "passing-bablok"}])
+def test_other_lines_with_numbers_too_big_get_advice(more, needs_r):  # deming said "infinite", passing-bablok 1.63e+16
+    a = np.arange(1.0, 21.0)
+    table = make_table(pd.DataFrame({"a": a, "b": (2 * a + np.resize([0.3, -0.5, 0.1], 20)) * 1e200}))
+    with pytest.raises(SimplydataError, match='"b" are too big'):
+        table.fit_line(x="a", y="b", **more)
+    line = table.fit_line(x="a", y="b", test_method="theil-sen").as_pandas()  # no squares: its answer stands
+    assert np.isfinite(line.select_dtypes("number").to_numpy()).any()
+
+
+def test_a_ready_made_curve_with_numbers_too_small_gets_advice():
+    a = np.arange(1.0, 21.0)
+    with pytest.raises(SimplydataError, match='"b" are too close to 0'):
+        make_table(pd.DataFrame({"a": a, "b": 5 * a / (3 + a) * 1e-200})).fit_curve(x="a", y="b", of_kind="michaelis-menten")

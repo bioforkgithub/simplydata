@@ -170,7 +170,7 @@ ENTRIES = [
             np.load(path, allow_pickle=False)["values"]
         """},
         compare="value", tolerance=0.0,
-        choices=("compressed (np.savez_compressed, J6): the same arrays as np.savez, smaller; np.load reads both. The "
+        choices=("compressed (np.savez_compressed): the same arrays as np.savez, smaller; np.load reads both. The "
                  "array is named as in the file the block came from, or \"values\".",),
         also="values= names the array of a .npz file that holds several, as for a MATLAB file; " + SAID,
     ),
@@ -303,7 +303,7 @@ ENTRIES = [
         """},
         compare="value", tolerance=1e-12,
         choices=("one number for each line; a function that gives several numbers or text stops with the advice to "
-                 "use np.apply_along_axis on block.as_numpy() (J3). Empty numbers go to the function as they are.",),
+                 "use np.apply_along_axis on block.as_numpy(). Empty numbers go to the function as they are.",),
         also="Numbers take it alone (one number), grids with in_each= or over=, blocks with over= or in_each=; over "
              "several directions they are joined first (np.moveaxis, reshape), as np.apply_over_axes is used. " + SAID,
     ),
@@ -395,10 +395,8 @@ ENTRIES = [
             table.find_memory_used()
         """,
         compare="none",
-        note="Each library counts the memory its own way, and the sentence says which counted: a pandas table gives "
-             "pandas df.memory_usage(deep=True).sum() (the text in the cells and the row labels too), a Polars table "
-             "Polars df.estimated_size(). The two counts differ by design, so one library answer cannot stand for "
-             "both engines here; the reliability study compares each with its own library on real data.",
+        note="pandas df.memory_usage(deep=True).sum() for a pandas table, Polars df.estimated_size() for a Polars "
+             "table. Each library counts in its own way, so the two numbers differ; the sentence says which one counted.",
     ),
 
     # ---------------------------------------------------------------- B8: whole numbers written in another base

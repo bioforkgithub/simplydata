@@ -58,7 +58,9 @@ def _family_name(name):
 @friendly(others={"x": "at_value", "value": "at_value", "p": "chance_below"})
 def find_parameter_that_gives(distribution=None, chance_below=None, chance_at_most=None, chance_above=None,
                               chance_at_least=None, at_value=None, **known):
-    """The parameter that gives a chance. df = sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
+    """Find the missing number of a distribution, such as its degrees of freedom, from a chance.
+
+    df = sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
 
     degrees = sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
     Give the distribution, one chance (chance_below=, chance_at_most=, chance_above= or chance_at_least=), the value
@@ -69,6 +71,7 @@ def find_parameter_that_gives(distribution=None, chance_below=None, chance_at_mo
     negative binomial, poisson, normal, noncentral chi-square, noncentral F, noncentral t. scipy.special's inverse
     functions do the work (stdtridf, bdtri, nrdtrisd ...). Gives back the number; check it with
     sdata.distribution(...).find_chance_that_value(...).
+    distribution= is the name of the distribution, the first thing in the brackets.
     """
     from scipy import special
 

@@ -1,1 +1,2 @@
+Kept 19 of 33 rows where count is above 20. The table was changed (table.undo() takes it back).
 Circles: the different values of "fruit" in each "shop" group, the overlaps the values they share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).

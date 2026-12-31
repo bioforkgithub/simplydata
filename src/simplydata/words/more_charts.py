@@ -164,10 +164,12 @@ def draw_average_dots(ctx, x, y, colour, show, error, transparency=None):
     """draw_dots(show=, error=): one dot for each group's average (or median ...), with error bars: seaborn
     pointplot with the line between the dots left out."""
     from .._stats import SHOW, check_error
-    from .charts import _frame, _hue, _remember, _seaborn_colours
+    from .charts import _frame, _hue, _remember, _seaborn_colours, say_no_error_bar
 
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
+    if error:
+        say_no_error_bar(table, n)
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax, estimator=SHOW[show],
               errorbar=check_error("draw_dots", error, show), linestyle="none")
     _seaborn_colours(kw, table, n, ctx, fixed)
@@ -727,6 +729,10 @@ def _flip_z(ctx):
 def _ticks_z(ctx, values, labels):
     _need_3d(ctx, "put_ticks_z")
     ctx.ax.set_zticks(values, labels=labels)
+    if labels is None:
+        from .axes import numbers_on_log
+
+        numbers_on_log(ctx.ax.zaxis, values)
 
 
 def _look_from(ctx, height, around, far=False):
@@ -793,7 +799,7 @@ def _axis_words(ax, axis):
         return f'{axis}-axis "{name}", with the names ' + ", ".join(labels)  # their order says the direction
     else:
         low, high = sorted(obj.get_view_interval())
-        span = f"from {low:.4g} to {high:.4g}"
+        span = f"from {low:g} to {high:g}"
     scale = {"log": " (log scale)", "symlog": " (log scale through zero)", "logit": " (logit scale)",
              "asinh": " (asinh scale)"}.get(obj.get_scale(), "")
     if obj.get_scale() == "function" and getattr(obj, "simplydata_scale", None):
@@ -982,14 +988,16 @@ def describe_chart(chart) -> str:
 
 # ====================================================================== the words
 class MoreChartWords:
-    """Chart words of the charts phase, batch 2."""
+    """More chart words."""
 
     # -------------------------------------------------------------- a chart inside a chart
     @friendly
     def put_chart_inside(self: _Same, other_chart, where="top left", size=0.4) -> _Same:
         """Draw another chart small, inside this one.
         chart = sdata.chart(sdata.get_example("weather"))
-        chart.put_chart_inside(detail, where="top right")
+        chart.draw_lines(x="month_number", y="temperature", colour="city")
+        detail = sdata.chart(sdata.get_example("weather")).draw_bars(x="city", y="rain")
+        chart.put_chart_inside(detail, where="bottom right", size=0.35)
 
         other_chart is a chart made with sdata.chart(...), such as a close-up or an overview.
         where= is "top left" (normal), "top right", "bottom left" or "bottom right"; size=0.4 makes the
@@ -1293,7 +1301,7 @@ class MoreChartWords:
 
     @friendly
     def put_ticks_colour_bar(self: _Same, *values, labels=None) -> _Same:
-        """Where the marks on the colour bar go. chart.put_ticks_colour_bar(0, 10, 20, 30)
+        """Where the marks on the colour bar go. chart.put_ticks_colour_bar(50, 100, 150)
         (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
 
         labels=["dry", "wet"] writes your own words at those places (one for each mark).
@@ -1319,8 +1327,8 @@ class MoreChartWords:
 
     @friendly
     def put_colour_bar_inside(self: _Same, where="top right") -> _Same:
-        """The colour bar inside the chart, small, in a corner or at a side. chart.put_colour_bar_inside("top right")
-        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+        """The colour bar inside the chart, small, in a corner or at a side. chart.put_colour_bar_inside("bottom right")
+        (with chart.draw_contour(x="east", y="north", z="height") on sdata.get_example("island"))
 
         where= is "top right" (normal), "top left", "bottom right", "bottom left", "right", "left" (standing up),
         "top" or "bottom" (lying down), the places of put_legend_inside. The map gets the room the bar took beside
@@ -1435,9 +1443,9 @@ class MoreChartWords:
         chart = sdata.chart(sdata.get_example("island"))
         chart.draw_lines_3d(x="east", y="north", z="height")
 
-        colour="track" draws one line per group. transparency= and thickness= as on draw_lines.
-        A number instead of a column puts the line flat on that wall of the box: chart.draw_lines_3d(x="time",
-        y="signal", z=0) draws it on the floor where z is 0.
+        colour= a column of groups draws one line per group. transparency= and thickness= as on draw_lines.
+        A number instead of a column puts the line flat on that wall of the box: on the "sensor" table,
+        chart.draw_lines_3d(x="time", y="signal", z=0) draws it on the floor where z is 0.
         with_band_between=True (with colour= a column of two groups, the two edges) fills a band between the two
         lines; filled_down=True fills each line down to the floor, a curtain under it (curves set one behind
         another: a waterfall chart), down_to=10 down to that height instead of 0 (matplotlib Axes3D.fill_between).
@@ -1459,7 +1467,7 @@ class MoreChartWords:
     @friendly
     def label_z(self: _Same, text) -> _Same:
         """The name of the z-axis (the height) of a 3D chart. chart.label_z("Height (m)")
-        (with chart.draw_surface(x="east", y="north", z="height") on sdata.get_example("island"))
+        (with chart.draw_dots_3d(x="east", y="north", z="height") on sdata.get_example("island"))
         """
         if text is None or isinstance(text, bool):
             raise SimplydataError('.label_z() needs some words, for example chart.label_z("Height (m)").')
@@ -1476,8 +1484,8 @@ class MoreChartWords:
 
     @friendly
     def set_range_z(self: _Same, low=None, high=None) -> _Same:
-        """From where to where the z-axis of a 3D chart goes. chart.set_range_z(-10, 20)
-        (with chart.draw_surface(x="east", y="north", z="height") on sdata.get_example("island"))
+        """From where to where the z-axis of a 3D chart goes. chart.set_range_z(-10, 150)
+        (with chart.draw_dots_3d(x="east", y="north", z="height") on sdata.get_example("island"))
 
         Use None to fix only one end: chart.set_range_z(0, None).
         """
@@ -1493,10 +1501,10 @@ class MoreChartWords:
 
     @friendly
     def put_ticks_z(self: _Same, *values, labels=None) -> _Same:
-        """Where the marks on the z-axis of a 3D chart go. chart.put_ticks_z(-10, 0, 10, 20)
-        (with chart.draw_surface(x="east", y="north", z="height") on sdata.get_example("island"))
+        """Where the marks on the z-axis of a 3D chart go. chart.put_ticks_z(0, 50, 100)
+        (with chart.draw_dots_3d(x="east", y="north", z="height") on sdata.get_example("island"))
 
-        labels=["deep", "sea level", "hill", "top"] writes your own words at those places.
+        labels=["sea level", "hill", "top"] writes your own words at those places.
         """
         if len(values) == 1 and is_listlike(values[0]):
             values = tuple(values[0])
@@ -1516,7 +1524,7 @@ class MoreChartWords:
     @friendly(others={"elev": "height", "elevation": "height", "azim": "around", "azimuth": "around"})
     def look_from(self: _Same, height=30, around=-60, from_far_away=False) -> _Same:
         """The angle a 3D chart is seen from. chart.look_from(height=20, around=45)
-        (with chart.draw_surface(x="east", y="north", z="height") on sdata.get_example("island"))
+        (with chart.draw_dots_3d(x="east", y="north", z="height") on sdata.get_example("island"))
 
         height= is how many degrees above the ground you look from (90 is straight down, 0 is
         from the side); around= is how many degrees you walk round it. Normal is height=30, around=-60.

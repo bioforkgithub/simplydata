@@ -57,6 +57,8 @@ class FourierNumberWords:
         how_many evenly spaced frequencies from low to high only, finer than the plain transform (the zoom FFT:
         SciPy zoom_fft, a chirp z-transform on the unit circle).
         sdata.find_inverse_fourier_transform(table) turns the table back into the numbers (not after between=).
+        time_step= is the time between readings. sampling_rate= (fs= is the same) gives the readings per unit of time
+        instead of time_step=.
         """
         import pandas as pd
         from scipy import fft
@@ -121,6 +123,8 @@ class FourierNumberWords:
         (how fast the phase turns, cycles per unit of time; the last value is empty). SciPy
         signal.hilbert, as R gsignal::hilbert. Like every find_ word it only looks: it gives back new numbers
         and the numbers themselves stay as they are (SciPy also gives a new array).
+        time_step= is the time between readings, for show="frequency". sampling_rate= (fs= is the same) gives the
+        readings per unit of time instead of time_step=.
         """
         if show not in ENVELOPE_SHOWS:
             raise choice_error("envelope", "show", show, list(ENVELOPE_SHOWS))
@@ -146,6 +150,7 @@ class FourierNumberWords:
         flip=False slides the other numbers without turning them round (a correlation, as grid.convolve_with(
         flip=False); SciPy signal.correlate, the same as NumPy np.correlate: keep="overlap" is its "valid", "all" its
         "full"). Undo with numbers.undo().
+        other= are the other numbers, the first thing in the brackets.
         """
         from scipy import signal
 
@@ -173,6 +178,7 @@ class FourierNumberWords:
         numbers.deconvolve_by([1, 2, 3])
         Gives the quotient as the new numbers and prints the size of what is left over (the remainder).
         SciPy signal.deconvolve, as R pracma::deconv. Undo with numbers.undo().
+        other= are the numbers to divide by, the first thing in the brackets.
         """
         from scipy import signal
 
@@ -201,6 +207,7 @@ class FourierNumberWords:
         the fast cycles out first). Keeping every n-th
         reading without a filter is keep_numbers_by_position(0, step=n), which can fold fast cycles into
         slow ones (aliasing). The numbers remember the new time step. Undo with numbers.undo().
+        sampling_rate= (fs= is the same) gives the readings per unit of time instead of time_step=.
         """
         from fractions import Fraction
 

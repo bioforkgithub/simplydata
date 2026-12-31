@@ -19,7 +19,7 @@ from .._errors import MissingWordError, SimplydataError, choice_error, friendly
 from .._time_limit import one_deadline
 from ._base import amount, is_number, say
 from .numbers_3 import _no_empty
-from .numbers_4 import _is_symmetric
+from .numbers_4 import _is_symmetric, _max_exact, _order_like_r
 
 # test_method= of break_down: what the parts are and how they multiply back to the grid
 BREAK_DOWN = {
@@ -130,6 +130,41 @@ def _values_of(b, step: str, example: str):
     if not np.isfinite(values).all():
         raise SimplydataError(f"{step}() needs a number in every place of b (no empty or infinite ones).")
     return values
+
+
+UNSURE_DIGITS = 5e-7  # an error above this can show in the 6 digits an answer is printed with
+MAX_ROWS_CHECKED = 1000  # the check solves the grid once more; above this only SciPy's own warning is used
+
+
+def _error_limit(values, right) -> float:
+    """LAPACK's own limit for the error of x with grid times x = b, as a part of the biggest number in x (ferr of
+    gesvx, SciPy linalg.lapack); 0 for a grid too big to solve twice."""
+    from scipy.linalg import lapack
+
+    if values.shape[0] > MAX_ROWS_CHECKED:
+        return 0.0
+    return float(np.max(lapack.dgesvx(values, right.reshape(values.shape[0], -1))[-3]))
+
+
+def _fit_sentence(values, x, right, rank: int) -> str:
+    """Whether x fits every equation, or no x does, or the rounding hides it. A leftover counts as rounding when it is
+    tiny beside the numbers of its own equation; it is a real one when it is not tiny beside the biggest numbers."""
+    x, right = x.reshape(values.shape[1], -1), right.reshape(values.shape[0], -1)
+    left = np.abs(right - values @ x)
+    tiny = 10 * max(values.shape) * np.finfo(float).eps
+    fits = (left <= tiny * (np.abs(values) @ np.abs(x) + np.abs(right))).all(axis=0)
+    biggest = np.linalg.norm(values) * np.linalg.norm(x, axis=0) + np.linalg.norm(right, axis=0)
+    none = left.max(axis=0) > tiny * biggest
+    if fits.all():
+        return "It fits every equation (up to rounding)" + ("." if rank < values.shape[1] else
+                                                            ", and it is the only x that does.")
+    if not (fits | none).all():
+        return ("Whether it fits every equation cannot be said: what is left over is as small as the rounding of the "
+                "biggest numbers.")
+    if not fits.any():
+        return "No x fits every equation; this one comes closest."
+    return (f"It fits every equation for {fits.sum()} of the {fits.size} columns of b (up to rounding); for the others "
+            "no x does, and this one comes closest.")
 
 
 def _limits(between):
@@ -305,10 +340,11 @@ class SolvingWords:
         """Find x with grid times x = b: solve a grid's straight-line equations. grid.solve_for([5, 7])
 
         sdata.number_grid([[2, 1], [1, 3]]).solve_for([5, 10]) gives x = [1, 3], as R solve(a, b) and MATLAB a \\ b.
-        A square grid uses SciPy linalg.solve (LU decomposition). A grid that is not square (more equations than
-        unknowns, or fewer) has no exact answer, so x is the least-squares answer, the one that makes the squared
-        leftovers smallest (SciPy linalg.lstsq); the sentence says so. with_best_fit=True asks for least squares on
-        a square grid too (one whose determinant is 0). between=[low, high] keeps every x inside limits (least
+        A square grid uses SciPy linalg.solve (LU decomposition). A grid that is not square usually has no single
+        exact answer: with more equations than unknowns often none fits, with fewer usually many do. Then x is the
+        least-squares answer, the one that makes the squared leftovers smallest, and the shortest one when several do
+        (SciPy linalg.lstsq); the sentence says whether it fits every equation. with_best_fit=True asks for least
+        squares on a square grid too (one whose determinant is 0). between=[low, high] keeps every x inside limits (least
         squares with limits; None is no limit): between=[0, None] is non-negative least squares (SciPy
         optimize.nnls, as R nnls and MATLAB lsqnonneg), as for unmixing spectra or a diet mix; other limits use
         optimize.lsq_linear. exactly=True gives SymPy's exact answer (the numbers as fractions). b may be a grid:
@@ -317,6 +353,7 @@ class SolvingWords:
         cho_solve_banded for a symmetric grid with positive eigenvalues, else solve_banded), as for the equations
         of a spline or a diffusion along a line. For equations written as text, see sdata.solve. Nothing changes
         in the grid.
+        b= is the right side, the first thing in the brackets: one number for each row of the grid.
         """
         from scipy import linalg
 
@@ -385,22 +422,28 @@ class SolvingWords:
                                           "linalg.lstsq).") from None
             notes = [w for w in caught if issubclass(w.category, (linalg.LinAlgWarning, RuntimeWarning))]
             # a grid close to having no inverse (ill-conditioned): the answer may be far off, so not "exactly"
-            print(f"x solves grid times x = b{'' if notes else ' exactly'}: {_shown(out)}   (SciPy linalg.solve, LU "
-                  "decomposition)")
+            error = _error_limit(values, right)
+            unsure = bool(notes) or error > UNSURE_DIGITS
+            print(f"x solves grid times x = b{', but not all its digits are sure' if unsure else ' exactly'}: "
+                  f"{_shown(out)}   (SciPy linalg.solve, LU decomposition)")
+            if unsure:
+                print("Note: the grid is close to having no inverse, so a tiny change in its numbers can change x a "
+                      "lot (grid.find_condition_number() says how much). "
+                      + (f"The error may be up to {error:.1g} times the biggest number in x" if error < 1 else
+                         "The error may be as big as x itself") + " (LAPACK gesvx)."
+                      + (" solve_for() with exactly=True works without rounding." if rows <= _max_exact() else ""))
             for w in notes:
                 print(f"Note from SciPy: {str(w.message).strip().splitlines()[0]}")
             return wrap(out)
         out, _, rank, _ = linalg.lstsq(values, right)
-        if rows > columns:
-            why = (f"the grid has {amount(rows, 'row')} and {amount(columns, 'column')} (more equations than "
-                   "unknowns), so no x fits every equation")
-        elif rows < columns:
-            why = (f"the grid has {amount(rows, 'row')} and {amount(columns, 'column')} (fewer equations than "
-                   "unknowns), so many x fit")
+        if rows != columns:
+            why = (f"the grid has {amount(rows, 'row')} and {amount(columns, 'column')} "
+                   f"({'more' if rows > columns else 'fewer'} equations than unknowns)")
         else:
             why = "with_best_fit=True"
         print(f"x is the least-squares answer, because {why}: it makes the total of the squared leftovers (b minus "
               f"grid times x) as small as possible: {_shown(out)}   (SciPy linalg.lstsq)")
+        print(_fit_sentence(values, out, right, rank))
         if rank < columns:
             print(f"The grid's columns are not independent (rank {rank} of {columns}), so many answers fit equally "
                   "well; this x is the shortest of them (minimum length).")
@@ -546,6 +589,12 @@ class SolvingWords:
         print(f"The {rows} x {columns} grid broken down by {name} ({how}): {back}.")
         for part, what in PARTS[test_method].items():
             print(f"  {part}: {what}")
+        if test_method == "diagonal form":
+            inside = np.diag(parts["D"])
+            if not np.array_equal(inside, inside[_order_like_r(inside, np.zeros_like(inside), _is_symmetric(values))]):
+                print(f"The eigenvalues in D are in SciPy's order ({', '.join(f'{v:.6g}' for v in inside[:8])}"
+                      f"{' ...' if len(inside) > 8 else ''}); grid.find_eigenvalues() lists them biggest first, so the "
+                      "places differ. Each column of P belongs to the eigenvalue in the same column of D.")
         names = list(parts)
         short = [_SHORT_NAMES.get(n, n) for n in names]
         print("Each part is in the dict this gives back, for example parts[\"" + names[0] + "\"]"

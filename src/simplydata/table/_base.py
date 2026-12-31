@@ -25,6 +25,8 @@ import narwhals as nw
 
 from .. import _zone_clock
 from .._data import load_native
+from ._safe_save import (_some, could_not_save, finished_file, mixed_columns, mixed_words, note_dates_as_text, note_formulas,
+                         note_infinite_numbers, note_long_numbers, note_other_formulas, note_short_seconds, note_shortened_numbers, write_json)
 from ._same_line import line_run, reminder, where_your_code_is
 from .._errors import (MissingWordError, PickingError, SimplydataError, choice_error, column_error, friendly,
                        missing_word_error, old_word_error, other_name_error, suggest)
@@ -111,9 +113,34 @@ def polars_text(column):
     return column.cast(pl.String)
 
 
+def _json_dates_note(pandas_table):
+    dates = [c for c in pandas_table.columns if str(pandas_table[c].dtype).startswith("datetime")]
+    if dates:  # real-chains replay (row 649): pandas warned with its file path
+        print(f"Note: the dates in {', '.join(map(str, dates))} are written as milliseconds since 1970-01-01, pandas "
+              "to_json's way; a .csv or .parquet file keeps them as dates.")
+
+
 def counted(n: int, word: str) -> str:
     """1 column, 2 columns: a count with its word in the singular or the plural."""
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def _to_polars(native):
+    """Polars from_pandas, with the order of ordered names (low < middle < high) kept, as pl.Enum: from_pandas makes
+    them a Categorical, which sorts by the alphabet."""
+    import pandas as pd
+    import polars as pl
+
+    made = pl.from_pandas(native)
+    ordered = {name: native[name].cat.categories for name in native.columns
+               if isinstance(native[name].dtype, pd.CategoricalDtype) and native[name].cat.ordered}
+    return made.with_columns(pl.col(name).cast(pl.Enum(list(names))) for name, names in ordered.items()
+                             if all(isinstance(v, str) for v in names))
+
+
+def _names_given_twice(native) -> list:
+    names = list(getattr(native, "columns", []))
+    return [name for name in dict.fromkeys(names) if names.count(name) > 1] if len(set(names)) < len(names) else []
 
 
 def stable_sort(frame, columns, descending=False):
@@ -126,7 +153,14 @@ def stable_sort(frame, columns, descending=False):
     if frame.implementation.is_polars():
         native = native.sort(columns, descending=directions, nulls_last=True, maintain_order=True)
     else:
-        native = native.sort_values(columns, ascending=[not d for d in directions], kind="stable", na_position="last")
+        try:
+            native = native.sort_values(columns, ascending=[not d for d in directions], kind="stable",
+                                        na_position="last")
+        except TypeError:  # text and numbers in one column have no order
+            mixed = mixed_columns(native, columns)
+            if not mixed:
+                raise
+            raise SimplydataError(f"The rows cannot be put in order: {mixed_words(mixed[0])}") from None
     return nw.from_native(native, eager_only=True)
 
 
@@ -168,11 +202,17 @@ def whole_with_gaps(native_column) -> bool:
 
 
 def _whole_shown(shown, whole_from=None):
-    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
+    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers, and -0.0
+    shown as 0.0.
     whole_from= is the whole table the rows come from (a few rows may have no empty cell).
 
     Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
-    would show empty cells two ways)."""
+    would show empty cells two ways); a column of pandas' own Float64 keeps the <NA> pandas shows for it."""
+    minus_zero = [name for name in shown.columns if _has_minus_zero(shown[name])]
+    if minus_zero:  # -0.0 is 0: shown as 0.000000, not -0.000000; the table itself keeps it
+        shown = shown.copy()
+        for name in minus_zero:
+            shown[name] = shown[name] + 0.0
     if whole_from is not None and whole_from.implementation.is_pandas():
         native = whole_from.to_native()
         names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
@@ -180,12 +220,39 @@ def _whole_shown(shown, whole_from=None):
         names = [name for name in shown.columns if whole_with_gaps(shown[name])]
     if not names:
         return shown
-    import numpy as np
+    import pandas as pd
 
     shown = shown.copy()
-    for name in names:
-        shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
+    for name in names:  # pd.isna: an empty cell of pandas' own Float64 is pd.NA, which cannot be compared
+        shown[name] = _as_they_are([value if pd.isna(value) else int(value) for value in shown[name].tolist()],
                                    shown.index)
+    return shown
+
+
+def _has_minus_zero(native_column) -> bool:
+    """A pandas column of decimals with a -0.0 in it, such as cosine_of_degrees(90) (SciPy cosdg)."""
+    import numpy as np
+
+    if getattr(getattr(native_column, "dtype", None), "kind", None) != "f":
+        return False
+    values = native_column.to_numpy(dtype=float, na_value=np.nan)
+    return bool(((values == 0) & np.signbit(values)).any())
+
+
+def whole_numbers_shown(shown, columns):
+    """A pandas table to show, with these columns of rounded decimals written as whole numbers: 429, not 429.0. Empty
+    and endless cells stay as they are, and so does a column with a number too big for a decimal to hold every digit
+    (1e+300)."""
+    import numpy as np
+    import pandas as pd
+
+    shown = shown.copy()
+    for name in columns:
+        values = shown[name].tolist()
+        finite = [not pd.isna(value) and bool(np.isfinite(value)) for value in values]
+        if all(abs(value) < WHOLE_LIMIT for value, is_finite in zip(values, finite) if is_finite):
+            shown[name] = _as_they_are([int(value) if is_finite else value for value, is_finite in zip(values, finite)],
+                                       shown.index)
     return shown
 
 
@@ -316,15 +383,37 @@ class BaseTable:
     def __init__(self, data=None, sheet=None, fast: bool = False, _frame=None, _reading=None):
         if _frame is None:
             native = load_native(data, sheet=sheet, fast=fast, options=_reading)
+            if native is data and type(native).__module__.split(".")[0] == "pandas":
+                _stop_at_repeated_names(native)
             if fast and type(native).__module__.split(".")[0] == "pandas":
                 import polars as pl
 
-                native = pl.from_pandas(native)
+                try:
+                    native = _to_polars(native)
+                except (OverflowError, ValueError, TypeError) as problem:  # pyarrow's words for a whole number int64
+                    # cannot hold, or for a column of more than one kind
+                    mixed = mixed_columns(native)
+                    if mixed:
+                        raise SimplydataError(f"{mixed_words(mixed[0])} Do that without fast=True; then "
+                                              "sdata.table(table, fast=True) makes a fast table of it.") from None
+                    if not isinstance(problem, (OverflowError, ValueError)):
+                        raise
+                    from ..numbers._base import stop_if_too_big
+
+                    for name in native.columns:
+                        stop_if_too_big(name, native[name], "Make the table without fast=True first (then "
+                                                            "sdata.table(table, fast=True) makes a fast one of it). ")
+                    raise
             if native is data:  # the user's own pandas or Polars table: later changes to it must not reach this one
                 native = _independent_native(native)
             # simplydata tables keep no row index (G12, approved): a pandas index is dropped here, not kept as a
             # column, as after every step (_change), so every word works on the rows in the order they stand
             # (pandas df.reset_index(drop=True); the user's own table keeps its index)
+            twice = _names_given_twice(native)
+            if twice:
+                raise SimplydataError(f'The table has more than one column called "{twice[0]}", so simplydata cannot '
+                                      "tell them apart. Give each column a name of its own first (pandas: "
+                                      "df.columns = [...]).")
             _frame = nw.maybe_reset_index(nw.from_native(native, eager_only=True))
         object.__setattr__(self, "_frame", _frame)
         object.__setattr__(self, "_original", _frame)
@@ -358,6 +447,7 @@ class BaseTable:
         self._history.append(_Step((what, self._frame), line_run(self)["number"]))
         if len(self._history) > HISTORY_LIMIT:
             self._history.pop(0)
+            object.__setattr__(self, "_steps_forgotten", True)
         object.__setattr__(self, "_frame", frame)
         # where your code was, so that an error later in the same statement can say the table was changed
         object.__setattr__(self, "_changed_at", (where_your_code_is(), self._history[-1]))
@@ -405,7 +495,7 @@ class BaseTable:
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). table.redo()
+        """Put back the step the last undo() took back. table.redo()
 
         As in every editor: table.undo() then table.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -421,7 +511,11 @@ class BaseTable:
         (owner's refinement of D3, 2026-11-30); steps on separate lines are taken back one line at a time.
         table.show_steps() lists the steps, and table.start_again() goes back to the table as it was at the start."""
         if not self._history:
-            print("Nothing to undo: this table has no steps yet.")
+            if self.__dict__.get("_steps_forgotten"):
+                print(f"Nothing more to undo: undo() remembers the last {HISTORY_LIMIT} steps, and the steps before "
+                      "them stay. table.start_again() gives the table as it was at the start.")
+            else:
+                print("Nothing to undo: this table has no steps yet.")
             return self
         run = getattr(self._history[-1], "run", None)
         taken = [self._history.pop()]
@@ -459,7 +553,11 @@ class BaseTable:
         A plain backup = table gives the same table a second name, not a copy (pandas df.copy(), Polars
         df.clone(), R copies on change).
         """
-        return self.__copy__()
+        from ._same_line import line_run
+
+        copied = self.__copy__()
+        line_run(copied)["said"] = True  # the steps of this line change the copy only: no reminder how to keep the
+        return copied  # original (_row_sentences.changed_hint); a later line on the copy gets it again
 
     def __copy__(self):
         """copy.copy(table) and copy.deepcopy(table) give the same independent copy as table.make_copy()."""
@@ -573,10 +671,10 @@ class BaseTable:
         value, light for small and dark for big, each column on its own scale
         (pandas Styler.background_gradient; pip install "simplydata[files]" for jinja2):
             table.save("report.html", colour_scale_on=["marks", "hours"])
-        one_file_for_each="site" writes one file for each group, each in a folder named after its group
-        (by_site/site=N1/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
-        write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_site/sales.csv":
-            table.save("by_site/", one_file_for_each="site")
+        one_file_for_each="class" writes one file for each group, each in a folder named after its group
+        (by_class/class=A/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
+        write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_class/marks.csv":
+            table.save("by_class/", one_file_for_each="class")
         Nothing is written outside that folder.
         """
         from .._data import CLIPBOARD, _file_suffix
@@ -632,6 +730,31 @@ class BaseTable:
         if in_sheet is not None:
             self._save_in_sheet(path, in_sheet, frame)
             return self
+        try:
+            with finished_file(path) as new:  # a save that fails leaves the file that was there as it was
+                self._write_file(new, kind, frame, colour_scale_on)
+        except (SimplydataError, OSError, ImportError, MemoryError):
+            raise
+        except Exception as problem:  # noqa: BLE001 - the parent's refusal, said in words
+            raise could_not_save(path.name, problem, self) from None
+        if kind == "xlsx":
+            note_formulas(self._frame)
+        if kind in NO_ZONE_TYPES:
+            note_long_numbers(self._frame, "an Excel file" if kind == "xlsx" else "a Stata file")
+            note_short_seconds(self._frame, NO_ZONE_TYPES[kind])
+        if kind in ("xml", "html"):
+            note_dates_as_text(self._frame, "an XML file" if kind == "xml" else "a web page")
+        if kind in ("json", "jsonl"):
+            note_infinite_numbers(self._frame)
+        if kind == "html":
+            note_shortened_numbers(self._frame, coloured=colour_scale_on is not None)
+        if kind in PAPER_TYPES:
+            print(f"Saved the table as {path.name}: {len(frame)} rows and {len(frame.columns)} columns (empty cells "
+                  "left blank).")
+        return self
+
+    def _write_file(self, path, kind, frame, colour_scale_on):
+        """The whole table written to a new file by the parent package of its kind (save() puts it in its place)."""
         if kind == "csv" and frame.implementation.is_polars():
             native = frame.to_native()
             if native.width == 1 and native.null_count().item():
@@ -667,12 +790,8 @@ class BaseTable:
 
                 with warnings.catch_warnings():  # pandas' future-change warning, said in words below
                     warnings.simplefilter("ignore")
-                    pandas_table.to_json(path, orient="records", indent=2)
-                dates = [c for c in pandas_table.columns if str(pandas_table[c].dtype).startswith("datetime")]
-                if dates:  # real-chains replay (row 649): pandas warned with its file path
-                    print(f"Note: the dates in {', '.join(map(str, dates))} are written as milliseconds since "
-                          "1970-01-01, pandas to_json's way; a .csv or .parquet file keeps them as dates.")
-        return self
+                    write_json(pandas_table, path)
+                _json_dates_note(pandas_table)
 
     def _file_frame(self, kind, file_name):
         """The table as it goes into a file of this kind: columns with a time zone made to fit the file.
@@ -738,7 +857,8 @@ class BaseTable:
             elif kind == "feather":
                 pandas_table.to_feather(path)  # pandas to_feather
             elif kind == "jsonl":
-                pandas_table.to_json(path, orient="records", lines=True)  # pandas to_json(lines=True)
+                write_json(pandas_table, path, lines=True)
+                _json_dates_note(pandas_table)
             elif kind == "dta":
                 import warnings
 
@@ -750,12 +870,14 @@ class BaseTable:
                     print("Note: Stata does not allow some of the column names, so pandas changed them in the file: "
                           + "; ".join(" ".join(line.split()) for line in renamed) + ".")
             else:
-                pandas_table.to_html(path, index=False)  # pandas to_html
+                # pandas to_html, with its own number form, after a line that says how the page is saved:
+                # without it a browser and pandas read_html take Åse for Ã…se
+                page = pandas_table.to_html(index=False)
+                path.write_text(f'<meta charset="utf-8">\n{page}\n', encoding="utf-8", newline="\n")
         except SimplydataError:
             raise
         except (ValueError, TypeError) as problem:  # Stata's rules on names and kinds, said plainly
-            first = (str(problem).strip().splitlines() or [""])[0]
-            raise SimplydataError(f'The table could not be saved as "{path.name}": {first}') from None
+            raise could_not_save(path.name, problem, self) from None
 
     def _save_for_paper(self, path, kind, frame):
         """.md (Polars' Markdown table), .tex (pandas to_latex) and .docx (python-docx): a finished table. Every cell
@@ -797,8 +919,6 @@ class BaseTable:
                 for j, value in enumerate(row):
                     table.cell(i, j).text = value
             document.save(str(path))  # python-docx: one Word table, the column names in the first row
-        print(f"Saved the table as {path.name}: {len(frame)} rows and {len(frame.columns)} columns (empty cells "
-              "left blank).")
 
     def _save_to_clipboard(self):
         """table.save("clipboard"): pandas to_clipboard(excel=True), tabs between the values, to paste into Excel."""
@@ -839,6 +959,32 @@ class BaseTable:
         if path.parent and not path.parent.exists():
             raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         pandas_table = self._frame.to_pandas()
+        new_file = not path.exists()
+        try:
+            there = self._write_database(path, kind, in_table, pandas_table)
+        except BaseException as problem:
+            if new_file:  # nothing was there before: no empty database is left behind
+                path.unlink(missing_ok=True)
+            from pandas.errors import DatabaseError  # an OSError, but about the table
+
+            if not isinstance(problem, DatabaseError) and (not isinstance(problem, Exception) or isinstance(
+                    problem, (SimplydataError, OSError, ImportError, MemoryError))):
+                raise
+            raise could_not_save(path.name, problem, self) from None
+        if in_table in there:
+            print(f'Replaced the table "{in_table}" in {path.name}; the other tables are kept.')
+        zoned = {n: k.time_zone for n, k in self._frame.schema.items() if k == nw.Datetime and k.time_zone}
+        if kind != "duckdb":
+            note_dates_as_text(self._frame, "an SQLite file")
+        elif zoned:
+            name, zone = next(iter(zoned.items()))
+            print(f"Note: a DuckDB file keeps the moments of {_some(zoned)} but not the name of the time "
+                  "zone, so they are read back on this computer's own clock; "
+                  f'table.change_time_zone_in("{name}", to="{zone}") puts them back on the {zone} clock.')
+
+    @staticmethod
+    def _write_database(path, kind, in_table, pandas_table):
+        """One table written into a database file, all of it or nothing; gives the names of the tables before."""
         if kind == "duckdb":
             from .. import _sql
 
@@ -854,7 +1000,14 @@ class BaseTable:
         else:
             import sqlite3
 
-            con = sqlite3.connect(path)
+            class OneStep(sqlite3.Connection):
+                """pandas to_sql commits after each of its parts (old table out, new table in, rows in); here they
+                count together, so a failure in one of them takes them all back."""
+
+                def commit(self):
+                    pass
+
+            con = sqlite3.connect(path, factory=OneStep)
             try:
                 try:
                     there = [row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
@@ -862,12 +1015,12 @@ class BaseTable:
                     raise SimplydataError(f'"{path.name}" exists but is not an SQLite database ({problem}), so '
                                           "simplydata cannot add a table to it. Save to a new file name.") from None
                 _same_but_capitals(path, in_table, there)
+                con.execute("BEGIN")
                 pandas_table.to_sql(in_table, con, if_exists="replace", index=False)  # pandas to_sql
-                con.commit()
+                super(OneStep, con).commit()  # a connection closed before this line goes back to the old table
             finally:
                 con.close()
-        if in_table in there:
-            print(f'Replaced the table "{in_table}" in {path.name}; the other tables are kept.')
+        return there
 
     def _save_in_sheet(self, path, in_sheet, frame):
         """table.save("x.xlsx", in_sheet=...): pandas ExcelWriter with openpyxl, adding to the file if it exists.
@@ -899,8 +1052,7 @@ class BaseTable:
             raise SimplydataError(f'Excel keeps the sheet name "History" for itself (in any capitals), so '
                                   f'in_sheet="{in_sheet}" cannot be used. Try in_sheet="history of changes".')
         if not path.exists():
-            with pd.ExcelWriter(path, engine="openpyxl") as writer:
-                frame.to_pandas().to_excel(writer, sheet_name=in_sheet, index=False)
+            self._write_sheet(path, in_sheet, frame, mode="w")
             return
         try:
             with pd.ExcelFile(path, engine="openpyxl") as book:
@@ -914,10 +1066,28 @@ class BaseTable:
             raise SimplydataError(f'"{path.name}" already has a sheet "{same_but_case[0]}", and Excel counts '
                                   f'"{in_sheet}" as the same name.\nTo replace that sheet: '
                                   f'table.save("{path.name}", in_sheet="{same_but_case[0]}"); or choose another name.')
-        with pd.ExcelWriter(path, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
-            frame.to_pandas().to_excel(writer, sheet_name=in_sheet, index=False)
+        book = self._write_sheet(path, in_sheet, frame, mode="a", if_sheet_exists="replace")
         if in_sheet in sheets:
             print(f'Replaced the sheet "{in_sheet}" in {path.name}; the other sheets are kept.')
+        note_other_formulas(book, in_sheet)
+
+    def _write_sheet(self, path, in_sheet, frame, **how):
+        """pandas ExcelWriter on a copy of the workbook, which takes the place of the file when it is finished."""
+        import pandas as pd
+
+        try:
+            with finished_file(path, start_from_old=True) as new:
+                with pd.ExcelWriter(new, engine="openpyxl", **how) as writer:
+                    frame.to_pandas().to_excel(writer, sheet_name=in_sheet, index=False)
+                    book = writer.book
+        except (SimplydataError, OSError, ImportError, MemoryError):
+            raise
+        except Exception as problem:  # noqa: BLE001 - the parent's refusal, said in words
+            raise could_not_save(path.name, problem, self) from None
+        note_formulas(self._frame)
+        note_long_numbers(self._frame, "an Excel file")
+        note_short_seconds(self._frame, "Excel")
+        return book
 
     # ------------------------------------------------------------------ looking words
     @friendly
@@ -973,7 +1143,7 @@ class BaseTable:
         """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
-        not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+        not change, and in a notebook the rows are not shown a second time.
         for_each_group_in= shows the first rows of each group, the rows keep_first_rows(2, for_each_group_in="class")
         keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
         """
@@ -1348,6 +1518,17 @@ def _same_but_capitals(path, in_table, there) -> None:
             f'"{path.name}" already has a table "{found[0]}", and the database counts "{in_table}" as the same name '
             f"(capital letters do not matter in table names).\nTo replace that table:  "
             f'table.save("{path.name}", in_table="{found[0]}"); or choose another name.')
+
+
+def _stop_at_repeated_names(frame) -> None:
+    """A pandas table may hold two columns of one name; no word could tell them apart (narwhals refuses them)."""
+    twice = list(dict.fromkeys(f'"{c}"' for c in frame.columns[frame.columns.duplicated()]))
+    if twice:
+        new = [f'"column {i + 1}"' for i in range(min(len(frame.columns), 3))]
+        raise SimplydataError(
+            f"The pandas table has more than one column called {', '.join(twice)}, so a name would not say which column is "
+            "meant. Give each column a name of its own first, for example\n"
+            f"  df.columns = [{', '.join(new)}{', ...' if len(frame.columns) > 3 else ''}]")
 
 
 def _independent_native(native):

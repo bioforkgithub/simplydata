@@ -79,8 +79,10 @@ xarray = ["xarray>=2024.10,<2027", "h5netcdf>=1.4,<2", "h5py>=3.11,<4"]
 # find_path_over_time(exactly=True) and show_as_fraction (numbers phase, batch 3). Lower bound 1.14 (numbers phase,
 # batch 4, 2026-11-27): SymPy 1.13 cannot pickle an unknown function such as N(t), so the exact path over time could
 # not reach the time-limited helper, and its parser recurses differently on long sums (oldest-versions CI job);
-# upper bound: the next untested major release.
-exact = ["sympy>=1.14,<2"]
+# upper bound 1.15: SymPy 1.15.0rc3 (tried 2026-12-31) no longer finds the exact length of a circle, y = sqrt(1 - x**2)
+# from 0 to 1, that 1.14 gives (line_integrate leaves the integral), and writes the terms of other lengths in another
+# order; three tests of find_length_of_curve() fail with it. Raise the bound when they pass.
+exact = ["sympy>=1.14,<1.15"]
 # book gaps, batch B (S2): matplotlib-venn (MIT) draws chart.draw_shared_circles (venn2, venn3) on simplydata's axes;
 # it needs only matplotlib, NumPy and SciPy, which simplydata requires already. Lower bound: 1.1 (the oldest-versions CI
 # job installs it); upper bound: the next untested major release.

@@ -25,6 +25,7 @@ import pandas as pd
 import pytest
 
 import simplydata as sdata
+from simplydata import SimplydataError
 
 NIST = Path(__file__).resolve().parents[1] / "validation" / "data" / "nist"
 
@@ -275,3 +276,49 @@ def test_the_underneath_docstring_counts_are_true():
     else:
         assert f"the other {len(words) - len(with_entry)} words have none" in text
     assert "one tested entry per" not in text
+
+
+# ---------------------------------------------------------------- fast tables from CSV files (2026-12-31)
+BIG = 2**63  # one more than a column of whole numbers (int64) holds
+
+
+@pytest.mark.parametrize("top", [BIG, 2**64 - 1])
+def test_a_fast_table_with_a_whole_number_above_int64_works_as_the_normal_one(tmp_path, capsys, top):
+    path = tmp_path / "ids.csv"
+    path.write_text(f"id,big,y\n1,{top},1.5\n2,12,2.5\n3,13,2.0\n", encoding="utf-8")
+    fast, normal = sdata.table(path, fast=True), sdata.table(path)
+    fast.show()
+    assert str(top) in capsys.readouterr().out and str(top) in repr(fast)
+    pd.testing.assert_frame_equal(fast.as_pandas(), normal.as_pandas())  # pandas read_csv itself: uint64
+    for kind in ("csv", "tsv", "xlsx", "parquet", "json", "html", "md"):
+        fast.save(tmp_path / f"saved.{kind}")
+    assert sdata.table(tmp_path / "saved.csv").as_pandas()["big"].tolist() == [top, 12, 13]
+    sdata.chart(fast).draw_dots(x="big", y="y").save(tmp_path / "chart.png")
+    assert fast.find_correlation_between("big", "y") == normal.find_correlation_between("big", "y")
+
+
+@pytest.mark.parametrize("top", [2**64, -(2**63) - 1, 10**39])
+def test_a_fast_table_stops_plainly_at_a_whole_number_it_cannot_keep(tmp_path, top):
+    path = tmp_path / "ids.csv"
+    path.write_text(f"id,big\n1,{top}\n2,12\n", encoding="utf-8")
+    with pytest.raises(SimplydataError, match='"big".*whole number.*without fast=True'):
+        sdata.table(path, fast=True)
+    assert sdata.table(path).as_pandas()["big"].tolist() == [top, 12]
+    kept = sdata.table(path, fast=True, read_as_text=["big"])
+    assert kept.as_pandas()["big"].tolist() == [str(top), "12"]
+
+
+def test_numbers_with_spaces_in_a_fast_table_get_a_note(tmp_path, capsys):
+    path = tmp_path / "spaces.csv"
+    path.write_text("id,n,m,word\n1, 12 ,1,a 1\n2, 13.5 ,2, b\n3,,3,4\n", encoding="utf-8")
+    normal = sdata.table(path)
+    assert "spaces around them" not in capsys.readouterr().out
+    fast = sdata.table(path, fast=True)
+    out = capsys.readouterr().out
+    assert 'Note: "n" in' in out and "spaces around them" in out and 'table.turn_into_numbers("n")' in out
+    assert '"word"' not in out and '"m"' not in out
+    assert fast.as_pandas()["n"].tolist()[0] == " 12 "  # what is read has not changed
+    fast.turn_into_numbers("n")
+    assert fast.as_pandas()["n"].tolist()[:2] == normal.as_pandas()["n"].tolist()[:2] == [12.0, 13.5]
+    sdata.table(path, fast=True, read_as_text=["n"])
+    assert "spaces around them" not in capsys.readouterr().out

@@ -20,6 +20,8 @@ import matplotlib
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.gridspec import GridSpec
+from matplotlib.layout_engine import ConstrainedLayoutEngine
+from matplotlib.transforms import Bbox
 
 from .. import _style
 from .._core import PHASES, BaseChart, Context, chart_notes
@@ -56,6 +58,29 @@ def _draw_chart(chart, fig):
         axes, ctx = chart._render_split(fig, split)
     chart._draw_figure_steps(fig, axes, ctx)
     return axes
+
+
+class _LinedUpLayout(ConstrainedLayoutEngine):
+    """matplotlib's constrained layout, and then the charts that share an axis lined up: each chart is its own
+    sub-figure, so constrained layout gives each its own room for its numbers (matplotlib subplots(sharex=True) has one
+    grid, where they line up by themselves). lined_up holds ("x" or "y", the panels of one column or row)."""
+
+    def __init__(self):
+        super().__init__()
+        self.lined_up = []
+
+    def execute(self, fig):
+        super().execute(fig)
+        for which, panels in self.lined_up:
+            boxes = [ax.get_position(original=True).transformed(ax.figure.transSubfigure) for ax in panels]
+            low = max(box.x0 if which == "x" else box.y0 for box in boxes)
+            high = min(box.x1 if which == "x" else box.y1 for box in boxes)
+            if not low < high:  # no room left in common: each chart stays as constrained layout put it
+                continue
+            for ax, box in zip(panels, boxes):
+                ends = (low, box.y0, high, box.y1) if which == "x" else (box.x0, low, box.x1, high)
+                ax._set_position(Bbox.from_extents(*ends).transformed(ax.figure.transSubfigure.inverted()),
+                                 which="original")  # as constrained layout sets it, so the next drawing starts afresh
 
 
 def _check_bool(step, name, value):
@@ -246,6 +271,7 @@ class LayoutWords:
                                          gap=None, same_z=True) -> _Same:
         """One small chart for each group.
         chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
         chart.draw_one_chart_for_each_group_in("class", per_row=3)
 
         per_row=3 puts 3 small charts in each row.
@@ -318,6 +344,7 @@ class LayoutWords:
         """A small box showing part of the chart close up.
 
         chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
         chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])
         x_between= and y_between= are the part to show: [low, high] on each axis.
         where="top right" (default), "top left", "bottom right" or "bottom left".
@@ -359,6 +386,7 @@ class LayoutWords:
         """A moving chart with one picture for each value of a column.
 
         chart = sdata.chart(sdata.get_example("growth"))
+        chart.draw_bars(x="country", y="population")
         chart.animate(over="year")
         chart.save("growth.gif")
         build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= stopped
@@ -584,7 +612,7 @@ class Page(ReadBackWords, WebWords, BaseChart):
         s = self._settings
         with chart_notes(), _style.context(s):
             self._left_out_rows()
-            fig = Figure(figsize=self._page_size(), layout="constrained")
+            fig = Figure(figsize=self._page_size(), layout=_LinedUpLayout())
             if self._no_gaps:  # with_no_gaps=True: no room between the charts (constrained layout pads of 0)
                 fig.get_layout_engine().set(w_pad=0, h_pad=0, wspace=0, hspace=0)
             if self.__dict__.get("_gap") is not None:  # gap=20 (matplotlib gaps J10)
@@ -593,6 +621,9 @@ class Page(ReadBackWords, WebWords, BaseChart):
             from .mpl_gaps import page_border
 
             page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
+            from .text import say_notes_out_of_sight
+
+            say_notes_out_of_sight(fig)
         return fig  # not cached: the charts on the page may still change
 
     def _draw_into(self, fig, top=False):
@@ -617,8 +648,6 @@ class Page(ReadBackWords, WebWords, BaseChart):
             # constrained layout takes over the figure's), and no padding around the charts. The padding is one
             # setting for the whole figure, so on a page inside another page the outer page loses it too; its cells
             # keep their room from the figure's wspace and hspace.
-            from matplotlib.layout_engine import ConstrainedLayoutEngine
-
             spacing = {"wspace": 0, "hspace": 0}
             engine = fig.get_figure(root=True).get_layout_engine()
             if isinstance(engine, ConstrainedLayoutEngine):
@@ -648,8 +677,10 @@ class Page(ReadBackWords, WebWords, BaseChart):
                 all_panels.extend(drawn)
         if self._same_x:
             _share(panels, "x")
+            _line_up(fig, "x", [cell[3:5] for cell in self._cells], cell_panels)
         if self._same_y:
             _share(panels, "y")
+            _line_up(fig, "y", [cell[1:3] for cell in self._cells], cell_panels)
         if self._one_legend:
             _one_legend(fig, [cell[0] for cell in self._cells])
         if self._one_colour_bar:
@@ -865,7 +896,7 @@ def _close_up_lines(cell_panels, how, word):
     is shaded on the chart before, and two lines join its ends to the corners of the close-up (the gallery's "Axes
     zoom effect": mpl_toolkits.axes_grid1.inset_locator BboxPatch and BboxConnector on a TransformedBbox of the
     x range, so they follow the page as it is laid out)."""
-    from matplotlib.transforms import Bbox, TransformedBbox
+    from matplotlib.transforms import TransformedBbox
     from mpl_toolkits.axes_grid1.inset_locator import BboxConnector, BboxPatch
 
     from .axes import _has_group_names
@@ -910,6 +941,18 @@ def _share(axes, which):
     low, high = min(min(lim) for lim in lims), max(max(lim) for lim in lims)
     for ax, lim in zip(axes, lims):  # a flipped axis stays flipped
         (ax.set_xlim if which == "x" else ax.set_ylim)(*((low, high) if lim[0] <= lim[1] else (high, low)))
+
+
+def _line_up(fig, which, places, cell_panels):
+    """The charts in the same columns (which="x") or rows ("y") of the page start and end at the same place, so equal
+    numbers stand under (beside) each other. Charts of several panels, round and 3D charts keep their own room."""
+    groups = {}
+    for place, panels in zip(places, cell_panels):
+        if len(panels) == 1 and panels[0].name == "rectilinear":
+            groups.setdefault(place, []).append(panels[0])
+    engine = fig.get_figure(root=True).get_layout_engine()
+    if isinstance(engine, _LinedUpLayout):
+        engine.lined_up += [(which, panels) for panels in groups.values() if len(panels) > 1]
 
 
 def _put_letter(cell, panels, letter):
@@ -1028,8 +1071,9 @@ def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, wi
     lines join it to the close-up (its x range must sit inside the chart before; add_zoom_box does the same inside
     one chart).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
+    same_x=True gives them all the same x range.
     """
     charts = _page_charts("put_side_by_side", charts)
     _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
@@ -1057,8 +1101,9 @@ def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False,
     lines join it to the close-up: sdata.put_one_above_other(year, january, with_close_up_lines=True) (its x range
     must sit inside the chart above; add_zoom_box does the same inside one chart).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
+    same_y=True gives them all the same y range.
     """
     charts = _page_charts("put_one_above_other", charts)
     _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
@@ -1137,7 +1182,7 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
     with_no_gaps=True lets the charts touch, with no room between them (with same_x=True and same_y=True; only the
     charts at the bottom and on the left keep their numbers).
     gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
-    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
+    (matplotlib's constrained layout pads). It cannot be used together with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend, with_no_gaps)

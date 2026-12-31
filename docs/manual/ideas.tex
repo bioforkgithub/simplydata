@@ -14,7 +14,8 @@ and divides by how many there are:
   \bar{x} = \frac{x_1 + x_2 + \dots + x_n}{n}.
 \]
 The \textbf{median} is the middle value when the values are put in order (with an even number of
-values, the average of the two in the middle). Half the values are below it and half above.
+values, the average of the two in the middle). At least half of the values are at the median or below it, and at
+least half are at the median or above it.
 
 Both describe the ``middle'', but they react differently to values far from the rest
 (\textbf{outliers}). Five children earn pocket money of 2, 3, 3, 4 and 50 a week: the average is
@@ -22,8 +23,8 @@ Both describe the ``middle'', but they react differently to values far from the 
 towards it but hardly moves the median. So:
 
 \begin{itemize}
-  \item Use the \textbf{average} when the values are roughly symmetric (a bell shape), and when you
-    want to add things up (total = average $\times$ count).
+  \item Use the \textbf{average} when the values are roughly symmetric (a bell shape), or when you
+    need the total (total = average $\times$ count).
   \item Use the \textbf{median} when the values are lopsided (\textbf{skewed}), such as incomes,
     house prices, waiting times or bacterial counts, or when there are outliers you cannot
     remove.
@@ -54,8 +55,9 @@ marks from 20 to 100. The \textbf{spread} tells them apart.
     \]
     Its square, $s^2$, is the \textbf{variance}. Dividing by $n-1$ instead of $n$ (Bessel's
     correction) makes the sample variance an unbiased estimate of the variance of everything the
-    sample came from; simplydata always divides by $n-1$, as pandas and R do (NumPy divides by $n$
-    unless told otherwise).
+    sample came from. simplydata's summary words divide by $n-1$, as pandas and R do (NumPy divides by $n$
+    unless told otherwise). Two jobs divide by $n$: the patches of a grid (\code{grid.find\_each\_patch\_that}) and
+    the normal curve fitted to a histogram.
 \end{itemize}
 
 The SD goes with the average and the IQR with the median. For all the marks of the practice table:
@@ -131,8 +133,9 @@ inside (that would be about $\bar{x} \pm 2\,\mathrm{SD}$ for a bell shape).
 Even when the values themselves are skewed, the \emph{average} of many of them is close to
 bell-shaped; this is the \textbf{central limit theorem}. It is why tests on averages (t-tests,
 ANOVA) usually work well with 30 or more values per group, even for values that are not
-bell-shaped. With small groups of skewed values, rank-based tests are safer
-(\code{based\_on="ranks"}).
+bell-shaped. Very skewed values, such as bacterial counts, need more. With small groups of skewed values, a
+rank-based test (\code{based\_on="ranks"}) does not need a bell shape. It answers another question: whether the
+values of one group tend to be higher, not whether the averages differ.
 
 \ideachapter{Testing: real difference, or chance?}{ideas:testing}
 
@@ -148,7 +151,7 @@ guilty:
     hypothesis} ($H_0$). The \textbf{alternative hypothesis} ($H_1$) is that there is one.
   \item Work out how surprising your data would be if $H_0$ were true. The \textbf{p-value} is the
     probability of a difference at least as big as the one you saw, if there were really no
-    difference.
+    difference and everything else the test assumes were true.
   \item A small p-value means the data are hard to explain by chance alone. By custom, below
     $0.05$ is called \textbf{statistically significant}; that threshold is the
     \textbf{significance level} $\alpha$.
@@ -194,14 +197,14 @@ study with low power can only find large effects; plan the sample size before co
 
 Every test at $\alpha = 0.05$ carries a 5\,\% risk of a false alarm, and the risks add up: with 20
 tests on pure noise, you expect about one ``significant'' result. Correcting for
-\textbf{multiple comparisons} keeps the chance of \emph{any} false alarm at 5\,\%.
+\textbf{multiple comparisons} keeps the chance of \emph{any} false alarm at 5\,\% or less.
 \code{table.compare\_each\_pair\_of} uses \textbf{Holm's method}, which is never less powerful than the
-simpler Bonferroni correction (multiply each p-value by the number of tests). Decide which
+simpler Bonferroni correction (multiply each p-value by the number of tests; a result above 1 counts as 1). Decide which
 comparisons you will make before you look at the data.
 
 \unsection{Effect sizes: how big is the difference?}{ideas:effect-size}
 
-The p-value says how often a difference this big would turn up if there were truly none. The
+The p-value says how often a difference this big or bigger would turn up if there were truly none. The
 \textbf{effect size} answers ``how big is it?'',
 which is usually what matters. Report both, ideally with a confidence interval for the effect.
 
@@ -212,7 +215,7 @@ which is usually what matters. Report both, ideally with a confidence interval f
 \midrule
 Difference in averages & in the units of the data (``7.6 marks higher''): often the clearest & \code{compare\_averages\_of}, \code{compare\_each\_pair\_of}\\
 Cohen's $d$, Hedges' $g$ & the difference in standard deviations; $g$ corrects $d$ for small samples. Rough guide: 0.2 small, 0.5 medium, 0.8 large & \code{compare\_averages\_of} (2 groups), \code{compare\_average\_to}, \code{compare\_before\_and\_after} ($d_z$)\\
-Omega-squared $\omega^2$ & the share of all the differences that the groups explain (0 to 1) & \code{compare\_averages\_of} (3+ groups)\\
+Omega-squared $\omega^2$ & the share of all the differences that the groups explain (about 0 to 1; a little below 0 means that the groups explain nothing) & \code{compare\_averages\_of} (3+ groups)\\
 Cramér's $V$ & how strongly two categories are linked, 0 (none) to 1 & \code{compare\_counts\_of}\\
 Correlation $r$ & how closely two columns go up and down together, $-1$ to $1$ & \code{find\_correlation\_between}\\
 $R^2$ & the share of the differences in $y$ that a line or curve explains & \code{fit\_line}, \code{fit\_formula}\\
@@ -228,7 +231,8 @@ difference in survival can be important, and a ``large'' one in a lab assay may 
 \unsection{Correlation}{ideas:correlation}
 
 A \textbf{correlation} measures how closely two columns of numbers go up and down together, from
-$-1$ (one always goes down when the other goes up) through $0$ (no straight-line link) to $1$.
+$-1$ (all the dots on one straight line that goes down) through $0$ (no straight-line link) to $1$ (all the dots
+on one straight line that goes up).
 
 \begin{itemize}
   \item \textbf{Pearson's $r$} (the usual one) measures a \emph{straight-line} link. It is
@@ -267,8 +271,8 @@ causes the other.''
 \textbf{Linear regression} finds the straight line $y = a + b\,x$ that goes as close as possible to
 the dots, by making the sum of the squared vertical distances from the dots to the line as small as
 possible (\textbf{least squares}). The \textbf{slope} $b$ says how much $y$ changes for each 1 more
-of $x$; its p-value tests whether the slope could be 0, and its confidence interval gives a range of
-plausible slopes. $R^2$ says how much of the differences in $y$ the line explains.
+of $x$. Its p-value says how often a slope at least this far from 0 would turn up if the true slope were 0, and its
+confidence interval gives a range of plausible slopes. $R^2$ says how much of the differences in $y$ the line explains.
 \code{table.fit\_line(x="hours", y="marks")} prints all of these;
 \code{chart.fit\_line()} draws the line.
 
@@ -304,12 +308,14 @@ column for what was measured (\code{marks}) and columns that say which child and
 
 \begin{itemize}
   \item \textbf{Long tables} suit charts, groups and tests: \code{chart.draw\_bars(x="subject", y="marks")}
-    and \code{compare\_averages\_of("marks", for\_each\_group\_in="subject")} need the subject as a column.
+    needs the subject as a column, and so does
+    \code{compare\_averages\_of("marks", for\_each\_group\_in="subject", matched\_by="name")}. Every child has a
+    mark in every subject, so \code{matched\_by="name"} says which rows belong to the same child.
   \item \textbf{Wide tables} suit sums across columns (a total per child) and paired tests
     (\code{compare\_before\_and\_after("Maths", "Science")}), and are how people often type data into
     a spreadsheet.
-  \item \code{table.turn\_columns\_into\_rows} makes a wide table long (in pandas: \code{melt}; in R:
-    \code{pivot\_longer}); \code{table.turn\_rows\_into\_columns} makes a long table wide (\code{pivot}).
+  \item \code{table.gather\_into\_rows} makes a wide table long (in pandas: \code{melt}; in R:
+    \code{pivot\_longer}); \code{table.spread\_into\_columns} makes a long table wide (\code{pivot}).
 \end{itemize}
 
 \unsection{Missing values and imputation}{ideas:missing}
@@ -380,7 +386,8 @@ Does the data follow a formula (growth, decay, saturation)? & \code{fit\_formula
     the spreads are equal. An expert can still choose: \code{test\_method="student"} or \code{test\_method="anova"}.
   \item \textbf{Paired or not?} If each row of one measurement belongs to a row of the other (the same
     child, the same site), the test must be paired: \code{compare\_before\_and\_after}. Treating paired
-    data as independent groups throws away information.
+    data as independent groups throws away information. When one person has several rows of a long table (a mark in
+    each subject), first keep one subject, or say \code{matched\_by="name"}.
   \item \textbf{Counts, not percentages.} \code{compare\_counts\_of} needs the rows themselves (one row per
     observation), not percentages worked out by hand.
   \item \textbf{One test per question.} Decide the question and the test before looking at the
@@ -401,6 +408,7 @@ A good results sentence lets a reader check your work. Give:
   \item in figure captions, what the bars or bands show (SD, SE or 95\,\% CI) and $n$.
 \end{enumerate}
 
-For example: ``Class~A scored on average 13.2 marks more than class~C (Welch's $t$-test with Holm's
-correction, $p = 0.023$; $n = 18$ per class).'' simplydata's printed answers name each test, and
+For example: ``Pupils who did not pass slept 7.719 hours on average (SD 0.876, $n = 89$) and pupils who passed
+8.204 hours (SD 0.957, $n = 72$): 0.485 hours less (95\,\% CI 0.196 to 0.774; Welch's $t$-test, $p = 0.001$).'' Count each person once: a child with three marks
+is one child, not three. simplydata's printed answers name each test, and
 \code{table.show\_steps()} lists every change you made to the table, in order, for your methods.

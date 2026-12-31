@@ -13,7 +13,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError
-from .stat_tests import _label, _list_words
+from .stat_tests import _label, _labels_apart, _list_words
 from .summaries import _p_sentence
 
 AF_SHOW = "attributable fractions"
@@ -66,8 +66,9 @@ def attributable_rows(counts, ref, level, what, group_column):
     found = attributable(counts[exposed], counts[ref], level)
     af, paf, rr = found["af"], found["paf"], found["rr"]
     method = ('R epiR::epi.2by2(method = "cohort.count"); the interval among the exposed as epiR gives it for one '
-              'table, from the score interval of the risk ratio; no interval in the population (epiR pairs the ends '
-              'of the exact intervals of the two risks, which is not a valid interval)')
+              'table, from the score interval of the risk ratio; no interval in the population (epiR 3.0.3 '
+              'makes it from the ends of the exact intervals of the two risks; no proof that this keeps its level is '
+              'known to us)')
     rows = []
     if not math.isnan(rr[0]) and rr[0] < 1:
         # fewer events among the exposed: the preventable fraction, epiR's attributable fraction with the roles swapped
@@ -154,14 +155,14 @@ def _cells(table, step, events, time, for_each, band_column, example):
     for c in (events, time):
         if not table._frame.schema[c].is_numeric():
             raise SimplydataError(f'{step}() needs numbers in "{c}".\nFor example, {example}')
-    kept = table._two_columns_frame(step, names, example)
+    kept = table._two_columns_frame(step, names, example, groups=for_each)
     ev = kept[events].to_numpy().astype(float)
     tm = kept[time].to_numpy().astype(float)
     if (ev < 0).any() or (ev != np.round(ev)).any():
         raise SimplydataError(f'"{events}" should hold counts of events: whole numbers of 0 or more.')
     if (tm < 0).any():
         raise SimplydataError(f'"{time}" should hold times of 0 or more (such as person-years).')
-    band_of = np.array([_label(b) for b in kept[band_column].to_list()], dtype=object)
+    band_of = np.array(_labels_apart(band_column, kept[band_column].to_list()), dtype=object)
     group_of = (np.array([_label(g) for g in kept[for_each].to_list()], dtype=object) if for_each is not None
                 else np.array(["all rows"] * len(ev), dtype=object))
     order = sorted(set(kept[band_column].to_list()), key=lambda k: (str(type(k)), k))

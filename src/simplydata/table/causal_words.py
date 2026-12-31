@@ -16,7 +16,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
-from .stat_tests import _label, _list_words
+from .stat_tests import _label, _labels_apart, _list_words
 from .summaries import _p_sentence
 
 EXACT = "matching on same values"  # book gaps, batch E3 (AD02): R MatchIt method = "exact"
@@ -91,7 +91,9 @@ class CausalWords:
         table = sdata.get_example("job_training")
         table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race",
         "married", "nodegree", "re74", "re75"])
-        In observational data the groups often differ before anything happens (older, sicker ...). This word
+        In observational data the groups often differ before anything happens (older, sicker ...). Only the
+        columns named in allowing_for= are made alike: a difference between the groups that was not measured, or
+        not named, can still explain the result. This word
         first models each row's chance of being in a group from the columns of allowing_for= (the propensity
         score, R glm), then makes the groups alike in those columns and compares the column:
         test_method="weighting" (the default) weights each row by 1 divided by its chance of being in its own
@@ -247,7 +249,7 @@ class CausalWords:
             if self._frame.schema[name].is_numeric():
                 columns[key] = np.asarray(kept[name].to_list(), dtype=float)
             else:
-                columns[key] = np.array([_label(v) for v in kept[name].to_list()], dtype=object)
+                columns[key] = np.array(_labels_apart(name, kept[name].to_list()), dtype=object)
         exact_columns = allowing if test_method == EXACT else exact_on
         for name in exact_columns:  # same values must mean the same values: few numbers, labels that stay apart
             raw = kept[name].to_list()

@@ -24,6 +24,8 @@ START = """
 """
 
 
+RAW_READS = ("The row totals of the resistome differ much, so measure=\"aitchison\" suits it better; this box shows the "
+             "word's default.")
 PLANTS = ('["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", '
           '"yarrow"]')
 # the plants of the meadow plots: real amounts, so Bray-Curtis on raw counts suits them (ANOSIM and SIMPER; the read
@@ -180,38 +182,41 @@ ENTRIES = [
     ),
     Entry(
         word="draw_richness_curves",
-        data="resistome",
-        ours=_ours("""
-            chart = table.start_chart()
-            chart.draw_richness_curves(columns=genes)
-        """),
+        data="meadow",
+        ours=f"""
+            chart = sdata.chart(sdata.get_example("meadow"))
+            chart.draw_richness_curves(columns={PLANTS},
+                                       colour="grazed")
+        """,
         code={
             "R": """
-                # draw_richness_curves(columns=genes)
+                # draw_richness_curves(columns=..., colour="grazed"); x: the counts of the 10 plants, a row for each plot
                 rownames(x) <- seq_len(nrow(x)); colnames(x) <- seq_len(ncol(x))
                 step <- max(1, floor(min(rowSums(x)) / 50))                 # (1)
                 r <- vegan::rarecurve(x, step = step, tidy = TRUE)          # (2)
-                list(row = as.integer(r$Site), at = r$Sample, richness = r$Species)
+                list(row = as.integer(r$Site), at = r$Sample, richness = r$Species, grazed = grazed == "yes")
             """,
             "matplotlib": """
                 import matplotlib.pyplot as plt
                 fig, ax = plt.subplots()
+                colours = ["#E69F00", "#0072B2"]  # not grazed, grazed
                 for i in range(1, int(row.max()) + 1):
-                    ax.plot(at[row == i], richness[row == i])
+                    ax.plot(at[row == i], richness[row == i], color=colours[int(grazed[i - 1])])
                 ax.axvline(min(at[row == i].max() for i in range(1, int(row.max()) + 1)), linestyle=":")  # (3)
                 ax.set_xlabel("Total count (reads, individuals)")
                 ax.set_ylabel("Expected kinds present (richness)")
             """,
         },
-        r_inputs=RESISTOME, r_packages=("vegan",), compare="chart", check=("lines", "labels"), tolerance=1e-9,
+        r_inputs=MEADOW, r_packages=("vegan",),
+        compare="chart", check=("lines", "labels"), tolerance=1e-9,
         choices=("about 50 points on the shortest curve: the step is a 50th of the smallest row total.",
                  "the curves are vegan's own (rarecurve with tidy = TRUE): the expected richness of vegan::rarefy at "
                  "each step, up to each row's total.",
                  "a dotted line at the smallest row total: richness can be compared at or below it."),
         python_note="Python has no rarefaction curve in SciPy or statsmodels, so the numbers come from R vegan; "
                     "matplotlib draws them.",
-        also="simplydata also refuses normalised values, colours the curves by a group column (colour=) and writes the "
-             "rows' names at the ends (names=).",
+        also="simplydata also refuses normalised values, names the colours in a legend and writes the rows' names "
+             "at the ends (names=).",
     ),
     # ------------------------------------------------------------------ log ratios
     Entry(
@@ -348,7 +353,7 @@ ENTRIES = [
                  "the same answer on every computer."),
         python_note="scikit-bio has pcoa, but it is not a simplydata dependency, so the numbers come from R.",
         also="simplydata also gives each axis's share of the positive eigenvalues (cmdscale's GOF), how many "
-             "eigenvalues are negative, and what vegan and ape report instead.",
+             "eigenvalues are negative, and what vegan and ape report instead. " + RAW_READS,
     ),
     Entry(
         word="table.add_principal_coordinates", option='measure="aitchison"',
@@ -403,7 +408,7 @@ ENTRIES = [
                  "the adjusted R squared first (Peres-Neto et al. 2006): the unadjusted one grows with every column.",
                  "999 permutations after set.seed(1)."),
         python_note="Python has no constrained ordination in SciPy or statsmodels, so the numbers come from R vegan.",
-        also=TESTS_ALSO,
+        also=TESTS_ALSO + " " + RAW_READS,
     ),
     Entry(
         word="table.explain_profiles_of", option='measure="hellinger"',
@@ -720,22 +725,23 @@ ENTRIES = [
     ),
     Entry(
         word="draw_cluster_tree",
-        data="resistome",
-        ours=_ours("""
-            chart = table.start_chart()
-            chart.draw_cluster_tree(columns=genes, measure="bray-curtis", names="sample")
-        """),
+        data="meadow",
+        ours=f"""
+            chart = sdata.chart(sdata.get_example("meadow"))
+            chart.draw_cluster_tree(columns={PLANTS},
+                                    measure="bray-curtis", names="plot")
+        """,
         code={
             "SciPy": """
-                # draw_cluster_tree(columns=genes, measure="bray-curtis", names="sample")
+                # draw_cluster_tree(columns=[the plants], measure="bray-curtis", names="plot")
                 import matplotlib.pyplot as plt
                 from scipy.cluster import hierarchy
                 from scipy.spatial.distance import pdist
                 import pandas as pd
-                df = pd.read_csv("resistome.csv")
-                x = df.iloc[:, 5:].to_numpy(dtype=float)
+                df = pd.read_csv("meadow.csv")
+                x = df.loc[:, "clover":"yarrow"].to_numpy(dtype=float)
                 tree = hierarchy.linkage(pdist(x, "braycurtis"), method="average")  # (1)
-                found = hierarchy.dendrogram(tree, labels=list(df["sample"]), no_plot=True)
+                found = hierarchy.dendrogram(tree, labels=list(df["plot"]), no_plot=True)
                 fig, ax = plt.subplots()
                 for xs, ys in zip(found["icoord"], found["dcoord"]):
                     ax.plot(xs, ys)

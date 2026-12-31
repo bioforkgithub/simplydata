@@ -146,7 +146,7 @@ class ImageWords:
         with axes=. ends= says what happens at the edges, with SciPy's own names for its modes: "empty" (the moving
         average's default: the edges without a full window are left empty, as numbers.smooth), "reflect" (the
         gaussian's and median's default: the edge number is repeated, d c b a | a b c d) or "mirror" (it is not:
-        d c b | a b c d). More ways (families for 100 %, plan 2.9), each over a square window= of cells: "biggest"
+        d c b | a b c d). More ways, each over a square window= of cells: "biggest"
         and "smallest" (SciPy ndimage.maximum_filter and minimum_filter; maximum_filter1d and minimum_filter1d
         along one direction), "percentile" with percentile=90 (percentile_filter), "rank" with rank=0 (the cell
         that comes at that place when the window is sorted, from 0 as SciPy counts, -1 the biggest; rank_filter), "summary" with summary="range"
@@ -397,6 +397,9 @@ class ImageWords:
         grey_dilation, grey_erosion, grey_opening, grey_closing, white_tophat, black_tophat,
         morphological_gradient and morphological_laplace, with the neighbours from generate_binary_structure grown
         by iterate_structure. As MATLAB imdilate, imerode, imopen, imclose, imfill. Undo with grid.undo().
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list.
         """
         from scipy import ndimage
 
@@ -515,6 +518,9 @@ class ImageWords:
         width] gives the distances in your units when the cells are not squares of size 1 (straight line and
         brute force). A yes or no grid needs no condition: the yes cells are the targets. As MATLAB bwdist, R
         EBImage::distmap. Nothing changes in the grid.
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list.
         """
         from scipy import ndimage
 
@@ -714,6 +720,7 @@ class ImageWords:
         faster; SciPy signal.sepfir2d, with the edge numbers repeated, d c b a | a b c d as SciPy mode "reflect",
         and its size kept). Undo with
         grid.undo().
+        other= is the small grid of weights, the first thing in the brackets.
         """
         from scipy import signal
 

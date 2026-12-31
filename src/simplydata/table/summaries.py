@@ -94,10 +94,11 @@ def _observed(native):
 
 def _value_counts_by(frame, groups, columns):
     """count_each(for_each_group_in=): each value (or combination) and its "count" within each group, the groups
-    sorted (an empty group last), biggest count first within a group and ties in the order they first appear, empty
-    cells a value of their own, from the table's own engine: pandas groupby(dropna=False)[column].value_counts(
-    dropna=False), or Polars group_by(maintain_order=True).len() then sort by the groups and the count
-    (maintain_order=True), which gives the same order."""
+    sorted (an empty group last), biggest count first within a group, empty cells a value of their own, from the
+    table's own engine: pandas groupby(dropna=False)[column].value_counts(dropna=False), or Polars
+    group_by(maintain_order=True).len() then sort by the groups and the count (maintain_order=True). Polars keeps
+    equal counts in the order they first appear; pandas does not promise that, and with many groups the two can order
+    equal counts differently. The rows and the counts are the same."""
     native = frame.to_native()
     if frame.implementation.is_polars():
         native = (_calendar_first(native, columns).group_by([*groups, *columns], maintain_order=True).len("count")
@@ -105,8 +106,12 @@ def _value_counts_by(frame, groups, columns):
                         maintain_order=True))
     else:
         picked = columns[0] if len(columns) == 1 else columns
-        native = _observed(native.groupby(groups, dropna=False, sort=True, observed=True)[picked]
-                           .value_counts(dropna=False).reset_index())
+        try:
+            native = _observed(native.groupby(groups, dropna=False, sort=True, observed=True)[picked]
+                               .value_counts(dropna=False).reset_index())
+        except TypeError:  # groups of numbers and text have no order
+            _stop_without_order(frame, groups)
+            raise
     return nw.from_native(native, eager_only=True)
 
 
@@ -393,7 +398,8 @@ GROUPS_IN_SENTENCE = 8  # a sentence lists at most this many groups; the table h
 
 
 def _say_number(value) -> str:
-    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need)."""
+    """A number for a sentence: 61, 61.24, 0.0042 (never more digits than people need). A number that is not whole is
+    not written as a whole one: 1.995 stays 1.995, not 2 (a difference after the 6th decimal is not shown)."""
     value = _plain(value)
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return "empty"
@@ -404,7 +410,12 @@ def _say_number(value) -> str:
     if isinstance(value, int):
         return str(value)
     if abs(value) >= 0.01:
-        return f"{round(value, 2):g}" if abs(value) < 1e6 else f"{value:.4g}"
+        if abs(value) >= 1e6:
+            return f"{value:.4g}"
+        text = f"{round(value, 2):g}"
+        if "." not in text:  # rounding hid the decimals
+            text = next((str(r) for r in (round(value, places) for places in range(2, 7)) if not r.is_integer()), text)
+        return text
     return f"{value:.2g}"
 
 
@@ -464,6 +475,44 @@ def _say_percent(value) -> str:
     return f"{float(value):.1f} %"
 
 
+def _too_big_totals(frame, columns, groups=()) -> bool:
+    """A note when a total of whole numbers does not fit the whole numbers of the engine: pandas and Polars then go
+    round to the other end (three times 2**62 gives a number below 0) and say nothing; R sum() gives a decimal. Gives
+    back whether it said so."""
+    said = False
+    for column in columns:
+        if not frame.schema[column].is_integer():
+            continue
+        plain, exact = "simplydata whole total", "simplydata decimal total"  # names no group column has
+        found = frame.select(*groups, nw.col(column).alias(plain), nw.col(column).cast(nw.Float64).alias(exact))
+        totals = (nw.col(plain).sum(), nw.col(exact).sum())
+        found = found.group_by(list(groups), drop_null_keys=False).agg(*totals) if groups else found.select(*totals)
+        wrong = [d for t, d in zip(found[plain].to_list(), found[exact].to_list())
+                 if t is not None and abs(t - d) > 2 ** 31]  # going round moves a total by 2**32 or more
+        if wrong:
+            _say_too_big(frame, column, "total", max(wrong, key=abs), len(wrong))
+            said = True
+    return said
+
+
+def _say_too_big(frame, column, what, true, count) -> None:
+    engine = "Polars" if frame.implementation.is_polars() else "pandas"
+    more = "" if count == 1 else f" ({count} of the {what}s are wrong in this way)"
+    print(f'Note: do not use this {what} of "{column}": the true {what}, about {true:.3g}, is too big '
+          f"for the whole numbers of the column, and {engine} itself then gives a wrong number{more}. Turn the "
+          f'column into decimals first: table.add_column("{column}", "`{column}` * 1.0")')
+
+
+def _too_big_running(frame, column, name, in_decimals, what) -> None:
+    """The same note for a column of running totals or products; in_decimals: the running values from decimals."""
+    if not frame.schema[name].is_integer():
+        return
+    true = in_decimals.cast(nw.Float64)
+    wrong = true.filter(((frame[name].cast(nw.Float64) - true).abs() > 2 ** 31).fill_null(False))
+    if len(wrong):
+        _say_too_big(frame, column, f"running {what}", max(wrong.to_list(), key=abs), len(wrong))
+
+
 def _order(value):
     """Sort key for group names: numbers, then everything else, then empty last."""
     if _missing(value):
@@ -483,6 +532,25 @@ def _order_of(dtype):
     return lambda value: (2, "", 0) if _missing(value) else (1, "", place[value])
 
 
+def _in_group_order(result, groups):
+    """The rows sorted by the groups; numbers and text in one pandas column have no order (a raw TypeError)."""
+    try:
+        return result.sort(groups, nulls_last=True)
+    except TypeError:
+        _stop_without_order(result, groups)
+        raise
+
+
+def _stop_without_order(frame, groups):
+    """Stops with advice when a group column of a pandas table holds more than one kind of value."""
+    from ._safe_save import mixed_columns, mixed_words
+
+    if frame.implementation.is_polars():
+        return
+    for name in mixed_columns(frame.to_native(), groups):
+        raise SimplydataError(f"The groups cannot be put in order: {mixed_words(name)}") from None
+
+
 def _key(row) -> tuple:
     """A row of group values as a dictionary key: empty values all become None."""
     return tuple(None if _missing(v) else _plain(_as_datetime(v)) for v in row)
@@ -493,8 +561,12 @@ def _say_groups(frame, groups: list[str], column: str, periods=None, say=None) -
     periods = periods or {}
     say = say or _say_number
     rows = frame.select(*groups, column).rows()
-    items = [" / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1])) + " " + say(row[-1])
-             for row in rows[:GROUPS_IN_SENTENCE]]
+    items = []
+    for row in rows[:GROUPS_IN_SENTENCE]:
+        label = " / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row[:-1]))
+        # a group named by a number does not run into its value: "2: 7", not "2 7"
+        number = isinstance(row[-2], (int, float, np.number)) and label[-1:].isdigit()
+        items.append(f"{label}{':' if number else ''} {say(row[-1])}")
     text = ", ".join(items)
     if len(rows) > GROUPS_IN_SENTENCE:
         text += f" ... and {len(rows) - GROUPS_IN_SENTENCE} more (the new table has them all)"
@@ -1270,6 +1342,9 @@ class SummaryWords:
             elif dtype.is_temporal():
                 what = "dates or times"
             else:
+                from ..numbers._base import stop_if_too_big
+
+                stop_if_too_big(name, self._frame[name].to_list())
                 what = "no numbers"
             numbers = [c for c, d in schema.items() if d.is_numeric()]
             hint = f"Columns with numbers: {', '.join(numbers)}" if numbers else "This table has no columns of numbers."
@@ -1310,7 +1385,11 @@ class SummaryWords:
             print(f"Note: empty cells were skipped: {parts}.")
 
     def _grouped(self, frame, groups: list[str], exprs):
-        result = frame.group_by(groups, drop_null_keys=False).agg(*exprs).sort(groups, nulls_last=True)
+        from .stat_tests import _same_label_note
+
+        result = frame.group_by(groups, drop_null_keys=False).agg(*exprs)
+        result = _in_group_order(result, groups)
+        _same_label_note(result, groups)
         return self._new_table(nw.maybe_reset_index(result))
 
     def _periods(self, step: str, frame, groups, every):
@@ -1390,7 +1469,10 @@ class SummaryWords:
         (group_by().agg()), not from the cells, so the total average is the average of all the rows. Unlike pandas,
         rows with an empty group or across= value stay in the table (as "(empty)") and so count in the totals;
         pandas leaves them out of the table and its margins."""
+        from .stat_tests import _same_label_note
+
         long = frame.group_by([*groups, across], drop_null_keys=False).agg(expr.alias("__value"))
+        _same_label_note(long, [*groups, across])
         rows = _on_one_clock(long.select(*groups, across, "__value"), len(groups), across)
         row_order = [_order_of(frame.schema[g]) for g in groups]
         row_keys = sorted({_key(r[:-2]) for r in rows}, key=lambda k: tuple(o(v) for o, v in zip(row_order, k)))
@@ -1484,6 +1566,10 @@ class SummaryWords:
             self._say_cross(result, groups, labels, periods=periods)
             _period_note(periods)
             _default_note(step)
+            if step == "find_total_of":
+                for by in ([groups + [across], groups, [across], []] if with_totals else [groups + [across]]):
+                    if _too_big_totals(frame, columns, by):
+                        break
             return result
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
@@ -1496,6 +1582,8 @@ class SummaryWords:
                                                     counts))  # each from its own column: no pandas row upcast
             print(sentence[0].upper() + sentence[1:] + ".")
             _default_note(step)
+            if step == "find_total_of":
+                _too_big_totals(frame, columns)
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
@@ -1513,6 +1601,8 @@ class SummaryWords:
                   f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
         _default_note(step)
+        if step == "find_total_of":
+            _too_big_totals(frame, columns, groups)
         return result
 
     def _weighted(self, step, column, weights, for_each, every, across, interval, kind="frequency"):
@@ -1540,6 +1630,9 @@ class SummaryWords:
         if left_out:
             print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" or '
                   f'"{weights}" {"was" if left_out == 1 else "were"} skipped.')
+        from .stat_tests import _same_label_note
+
+        _same_label_note(both, groups)
         values = self._group_arrays(both, groups, column)
         weight_values = self._group_arrays(both, groups, weights)
         found = {}
@@ -1596,6 +1689,9 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, [column]) if for_each is not None else []
         frame = self._number_frame(step, [column])
         self._note_empty(frame, [column])
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, groups)
         arrays = self._group_arrays(frame, groups, column)
         kind = {"find_average_of": "average", "find_median_of": "median", "find_standard_deviation_of": "standard deviation",
                 "find_percentile_of": f"percentile {share * 100:g}" if share is not None else None}[step]
@@ -1651,7 +1747,8 @@ class SummaryWords:
             if not (math.isnan(low) or math.isnan(high)):
                 ends = f"{_say_number(low)} to {_say_number(high)}"
             elif math.isnan(low) and math.isnan(high):
-                ends = "too few values for an interval"
+                ends = ("no interval: the column holds an infinite value" if math.isinf(r[-4]) or (
+                    math.isnan(r[-4]) and r[-1]) else "too few values for an interval")
             elif math.isnan(high):
                 ends = f"at least {_say_number(low)}; too few values for an upper end"
             else:
@@ -1663,7 +1760,7 @@ class SummaryWords:
               f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
               f"{_holds_each(column, groups, said)}")
         print(f"Interval: {how}.")
-        if any(math.isnan(r[-3]) or math.isnan(r[-2]) for r in rows):
+        if any((math.isnan(r[-3]) or math.isnan(r[-2])) and (math.isfinite(r[-4]) or not r[-1]) for r in rows):
             print("Note: an end of the interval is empty where there are too few values to reach that level.")
         return table
 
@@ -1689,7 +1786,7 @@ class SummaryWords:
         about 256 MB (the same draws, so the same interval), so a big table does not fill the memory;
         above 50,000 values a note says BCa takes long (it works the summary out once more for each
         value left out). Gives back one row per group: the summary, the interval and the count.
-        test_method="bayesian" (families for 100 %) gives the Bayesian credible interval of the "average",
+        test_method="bayesian" gives the Bayesian credible interval of the "average",
         "variance" or "standard deviation" with the usual uninformative prior (SciPy bayes_mvs, Oliphant 2006): no
         resampling, the interval comes from the t (average) or inverse gamma (variance) distribution of the values.
         """
@@ -1730,6 +1827,9 @@ class SummaryWords:
                                                         BOOTSTRAP_KINDS[test_method], resamples, with_seed, vectorized=False)
             notes.add(note)
             if math.isnan(low) or math.isnan(high):
+                from .stat_tests import _no_infinite
+
+                _no_infinite(column, x, "the resampled summaries have no interval")
                 notes.add(f'Note: the {test_method} interval could not be worked out for '
                           f'{" / ".join(_say_label(v) for v in key) or "the column"} (SciPy says the resampled '
                           'summaries take too few different values); try test_method="percentile bootstrap".')
@@ -1888,8 +1988,8 @@ class SummaryWords:
         "quarter" or "year" periods (a date with a time zone on its own clock, read by Polars on both
         engines: local clock times before 1970 follow the main world time-zone data (IANA), the same on
         every computer):
-        table.turn_into_dates("year")
         table = sdata.get_example("growth")
+        table.turn_into_dates("year")
         table.find_average_of("population", for_each_group_in="year", every="year")
         interval=95 adds the 95 % confidence interval of each average (the t interval, as R
         t.test()) and gives back a table with the average, the interval and the count.
@@ -1900,6 +2000,7 @@ class SummaryWords:
         with_totals=True adds a "(total)" row and column to a cross table: the average of all the rows
         of that group (or subject), as pandas pivot_table(aggfunc="mean", margins=True); rows with an
         empty group are kept, as "(empty)", and count in the totals (pandas leaves them out):
+        table = sdata.get_example("marks")
         table.find_average_of("marks", for_each_group_in="class", across="subject", with_totals=True)
         """
         from .places import direction_note
@@ -2161,6 +2262,9 @@ class SummaryWords:
         if left_out:
             print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" or '
                   f'"{weights}" {"was" if left_out == 1 else "were"} skipped.')
+        from .stat_tests import _same_label_note
+
+        _same_label_note(both, groups)
         values = self._group_arrays(both, groups, column)
         weight_values = self._group_arrays(both, groups, weights)
         all_weights = np.concatenate([np.asarray(v, dtype=float) for v in weight_values.values()] or [np.array([])])
@@ -2230,6 +2334,9 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, [column]) if for_each is not None else []
         frame = self._number_frame(step, [column])
         self._note_empty(frame, [column])
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, groups)
         arrays = self._group_arrays(frame, groups, column)
         values = {key: (float(np.percentile(x, number, method=rule)) if len(x) else math.nan)
                   for key, x in arrays.items()}
@@ -2258,7 +2365,7 @@ class SummaryWords:
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
         A list of columns (of one kind) gives one row per column (and group), a "column" column first after
-        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "age"]).
+        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "marks"]).
         """
         for_each_group_in, every = self._old_places(
             "find_most_common_of", column, extra, for_each_group_in=for_each_group_in, every=every)
@@ -2372,6 +2479,9 @@ class SummaryWords:
         empty = self._empty(column)
         n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
         frame, periods = self._periods(step, frame, groups or None, every)
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, [*groups, column])
         kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
         if n_empty:
             print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
@@ -2476,7 +2586,10 @@ class SummaryWords:
                                   f'column called "{clash[0]}". Rename it first.')
         if groups:
             return self._count_in_groups(columns, groups, in_percent)
+        from .stat_tests import _same_label_note
+
         result = _value_counts(self._frame, columns).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, columns)
         if in_percent:
             result = result.with_columns((nw.col("count") * 100.0 / max(len(self._frame), 1)).round(1).alias("percent"))
         names = ", ".join(f'"{c}"' for c in columns)
@@ -2488,7 +2601,10 @@ class SummaryWords:
         """count_each(for_each_group_in=): the counts within each group, the group columns first (as every grouped
         result); in_percent=True adds each value's percent of its group's rows, so each group adds up to 100 (pandas
         value_counts(normalize=True) within each group)."""
+        from .stat_tests import _same_label_note
+
         result = _value_counts_by(self._frame, groups, columns).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, [*groups, *columns])
         if in_percent:
             result = result.with_columns(
                 (nw.col("count") * 100.0 / nw.col("count").sum().over(*groups)).round(1).alias("percent"))
@@ -2566,8 +2682,11 @@ class SummaryWords:
             )
         if groups:
             return self._count_in_groups([column], groups, in_percent)
+        from .stat_tests import _same_label_note
+
         total = len(self._frame)
         result = _value_counts(self._frame, [column]).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, [column])
         if in_percent:
             result = result.with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
         kinds = len(result)
@@ -2757,16 +2876,19 @@ class SummaryWords:
         """What percent of the rows meet a condition, or each group's share.
 
         table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
         table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
-        With a condition (the same words as keep_rows_where: is_above, is_below, is_at_least, is_at_most,
+        One subject gives one row per child: each child is in the marks table three times, and an interval needs
+        rows that are independent. With a condition (the same words as
+        keep_rows_where: is_above, is_below, is_at_least, is_at_most,
         is_equal_to, is_not_equal_to, is_between, is_one_of, contains, starts_with, ends_with, is_empty):
         the percent of rows that meet it, out of the rows with a value in the column, with
         its 95 % confidence interval (Clopper-Pearson exact interval, as R binom.test).
-        Without a condition:
-        table.find_percent_of_rows_where(for_each_group_in="class")   each group's percent of all rows
+        Without a condition, each group's percent of all rows:
+        table.find_percent_of_rows_where(for_each_group_in="class")
+        and with a column of numbers, each group's share of the total of that column:
         table = sdata.get_example("fruit")
-        table.find_percent_of_rows_where("count", for_each_group_in="shop")   each group's share of the total of a
-        column
+        table.find_percent_of_rows_where("count", for_each_group_in="shop")
         Percents go from 0 to 100. Without for_each_group_in= you get one number; with it a new table.
         interval_by= chooses the 95 % interval of a percent: "exact" (Clopper-Pearson, the default, as R
         binom.test()), "wilson" (Wilson score) or "agresti-coull"; the last two from statsmodels
@@ -2774,6 +2896,7 @@ class SummaryWords:
         Under a survey design (table.use_survey_design) a condition gives the population percent with
         survey's logit interval (R survey::svyciprop).
         capitals_matter=False makes the text words find "maths", "Maths" and "MATHS" alike:
+        table = sdata.get_example("marks")
         table.find_percent_of_rows_where("subject", is_equal_to="maths", capitals_matter=False)
         interval=90 gives 90 % intervals instead of 95 %, as on find_average_of(interval=).
         A list of columns with a condition gives one row per column (and group), a "column" column first after
@@ -2961,6 +3084,7 @@ class SummaryWords:
         print(f'Share of the total of "{column}" ({_say_number(grand)}) for each {_each(groups, periods)}: '
               f"{_say_groups(result._frame, groups, 'percent', periods, _say_percent)}.")
         _period_note(periods)
+        _too_big_totals(frame, [column])
         return result
 
     # ------------------------------------------------------------------ several measures at once
@@ -3074,6 +3198,7 @@ class SummaryWords:
         table = sdata.get_example("marks")
         table.find_summary_of("marks", for_each_group_in="class", show=["average", "standard deviation", "count"])
         Several columns: table.find_summary_of(["marks", "hours"]).
+
         show= takes any of: "count" (numbers, empty cells left out), "average", "median",
         "total", "smallest", "biggest", "standard deviation" (sample, n - 1), "variance"
         (sample, n - 1), "standard error" (of the average), "confidence interval" (95 % t
@@ -3093,21 +3218,26 @@ class SummaryWords:
         (the first and last filled value, in the order of the rows: sort first with sort_by, as
         pandas groupby().first() / last() and Polars first() / last()). With every="month",
         show=["first", "biggest", "smallest", "last"] gives each month's open, high, low and close.
+
         Without show=: count, average, standard deviation, smallest, median,
         biggest. A measure of your own also works: a function that gets one group's
         numbers (a NumPy array) and gives back one number, show=["average", my_measure].
         The new table has one row for each column (and each group), so it can be saved
         or charted. every= groups a date column in for_each_group_in= by "week", "month", "year" ...
+
         "product" multiplies the values together (pandas prod(), Polars product()) and "entropy" is the Shannon
         entropy of the values as shares of their total, natural log (SciPy entropy, Polars entropy()).
+
         show=["joined text"] joins the text of each group into one cell, "; " between them (separator= for
         another), the mirror of split_into_rows (pandas groupby().agg("; ".join), Polars str.join):
           table.find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
+
         Different measures for different columns, one row for each group (pandas named aggregation, Polars
         group_by().agg()): show= a dict of column: measures, and leave out the column:
           table.find_summary_of(show={"marks": ["average", "count"], "hours": ["total"]}, for_each_group_in="class")
         The columns of that table are called "marks average", "marks count" and "hours total".
-        More scipy.stats measures (families for 100 %): "geometric standard deviation" (gstd), "power mean 3"
+
+        More scipy.stats measures: "geometric standard deviation" (gstd), "power mean 3"
         (pmean), "cumulant 2" and "cumulant variance 2" (kstat, kstatvar), "l-moment 2" (lmoment), "l-skewness"
         and "l-kurtosis" (the L-moment ratios, as R lmom::samlmu), "central moment 3"
         (moment, divided by n), "expectile 90" (expectile), "average between 40 and 80" and the same for "standard
@@ -3117,8 +3247,10 @@ class SummaryWords:
         circvar), "differential entropy" (in nats), "percentile rank 70" (the percent at which the usual percentile
         rule gives 70, the inverse of "percentile 90": estimated_cdf), "percent at or below 70" (percentileofscore)
         and "sigma-clipped average" (sigmaclip). Each of these prints one line with its method.
+
         "huber scale" is Huber's proposal 2 scale, a spread that gives values far out less weight (statsmodels
         robust.scale.huber(), as R MASS::hubers()$s).
+
         in_bins_of= cuts a column of numbers into bins and summarises each bin (SciPy binned_statistic):
           table.find_summary_of("marks", show=["average", "count"], in_bins_of={"hours": 2})
         {"hours": 2} makes bins 2 wide, starting at a multiple of 2; {"hours": [0, 5, 10, 20]} gives the edges.
@@ -3204,7 +3336,7 @@ class SummaryWords:
                        "q3": col.quantile(0.75, interpolation="linear"), "empty": nw.col(f"__empty {i}").sum()}
             exprs = [e.alias(f"__{k}") for k, e in raw.items()]
             if groups:
-                agg = frame.group_by(groups, drop_null_keys=False).agg(*exprs).sort(groups, nulls_last=True)
+                agg = _in_group_order(frame.group_by(groups, drop_null_keys=False).agg(*exprs), groups)
             else:
                 agg = frame.select(*exprs)
             own_values = self._own_measures(frame, groups, c, own, own_names) if own else {}
@@ -3246,6 +3378,8 @@ class SummaryWords:
         table = self._new_table(result)
         self._note_empty(frame, columns)
         self._say_summary(table, columns, groups, out_names, periods)
+        if "total" in names:
+            _too_big_totals(frame, columns, groups)
         for line in dict.fromkeys(_method_line(n) for n in out_names if isinstance(n, str)):
             if line:
                 print(line)
@@ -3287,8 +3421,11 @@ class SummaryWords:
         self._need_columns(*columns)
         frame, periods = self._periods(step, self._frame, groups or None, every)
         from ._base import polars_text
+        from ._safe_save import stop_if_mixed
 
-        polars = frame.to_polars()
+        needed = frame.select(*dict.fromkeys([*groups, *columns]))
+        stop_if_mixed(needed)
+        polars = needed.to_polars()
         polars = polars.with_columns(polars_text(polars[c]).alias(c) for c in columns)  # dates as 2026-03-01
         parts = []
         for c in columns:
@@ -3333,9 +3470,9 @@ class SummaryWords:
             raise SimplydataError('show= as a dict gives each column its measures: show={"marks": ["average", '
                                   '"count"], "hours": ["total"]}.')
         groups = _as_list(step, "for_each_group_in=", for_each_group_in) if for_each_group_in is not None else []
-        result, periods = None, {}
+        result, periods, printed = None, {}, io.StringIO()
         for name, measures in show.items():
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(printed):
                 part = self.find_summary_of(name, show=measures, for_each_group_in=for_each_group_in, every=every,
                                             separator=separator)._frame
             if every is not None:
@@ -3362,6 +3499,9 @@ class SummaryWords:
             print(("  " + label + ": " if label else "  ") + items)
         if len(result) > SUMMARY_LINES:
             print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        for line in printed.getvalue().splitlines():
+            if line.startswith("Note: do not use this total"):
+                print(line)
         return table
 
     def _ends_in_own_kind(self, result, data, columns, ends):
@@ -3475,7 +3615,8 @@ class SummaryWords:
                 if name == "average 95 % CI low":
                     items.append(f"95 % CI {_say_number(row[name])} to {_say_number(row['average 95 % CI high'])}")
                 else:
-                    items.append(f"{name} {_say_number(row[name])}")
+                    # "central moment 2 = 8.75": a name that ends in a number does not run into the value
+                    items.append(f"{name}{' =' if name[-1:].isdigit() else ''} {_say_number(row[name])}")
             start = "  " + " / ".join(label) + ": " if label else "  "
             print(start + ", ".join(items))
         if len(rows) > SUMMARY_LINES:
@@ -3528,16 +3669,42 @@ class SummaryWords:
         table.find_correlation_between("hours", "marks")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
-        test_method="pearson" (a straight-line link, the usual one), "spearman" (uses ranks,
+
+        With two columns it gives back the number r and prints the strength in words, with the p-value
+        from SciPy; rows with an empty cell in either column are skipped. With three or more columns
+        it gives back a correlation table (as pandas .corr()), and prints the strongest pairs:
+        table.find_correlation_between("hours", "marks", "height")
+        Each pair uses the rows where both columns have a number. show="p-value" gives the
+        table of p-values instead, and show="each pair" one row per pair (r, p-value,
+        rows), ready for add_adjusted_p_value_column(): testing many pairs makes a chance
+        finding more likely. for_each_group_in="class" (two columns) gives one row per group, the group column
+        first, then the columns of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R
+        cor.test() on each group); a group with too few rows is left out with a note.
+        Strength words for the size of r: below 0.2 very weak, from 0.2 weak, from 0.4
+        medium, from 0.6 strong, from 0.8 very strong (after Evans 1996).
+        The p-value is said as how often a link this strong or stronger would turn up in studies
+        like this one if there were truly no link ("about 3 of 100 studies", p = 0.031).
+        A correlation does not show that one thing causes the other.
+
+        Another measure: test_method="pearson" (a straight-line link, the usual one), "spearman" (uses ranks,
         for any link that keeps going one way) or "kendall" (Kendall's tau-b, also ranks: the
         share of pairs of rows that agree in order minus the share that disagree; as R
-        cor.test(method = "kendall"), SciPy kendalltau). With two columns also "chatterjee xi" (does
+        cor.test(method = "kendall"), SciPy kendalltau).
+        Spearman's p-value for fewer than 1290 rows without tied values comes
+        from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
+        without R, with a note).
+        "somers" (Somers' d) and "gamma" (Goodman and Kruskal's gamma) are for two columns of ordered groups
+        written as numbers, such as pain from 0 to 10: of the pairs of rows, the share that agree in order minus the
+        share that go the other way. gamma leaves out every pair with a tie; d (of the second column given the
+        first) leaves out only the pairs tied in the first. Both come with their interval from R DescTools (needs R).
+        With two columns also "chatterjee xi" (does
         the second column follow from the first, in any shape? SciPy chatterjeexi), "weighted kendall"
         (Kendall's tau that counts the top of the ranking most, SciPy weightedtau) or "multiscale graph"
         (any kind of link, p-value from 1000 shuffles, SciPy multiscale_graphcorr), "normal scores" (Pearson's r of
         the van der Waerden scores of the ranks, statsmodels corr_normal_scores) or "signs around median" (the
         quadrant correlation: the average product of the signs of each value's distance from its column's median,
         statsmodels corr_quadrant); these two give the measure without a p-value.
+
         test_method="hidden bell curves" (two columns, R polycor) reads each column of ordered groups as a hidden
         bell-shaped scale cut into groups; the kinds of the columns decide the measure: two columns of groups give the
         polychoric correlation (tetrachoric for two columns of two values, such as yes or no), a column of numbers and
@@ -3545,22 +3712,14 @@ class SummaryWords:
         turn_into_categories(in_order=); a column of exactly two values is taken in sorted order (no before yes);
         text groups with no order stop and say how to give it. It prints r, its standard error and polycor's
         chi-square check of the bell curves (polycor gives no p-value for r), and gives back r, or with
-        show="result table" a one-row table. Other names: polychoric, tetrachoric, polyserial, biserial. Prints the strength in words and the
-        p-value from SciPy; Spearman's p-value for fewer than 1290 rows without tied values comes
-        from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
-        without R, with a note). With two columns it gives back the number r; rows with an
-        empty cell in either column are skipped.
-        With three or more columns it gives back a correlation table (as pandas .corr()),
-        and prints the strongest pairs:
-        table.find_correlation_between("hours", "marks", "height")
-        Each pair uses the rows where both columns have a number. show="p-value" gives the
-        table of p-values instead, and show="each pair" one row per pair (r, p-value,
-        rows), ready for add_adjusted_p_value_column(): testing many pairs makes a chance
-        finding more likely. With two columns, show="result table" gives back a one-row table
+        show="result table" a one-row table. Other names: polychoric, tetrachoric, polyserial, biserial.
+
+        With two columns, show="result table" gives back a one-row table
         instead of r: r, its 95 % interval, the p-value (from the formula or, with
         p_value_by="shuffling", from shuffling; the interval from interval_by=), which directions
         were tested, the rows used and the strength in words; with three or more it is the same as
         show="each pair".
+
         allowing_for="height" (two columns and one to allow for) gives the partial correlation: the link left
         after taking out what both columns share with the third, from R ppcor::pcor.test() (Pearson,
         Spearman or Kendall). With show="result table" it is a one-row table of pcor.test()'s numbers: r,
@@ -3570,6 +3729,7 @@ class SummaryWords:
         column is taken out of the named column only, so it is the link between "hours" as it is and what is left
         of "marks" once "height" is taken out; from R ppcor::spcor.test(), with the same one-row result table:
         table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="marks")
+
         show="covariance" gives the covariance table instead (pandas
         DataFrame.cov(), dividing by n - 1, each pair on the rows where both columns have a number,
         as R cov(use = "pairwise.complete.obs")), also for two columns: covariances are in the units
@@ -3578,40 +3738,38 @@ class SummaryWords:
         pull less: the minimum covariance determinant (statsmodels CovDetMCD, deterministic starts, reweighted; as R
         robustbase::covMcd(nsamp = "deterministic")) on the rows with a number in every column. For experts, the field
         term of the estimator: "MCD" (the same as True), "S" (statsmodels CovDetS), "MM" (CovDetMM) or "M" (CovM).
-        Strength words for the size of r: below 0.2 very weak, from 0.2 weak, from 0.4
-        medium, from 0.6 strong, from 0.8 very strong (after Evans 1996).
-        The p-value is said as how often a link this strong or stronger would turn up in studies
-        like this one if there were truly no link ("about 3 of 100 studies", p = 0.031).
+
         sides=1, higher="positive" (or "negative") tests in one direction only, as decided before
         seeing the data (R cor.test(alternative = "greater")); two columns only.
         Two columns only: p_value_by="shuffling" gives the p-value from shuffling one column
         against the other shuffles=9999 times (with_seed=1; SciPy permutation_test), and
         interval_by="bootstrap" adds a 95 % interval of r from drawing the rows again with
         replacement resamples=9999 times (with_seed=1; SciPy bootstrap, BCa, as R boot::boot.ci()).
+
         With rows_back=12 and two columns (sorted_by= the time column): the correlation for shifts
         -12 to 12 (cross-correlation, as R ccf with the sign of the lag reversed): shift 2 pairs the
-        first column with the second 2 rows later. It says which column follows the other.
+        first column with the second 2 rows later. It says which column follows the other when that shift stands
+        out from random noise.
         empty_cells="multiple imputation" fills in the empty cells 20 times from the other columns named
         (statsmodels MICEData, as explain()) and pools the correlations with Rubin's rules on Fisher's z (R
         miceadds::micombine.cor()); with_seed= fixes the random filling.
+
         test_method="bayesian" (two columns) gives the Bayes factor and a 95 % credible interval of the
         correlation instead of a p-value: R BayesFactor::correlationBF() with a stretched beta prior
         whose width prior_width= sets ("medium" 1/3, the default; "wide" 0.577; "ultrawide" 1; or a
         number); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
-        for_each_group_in="class" (two columns) gives one row per group, the group column first, then the columns
-        of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R cor.test() on each
-        group); a group with too few rows is left out with a note.
+
         interval=90 sets the level of the interval of r (95 by default), as on compare_risks; interval_by= still
         chooses how it is found, and the two work together. Pearson: SciPy pearsonr confidence_interval(
         confidence_level=); Spearman and Kendall: R DescTools conf.level =; interval_by="bootstrap": SciPy bootstrap
         confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
         names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
         show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
+
         Two lists, table.find_correlation_between(["height", "weight"], ["marks", "hours"]), give the canonical
         correlation (the field term): the pairs of combinations of the two sets of columns that are most strongly
         correlated, one row per pair with "pair of combinations" (1, 2 ...), "correlation" and "p-value" (statsmodels
         CanCorr and its corr_test(), Wilks' lambda; as R cancor()). Rows with an empty cell are left out with a note.
-        A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
         from .stat_tests import _interval_level, _no_interval
@@ -3861,7 +4019,7 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, names)
         self._need_columns(*names)
         frame = self._frame
-        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        keys = _in_group_order(frame.select(groups).unique(), groups).rows()
         rows, failed = [], []
         for key in keys:
             mask = None
@@ -3916,7 +4074,7 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, names)
         self._need_columns(*names)
         frame = self._frame
-        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        keys = _in_group_order(frame.select(groups).unique(), groups).rows()
         rows, failed = [], []
         for key in keys:
             mask = None
@@ -4004,6 +4162,10 @@ class SummaryWords:
         from scipy import stats
 
         if method == "pearson":
+            from .stat_tests import _no_infinite
+
+            for name, values in ((column_a, a), (column_b, b)):  # R cor.test() gives NaN
+                _no_infinite(name, values, "Pearson's r cannot be worked out", 'use test_method="spearman" (ranks)')
             result = stats.pearsonr(a, b, alternative=alternative)
         elif method == "spearman":
             result = stats.spearmanr(a, b, alternative=alternative)

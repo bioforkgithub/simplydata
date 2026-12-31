@@ -178,14 +178,41 @@ def _options_of(func):
     return out
 
 
+def _update_counts():
+    """validation/update_readme_counts.py, the script that writes these numbers."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("update_readme_counts", ROOT / "validation" / "update_readme_counts.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _study_cases() -> int:
+    return _update_counts().study_counts()["cases"]
+
+
+def test_every_count_of_the_study_is_the_same_on_both_pages():
+    """README.md said 5 made-up cases and validation/README.md 6, and 715 of 772 words here but 709 of 766 there: the
+    script now writes the numbers of both pages, and nothing is left to change."""
+    script = _update_counts()
+    old = {path: path.read_text(encoding="utf-8") for path in script.FILES}
+    assert ROOT / "validation" / "README.md" in old
+    assert script.update(dict(old), script.counts()) == old, "run python validation/update_readme_counts.py"
+
+
+def test_the_readme_links_what_the_study_does_not_show():
+    page = (ROOT / "validation" / "README.md").read_text(encoding="utf-8")
+    assert "### What this study does not show" in page
+    assert "validation/README.md#what-this-study-does-not-show" in _section("### Can I trust it?", "## Learn: lessons", README)
+
+
 def test_summary_counts_match_the_code():
     words = sum(1 for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option")
     options = {opt for _, func in learn._words_with_options() if func is not None for opt in _options_of(func)}
     summary = _section("## What simplydata handles", "### Can I trust it?", README)
     assert f"**{words} words (commands) in {len(learn.GROUPS)} groups, with {len(options)} different options" in summary
-    report = (ROOT / "validation" / "report.md").read_text(encoding="utf-8")
-    checks = re.search(r"\*\*(\d+) checks passed", report).group(1)
-    assert f"{checks} reliability checks" in summary
+    assert re.search(rf"\d+ of the words compared in a public reliability study of {_study_cases()} cases", summary)
 
 
 def test_handles_comes_before_the_philosophy():
@@ -268,9 +295,8 @@ def test_words_compared_in_the_reliability_study_match_the_report():
     compared = sum(1 for word in words if word in compared_names)
     run_only = sum(1 for word in words if word in run_names and word not in compared_names)
     assert run_only > 0 and "sdata.help" in run_names - compared_names  # the help word computes nothing to compare
-    checks = re.search(r"\*\*(\d+) checks passed", report).group(1)
     assert (f"compares {compared} of the\n{len(words)} words with the package underneath, and with R where R has the "
-            f"method ({checks} checks)") in README
+            f"method ({_study_cases()} cases)") in README
     assert f"{run_only} more words are run there\nbut give no number to compare" in README
     assert f"The other {len(words) - compared - run_only} words are not compared in the reliability study yet." in README
     assert (f"most words ({compared} of the {len(words)} so far) with that\n  package, with R where R has the method, "
@@ -299,6 +325,8 @@ def test_the_readme_comparison_shows_the_tested_same_underneath_code():
     assert len(blocks) == 6
     entries = [e for e in UNDERNEATH.values() if not e.option]
     for ours, theirs in zip(blocks[::2], blocks[1::2]):
+        first, ours = ours.strip().split("\n", 1)
+        assert first == "import simplydata as sdata"  # each box runs when it is copied alone
         word = re.search(r"\.(\w+)\(", ours.strip().splitlines()[-1]).group(1)
         entry = next(e for e in entries if e.word == f"table.{word}" and
                      all(line.strip() in e.ours for line in ours.strip().splitlines()))

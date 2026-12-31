@@ -256,8 +256,9 @@ ENTRIES = [
             "harm. Sen's slope gives the size of the trend. For every pair it works out the slope, the change per "
             "step of time. Sen's slope is the median of all these slopes. A few odd readings barely move it. Sen's "
             "slope describes the past. It is a robust slope, not a forecast. Both assume that the readings are "
-            "independent. Monthly readings with a season break this. repeats_every=\"year\" gives the seasonal "
-            "Mann-Kendall test instead. It compares each month only with the same month in other years. Without "
+            "independent. A season breaks this. repeats_every=\"year\" gives the seasonal Mann-Kendall test instead. "
+            "It compares each month only with the same month in other years. That takes out the season, but not a "
+            "link between one month and the next. Without "
             "repeats_every=, simplydata checks the readings for a link with the one before. When it finds one, a "
             "note warns that the p-value may be too small."
         ),
@@ -267,7 +268,8 @@ ENTRIES = [
             "The readings have a season, and you add repeats_every= to compare like with like.",
         ),
         not_when=(
-            "Neighbouring readings are strongly alike and there is no season. The p-value is then too small, and the "
+            "Neighbouring readings are strongly alike, with or without a season. The p-value is then too small, and "
+            "the "
             "modified Mann-Kendall test of Hamed and Rao, which allows for this, is not in simplydata yet. Look "
             "first with table.find_autocorrelation_of (this chapter).",
             "The level jumps once instead of changing steadily. Use table.find_change_points_in (this chapter).",
@@ -280,8 +282,9 @@ ENTRIES = [
             "Sen's slope: the median of the slopes per year, each month compared only with the same month in other "
             "years. Say there were truly no trend. Then a trend this steady would turn up in fewer than 1 study in "
             "10,000 (seasonal Mann-Kendall, p < 0.0001). Hill Gallery rises by 30.5 a year, also with p < 0.0001. "
-            "The Method line warns that the p-value assumes the readings are independent from one year to the next. "
-            "simplydata does not check that here. The seasonal slope comes without an interval. Without "
+            "The Method line warns that the p-value assumes the readings are independent, from month to month and "
+            "from year to year. simplydata does not check that here. If a high month tends to follow a high month, "
+            "the p-value is too small. The seasonal slope comes without an interval. Without "
             "repeats_every=, the word gives the plain test, with a 95 % interval for the slope. It then checks the "
             "link with the reading before. These 12 years are a short series. A rise over 12 years could still be "
             "part of a longer cycle. In a report, write it like this. \"Visitors to Harbour Museum rose by 83.6 a "
@@ -575,14 +578,14 @@ ENTRIES = [
             "Any series can be built from waves of different speeds. A slow wave might repeat 5 times a second, a "
             "fast one 50 times. The number of repeats per unit of time is the frequency of a cycle. The periodogram "
             "shows how much of the spread of the readings each frequency carries. A tall peak means a strong cycle "
-            "at that speed. table.find_spectrum_of names the strongest cycles. chart.draw_spectrum draws the "
+            "at that speed, though one lone peak can be noise. table.find_spectrum_of names the strongest cycles. "
+            "chart.draw_spectrum draws the "
             "periodogram. sorted_by= gives the time column, which also sets the units. The readings must be evenly "
             "spaced. For uneven times, test_method=\"lomb-scargle\" gives the Lomb-Scargle periodogram, run in R. "
             "Each bar of a periodogram is noisy, however long the series. In a short series a real cycle has little "
             "time to build a tall peak, so it can drown in the noise. test_method=\"welch\" averages the "
             "periodograms of pieces of the series. That makes it calmer, at the cost of detail. A trend puts a large "
-            "peak at the slowest frequencies. Take it away first if you care about cycles. These words belong to the "
-            "manual's group on cycles. They are here because the question is a time-series one."
+            "peak at the slowest frequencies. Take it away first if you care about cycles."
         ),
         use_when=(
             "You want to know which repeating cycles a series holds, and how fast they are.",
@@ -613,7 +616,7 @@ ENTRIES = [
             "note.",
             "A periodogram does the same for a series of readings. It looks for waves of each speed and says how "
             "strong each one is.",
-            "A tall peak means a wave of that speed is really there, such as a daily rhythm or a machine's hum.",
+            "A tall peak suggests a wave of that speed, such as a daily rhythm or a machine's hum.",
             "Short records make this hard. With only a few repeats, chance bumps look like real waves. The more "
             "cycles you have, the clearer the true peaks become.",
         ),
@@ -719,7 +722,8 @@ ENTRIES = [
             "Leybourne-McCabe fits a short model of the readings before. That model may miss such fast cycles, and "
             "then the test calls them wandering. When tests disagree, report all of them. Then say which question "
             "each one answers. In a report, write it like this. \"ADF, Zivot-Andrews and the range test pointed to a "
-            "steady signal, and KPSS could not rule it out. The Leybourne-McCabe test did not (p < 0.0001).\""
+            "steady signal, and KPSS did not contradict them. The Leybourne-McCabe test pointed to a wandering one "
+            "(p < 0.0001).\""
         ),
         references=("zivot1992", "leybourne1994", "aparicio2006"),
         terms=("Zivot-Andrews test", "range unit-root test", "Leybourne-McCabe test"),
@@ -799,7 +803,7 @@ ENTRIES = [
             "ranks after. This is the Mann-Whitney statistic of the split (chapter 4). The split where it is "
             "largest is the likely change point. That largest value is called U*. The test needs no bell shape, "
             "because it uses ranks. based_on=\"ranks\" runs it, as R trend does. It gives a p-value for the change, "
-            "which the PELT search of the last entry does not. The p-value is an approximation, good when it is "
+            "which the PELT search of the previous entry does not. The p-value is an approximation, good when it is "
             "below 0.5. At 0.5 or more, read it only as a rough guide; simplydata never prints more than 1. The "
             "test finds one change only. With two changes, it may find one of them, or neither. Ties weaken the "
             "ranks. So the printout adds a note when more than half the readings share their value with another, "
@@ -812,7 +816,7 @@ ENTRIES = [
             "The readings may be lopsided or have far-out values, so ranks suit them.",
         ),
         not_when=(
-            "There may be several changes. Leave out based_on= for the PELT search (last entry, this chapter).",
+            "There may be several changes. Leave out based_on= for the PELT search (previous entry, this chapter).",
             "You know the date of the change. Use table.fit_line with changes_at= (next entry, this chapter).",
             "The level drifts slowly, not in a jump. Use table.find_trend_of (this chapter).",
             "The readings are strongly linked to the ones before, even within the stretches before and after the "
@@ -825,14 +829,14 @@ ENTRIES = [
             "The code reads the yearly flow of the Nile at Aswan from R, 1871 to 1970, in 100 million cubic "
             "metres (100 readings). Pettitt's test finds the most likely change after 1898. The "
             "average flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. If the level truly never changed, a "
-            "split this clear would turn up in fewer than 1 study in 10,000. Far below 0.5, this "
+            "split this clear or clearer would turn up in fewer than 1 study in 10,000. Far below 0.5, this "
             "approximate p-value is good. Cobb (1978) studied the same drop; a test alone cannot show its cause. "
-            "PELT (last entry) also finds one change, after 1898. As its Method line says, it first scales the "
+            "PELT (previous entry) also finds one change, after 1898. As its Method line says, it first scales the "
             "flows by a noise size from neighbour differences. Then the code "
             "checks each piece for links between years. Up to 1898, the link with the year before is 0.120, inside "
             "the noise band of 0.370. From 1899, it is 0.178, inside 0.231. With 28 readings, the first check "
             "catches only strong links. In the later piece, the link 4 years back, -0.304, lies outside its band, "
-            "and a Ljung-Box test gives p = 0.038. So the year before shows no link, but a "
+            "and a Ljung-Box test gives p = 0.038. The year before shows no clear link, but a "
             "weaker pattern may be there. The last line repeats five numbers in full. In a report, write: \"Pettitt's test "
             "found one change in the Nile's yearly flow, after 1898 (U* = 1617, p < 0.0001). The mean flow fell "
             "from 1098 to 850 (100 million cubic metres).\""
@@ -845,7 +849,7 @@ ENTRIES = [
             "Now cut the pile of cards in two. Say the early years were wetter. Then the early cards hold mostly "
             "high ranks, and the later cards mostly low ones.",
             "Try every place to cut. The cut where the two piles differ most is the best guess for the change.",
-            "Then ask how often pure chance would give a cut this clear. That is the p-value. Only the ranks are "
+            "Then ask how often pure chance would give a cut this clear or clearer. That is the p-value. Only the ranks are "
             "used, so one very wet year cannot pull the answer far.",
             "The test looks for one cut only. A series with two changes needs a search, such as PELT.",
         ),
@@ -883,9 +887,9 @@ ENTRIES = [
         reading=(
             "The code keeps Station B, with 722 readings, nearly one a day. Before 2025-04-01 the nitrate rose by "
             "0.000406 a day (95 % CI 0.000168 to 0.000643). At that date the level changed by -1.57 mg/L (95 % CI "
-            "-1.67 to -1.47). Say there were truly no jump. Then a jump this big would turn up in fewer than 1 study "
+            "-1.67 to -1.47). Say there were truly no jump. Then a jump this big or bigger would turn up in fewer than 1 study "
             "in 10,000 (p < 0.0001). The slope changed by -0.000248 a day, with an interval from -0.000812 to "
-            "0.000317. A change this big would turn up in about 39 of 100 studies if the slope truly stayed the same "
+            "0.000317. A change this big or bigger would turn up in about 39 of 100 studies if the slope truly stayed the same "
             "(p = 0.389). So the data cannot tell whether the slope changed. The model used 453 readings before and "
             "269 after. The correlation of each leftover with the one before is 0.01, near 0, as the intervals "
             "assume. The second part gives the same jump by explain. Fitting the same model to Station A, without "
@@ -1164,11 +1168,12 @@ ENTRIES = [
             "For Harbour Museum, exponential smoothing did best on the last 12 months, with a MASE of 0.693. So its "
             "errors were about 70 % of the one-step errors of repeating the same month last year, within the fitted "
             "years. Then come the same season last time (1.38), straight on (3.27) and last value (3.73). Straight "
-            "on draws a line from the first to the last reading and carries it on. Even the same season last time "
-            "scores above 1, since forecasting 12 months ahead is harder than one. For Hill Gallery the order is the "
+            "on draws a line from the first to the last reading and carries it on. The same season last time scores "
+            "above 1, since visitors changed more in this last year (128 a month on average) than in a usual year "
+            "(93). For Hill Gallery the order is the "
             "same, with exponential smoothing at 0.515. The second part asks the entry's question for Harbour Museum "
             "alone. The Diebold-Mariano test compares exponential smoothing with the same season last time: DM = "
-            "-3.29. Say the two methods truly erred equally. Then a gap this big would turn up in about 7 of 1000 "
+            "-3.29. Say the two methods truly erred equally. Then a gap this big or bigger would turn up in about 7 of 1000 "
             "studies (p = 0.007). But the 12 errors are linked, so this p-value is too small, as the printout warns. "
             "Read it as a rough guide. The code keeps that row. In a report, write it like this. \"On the 12 "
             "held-back months, exponential smoothing had the smallest MASE (0.693).\""
@@ -1220,7 +1225,7 @@ ENTRIES = [
             "-0.0295, with a 95 % prediction interval from -1.06 to 0.999. The next vibration is 0.160 (-0.358 to "
             "0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. A "
             "larger rows_back= uses more rows back. The second part asks the Granger question, 3 rows back. The past "
-            "of signal helps predict vibration (p < 0.0001). Say it truly did not help. Then a gain this big would "
+            "of signal helps predict vibration (p < 0.0001). Say it truly did not help. Then a gain this big or bigger would "
             "turn up in fewer than 1 study in 10,000. But the past of vibration also helps predict signal (p < "
             "0.0001). The vibration was made as a later copy of the signal. It cannot cause the signal. It helps "
             "only because it carries the signal's own past. Vibration follows signal by 6 rows (entry 10). So "
@@ -1333,7 +1338,7 @@ ENTRIES = [
             "previous entry, with 2 rows back. In the long run, oxygen moves by -0.448 mg/L for each 1 °C of "
             "temperature. In these data, warmer water goes with less oxygen; that alone does not show a cause. The "
             "bounds test gives F = 90.3. Both of its p-values are below 0.0001. With no long-run link, an F this "
-            "large would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
+            "large or larger would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
             "columns are steady or wander. In a report, write it like this. \"Oxygen and temperature wandered "
             "together (Engle-Granger, p < 0.0001). In the long run, oxygen was 0.448 mg/L lower for each 1 °C "
             "warmer.\""

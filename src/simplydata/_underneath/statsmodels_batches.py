@@ -209,7 +209,8 @@ ENTRIES = [
         """},
         compare="result", row="sleep", fields=("estimate", "standard error"), tolerance=1e-10,
         choices=("one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace "
-                 "for each using= column (mv_test(), as R anova(test = \"Pillai\")).",),
+                 "for each using= column (mv_test(), as R car::Manova() when there is no "
+                 "interaction).",),
         also="The row compared is the first column's (marks); simplydata gives the rows of each column, then one test "
              "row for each using= column.",
     ),
@@ -376,7 +377,9 @@ ENTRIES = [
         """},
         compare="result", fields=("value", "p-value"), tolerance=1e-10,
         choices=("statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) "
-                 "+ 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. "
+                 "+ 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle, its "
+                 "p-value as R lmtest::gqtest() (statsmodels 0.15 takes its two degrees of freedom the wrong way "
+                 "round, so its own p-value differs when the number of rows is odd). "
                  "The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive_olsresiduals() "
                  "from row k on, all n - k of them, with a one-sample t-test, the same test). statsmodels 0.15 "
                  "linear_harvey_collier() takes its t-test from index 3 whatever the number of model values k, so its "
@@ -686,8 +689,10 @@ ENTRIES = [
         """,
         code={"statsmodels": """
             import pandas as pd
-            from statsmodels.tsa.stattools import leybourne
+            from statsmodels.tsa.stattools import leybourne, range_unit_root_test
             df = pd.read_csv("sensor.csv").sort_values("time", kind="stable")
+            # check_steady_over_time("signal", sorted_by="time", test_method="range")
+            range_statistic, range_p = range_unit_root_test(df["signal"].to_numpy(float), result_object=False)[:2]
             # check_steady_over_time("signal", sorted_by="time", test_method="leybourne")
             statistic, p, lags, _ = leybourne(df["signal"].to_numpy(float),
                                               regression="c")               # (1)
@@ -1015,7 +1020,9 @@ ENTRIES = [
         choices=("conditional Poisson regression, each county compared only with itself (statsmodels "
                  "ConditionalPoisson, Newton's method; the same effects as R glm(family = poisson) with one level "
                  "per county).",),
-        also="The row compared is the first age band against the first; simplydata refuses sets over 8 rows for "
+        also="The row compared is the second age band against the first. The numbers of deaths are compared, not "
+             "deaths per person, so it is a ratio of rates only when the groups are the same size. simplydata "
+             "refuses sets over 8 rows for "
              "outcome=\"groups\" (statsmodels ConditionalMNLogit goes through every ordering).",
     ),
     # ================================================================ batch 5
@@ -1184,7 +1191,7 @@ ENTRIES = [
         """},
         compare="value", tolerance=1e-12,
         choices=("Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
-                 "kernel_type=\"gamma\"), so no density falls below 0.",),
+                 "kernel_type=\"gamma\"), so values below 0 get no density.",),
         also="simplydata needs smoothness= with the gamma kernel and refuses values below 0.",
     ),
     Entry(

@@ -68,9 +68,9 @@ def _grid_of(values, what: str, example: str):
 @friendly(renamed={"method": "test_method"}, pointers={"maximize": 'aim_for="biggest total"'},
           others={"cost_matrix": "costs"})
 def find_best_pairing(costs=None, aim_for="smallest total", with_distances=None, test_method=None, fast=False):
-    """Pair each row with one column for the smallest total. pairs = sdata.find_best_pairing([[4, 1], [2, 3]])
-
+    """Pair each row with one column for the smallest total.
     pairs = sdata.find_best_pairing(sdata.number_grid([[4, 1, 3], [2, 0, 5], [3, 2, 2]]))
+
     costs= is a grid of numbers (sdata.number_grid, a list of rows, or a table whose first column of text names the
     rows): the cost of pairing each row (a worker) with each column (a job). Each row gets at most one column and
     each column at most one row; with more columns than rows some columns stay free. An empty cell (None) is a pair
@@ -160,7 +160,7 @@ def _quadratic(flows, items, with_distances, biggest, test_method, fast):
     word = "biggest" if biggest else "smallest"
     print(f"A good placing ({word} total of flow times distance): " + "; ".join(pairs[:SHOWN]) + more +
           f". Total {_show(total)}.")
-    seed_words = f", with_seed={SEED}" if scipy_name == "2opt" else ""
+    seed_words = f", always with seed {SEED}" if scipy_name == "2opt" else ""
     print(f"Method: the quadratic assignment problem by {words} (SciPy optimize.quadratic_assignment"
           f"{seed_words}), {int(found.nit)} steps. The problem is hard, so this is a good answer, not one proven to "
           "be the best; R has no common equivalent.")

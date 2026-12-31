@@ -218,7 +218,7 @@ class AgreementWords:
         print(f'"{names[0]}" and "{names[1]}" agree {exact}on {same} of {n} rows ({_num(raw * 100)} %){by_chance}. '
               f"{name[0].upper() + name[1:]} = {_num(kappa)} ({ci} {_num(low)} to {_num(high)}): "
               f"they agree {round(kappa * 100)} % of the way from chance to perfect.")
-        print(_p_sentence(p, "the two agreed only by chance", "agreement this far above chance",
+        print(_p_sentence(p, "the two agreed only by chance", "agreement this far above chance or further",
                           "that they agree only by chance"))
         weighted = "" if weights is None else (" Near misses count as partly right (" + weights + " weights, in the "
                                                "order " + ", ".join(f'"{_label(v)}"' for v in order) + ").")
@@ -255,7 +255,7 @@ class AgreementWords:
         print(f"All {len(names)} columns ({listed}) agree on {all_same} of {n} rows ({_num(all_same / n * 100)} %). "
               f"Fleiss' kappa = {_num(kappa)}: 0 is the agreement chance would give, 1 is perfect.")
         if not note:
-            print(_p_sentence(p, "the raters agreed only by chance", "agreement this far above chance",
+            print(_p_sentence(p, "the raters agreed only by chance", "agreement this far above chance or further",
                               "that they agree only by chance"))
         print(f"Method: Fleiss' kappa for {len(names)} raters (statsmodels fleiss_kappa), as R irr::kappam.fleiss(); "
               f"z and p from R. {NOT_CORRELATION}")
@@ -305,7 +305,7 @@ class AgreementWords:
                  f"by Koo and Li's guide the interval runs from {spread[0]} to {spread[1]}")
         print(f"{form} = {_num(value)} ({ci} {_num(low)} to {_num(high)}) for {len(names)} columns and {len(matrix)} "
               f"rows: {guide} (below 0.5 poor, 0.5 to 0.75 moderate, 0.75 to 0.9 good, above 0.9 excellent).")
-        print(_p_sentence(p, "there were truly no agreement (ICC = 0)", "agreement this high", None))
+        print(_p_sentence(p, "there were truly no agreement (ICC = 0)", "agreement this high or higher", None))
         print(f"Method: {form}: {words}; R psych::ICC(lmer = FALSE), its row {psych_row} (F = {_num(f)}). "
               f"{NOT_CORRELATION}")
         return self._result_table({"test": "intraclass correlation", "form": form,
@@ -366,8 +366,8 @@ class AgreementWords:
         table = sdata.get_example("clinic")
         table.find_limits_of_agreement("device_a", "device_b")
         Each row is one thing measured both ways. Prints how much the first reads higher or lower
-        on average, and the limits within which 95 % of the differences lie (average difference
-        plus and minus 1.96 standard deviations), each with its interval (R
+        on average, and the limits between which about 95 % of the differences lie if they are
+        bell-shaped (average difference plus and minus 1.96 standard deviations), each with its interval (R
         BlandAltmanLeh::bland.altman.stats(), simplydata[r]), and Lin's concordance correlation (R
         DescTools::CCC()). Whether the limits are close enough is a question for the field, not
         for statistics. chart.draw_difference_dots(first=..., second=...) draws it. Gives back a one-row

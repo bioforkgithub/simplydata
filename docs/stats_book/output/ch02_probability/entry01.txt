@@ -3,5 +3,4 @@ Each "total" is the total of 1st and 2nd in its row.
 "total" is 7 in 16.7 % of the rows (6 of 36; 95 % CI 6.4 % to 32.8 %, exact Clopper-Pearson interval).
 "total" is one of 7, 11 in 22.2 % of the rows (8 of 36; 95 % CI 10.1 % to 39.2 %, exact Clopper-Pearson interval).
 {'seven': 16.666666666666668, 'seven or eleven': 22.22222222222222}
-Kept 16 of 33 rows where day is one of "Mon", "Tue", "Fri". The table was changed (table.undo() takes it back).
-Circles: the different values of "fruit" in each "day" group, the overlaps the values they share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).
+Circles: the different values of "pupil" in each "club" group, the overlaps the values they share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).

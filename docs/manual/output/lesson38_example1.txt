@@ -1,0 +1,4 @@
+The formula 2*km + 3, with the letter km.
+2*km + 3 at km = 5: 13   (SymPy subs and evalf)
+2*km + 3 at 3 values (SymPy lambdify, worked out by NumPy and SciPy).
+[ 5., 13., 23.]

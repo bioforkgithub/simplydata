@@ -25,8 +25,8 @@ Unlike R lpSolve::lp(), names are NOT assumed to be 0 or more: give the rule "x 
 between=) when they must be. find_biggest finds the smallest value of minus the formula.
 
 solve(): one name and between=: the difference of the two sides on 1000 steps across the
-range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign, so
-every solution that crosses is found (R rootSolve::uniroot.all()). One name and start=:
+range, and Brent's method (R uniroot(), tol 1e-12) in every step where it changes sign (as R
+rootSolve::uniroot.all()); two solutions inside one step can be missed. One name and start=:
 the secant method from the start. A polynomial without between= or start=: all its
 solutions, complex ones too (R polyroot()). Several equations: solved exactly when they are
 all straight-line (R solve()), otherwise Powell's hybrid method from start= (R
@@ -289,6 +289,7 @@ def _starts(step, names, start, limits, needed: bool, example):
         raise SimplydataError(
             f"{step}() needs a start value for {_list_words(missing)} (or a range with two ends in between=), "
             f"for example {example}."
+            + (" Or add exactly=True for the exact solutions (SymPy), which needs no start." if step == "solve" else "")
         )
     return out
 
@@ -363,6 +364,7 @@ class _Answer:
         self.notes = notes or []
         self.method_name = method_name
         self.only_bound = False  # the formula changes too fast near the answer for the digits of its value
+        self.better = None  # (place, value) of a point checked first that beats the answer
 
 
 def _find(step, goal, formula, between, start, rules, whole_numbers, search, method, known, fast):
@@ -400,10 +402,13 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
     whole = _whole_names(step, names, whole_numbers)
     sign = -1.0 if biggest else 1.0
     calls = [0]  # how many times the formula is worked out, said in the sentence (families for 100 %, batch 14)
+    seen = []  # every value the search has met
 
     def objective(theta):
         calls[0] += 1
         value = float(goal_formula(dict(zip(names, np.atleast_1d(theta)))))
+        if math.isfinite(value):
+            seen.append(value)
         return sign * value if math.isfinite(value) else math.inf
 
     linear_goal = goal_formula.linear_parts()
@@ -449,8 +454,10 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
                 if start is not None:
                     print(f"Note: start= is not used when one name has a range with two ends: {searcher} "
                           "searches the whole of between=.")
-                answer = (_golden_range(names[0], low, high, objective, biggest) if golden else
-                          _brent_range(names[0], low, high, objective, biggest))
+                with warnings.catch_warnings():  # SciPy's on places where the formula has no value
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    answer = (_golden_range(names[0], low, high, objective, biggest) if golden else
+                              _brent_range(names[0], low, high, objective, biggest))
             else:
                 if start is None:
                     raise SimplydataError(f"{step}() needs between=[low, high] or start=... for {names[0]}, for "
@@ -506,15 +513,35 @@ def _find(step, goal, formula, between, start, rules, whole_numbers, search, met
         raise SimplydataError(f"{step}() found no {word} value of {formula}{where}: wherever the search looked, the "
                               "formula is not a number or is infinite (log(x), for example, has no value for x of 0 "
                               "or below). Check between=.")
-    if answer.only_bound:  # abs(x - 1/3)**0.5: the value at the place found is sure, the smallest itself is not
+    if answer.only_bound and answer.better is None:
+        # abs(x - 1/3)**0.5: the value at the place found is sure, the smallest itself is not
         print(f"The {word} value of {formula}{where} is {'at least' if biggest else 'at most'} "
               f"{_bound(value, up=not biggest)}, found near {_places(names, answer.place)}; the formula changes too "
               f"fast there for the digits of the {word} value itself to be sure.")
+    elif answer.better is not None:  # a point checked first is better: what was found is a peak, not the biggest value
+        place, at = answer.better
+        print(f"A {'peak' if biggest else 'dip'} of {formula}{where} is {_show(value)}, at "
+              f"{_places(names, answer.place)}, but it is not the {word} value: {names[0]} = {_show(place)} gives a "
+              f"{'higher' if biggest else 'lower'} one, {_show(at)}.")
     else:
-        print(f"The {word} value of {formula}{where} is {_show(value)}, at {_places(names, answer.place)}.")
+        also = ""
+        # one value nearly everywhere, as sdata.find_area_under says it: the same number at most of the places, and no
+        # other further away than the digits shown
+        if evaluations > 1 and max(seen) - min(seen) <= 1e-9 * (1 + abs(value)) and \
+                max(np.unique(seen, return_counts=True)[1]) > len(seen) / 2:
+            from ._calculus import _may_hide_a_peak
+
+            if _may_hide_a_peak(goal_formula):
+                bump = "peak" if biggest else "dip"
+                also = (f", if the curve has no narrow {bump}: the formula gave {_show(value)} (to 9 decimals) at "
+                        f"every one of the {evaluations:,} places it was worked out, and a narrow {bump} between them "
+                        "would be missed. "
+                        "If you expect one, give a narrower between= around it")
+        print(f"The {word} value of {formula}{where} is {_show(value)}, at {_places(names, answer.place)}{also}.")
     print(answer.method_words)
     settled_words = "it settled (converged)" if answer.settled else "it did not settle (did not converge)"
-    steps_words = f" after {answer.iterations:,} steps" if answer.iterations else ""
+    steps_words = (f" after {answer.iterations:,} step{'' if answer.iterations == 1 else 's'}"
+                   if answer.iterations else "")
     if evaluations:
         print(f"Search: {answer.method_name}; {settled_words}{steps_words}, and the formula was worked out "
               f"{evaluations:,} times.")
@@ -680,15 +707,17 @@ def _brent_range(name, low, high, objective, biggest=False):
         words += (f" It finds one {lowest} point; a curve with several {dip}s may have a {lower} one elsewhere "
                   '(try search="whole range").')
     best = int(np.nanargmin(np.where(finite, ys, np.nan))) if finite.any() else None
+    better = None
     if best is not None and ys[best] < value - 1e-9 * (1 + abs(value)):
         shown = -ys[best] if biggest else ys[best]
+        better = (float(xs[best]), float(shown))
         notes.append(f"Note: of {SCAN_POINTS} evenly spaced points checked first, {name} = {_show(xs[best])} gives "
                      f"a {lower} value ({_show(shown)}) than Brent's answer: the curve has several {dip}s and "
                      f'Brent\'s method found one of them. Try search="whole range", or a narrower between=.')
     place, value, sure = _settle(objective, place, value, low, high)
     answer = _Answer([place], value, words, settled=settled, iterations=iterations, notes=notes,
                      method_name="Brent's method on the range")
-    answer.only_bound = not sure
+    answer.only_bound, answer.better = not sure, better
     return answer
 
 
@@ -1103,14 +1132,14 @@ def find_where_smallest(formula=None, between=None, start=None, rules=None, whol
     """Find where a formula is smallest, and its value there.
 
     sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])   (the smallest value is -3, at x = 2)
-    The names in the formula (x, y, a, rate) are what to find. Give a range with between=
+    formula= is the formula, in quotes; its names (x, y, a, rate) are what to find. Give a range with between=
     ([0, 5] for one name; {"x": [0, 5], "y": [0, None]} for several, None = no limit) or
     starting guesses with start= (a number, or {"x": 1, "y": 2}). rules=["x + y <= 4", "x >= 0"]
     adds rules the answer must keep (=, <= or >=); whole_numbers=True asks for whole numbers
     (with a straight-line formula and rules). search="whole range" looks everywhere in
     between= instead of near the start. known={"a": 2.1} (or a one-row result table from
     table.fit_formula) fixes some names. The method is decided by what you give and printed
-    (R optimize(), optim(), lpSolve::lp(); see the module notes); test_method= lets experts choose
+    (R optimize(), optim(), lpSolve::lp()); test_method= lets experts choose
     ("nelder-mead", "bfgs", "l-bfgs-b", "conjugate gradient", "powell", "trust region",
     "slsqp", "cobyla", "newton conjugate gradient", "truncated newton"; one name: "brent",
     "golden section"; with search="whole range": "differential evolution", "dual annealing",
@@ -1131,8 +1160,8 @@ def find_where_biggest(formula=None, between=None, start=None, rules=None, whole
     """Find where a formula is biggest, and its value there.
 
     sdata.find_where_biggest("3*x + 2*y", rules=["x + y <= 4", "x + 3*y <= 6", "x >= 0", "y >= 0"])   (12, at x = 4, y = 0)
-    The same options as find_smallest(): between=, start=, rules=, whole_numbers=,
-    search="whole range", test_method=, known= (a dict, or a one-row result table from
+    The same options as sdata.find_where_smallest(): formula=, between=, start=, rules=, whole_numbers=,
+    search="whole range", test_method=, fast=, known= (a dict, or a one-row result table from
     table.fit_formula, so a fitted curve can be handed straight over). It works by finding
     the smallest value of minus the formula, and prints the biggest. Gives back a one-row
     table: each name, the biggest value, the method, whether it settled, and for linear
@@ -1168,13 +1197,67 @@ def _complex_words(z) -> str:
     return f"{real} {sign} {imaginary}i" if real != "0" else (f"{'-' if z.imag < 0 else ''}{imaginary}i")
 
 
+def _is_a_jump(difference, a, b, root, small) -> bool:
+    """Whether the sign change between a and b is a jump over 0 (floor(x) = 4.5, 1 / x = 0) and not a solution.
+
+    The step is halved until its ends are neighbouring computer numbers. At a solution the gap changes there about as
+    much as between the next numbers on both sides, however steep the curve is; at a jump it changes far more.
+    small: a gap that counts as 0 beside the biggest one in the range, for curves that rounding makes a staircase."""
+    def gap(x):
+        return difference(np.float64(x))  # NumPy gives inf or nan where Python stops at a division by 0
+
+    if gap(root) == 0:
+        return False
+    below, above = gap(a), gap(b)
+    if not below * above < 0:
+        return abs(gap(root)) > small
+    ends = max(abs(below), abs(above))
+    while True:  # about 50 halvings; up to 1100 for a solution very close to 0
+        middle = a + (b - a) / 2
+        if not a < middle < b:
+            break
+        value = gap(middle)
+        if value == 0:
+            return False
+        if not math.isfinite(value):
+            return True
+        a, b, below, above = (middle, b, value, above) if below * value > 0 else (a, middle, below, value)
+    size = abs(above - below)
+    change = 0.0
+    for way, x, value in ((-1, a, below), (1, b, above)):
+        near = [value]
+        for _ in range(16):
+            x = float(np.nextafter(x, way * math.inf))
+            near.append(gap(x))
+        steps = np.abs(np.diff(near))
+        change = max(change, float(np.max(steps[np.isfinite(steps)], initial=0.0)))
+    if max(abs(below), abs(above)) > max(ends, small):  # it grows towards the place: a division by 0
+        return True
+    if size <= 100 * change:
+        return False
+    if max(abs(below), abs(above)) > small:
+        return True
+    for way, start, value in ((-1, a, below), (1, b, above)):  # flat beside the place: the next change is as big when
+        distance = abs(start) * 2.0 ** -48 or 5e-324  # rounding makes the stairs, and tiny when it is a jump
+        for _ in range(60):
+            step = abs(gap(start + way * distance) - value)
+            if step:
+                if step * 16 < size:
+                    return True
+                break
+            distance *= 2
+        else:
+            return True
+    return False
+
+
 def _solve_one_range(text, name, gap, low, high, chosen):
     from scipy import optimize
 
     xs = np.linspace(low, high, SOLVE_STEPS + 1)
     with np.errstate(all="ignore"):
         ys = np.array([gap(x) for x in xs])
-    roots, jumps = [], 0
+    roots, jumps = [], 0  # inside one step, _is_a_jump tells a solution from a jump
     scale = np.nanmax(np.abs(ys[np.isfinite(ys)])) if np.isfinite(ys).any() else 1.0
     finder = {"brent": optimize.brentq, "bisection": optimize.bisect, "ridder": optimize.ridder,
               "toms748": optimize.toms748}[chosen]
@@ -1184,10 +1267,12 @@ def _solve_one_range(text, name, gap, low, high, chosen):
             continue
         if i + 1 < len(xs) and np.isfinite(ys[i]) and np.isfinite(ys[i + 1]) and ys[i] * ys[i + 1] < 0:
             root = finder(gap, xs[i], xs[i + 1], xtol=ROOT_TOL, maxiter=1000)
-            if abs(gap(root)) <= 1e-6 * (1 + scale):
-                roots.append(float(root))
-            else:
+            with np.errstate(all="ignore"):
+                jump = _is_a_jump(gap, float(xs[i]), float(xs[i + 1]), root, 1e-6 * (1 + scale))
+            if jump:
                 jumps += 1
+            else:
+                roots.append(float(root))
     roots = sorted(set(roots))
     return roots, jumps
 
@@ -1198,10 +1283,12 @@ def solve(equations=None, between=None, start=None, test_method=None, known=None
     """Find the values that make an equation true.
 
     sdata.solve("x**3 - 2*x = 5", between=[0, 3])   (x = 2.09455)
-    One equation with one name: between=[low, high] finds every solution in the range
+    equations= is one equation in quotes, or a list of them. One equation with one name: between=[low, high] finds the solutions in the range
     where the two sides cross (Brent's method, R uniroot() on each sign change, as
-    rootSolve::uniroot.all()); start= finds one solution by searching from the start (secant
-    method); a polynomial (only + - * and whole powers) needs neither and gives all its
+    rootSolve::uniroot.all()). It looks at 1000 steps across the range, so two solutions closer
+    together than one step can be missed: give a narrower range to look there. start= finds one
+    solution by searching from the start (secant method); a polynomial
+    (only + - * and whole powers) needs neither and gives all its
     solutions, complex ones too (R polyroot()). Several equations in a list:
     sdata.solve(["x + y = 3", "x * y = 2"], start={"x": 0, "y": 1}) (Powell's hybrid method, as
     R nleqslv::nleqslv()); straight-line equations are solved exactly (R solve()).
@@ -1321,25 +1408,28 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
         if chosen == "secant":
             raise SimplydataError('test_method="secant" searches from start=; with between= use test_method="brent".')
         if start is not None:
-            print("Note: start= is not used when between= gives a range with two ends: every solution in the "
-                  "range is searched for.")
+            print("Note: start= is not used when between= gives a range with two ends: the whole range is "
+                  "searched.")
         roots, jumps = _solve_one_range(text, name, gap, low, high, chosen or "brent")
         if not roots:
             raise SimplydataError(
-                f"The two sides of {text} never cross between {_show(low)} and {_show(high)}; try a wider between=.\n"
+                f"No crossing of the two sides of {text} was found on {SOLVE_STEPS} steps between {_show(low)} and "
+                f"{_show(high)}; try a wider between=, or a narrower one around a place where you expect a solution.\n"
                 f"(A solution where the curve only touches, like x**2 = 0, has no crossing: "
-                f'sdata.find_where_smallest("abs({formula.left_text} - ({formula.right_text}))", between=...) finds it.)'
+                f'sdata.find_where_smallest("abs({formula.left_text} - ({formula.right_text}))", between=...) finds it. '
+                f"Two crossings closer together than 1 step of {SOLVE_STEPS} across the range can also be missed: give "
+                "a narrower between= where you expect them.)"
             )
         values = ", ".join(_show(r) for r in roots)
         if len(roots) == 1:
             print(f"{text} between {_show(low)} and {_show(high)} when {name} = {values}.")
         else:
-            print(f"{text} has {len(roots)} solutions between {_show(low)} and {_show(high)}: {name} = {values}.")
+            print(f"{len(roots)} solutions of {text} were found between {_show(low)} and {_show(high)}: {name} = {values}.")
         words = SOLVE_ONE_METHODS[chosen or "brent"]
         r_words = "R uniroot()" if (chosen or "brent") == "brent" else "R uniroot() (Brent's method) for the same answer"
         print(f"Method: {words}, as {r_words}; every sign change on {SOLVE_STEPS} steps across the range was "
-              "searched, so all solutions that cross were found (one where the curve only touches, like x**2 = 0, "
-              "can be missed).")
+              "searched. Solutions closer together than one step can be missed (a narrower between= looks closer), and so "
+              "can one where the curve only touches, like x**2 = 0.")
         if jumps:
             print(f"Note: {jumps} sign change{'s were jumps' if jumps > 1 else ' was a jump'} (such as a division by "
                   "0), not a solution, and left out.")
@@ -1371,13 +1461,16 @@ def _solve_one(text, name, formula, limits, has_limits, start, method, fast):
             print(f"Note: the solution is outside between= ({_range_words(low, high)}).")
         return _result([{name: root, "left minus right": check, "method": "the secant method"}], fast)
     coefficients = formula.polynomial()
+    over_bottoms = coefficients is None and not has_limits
+    if over_bottoms:  # 4.5/7.5 = 5.4/ec: a straight-line equation once the bottoms are multiplied out
+        coefficients = formula.linear_over_bottoms()
     if coefficients is None or has_limits:
         raise SimplydataError(
             f"solve() needs between=[low, high] or start= for {text}" +
             (" (it is not a polynomial, so its solutions cannot all be listed)" if coefficients is None else "") +
             f". For example {_solve_example()}."
         )
-    return _solve_polynomial(text, name, coefficients, gap, fast)
+    return _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms)
 
 
 def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=False):
@@ -1420,7 +1513,7 @@ def _solve_fixed_point(text, name, formula, limits, start, fast, has_limits=Fals
     return _result([{name: root, "left minus right": check, "method": "fixed-point iteration"}], fast)
 
 
-def _solve_polynomial(text, name, coefficients, gap, fast):
+def _solve_polynomial(text, name, coefficients, gap, fast, over_bottoms=False):
     coefficients = list(coefficients)
     while len(coefficients) > 1 and coefficients[-1] == 0:
         coefficients.pop()
@@ -1450,8 +1543,15 @@ def _solve_polynomial(text, name, coefficients, gap, fast):
         more = "more " if real else ""
         print(f"{len(other)} {more}solution{'s are' if len(other) > 1 else ' is'} not real number"
               f"{'s' if len(other) > 1 else ''}: {_list_words(_complex_words(z) for z in other)}.")
-    print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its companion "
-          "matrix, as R polyroot(). Solutions that appear twice are listed twice.")
+    if over_bottoms:
+        print("Method: with the bottoms multiplied out this is a straight-line (linear) equation, which has exactly one "
+              "solution, and no bottom is 0 there; NumPy polyroots divides to find it, as R polyroot().")
+    elif degree == 1:  # NumPy polyroots divides here: no companion matrix, and one solution
+        print("Method: a straight-line (linear) equation has exactly one solution; NumPy polyroots divides to find it, "
+              "as R polyroot().")
+    else:
+        print(f"Method: all {degree} solutions of a polynomial of degree {degree}, from the eigenvalues of its "
+              "companion matrix, as R polyroot(). Solutions that appear twice are listed twice.")
     rows = []
     for r in real:
         rows.append({name: r, "solution": _show(r), "real number": "yes", "left minus right": gap(r),
@@ -1484,8 +1584,14 @@ def _solve_system(texts, names, formulas, limits, start, method, fast):
         matrix = np.array([[parts.get(n, 0.0) for n in names] for parts, _ in linear])
         right = np.array([-constant for _, constant in linear])
         if np.linalg.matrix_rank(matrix) < len(names):
-            raise SimplydataError("These equations do not pin down one answer: some say the same thing, or "
-                                  "contradict each other. Check them, or drop one name with known={...}.")
+            biggest = float(np.max(np.abs(right))) or 1.0  # the right sides on the scale of 1, for the rank
+            with_right = np.column_stack([matrix, right / biggest])
+            if np.linalg.matrix_rank(with_right) > np.linalg.matrix_rank(matrix):  # Rouche-Capelli
+                raise SimplydataError("These equations do not pin down one answer: they contradict each other, so there "
+                                      "is no solution (as two parallel lines never meet). Check them for a slip.")
+            raise SimplydataError("These equations do not pin down one answer: some say the same thing, so there are "
+                                  "endless solutions. Add an equation that says something new, or fix one name with "
+                                  "known={...}. With exactly=True the endless solutions are shown as a rule.")
         place = np.linalg.solve(matrix, right)
         print(f"{_list_words(texts)} when {_places(names, place)}.")
         print("Method: the equations are straight-line (linear), so they were solved exactly (Gaussian "
@@ -1529,7 +1635,8 @@ def _solve_system(texts, names, formulas, limits, start, method, fast):
               f"{_places(names, first)} (other solutions may exist; another start= may find them).")
         print(f"Method: {words} from the start, as {r_name}.")
         steps = int(getattr(found, "nit", 0) or 0)
-        print(f"Search: {words}; it settled (converged){f' after {steps:,} steps' if steps else ''}, and the "
+        after = f" after {steps:,} step{'' if steps == 1 else 's'}" if steps else ""
+        print(f"Search: {words}; it settled (converged){after}, and the "
               f"equations were worked out {calls[0]:,} times.")
         for name in names:
             low, high = limits[name]

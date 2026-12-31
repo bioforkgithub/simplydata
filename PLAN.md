@@ -1,6 +1,6 @@
 # simplydata — design plan
 
-*Status: version 0.4.2 released (hidden factors follow the seed on every system, tables with no rows stop with advice; in 0.4.1: chains of the new words work or stop with advice; in 0.4.0: the statistics book with all 21 chapters, the book-gap batches A to E, old option names stop with the name of the new option); the exercise book is being written.*
+*Status: version 0.4.3 released (every word, document and example checked again, and the faults found corrected; in 0.4.2: hidden factors follow the seed on every system, tables with no rows stop with advice; in 0.4.1: chains of the new words work or stop with advice; in 0.4.0: the statistics book with all 21 chapters, the book-gap batches A to E, old option names stop with the name of the new option); the exercise book is being written.*
 
 *This is the design plan, written as simplydata was built. Where a detail here differs from the code, the
 README and the documents made from the code are right.*
@@ -42,7 +42,7 @@ grammar.
 |---|---|
 | Name | `simplydata`, used as `import simplydata as sdata` (name free on PyPI on 2026-11-12) |
 | Licence | MIT, open on GitHub, contributions welcome |
-| Python | 3.11 and newer |
+| Python | 3.11 and newer (3.11, 3.12 and 3.13 are tested) |
 | Audience | Everyone: beginners, students, teachers and researchers. "Simple enough for a school child to read" is the test for every word, not a limit on what it can do |
 | Data | Plain lists, Excel/CSV files, pandas tables, Polars tables; results stay plain pandas/NumPy (or Polars, if Polars went in) |
 | Speed | Automatic: Polars tables stay Polars, files over 100 MB use Polars, everything else pandas. Override in plain words: `fast=True`. A one-line message says when fast mode is used. |
@@ -52,7 +52,7 @@ grammar.
 | Saving | `chart.save("x.png")` or `chart.save("x.pdf")`, format from the file name |
 | Spelling | Both `colour` and `color`, `grey` and `gray` |
 | Errors | Friendly message, "did you mean …?", list of columns, link to request a missing word on GitHub |
-| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(37)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
+| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(38)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
 | Renaming | A renamed word or option keeps working for one release and prints one line, once per session (`Note: "old" is now called "new".`); then it stops with one line that names the new one (old word names since version 0.3.0; old option names, old option values and options given by place since version 0.4.0). Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
 
 ## 4. Grammar rules
@@ -209,7 +209,7 @@ chart.save("marks.png")
 ### 5.8 Help and learning
 | Word | Example |
 |---|---|
-| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(37)` |
+| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(38)` |
 | `sdata.help` | `sdata.help("draw_bars")` |
 | `sdata.show_all_words` | `sdata.show_all_words()` prints the whole list |
 
@@ -250,7 +250,7 @@ statistics are checked against SciPy, seaborn and R on reference data.
 ## 8. Releases
 
 The stages in which simplydata was planned. They are not the release numbers on PyPI: the releases and what each
-holds are in `CHANGELOG.md` (0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.4.1 and 0.4.2 so far).
+holds are in `CHANGELOG.md` (0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.4.1, 0.4.2 and 0.4.3 so far).
 
 | Stage | Content |
 |---|---|

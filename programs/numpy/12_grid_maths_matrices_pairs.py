@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -32,16 +32,18 @@ answer.show_first_rows()
 
 # ---- Step 3: Find the determinant
 # The determinant is one number of a square grid. When it is 0, the grid has no inverse.
-# NumPy job: taking the determinant of a matrix.
+# SciPy job: taking the determinant of a matrix.
 square.find_determinant()
 
 # ---- Step 4: Find the rank
-# The rank says how many rows are not made from the other rows.
+# The rank says how many rows are left when you take away every row that can be made from the rows before it.
+# Here no row can, so both are left.
 # NumPy job: taking the rank of a matrix.
 square.find_rank()
 
 # ---- Step 5: Find the size of a grid
 # find_size() gives the size of the whole grid as one number: the square root of the sum of all the squares.
+# In maths this is the Frobenius norm.
 # NumPy job: taking the norm of a matrix.
 square.find_size()
 
@@ -52,7 +54,8 @@ square.find_condition_number()
 
 # ---- Step 7: Sum up each row with your own measure
 # find_summary() runs a small function you write on each row. This one gives the last height of the row minus
-# the first, so you see how much higher the north end of each line is than its south end.
+# the first, so you see how much higher the north end of each line is than its south end. in_each="row" runs
+# it along each row.
 # NumPy job: applying a function along each row (apply_along_axis).
 island = table.get_column("height").make_number_grid(columns=15)
 def rise(numbers):

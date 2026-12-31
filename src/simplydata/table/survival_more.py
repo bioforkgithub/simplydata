@@ -22,9 +22,10 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from ._base import counted
 from .stat_tests import _list_words, _num, _whole
-from .survival import (_kinds, _key, _pct, _r_vector, _surv, kaplan_meier, kinds_error, others_sentence,
-                       read_event, read_states, time_points)
+from .survival import (_kinds, _key, _pct, _r_vector, _surv, infinite_time_note, kaplan_meier, kinds_error, left_empty,
+                       others_sentence, read_event, read_states, time_points)
 
 UNITS = {"days": 1.0, "weeks": 7.0, "months": 30.4375, "years": 365.25}
 UNIT_SPELLINGS = {"day": "days", "week": "weeks", "month": "months", "year": "years"}
@@ -55,22 +56,24 @@ class SurvivalMoreWords:
         of for_each_group_in=, the chance of having had each event by the last event time (or by each time of
         at_time_points=); gives back one row per group, kind of event and time: at risk, events, risk and its
         95 % CI (Aalen-Johansen, as R survfit(Surv(time, factor(event)) ~ group); needs R).
-        This is the chance of having had relapse by a time (a risk by a time), not the risk at any moment of
+        This is the chance of having had the event by a time (a risk by a time), not the risk at any moment of
         explain_survival's hazard ratios. With one kind of event (a yes/no column, or value= in a two-valued
         column) it is 1 minus the Kaplan-Meier survival and needs no R. A column with three or more kinds is
-        refused without competing_with=: counting death as the end of follow-up would make the risk of relapse
-        too high (the printout shows by how much). Draw it with chart.draw_risk_curves(...).
+        refused without competing_with=: counting the other event as the end of follow-up would make the risk
+        too high (the printout shows by how much). It is right only if the people whose follow-up ended early had the
+        same risk as those who stayed. Draw it with chart.draw_risk_curves(...).
         """
         step = "find_risk_over_time"
         if for_each_group_in is not None:
             self._check_for_each(step, for_each_group_in, time, event, RISK_EXAMPLE)
         points = time_points(step, at_time_points) if at_time_points is not None else None
         extra = [for_each_group_in] if for_each_group_in else []
-        times, kept, _, _ = self._survival_rows(step, time, event, extra, RISK_EXAMPLE)
+        times, kept, _, _ = self._survival_rows(step, time, event, extra, RISK_EXAMPLE, for_each=for_each_group_in)
         if for_each_group_in:
-            names, codes = self._group_codes(kept[for_each_group_in])
+            names, codes = self._group_codes(for_each_group_in, kept[for_each_group_in])
         else:
             names, codes = [None], np.zeros(len(times), dtype=int)
+        infinite_time_note(time, times)
         if competing_with is None:
             kinds = _kinds([_key(v) for v in kept[event]])
             if len(kinds) >= 3:
@@ -126,7 +129,7 @@ class SurvivalMoreWords:
             shown = read if points is not None else read[-1:]
             for x, n, d, s, lo, hi in shown:
                 if math.isnan(s):
-                    print(f'  {who}by "{time}" {_whole(x)}: not followed that long, so it is left empty.')
+                    print(f'  {who}by "{time}" {_whole(x)}: {left_empty(time, km["end"], e[t == km["end"]].all())}')
                 else:
                     risk, low, high = one_minus([s, hi, lo])
                     print(f'  {who}by "{time}" {_whole(x)}: {_pct(risk)} had had {yes} (95 % CI {_pct(low)} to '
@@ -146,7 +149,7 @@ class SurvivalMoreWords:
         from .survival_r import risk_curves
 
         labels = [k.strip('"') for k in kinds]
-        counts = _list_words(f"{k} ({int((states == i).sum())} rows)" for i, k in enumerate(kinds, start=1))
+        counts = _list_words(f"{k} ({counted(int((states == i).sum()), 'row')})" for i, k in enumerate(kinds, start=1))
         print(f'The events in "{event}": {counts}; {kinds[0]} is the event asked about, '
               f"{_list_words(kinds[1:])} {'competes' if len(kinds) == 2 else 'compete'} with it (can come first).")
         print(others_sentence(others, event))
@@ -184,7 +187,8 @@ class SurvivalMoreWords:
             for i in shown:
                 x = float(found["time"][i])
                 if x > end:
-                    print(f'  {who}by "{time}" {_whole(x)}: not followed that long, so it is left empty.')
+                    all_had = (states[rows & (times == end)] > 0).all()
+                    print(f'  {who}by "{time}" {_whole(x)}: {left_empty(time, end, all_had)}')
                     continue
                 rest = _list_words(f"{_pct(found['risk'][i, k])} had had {kinds[k]} first"
                                    for k in range(1, len(kinds)))

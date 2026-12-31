@@ -40,6 +40,7 @@ d 0.2 small, 0.5 medium, 0.8 large; f 0.1, 0.25, 0.4; w 0.1, 0.3, 0.5; r 0.1, 0.
 from __future__ import annotations
 
 import math
+import numbers
 
 from ._errors import SimplydataError, choice_error, friendly
 
@@ -119,13 +120,13 @@ def _plan(step, test, effect_size, difference, spread, significance, groups, sid
     if test == "compare_counts":
         k, kinds = (tuple(groups) if isinstance(groups, (tuple, list)) and len(groups) == 2 else (groups, 2))
         for value in (k, kinds):
-            if isinstance(value, bool) or not isinstance(value, int) or value < 2:
+            if isinstance(value, bool) or not isinstance(value, numbers.Integral) or value < 2:
                 raise SimplydataError(
                     f"{step}() needs groups= as a whole number of 2 or more (groups compared on a yes/no "
                     "outcome), or as (groups, kinds of outcome), for example groups=(3, 4).")
         kind, df = "w", (k - 1) * (kinds - 1)
     elif test == "compare_averages":
-        if isinstance(groups, bool) or not isinstance(groups, int) or groups < 2:
+        if isinstance(groups, bool) or not isinstance(groups, numbers.Integral) or groups < 2:
             raise SimplydataError(f"{step}() needs groups= as a whole number of 2 or more, for example groups=3.")
         k = groups
         kind = "d" if k == 2 else "f"
@@ -414,7 +415,7 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
         route = "rates"
     elif method in ("cohen's h", "z"):  # 6.5
         route = "normal"
-    elif (test == "compare_averages" and same_within is not None and isinstance(groups, int)
+    elif (test == "compare_averages" and same_within is not None and isinstance(groups, numbers.Integral)
           and not isinstance(groups, bool) and groups >= 3):  # 6.4
         route = "oneway_same_within"
     elif test in ("explain", "compare_models"):
@@ -792,17 +793,19 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
     based_on="ranks" or drawing_from=[dist_a, dist_b], values_per_group=[10, 20, 30]: simulated
     power, one row for each number (tries=10000, with_seed=1; SciPy stats.power).
     by_running=one_study, tries=1000: your own simulation for any test. one_study(seed) makes one
-    study's data with that seed and gives back its p-value:
-        def one_study(seed):
-            rng = np.random.default_rng(seed)
-            ...
-            return p_value
+    study's data with that seed and gives back its p-value, for example (after import numpy as np and from scipy
+    import stats):
+
+    def one_study(seed): return stats.ttest_ind(*np.random.default_rng(seed).normal([[0], [0.8]], 1, (2, 20))).pvalue
+
     simplydata runs it with seeds 1, 2, ... (so the answer repeats; everything it prints is silenced)
     and counts the p-values below significance=.
-    statsmodels batch 6, as find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;
+    As find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;
     for_test="compare_rates", rates=[0.3, 0.2], time=1 (same_within=, outcome="counts that vary a lot",
     extra_spread=, rates=[0.3], difference=0.1); for_test="compare_averages", groups=3, same_within=0.5 (Wellek);
     test_method="cohen's h" or "z" (statsmodels NormalIndPower).
+    sides=1 looks for a difference in one direction only (2 looks in both). against= is for for_test="compare_models":
+    the columns of the second model, beside using= for the first.
     """
     step = "find_chance_of_finding"
     clusters = _clusters_of(step, in_clusters_of, alike_within_clusters)

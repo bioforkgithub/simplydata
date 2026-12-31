@@ -480,9 +480,9 @@ ENTRIES += [
         choices=("one frequency is removed by a notch filter whose width is 1 (width=1), so its quality factor is "
                  "50 / 1.",
                  "run forwards and backwards (both_ways=True), so nothing moves in time.",),
-        also="and_multiples=True also removes 100, 150 ... (SciPy iircomb with pass_zero=False), and that comb also "
-             "removes frequency 0, the average of the numbers. is_between= removes a band. simplydata also says what "
-             "it removed.",
+        also="and_multiples=True also removes the multiples (100, 150 ...) that lie below half the readings per unit "
+             "of time, with one SciPy iirnotch each, so the average stays (SciPy's own comb filter, iircomb, would "
+             "take it away too). is_between= removes a band. simplydata also says what it removed.",
     ),
     Entry(
         word="table.add_filtered_column",
@@ -817,7 +817,8 @@ ENTRIES += [
         """},
         compare="table",
         tolerance=1e-9,
-        choices=("200 frequencies spaced evenly on a log scale, in radians per second (unit=).",
+        choices=("the system here is 1 / (s + 1)**3, not the one of the example above. 200 frequencies spaced evenly "
+                 "on a log scale, in radians per second (unit=).",
                  "the phase is unwrapped, so it runs on past -180 degrees (to -270 here) without jumping back to +180.",),
         also="simplydata also prints the gain and phase margins (python-control stability_margins, with "
              "simplydata[systems]).",
@@ -859,7 +860,7 @@ ENTRIES += [
         """},
         compare="table",
         tolerance=1e-12,
-        also="The table has the columns of poles(). simplydata also lists the zeros in a sentence.",
+        also="The table has the columns of find_poles(). simplydata also lists the zeros in a sentence.",
     ),
     Entry(
         word="system.check_if_stable",
@@ -1288,7 +1289,8 @@ ENTRIES += [
         compare="chart",
         check=("every_panel", "scales"),
         tolerance=1e-9,
-        choices=("show=\"bode\": 200 frequencies SciPy picks from the poles and zeros (findfreqs), in radians per "
+        choices=("the system here is 1 / (s + 1)**3, not the one of the example above. show=\"bode\": 200 frequencies "
+                 "SciPy picks from the poles and zeros (findfreqs), in radians per "
                  "second (unit=).",
                  "two panels sharing a log x-axis: the gain in decibels above, the phase in degrees below, unwrapped so it "
                  "runs on past -180 degrees.",),

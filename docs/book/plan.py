@@ -101,8 +101,8 @@ POLARS = ("Polars", "simplydata and Polars",
 ])
 
 DUCKDB = ("DuckDB", "simplydata and DuckDB",
-          "DuckDB answers questions about tables written in SQL, the language of databases. It works on this "
-          "computer only, on a table you have or on files.", [
+          "DuckDB answers questions about tables written in SQL, the language of databases. simplydata "
+          "lets it read a table you have or files on this computer.", [
     ("Asking a table questions in SQL", "river", ["table.run_sql", "sdata.run_sql"]),
 ])
 
@@ -293,7 +293,8 @@ MATPLOTLIB = ("matplotlib", "simplydata and matplotlib",
       "write_letter"]),
     ("Axes and their ranges", "weather",
      ["set_range_x", "set_range_y", "set_space_around_data", "flip_x", "flip_y", "use_log_scale_y",
-      "use_log_scale_x", "use_scale_x", "use_scale_y", "add_second_y", "add_second_x"]),
+      "use_log_scale_x", "use_scale_x", "use_scale_y", "add_second_y", "add_second_x",
+      "put_axes_through_zero"]),
     ("Ticks, labels and the shape of the chart", "marks",
      ["put_ticks_y", "put_ticks_x", "write_ticks_x_as", "make_square", "use_true_shape", "rotate_labels_x",
       "rotate_labels_y", "use_frame_colour"]),
@@ -344,7 +345,7 @@ SEABORN = ("seaborn", "simplydata and seaborn",
     ("The colour bar, extra axes and a chart inside a chart", "weather",
      ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "hide_colour_bar", "show_colour_bar",
       "put_ticks_colour_bar", "write_ticks_y_as", "add_third_y", "write_names_at_end_of_lines",
-      "put_axes_through_zero", "break_between_y", "put_chart_inside"]),
+      "break_between_y", "put_chart_inside"]),
 ])
 
 STATSMODELS = ("statsmodels", "simplydata and statsmodels (with patsy)",

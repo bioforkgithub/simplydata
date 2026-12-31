@@ -87,21 +87,21 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("shop")
             table.turn_into_dates("date")
-            table.change_part_of_date_in("date", part="year", to=2026)
+            table.change_part_of_date_in("date", part="year", to=2027)
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("shop.csv", parse_dates=["date"])
-                # change_part_of_date_in("date", part="year", to=2026)
-                df.assign(date=df["date"].map(lambda d: d.replace(year=2026)))        # (1)
+                # change_part_of_date_in("date", part="year", to=2027)
+                df.assign(date=df["date"].map(lambda d: d.replace(year=2027)))        # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("shop.csv", try_parse_dates=True)
                 df = df.with_columns(pl.col("date").cast(pl.Datetime("us")))
-                # change_part_of_date_in("date", part="year", to=2026)
-                df.with_columns(pl.col("date").dt.replace(year=2026))                 # (1)
+                # change_part_of_date_in("date", part="year", to=2027)
+                df.with_columns(pl.col("date").dt.replace(year=2027))                 # (1)
             """,
         },
         compare="table",
@@ -272,12 +272,14 @@ ENTRIES = [
                 df = pd.read_csv("marks.csv")
                 # save as report.html, with a colour scale on marks
                 styled = df.style.background_gradient(subset=["marks"])               # (1)
-                styled.set_uuid("simplydata").hide(axis="index").to_html()            # (2)
+                page = styled.set_uuid("simplydata").hide(axis="index").to_html()     # (2)
+                '<meta charset="utf-8">\\n' + page                                     # (3)
             """,
         },
         compare="value",
         choices=('the colours "PuBu", pandas\' own, each column on its own scale.',
-                 "the row numbers hidden, and one fixed name inside the page, so the same table gives the same file.",),
+                 "the row numbers hidden, and one fixed name inside the page, so the same table gives the same file.",
+                 "a first line that tells the browser how letters such as é are written (UTF-8).",),
         also=TOLD,
     ),
     Entry(

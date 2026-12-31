@@ -155,7 +155,7 @@ def fit_gamma_kernel(values, smoothness, window_shape, say=False, column=None, b
     dist = GammaKernelDensity(x, bandwidth, column=column, backend=backend)
     if say:
         print(f"The kernel density of {what} ({len(x)} values) with the gamma kernel: a smooth curve with a small "
-              f"gamma curve on each value, so no density falls below 0; bandwidth {_say(bandwidth)}. Ask it chances "
+              f"gamma curve on each value, so values below 0 get no density; bandwidth {_say(bandwidth)}. Ask it chances "
               "and percentiles like any distribution.")
         print(f"Method: statsmodels pdf_kernel_asym and cdf_kernel_asym(x, values, bw={_say(bandwidth)}, "
               'kernel_type="gamma"), Chen\'s (2000) gamma kernel; percentiles by SciPy root finding on that chance.')

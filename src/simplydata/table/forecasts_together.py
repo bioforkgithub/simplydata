@@ -82,6 +82,8 @@ def _granger(columns, data, rows_back):
     print("Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test "
           "(ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping "
           "to predict is not the same as causing. (run in statsmodels)")
+    print("Note: this test needs columns that are steady over time (table.check_steady_over_time()). Two columns that "
+          "wander can seem to help each other when they have nothing to do with each other.")
     return rows
 
 

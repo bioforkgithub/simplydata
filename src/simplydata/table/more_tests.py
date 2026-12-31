@@ -97,8 +97,13 @@ class MoreTestWords:
     def compare_matched_columns(self, *columns, based_on="ranks", test_method=None):
         """Do three or more measurements of the same rows differ, such as pain at week 0, 4 and 8?
 
-        table.compare_matched_columns("Maths", "Science", "English")   (one column per measurement)
-        Each row is one person (or plant, or field) measured in every column. The kind of
+        table = sdata.get_example("marks")
+        table.keep_columns("name", "subject", "marks")
+        table.spread_into_columns(names_from="subject", values_from="marks")
+        table.compare_matched_columns("Maths", "Science", "English")
+        It needs one column per measurement: the marks table has one row for each child and subject, so
+        spread_into_columns first gives each child one row. Each row is one
+        person (or plant, or field) measured in every column. The kind of
         column decides the test, and the sentence says which:
         numbers: the Friedman test (R friedman.test(), SciPy friedmanchisquare), which compares
         the ranks within each row, so it needs no bell shape; effect size Kendall's W (0: the
@@ -111,8 +116,11 @@ class MoreTestWords:
         yes/no columns (two values, such as "yes"/"no" or True/False): Cochran's Q test
         (statsmodels cochrans_q, as R DescTools::CochranQTest()).
         With two columns it gives compare_before_and_after (Wilcoxon signed-rank). Rows with an
-        empty cell in any of the columns are skipped. based_on="averages" (the repeated-measures
-        ANOVA) is not here yet. Gives back a one-row table.
+        empty cell in any of the columns are skipped. Gives back a one-row table.
+        based_on="averages" stops here. The repeated-measures ANOVA, which compares the averages, takes one row for
+        each person and measurement, as the marks table has before it is spread:
+          table = sdata.get_example("marks")
+          table.compare_averages_of("marks", for_each_group_in="subject", matched_by="name")
         """
         step = "compare_matched_columns"
         example = 'table.compare_matched_columns("week_0", "week_4", "week_8")'
@@ -185,7 +193,11 @@ class MoreTestWords:
         from scipy import stats
 
         from .._r import RMissing, r_call
+        from .effect_sizes import NO_SPREAD
 
+        if (matrix == matrix[:, :1]).all():  # R friedman.test() gives NaN
+            raise SimplydataError("In every row the columns hold the same value, so there is nothing to compare. Check "
+                                  "the data.")
         n, k = matrix.shape
         medians = [float(np.median(matrix[:, j])) for j in range(k)]
         quoted = _list_words(f'"{c}"' for c in names)
@@ -211,9 +223,13 @@ class MoreTestWords:
             second = (f"Test: Quade test (F = {_num(stat)}, df = {_whole(df1)} and {_whole(df2)}), chosen with test_method=; "
                       "like Friedman's it ranks within each row, and it gives more weight to rows that vary more. "
                       "Run in R: stats::quade.test().")
+        ranks = stats.rankdata(matrix, axis=1)
+        same_order = bool((ranks == ranks[0]).all())  # every bootstrap sample is then the same: no interval in R
+        ci, limits = (("NULL", "low = NA_real_, high = NA_real_") if same_order
+                      else ("0.95", "low = es$CI_low, high = es$CI_high"))
         try:
-            w = r_call("set.seed(1); es <- as.data.frame(effectsize::kendalls_w(y, ci = 0.95, alternative = "
-                       '"two.sided")); list(value = es$Kendalls_W, low = es$CI_low, high = es$CI_high)',
+            w = r_call(f"set.seed(1); es <- as.data.frame(effectsize::kendalls_w(y, ci = {ci}, alternative = "
+                       f'"two.sided")); list(value = es$Kendalls_W, {limits})',
                        packages=("effectsize",), what="Kendall's W with its 95 % interval (R effectsize)", y=matrix)
             w = {key: float(np.asarray(w[key])[0]) for key in ("value", "low", "high")}
             note = ""
@@ -230,12 +246,15 @@ class MoreTestWords:
         listed = _list_words(f'{_num(m)} in "{c}"' for c, m in zip(names, medians))
         first = f"The median is {listed} ({n} rows, each measured {k} times)."
         if not note:
-            first += (f" Kendall's W = {_num(w['value'])} (95 % bootstrap CI, R seed 1, {_num(w['low'])} to "
-                      f"{_num(w['high'])}): how alike the rows rank the columns, from 0 (no common order) to 1 "
+            interval = "" if same_order else (f" (95 % bootstrap CI, R seed 1, {_num(w['low'])} to "
+                                              f"{_num(w['high'])})")
+            first += (f" Kendall's W = {_num(w['value'])}{interval}: how alike the rows rank the columns, from 0 (no common order) to 1 "
                       "(every row the same).")
         print(first)
         print(_p_sentence(p, "the columns truly did not differ", ALIKE[1], "that the columns are alike"))
         print(second)
+        if same_order and not note:
+            note = NO_SPREAD.format(name="Kendall's W", why="every row puts the columns in the same order")
         if note:
             print(note)
         return self._result_table(row)
@@ -433,7 +452,7 @@ class MoreTestWords:
         arrays = [g[1] for g in groups]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = stats.anderson_ksamp(arrays, midrank=True, method=stats.PermutationMethod(
+            result = stats.anderson_ksamp(arrays, variant="midrank", method=stats.PermutationMethod(
                 n_resamples=shuffles, batch=batch_for(sum(len(v) for v in arrays)), rng=np.random.default_rng(seed)))
         t, p = float(result.statistic), float(result.pvalue)
         row = {"test": "Anderson-Darling k-sample test", "what it compares":
@@ -458,8 +477,11 @@ class MoreTestWords:
     def check_random_order(self: _Same, column=None, sorted_by=None) -> _Same:
         """Do the values come in a random order, or in clumps or waves?
 
+        table = sdata.get_example("marks")
         table.check_random_order("marks")   (the rows in table order)
-        table.check_random_order("weight", sorted_by="date")
+        table = sdata.get_example("river")
+        table.keep_rows_where("station", is_equal_to="Station A")
+        table.check_random_order("level", sorted_by="date")
         The runs test: each value is above or below the median, and a run is an unbroken
         stretch on one side. Too few runs means values clump together (a trend or waves); too
         many means they flip back and forth. Values equal to the median are left out and there is no

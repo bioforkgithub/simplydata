@@ -509,7 +509,7 @@ ENTRIES += [
             df = pd.read_csv("marks.csv")
             # compare_shapes_of("marks", for_each_group_in="class"), three classes
             groups = [rows["marks"].dropna().to_numpy(dtype=float) for _, rows in df.groupby("class")]
-            res = stats.anderson_ksamp(groups, midrank=True,                          # (1)
+            res = stats.anderson_ksamp(groups, variant="midrank",                     # (1)
                                        method=stats.PermutationMethod(
                                            n_resamples=9999, rng=np.random.default_rng(1)))  # (2)
             {"statistic": res.statistic, "p-value": res.pvalue}
@@ -531,19 +531,21 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
             table.keep_rows_where("class", is_one_of=["A", "B"])
             table.compare_shapes_of("marks", for_each_group_in="class")
         """,
         code={
             "R": """
                 # compare_shapes_of("marks", for_each_group_in="class"), classes A and B
-                # a, b: the marks of class A and of class B (some marks are tied)
+                # a, b: the Maths marks of class A and of class B, one row per child
                 list(p = ks.test(a, b)$p.value)                                 # (1)
             """,
             "SciPy": """
                 import pandas as pd
                 from scipy import stats
                 df = pd.read_csv("marks.csv")
+                df = df[df["subject"] == "Maths"]
                 a, b = (df.loc[df["class"] == c, "marks"] for c in ("A", "B"))
                 res = stats.ks_2samp(a, b, method="exact")                     # (2)
                 {"statistic": res.statistic, "biggest gap at": res.statistic_location, "p-value": p}
@@ -552,6 +554,7 @@ ENTRIES += [
         r_inputs="""
             import pandas as pd
             df = pd.read_csv("marks.csv")
+            df = df[df["subject"] == "Maths"]
             a = df.loc[df["class"] == "A", "marks"].to_numpy(dtype=float)
             b = df.loc[df["class"] == "B", "marks"].to_numpy(dtype=float)
         """,
@@ -950,9 +953,9 @@ ENTRIES += [
         code={
             "R": """
                 # find_agreement_between("device_a", "device_b")
-                i <- irr::icc(cbind(a, b), model = "twoway", type = "agreement",     # (1)
-                              unit = "single")                                       # (2)
-                list(value = i$value, low = i$lbound, high = i$ubound, f = i$Fvalue, p = i$p.value)
+                r <- psych::ICC(cbind(a, b), lmer = FALSE)$results
+                i <- r[r$type == "ICC2", ]                                      # (1) (2)
+                list(value = i$ICC, low = i$"lower bound", high = i$"upper bound", f = i$F, p = i$p)
             """,
             "Python": """
                 {"estimate": value, "estimate 95 % CI low": low, "estimate 95 % CI high": high,
@@ -960,15 +963,15 @@ ENTRIES += [
             """,
         },
         r_inputs=DEVICES,
-        r_packages=("irr",),
+        r_packages=("psych",),
         compare="result",
         fields=("estimate", "estimate 95 % CI low", "estimate 95 % CI high", "statistic", "p-value"),
         tolerance=1e-9,
         choices=("two-way, absolute agreement: the raters are a sample of many possible raters, and a rater who always "
-                 "reads higher counts against agreement (ICC(A,1), Shrout and Fleiss ICC(2,1)); irr's own default is "
-                 "the one-way model with consistency.",
-                 "the agreement of one rater, not of the average of the raters (of=\"average of raters\")."),
-        python_note="Python's stack (SciPy, statsmodels) has no intraclass correlation, so it comes from R irr.",
+                 "reads higher counts against agreement (ICC(A,1), Shrout and Fleiss ICC(2,1)); psych::ICC() gives six "
+                 "forms, and this is its row ICC2.",
+                 "the agreement of one rater, not of the average of the raters (of=\"average of raters\", row ICC2k)."),
+        python_note="Python's stack (SciPy, statsmodels) has no intraclass correlation, so it comes from R psych.",
         also="raters=\"these only\" or \"different per row\" and checking_for=\"consistency\" choose another form, and "
              "the form is always named. test_method=\"lin\" gives Lin's concordance correlation (R DescTools::CCC()).",
     ),
@@ -1160,8 +1163,9 @@ ENTRIES += [
         """},
         compare="table",
         tolerance=1e-12,
-        choices=("the range is cut into 1000 steps and every step where the two sides cross is searched, so every "
-                 "solution that crosses is found (as R rootSolve::uniroot.all()), not only one.",
+        choices=("the range is cut into 1000 steps and every step at whose ends the two sides lie the other way "
+                 "round is searched (as R rootSolve::uniroot.all()), so more than one solution is found; two solutions "
+                 "inside one step are missed.",
                  "Brent's method in each step with a tolerance of 1e-12, as R uniroot(tol = 1e-12); SciPy's own "
                  "default (2e-12) gives the same roots here."),
         also="start= finds one solution with the secant method; a polynomial without between= or start= gives all its "

@@ -17,7 +17,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in
 # each month.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("weather")
 table.show_first_rows(3)
 
@@ -37,8 +37,7 @@ rain.show_first_numbers(5)
 # ---- Step 4: Turn numbers into places
 # turn_into_ranks() gives each number its place, where 1 is the biggest. Numbers that tie share the best
 # place.
-# NumPy job: ranking the items of an array (NumPy has no ranking word with ties, so simplydata uses pandas
-# rank here).
+# pandas job: ranking the items of a list (rank; NumPy has no ranking word with ties).
 places = table.get_column("temperature")
 places.turn_into_ranks()
 places.show_first_numbers(5)

@@ -323,8 +323,10 @@ QUOTED_ELSEWHERE = {
                                             # p-value with 158 df: validation case "school: does an hour of study ..."
                                             # checks all three (NumPy, and R car with sandwich::vcovCL)
         17: {"0.83"}},                      # the fall of the AIC, 190.69 - 189.86, both printed in the steps
-    10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
-    12: {13: {"6.28", "46.0"}},             # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
+    10: {2: {"5.80"},                       # the odds ratio of ward B in entry 1, beside its risk ratio
+         10: {"2.70", "13.6"}},             # the averages of the thistle counts above 0, grazed and not (meadow table)
+    12: {13: {"6.28", "46.0"},              # the Satterthwaite F test of the diets (entry 12), beside Kenward-Roger
+         15: {"1.65", "1.42", "1.92"}},     # the same model with within_groups="independent" (run on 2026-12-30)
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
@@ -339,7 +341,8 @@ QUOTED_ELSEWHERE = {
          7: {"8.67"}},                      # sigma of the model without the schools (entry 6)
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
-ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")
+ABOUT = re.compile(r"about (\d+) (?:study |studies |such studies )?(?:of|in) (\d[\d,]*)")
+PRINTED_ABOUT = re.compile(r"about (\d+) of (\d+) studies[^\n]*?\(p = (\d*\.\d+)\)")
 
 
 @pytest.mark.parametrize("chapter", [c for c in plan.CHAPTERS if c.number >= 7], ids=lambda c: c.folder)
@@ -363,9 +366,14 @@ def test_the_numbers_a_reading_quotes_are_the_printed_ones(chapter):
         p_values = [float(x) for x in re.findall(r"p = (\d*\.\d+)", text)]
         # a p-value the reading quotes from elsewhere (listed in QUOTED_ELSEWHERE) is the one its "about N of M" fits
         p_values += [float(x) for x in re.findall(r"p = (\d*\.\d+)", e.reading) if x in allowed]
+        # the printout works its own "about N of M" out from the full p-value, so it is the one to quote: 0.21450 is
+        # printed as "p = 0.215" and "about 21 of 100", and the reading said 22 (final check, 2026-12-30)
+        counted = {float(p): (times, out_of) for times, out_of, p in PRINTED_ABOUT.findall(text)}
         for times, out_of in ABOUT.findall(e.reading):
-            assert any(round(p * int(out_of)) == int(times) for p in p_values), \
-                f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"
+            out_of = out_of.replace(",", "")
+            fits = [p for p in p_values if (counted[p] == (times, out_of) if counted.get(p, ("", ""))[1] == out_of
+                                            else round(p * int(out_of)) == int(times))]
+            assert fits, f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"
 
 
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
@@ -470,3 +478,224 @@ def test_the_figures_of_an_entry_follow_the_order_of_its_code():
             shown = re.findall(re.escape(f"figures/{chapter.folder}_entry{n:02d}_") + r"([^}.]+)\.pdf", tex)
             assert set(shown) <= set(saved), f"{e.title}: a figure the code does not save: {shown}"
             assert shown == sorted(shown, key=saved.index), f"{e.title}: figures {shown}, code saves {saved}"
+
+
+# ---------------------------------------------------------------- the final check of the book (2026-12-30)
+def _all_entries() -> list[tuple]:
+    return [(c, n, e) for c in plan.CHAPTERS if c.built for n, e in enumerate(plan.entries(c), 1)]
+
+
+def _printed(chapter: plan.Chapter, n: int) -> str:
+    path = make_stats_book.BOOK / make_stats_book._output_name(chapter, n)
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+# "In 1994", "April 2025": a capital letter and a year, but not a work
+NOT_A_WORK = {"In", "With", "Of", "From", "Before", "Since", "At", "The", "CI", "January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December"}
+# statsmodels names a report of 2002 that is no longer at its address; the entry lists the paper it became (2005)
+PUBLISHED_LATER = {"9.10 Guo 2002": "guo2005"}
+FULL_NAME = {"EMA": "European Medicines Agency"}
+
+
+def test_every_work_an_entry_names_has_its_full_reference_in_its_sources():
+    """17 works named as "Woolf 1955" in "Why simplydata chose this" had no full reference anywhere in the book."""
+    name = r"[A-Z][^\W\d_]+(?:['’-][A-Z][^\W\d_]+)*"
+    cited = re.compile(rf"\b({name})(?:(?:, and |, & |, | and | & )(?:(?:van|de|der|den|von) )*(?:{name} )?{name})*(?: et al\.)?"
+                       r"(?:['’]s?)? \(?((?:1[89]|20)\d\d)\b")
+    missing = []
+    for c, n, e in _all_entries():
+        words = [e.question, e.idea, *e.use_when, *e.not_when, e.reading, *e.further, _printed(c, n),
+                 *(f"{BASIS[k].default} {BASIS[k].why}" for k in e.keys if k in BASIS)]
+        sources = make_stats_book._entry_tex(c, n, e).split(r"\textbf{Sources.}", 1)[1]
+        listed = [r.text for r in REFERENCES.values() if make_stats_book.esc(make_stats_book.source_text(r.text))
+                  in sources]
+        for author, year in cited.findall("\n".join(words)):
+            if author not in NOT_A_WORK and not any(FULL_NAME.get(author, author) in t.split("(")[0] and f"({year}" in t for t in listed):
+                where = f"{c.number}.{n} {author} {year}"
+                if PUBLISHED_LATER.get(where) not in e.references:
+                    missing.append(where)
+    assert not missing, f"named, but not in the Sources of the entry: {sorted(set(missing))}"
+
+
+def test_no_work_note_of_the_makers_is_in_the_book():
+    tex = make_stats_book.make()
+    assert "fix batch" not in tex
+    assert "Channing House: equal" not in tex
+
+
+def test_no_number_of_the_book_can_break_at_its_decimal_point():
+    """Code may break after a dot or a comma, and "-6.8" was cut into "-6." and "8" at the end of a line."""
+    found = re.findall(r"\S*\d[.,]\\allowbreak\{\}\d\S*", make_stats_book.make())
+    assert not found, found[:5]
+
+
+def test_an_adjusted_p_value_is_explained_for_all_the_pairs_together():
+    """0.056 after Holm's method is 3 times the p-value of North against South alone (0.0186): "in about 6 studies of
+    100" is true of any of the 3 pairs, not of that one pair."""
+    wrong = []
+    for c, n, e in _all_entries():
+        if "adjusted p" not in _printed(c, n):
+            continue
+        # a p-value that is not adjusted has its own "about N of M" in the printout
+        printed = {about[:2] for about in PRINTED_ABOUT.findall(_printed(c, n))}
+        for s in _sentences(e.reading):
+            if printed & set(ABOUT.findall(s)):
+                continue
+            if re.search(r"stud(?:y|ies) (?:of|in) \d|\d+ (?:studies|in 1000)", s) and not re.search(
+                    r"pairs|comparisons|(?:the|all) (?:\w+ )?(?:subjects|weeks|fields|groups|classes)", s):
+                wrong.append(f"{c.number}.{n}: {s}")
+    assert not wrong, "\n".join(wrong)
+
+
+# the words and options that compare matched columns, or allow for rows of the same people
+MATCHED = re.compile(r"compare_before_and_after|matched_by=|compare_matched_columns|grouped_by=|"
+                     r"not in simplydata|needs its own plan|add_distance|use_survey_design")
+
+
+def test_every_signpost_for_paired_rows_names_a_word_for_paired_rows():
+    """"The counts then need a paired test; see table.compare_counts_of" sent the reader to the test of separate rows."""
+    paired = re.compile(r"rows come in pairs|asked twice|(?:measured|counted|answer) twice", re.IGNORECASE)
+    wrong = [f"{c.number}.{n}: {line}" for c, n, e in _all_entries() for line in e.not_when
+             if paired.search(line) and not MATCHED.search(line)]
+    assert not wrong, "\n".join(wrong)
+
+
+def test_the_note_about_lesson_14_is_explained_where_it_is_printed():
+    """The book has no lessons: the note means a lesson of simplydata itself."""
+    for c, n, e in _all_entries():
+        for number in set(re.findall(r"\(see lesson (\d+)\)", _printed(c, n))):
+            assert f"sdata.show_lesson({number})" in e.reading, f"{c.number}.{n} ({e.title})"
+
+
+def test_the_way_out_of_the_first_two_group_example_works_on_its_table(capsys):
+    """Entry 4.1 tests 180 pupils of 12 schools as separate rows; its advice for such rows stopped with an error."""
+    from simplydata import get_example
+
+    entry = plan.entries(plan.chapter(4))[0]
+    advice = next(line for line in entry.not_when if "same school" in line)
+    assert "grouped_by= in table.explain" in advice and "12 schools" in entry.idea
+    get_example("school").explain("marks", using=["breakfast"], grouped_by="school")
+    out = capsys.readouterr().out
+    numbers = re.search(r"gap of ([\d.]+) marks \(95 % CI ([\d.]+) to ([\d.]+), p = ([\d.]+)\)", advice).groups()
+    assert re.search(r'"marks" is {} higher \(95 % CI {} to {}\).*p = {}\)'.format(*map(re.escape, numbers)), out)
+
+
+def test_a_picture_with_panels_side_by_side_gets_the_width_of_the_page():
+    tex = make_stats_book.make()
+    for wide in ("ch09_checking_models_entry02_bends_in_each_column", "ch09_checking_models_entry01_model_checks"):
+        assert re.search(r"\[width=\\textwidth,[^]]*\]\{figures/" + wide, tex), wide
+    assert re.search(r"\[width=0\.62\\textwidth,[^]]*\]\{figures/ch01_describing_data_entry17_draw_histogram", tex)
+
+
+def test_a_p_value_is_never_called_the_chance_of_chance():
+    """A p-value is worked out as if chance alone were at work, so it cannot be how likely chance is (Greenland et al.
+    2016, misinterpretation 2)."""
+    for c, n, e in _all_entries():
+        text = " ".join([e.idea, e.reading, *e.further])
+        assert not re.search(r"how likely (?:pure |mere )?(?:chance|luck) is", text), f"{c.number}.{n}"
+
+
+def test_a_pointer_to_an_outcome_names_the_chapter_that_teaches_it():
+    """Chapter 12 sent readers to chapter 9 for models of yes or no, counts and ordered groups; they are in chapter 10."""
+    taught: dict[str, set[int]] = {}
+    for c, _, e in _all_entries():
+        for key in e.keys:
+            for outcome in re.findall(r'outcome="([^"]+)"', key):
+                taught.setdefault(outcome, set()).add(c.number)
+    pointer = re.compile(r'outcome="([^"]+)"[^.()]*\(chapter (\d+)\)')
+    wrong = [f"{c.number}.{n}: outcome={o!r} (chapter {k})" for c, n, e in _all_entries()
+             for text in (e.idea, e.reading, *e.use_when, *e.not_when) for o, k in pointer.findall(text)
+             if o in taught and int(k) not in taught[o]]
+    assert not wrong, wrong
+    twelve = " ".join(e.idea for e in plan.entries(plan.chapter(12)))
+    assert not re.search(r"Chapter 9 (?:explained|showed)|chapter 8 or 9", twelve)
+
+
+def test_shares_of_deaths_are_compared_only_with_a_word_on_follow_up():
+    """14.11 compares the shares of deaths in "trial", where 61 of 120 patients were last seen alive at different times."""
+    from simplydata import get_example
+
+    trial = get_example("trial").as_pandas()
+    assert trial.loc[trial["died"] == "no", "days"].nunique() > 1
+    entry = next(e for _, _, e in _all_entries() if "table.compare_risks same_within=, not_higher=" in e.keys)
+    assert "followed equally long" in entry.reading and "table.explain_survival (chapter 11)" in entry.reading
+    assert "favour the new medicine" not in entry.reading
+    assert any("different lengths of time" in line for line in entry.not_when)
+
+
+def test_the_rats_got_the_treatments_of_the_published_study():
+    """Sokal and Rohlf's rats (R asbio, data set rat): a control, compound 217, and compound 217 with sugar. The book
+    said "glucose" and "glucose and fructose", which were never given."""
+    entry = next(e for _, _, e in _all_entries() if "table.compare_averages_of grouped_by=" in e.keys)
+    data = (ROOT / "validation" / "data" / "rat_glycogen.csv").read_text(encoding="utf-8")
+    for text in (make_stats_book.entry_code(entry), data, " ".join([entry.idea, entry.reading]),
+                 _printed(plan.chapter(12), 20)):
+        assert "compound 217" in text and "glucose" not in text
+
+
+def test_the_opening_of_chapter_20_counts_its_entries_right():
+    """The opening said that the third entry asks how a cause works; the third is exact matching, the fourth mediation."""
+    c = plan.chapter(20)
+    titles = [e.title for e in plan.entries(c)]
+    assert "weighting" in titles[0] and "matching" in titles[1] and "matching" in titles[2] and "mediation" in titles[3]
+    assert "The fourth entry asks how a cause works" in c.opening
+    missing = [r["topic"] for r in plan.appendix() if r["chapter"] == 20]
+    assert len(missing) == 7 and "Seven more methods" in c.opening  # one topic holds two methods, and one is named apart
+
+
+def test_the_glossary_is_in_one_alphabet():
+    names = re.findall(r"\\item\[(.+?)\] ", make_stats_book._glossary())
+    plain = [n.replace("\\", "").lower() for n in sorted(glossary.TERMS, key=str.lower)]
+    assert len(names) == len(plain)
+    assert [n[0].lower() for n in names if n[0].isalpha()] == [n[0] for n in plain if n[0].isalpha()]
+
+
+def test_underneath_credits_a_library_with_its_own_calls():
+    tex = make_stats_book.make()
+    wrong = re.findall(r"Underneath\.\}[^\n]*?: (?:SciPy|statsmodels) \\code\{(?:loc|astype|to\\_)[^\n]{0,60}", tex)
+    assert not wrong, wrong[:3]
+    assert "As table.forecast. As table.forecast." not in tex.replace(r"\allowbreak{}", "").replace(r"\code{", "")
+
+
+def test_a_report_sentence_keeps_the_warning_of_its_reading():
+    """17.17 says that the shuffles ignore the four sites, so its report must not give their p-value as it stands."""
+    entry = next(e for _, _, e in _all_entries() if e.title.startswith("How much number columns explain of the make-up"))
+    report = entry.reading.split("In a report", 1)[1]
+    assert "four sites" in report and "p = 0.001" not in report
+
+
+def test_the_seasonal_trend_test_names_both_kinds_of_independence():
+    """R trend::smk.test() adds up the variances of the months, so the months of one year must be independent too: with
+    a correlation of 0.5 from month to month and no trend, about 22 of 100 series got p < 0.05."""
+    c = plan.chapter(18)
+    n, entry = next((n, e) for n, e in enumerate(plan.entries(c), 1) if "table.find_trend_of" in e.keys)
+    assert "within a cycle and from one cycle to the next (not checked)" in _printed(c, n)
+    assert "from month to month and from year to year" in entry.reading
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_an_entry_says_first_that_its_practice_table_is_made_up(chapter):
+    """16.7 said that "the vaccine cut the risk by about 15 %" of made-up trials, and nothing in the entry said so."""
+    from simplydata.data import EXAMPLES
+
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), 1):
+        start = make_stats_book._entry_tex(chapter, n, e).split(r"\textbf{The idea.}")[0].split(r"\begin{furtherbox}")[0]
+        for name in set(re.findall(r'get_example\("(\w+)"\)', make_stats_book.entry_code(e))):
+            if re.search("made[- ]up", str(EXAMPLES[name]), flags=re.IGNORECASE):
+                line = start.partition(r"\textbf{The data.}")[2].replace(r"\allowbreak{}", "")
+                # the words about this table only: up to the name of the next one
+                about = line.partition(make_stats_book.esc(name) + r"\textquotedbl{}}")[2].split(r"\code{")[0]
+                assert re.search("made[- ]up", about, flags=re.IGNORECASE), \
+                    f"{chapter.number}.{n} ({e.title}): say that {name} is made up"
+
+
+def test_a_finding_about_a_real_thing_is_told_as_made_up():
+    """A real vaccine, passive smoking, medicines and a school study: the sentences themselves say it, too."""
+    sentences = [(16, "cut the risk by about 15 %"), (16, "helps on average, but"), (16, "37 made-up studies"),
+                 (14, "for the AUC, the two"), (12, "count as bioequivalent"), (15, "award score about 10 points lower"),
+                 (10, "table of 8 pairs, each a case")]
+    for number, finding in sentences:
+        found = [s for e in plan.entries(plan.chapter(number)) for s in _sentences(e.reading) if finding in s]
+        assert found and all("made-up" in s for s in found), (number, finding)

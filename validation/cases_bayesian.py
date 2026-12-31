@@ -58,7 +58,7 @@ def _cases(Case):
                  b = data.loc[data["group"] == "drug 2", "extra"].to_numpy(dtype=float)
                  t = stats.ttest_ind(a, b).statistic
                  {"Bayes factor": jzs(t, len(a) * len(b) / (len(a) + len(b)), len(a) + len(b) - 2, np.sqrt(2) / 2)}
-             """), parent_label="SciPy quad of the JZS integral (Rouder et al. 2009, eq. 1)", parent_tolerance=1e-4,
+             """), parent_label="SciPy quad of the JZS integral (Rouder et al. 2009, eq. 1)", parent_tolerance=1e-8,
              r=f"""
                  x <- extra[group == "drug 1"]; y <- extra[group == "drug 2"]
                  b <- BayesFactor::ttestBF(x = x, y = y, rscale = "medium")
@@ -84,7 +84,7 @@ def _cases(Case):
                       - data.loc[data["group"] == "drug 1", "extra"].to_numpy(dtype=float))
                  t = d.mean() / (d.std(ddof=1) / np.sqrt(len(d)))
                  {"Bayes factor": jzs(t, len(d), len(d) - 1, np.sqrt(2) / 2)}
-             """), parent_label="SciPy quad of the JZS integral (Rouder et al. 2009, eq. 1)", parent_tolerance=1e-4,
+             """), parent_label="SciPy quad of the JZS integral (Rouder et al. 2009, eq. 1)", parent_tolerance=1e-8,
              r=f"""
                  b <- BayesFactor::ttestBF(x = extra[group == "drug 2"], y = extra[group == "drug 1"], paired = TRUE)
                  {SEED}
@@ -107,7 +107,7 @@ def _cases(Case):
                  t = (x.mean() - 1) / (x.std(ddof=1) / np.sqrt(len(x)))
                  {"Bayes factor": jzs(t, len(x), len(x) - 1, 1.0)}
              """), parent_label="SciPy quad of the JZS integral (Rouder et al. 2009, eq. 1), r = 1",
-             parent_tolerance=1e-4,
+             parent_tolerance=1e-8,
              r=f"""
                  x <- extra[group == "drug 1"]
                  b <- BayesFactor::ttestBF(x = x, mu = 1, rscale = "wide")
@@ -154,7 +154,7 @@ def _cases(Case):
                  log_bf = sum(log_b(row + a) - log_b(a) for row in tab) - (log_b(tab.sum(axis=0) + a) - log_b(a))
                  {"Bayes factor": float(np.exp(log_bf))}
              """, parent_label="the Gunel-Dickey closed form, independent multinomial, a = 1 (SciPy gammaln)",
-             parent_tolerance=1e-4,
+             parent_tolerance=1e-8,
              r=f"""
                  tab <- table(factor(ifelse(vs == 1, "straight", "V-shaped"), levels = c("V-shaped", "straight")),
                               factor(ifelse(am == 1, "manual", "automatic")))

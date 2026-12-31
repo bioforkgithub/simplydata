@@ -653,3 +653,302 @@ def test_all_values_the_same_is_explained():
     data = pd.DataFrame({"g": ["a", "a", "b", "b"], "v": [1.0, 1.0, 2.0, 2.0]})
     with pytest.raises(SimplydataError, match="Every value is the same"):
         make_table(data).compare_averages_of("v", for_each_group_in="g")
+
+
+# ---------------------------------------------------------------- final check, 2026-12-30: these fail on 365a97a
+# (three guard what was right and must stay: small real spreads, no group named that is still there, the advice works)
+def _groups_of(engine, **values):
+    """A table with a column "g" (the names) and a column "v" (their values)."""
+    return make(pd.DataFrame({"g": [name for name, v in values.items() for _ in v],
+                              "v": [x for v in values.values() for x in v]}), engine)
+
+
+@pytest.mark.parametrize("before", [["yes", "no", "yes", "no", "yes"], [True, False, True, False, True],
+                                    [1, 0, 1, 0, 1]])
+def test_mcnemar_stops_when_no_row_changed(before, engine):
+    # R: mcnemar.test(matrix(c(3, 0, 0, 2), 2)) gives NaN for the statistic and the p-value (it was infinite, p = 0)
+    table = make(pd.DataFrame({"before": before, "after": before}), engine)
+    with pytest.raises(SimplydataError, match="no change to test"):
+        table.compare_before_and_after("before", "after")
+
+
+def test_mcnemar_makes_no_correction_when_the_changes_balance(engine):
+    # R: mcnemar.test(matrix(c(8, 5, 5, 8), 2)): 0, p = 1; matrix(c(8, 5, 9, 8), 2): (|5 - 9| - 1)^2 / 14
+    def changes(down, up):
+        before = ["yes"] * (8 + down) + ["no"] * (8 + up)
+        after = ["yes"] * 8 + ["no"] * down + ["no"] * 8 + ["yes"] * up
+        return make(pd.DataFrame({"b": before, "a": after}), engine).compare_before_and_after("b", "a").as_pandas()
+
+    got = changes(5, 5)
+    assert (got["statistic"][0], got["p-value"][0]) == (0, 1)
+    got = changes(5, 9)
+    assert got["statistic"][0] == pytest.approx(9 / 14, rel=REL)
+    assert got["p-value"][0] == pytest.approx(stats.chi2.sf(9 / 14, 1), rel=REL)
+
+
+def test_values_that_are_all_the_same_decimal_stop(engine):
+    # R t.test(rep(0.1, 3), rep(0.2, 3)) stops: "data are essentially constant"; oneway.test() gives NaN
+    two = _groups_of(engine, a=[0.1] * 3, b=[0.2] * 3)
+    three = _groups_of(engine, a=[0.1] * 3, b=[0.2] * 3, c=[0.7] * 3)
+    for call in (lambda: two.compare_averages_of("v", for_each_group_in="g"),
+                 lambda: two.compare_averages_of("v", for_each_group_in="g", test_method="student"),
+                 lambda: two.compare_each_pair_of("v", for_each_group_in="g"),
+                 lambda: two.compare_averages_of("v", for_each_group_in="g", test_method="yuen"),  # R WRS2::yuen: NaN
+                 lambda: three.compare_averages_of("v", for_each_group_in="g"),
+                 lambda: three.compare_averages_of("v", for_each_group_in="g", test_method="anova"),
+                 lambda: three.compare_each_pair_of("v", for_each_group_in="g", test_method="tukey"),
+                 lambda: three.compare_spreads_of("v", for_each_group_in="g"),
+                 lambda: make(pd.DataFrame({"v": [0.1] * 3}), engine).compare_average_to("v", 0.2)):
+        with pytest.raises(SimplydataError, match="(is|are all) the same"):
+            call()
+
+
+def test_changes_that_differ_only_by_rounding_stop_as_in_r(engine):
+    # R: b <- c(1.1, 2.2, 3.3, 4.4, 5.7); t.test(b + 0.1, b, paired = TRUE) stops: "data are essentially constant"
+    before = np.array([1.1, 2.2, 3.3, 4.4, 5.7])
+    wide = make(pd.DataFrame({"b": before, "a": before + 0.1}), engine)
+    with pytest.raises(SimplydataError, match="essentially constant"):
+        wide.compare_before_and_after("b", "a")
+    long = make(pd.DataFrame({"who": list(range(5)) * 2, "g": ["b"] * 5 + ["a"] * 5,
+                              "v": np.r_[before, before + 0.1]}), engine)
+    with pytest.raises(SimplydataError, match="essentially constant"):
+        long.compare_each_pair_of("v", for_each_group_in="g", matched_by="who")
+    whole = make(pd.DataFrame({"who": [1, 2, 3] * 2, "g": ["b"] * 3 + ["a"] * 3, "v": [1, 2, 3, 2, 3, 4]}), engine)
+    with pytest.raises(SimplydataError, match="is the same"):  # R pairwise.t.test(paired = TRUE) stops too
+        whole.compare_each_pair_of("v", for_each_group_in="g", matched_by="who")
+
+
+def test_small_real_spreads_still_get_scipys_numbers(engine):
+    a, b = [1000.0, 1000.0001, 1000.0002], [1000.0003, 1000.0004, 1000.0006]
+    got = _groups_of(engine, a=a, b=b).compare_averages_of("v", for_each_group_in="g").as_pandas()
+    want = stats.ttest_ind(a, b, equal_var=False)
+    assert got["statistic"][0] == want.statistic and got["p-value"][0] == want.pvalue
+
+
+@pytest.mark.parametrize("size, word", [(1e200, "too big"), (1e-170, "too close to 0")])
+def test_numbers_whose_squares_do_not_fit_stop(size, word, engine):
+    # R t.test(): t = 0, df = NaN, p = NA for the big ones; "data are essentially constant" for the small ones
+    a, b = [v * size for v in (1.0, 2.0, 3.0, 4.0)], [v * size for v in (5.0, 6.0, 7.0, 9.0)]
+    table = _groups_of(engine, a=a, b=b)
+    for call in (lambda: table.compare_averages_of("v", for_each_group_in="g"),
+                 lambda: table.compare_each_pair_of("v", for_each_group_in="g"),
+                 lambda: make(pd.DataFrame({"v": a}), engine).compare_average_to("v", 0)):
+        with pytest.raises(SimplydataError, match=word):
+            call()
+
+
+def test_a_category_with_no_rows_is_named_and_the_count_is_unchanged(engine, capsys):
+    names = ["x", "y", "z"]
+    if engine == "polars":
+        pl = pytest.importorskip("polars")
+        table = make_table(pl.DataFrame({"c": pl.Series(["x"] * 5 + ["y"] * 7, dtype=pl.Enum(names))}))
+    else:
+        table = make_table(pd.DataFrame({"c": pd.Categorical(["x"] * 5 + ["y"] * 7, categories=names)}))
+    got = table.compare_counts_to("c").as_pandas()
+    said = capsys.readouterr().out
+    assert got["statistic"][0] == pytest.approx(1 / 3, rel=REL)  # as before: 5 and 7 against 6 and 6
+    assert '"z" is among the categories of "c" but has 0 rows, so it is not counted here' in said
+    # as the note says; R: chisq.test(table(factor(x, levels = c("x", "y", "z")))) gives 6.5, df = 2, p = 0.03877
+    got = table.compare_counts_to("c", expected={n: 1 / 3 for n in names}).as_pandas()
+    assert got["statistic"][0] == pytest.approx(6.5, rel=REL)
+    assert "is among the categories" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("call", [
+    lambda t: t.compare_averages_of("v", for_each_group_in="g"),
+    lambda t: t.compare_each_pair_of("v", for_each_group_in="g"),
+    lambda t: t.compare_each_pair_of("v", for_each_group_in="g", matched_by="who"),
+    lambda t: t.compare_each_pair_of("yn", for_each_group_in="g", based_on="percents", value="yes"),
+    lambda t: t.compare_spreads_of("v", for_each_group_in="g"),
+    lambda t: t.compare_counts_of("yn", for_each_group_in="g"),
+    lambda t: t.compare_risks("yn", for_each_group_in="g"),
+    lambda t: t.compare_rates("events", time="days", for_each_group_in="g"),
+    lambda t: t.compare_survival(time="days", event="event", for_each_group_in="g"),
+    lambda t: t.compare_averages_of(["v", "w"], for_each_group_in="g"),
+    lambda t: t.explain_survival(time="days", event="event", using=["g"]),
+    lambda t: t.fit_line("v", "w", for_each_group_in="g"),
+    lambda t: t.explain("v", using=["g"])], ids=["averages", "pairs", "matched pairs", "percents", "spreads", "counts",
+                                                 "risks", "rates", "survival", "manova", "cox", "lines", "explain"])
+def test_a_group_that_loses_every_row_is_named(call, engine, capsys):
+    gone = [None] * 4
+    table = make(pd.DataFrame({
+        "g": ["A"] * 4 + ["B"] * 4 + ["C"] * 4, "who": list(range(4)) * 3, "v": [1, 2, 3, 4, 3, 4, 5, 7] + gone,
+        "w": [2, 1, 4, 3, 7, 3, 5, 6, 1, 2, 3, 4], "yn": ["yes", "no", "yes", "no", "yes", "yes", "no", "yes"] + gone,
+        "events": [1, 2, 0, 1, 3, 1, 0, 4] + gone, "event": [1, 1, 0, 1, 1, 1, 0, 1] + gone,
+        "days": [float(d) for d in range(1, 13)]}), engine)
+    call(table)
+    assert 'every row of "C" in "g" has an empty cell, so that group is not in this answer' in capsys.readouterr().out
+
+
+def test_a_note_about_skipped_rows_names_no_group_that_is_still_there(engine, capsys):
+    _groups_of(engine, A=[1, 2, 3, None], B=[3, 4, 5, 7]).compare_averages_of("v", for_each_group_in="g")
+    said = capsys.readouterr().out
+    assert "1 row with an empty cell" in said and "not in this answer" not in said
+
+
+def _one_as_number_and_text(extra=()):
+    """Groups 1 (a number), "1" (text) and more, 6 rows each: only a pandas column can hold them."""
+    rng = np.random.default_rng(1)
+    names = [1, "1", *extra]
+    return make_table(pd.DataFrame({"g": pd.Series([n for n in names for _ in range(6)], dtype=object),
+                                    "v": np.concatenate([rng.normal(5 * i, 1, 6) for i in range(len(names))]),
+                                    "w": rng.normal(size=6 * len(names)), "b": ["a", "b"] * (3 * len(names)),
+                                    "days": np.arange(1.0, 6 * len(names) + 1), "event": [1, 1, 0] * (2 * len(names)),
+                                    "who": list(range(6)) * len(names)}))
+
+
+@pytest.mark.parametrize("call", [
+    lambda t: t.compare_averages_of("v", for_each_group_in="g"),
+    lambda t: t.compare_averages_of("v", for_each_group_in="g", based_on="ranks"),
+    lambda t: t.compare_averages_of(["v", "w"], for_each_group_in="g"),
+    lambda t: t.compare_spreads_of(["v", "w"], for_each_group_in="g"),
+    lambda t: t.compare_counts_to("g"),
+    lambda t: t.compare_survival(time="days", event="event", for_each_group_in="g"),
+    lambda t: t.compare_survival(time="days", event="event", for_each_group_in="b", allowing_for="g"),
+    lambda t: t.explain_survival(time="days", event="event", using=["g"]),
+    lambda t: t.explain("v", using=["w"], grouped_by="g"),
+    lambda t: t.explain("v", using=["w"], robust_errors="g"),
+    lambda t: t.explain("v", using=["g", "b"], table_of_tests="type 2"),
+    lambda t: t.compare_counts_of("b", for_each_group_in=["g", "event"]),
+    lambda t: t.compare_counts_of("g", for_each_group_in="b"),
+    lambda t: t.compare_counts_of("event", for_each_group_in="g", test_method="bayesian"),
+    lambda t: t.compare_each_pair_of("v", for_each_group_in="g", matched_by="who", based_on="averages"),
+    lambda t: t.explain("g", using=["w"], outcome="groups"),
+    lambda t: t.keep_first_rows(12).explain("g", using=["w"], outcome="yes or no"),
+    lambda t: t.explain("v", using=["w"], spread_changes_with="g"),
+    lambda t: t.compare_balanced_groups_of("v", for_each_group_in="b", allowing_for=["g"])],
+    ids=["averages", "ranks", "manova", "box m", "counts to", "survival", "strata", "cox", "mixed model", "robust errors",
+         "table of tests", "loglinear",
+         "counts", "counts bayesian", "matched pairs", "outcome groups", "outcome yes or no", "spread",
+         "balanced groups"])
+def test_groups_that_are_written_the_same_way_stop(call):
+    with pytest.raises(SimplydataError, match="written the same way"):
+        call(_one_as_number_and_text(extra=["x"]))
+
+
+def test_the_advice_about_groups_written_the_same_way_works():
+    table = _one_as_number_and_text(extra=["x"])
+    table.turn_into_text("g")
+    assert table.compare_averages_of("v", for_each_group_in="g").as_pandas()["count in 1"][0] == 12
+
+
+def test_an_infinite_value_stops_with_advice(engine):
+    # R: cor.test() and shapiro.test() give NaN, manova() stops ("NA/NaN/Inf in 'y'")
+    rows = pd.DataFrame({"g": ["a"] * 5 + ["b"] * 5, "v": [1, 2, 3, 4, np.inf, 3, 5, 4, 7, 6.0],
+                         "w": [3, 1, 4, 1, 5, 9, 2, 6, 5, 3.0], "z": [2, 7, 1, 8, 2, 8, 1, 8, 2, 8.0]})
+    for call in (lambda t: t.find_correlation_between("v", "w"), lambda t: t.find_correlation_between("v", "w", "z"),
+                 lambda t: t.compare_averages_of(["v", "w"], for_each_group_in="g"),
+                 lambda t: t.compare_spreads_of(["v", "w"], for_each_group_in="g"),
+                 lambda t: t.find_correlation_between(["v", "w"], ["z"]), lambda t: t.compare_shape_to("v"),
+                 lambda t: t.compare_spreads_of("v", for_each_group_in="g")):
+        with pytest.raises(SimplydataError, match="infinite value"):
+            call(make(rows, engine))
+
+
+def test_kruskal_wallis_on_equal_values_stops_with_advice(engine):
+    # R: kruskal.test(rep(5, 12), rep(1:3, each = 4)) gives NaN
+    table = _groups_of(engine, a=[5] * 4, b=[5] * 4, c=[5] * 4)
+    with pytest.raises(SimplydataError, match='Every value of "v" is the same'):
+        table.compare_averages_of("v", for_each_group_in="g", based_on="ranks")
+
+
+def test_canonical_correlation_of_columns_that_repeat_stops_with_advice(engine):
+    a, b = [3, 1, 4, 1, 5, 9, 2, 6], [2, 7, 1, 8, 2, 8, 1, 8]
+    table = make(pd.DataFrame({"a": a, "twice": [2 * v for v in a], "same": [1] * 8, "b": b}), engine)
+    with pytest.raises(SimplydataError, match='"a" and "twice", one column can be made exactly'):
+        table.find_correlation_between(["a", "twice"], ["b"])
+    with pytest.raises(SimplydataError, match='Every value of "same" is the same'):
+        table.find_correlation_between(["a"], ["b", "same"])
+
+
+def test_the_example_of_the_manova_message_runs():
+    import re
+
+    with pytest.raises(SimplydataError) as error:
+        sdata.get_example("marks").compare_averages_of(["marks", "marks"], for_each_group_in="class")
+    name, call = re.search(r'sdata.get_example\("(\w+)"\)\s+(table\.compare.+)', str(error.value)).groups()
+    assert eval(call, {"table": sdata.get_example(name)}).as_pandas()["p-value"].notna().any()
+
+
+def test_equal_averages_are_called_the_same(engine, capsys):
+    table = _groups_of(engine, A=[1, 2, 3, 4], B=[4, 3, 2, 1])
+    table.compare_averages_of("v", for_each_group_in="g")
+    table.compare_each_pair_of("v", for_each_group_in="g")
+    table.compare_each_pair_of("v", for_each_group_in="g", test_method="tukey")
+    make(pd.DataFrame({"b": [1, 2, 3], "a": [2, 1, 3]}), engine).compare_before_and_after("b", "a")
+    table.compare_average_to("v", 2.5)
+    said = capsys.readouterr().out
+    assert "is 0 lower" not in said and "is 0 higher" not in said
+    assert "2.50 in A and 2.50 in B: the two averages are the same (95 % CI" in said
+    assert said.count("A vs B: the averages are the same") == 2
+    assert 'On average "a" and "b" are the same (95 % CI' in said
+    assert 'The average "v" is 2.50, the same as 2.5 (95 % CI' in said
+
+
+def test_a_value_written_another_way_is_pointed_out(engine, capsys):
+    table = make(pd.DataFrame({"passed": ["yes"] * 5 + ["Yes"] * 5 + ["no"] * 5}), engine)
+    got = table.compare_percent_to("passed", value="yes", percent=50).as_pandas()
+    said = capsys.readouterr().out
+    assert got["matching rows"][0] == 5  # the value asked for, as before
+    assert "5 rows hold 'Yes', written another way than 'yes', and are not counted as 'yes'" in said
+    assert 'table.turn_into_lowercase("passed")' in said
+
+
+def test_an_interval_that_does_not_hold_the_effect_size_is_explained(engine, capsys, needs_r):
+    # R 4.6.2, effectsize 1.0.3, two-sided intervals. omega_squared(aov(y ~ g)): 0.00305, CI 0 to 0, because the
+    # interval is made from omega-squared itself; its F is below the 2.5 % point of F(3, 28), so ncp is set to 0.
+    # rank_epsilon_squared(1:12, rep(1:3, each = 4)) after set.seed(1): 0.895105, CI 0.901408 to 0.941084 (bootstrap)
+    y = [64, 64, 67, 82, 55, 73, 84, 71, 84, 88, 75, 74, 46, 46, 64, 66,
+         69, 70, 52, 48, 52, 48, 49, 77, 41, 87, 78, 67, 85, 55, 76, 40]
+    got = row(make({"y": y, "g": list(np.repeat(list("abcd"), 8))}, engine).compare_averages_of(
+        "y", for_each_group_in="g", test_method="anova"))
+    assert got["effect size"] == pytest.approx(0.00305, abs=5e-6)
+    assert got["effect size 95 % CI low"] == got["effect size 95 % CI high"] == 0
+    out = capsys.readouterr().out
+    assert "does not hold the value of omega-squared" in out and "not a sign of precision" in out
+
+    got = row(make({"y": list(range(1, 13)), "g": list(np.repeat(list("abc"), 4))}, engine).compare_averages_of(
+        "y", for_each_group_in="g", based_on="ranks"))
+    assert got["effect size"] == pytest.approx(0.895104895104895)
+    assert got["effect size 95 % CI low"] > got["effect size"]
+    out = capsys.readouterr().out
+    assert "does not hold the value of epsilon-squared" in out and "not a sign of precision" in out
+
+    # an interval that holds its value: no such note
+    make({"y": list(range(12)), "g": ["a", "b", "c"] * 4}, engine).compare_averages_of(
+        "y", for_each_group_in="g", based_on="ranks")
+    assert "does not hold" not in capsys.readouterr().out
+
+
+def test_groups_of_one_value_each_give_epsilon_squared_without_an_interval(engine, capsys, needs_r):
+    # R effectsize::rank_epsilon_squared(y ~ factor(g), ci = 0.95) stops here: every bootstrap sample is the same.
+    # With ci = NULL it gives 1. kruskal.test(): 11, df 2, p = exp(-5.5).
+    t = make({"y": [1] * 4 + [2] * 4 + [3] * 4, "g": ["a"] * 4 + ["b"] * 4 + ["c"] * 4}, engine)
+    got = row(t.compare_averages_of("y", for_each_group_in="g", based_on="ranks"))
+    assert got["statistic"] == pytest.approx(11) and got["p-value"] == pytest.approx(np.exp(-5.5))
+    assert got["effect size"] == pytest.approx(1) and np.isnan(got["effect size 95 % CI low"])
+    out = capsys.readouterr().out
+    assert "Epsilon-squared = 1" in out and "bootstrap CI" not in out
+    assert "Note: no interval for epsilon-squared: inside every group all values are the same" in out
+
+
+# ---------------------------------------------------------------- points of the closing audit (2026-12-31)
+@pytest.mark.parametrize("rows", [2, 3])
+def test_a_rank_interval_without_any_limit_is_said_in_words(engine, rows, needs_r, capsys):
+    table = make({"y": np.arange(1.0, 2 * rows + 1), "g": ["a"] * rows + ["b"] * rows}, engine)
+    result = table.compare_averages_of("y", for_each_group_in="g", test_method="mann-whitney")
+    out = capsys.readouterr().out
+    assert "infinite fit the data" not in out
+    assert "values from minus infinity to infinity (with so few rows no limit can be given) fit the data" in out
+    assert "grouping variable" not in out  # effectsize's note on a column of groups; the table gives it values
+    row = result.get_row(0)
+    assert (row["shift 95 % CI low"], row["shift 95 % CI high"]) == (-math.inf, math.inf)  # R's own answer
+
+
+def test_a_note_from_r_does_not_end_in_a_stray_false(capsys):
+    from simplydata._r import _say_warnings
+
+    _say_warnings(["Lapack routine dgesv: system is exactly singular: U[3,3] = 0FALSE", "x is FALSE"], "survival")
+    out = capsys.readouterr().out
+    assert "U[3,3] = 0.\n" in out and "0FALSE" not in out
+    assert "x is FALSE." in out

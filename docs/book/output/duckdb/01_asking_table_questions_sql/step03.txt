@@ -1,1 +1,4 @@
 Ran the query with DuckDB: 2 rows, 2 columns.
+     station  highest
+0  Station A    2.646
+1  Station B    2.038

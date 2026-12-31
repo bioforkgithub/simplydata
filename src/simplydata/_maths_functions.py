@@ -456,7 +456,9 @@ TABLE: list[MathsFunction] = [
        names="gcd", sample={"other": 12}, numbers=(-8.0, 0.0, 9.0, 18.0), whole=("x", "other")),
     _f("least common multiple", "np.lcm", "x other", "the smallest whole number both divide", WHOLE, names="lcm",
        sample={"other": 4}, numbers=(-6.0, 0.0, 3.0, 10.0), whole=("x", "other")),
-    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (as R choose)", WHOLE,
+    _f("binomial coefficient", "special.binom", "x k", "x choose k, for any numbers (R choose() rounds k to a "
+       "whole number first). SciPy can miss a whole "
+       "number by a hair; for x below 50, round() of the answer gives it exactly", WHOLE,
        names="binomial", sympy="binomial(x, k)", sample={"k": 2.0}, numbers=(-1.5, 0.0, 3.0, 6.0)),
     _f("rising factorial", "special.poch", "x steps", "x (x + 1) ... (x + steps - 1), the Pochhammer symbol",
        WHOLE, names="pochhammer", sympy="RisingFactorial(x, steps)", sample={"steps": 3.0}),
@@ -555,7 +557,8 @@ TABLE: list[MathsFunction] = [
        part=1, complex_answer=True, formula=False),
     _f("sine integral", "special.sici", "x", "Si(x): the area under sin(t) / t from 0 to x", ERROR, part=0,
        sympy="Si(x)"),
-    _f("cosine integral", "special.sici", "x", "Ci(x): Euler's gamma + log(x) + the area under (cos(t) - 1) / t; "
+    _f("cosine integral", "special.sici", "x", "Ci(x): Euler's gamma + log(x) + the area under "
+       "(cos(t) - 1) / t from 0 to x; "
        "for x above 0 (below 0 Ci is a complex number: empty, everywhere)", ERROR, part=1, sympy="Ci(x)",
        numbers=(-1.5, 0.0, 0.5, 2.0), compute=lambda x: _above_zero(_sp().sici, x, 1), domain="above 0"),
     _f("hyperbolic sine integral", "special.shichi", "x", "Shi(x): the area under sinh(t) / t from 0 to x", ERROR,
@@ -708,10 +711,14 @@ TABLE: list[MathsFunction] = [
     _f("airy Ai slope", "special.airy", "x", "the slope of Ai", AIRY, part=1, sympy="airyaiprime(x)"),
     _f("airy Bi", "special.airy", "x", "the Airy function Bi", AIRY, part=2, sympy="airybi(x)"),
     _f("airy Bi slope", "special.airy", "x", "the slope of Bi", AIRY, part=3, sympy="airybiprime(x)"),
-    _f("airy Ai scaled", "special.airye", "x", "Ai(x) * e**(2/3 x**1.5)", AIRY, part=0, numbers=ABOVE_ZERO),
-    _f("airy Ai slope scaled", "special.airye", "x", "Ai'(x) * e**(2/3 x**1.5)", AIRY, part=1, numbers=ABOVE_ZERO),
-    _f("airy Bi scaled", "special.airye", "x", "Bi(x) * e**(-|2/3 x**1.5|)", AIRY, part=2, numbers=ABOVE_ZERO),
-    _f("airy Bi slope scaled", "special.airye", "x", "Bi'(x) * e**(-|2/3 x**1.5|)", AIRY, part=3,
+    _f("airy Ai scaled", "special.airye", "x", "Ai(x) * e**(2/3 x**1.5), for x of 0 or more", AIRY, part=0,
+       numbers=ABOVE_ZERO),
+    _f("airy Ai slope scaled", "special.airye", "x", "Ai'(x) * e**(2/3 x**1.5), for x of 0 or more", AIRY, part=1,
+       numbers=ABOVE_ZERO),
+    _f("airy Bi scaled", "special.airye", "x", "Bi(x) * e**(-2/3 x**1.5) for x of 0 or more; below 0 it is "
+       "Bi(x) itself", AIRY, part=2, numbers=ABOVE_ZERO),
+    _f("airy Bi slope scaled", "special.airye", "x", "Bi'(x) * e**(-2/3 x**1.5) for x of 0 or more; below 0 "
+       "it is Bi'(x) itself", AIRY, part=3,
        numbers=ABOVE_ZERO),
     _f("area under airy Ai", "special.itairy", "x", "the area under Ai from 0 to x, for x of 0 or above", AIRY,
        part=0, numbers=(0.0, 0.5, 1.0, 2.0)),
@@ -782,9 +789,11 @@ TABLE: list[MathsFunction] = [
        part=0, sample={"order": 1.0}),
     _f("parabolic cylinder V slope", "special.pbvv", "order x", "the slope of V_order(x)", HYPER, part=1,
        sample={"order": 1.0}),
-    _f("parabolic cylinder W", "special.pbwa", "a x", "the parabolic cylinder function W(a, x), for x from -5 to 5",
+    _f("parabolic cylinder W", "special.pbwa", "a x", "the parabolic cylinder function W(a, x), for a "
+       "and x between -5 and 5",
        HYPER, part=0, sample={"a": 1.0}),
-    _f("parabolic cylinder W slope", "special.pbwa", "a x", "the slope of W(a, x)", HYPER, part=1,
+    _f("parabolic cylinder W slope", "special.pbwa", "a x", "the slope of W(a, x), for a and x between "
+       "-5 and 5", HYPER, part=1,
        sample={"a": 1.0}),
     # ---------------------------------------------------------------- polynomials and Legendre functions
     _f("legendre polynomial", "special.eval_legendre", "degree x", "the Legendre polynomial P_degree(x)", POLY,
@@ -836,7 +845,8 @@ TABLE: list[MathsFunction] = [
        compute=lambda n, m, t: _first(_sp().sph_legendre_p(np.asarray(n).astype(int), np.asarray(m).astype(int),
                                                            t))),
     _f("spherical harmonic", "special.sph_harm_y", "degree order x phi", "the spherical harmonic Y_degree^order "
-       "(theta, phi): the numbers are theta (complex)", POLY, sample={"degree": 2, "order": 1, "phi": 0.3},
+       "(theta, phi): the numbers are theta, the angle from the pole; phi is the angle round it; "
+       "both in radians (complex)", POLY, sample={"degree": 2, "order": 1, "phi": 0.3},
        whole=("degree", "order"), complex_answer=True, formula=False,
        compute=lambda n, m, t, p: _sp().sph_harm_y(np.asarray(n).astype(int), np.asarray(m).astype(int), t, p)),
     _f("legendre Q", "special.lqn", "degree x", "the Legendre function of the second kind Q_degree(x)", POLY,
@@ -871,10 +881,12 @@ for _plain, _library, _about in [
         ("modified mathieu se second kind", "mathieu_modsem2", "the odd modified Mathieu function of the second "
                                                                "kind")]:
     _angle = "the numbers are x in degrees" if _library in ("mathieu_cem", "mathieu_sem") else "the numbers are x"
+    _unit = " (the numbers are x in degrees; the slope is for each radian)" if _library in (
+        "mathieu_cem", "mathieu_sem") else ""
     _try = (-90.0, 0.0, 30.0, 120.0) if _library in ("mathieu_cem", "mathieu_sem") else ABOVE_ZERO
     for _part, _tail in ((0, ""), (1, " slope")):
         TABLE.append(_f(_plain + _tail, "special." + _library, "order q x",
-                        (_about + f" ({_angle})") if not _part else f"the slope of {_plain}", WAVES, part=_part,
+                        (_about + f" ({_angle})") if not _part else f"the slope of {_plain}{_unit}", WAVES, part=_part,
                         sample={"order": 1, "q": 0.5}, whole=("order",), numbers=_try))
 
 # the spheroidal wave functions: value and slope of each, without and with a characteristic value given
@@ -906,7 +918,8 @@ TABLE += [
     _f("zeta minus 1", "special.zetac", "x", "zeta(x) - 1, exact for big x", OTHER, names="zetac",
        sympy_expr="zeta(x) - 1"),
     _f("lambert W", "special.lambertw", "x branch", "W(x): the w with w e**w = x (branch 0, or branch=-1); "
-       "complex where x is below -1/e", OTHER, names="lambertw LambertW", defaults={"branch": 0}, whole=("branch",),
+       "complex where x is below -1/e, and with branch=-1 also where x is above 0", OTHER,
+       names="lambertw LambertW", defaults={"branch": 0}, whole=("branch",),
        sympy="LambertW(x, branch)", complex_answer=True, compute=_lambertw),
     _f("wright omega", "special.wrightomega", "x", "the Wright Omega function: the w with w + log(w) = x", OTHER,
        names="wrightomega"),
@@ -1102,7 +1115,8 @@ def all_names() -> list[str]:
 # Names that formula text already uses for something else, or points from (table/columns.py, _formula.py): they keep
 # their meaning
 _TAKEN = {"round", "abs", "sqrt", "log", "exp", "sin", "cos", "tan", "erf", "erfc", "gamma", "lgamma", "digamma",
-          "beta", "besselJ", "besselj", "sinc", "log10", "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
+          "beta", "besselJ", "besselj", "sinc", "log10", "log2",
+          "log1p", "sign", "cbrt", "floor", "ceil", "arcsin", "arccos",
           "arctan", "arctan2", "atan", "asin", "acos", "atan2", "pi", "jv", "gammaln", "loggamma", "psi", "mean",
           "avg", "sum", "min", "max", "n", "len", "power", "pow", "average", "median", "total", "count", "smallest",
           "biggest", "length", "count_text", "add_working_days", "count_working_days", "nchar", "str_length",
@@ -1165,6 +1179,28 @@ MORE_VALUES = {"elliptic_e": FormulaName("elliptic_e", BY_PLAIN["elliptic integr
 # fewest and most values of each formula name (the form of table/columns.py FUNCTIONS)
 FORMULA_SIZES = {name: (spec.fewest, MORE_VALUES[name].most if name in MORE_VALUES else spec.most)
                  for name, spec in FORMULA_NAMES.items()}
+
+
+# a formula name whose spelling is in no name table: R's lgamma is SciPy's gammaln
+FORMULA_SPELLING = {"log of gamma size": ("lgamma",)}
+
+
+# spellings of other programs and countries that look more like another function's name (atn like atanh)
+OTHER_SPELLINGS = {"atn": "arctan", "arctg": "arctan"}
+
+
+def formula_hint(name: str, known) -> str:
+    """Where formula text does not know a plain name of take_function (inverse_sine), how it writes that function
+    (arcsin), or the call of take_function that gives it; "" for any other name. known= the names this formula text knows."""
+    if OTHER_SPELLINGS.get(name) in known:
+        return f" In a formula it is written {OTHER_SPELLINGS[name]}()."
+    entry = next((e for e in TABLE if not e.formula and e.formula_name == name), None)
+    if entry is None:
+        return ""
+    names = (entry.library_name, *entry.names, *FORMULA_SPELLING.get(entry.plain, ()))
+    short = next((n for n in names if n in known), None)
+    return f" In a formula it is written {short}()." if short else (
+        f' For a list of numbers, numbers.take_function("{entry.plain}") gives it.')
 
 
 def whole_option_error(entry: MathsFunction, key: str, value) -> SimplydataError:
@@ -1469,7 +1505,26 @@ def lambdify(symbols, expr, extra: dict | None = None):
                 lambda self, expr, head=head: f"{head}({', '.join(self._print(a) for a in expr.args)})")
     printer = TablePrinter({"fully_qualified_modules": False, "inline": True, "allow_unknown_functions": True,
                             "user_functions": {name: name for name in numbers}})
+    if isinstance(expr, sp.Basic):
+        expr = _exact_near_zero(sp, expr)
     return sp.lambdify(symbols, expr, modules=[numbers, "scipy", "numpy"], printer=printer)
+
+
+def _exact_near_zero(sp, expr):
+    """exp(u) - 1 and log(1 + u) as NumPy expm1 and log1p, which are exact also for u near 0: SymPy writes
+    exp_minus_1(x) as exp(x) - 1, and that is 0 at 1e-20 when NumPy works it out in two steps."""
+    from sympy.codegen.cfunctions import expm1, log1p
+
+    def is_exp_minus_1(part):
+        return part.is_Add and sp.S.NegativeOne in part.args and any(isinstance(a, sp.exp) for a in part.args)
+
+    def with_expm1(part):
+        found = next(a for a in part.args if isinstance(a, sp.exp))
+        return sp.Add(expm1(found.args[0]), *[a for a in part.args if a not in (found, sp.S.NegativeOne)])
+
+    expr = expr.replace(is_exp_minus_1, with_expm1)
+    return expr.replace(lambda part: isinstance(part, sp.log) and part.args[0].is_Add and sp.S.One in part.args[0].args,
+                        lambda part: log1p(part.args[0] - 1))
 
 
 def _numbers_in_order(spec: FormulaName):
@@ -1611,3 +1666,13 @@ def pointer_groups(taken: dict) -> dict:
 # NumPy's other bit names -> work_on_bits(how=)
 _BITS_NAMES = {"bitwise_not": "flip", "bitwise_invert": "flip", "bitwise_left_shift": "shift left",
                "bitwise_right_shift": "shift right"}
+
+
+def looks_like_degrees(values) -> bool:
+    """Whether numbers given as radians look like degrees: every one a multiple of 15 (30, 45, 60, 90) within two full
+    turns, and not all 0. Radians are hardly ever such whole numbers (1, 2, 3 and 0.5236 are not)."""
+    import numpy as np
+
+    values = np.asarray(values, dtype=float)
+    values = values[~np.isnan(values)]
+    return bool(values.any() and (np.abs(values) <= 720).all() and (values % 15 == 0).all())

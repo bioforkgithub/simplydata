@@ -16,7 +16,7 @@ import simplydata as sdata
 
 # ---- Step 1: Check what kind of grid it is
 # A symmetric grid is the same when its rows become its columns.
-# SymPy job: checking a matrix for symmetry.
+# SciPy job: checking a matrix for symmetry.
 grid = sdata.number_grid([[2, 1], [1, 2]])
 grid.check_if_grid_is("symmetric")
 

@@ -62,7 +62,7 @@ ENTRIES = [
             "on the log scale. So the true risk ratios typically differ from the average by a factor of about "
             "1.50. I-squared is 89 %, with an interval from 76 to 96 %. Most of the spread is real, not chance. "
             "The Q test agrees: Q = 94.0 with 12 degrees of freedom. If every trial measured the same effect, "
-            "differences this big would turn up in fewer than 1 in 10,000 sets of trials like these. The lines on small-study effects are for the "
+            "differences this big or bigger would turn up in fewer than 1 in 10,000 sets of trials like these. The lines on small-study effects are for the "
             "funnel plot entry. In a report, write it like this. \"Across 13 trials the combined risk ratio was "
             "0.47 (95 % CI 0.36 to 0.62). The 95 % prediction interval was 0.19 to 1.19, and I-squared was 89 %.\""
         ),
@@ -118,8 +118,9 @@ ENTRIES = [
             "much spread, random effects give big and small trials fairly similar weights. The "
             "diamond sits at 0.472, from 0.358 to 0.623. The prediction line below it is much longer. It runs from "
             "0.188 to past 1. The squares are scattered more widely than their lines would suggest. That is the "
-            "between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader sees at once that the vaccine helps on "
-            "average, but by very different amounts. In a report, put the forest plot next to the numbers. Say in "
+            "between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader "
+            "sees at once that this made-up vaccine helps on average, but by very different amounts. In a report, "
+            "put the forest plot next to the numbers. Say in "
             "its caption what the squares, the diamond and the thin line show. Say too that the axis is a log "
             "scale."
         ),
@@ -177,7 +178,7 @@ ENTRIES = [
             "odds of lung cancer were about a third higher. Say there were truly no effect on average. Then a "
             "combined effect this far from 1 would turn up in fewer than 1 in 10,000 sets of studies like these. "
             "The studies hardly differ. Tau is 0.0222 on the log scale, and I-squared is 1 %. The Q test gives "
-            "p = 0.220. If every study measured the same effect, differences this big would turn up in about 22 of "
+            "p = 0.220. If every study measured the same effect, differences this big or bigger would turn up in about 22 of "
             "100 sets of studies. So there is no clear sign of a spread, though that is no proof that none exists. "
             "The prediction interval, 1.22 to 1.45, is barely wider than the confidence interval. As with the 13 "
             "trials, the small-study lines appear. The funnel plot entry explains them. In a report, write it like "
@@ -228,7 +229,8 @@ ENTRIES = [
         ),
         code=('underneath:table.combine_studies test_method="common effect"',),
         reading=(
-            "The 37 studies of passive smoking are combined again, now with one common effect. These studies come "
+            "The 37 made-up studies of passive smoking are combined again, now with one common effect. These studies "
+            "come "
             "from several countries and two designs. So by this entry's own advice, random effects stay the main "
             "analysis. The common-effect model is fitted here only to compare. The combined odds ratio is 1.33, "
             "from 1.24 to 1.42. With random effects it was 1.33, from 1.23 to 1.43. The two answers are nearly the "
@@ -236,7 +238,7 @@ ENTRIES = [
             "printout says that there is no prediction interval and no between-study spread. Q is 42.2, as in the "
             "previous entry. I-squared is 15 % here, and 1 % in the previous entry. The common-effect model takes "
             "it from Q, the random-effects model from tau. The Q test gives p = 0.220. If every study measured the "
-            "same effect, differences this big would turn up in about 22 of 100 sets of studies. So the data "
+            "same effect, differences this big or bigger would turn up in about 22 of 100 sets of studies. So the data "
             "cannot tell whether the studies differ. In a report, write it like this. \"As a check, a "
             "common-effect model gave an odds ratio of 1.33 (95 % CI 1.24 to 1.42); random effects gave 1.33 "
             "(1.23 to 1.43).\""
@@ -287,7 +289,8 @@ ENTRIES = [
         ),
         code=("underneath:table.combine_studies test_method=",),
         reading=(
-            "The 13 vaccine trials are combined with DerSimonian-Laird. The combined risk ratio is 0.474, from "
+            "The 13 made-up vaccine trials are combined with DerSimonian-Laird. The combined risk ratio is 0.474, "
+            "from "
             "0.360 to 0.625. With REML it was 0.472, from 0.358 to 0.623. The spread is smaller here: "
             "tau-squared is 0.140, against 0.162 with REML. So the prediction interval is a little narrower, from "
             "0.201 to 1.12. I-squared is 87 %, against 89 % with REML. The interval of tau-squared, 0.0644 to "
@@ -344,7 +347,8 @@ ENTRIES = [
         ),
         code=("underneath:table.combine_studies interval_by=",),
         reading=(
-            "The 13 vaccine trials are combined again, with the normal interval. The combined risk ratio is still "
+            "The 13 made-up vaccine trials are combined again, with the normal interval. The combined risk ratio is "
+            "still "
             "0.472. The interval now runs from 0.369 to 0.604. With Hartung-Knapp it ran from 0.358 to 0.623. "
             "So the default interval is a little wider. The prediction interval changes too. It runs from 0.206 "
             "to 1.08 here, against 0.188 to 1.19 with Hartung-Knapp. The between-study spread and I-squared do not "
@@ -406,10 +410,11 @@ ENTRIES = [
               'underneath:table.combine_studies test_method="peto"'),
         reading=(
             "Both parts first keep the trials below latitude 30: the trials E, I and L. The Mantel-Haenszel risk "
-            "ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 % in these trials. Say "
+            "ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 % in these three made-up "
+            "trials. The numbers say nothing about a real vaccine. Say "
             "it truly did nothing. Then a combined effect this far from 1 would turn up in about 4 of 1000 sets "
             "of studies like these. I-squared is 0 %, and the Q test gives p = 0.582. If the trials measured the same "
-            "effect, differences this big would turn up in about 58 of 100 sets of studies. With only three "
+            "effect, differences this big or bigger would turn up in about 58 of 100 sets of studies. With only three "
             "trials, that test can find little, so the data cannot tell whether they differ. These trials are "
             "large and have no empty group, so this example does not show the rare-event case. The default way "
             "would give nearly the same answer here. The gain from these methods shows with small trials and "
@@ -466,12 +471,13 @@ ENTRIES = [
         code=("underneath:table.combine_studies for_each_group_in=",),
         reading=(
             "The 13 trials fall into three groups by allocation. The test of subgroup difference comes first: Q = "
-            "1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. Then "
-            "differences this big would turn up in about 52 of 100 sets of studies like these. So the data cannot "
+            "1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. "
+            "Differences this big or bigger would turn up in about 52 of 100 sets of studies like these. The data cannot "
             "tell the groups apart. That is not proof that they are the same. The nine trials with random "
             "allocation give a risk ratio of 0.456, from 0.319 to 0.652. Systematic trials chose people by a rule, "
-            "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. Alternate "
-            "trials gave the vaccine to every second person. The two alternate trials give 0.390, from 0.000769 to "
+            "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. The trials are "
+            "made up. The alternate ones gave the vaccine to every second person. The two alternate trials give "
+            "0.390, from 0.000769 to "
             "198. Two of the groups have only two trials, which breaks this entry's "
             "own advice, and their intervals show why. Two trials cannot pin down a spread, and the "
             "printout says so. Their tau-squared intervals reach above 100, the end of metafor's search: the data "
@@ -527,7 +533,7 @@ ENTRIES = [
             "The table is made up, with a link to latitude built in. The slope of the log risk ratio is -0.0389 for "
             "each degree of latitude, from -0.0502 to -0.0275. For each degree further from the equator, the risk "
             "ratio is multiplied by 0.962. Ten degrees further, the risk ratio is about a third lower. Say latitude "
-            "were truly unrelated to the effect. Then a link this strong would turn up in fewer than 1 in 10,000 "
+            "were truly unrelated to the effect. Then a link this strong or stronger would turn up in fewer than 1 in 10,000 "
             "sets of studies like these. Latitude accounts for almost all of the "
             "between-study spread; the printout rounds it to 100 %. The spread left "
             "is tiny: tau-squared is 0.000128. With real data that would be rare. Here the made-up link explains "
@@ -582,11 +588,12 @@ ENTRIES = [
         ),
         code=("help:draw_funnel_plot",),
         reading=(
-            "The 37 studies of passive smoking are combined as in the third entry, and then drawn. They hardly "
+            "The 37 made-up studies of passive smoking are combined as in the third entry, and then drawn. They "
+            "hardly "
             "differ, so the funnel can be read. In the picture, the dots form a fairly even funnel. Nearly all lie "
             "inside the dashed lines, and both lower corners hold small studies. Egger's test is used, because "
             "the estimates come with intervals, not counts. It gives t = -0.783 with 35 degrees of freedom, and "
-            "p = 0.439. Say small and large studies truly found the same effect. Then a link this strong would "
+            "p = 0.439. Say small and large studies truly found the same effect. Then a link this strong or stronger would "
             "turn up in about 44 of 100 sets of studies like these. So the data cannot tell whether there are "
             "small-study effects. Trim and fill finds no study missing. With counts of risk or odds ratios, as in "
             "the vaccine trials, Peters' test would be used instead. Those trials suit no funnel plot: latitude "

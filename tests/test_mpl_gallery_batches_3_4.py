@@ -557,6 +557,22 @@ def test_third_y_axis(weather):
         sdata.chart(weather).draw_lines(x="month_number", y="temperature").add_third_y("rain")._render()
 
 
+@pytest.mark.parametrize("drawn_as", ["lines", "dots", "bars"])
+@pytest.mark.parametrize("place", ["put_legend_at_bottom", "put_legend_at_top", "put_legend_inside", None])
+def test_each_line_of_a_second_and_third_y_axis_is_in_the_legend_once(weather, place, drawn_as):
+    """A labelled line stood twice in a moved legend, as "Wind" and as "wind_speed" (final check 2026-12-30)."""
+    chart = sdata.chart(weather).draw_lines(x="month_number", y="temperature")
+    chart.add_second_y("rain", labelled="Rain (mm)", drawn_as=drawn_as)
+    chart.add_third_y("wind_speed", labelled="Wind (km/h)")
+    if place:
+        getattr(chart, place)()
+    fig = chart._render()
+    legends = [a.get_legend() for a in fig.axes if a.get_legend() is not None] + list(fig.legends)
+    assert [[t.get_text() for t in legend.get_texts()] for legend in legends] == [
+        ["temperature", "Rain (mm)", "Wind (km/h)"]]
+    assert {"rain", "wind_speed"} <= set(chart.get_numbers_drawn().as_pandas()["series"])  # still by their columns
+
+
 def test_charts_with_no_gaps(curve):
     """Adjacent subplots: the charts touch; only the bottom chart keeps its x numbers."""
     a, b, c = (lines_of(curve.assign(y=curve["y"] * k)) for k in (1, 2, 3))

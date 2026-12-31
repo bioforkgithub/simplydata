@@ -148,14 +148,16 @@ def check_solution(equation=None, solution=None, known=None):
     """Whether a solution makes an equation true, checked by SymPy.
     answer = sdata.check_solution("dy/dx = y", "y = 3*exp(x)")
 
-    sdata.check_solution("dy/dx = y", "y = 3*exp(x)") gives True: put into the equation, the solution leaves 0 (SymPy
-    checkodesol). An equation with slopes in two letters ("du/dx + du/dy = 0", "u = (x - y)**2") is a partial
+    This gives True: put into the equation, the solution leaves 0 (SymPy checkodesol). An
+    equation with slopes in two letters ("du/dx + du/dy = 0", "u = (x - y)**2") is a partial
     differential equation (checkpdesol); any other equation is checked with checksol: sdata.check_solution("x**2 = 4",
     "x = 2") or with several letters sdata.check_solution("x + y = 3", {"x": 1, "y": 2}). Gives True or False, and
     None when SymPy cannot tell (which simplydata says); what is left over is printed when it is not 0. known= fixes
     letters that are numbers. As SymPy checksol, checkodesol, checkpdesol.
+    equation= is the first thing in the brackets and solution= the second.
     """
     from ._formula import _guarded, _show, exact_number, need_sympy, parse
+    from ._formula_gaps import is_gap
     from ._maths_formula import split_equation
 
     sp = need_sympy("sdata.check_solution()")
@@ -203,6 +205,10 @@ def check_solution(equation=None, solution=None, known=None):
     chosen = {letters[k]: (parse(v, "check_solution()", values) if isinstance(v, str) else exact_number(sp, v))
               for k, v in pairs.items()}
     said = ", ".join(f"{k} = {_show(v)}" for k, v in chosen.items())
+    for side in relation.args:
+        if is_gap(sp, side, chosen):
+            print(f"{said} does not make {equation} true: {_show(side)} has no value there   (SymPy subs)")
+            return False
     if sign != "=":  # a rule: put the values in and let SymPy say whether it holds
         holds = _guarded(relation.subs, chosen, what="SymPy subs")
         if holds not in (sp.true, sp.false):
@@ -248,9 +254,10 @@ def find_product_of_series(formula=None, between=None, for_letter=None, known=No
     1/(n + 1)). The ends are whole numbers, "infinity", or a letter; a finite product has up to 1000 terms.
     for_letter= says which letter counts when there are several; known= fixes others. sdata.find_sum_of_series
     adds the terms instead. Gives a formula. As SymPy product (Product); MATLAB symprod.
+    formula= is the formula of one factor, as text, the first thing in the brackets.
     """
     from ._calculus import _check_term_sizes, _exact_expr, _sum_end
-    from ._formula import Formula, _guarded, _show, float_of, need_sympy
+    from ._formula import Formula, _guarded, _show, about_words, float_of, need_sympy
 
     sp = need_sympy("sdata.find_product_of_series()")
     example = 'sdata.find_product_of_series("k/(k + 1)", between=[1, "n"])'
@@ -294,7 +301,7 @@ def find_product_of_series(formula=None, between=None, for_letter=None, known=No
     if found is sp.nan or found.has(sp.nan, sp.zoo):
         print(f"{said} does not settle on a number   (SymPy product)")
         return math.nan
-    about = f" (about {float_of(found):.10g})" if not found.free_symbols and found.is_real and found.is_finite else ""
+    about = about_words(found, float_of(found)) if not found.free_symbols and found.is_real and found.is_finite else ""
     print(f"{said}: {_show(found)}{about}   (SymPy product)")
     return Formula(found)
 
@@ -310,7 +317,9 @@ def _things(out_of, step: str, example: str) -> list:
         return list(range(1, out_of + 1))
     if hasattr(out_of, "_values"):
         return [v.item() if hasattr(v, "item") else v for v in out_of._values.ravel()]
-    if isinstance(out_of, (list, tuple)) and out_of:
+    if isinstance(out_of, range) and out_of[MAX_WAYS:]:  # not written out: range(10**12) would fill the memory
+        raise SimplydataError(f"out_of= holds at most {MAX_WAYS:,} things; this range has more.")
+    if isinstance(out_of, (list, tuple, range)) and out_of:
         return list(out_of)
     raise SimplydataError(f"out_of= needs a list of things, or a whole number n for 1 to n.\nFor example:  {example}")
 
@@ -399,6 +408,8 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
     sdata.list_ways_to_choose("all sizes", out_of=["A", "B", "C"]) gives every size at once, from none to all: the
     8 ways (none), A, B, C, AB, AC, BC, ABC, smallest first, in SymPy's order (SymPy subsets for each size; the
     power set). A way of fewer things has empty cells after its last thing. Other names: power set, powerset.
+    how_many= is the size of each way (or "all sizes"), the first thing in the brackets. fast=True gives a Polars
+    table.
     """
     from ._formula import _guarded, need_sympy
 
@@ -410,8 +421,11 @@ def list_ways_to_choose(how_many=None, out_of=None, with_repeats=False, one_from
         if how_many is not None or out_of is not None or with_repeats:
             raise SimplydataError("one_from_each= takes one thing from each list: leave out how_many, out_of= and "
                                   "with_repeats=.")
+        if isinstance(one_from_each, (list, tuple)):  # a number_list is read as in out_of=
+            one_from_each = [_things(g, "list_ways_to_choose", example) if hasattr(g, "_values") else g
+                             for g in one_from_each]
         if not isinstance(one_from_each, (list, tuple)) or len(one_from_each) < 2 or not all(
-                isinstance(group, (list, tuple)) and group for group in one_from_each):
+                isinstance(group, (list, tuple, range)) and group for group in one_from_each):
             raise SimplydataError('one_from_each= needs two or more lists, such as one_from_each=[["red", "blue"], '
                                   '["S", "M", "L"]].')
         _size_check(len(one_from_each), "list_ways_to_choose")
@@ -447,6 +461,7 @@ def list_ways_to_order(how_many=None, out_of=None, with_repeats=False, fast=Fals
     (SymPy variations). with_repeats=True lets a thing come again (AA ...). out_of= may be a whole number n for 1 to
     n. Up to 100,000 ways; sdata.count_ways_to_order counts them. Gives a table: 1st, 2nd ... As SymPy variations;
     Python itertools.permutations.
+    how_many= is the size of each way, the first thing in the brackets. fast=True gives a Polars table.
     """
     from ._formula import _guarded, need_sympy
 

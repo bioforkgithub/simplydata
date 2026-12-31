@@ -212,7 +212,7 @@ class Curve:
         """The curve's value at a place, or at a list of places. curve.find_value_at(12)
 
         For a curve of y over x: the y at x = at (a number gives a number, a list gives numbers); SciPy BSpline (or
-        PPoly) called at the places, as splev and R predict(splinefun(...)). For a path (in_order=True): at is the
+        PPoly) called at the places, as splev and R splinefun(...)(x). For a path (in_order=True): at is the
         fraction along the path (0 at the first point, 1 at the last), and the answer is a table of x and y. For a
         surface (z=): curve.find_value_at(x, y) gives the height at each pair (SciPy ev, as bisplev). Places outside
         the points are empty.

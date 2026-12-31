@@ -10,8 +10,8 @@ parts, and the parent library still does all the maths:
   random tables of Fisher's test, where every batch must also hold more cells than the table's total count.
 * need_memory(step, bytes_needed, what, instead): called BEFORE a big allocation with an estimate of its size. It
   refuses with a SimplydataError when the estimate is above the limit for one word (2 GB of working memory unless
-  sdata.use_memory_up_to() raised it; the same on every computer, so an answer never depends on the machine it ran
-  on), or above half of the memory that is free now (so the computer keeps memory for everything else). The
+  sdata.use_memory_up_to() raised it), or above half of the memory that is free now (so the computer keeps memory for
+  everything else). Whether a big job starts can so differ between computers; its answer cannot. The
   sentence names the size in GB, what was to be made (rows, pairs) and the way out.
 
 pairs(n, m) and pair_bytes(n, m, bytes_per_pair, copies) turn rows into the estimate that need_memory takes.
@@ -32,7 +32,7 @@ import sys
 GIGABYTE = 10 ** 9  # GB as on a specification sheet
 MEGABYTE = 10 ** 6
 
-WORD_LIMIT = 2 * GIGABYTE  # the working-memory limit of one word (the same on every computer)
+WORD_LIMIT = 2 * GIGABYTE  # the working-memory limit of one word (half of the free memory when that is less)
 BATCH_BUDGET = 256 * MEGABYTE  # the memory one batch of resamples may hold
 BYTES_PER_RESAMPLED_VALUE = 24  # measured: SciPy holds about 24 bytes per value drawn (index, value, a copy)
 UNKNOWN_FREE_MEMORY = 2 * 1024 ** 3  # what the SymPy helper assumes when the computer cannot be asked (2 GiB)

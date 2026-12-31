@@ -1,1 +1,2 @@
-Nearest labels: east 700; north 7. pandas Index.get_indexer(method="nearest") (as xarray sel(method="nearest"))
+Nearest labels: east 7000; north 7. pandas Index.get_indexer(method="nearest") (as xarray sel(method="nearest"))
+78

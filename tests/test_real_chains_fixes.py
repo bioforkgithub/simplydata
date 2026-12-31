@@ -273,6 +273,14 @@ def test_bootstrap_test_of_one_average_follows_infer_with_scipy_draws():
     assert type(chart).__name__ == "Chart"
 
 
+def test_a_bootstrap_test_with_no_draw_as_far_out_says_what_that_means(capsys):
+    table_of("school").compare_average_to("marks", 0, p_value_by="bootstrap", resamples=99)
+    said = capsys.readouterr().out
+    assert "None of the 99 averages drawn as if" in said and "99 draws cannot say how small" in said
+    table_of("school").compare_average_to("marks", 49, p_value_by="bootstrap", resamples=99)
+    assert "None of the 99 averages" not in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- D7: a plain number unpacked like SciPy
 def test_a_plain_correlation_stays_a_number_and_unpacking_it_points_to_the_result_table():
     table = table_of("marks")

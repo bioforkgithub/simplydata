@@ -132,21 +132,24 @@ ENTRIES = [
     ),
     Entry(
         word="draw_shared_circles",
-        data="fruit",
+        data="made-up",
         ours="""
-            chart = sdata.chart(sdata.get_example("fruit"))
-            chart.draw_shared_circles("fruit", colour="shop")
+            clubs = sdata.table({"pupil": ["Asha", "Ben", "Chen", "Dina", "Chen", "Dina", "Emil"],
+                                 "club": ["chess", "chess", "chess", "chess", "music", "music", "music"]})
+            chart = sdata.chart(clubs)
+            chart.draw_shared_circles("pupil", colour="club")
         """,
         code={"matplotlib-venn": """
             import matplotlib.pyplot as plt
             import pandas as pd
             from matplotlib_venn import venn2
-            df = pd.read_csv("fruit.csv").dropna(subset=["fruit", "shop"])
-            # draw_shared_circles("fruit", colour="shop")
-            shops = pd.unique(df["shop"])
-            values = [set(df.loc[df["shop"] == shop, "fruit"]) for shop in shops]   # (1)
+            df = pd.DataFrame({"pupil": ["Asha", "Ben", "Chen", "Dina", "Chen", "Dina", "Emil"],
+                               "club": ["chess", "chess", "chess", "chess", "music", "music", "music"]})
+            # draw_shared_circles("pupil", colour="club")
+            clubs = pd.unique(df["club"])
+            values = [set(df.loc[df["club"] == club, "pupil"]) for club in clubs]   # (1)
             fig, ax = plt.subplots()
-            venn2(values, set_labels=shops, ax=ax)
+            venn2(values, set_labels=clubs, ax=ax)
         """},
         compare="chart",
         check=("texts",),

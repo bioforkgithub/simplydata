@@ -567,9 +567,10 @@ def _sensitivity_and_censoring(Case):
                   "S1 x2": r.get_cell_at(row=1, column="first-order index"),
                   "ST x3": r.get_cell_at(row=2, column="total index")}
              """,
-             published={"S1 x1": (0.3139, 0.01, "Saltelli et al. (2010), Ishigami a = 7, b = 0.1"),
-                        "S1 x2": (0.4424, 0.01, "Saltelli et al. (2010)"),
-                        "ST x3": (0.2437, 0.01, "Saltelli et al. (2010)")},
+             published={"S1 x1": (0.3139, 0.01, "Saltelli et al. (2010), Ishigami a = 7, b = 0.1",
+                                  "simulation error"),
+                        "S1 x2": (0.4424, 0.01, "Saltelli et al. (2010)", "simulation error"),
+                        "ST x3": (0.2437, 0.01, "Saltelli et al. (2010)", "simulation error")},
              parent="""
                  import math
                  import numpy as np
@@ -591,8 +592,9 @@ def _sensitivity_and_censoring(Case):
                  {"S1 wt": r.get_cell_at(row=0, column="first-order index"),
                   "S1 hp": r.get_cell_at(row=1, column="first-order index")}
              """,
-             published={"S1 wt": (0.7399, 0.01, "a straight line: b^2 var(x) / the sum over both, var = range^2 / 12"),
-                        "S1 hp": (0.2601, 0.01, "the same formula")},
+             published={"S1 wt": (0.7399, 0.01, "a straight line: b^2 var(x) / the sum over both, var = range^2 / 12",
+                                  "simulation error"),
+                        "S1 hp": (0.2601, 0.01, "the same formula", "simulation error")},
              parent="""
                  import numpy as np
                  from scipy import stats

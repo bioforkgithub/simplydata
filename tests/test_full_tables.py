@@ -47,7 +47,7 @@ def test_check_if_all_and_any_match_pandas_and_polars(fast, capsys):
     assert table.check_if_all_values_in("depth", is_above=0) is bool((df["depth"].dropna() > 0).all()) is True
     assert table.check_if_all_values_in("depth", is_above=4) is False
     out = capsys.readouterr().out
-    assert "Note: 1 empty cell" in out and 'No: 1 of the 3 values in "depth" do not meet "is above 4" (the first in ' \
+    assert "Note: 1 empty cell" in out and 'No: 1 of the 3 values in "depth" does not meet "is above 4" (the first in ' \
                                           "row 0)." in out
     assert table.check_if_any_value_in("dose", is_above=100) is bool((df["dose"] > 100).any()) is True
     assert table.check_if_any_value_in("dose", is_above=200) is False

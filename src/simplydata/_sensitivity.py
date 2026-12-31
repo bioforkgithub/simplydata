@@ -28,9 +28,9 @@ SOBOL_BYTES_PER_VALUE = 24  # memory batch 2: bytes per point and name (+ 2), ab
 
 @friendly(renamed={"seed": "with_seed", "n": "how_many"}, others={"bounds": "ranges", "dists": "ranges"})
 def find_sensitivity_of(formula=None, ranges=None, how_many=HOW_MANY, with_seed=SEED):
-    """Which input matters most. answer = sdata.find_sensitivity_of("a + b", ranges={"a": [0, 1], "b": [0, 5]})
-
+    """Which input of a formula matters most.
     answer = sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x": [0, 2]})
+
     Which input of a formula matters most? Every name in the formula varies evenly over its range in ranges=, all
     at the same time, and the spread of the formula's values is shared out among them (Sobol' indices): the
     first-order index is the share an input causes on its own, the total index the share it causes with its
@@ -39,6 +39,7 @@ def find_sensitivity_of(formula=None, ranges=None, how_many=HOW_MANY, with_seed=
     how_many=1024 points (a power of 2; more points, steadier indices), with_seed=1 (the same seed gives the same
     indices). Gives back a table with one row per input. As R sensitivity::soboljansen() (another estimator, so its
     numbers differ a little).
+    formula= is the formula as text, the first thing in the brackets.
     """
     from scipy import stats
 

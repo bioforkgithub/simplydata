@@ -16,8 +16,8 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
-# away from school.
+# This reads the practice table school: 180 made-up pupils in 12 schools, with their hours of study, sleep,
+# marks and days away from school.
 # pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("school")
 table.show_first_rows(3)
@@ -43,8 +43,8 @@ table.repeat_each_row_by("days_absent")
 table.undo()
 
 # ---- Step 5: Show unusual values
-# This shows the rows whose hours of homework are unusually high or low, and says why. An outlier here is a
-# value far outside the middle half of the values. The table does not change.
+# This shows the rows whose hours of study are unusually high or low, and says why. An outlier here is a value
+# far outside the middle half of the values. The table does not change.
 # pandas job: finding outliers in a column.
 table.show_rows_with_outliers("hours")
 

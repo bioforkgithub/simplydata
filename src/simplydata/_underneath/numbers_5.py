@@ -22,8 +22,9 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("a square grid uses linalg.solve (the LU decomposition, LAPACK gesv); a grid that is not square has "
-                 "no exact answer, so it uses least squares (linalg.lstsq), and the sentence says so.",),
+        choices=("a square grid uses linalg.solve (the LU decomposition, LAPACK gesv); a grid that is not square "
+                 "usually has no single exact answer, so it uses least squares (linalg.lstsq), and the sentence says "
+                 "whether that answer fits every equation.",),
         also="simplydata also says plainly when the grid has no single answer (determinant 0) and what to write "
              "instead.",
     ),

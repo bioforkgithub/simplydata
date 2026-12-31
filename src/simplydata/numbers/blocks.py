@@ -30,7 +30,7 @@ import numpy as np
 from .._errors import SimplydataError, choice_error, friendly, suggest
 from .._positions import read_positions
 from ._base import (HISTORY_LIMIT, BaseNumbers, amount, calculate, check_whole, is_number, note_empty, plain, say,
-                    Shape, to_array)
+                    Shape, to_array, without_minus_zero)
 from ._directions import (SETTINGS, check_names, default_names, line_up, numpy_shape, plural, say_shape, say_size,
                           xarray_or_none)
 from .maths import MathsWords
@@ -116,7 +116,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -216,7 +216,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     def _pages(self, limit=None) -> list[str]:
         values, names = self._values, self._names
         if values.ndim <= 2:
-            return [np.array2string(values, separator=", ", threshold=sys.maxsize if limit is None else 200)]
+            return [np.array2string(without_minus_zero(values), separator=", ", threshold=sys.maxsize if limit is None else 200)]
         lead_shape = values.shape[:-2]
         out = []
         total = int(np.prod(lead_shape)) if lead_shape else 1
@@ -226,7 +226,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
                 break
             where = ", ".join(f"{name} {i} of {size}" for name, i, size in zip(names, index, lead_shape))
             out.append(f"{where} ({say_shape(values.shape[-2:], names[-2:])})")
-            out.append(np.array2string(values[index], separator=", ", threshold=sys.maxsize))
+            out.append(np.array2string(without_minus_zero(values[index]), separator=", ", threshold=sys.maxsize))
         return out
 
     def __repr__(self):
@@ -462,6 +462,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         over="row" says which direction the other numbers belong to (one number per row). Named directions line up
         by name. For a new block write bigger = block + 5.
+        number= is the first thing in the brackets: a number, or a block that lines up.
         """
         return self._sum_word("add", number, over)
 
@@ -471,6 +472,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         block.subtract(blank) takes a blank of 8 rows x 12 columns from each of the 24 hours; over="row" gives one
         number per row (plate.subtract(blank, over="row")). For a new block write smaller = block - 2.
+        number= is the first thing in the brackets: a number, or a block that lines up.
         """
         return self._sum_word("subtract", number, over)
 
@@ -479,6 +481,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Multiply every number by a number, or by a block that lines up. block.times(2)
 
         block.times(weights, over="colour") gives one weight for each colour of a photo.
+        number= is the first thing in the brackets: a number, or a block that lines up.
         """
         return self._sum_word("times", number, over)
 
@@ -488,6 +491,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         rounding_down=True keeps the whole part, rounded down (NumPy floor_divide). Dividing by 0 has no answer, so
         those values become empty and a note says how many.
+        number= is the first thing in the brackets: a number, or a block that lines up. over="row" says which
+        direction the other numbers belong to (one number per row).
         """
         if rounding_down is True:
             return self._floor_divide(number, over)
@@ -497,7 +502,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def raise_to_power(self: _Same, number=None, over=None) -> _Same:
-        """Raise every number to a power. block.raise_to_power(2)"""
+        """Raise every number to a power. block.raise_to_power(2)
+
+        number= is the power, the first thing in the brackets: a number, or a block that lines up. over="row" says
+        which direction the other numbers belong to (one power per row).
+        """
         return self._sum_word("power", number, over)
 
     def __and__(self, other):
@@ -529,11 +538,13 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Your own summary along named directions: a function you wrote gives one number for each line.
 
         def spread(x): return x.max() - x.min()
+
         block.find_summary(by_running=spread, over="hour")
         The numbers' word with the block's over= (the directions that go) or in_each= (the ones kept), as
-        block.find_average(over=) (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as
+        block.find_average(over=): the function gets each line as a NumPy array (empty numbers as
         they are, NaN) and gives back one number (NumPy apply_along_axis; over several directions they are joined
         first, as np.apply_over_axes is used). For the usual measures: block.get_all_numbers().find_summary().
+        show= (the usual measures) works on numbers only; here it stops with that advice.
         """
         from .summaries import own_summary
 
@@ -547,7 +558,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Multiply two blocks where their directions match by name, and total over the directions named in over=.
 
         block.find_dot_product_with(weights, over=["row", "column"])
-        The numbers' word with the blocks' over= (NumPy gaps B4, 2026-12-06): a direction both blocks have and over=
+        The numbers' word with the blocks' over=: a direction both blocks have and over=
         names is multiplied and totalled (it goes); a direction both have that over= leaves out is multiplied place by
         place (it stays); a direction only one has stays. Without over=, every direction both have is totalled (NumPy
         tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as
@@ -555,6 +566,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         left, or one number when none is. Empty values stop it. Nothing changes. Whole numbers follow NumPy: their
         answer stays whole numbers (int64) and can wrap round past 64 bits, as NumPy's does; turn_into_decimal_numbers()
         first to avoid that.
+        other= is the other block, the first thing in the brackets.
         """
         example = f'{self._name}.find_dot_product_with(other_block, over="{self._names[-1]}")'
         if other is None:
@@ -610,6 +622,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         Shapes line up from the right; a direction of size 1, or one the other side lacks, is used again (NumPy:
         broadcasting). Blocks whose directions all have names line up by name. NumPy np.broadcast_shapes.
+        other= is the other block, the first thing in the brackets.
         """
         b, b_names, b_named = self._other_parts(other, "show_how_it_lines_up_with")
         a, names = self._values, self._names
@@ -758,7 +771,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     def change_shape_to(self: _Same, *sizes, one_row_per=None, fill=None, only_show_new_shape=False) -> _Same:
         """Give the numbers a new shape, row by row (NumPy reshape). block.change_shape_to(one_row_per="hour")
 
-        block.change_shape_to(8, "rest") makes 8 rows and as many columns as the numbers fill. one_row_per="image"
+        block.change_shape_to(8, "rest") makes 8 rows and as many columns as the numbers fill. one_row_per="hour"
         keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as
         scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize);
         a number for fill= fills it with that number after the numbers run out, and cuts the numbers when the shape is
@@ -838,6 +851,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Add a direction of size 1, with a name (NumPy expand_dims). block.add_direction("plate", at_position=0)
 
         at_position=0 puts it first (the default; positions count from 0, as NumPy axis=); a direction of size 1 is used again along it when combining.
+        name= is the name of the new direction, the first thing in the brackets. only_show_new_shape=True only says
+        what the shape would be.
         """
         example = f'{self._name}.add_direction("image", at_position=0)'
         if not isinstance(name, str) or not name.strip():
@@ -861,7 +876,10 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def remove_directions_of_size_one(self: _Same, only_show_new_shape=False) -> _Same:
-        """Remove every direction that has size 1 (NumPy squeeze). block.remove_directions_of_size_one()"""
+        """Remove every direction that has size 1 (NumPy squeeze). block.remove_directions_of_size_one()
+
+        only_show_new_shape=True only says what the shape would be.
+        """
         a = self._values
         keep = [i for i, s in enumerate(a.shape) if s != 1]
         if len(keep) == a.ndim:
@@ -880,7 +898,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def swap_directions(self: _Same, first=None, second=None, only_show_new_shape=False) -> _Same:
-        """Swap two directions (NumPy swapaxes). block.swap_directions("row", "column")"""
+        """Swap two directions (NumPy swapaxes). block.swap_directions("row", "column")
+
+        first= and second= are the two directions, by name. only_show_new_shape=True only says what the shape would
+        be.
+        """
         i = self._axis("swap_directions", first, "first")
         j = self._axis("swap_directions", second, "second")
         order = list(range(self._values.ndim))
@@ -897,7 +919,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def move_direction(self: _Same, name=None, to_position=None, only_show_new_shape=False) -> _Same:
-        """Move one direction to another place (NumPy moveaxis). block.move_direction("column", to_position=0)"""
+        """Move one direction to another place (NumPy moveaxis). block.move_direction("column", to_position=0)
+
+        name= is the direction to move; to_position= is its new place, from 0. only_show_new_shape=True only says what
+        the shape would be.
+        """
         i = self._axis("move_direction", name, "name")
         n = self._values.ndim
         if not isinstance(to_position, _nb.Integral) or isinstance(to_position, bool) or not -n <= to_position < n:
@@ -1034,6 +1060,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Move every number along a direction by some steps; the ones that fall off the end come round to the start (NumPy roll).
 
         block.move_round_by(3, over="hour")
+        steps= is how many places to move, the first thing in the brackets; below 0 moves the other way.
         """
         if not isinstance(steps, _nb.Integral) or isinstance(steps, bool):
             raise SimplydataError(f'move_round_by() needs a whole number of steps.\nFor example:  '
@@ -1054,6 +1081,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         at_position counts from 0, as in Python (NumPy insert); the size itself adds them at the end, and -1 puts them
         before the last. The numbers are one number, or one
         for each position of the other directions.
+        values= are the new numbers, the first thing in the brackets.
         """
         example = f'{self._name}.insert_numbers(0, at_position=2, over="{self._names[0]}")'
         if over is None and self._values.ndim > 1:
@@ -1103,12 +1131,17 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Keep some positions along one direction, counting from 0, both ends included. block.keep_by_position_in("hour", [0, 2])
 
         As keep_rows_by_position: a run (to=), every n-th (step=) or a list. NumPy np.take(block, ..., axis=).
+        direction= is the first thing in the brackets, by name; positions= is the first position or the list, from 0.
         """
         return self._by_position("keep_by_position_in", direction, positions, to, step, keep=True)
 
     @friendly
     def remove_by_position_in(self: _Same, direction=None, positions=None, to=None, step=None) -> _Same:
-        """Remove some positions along one direction, counting from 0. block.remove_by_position_in("hour", 23)"""
+        """Remove some positions along one direction, counting from 0. block.remove_by_position_in("hour", 23)
+
+        direction= is the first thing in the brackets, by name; positions= is the first position or a list, from 0.
+        to= is the last position of a run (included), and step=2 removes every 2nd one of it.
+        """
         return self._by_position("remove_by_position_in", direction, positions, to, step, keep=False)
 
     # ------------------------------------------------------------------ labels (P25)
@@ -1185,6 +1218,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         The range can be written in either order, also when the labels run downward. is_one_of=[0, 10, 50] keeps
         those labels. A direction without labels is chosen by position: keep_by_position_in.
+        direction= is the first thing in the brackets, by name.
         """
         axis, name, chosen, said, how = self._label_positions("keep_where", direction, is_between, is_one_of)
         if chosen.size == 0:
@@ -1197,7 +1231,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def remove_where(self: _Same, direction=None, is_between=None, is_one_of=None) -> _Same:
-        """Remove the part of a labelled direction whose labels pass. block.remove_where("north", is_one_of=[0, 1])"""
+        """Remove the part of a labelled direction whose labels pass. block.remove_where("north", is_one_of=[0, 1])
+
+        direction= is the first thing in the brackets, by name. is_between=[low, high] removes the labels from low to
+        high, both included; is_one_of=[...] those labels.
+        """
         axis, name, chosen, said, how = self._label_positions("remove_where", direction, is_between, is_one_of)
         if chosen.size == self._values.shape[axis]:
             raise SimplydataError(f"Every {name} is {said}, so nothing would be left.")
@@ -1211,7 +1249,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     # ------------------------------------------------------------------ repeating, joining, splitting
     @friendly
     def repeat_each_number(self: _Same, how_many=None, over=None, only_show_new_shape=False) -> _Same:
-        """Repeat each number along a direction: 1, 2 becomes 1, 1, 2, 2 (NumPy repeat). block.repeat_each_number(3, over="hour")"""
+        """Repeat each number along a direction: 1, 2 becomes 1, 1, 2, 2 (NumPy repeat). block.repeat_each_number(3, over="hour")
+
+        how_many= is how many times each number comes, the first thing in the brackets. only_show_new_shape=True only
+        says what the shape would be.
+        """
         n = check_whole("repeat_each_number", "repeat_each_number()", how_many,
                         f'{self._name}.repeat_each_number(3, over="{self._names[0]}")', smallest=1)
         if over is None and self._values.ndim > 1:
@@ -1232,6 +1274,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Repeat the whole block along a direction: 1, 2 becomes 1, 2, 1, 2 (NumPy tile). block.repeat_whole_block(2, over="hour")
 
         over= a name the block does not have adds that direction in front, with the block repeated along it.
+        how_many= is how many times the block comes, the first thing in the brackets. only_show_new_shape=True only
+        says what the shape would be.
         """
         example = f'{self._name}.repeat_whole_block(24, over="hour")'
         n = check_whole("repeat_whole_block", "repeat_whole_block()", how_many, example, smallest=1)
@@ -1269,6 +1313,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """Add another block's numbers at the end of one direction (NumPy concatenate). block.add_numbers_from(other, over="hour")
 
         The other directions must have the same sizes; blocks that name every direction are lined up by name first.
+        other= is the other block, the first thing in the brackets. only_show_new_shape=True only says what the shape
+        would be.
         """
         example = f'{self._name}.add_numbers_from(other, over="{self._names[0]}")'
         if over is None:
@@ -1301,6 +1347,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         block.split_into_pieces(3, over="hour")
         Pieces are as equal as they can be: 10 hours in 3 pieces gives 4, 3 and 3. The block itself does not change.
+        how_many= is the number of pieces, the first thing in the brackets. only_show_new_shape=True only says what
+        the shape would be.
         """
         example = f'{self._name}.split_into_pieces(3, over="{self._names[0]}")'
         n = check_whole("split_into_pieces", "split_into_pieces()", how_many, example, smallest=1)
@@ -1320,7 +1368,10 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def split_into_one_block_per(self, direction=None) -> list:
-        """One new block for each position of a direction, without that direction (NumPy unstack). block.split_into_one_block_per("hour")"""
+        """One new block for each position of a direction, without that direction (NumPy unstack). block.split_into_one_block_per("hour")
+
+        direction= is the first thing in the brackets, by name.
+        """
         axis = self._axis("split_into_one_block_per", direction, "direction")
         names = [n for i, n in enumerate(self._names) if i != axis]
         named = [r for i, r in enumerate(self._named) if i != axis]
@@ -1380,6 +1431,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         NumPy nanpercentile (the usual "linear" method, as pandas and R). Empty values are skipped. in_each="month",
         every="month" and in_groups_of= work as in find_average.
+        percent= is a number from 0 to 100, the first thing in the brackets. only_show_new_shape=True only says what
+        the shape would be.
         """
         if not is_number(percent) or not 0 <= percent <= 100:
             raise SimplydataError(".find_percentile() needs a number from 0 to 100." + self._example("find_percentile(90)"))
@@ -1396,6 +1449,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or
         "values"); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
         .npy writes NumPy's own file (np.save) and .npz a compressed one (np.savez_compressed), the numbers only.
+        file_name= is the name of the file, the first thing in the brackets. time_step= (the time between readings)
+        and bits= (32 or 16) are for a .wav file of a list of numbers or a grid; a block does not write one.
         """
         from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, NPY_ENDINGS, is_file_name, save_block, save_mat, save_npy
 
@@ -1716,7 +1771,7 @@ class FileBlock(NumberBlock):
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+        """Put back the step the last undo() took back. block.redo()
 
         As in every editor: block.undo() then block.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -1848,6 +1903,7 @@ number_block.__doc__ = """Make a block of numbers with any number of directions 
     with_labels={"time": dates} gives directions labels (block.add_labels_to does it later).
     Without names the directions are called row and column (the last two), page, book, then direction a, b ...
     filled_with=None makes every number empty.
+    source= is the first thing in the brackets: the lists, array, table or name of the file.
     """
 
 
@@ -1941,6 +1997,8 @@ def stack_up(blocks=None, as_new_direction=None, only_show_new_shape=False) -> N
     """Stack blocks of the same shape into one, along a new first direction (NumPy stack). sdata.stack_up([a, b, c], as_new_direction="image")
 
     Lists of numbers, grids and blocks all work; they keep their direction names.
+    blocks= is the list of blocks, the first thing in the brackets. only_show_new_shape=True only says what the shape
+    would be.
     """
     example = 'sdata.stack_up([a, b, c], as_new_direction="image")'
     if not isinstance(blocks, (list, tuple)) or len(blocks) < 2:
@@ -1989,6 +2047,7 @@ def stretch_to_same_shape(first=None, second=None) -> tuple:
     """Two blocks stretched to one shape, as a sum would line them up; gives back two new blocks (NumPy broadcast_arrays).
 
     a2, b2 = sdata.stretch_to_same_shape(a, b)
+    first= and second= are the two blocks.
     """
     example = "a2, b2 = sdata.stretch_to_same_shape(a, b)"
     if first is None or second is None:

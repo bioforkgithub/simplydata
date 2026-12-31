@@ -213,3 +213,18 @@ def test_apostrophe_inside_and_history_inside_a_name_are_allowed(tmp_path):
     made_up()[1].save(results, in_sheet="History of changes")
     assert sheets_in(results) == ["Ben's marks", "History of changes"]
     assert sdata.table(results, sheet="Ben's marks").count_rows() == 3
+
+
+def test_formulas_of_the_other_sheets_are_said(tmp_path, capsys):  # final check S2
+    book = openpyxl.Workbook()
+    book.active.title = "calc"
+    book.active["A1"], book.active["A2"], book.active["B1"], book.active["B2"] = "n", 2, "double", "=A2*2"
+    book.save(tmp_path / "b.xlsx")
+    sdata.table({"a": [1]}).save(tmp_path / "b.xlsx", in_sheet="new")
+    said = capsys.readouterr().out
+    assert 'the sheet "calc" holds formulas' in said and "open the file in Excel" in said
+    assert openpyxl.load_workbook(tmp_path / "b.xlsx")["calc"]["B2"].value == "=A2*2"
+    first, second = made_up()
+    first.save(tmp_path / "c.xlsx", in_sheet="2025")
+    second.save(tmp_path / "c.xlsx", in_sheet="2026")
+    assert "formulas" not in capsys.readouterr().out

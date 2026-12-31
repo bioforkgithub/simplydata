@@ -45,7 +45,22 @@ import make_book  # noqa: E402  (the runner of the book "Understanding N Package
 import make_manual  # noqa: E402  (the LaTeX helpers and the preamble of the manual)
 from stats_book import glossary, plan  # noqa: E402
 
-esc, code, rich, listing = make_manual.esc, make_manual.code, make_manual.rich, make_manual.listing
+esc, listing = make_manual.esc, make_manual.listing
+
+
+def _whole_numbers(tex: str) -> str:
+    """No line break inside a number: make_manual.code() lets a long piece of code break after a dot or a comma, which
+    cut "-6.8" and "10,000" in two at the end of a line."""
+    return re.sub(r"(?<=\d)([.,])\\allowbreak\{\}(?=\d)", r"\1", tex)
+
+
+def code(text: str) -> str:
+    return _whole_numbers(make_manual.code(text))
+
+
+def rich(text: str) -> str:
+    return _whole_numbers(make_manual.rich(text))
+
 
 IMPORTANCE = {1: "taught in standard courses and used in most papers", 2: "common in some fields",
               3: "for specialists"}
@@ -275,19 +290,43 @@ def _question_table() -> str:
     return "\n".join(lines)
 
 
+# steps of pandas and NumPy that only get the numbers ready: "SciPy to_numpy(), iloc[]" credited them to SciPy
+_PREPARING = {"astype", "to_numpy", "iloc", "loc", "assign", "DataFrame", "Series", "dropna", "to_frame", "factorize",
+              "sort_values", "groupby", "agg", "reset_index", "rename", "mean", "std", "column_stack", "drop",
+              "map", "set_index", "isin", "where", "crosstab", "get_dummies", "insert", "count", "sum", "abs", "sign",
+              "sqrt", "exp", "log", "arange", "linspace", "argmax", "range", "boolean indexing"}
+
+
+def underneath_text(entry) -> str:
+    """The line "Underneath" of the book: underneath_line() without the steps that are not the named library's own."""
+    from simplydata._underneath import library_calls, underneath_line
+
+    if entry.compare == "none":
+        return underneath_line(entry)
+    parts = []
+    for library, calls in library_calls(entry):
+        if library not in ("pandas", "Polars", "NumPy", "Python"):
+            calls = [c for c in calls if not set(re.sub(r"[()\[\]]", "", c).split(".")) <= _PREPARING] or calls
+        if calls:
+            parts.append(f"{library} " + ", ".join(calls))
+    return " · ".join(parts)
+
+
 def _underneath_lines(entry: plan.Entry) -> list[str]:
     from simplydata._method_basis import BASIS
-    from simplydata._underneath import UNDERNEATH, underneath_line
+    from simplydata._underneath import UNDERNEATH
 
     out = []
     for key in entry.keys:
         if key in UNDERNEATH:
-            out.append(r"\par\noindent\textbf{Underneath.} " + code(key) + ": " + rich(underneath_line(UNDERNEATH[key])))
+            out.append(r"\par\noindent\textbf{Underneath.} " + code(key) + ": " + rich(underneath_text(UNDERNEATH[key])))
         if key in BASIS:
             b = BASIS[key]
             first = b.default.split(" ", 1)[0]  # the basis often starts mid-sentence ("the Zivot-Andrews test ...")
+            same = re.fullmatch(r"As ([\w.]+)\.", b.why)  # "As table.forecast. As table.forecast."
+            why = "" if same and same.group(1) in b.default else f" {b.why}"
             default = b.default[0].upper() + b.default[1:] if first.isalpha() and first.islower() else b.default
-            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(f"{default} {b.why}"))
+            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(default + why))
     return out
 
 
@@ -316,6 +355,83 @@ def source_text(text: str) -> str:
     return re.sub(r"([.?!])\.(?=\s|$)", r"\1", text)
 
 
+_NAME = r"[A-Z][^\W\d_]*(?:['’-][A-Z][^\W\d_]*)*"
+CITATION = re.compile(rf"\b({_NAME})(?:(?:, and |, & |, | and | & )(?:(?:van|de|der|den|von) )*(?:{_NAME} )?{_NAME})*(?: et al\.)?"
+                      r"(?:['’]s?)? \(?((?:1[89]|20)\d\d)\b")
+
+
+def citations(text: str) -> list[tuple[str, str]]:
+    """The works a text names as "Welch 1947", "Fay & Proschan 2010" or "Evans' (1996)": (first author, year). "In
+    1994" has the same form; cited_references() keeps only what is a reference."""
+    return [(m.group(1), m.group(2)) for m in CITATION.finditer(text)]
+
+
+def _named(ref, author: str, year: str) -> bool:
+    """Is this the work of that first author and year? ref.short: "van Buuren 2018", "Zou & Hastie 2005"."""
+    first = re.split(r" & |, | et al", re.sub(r" \d{4}\w?$", "", ref.short))[0]
+    return first.split(" ")[-1] == author and re.search(rf"\b{year}[a-z]?$", ref.short) is not None
+
+
+def entry_text(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
+    """Everything an entry shows a reader in words: its own text, "Underneath", "Why simplydata chose this" and what
+    its code printed."""
+    from simplydata._method_basis import BASIS
+    from simplydata._underneath import UNDERNEATH, underneath_line
+
+    printed = BOOK / _output_name(chapter, n)
+    return "\n".join([entry.question, entry.idea, *entry.use_when, *entry.not_when, entry.reading, *entry.further,
+                      *(underneath_line(UNDERNEATH[k]) for k in entry.keys if k in UNDERNEATH),
+                      *(f"{BASIS[k].default} {BASIS[k].why}" for k in entry.keys if k in BASIS),
+                      printed.read_text(encoding="utf-8") if printed.exists() else ""])
+
+
+def cited_references(chapter: plan.Chapter, n: int, entry: plan.Entry) -> list[str]:
+    """The keys of REFERENCES an entry's "Sources" lists: its own, then every other work its text names, so that a
+    reader can find each one. A name with two works of one year is the one the entry's BASIS lists."""
+    from simplydata._method_basis import BASIS, REFERENCES
+
+    basis = [r for k in entry.keys if k in BASIS for r in BASIS[k].references]
+    out = list(entry.references)
+    for author, year in citations(entry_text(chapter, n, entry)):
+        if any(_named(REFERENCES[k], author, year) for k in out):
+            continue
+        found = ([k for k in basis if _named(REFERENCES[k], author, year)]
+                 or [k for k in REFERENCES if _named(REFERENCES[k], author, year)])
+        out += found[:1]
+    return out
+
+
+# a picture with several panels side by side (wider than this many points; one chart is about 600) gets the full width
+# of the text, so that its letters can be read in print
+WIDE_PICTURE = 700
+
+
+def picture_size(picture: Path) -> str:
+    """The size of a picture in the book, from the page size (MediaBox) of its PDF."""
+    box = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+[\d.]+\s+([\d.]+)", picture.read_bytes())
+    wide = box is not None and float(box.group(2)) - float(box.group(1)) > WIDE_PICTURE
+    return r"width=\textwidth,height=0.5\textheight" if wide else r"width=0.62\textwidth,height=0.3\textheight"
+
+
+def made_up_data(source: str) -> list[tuple[str, str]]:
+    """[(table, what it holds)] for each made-up practice table that the code of an entry reads, from simplydata's own
+    description: entries are looked up one by one, so each says that its data are made up."""
+    from simplydata.data import EXAMPLES
+
+    out = []
+    for name in dict.fromkeys(re.findall(r'get_example\("(\w+)"\)', source)):
+        about = EXAMPLES[name][0]
+        if not re.search("made[- ]up", about, flags=re.IGNORECASE):
+            continue
+        # the first sentence, without the study whose columns it copies and without what the table is for
+        text = re.split(r"\.(?=\s+[A-Z])", about.removeprefix("MADE-UP DATA: "))[0].rstrip(".")
+        text = re.split(r", with the columns|, like |, for survey", text)[0]
+        if not re.search("made[- ]up", text, flags=re.IGNORECASE):
+            text = "made-up " + re.sub("^(the|an?) ", "", text)
+        out.append((name, text[0].upper() + text[1:]))
+    return out
+
+
 def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     from simplydata._method_basis import REFERENCES
 
@@ -327,6 +443,8 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     out = [r"\needspace{" + ("16" if entry.further else "8") + r"\baselineskip}\section{" + esc(entry.title)
            + r"}\label{entry:" + f"{chapter.folder}:{n}" + "}",
            r"\noindent\textbf{Your question.} " + rich(entry.question)]
+    if made_up := made_up_data(entry_code(entry)):
+        out.append(r"\par\noindent\textbf{The data.} " + rich(" ".join(f'"{name}": {text}.' for name, text in made_up)))
     if entry.further:
         out.append(further_tex(entry))
     out += [r"\par\noindent\textbf{The idea.} " + rich(entry.idea),
@@ -344,12 +462,12 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
         return (at if at >= 0 else len(code), pic.name)
 
     for pic in sorted(FIGURES.glob(f"{chapter.folder}_entry{n:02d}_*.pdf"), key=in_code_order):
-        out.append(r"\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/"
+        out.append(r"\begin{center}\includegraphics[" + picture_size(pic) + "]{figures/"
                    + pic.name + r"}\end{center}")
     out += [r"\par\noindent\textbf{Reading the answer.} " + rich(entry.reading), *_underneath_lines(entry),
             r"\par\noindent\textbf{Sources.} " + "; ".join(
                 esc(source_text(REFERENCES[k].text)) + " " + r"\url{" + REFERENCES[k].link + "}"
-                for k in entry.references)]
+                for k in cited_references(chapter, n, entry))]
     return "\n\n".join(out)
 
 
@@ -383,7 +501,7 @@ def _appendix() -> str:
 
 def _glossary() -> str:
     numbers = {c.number for c in _built()}
-    terms = sorted((t, g) for t, g in glossary.TERMS.items() if g.chapter in numbers)
+    terms = sorted(((t, g) for t, g in glossary.TERMS.items() if g.chapter in numbers), key=lambda item: item[0].lower())
     if not terms:
         return ""
     lines = [r"\unchapter{Glossary}{start:glossary}", r"\begin{description}"]

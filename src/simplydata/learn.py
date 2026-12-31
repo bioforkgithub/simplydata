@@ -126,7 +126,8 @@ GROUPS = [
                     "draw_triangles_between_points"]),
     # Table words: "table.name" is a step on a table (table.name(...)).
     ("Tables: start and look", ["sdata.table", "table.show_first_rows", "table.show_last_rows",
-                                "table.show", "table.get_column_names", "table.describe_columns", "table.get_column",
+                                "table.show", "table.get_column_names", "table.describe_columns",
+                                "table.find_memory_used", "table.get_column",
                                 "table.get_row", "table.get_cell_at",
                                 "table.get_cell_where",  # pilot finding 5 (standing approval, 2026-12-03)
                                 "table.count_columns", "table.show_differences_from",
@@ -401,7 +402,6 @@ GROUPS = [
                                                  # standing approval): kinds of numbers and the memory they take
                                                  "nums.find_kind_of_numbers", "nums.turn_into_whole_numbers",
                                                  "nums.turn_into_decimal_numbers", "nums.find_memory_used",
-                                                 "table.find_memory_used",
                                                  "nums.take_sin", "nums.take_cos", "nums.take_tan",
                                                  "nums.change_angles_to", "nums.change_unit",
                                                  "nums.find_where_biggest",
@@ -459,9 +459,11 @@ OPTIONS = {
             'there are. show="median" is the middle value when they are put in order. '
             'show="total" adds them all up. show="count" counts the rows (bars only). '
             'show="smallest", "biggest" and "standard deviation" work too. The names are '
-            'the same as the table words: find_average_of, find_median_of, find_total_of, find_smallest_of ...'
+            'the same as the table words: find_average_of, find_median_of, find_total_of, find_smallest_of ... '
+            'On draw_histogram, draw_count_bars and draw_curve show= means something else: what the height shows '
+            '(such as "percent"); see the help of those words.'
         ),
-        words=["draw_bars", "draw_lines"],
+        words=["draw_bars", "draw_lines", "draw_dots"],
         example='chart.draw_bars(x="class", y="marks", show="median")',
     ),
     "error=": dict(
@@ -470,12 +472,13 @@ OPTIONS = {
             'error="standard deviation" shows how far the values usually are from the '
             'average: how spread out they are. error="standard error" shows how sure we are '
             'about the average itself; it gets smaller as you collect more values. '
-            'error="confidence interval" is the 95 % confidence interval: the range the true '
-            'average is very likely to be in. Lines get a shaded band instead of bars. A line '
+            'error="confidence interval" is the 95 % confidence interval: repeat the study many '
+            'times, and about 95 of 100 such ranges hold the true average. Lines get a shaded '
+            'band instead of bars. A line '
             'is printed saying which one was drawn, so your figure caption can say it too. '
             'The short forms "sd", "se" and "ci" also work.'
         ),
-        words=["draw_bars", "draw_lines"],
+        words=["draw_bars", "draw_lines", "draw_dots"],
         example='chart.draw_bars(x="class", y="marks", error="standard deviation")',
     ),
 }
@@ -510,14 +513,158 @@ EXTRA_NOTES = {
         'resolution= in chart.save(). Text keeps its size, so a small chart for a paper (about '
         '8 cm wide) usually also needs smaller text: chart.use_font_size(8).'
     ),
+    # maths words: what the idea means, for a reader who meets it for the first time
+    "sdata.solve": (
+        'For everyday equations you need only the equation: sdata.solve("2*x + 7 = 31") gives x = 12. Add '
+        'exactly=True when you want the exact answer, such as sqrt(2) and not 1.41421. Add between=[0, 90] when '
+        'there may be many answers and you want the ones in that range. The other options are for equations that '
+        'are hard to solve. sdata.show_lesson(38) goes through it step by step.'
+    ),
+    "sdata.formula": (
+        'sin(x) takes angles in radians; for degrees write sine_of_degrees(x). The manual lists every function a '
+        'formula can use, with what each one gives, in the chapter "The maths functions: a complete list"; in Python, '
+        'numbers.take_function() with no name prints the names. sdata.show_lesson(38) starts from the beginning.'
+    ),
+    "nums.take_function": (
+        'The manual explains every one of these functions, the everyday ones first, in the chapter "The maths '
+        'functions: a complete list". It also says how each is written in formula text, and which ones only '
+        'take_function knows.'
+    ),
+    "f.find_slope_formula": (
+        'The slope says how fast something changes. If a formula gives the height of a ball after t seconds, its slope '
+        'gives the speed of the ball at each moment. Above 0 the formula is going up, below 0 it is going down, and '
+        '0 is a flat place, such as the top.'
+    ),
+    "f.find_area_formula": (
+        'The area under a curve adds up all its little bits. If a formula gives the speed of a car after t hours, the '
+        'area gives the distance it has gone. It is the way back from a slope: the slope of the area formula is the '
+        'formula you began with.'
+    ),
+    "f.find_limit_as": (
+        'A limit is useful where you cannot just put the number in. sin(x)/x at x = 0 would be 0 divided by 0, which '
+        'has no value; but at x = 0.1 it is 0.998 and at x = 0.01 it is 0.99998, so it comes closer and closer to 1.'
+    ),
+    "f.find_taylor_series": (
+        'Why do this? A sum of powers needs only adding and multiplying, and near the value in around= it is almost '
+        'the same as the formula. At x = 0.5 the sum above gives 1.6484 and exp(0.5) is 1.6487. Further away it '
+        'gets worse; a higher up_to_power= helps.'
+    ),
+    "f.make_simpler": (
+        'Try it without by= first: SymPy then looks for a short form itself. by= asks for one kind of step only. The '
+        'everyday ones are "common factors" ((x**2 - 1)/(x - 1) becomes x + 1), "fractions" (1/x + 1/y becomes one '
+        'fraction), "powers" (x**a * x**b becomes x**(a + b)), "trig functions" (sin(x)**2 + cos(x)**2 becomes 1), '
+        '"roots in the bottom" (1/(1 + sqrt(2)) becomes sqrt(2) - 1) and "decimals as fractions" (0.25*x becomes x/4). '
+        'The others are for functions that only specialists use.'
+    ),
+    "f.find_fact": (
+        'The best known one is "discriminant". For a formula with x**2 it says how many ordinary numbers make the '
+        'formula 0: above 0 there are two (x**2 - 3*x + 1 gives 5), at 0 there is one (x**2 - 2*x + 1), and below 0 '
+        'there is none (x**2 + 1 gives -4). "coefficients" gives the numbers in front of the powers: 3, 5 and 0 for '
+        '3*x**2 + 5*x. The other names are for people who study algebra further.'
+    ),
+    "f.find_repeated_parts": (
+        'This saves work when a long formula is worked out many times. In (x + 1)**2 + sin(x + 1) the part x + 1 comes '
+        'twice; with x0 = x + 1 it is worked out once and used twice.'
+    ),
+    "f.find_fourier_series": (
+        'Any shape that repeats, such as the sound of one note, can be built by adding up smooth waves. This word '
+        'finds which waves and how big each one is. More waves come closer: at x = 1 the formula x is 1, three waves '
+        'give 0.868 and thirty give 1.029.'
+    ),
+    "f.take_transform": (
+        'A transform writes the same thing with another letter, in a form that is easier to work with. The Laplace '
+        'transform turns an equation with slopes into one with only times and divide; the Fourier transform says '
+        'how much of each frequency is in a signal. "inverse laplace" and "inverse fourier" go back.'
+    ),
+    "f.find_roots": (
+        'A root is a value that makes the formula 0: where its curve meets the line y = 0. For x**2 - 9 the roots '
+        'are -3 and 3.'
+    ),
+    "sdata.polynomial": (
+        'A polynomial is a sum of whole powers of a letter, each times a number, such as x**2 + x + 1. Two kinds are '
+        'useful to everyone: "through points" finds the polynomial that passes through the points you give, and '
+        '"from roots" makes one that is 0 at the values you choose. The kinds named after people (Legendre, '
+        'Chebyshev, Hermite ...) are for physics, statistics and engineering.'
+    ),
+    "grid.multiply_as_matrix_by": (
+        'An example with shopping: one row for each person (how many apples and pears they buy) times one column for '
+        'each shop (the price of an apple and a pear) gives what each person would pay in each shop. To multiply cell '
+        'by cell instead, use grid.times().'
+    ),
+    "grid.find_determinant": (
+        'For a grid of 2 rows and 2 columns, [[a, b], [c, d]], it is a*d - b*c. A picture of it: the grid moves every '
+        'point of a flat page, and the size of the determinant says how many times bigger an area becomes (a minus '
+        'sign means that the picture is also mirrored). 0 means everything is '
+        'squashed onto a line, so no inverse can bring it back.'
+    ),
+    "grid.take_inverse": (
+        'The inverse undoes what the grid does, as dividing by 5 undoes multiplying by 5. That is why the grid times '
+        'its inverse gives the identity: 1 on the diagonal and 0 everywhere else, the grid that changes nothing.'
+    ),
+    "grid.find_eigenvalues": (
+        'Most directions are turned when a grid multiplies them. A few special ones keep their line and only become '
+        'longer or shorter: the eigenvalue says how many times. An eigenvalue below 0 also turns the direction round, '
+        'so that it points the opposite way. [[2, 1], [1, 2]] makes the direction [1, 1] '
+        '3 times as long, so 3 is an eigenvalue.'
+    ),
+    "grid.find_rank": (
+        'The rank counts the rows that say something new. In [[1, 2], [2, 4]] the second row is 2 times the first, so '
+        'it adds nothing and the rank is 1. If the rows are equations, the rank is how many different equations you '
+        'really have.'
+    ),
+    "grid.find_null_space": (
+        'For [[1, 2], [2, 4]] the numbers x = [2, -1] give 0 in both rows: 1*2 + 2*(-1) = 0 and 2*2 + 4*(-1) = 0. You '
+        'can add such an x to any answer of grid times x = b and it still fits. So when there is one, the equation '
+        'never has exactly one answer.'
+    ),
+    "grid.find_column_space": (
+        'These are the answers that grid times x can give, whatever x you choose. For [[1, 2], [2, 4]] the second '
+        'number of the answer is always 2 times the first: x = [5, 7] gives [19, 38]. So grid times x = [3, 6] can be '
+        'solved, and grid times x = [3, 7] cannot.'
+    ),
+    "grid.break_down": (
+        'A number can be written as a product, 12 = 3 * 4, and so can a grid. The parts are simpler than the grid '
+        'and show what it does. "svd" says how much the grid stretches and along which directions; it is used to find '
+        'the main patterns in data. "lu" and "cholesky" are used to solve many equations fast, and "qr" to fit '
+        'lines. The others are for specialists.'
+    ),
+    "grid.find_condition_number": (
+        'It warns you when a tiny change in what you know makes a big change in the answer. For [[1, 1], [1, 1.001]] '
+        'the condition number is about 4000: grid.solve_for([2, 2.001]) gives 1 and 1, but '
+        'grid.solve_for([2, 2.002]) gives 0 and 2. For [[1, 0], [0, 1]] it is 1, the best there is.'
+    ),
+    "grid.take_matrix_exp": (
+        'Use it for things that flow into each other all the time. Say every hour water runs from tank A to tank B at '
+        'a rate of 0.1 of what is in A: the grid is [[-0.1, 0], [0.1, 0]]. Its matrix exponential, '
+        '[[0.905, 0], [0.095, 1]], says that after one hour 90.5 % of the water of A is still there and 9.5 % is in B.'
+    ),
+    "sdata.solve_matrix_equation": (
+        'With grids of one number it is an everyday equation: "sylvester" with a = 2, b = 3 and q = 10 is '
+        '2*X + X*3 = 10, so X is 2. With bigger grids X is a whole grid. Engineers use it to steer machines and to '
+        'see whether they stay steady. For the usual question, grid times x = b, use grid.solve_for().'
+    ),
+    "nums.check_if_prime": (
+        'A prime number is a whole number above 1 that only 1 and itself divide: 2, 3, 5, 7, 11 ... 9 is not prime, '
+        'because 3 times 3 is 9.'
+    ),
+    "nums.find_prime_factors": (
+        'Every whole number above 1 is a product of primes in just one way: 12 = 2 * 2 * 3, so the table says 2 '
+        '(2 times) and 3 (once).'
+    ),
+    "nums.find_number_fact": (
+        'The everyday names are "divisors" (the numbers that divide it), "greatest common divisor" and "least common '
+        'multiple" (of the whole list), "next prime", "perfect" (the smaller divisors add up to the number itself, '
+        'as 6 = 1 + 2 + 3) and "written in base" with base=2 (the zeros and ones a computer uses). The others are for '
+        'number theory.'
+    ),
 }
 
 
 
-def needs_r_text(what: str, packages=("vegan", "survival", "mice", "emmeans")) -> str:
-    """The "Needs R" box of a lesson or day: what needs R, and how to get it, in plain words."""
+def needs_r_text(what: str, packages: tuple) -> str:
+    """The "Needs R" box of a lesson or day: what needs R (whole sentences), and how to get it, in plain words."""
     listed = ", ".join(f'"{p}"' for p in packages)
-    return (f"{what} run R's own code, the same code R users run. Install it once: "
+    return (f"{what} For that, simplydata runs R's own code, the same code R users run. Install it once: "
             'pip install "simplydata[r]", then R from https://cran.r-project.org, then in R: '
             f"install.packages(c({listed})). Without R these words print a message "
             "that says what to install.")
@@ -626,7 +773,9 @@ HELP_EXAMPLES = {
         sdata.get_example()
         marks = sdata.get_example("marks")
         print(marks)"""),
-    "show": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.show()', "marks"),
+    "show": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks")
+        chart.show()""", "marks"),
     "get_numbers_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.fit_line()\n'
                                       'drawn = chart.get_numbers_drawn()\nprint(drawn)', "numbers_drawn"),
     "save": textwrap.dedent("""\
@@ -652,18 +801,23 @@ HELP_EXAMPLES = {
     "redo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()\nchart.redo()',
                 "redo"),
     "draw_onto": "\n".join([
-        "import simplydata as sdata", "import matplotlib.pyplot as plt", 'marks = sdata.get_example("marks")',
-        "chart = sdata.chart(marks)", 'chart.draw_dots(x="hours", y="marks")',
-        "figure, (left, right) = plt.subplots(1, 2)", "chart.draw_onto(left)",
-        'sdata.chart(marks).draw_histogram(x="marks").draw_onto(right)', 'figure.savefig("draw_onto.png", dpi=300)']),
-    "draw_border_round_page": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_border_round_page()',
-                                  "draw_border_round_page"),
+        "import simplydata as sdata", "import matplotlib.pyplot as plt",
+        "figure, (left, right) = plt.subplots(1, 2)",
+        'sdata.chart(sdata.get_example("marks")).draw_histogram(x="marks").draw_onto(right)',
+        'chart = sdata.chart(sdata.get_example("marks"))', 'chart.draw_dots(x="hours", y="marks")',
+        "chart.draw_onto(left)", 'figure.savefig("draw_onto.png", dpi=300)']),
+    "draw_border_round_page": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_border_round_page(colour="grey", thickness=1)""", "draw_border_round_page"),
     "get_look_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks", transparency=0.5)\n'
                                    'chart.use_background_colour("ivory")\nlook = chart.get_look_drawn()\n'
                                    'print(look.keep_rows_where("look", is_equal_to="background colour"))',
                           "get_look_drawn"),
-    "start_again": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Marks")\n'
-                                'chart.start_again()\nchart.draw_bars(x="class", y="marks")', "start_again"),
+    "start_again": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.write_title_on_top("Marks")
+        chart.start_again()
+        chart.draw_dots(x="hours", y="height")""", "start_again"),
     # charts finishing: hand the chart to matplotlib for a job no word does, then save it with matplotlib
     "as_matplotlib": "\n".join([
         "import simplydata as sdata", 'marks = sdata.get_example("marks")', "chart = sdata.chart(marks)",
@@ -676,14 +830,15 @@ HELP_EXAMPLES = {
     "use_shapes": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class")\n'
                                'chart.use_shapes("circle", "square", "triangle")', "use_shapes"),
     # chart types
-    "draw_bars": _ex("marks", 'chart.draw_bars(x="name", y="marks", colour="class")\nchart.rotate_labels_x()', "draw_bars"),
+    "draw_bars": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")', "draw_bars"),
     "draw_lines": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city", with_dots=True)', "draw_lines"),
     "draw_dots": _ex("marks", 'chart.draw_dots(x="hours", y="marks", colour="class", size="height")', "draw_dots"),
-    "draw_area": _ex("growth", 'chart.draw_area(x="year", y="population", colour="country", stacked=True)', "draw_area"),
-    "draw_histogram": _ex("marks", 'chart.draw_histogram(x="marks", with_bins=10)', "draw_histogram"),
+    "draw_area": _ex("weather", 'chart.draw_area(x="month_number", y="temperature")', "draw_area"),
+    "draw_histogram": _ex("marks", 'chart.draw_histogram(x="marks")', "draw_histogram"),
     "draw_boxes": _ex("marks", 'chart.draw_boxes(x="class", y="marks")', "draw_boxes"),
     "draw_violins": _ex("marks", 'chart.draw_violins(x="subject", y="marks")', "draw_violins"),
-    "draw_heatmap": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)', "draw_heatmap"),
+    "draw_heatmap": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="temperature", with_numbers=True)""", "draw_heatmap"),
     "draw_pie": _ex("fruit", 'chart.draw_pie(labels="fruit", values="count")', "draw_pie"),
     "draw_polar": _ex("weather", 'chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")', "draw_polar"),
     "draw_contour": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")', "draw_contour"),
@@ -691,32 +846,46 @@ HELP_EXAMPLES = {
     "draw_dots_3d": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")', "draw_dots_3d"),
     "draw_band": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("weather"))
-        table.keep_rows_where("city", is_equal_to="Sunnyvale")
+        table = sdata.get_example("weather")
         table.add_column("lowest", "temperature - 4")
         table.add_column("highest", "temperature + 4")
         chart = table.start_chart()
-        chart.draw_band(x="month", between=["lowest", "highest"], labelled="4 degrees either side")
-        chart.draw_lines(x="month", y="temperature")
-        chart.save("band.png")"""),
-    "draw_map_of_empty_cells": _ex("shop", 'chart.draw_map_of_empty_cells()\nchart.write_title_on_top("Where the empty cells are")', "draw_map_of_empty_cells"),
+        chart.draw_band(x="month", between=["lowest", "highest"], colour="city")
+        chart.save("draw_band.png")"""),
+    "draw_map_of_empty_cells": _ex("shop", 'chart.draw_map_of_empty_cells()', "draw_map_of_empty_cells"),
     # statistics
     "show=": _ex("marks", 'chart.draw_bars(x="class", y="marks", show="median")', "median"),
     "error=": _ex("marks", 'chart.draw_bars(x="class", y="marks", error="standard deviation")', "error"),
-    "draw_error_bars": _ex("marks", 'chart.draw_lines(x="subject", y="marks", colour="class")\n'
-                      'chart.draw_error_bars("standard error")', "draw_error_bars"),
-    "fit_line": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\nchart = table.start_chart()\n'
-                             'chart.draw_dots(x="hours", y="marks")\n'
-                             'chart.fit_line(with_confidence_band=True, show_equation=True)\nchart.save("fit_line.png")'),
-    "fit_curve": _ex("weather", 'chart.draw_dots(x="month_number", y="temperature", colour="city")\nchart.fit_curve(of_degree=2)', "fit_curve"),
+    "draw_error_bars": _ex("marks", """\
+        chart.draw_dots(x="class", y="marks")
+        chart.draw_error_bars()""", "draw_error_bars"),
+    "fit_line": textwrap.dedent("""\
+        import simplydata as sdata
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        chart = table.start_chart()
+        chart.draw_dots(x="hours", y="marks")
+        chart.fit_line()
+        chart.save("fit_line.png")"""),
+    "fit_curve": _ex("weather", """\
+        chart.draw_dots(x="month_number", y="temperature")
+        chart.fit_curve()""", "fit_curve"),
     "fit_formula": _ex("growth", 'chart.draw_dots(x="year", y="population", colour="country")\n'
                        'chart.fit_formula("population = a * exp(b * (year - 2000))")', "fit_formula"),
-    "fit_distribution": _ex("marks", 'chart.draw_histogram(x="marks", show="density")\nchart.fit_distribution("normal")',
-                            "fit_distribution"),
-    "draw_curve": _ex("marks", 'chart.draw_histogram(x="marks", show="density")\n'
-                 'chart.draw_curve(sdata.distribution("normal", average=60, standard_deviation=15), labelled="a bell curve")',
-                 "draw_curve"),
-    "draw_smooth_line": _ex("weather", 'chart.draw_dots(x="month_number", y="rain", colour="city")\nchart.draw_smooth_line()', "draw_smooth_line"),
+    "fit_distribution": _ex("marks", """\
+        chart.draw_histogram(x="marks")
+        chart.fit_distribution("normal")""", "fit_distribution"),
+    "draw_curve": _ex("marks", """\
+        chart.draw_histogram(x="marks")
+        chart.draw_curve(sdata.distribution("normal", average=60, standard_deviation=15))""", "draw_curve"),
+    "draw_smooth_line": textwrap.dedent("""\
+        import simplydata as sdata
+        culture = sdata.get_example("culture")
+        culture.keep_rows_where("flask", is_equal_to="A")
+        chart = sdata.chart(culture)
+        chart.draw_dots(x="hour", y="density")
+        chart.draw_smooth_line()
+        chart.save("draw_smooth_line.png")"""),
     "draw_density": _ex("marks", 'chart.draw_density(x="marks", colour="class")', "draw_density"),
     "draw_qq_dots": _ex("marks", 'chart.draw_qq_dots("marks")', "draw_qq_dots"),
     "draw_cumulative_share": _ex("marks", 'chart.draw_cumulative_share(x="marks", colour="class")', "draw_cumulative_share"),
@@ -724,10 +893,10 @@ HELP_EXAMPLES = {
     "draw_share_tiles": _ex("clinic", 'chart.draw_share_tiles(x="ward", colour="infected")', "draw_share_tiles"),
     "draw_shared_circles": textwrap.dedent("""\
         import simplydata as sdata
-        fruit = sdata.get_example("fruit")
-        fruit.keep_rows_where("day", is_one_of=["Mon", "Tue", "Fri"])
-        chart = sdata.chart(fruit)
-        chart.draw_shared_circles("fruit", colour="day")
+        clubs = sdata.table({"pupil": ["Asha", "Ben", "Chen", "Dina", "Chen", "Dina", "Emil"],
+                             "club": ["chess", "chess", "chess", "chess", "music", "music", "music"]})
+        chart = sdata.chart(clubs)
+        chart.draw_shared_circles("pupil", colour="club")
         chart.save("draw_shared_circles.png")"""),
     "draw_all_dots": _ex("marks", 'chart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")', "draw_all_dots"),
     "draw_side_histograms": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_side_histograms()', "draw_side_histograms"),
@@ -735,16 +904,20 @@ HELP_EXAMPLES = {
         import simplydata as sdata
         marks = sdata.get_example("marks")
         chart = sdata.draw_all_pairs(marks, colour="class")
-        chart.write_title_on_top("Every number column against every other")
         chart.save("pairs.png")"""),
     # lines and shading
-    "draw_line_at_x": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.draw_line_at_x(2010, labelled="2010")', "draw_line_at_x"),
+    "draw_line_at_x": _ex("growth", """\
+        chart.draw_dots(x="year", y="population")
+        chart.draw_line_at_x(2010, labelled="2010")""", "draw_line_at_x"),
     "draw_line_at_y": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.draw_line_at_y(50, labelled="pass mark")\nchart.rotate_labels_x()', "draw_line_at_y"),
-    "draw_line_with_slope": _ex("marks", 'chart.draw_dots(x="hours", y="hours")\nchart.draw_line_with_slope(1, through=(0, 0))', "draw_line_with_slope"),
+    "draw_line_with_slope": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_line_with_slope(10, labelled="10 marks an hour")""", "draw_line_with_slope"),
     "shade_between_x": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\nchart.shade_between_x(6, 8)', "shade_between_x"),
     "shade_between_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.shade_between_y(40, 60)', "shade_between_y"),
-    "shade_where": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
-                                  'chart.shade_where("rain > 100")', "shade_where"),
+    "shade_where": _ex("weather", """\
+        chart.draw_lines(x="month_number", y="temperature")
+        chart.shade_where("rain > 100")""", "shade_where"),
     "write_names_at_end_of_lines": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
                                                   "chart.write_names_at_end_of_lines()",
                                        "write_names_at_end_of_lines"),
@@ -759,33 +932,46 @@ HELP_EXAMPLES = {
     "write_caption_at_bottom": _ex("marks",'chart.draw_bars(x="class", y="marks")\nchart.write_caption_at_bottom("Made-up data from sdata.get_example")', "write_caption_at_bottom"),
     "label_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_x("Hours of study")', "label_x"),
     "label_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_y("Marks (out of 100)")', "label_y"),
-    "write_note": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.write_note("Cherria grows fastest", x=2020, y=12, with_arrow=True)', "write_note"),
+    "write_note": _ex("growth", """\
+        chart.draw_lines(x="year", y="population", colour="country")
+        chart.write_note("Cherria nearly triples", x=2010, y=9.5)""", "write_note"),
     "write_names_on_dots": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("marks"))
+        table = sdata.get_example("marks")
         table.keep_rows_where("subject", is_equal_to="Maths")
+        table.keep_rows_where("class", is_equal_to="A")
         chart = table.start_chart()
         chart.draw_dots(x="hours", y="marks")
         chart.write_names_on_dots("name")
         chart.save("names_on_dots.png")"""),
     "write_numbers_on_bars": _ex("fruit", 'chart.draw_bars(x="fruit", y="count", show="total")\nchart.write_numbers_on_bars()', "write_numbers_on_bars"),
-    "use_font_size": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_title_on_top("Big text")\nchart.use_font_size(18)', "use_font_size"),
+    "use_font_size": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks", colour="subject")
+        chart.write_title_on_top("Big text")
+        chart.use_font_size(18)""", "use_font_size"),
     "use_font": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.use_font("DejaVu Serif")', "use_font"),
     # axes
-    "set_range_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.set_range_x(0, 10)', "set_range_x"),
+    "set_range_x": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.set_range_x(0, None)""", "set_range_x"),
     "set_range_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.set_range_y(0, 100)', "set_range_y"),
     "use_log_scale_x": _ex("growth", 'chart.draw_dots(x="population", y="forest", colour="country")\nchart.use_log_scale_x()', "use_log_scale_x"),
     "use_log_scale_y": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.use_log_scale_y()', "use_log_scale_y"),
-    "write_ticks_x_as": _ex("growth", 'chart.draw_dots(x="population", y="forest")\nchart.write_ticks_x_as("thousands")', "write_ticks_x_as"),
+    "write_ticks_x_as": _ex("stations", """\
+        chart.draw_dots(x="east", y="north")
+        chart.write_ticks_x_as("thousands")""", "write_ticks_x_as"),
     "write_ticks_y_as": _ex("growth", 'chart.draw_lines(x="year", y="forest", colour="country")\nchart.write_ticks_y_as("percent")', "write_ticks_y_as"),
-    "put_ticks_x": _ex("weather", 'chart.draw_lines(x="month_number", y="rain", colour="city")\n'
-                   'chart.put_ticks_x(1, 4, 7, 10, labels=["Jan", "Apr", "Jul", "Oct"])', "put_ticks_x"),
+    "put_ticks_x": _ex("marks", """\
+        chart.draw_bars(x="class", y="marks")
+        chart.put_ticks_x("A", "C")""", "put_ticks_x"),
     "put_ticks_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.put_ticks_y(0, 25, 50, 75)', "put_ticks_y"),
     "rotate_labels_x": _ex("marks", 'chart.draw_bars(x="name", y="marks")\nchart.rotate_labels_x(45)', "rotate_labels_x"),
     "rotate_labels_y": _ex("fruit", 'chart.draw_bars(x="fruit", y="count", sideways=True)\nchart.rotate_labels_y(30)', "rotate_labels_y"),
     "add_second_y": _ex("weather", 'chart.draw_lines(x="month", y="temperature")\nchart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")', "add_second_y"),
     "flip_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.flip_x()', "flip_x"),
-    "flip_y": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")\nchart.flip_y()', "flip_y"),
+    "flip_y": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.flip_y()""", "flip_y"),
     # colours and look
     "use_colour": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.use_colour("purple")', "use_colour"),
     "use_colour_scale": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\nchart.use_colour_scale("magma")', "use_colour_scale"),
@@ -799,11 +985,16 @@ HELP_EXAMPLES = {
     "sdata.pick_colours_with_sliders": "\n".join(["import simplydata as sdata",
                                                   "# in Jupyter, with ipywidgets: sliders; anywhere else: a sentence",
                                                   'colours = sdata.pick_colours_with_sliders(kind="dark")']),
-    "use_style": _ex("marks", 'chart.draw_bars(x="subject", y="marks", colour="class")\nchart.use_style("school")', "use_style"),
+    "use_style": _ex("weather", """\
+        chart.draw_lines(x="month", y="temperature", colour="city")
+        chart.use_style("school")""", "use_style"),
     "set_size": _ex("weather", 'chart.draw_lines(x="month", y="rain", colour="city")\nchart.set_size(width=17, height=8, unit="cm")', "set_size"),
     "show_grid": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_grid()', "show_grid"),
     "hide_grid": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_grid()', "hide_grid"),
-    "put_legend_at_top": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_at_top()', "put_legend_at_top"),
+    "put_legend_at_top": _ex("weather", """\
+        chart.draw_lines(x="month", y="temperature", colour="city")
+        chart.write_title_on_top("Temperature")
+        chart.put_legend_at_top()""", "put_legend_at_top"),
     "put_legend_at_bottom": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_at_bottom()', "put_legend_at_bottom"),
     "put_legend_on_left": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_on_left()', "put_legend_on_left"),
     "put_legend_on_right": _ex("weather", 'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.put_legend_on_right()', "put_legend_on_right"),
@@ -845,14 +1036,14 @@ HELP_EXAMPLES = {
         charts = sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)
         charts.write_title_on_top("Four ways to look at the marks")
         charts.save("grid.png")"""),
-    "add_zoom_box": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                    'chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60], where="top left")', "add_zoom_box"),
+    "add_zoom_box": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])""", "add_zoom_box"),
     "animate": textwrap.dedent("""\
         import simplydata as sdata
         growth = sdata.get_example("growth")
         chart = sdata.chart(growth)
         chart.draw_bars(x="country", y="population")
-        chart.set_range_y(0, 50)
         chart.animate(over="year")
         chart.save("growth.gif")"""),
     # tables: start and look
@@ -1192,7 +1383,7 @@ HELP_EXAMPLES = {
     "table.compare_percent_to": _tx("school", 'table.compare_percent_to("passed", value="yes", percent=50)'),
     "table.compare_shape_to": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                            'table.compare_shape_to("marks", "normal", for_each_group_in="class")\n'
-                                           'table.compare_shape_to("marks", "normal", test_method="jarque-bera")'),
+                                           'table.compare_shape_to("marks", "normal", test_method="anderson-darling")'),
     "table.compare_matched_columns": _tx("marks", 'table.keep_columns("name", "subject", "marks")\n'
                                           'table.spread_into_columns(names_from="subject", values_from="marks")\n'
                                           'table.compare_matched_columns("Maths", "Science", "English")'),
@@ -1385,19 +1576,21 @@ HELP_EXAMPLES = {
         table.compare_averages_of("shannon", for_each_group_in="site")"""),
     "table.add_log_ratio_columns": _tx("resistome", f'table.add_log_ratio_columns(columns={_SIX_GENES})'),
     "table.add_principal_coordinates": _tx("resistome", f"""\
-        table.add_principal_coordinates(columns={_SIX_GENES})
+        table.add_principal_coordinates(columns={_SIX_GENES}, measure="aitchison")
         chart = table.start_chart()
         chart.draw_dots(x="PCo1", y="PCo2", colour="site")
         chart.save("resistome_pcoa.png")"""),
     "table.explain_profiles_of": _tx("resistome", f'table.explain_profiles_of({_SIX_GENES}, using=["temperature", '
-                                                  '"salinity"])'),
+                                                  '"salinity"], measure="aitchison")'),
     "table.find_correlation_between_profiles": _tx("resistome", f'table.find_correlation_between_profiles(first={_SIX_GENES}, '
-                                                                'second=["temperature", "salinity"])'),
+                                                                'second=["temperature", "salinity"], '
+                                                                'measure="aitchison")'),
     "table.add_axes_that_separate_groups": _tx("resistome", 'table.add_axes_that_separate_groups(columns=["temperature", '
                                                             '"salinity"], for_each_group_in="site")'),
     "table.add_correspondence_axes": _tx("resistome", f'table.add_correspondence_axes(columns={_SIX_GENES})'),
-    "draw_richness_curves": _ex("resistome", f'chart.draw_richness_curves(columns={_SIX_GENES}, colour="site")',
-                                "resistome_richness"),
+    "draw_richness_curves": _ex("meadow", 'chart.draw_richness_curves(columns=["clover", "daisy", "buttercup", '
+                                          '"dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"], '
+                                          'colour="grazed")', "meadow_richness"),
     # the plants of the meadow plots: Bray-Curtis on raw counts suits them (the read totals of the resistome differ
     # up to 55-fold, and its own note asks for shares or Aitchison distances there; statistics book, chapter 17)
     "draw_cluster_tree": _ex("meadow", 'chart.draw_cluster_tree(columns=["clover", "daisy", "buttercup", "dandelion", '
@@ -1915,8 +2108,14 @@ HELP_EXAMPLES = {
                                                'out_of="seedlings", doses_for_effect=[10, 50])'),
     "table.find_best_power_of": _tx("clinic", 'table.find_best_power_of("crp")\n'
                                               'table.find_best_power_of("crp", test_method="yeo-johnson")'),
-    "fit_dose_response": _ex("toxicity", 'chart.draw_dots(x="concentration", y="root_length", colour="chemical")\n'
-                                         'chart.fit_dose_response()', "fit_dose_response"),
+    "fit_dose_response": textwrap.dedent("""\
+        import simplydata as sdata
+        tox = sdata.get_example("toxicity")
+        tox.keep_rows_where("chemical", is_equal_to="A")
+        chart = sdata.chart(tox)
+        chart.draw_dots(x="concentration", y="root_length")
+        chart.fit_dose_response()
+        chart.save("fit_dose_response.png")"""),
     # S3a-3: checking and comparing (the two table words need R)
     "table.find_columns_that_predict": _tx("school", """\
         table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "class"])
@@ -1956,19 +2155,29 @@ HELP_EXAMPLES.update({
     "draw_rug_lines": _ex("marks", 'chart.draw_density(x="marks")\nchart.draw_rug_lines(x="marks")', "draw_rug_lines"),
     "draw_wind_rose": _ex("weather", 'chart.draw_wind_rose(direction="wind_direction", speed="wind_speed")',
                           "draw_wind_rose"),
-    "draw_arrow": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                      'chart.draw_arrow(start=[2, 40], end=[4, 60], labelled="more hours")', "draw_arrow"),
-    "put_chart_inside": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
-                            'detail = sdata.chart(weather).draw_bars(x="city", y="rain")\n'
-                            'detail.write_title_on_top("Rain")\n'
-                            'chart.put_chart_inside(detail, where="bottom right", size=0.35)', "put_chart_inside"),
+    "draw_arrow": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_arrow(start=[2, 40], end=[4, 60])""", "draw_arrow"),
+    "put_chart_inside": textwrap.dedent("""\
+        import simplydata as sdata
+        weather = sdata.get_example("weather")
+        chart = sdata.chart(weather)
+        chart.draw_lines(x="month_number", y="temperature", colour="city")
+        detail = sdata.chart(weather).draw_bars(x="city", y="rain")
+        chart.put_chart_inside(detail, where="bottom right", size=0.35)
+        chart.save("put_chart_inside.png")"""),
     "add_second_x": _ex("weather", 'chart.draw_dots(x="temperature", y="rain")\n'
                         'chart.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature (°F)")', "add_second_x"),
     "hide_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()', "hide_frame"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29)
-    "put_axes_through_zero": _ex("weather", 'chart = sdata.chart()\n'
-                                 'chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])\n'
-                                 "chart.put_axes_through_zero(with_arrows=True)", "put_axes_through_zero"),
+    "put_axes_through_zero": textwrap.dedent("""\
+        import simplydata as sdata
+        chart = sdata.chart()
+        chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+        chart.label_x("x", where="right")
+        chart.label_y("y", where="top")
+        chart.put_axes_through_zero(with_arrows=True)
+        chart.save("put_axes_through_zero.png")"""),
     "use_frame_colour": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
                             'chart.use_background_colour("black")\nchart.use_frame_colour("white")',
                             "use_frame_colour"),
@@ -1977,7 +2186,7 @@ HELP_EXAMPLES.update({
                          'chart.add_to_legend("10 degrees", colour="black")', "add_to_legend"),
     "add_third_y": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature")\n'
                        'chart.add_second_y("rain")\n'
-                       'chart.add_third_y("wind_speed", labelled="Wind (m/s)")', "add_third_y"),
+                       'chart.add_third_y("wind_speed", labelled="Wind (km/h)")', "add_third_y"),
     "hide_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()', "hide_ticks_x"),
     "hide_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_y()', "hide_ticks_y"),
     "show_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()\nchart.show_frame()',
@@ -2008,23 +2217,31 @@ HELP_EXAMPLES.update({
                                  'chart.put_colour_bar_at_top()', "put_colour_bar_at_top"),
     "put_colour_bar_at_left": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
                                   'chart.put_colour_bar_at_left()', "put_colour_bar_at_left"),
-    "hide_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)\n'
-                           'chart.hide_colour_bar()', "hide_colour_bar"),
-    "put_ticks_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
-                                'chart.put_ticks_colour_bar(0, 10, 20, 30)', "put_ticks_colour_bar"),
-    "put_colour_bar_inside": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
-                                 'chart.put_colour_bar_inside("top right")', "put_colour_bar_inside"),
+    "hide_colour_bar": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="rain")
+        chart.hide_colour_bar()""", "hide_colour_bar"),
+    "put_ticks_colour_bar": _ex("weather", """\
+        chart.draw_heatmap(x="month", y="city", value="rain")
+        chart.put_ticks_colour_bar(50, 100, 150)""", "put_ticks_colour_bar"),
+    "put_colour_bar_inside": _ex("island", """\
+        chart.draw_contour(x="east", y="north", z="height")
+        chart.use_colour_scale("YlGnBu")
+        chart.put_colour_bar_inside("bottom right")""", "put_colour_bar_inside"),
     "show_counts_on_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
                                      "chart.show_counts_on_colour_bar()", "show_counts_on_colour_bar"),
     "draw_lines_3d": _ex("island", 'chart.draw_lines_3d(x="east", y="north", z="height")', "draw_lines_3d"),
-    "label_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\nchart.label_z("Height (m)")',
-                   "label_z"),
-    "set_range_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\nchart.set_range_z(-10, 20)',
-                       "set_range_z"),
-    "put_ticks_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\n'
-                       'chart.put_ticks_z(-10, 0, 10, 20)', "put_ticks_z"),
-    "look_from": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\n'
-                     'chart.look_from(height=20, around=45)', "look_from"),
+    "label_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.label_z("Height (m)")""", "label_z"),
+    "set_range_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.set_range_z(-10, 150)""", "set_range_z"),
+    "put_ticks_z": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.put_ticks_z(0, 50, 100)""", "put_ticks_z"),
+    "look_from": _ex("island", """\
+        chart.draw_dots_3d(x="east", y="north", z="height")
+        chart.look_from(height=20, around=45)""", "look_from"),
     "say_what_it_shows": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.say_what_it_shows()',
                              "say_what_it_shows"),
 })
@@ -2044,8 +2261,13 @@ HELP_EXAMPLES.update({
                                   'chart.show_when_pointing("name", "class")', "marks_pointing"),
     "add_range_bar_x": _web_ex("visitors", 'chart.draw_lines(x="month", y="visitors", colour="museum")\n'
                                "chart.add_range_bar_x()", "visitors_range_bar"),
-    "break_between_y": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.break_between_y(5, 50)',
-                           "break_between_y"),
+    "break_between_y": textwrap.dedent("""\
+        import simplydata as sdata
+        shops = sdata.table({"shop": ["North", "South", "Harbour"], "sales": [12, 18, 240]})
+        chart = sdata.chart(shops)
+        chart.draw_bars(x="shop", y="sales")
+        chart.break_between_y(30, 200)
+        chart.save("break_between_y.png")"""),
     "use_scale_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_scale_x("square root")',
                        "use_scale_x"),
     "use_scale_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_scale_y("square root")',
@@ -2062,8 +2284,10 @@ HELP_EXAMPLES.update({
                        "chart.draw_circle(centre=[5, 70], radius=1)", "draw_circle"),
     "draw_oval": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
                      "chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30)", "draw_oval"),
-    "draw_polygon": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                        "chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])", "draw_polygon"),
+    "draw_polygon": _ex("marks", """\
+        chart.draw_dots(x="hours", y="marks")
+        chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])
+        chart.draw_polygon(sides=6, centre=[5, 70], radius=1)""", "draw_polygon"),
     "draw_residual_dots": _ex("marks", 'chart.draw_residual_dots(x="hours", y="marks")', "draw_residual_dots"),
     "draw_event_lines": _ex("marks", 'chart.draw_event_lines(x="hours", y="class")', "draw_event_lines"),
     "draw_bars_3d": _ex("weather", 'chart.draw_bars_3d(x="month", y="city", z="rain")', "draw_bars_3d"),
@@ -2302,9 +2526,7 @@ HELP_EXAMPLES.update({
 
 # Families for 100 %, batches 1-2 (approved by Manish 2026-11-28): the table words for the pandas and Polars gaps
 HELP_EXAMPLES.update({
-    "draw_dashes": _ex("marks", 'chart.draw_dashes(x="class", y="marks", transparency=0.4)\n'
-                                   'chart.draw_dots(x="class", y="marks", show="average", move_layer_by=0.45)',
-                       "draw_dashes"),
+    "draw_dashes": _ex("marks", 'chart.draw_dashes(x="class", y="marks")', "draw_dashes"),
     "table.get_different_values_in": _tx("marks", 'classes = table.get_different_values_in("class")\n'
                                                   "print(classes)"),
     "table.check_if_all_values_in": _tx("marks", 'answer = table.check_if_all_values_in("marks", is_above=0)\n'
@@ -2332,7 +2554,7 @@ HELP_EXAMPLES.update({
                                                   'table.turn_into_sentence_case("name")\ntable.show_first_rows()'),
     "table.turn_into_standard_characters": _tx("marks", 'table.turn_into_standard_characters("name")\n'
                                                         'table.count_different_values_in("name")'),
-    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2026)\n'
+    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2027)\n'
                                                 'table.show_first_rows()'),
     "table.turn_into_swapped_case": _tx("marks", 'table.turn_into_swapped_case("name")\ntable.show_first_rows()'),
     "table.turn_into_backwards_text": _tx("marks", 'table.turn_into_backwards_text("name")\ntable.show_first_rows()'),
@@ -2441,15 +2663,16 @@ HELP_EXAMPLES.update({
 
 # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29): 3D charts, triangle meshes, flow arrows and bands
 HELP_EXAMPLES.update({
-    "draw_contour_3d": _ex("island", 'chart.draw_contour_3d(x="east", y="north", z="height", filled=False)',
-                           "draw_contour_3d"),
+    "draw_contour_3d": _ex("island", 'chart.draw_contour_3d(x="east", y="north", z="height")', "draw_contour_3d"),
     "draw_sticks_3d": _ex("stations", 'chart.draw_sticks_3d(x="east", y="north", z="zinc")', "draw_sticks_3d"),
-    "draw_cubes_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
-                                'island.add_column("level", "height // 30")', "chart = sdata.chart(island)",
-                                'chart.draw_cubes_3d(x="east", y="north", z="level", colour="level")',
-                                'chart.save("draw_cubes_3d.png")']),
-    "draw_flow_arrows": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")\n'
-                            'chart.draw_flow_arrows(x="east", y="north", slope_of="height")', "draw_flow_arrows"),
+    "draw_cubes_3d": textwrap.dedent("""\
+        import simplydata as sdata
+        island = sdata.get_example("island")
+        island.add_column("level", "height // 30")
+        chart = sdata.chart(island)
+        chart.draw_cubes_3d(x="east", y="north", z="level")
+        chart.save("draw_cubes_3d.png")"""),
+    "draw_flow_arrows": _ex("island", 'chart.draw_flow_arrows(x="east", y="north", slope_of="height")', "draw_flow_arrows"),
     "draw_flow_arrows_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
                                       'island.add_column("u", "7 - north")', 'island.add_column("v", "east - 7")',
                                       'island.add_column("w", "height / 50")', "chart = sdata.chart(island)",
@@ -2458,17 +2681,18 @@ HELP_EXAMPLES.update({
     "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
                            "use_log_scale_z"),
     "flip_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.flip_z()', "flip_z"),
-    "use_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()\n'
-                       'chart.use_scale_z("even")', "use_scale_z"),
+    "use_scale_z": _ex("marks", """\
+        chart.draw_dots_3d(x="hours", y="height", z="marks")
+        chart.use_scale_z("asinh")""", "use_scale_z"),
     "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',
                                          "draw_triangles_between_points"),
-    "draw_flow_bands": "\n".join(["import simplydata as sdata",
-                                  'flows = sdata.table({"source": ["coal", "gas", "power", "power", "power"],',
-                                  '                     "use": ["power", "power", "homes", "industry", "lost"],',
-                                  '                     "kWh": [60, 40, 45, 35, 20]})',
-                                  "chart = sdata.chart(flows)",
-                                  'chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")',
-                                  'chart.save("draw_flow_bands.png")']),
+    "draw_flow_bands": textwrap.dedent("""\
+        import simplydata as sdata
+        flows = sdata.table({"source": ["coal", "gas", "power", "power"],
+                             "use": ["power", "power", "homes", "lost"], "kWh": [60, 40, 70, 30]})
+        chart = sdata.chart(flows)
+        chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")
+        chart.save("draw_flow_bands.png")"""),
 })
 
 # missing-pieces names (approved by Manish 2026-11-30, design_evidence_private/missing_pieces_names_2026-11-30.md)
@@ -2704,6 +2928,9 @@ def _summary(key: str) -> str:
         return OPTIONS[key]["about"]
     doc = inspect.getdoc(_function(key)) or ""
     first = doc.split("\n\n")[0].replace("\n", " ")
+    # an example after the first sentence is not part of it: "top, bottom = ...", "with sdata...", "numbers.find_size()"
+    first = re.sub(r"(?<=[.:!?)]) +(?:with sdata\.|\w+(?:, \w+)* = |(?:sdata|table|chart|numbers|grid)\.\w+\().*$", "",
+                   first)
     call = _find_call(first, _word(key), _prefixes(key))
     if call:
         first = first.split(call)[0]
@@ -2980,30 +3207,61 @@ def _print_other_option(word) -> bool:
     return True
 
 
-def _options_text(key: str) -> list[str]:
-    func = _function(key)
-    if func is None:
-        return []
-    params = [p for p in inspect.signature(func).parameters.values()
-              if p.name != "self" and not (p.kind is p.VAR_POSITIONAL and p.name == "extra")]
-    if not params:
-        return ["  (nothing: just write the empty brackets)"]
-    width = max(len(p.name) for p in params) + 4
-    lines = []
-    for p in params:
-        if p.kind is p.VAR_POSITIONAL:
-            lines.append(f"  {p.name + '...':<{width}}as many as you like, separated by commas")
-        elif p.kind is p.VAR_KEYWORD:
+# what a word takes by any name you give (its ** parameter): the name shown and what to give. A ** that only catches a
+# wrong call, to stop with advice, is not shown
+_BY_ANY_NAME = {"values": ("letter=", "a value for each letter"),
+                "parameters": ("name=", "the numbers the distribution needs, each by its name"),
+                "options": ("name=", "what the function needs besides the numbers, each by its name"),
+                "by_name": ("direction=", "a place on each direction, by the name of the direction"),
+                "at": ("direction=", "a value on each direction, by the name of the direction")}
+
+
+def _option_rows(key: str) -> list[tuple[str, str, str]]:
+    """(name, what to know, the value it normally has) for each option of a word, as sdata.help, the manual and the
+    dictionary show them. "needed": the word stops without it (simplydata._needed_options, found by calling it)."""
+    from ._needed_options import NEEDED, ONE_OF
+
+    first, more = {g[0] for g in ONE_OF.get(key, ())}, {name for g in ONE_OF.get(key, ()) for name in g[1:]}
+    text = " ".join((inspect.getdoc(_function(key)) or "").split())
+    rows = []
+    for p in inspect.signature(_function(key)).parameters.values():
+        if p.name == "self" or (p.kind is p.VAR_POSITIONAL and p.name in ("extra", "args")):
             continue
+        if p.kind is p.VAR_POSITIONAL:
+            if key != "sdata.distribution":  # its ** says how to give them
+                rows.append((p.name + "...", "as many as you like, separated by commas", ""))
+        elif p.kind is p.VAR_KEYWORD:
+            if p.name in _BY_ANY_NAME:
+                rows.append((*_BY_ANY_NAME[p.name], ""))
         elif p.default is p.empty:
-            lines.append(f"  {p.name:<{width}}needed")
+            rows.append((p.name, "needed", ""))
+        elif p.name in NEEDED.get(key, ()):
+            rows.append((p.name + "=", "needed", ""))
+        elif p.name in first or p.name in more:
+            one = "one of these is needed"
+            if p.name.startswith("is_") and "written condition" in text:  # keep_rows_where("marks > 50")
+                one += ", or a written condition"
+            rows.append((p.name + "=", one if p.name in first else "or this one", ""))
         elif p.default is None or type(p.default).__name__ == "_NotGiven":
-            lines.append(f"  {p.name}=")
+            said = re.search(rf'\b{p.name}=("[^"]*"|[\w.-]+),? \((?:the default|the normal)', text)
+            rows.append((p.name + "=", "" if said else "not set", said.group(1) if said else ""))
         else:
-            normal = f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)
-            lines.append(f"  {p.name + '=':<{width}}normally {normal}")
-        if p.name in SHARED_OPTIONS:
-            lines[-1] = f"{lines[-1]:<{width + 2 + 24}}({SHARED_OPTIONS[p.name].split('= ', 1)[1]})"
+            rows.append((p.name + "=", "", f'"{p.default}"' if isinstance(p.default, str) else repr(p.default)))
+    return rows
+
+
+def _options_text(key: str) -> list[str]:
+    if _function(key) is None:
+        return []
+    rows = _option_rows(key)
+    if not rows:
+        return ["  (nothing: just write the empty brackets)"]
+    width = max(len(name) for name, _, _ in rows) + 3
+    lines = []
+    for name, what, normal in rows:
+        lines.append(f"  {name:<{width}}{'normally ' + normal if normal else what}".rstrip())
+        if name.rstrip("=") in SHARED_OPTIONS:
+            lines[-1] = f"{lines[-1] + ' ':<{width + 2 + 24}}({SHARED_OPTIONS[name.rstrip('=')].split('= ', 1)[1]})"
     return lines
 
 
@@ -3129,7 +3387,7 @@ def _print_other_names(word) -> bool:
 def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     """Explain one word: what it does, its options and an example you can run. sdata.help("draw_bars")
 
-    sdata.help() on its own explains how to get help. Table words work too: sdata.help("keep_rows_where").
+    word= is the word to explain, in quotes. sdata.help() on its own explains how to get help. Table words work too: sdata.help("keep_rows_where").
     """
     if word is None:
         _print_help_overview()
@@ -3273,6 +3531,7 @@ PLANNING_LESSON = "Planning an experiment and a survey"  # S3d-1
 CAUSE_LESSON = "Cause and effect from observational data"  # S3d-2
 BAYES_LESSON = "Bayesian answers: how likely, given the data and the prior"  # S3d-3
 FJORD_LESSON = "Tables: a messy file from a fjord cruise"  # tables phase, batch 1
+EXACT_MATHS_LESSON = "Exact maths, step by step"  # sdata.formula and sdata.solve
 GENES_LINE = ('genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", "aadA", "mphA", "vanA", "mcr1"]')
 COMBINE_CALL = ('table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], '
                 'out_of=["vaccinated", "unvaccinated"])')
@@ -3621,7 +3880,8 @@ LESSONS = [
                 chart.draw_all_dots(x="class", y="marks")
                 chart.save("lesson4_violins.png")"""),
              "A violin shows the whole shape of the marks: it is wide where many marks are and "
-             "thin where few are. A box shows only the middle half and the median."),
+             "thin where few are. A box shows the middle half, the median, how far the other marks reach (the "
+             "whiskers) and the outliers, but not where the marks crowd together."),
             (_sx("""\
                 import simplydata as sdata
                 weather = sdata.get_example("weather")
@@ -3666,9 +3926,11 @@ LESSONS = [
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_dots(x="hours", y="marks")', "One dot per test: hours of study and the mark."),
                 ("chart.fit_line(with_confidence_band=True, show_equation=True)", "Add the best straight "
-                 "line (also called linear regression). with_confidence_band=True shades where the true "
-                 "line very likely is (the 95 % confidence interval). show_equation=True writes its "
-                 "equation and R² (1 means the dots sit right on the line, 0 means no pattern at all)."),
+                 "line (also called linear regression). with_confidence_band=True shades how far "
+                 "the line could shift with other data like these (its 95 % confidence band). show_equation=True writes its "
+                 "equation and R² (1 means the dots sit right on the line, 0 means no straight-line pattern). "
+                 "The 54 dots come from 18 children, three each, so this line is a picture, not a test: the "
+                 "band would be right for 54 different children."),
                 ('chart.save("lesson5_fit.png")', "Save it."),
             ]),
             ("A density curve is a smooth histogram: high where many values are.", [
@@ -3704,8 +3966,9 @@ LESSONS = [
             "Standard deviation or standard error? The standard deviation describes the values: how "
             "spread out they are. The standard error describes the average: how sure we are of it. "
             "It gets smaller as you collect more values, even when the values spread just as much.",
-            'error="confidence interval" draws the 95 % confidence interval: the range the true '
-            'average is very likely to be in. The short forms "sd", "se" and "ci" work too. Always '
+            'error="confidence interval" draws the 95 % confidence interval: repeat the study many '
+            'times, and about 95 of 100 such ranges hold the true average. The short forms "sd", '
+            '"se" and "ci" work too. Always '
             "say in your caption which error bars you drew.",
             "fit_curve(of_degree=2) fits a curve with one bend; draw_smooth_line() follows the dots freely.",
         ],
@@ -3722,7 +3985,7 @@ LESSONS = [
                 marks = sdata.get_example("marks")
                 chart = sdata.chart(marks)
                 chart.draw_bars(x="class", y="marks", show="median")
-                chart.write_numbers_on_bars()
+                chart.write_numbers_on_bars(with_decimals=1)
                 chart.save("lesson5_median.png")"""),
              "Error bars go with averages, so error= comes out. The medians (A 74, B 68.5, C 57) "
              "are close to the averages (A 71.8, B 64.3, C 58.6): no single mark pulls them far."),
@@ -3871,7 +4134,8 @@ LESSONS = [
                 ('marks = sdata.get_example("marks")', "Get the marks table."),
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_dots(x="hours", y="marks")', "Dots of hours and marks."),
-                ("chart.fit_line()", "Add a fit line."),
+                ("chart.fit_line()", "Add a fit line. Each child has three dots here (one for each subject), so "
+                                     "read the line as a picture, not as a test."),
                 ('chart.draw_one_chart_for_each_group_in("class")', "Make one small chart for each class, with the same "
                                                  "axes so they are easy to compare."),
                 ('chart.save("lesson7_one_chart_per.png")', "Save it."),
@@ -4026,7 +4290,8 @@ LESSONS = [
                                              "colour bar, read from the chart itself."),
                 ('chart.save("lesson8_true_shape.png")', "Save it."),
             ]),
-            ("A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the "
+            ("Leave this out, or first install the extra: pip install \"simplydata[web]\". "
+             "A chart can also be a web page: point at a dot to read its row, zoom with the mouse, click the "
              "legend to hide a group. The numbers are the picture's own: matplotlib draws the chart, and the web "
              "page shows what it drew.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -4044,7 +4309,7 @@ LESSONS = [
                 ('marks = sdata.get_example("marks")', "Get the marks table."),
                 ("chart = sdata.chart(marks)", "Start a chart."),
                 ('chart.draw_hexagon_bins(x="hours", y="height", with_bins=8)',
-                 "About 8 hexagons across; the darker, the more students."),
+                 "About 8 hexagons across; the lighter (yellower), the more students. The colour bar gives the numbers."),
                 ("chart.draw_rectangle(x_between=[5, 7], y_between=[145, 155], hollow=True)",
                  "An outline round the busiest part."),
                 ('chart.use_background_colour("ivory")', "A soft colour behind the hexagons."),
@@ -4066,15 +4331,18 @@ LESSONS = [
                 ("chart = sdata.chart(growth)", "Start a chart."),
                 ('chart.draw_bars(x="country", y="population")', "One bar per country."),
                 ("chart.set_range_y(0, 50)", "Keep the y-axis still, from 0 to 50."),
-                ('chart.animate(over="year")', "Make one picture for each year."),
+                ('chart.animate(over="year")', "Make one picture for each year. The note that is printed counts "
+                                               "the rows of all the years together; each picture has one row for "
+                                               "each bar."),
                 ('chart.save("lesson8_growth.gif")', "Save it as a .gif, a moving picture. Open "
                                                      "it in a web browser to watch."),
             ]),
             ("Your own program. Every chart follows the same plan: get the data, look, start, draw, "
              "words, look, save.", [
                 ("import simplydata as sdata", "1. Load simplydata."),
-                ('island = sdata.get_example("island")', "2. Get the data. For your own file, skip this line "
-                                                  'and write chart = sdata.chart("my_file.xlsx") below.'),
+                ('island = sdata.get_example("island")', "2. Get the data. For your own file, write "
+                                                  'island = sdata.table("my_file.xlsx") here, and your own '
+                                                  "column names in step 5."),
                 ("print(island)", "3. Look at the data before you draw it."),
                 ("chart = sdata.chart(island)", "4. Start a chart."),
                 ('chart.draw_contour(x="east", y="north", z="height")', "5. Draw: a map where each "
@@ -4089,7 +4357,7 @@ LESSONS = [
             ]),
         ],
         notes=[
-            "Those are all the charts! sdata.show_all_words() lists every word and sdata.help(\"word\") "
+            "Now you know the main charts, and there are more: sdata.show_all_words() lists every word and sdata.help(\"word\") "
             "explains any of them. Lessons 9 to 12 teach tables: how to look at your data, clean "
             "it and sum it up before you draw it.",
             'Your own data: save it from Excel as .xlsx or .csv, then chart = sdata.chart("my_file.xlsx"). '
@@ -4123,7 +4391,7 @@ LESSONS = [
                 chart.write_title_on_top("Forest in four countries")
                 chart.label_x("Year")
                 chart.label_y("Forest (% of the land)")
-                chart.write_note("Applia loses the most", x=2016, y=50, with_arrow=True)
+                chart.write_note("Cherria loses the most", x=2004, y=71, with_arrow=True)
                 chart.save("lesson8_forest.png")"""),
              "Another table, with a title, both axis names and a note with an arrow."),
             (_sx("""\
@@ -4416,7 +4684,7 @@ LESSONS = [
             "what long and wide tables are",
         ],
         parts=[
-            ("Real data often has empty cells. The practice tables have none, so we make some first.", [
+            ("Real data often has empty cells. The marks table has none, so we make some first.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("marks"))', "Make a table of the marks."),
                 ('table.replace_values_in("marks", [61, 73], with_value=None)', "Make every mark of 61 "
@@ -4493,7 +4761,8 @@ LESSONS = [
                  'sorted_by="date")',
                  "The average of each day and the 6 days before it: a 7-day moving average, which "
                  "smooths out the busy weekends."),
-                ("table.show(rows=8)", "Look at the first 8 rows."),
+                ("table.show(rows=8)", "Look at the first 8 rows. NaN (\"not a number\") is how an empty cell is "
+                                       "printed: the first 6 days have no full week of 7 days yet."),
             ]),
             ("Names and dates typed in by people often need taking apart.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -4782,9 +5051,10 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
+                table.keep_rows_where("subject", is_equal_to="Maths")
                 table.find_correlation_between("height", "marks")"""),
-             "No: r = 0.03, very close to 0. Even with truly no link, a link this strong would turn up in "
-             "about 83 of 100 studies (p = 0.83)."),
+             "Keep the Maths rows, so that each child counts once. The data show no clear link: r = -0.02 (95 % CI "
+             "-0.49 to 0.45, p = 0.93). With only 18 children they cannot rule one out."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
@@ -4888,7 +5158,8 @@ LESSONS = [
                 ('chart.draw_heatmap()', "One square for each well."),
                 ('chart.save("lesson13_wells.png")', "Save it."),
             ]),
-            ("Sea temperatures by month: a block with dates, saved and read as a netCDF file.", [
+            ("Leave this out, or first install the extra: pip install \"simplydata[xarray]\". "
+             "Sea temperatures by month: a block with dates, saved and read as a netCDF file.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('dates = sdata.make_run_of_dates("2010-01", how_many=36, every="month")', "36 months, one date each."),
                 ("temps = sdata.make_random_numbers(of_shape=(36, 4, 5), average=12, standard_deviation=2, "
@@ -4984,7 +5255,7 @@ LESSONS = [
                 ('school = sdata.table(sdata.get_example("school"))', "A table of pupils."),
                 ('school.find_average_of("sleep", for_each_group_in="passed", interval=95)',
                  "The average hours of sleep of the pupils who passed and of those who did not, each with its "
-                 "95 % confidence interval: the range the true average is very likely in."),
+                 "95 % confidence interval: the values that fit the data well."),
                 ('school.compare_averages_of("sleep", for_each_group_in="passed")',
                  "Read the first sentence first: the pupils who did not pass slept about half an hour less "
                  "(0.485 hours), and the 95 % interval of the difference goes from 0.196 to 0.774 hours. That "
@@ -5086,16 +5357,18 @@ LESSONS = [
                  "Keep the maths marks: one row per child."),
                 ('table.compare_spreads_of("marks", for_each_group_in="class")',
                  "Are the maths marks of one class more spread out? The data cannot tell: differences in "
-                 "spread this big would turn up in about 61 of 100 studies even if the spreads were the "
+                 "spread this big or bigger would turn up in about 61 of 100 studies even if the spreads were the "
                  "same (p = 0.61)."),
                 ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")',
                  "Tukey's test compares every pair at once: no pair is clearly different (A and C: "
                  "p = 0.31)."),
                 ('school = sdata.table(sdata.get_example("school"))', "A table of pupils."),
                 ('school.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})',
-                 "Did 60 % eat breakfast, as a survey said? 115 of 180 is close enough (p = 0.29)."),
+                 "Did 60 % eat breakfast, as a survey said? 115 of 180 is 63.9 %. If 60 % were true, a difference "
+                 "this big or bigger would turn up in about 29 of 100 studies (p = 0.29), so the data cannot tell "
+                 "it from 60 %."),
                 ('school.compare_percent_to("passed", value="yes", percent=50)',
-                 "Did half the pupils pass? 43.3 % did; if truly half passed, a difference this big would "
+                 "Did half the pupils pass? 43.3 % did; if truly half passed, a difference this big or bigger would "
                  "turn up in about 9 of 100 studies (p = 0.086), so the data cannot tell."),
             ]),
             ("When the same people are measured three times, compare the measurements within each person.", [
@@ -5104,8 +5377,8 @@ LESSONS = [
                 ('clinic.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")',
                  "Each patient scored the pain at week 0, 4 and 8, one column each. compare_matched_columns compares "
                  "the three columns within each patient (the Friedman test, on ranks): the median pain falls "
-                 "from 6 to 5 to 4, far more than chance would give (p < 0.0001). For two columns, "
-                 "compare_before_and_after does the same."),
+                 "from 6 to 5 to 4, far more than chance would give (p < 0.0001). For two columns "
+                 "there is compare_before_and_after: it compares the averages, or the ranks with based_on=\"ranks\"."),
                 ('marks = sdata.table(sdata.get_example("marks"))',
                  "The marks table is the same kind of data: each child has a mark in all three subjects."),
                 ('marks.keep_columns("name", "subject", "marks")', "Keep only who, which subject and the mark."),
@@ -5113,7 +5386,7 @@ LESSONS = [
                  "One row per child, one column per subject."),
                 ('marks.compare_matched_columns("Maths", "Science", "English")',
                  "Do the subjects differ? Each child is compared with itself (Friedman): the median mark is "
-                 "64.5, 70 and 62, and differences this big would turn up in about 6 of 100 studies "
+                 "64.5, 70 and 62, and differences this big or bigger would turn up in about 6 of 100 studies "
                  "(p = 0.056), so the data cannot tell. A Kruskal-Wallis test of the subjects would treat "
                  "the three marks of one child as marks of three different children."),
             ]),
@@ -5134,7 +5407,8 @@ LESSONS = [
             "A p-value does not say how big or important the difference is: the effect size does "
             "that (omega-squared, Cohen's d, Cramer's V ...). And a large p-value does not show that "
             "there is no difference. It only means these data cannot tell.",
-            "A 95 % confidence interval is the range the true value is very likely in. A narrow one "
+            "A 95 % confidence interval shows the values that fit the data well: repeat the study many "
+            "times, and about 95 of 100 such intervals hold the true value. A narrow one "
             "means the data pin the value down well; a wide one means you need more data.",
             "Each test gives back a one-row table with all its numbers, so you can save it: "
             'result = table.compare_averages_of(...), then result.save("test.csv").',
@@ -5156,7 +5430,8 @@ LESSONS = [
         task=[
             'Compare the classes on the science marks only (keep_rows_where("subject", is_equal_to="Science")). '
             "Could the differences be chance?",
-            'Is the average temperature different between the cities of sdata.get_example("weather")?',
+            'Is the temperature different between the cities of sdata.get_example("weather")? The same 12 months were '
+            "measured in each city.",
             'Fit a straight line of "forest" against "year" in sdata.get_example("growth") for one country.',
             'Make the table of one average mark per child (children, as in part 3), remove the rows with outliers '
             'in "marks" for_each_group_in="class", then compare the classes again. Did the answer '
@@ -5174,11 +5449,12 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
-                table.compare_averages_of("temperature", for_each_group_in="city")
-                table.compare_each_pair_of("temperature", for_each_group_in="city")"""),
-             "Yes: if the cities truly had the same average, differences this big would turn up in "
-             "fewer than 1 in 1000 studies (p = 0.0002). compare_each_pair_of then shows which "
-             "cities differ from each other."),
+                table.compare_each_pair_of("temperature", for_each_group_in="city", matched_by="month")"""),
+             "Yes. The same 12 months were measured in each city, so the cities are compared within each month: "
+             "matched_by=\"month\". On average Sunnyvale is 6.88 degrees warmer than Rainbridge and 15.9 warmer than "
+             "Frostby, and Rainbridge is 9.06 warmer than Frostby. If two cities truly did not differ, a difference "
+             "this big or bigger would turn up in fewer than 1 in 10,000 studies (Holm-adjusted p < 0.0001 for each "
+             "pair)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("growth"))
@@ -5211,9 +5487,8 @@ LESSONS = [
             "how to hand your table to pandas or Polars, and back",
         ],
         parts=[
-            ("A whole analysis with one question: do children who study longer get better marks, "
-             "and do the classes differ? One table feeds two charts, and the two charts become "
-             "one figure.", [
+            ("A whole analysis with one question: do the marks differ between the classes? The chart also shows "
+             "the hours of study. One table feeds two charts, and the two charts become one figure.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("marks"))', "Open the data. For your own file: "
                                                           'sdata.table("results.xlsx").'),
@@ -5293,8 +5568,9 @@ LESSONS = [
             "simplydata words never need as_pandas(); it is only for other tools.",
         ],
         task=[
-            'Do a whole analysis of sdata.get_example("weather"): look at it, compare the average rain '
-            'for_each_group_in="city", draw the rain of each city as boxes, and save the chart and the table.',
+            'Do a whole analysis of sdata.get_example("weather"): look at it, find the average rain '
+            'for_each_group_in="city", draw the rain of each city as boxes, and save the chart and the table. Then '
+            "test whether the rain of the cities differs: the same 12 months were measured in each city.",
             "Make a second chart of the temperature, then put the two charts together with "
             "sdata.put_side_by_side(..., with_letters=True).",
             "Read the show_steps() of your table out loud. Would someone else understand what you did?",
@@ -5306,16 +5582,19 @@ LESSONS = [
                 table.describe_columns()
                 table.remove_columns("wind_direction", "wind_speed")
                 table.find_average_of("rain", for_each_group_in="city")
-                table.compare_averages_of("rain", for_each_group_in="city")
                 chart = table.start_chart()
                 chart.draw_boxes(x="city", y="rain")
                 chart.draw_all_dots(x="city", y="rain")
                 chart.label_y("Rain (mm)")
                 chart.save("lesson15_rain_boxes.png")
-                table.save("lesson15_weather.xlsx")"""),
+                table.save("lesson15_weather.xlsx")
+                table.keep_columns("month", "city", "rain")
+                table.spread_into_columns(names_from="city", values_from="rain")
+                table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")"""),
              "Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale "
-             "(26); if the cities truly had the same rain, differences this big would turn up in fewer "
-             "than 1 in 10,000 studies (p < 0.0001)."),
+             "(26). The same 12 months were measured in each city, so the months are matched: one column for each "
+             "city, then compare_matched_columns. If the cities truly had the same rain, differences this big or "
+             "bigger would turn up in fewer than 1 in 10,000 studies (chi-square = 20.7, p < 0.0001)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
@@ -5344,8 +5623,8 @@ LESSONS = [
     ),
     dict(
         title="Models: explain one column from several others",
-        needs_r=needs_r_text('Only explain(..., empty_cells="multiple imputation") needs R: it pools its results with '
-                             "R (mice). The rest of the lesson needs no R. That option and the other R words"),
+        needs_r=needs_r_text('Only the last step of example 3 needs R: explain(..., empty_cells="multiple imputation") '
+                             "pools its results with R (mice). The rest of the lesson needs no R.", packages=("mice",)),
         learn=[
             "how to explain one column from several others at once (multiple regression)",
             "how to explain a yes/no column (logistic regression) and a column of counts (Poisson regression)",
@@ -5448,9 +5727,10 @@ LESSONS = [
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
                 table.explain("marks", using=["hours", "school"])"""),
-             "School as a whole matters a lot (F = 10.4, p < 0.0001); School D scores about 15 marks "
-             "more than School A for the same hours of study. grouped_by= would instead treat the "
-             "schools as a sample of many possible schools."),
+             "For the same hours of study, schools B, D, E, H, K and L score higher than School A (D the most, "
+             "about 15 marks) and School C scores lower. For F, G, I and J the data cannot tell. School as a whole "
+             "matters a lot (F = 10.4, p < 0.0001). grouped_by= would instead treat the schools as a sample of many "
+             "possible schools."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
@@ -5478,7 +5758,8 @@ LESSONS = [
     ),
     dict(
         title="Patterns across many columns",
-        needs_r=needs_r_text('add_nmds(), compare_profiles_of() and add_clusters() with k-means (the default)'),
+        needs_r=needs_r_text("add_nmds() and compare_profiles_of() (vegan), and add_clusters() (cluster), need R.",
+                             packages=("vegan", "cluster")),
         learn=[
             "how to sum up many columns in two new ones (principal components)",
             "how to measure how different rows are (Bray-Curtis and other distances)",
@@ -5526,14 +5807,16 @@ LESSONS = [
                 ("table.add_clusters(how_many=2)", 'k-means clustering: adds a column "cluster" with 1 or 2.'),
                 ('table.count_rows(for_each_group_in="cluster", across="grazed")',
                  "Did the clusters find the grazing? Cluster 1 is 14 grazed plots, cluster 2 is the 15 "
-                 "ungrazed plots and one grazed one."),
+                 "ungrazed plots and one grazed one. But the average silhouette width is only 0.20 (\"no real "
+                 "structure\"): the two groups lie close together and run into each other. Without the grazed "
+                 "column, the clusters alone could not tell you that there are two groups."),
             ]),
         ],
         notes=[
             "same_scale=True (the normal choice for PCA and clusters) puts every column on the same "
             "scale first, so a column with big numbers does not drown the others.",
-            "The signs and the rotation of PC and NMDS axes are arbitrary; only the distances between "
-            "the dots mean something.",
+            "The signs of PC axes are arbitrary, and so are the signs and the rotation of NMDS axes: look at the "
+            "distances between the dots, not at which side they lie on.",
             "Clarke's rule for NMDS stress: below 0.05 excellent, below 0.1 good, below 0.2 usable, "
             "above 0.2 hard to trust. Try dimensions=3 if the stress is high.",
             "PERMANOVA can mistake a difference in spread for a difference in make-up, so "
@@ -5558,7 +5841,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("school"))
                 table.add_principal_components(columns=["hours", "sleep", "marks", "days_absent"])"""),
              "PC1 (50 % of the spread) is mostly hours, marks and, the other way, days absent: pupils "
-             "who study more get better marks and miss fewer days. PC2 is mostly sleep."),
+             "who study more tend to get better marks and to miss fewer days. PC2 is mostly sleep."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("meadow"))
@@ -5572,21 +5855,26 @@ LESSONS = [
                 plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
                 table.compare_profiles_of(columns=plants, for_each_group_in="field")"""),
              "The fields explain 12 % of the differences, much less than grazing (25 %); a difference "
-             "this big would turn up in about 5 of 100 studies even if the fields had the same make-up "
+             "this big or bigger would turn up in about 5 of 100 studies even if the fields had the same make-up "
              "(p = 0.053). The spread check finds no sign of a difference in spread (p = 0.53)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("meadow"))
                 table.add_clusters(how_many=2, test_method="hierarchical")
                 table.count_rows(for_each_group_in="cluster", across="grazed")"""),
-             "Exactly: cluster 1 is the 15 grazed plots and cluster 2 the 15 ungrazed ones."),
+             "Exactly: cluster 1 is the 15 grazed plots and cluster 2 the 15 ungrazed ones. The silhouette width is "
+             "again only 0.20, because the two groups lie close together. It is the match with the grazing that makes "
+             "these clusters believable, not the clusters alone."),
         ],
         words=["table.add_principal_components", "table.find_principal_components_of", "table.add_clusters",
                "table.find_distances_between_rows", "table.add_nmds", "table.compare_profiles_of", "draw_dots"],
     ),
     dict(
         title="Survival, and planning a study",
-        needs_r=needs_r_text('The proportional-hazards check inside explain_survival() (R survival::cox.zph()); the rest of the lesson needs no R. Without R that one check is left out with a note. The check and the other R words'),
+        needs_r=needs_r_text("Two steps need R; the rest of the lesson needs no R. The proportional-hazards check inside "
+                             "explain_survival() (survival) is left out with a note when you have no R. The last line of "
+                             "example 3, find_how_many_needed(for_test=\"compare_survival\", ...), needs gsDesign and "
+                             "powerSurvEpi.", packages=("survival", "gsDesign", "powerSurvEpi")),
         learn=[
             "how to draw survival curves (Kaplan-Meier) and compare them (log-rank test)",
             "how to explain the risk of an event from several columns (a Cox model)",
@@ -5613,7 +5901,7 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("trial"))', "The trial table."),
                 ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")',
                  "The log-rank test compares the whole curves: here the data cannot tell (p = 0.22; "
-                 "differences this big would turn up in about 22 of 100 studies with truly alike groups)."),
+                 "differences this big or bigger would turn up in about 22 of 100 studies with truly alike groups)."),
                 ('table.explain_survival(time="days", event="died", using=["treatment", "age"])',
                  "A Cox model: each year of age raises the risk of dying at any moment by about 5 % "
                  "(hazard ratio 1.05), with the treatment held fixed."),
@@ -5629,7 +5917,8 @@ LESSONS = [
                 # S3b-2: one line, events first
                 ('sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percents=[30, 40])',
                  "Survival is planned in events first: to find a hazard ratio of 0.7 you need 247 events; if 30 % "
-                 "and 40 % have the event during the study, that is 706 people (needs R)."),
+                 "and 40 % have the event during the study, that is 706 people (needs R). So this trial, with 59 "
+                 "deaths among 120 patients, was much too small to find such a difference."),
             ]),
         ],
         notes=[
@@ -5737,8 +6026,8 @@ LESSONS = [
                  "Asym = 1.15 is where the culture levels off, xmid = 9.59 the hour it is half way up, and scal = "
                  "2.02 how fast it rises. Say in words what xmid means for this flask."),
                 ('table.fit_curve(x="hour", y="density", of_kind="gompertz growth")',
-                 "The same data with another growth curve (one change in the call). Compare the levels the two "
-                 "curves give."),
+                 "The same data with another growth curve (one change in the call). The two curves "
+                 "level off at about the same height: Asym is 1.15 for the first and 1.18 for this one."),
             ]),
             ("Exact answers with a formula (needs the extra simplydata[exact], SymPy: "
              "pip install \"simplydata[exact]\"). The letters stay letters, so the answers are formulas.", [
@@ -5827,7 +6116,7 @@ LESSONS = [
                 import simplydata as sdata
                 sdata.find_where_biggest("x * (10 - x)", between=[0, 10])
                 sdata.solve("x**2 = 2", between=[0, 2])"""),
-             "find_biggest gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2."),
+             "find_where_biggest gives 25 at x = 5, and solve gives x = 1.41421, the square root of 2."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("toxicity"))
@@ -5847,7 +6136,7 @@ LESSONS = [
                "sdata.formula", "f.turn_into_sum", "f.turn_into_product", "f.find_slope_formula", "f.find_value_at",
                "sdata.find_area_under", "sdata.find_path_over_time",
                "table.fit_dose_response", "fit_dose_response"],
-        needs_r=needs_r_text("Only the last example part and the fourth task (fit_dose_response, R drc)",
+        needs_r=needs_r_text("Only the last example and the fourth task need R: fit_dose_response() (R drc).",
                              packages=("drc",)),
     ),
     dict(
@@ -5885,7 +6174,10 @@ LESSONS = [
                  "Fit it and keep the fitted distribution."),
                 ("fit.find_chance_that_value(is_at_least=10)", "The chance a pupil misses 10 days or more: 0.66 %."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_histogram(x="days_absent", show="density")', "The counts, as shares."),
+                ('chart.draw_histogram(x="days_absent", show="density", '
+                 'with_bins=[-0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5])',
+                 "The counts, as shares: one bar for each number of days, from 0 to 10. with_bins= is the list of "
+                 "where the bars start and end, so each bar stands around its own number."),
                 ('chart.fit_distribution("negative binomial")', "The fitted chance of each count, on top."),
                 ('chart.save("lesson20_absent.png")', "Save it."),
             ]),
@@ -5956,8 +6248,8 @@ LESSONS = [
     ),
     dict(
         title="Working with a model: check it, compare it, predict with it",
-        needs_r=needs_r_text("Only example 5, which you may leave out, needs R: find_model_averages_of() (R emmeans). The "
-                             "rest of the lesson needs no R. find_model_averages_of() and the other R words"),
+        needs_r=needs_r_text("Only example 5 and task 4, which you may leave out, need R: find_model_averages_of() "
+                             "(R emmeans). The rest of the lesson needs no R.", packages=("emmeans",)),
         learn=[
             "how to check a model from explain() with four pictures (check_model_of)",
             "how to find the rows that pull a model the most (show_rows_that_pull_model)",
@@ -5978,7 +6270,9 @@ LESSONS = [
                  "Four pictures of the same model. Here the residuals lie in an even band around 0, the dots "
                  "follow the Q-Q line, the scale-location line is flat, and the dashed Cook's distance lines lie "
                  "outside the leverage picture: no row comes near them. The variance inflation factors are "
-                 "1.00: hours and breakfast are not linked."),
+                 "1.00: hours and breakfast are not linked. The printout also flags the straight line (Harvey-Collier "
+                 "test, p = 0.007). That test reads the rows in table order, and this table is sorted by school, so "
+                 "the flag can come from the schools: picture 1 shows no curve."),
                 ('charts.save("lesson21_checks.png")', "Save the page of pictures."),
             ]),
             ("Some rows pull a model more than others. show_rows_that_pull_model lists them, the strongest "
@@ -6081,7 +6375,8 @@ LESSONS = [
                 table.check_model_of("marks", using=["hours", "breakfast"])
                 table.compare_models("marks", using=["hours", "breakfast"], against=["hours", "breakfast", "sleep"])"""),
              "Yes: on the 161 rows with every value, sleep helps (F = 10.2, p = 0.002) and the AIC drops by "
-             "8.17."),
+             "8.17. The printout of the check flags the straight line (Harvey-Collier test, p = 0.007), but that "
+             "test follows the order of the rows, which are sorted by school; picture 1 shows no curve."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
@@ -6105,8 +6400,8 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("school"))
                 table.find_model_averages_of("marks", for_each_group_in="school", using=["hours"])"""),
              "With hours held at their average (5.00), School D has the highest average mark (57.7) and School C "
-             "the lowest (36.5). 22 of the 66 pairs of schools differ after Tukey's adjustment (p < 0.05). "
-             "This needs R (emmeans)."),
+             "the lowest (36.5). 22 of the 66 pairs of schools differ after Tukey's adjustment (p < 0.05): run it to "
+             "see all the pairs, since a long printout is cut short in the manual. This needs R (emmeans)."),
         ],
         words=["table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
                "table.add_predicted_column", "table.find_model_averages_of", "table.explain"],
@@ -6114,7 +6409,7 @@ LESSONS = [
     dict(
         title="Risks, diagnostic tests and agreement",
         needs_r=needs_r_text("Examples 1 to 4 and the tasks need no R. The optional examples 5 to 8 (a score and "
-                             "its trade-off curve, two devices, a questionnaire, risks allowing for age)",
+                             "its trade-off curve, two devices, a questionnaire, risks allowing for age) need R.",
                              packages=("pROC", "BlandAltmanLeh", "DescTools", "psych", "epiR")),
         learn=[
             "how to compare risks: in absolute terms first (out of 100), then as ratios, and how to draw them",
@@ -6145,6 +6440,7 @@ LESSONS = [
                 ('chart.draw_forest_plot(x="estimate", y="measure")',
                  "Each ratio as a dot with its 95 % interval, on a log scale, with a line at 1 (no effect). Both "
                  "intervals lie above the line."),
+                ("chart.put_ticks_x(1, 2, 5, 10)", "Plain numbers under the axis, so the 1 is easy to find."),
                 ('chart.save("risk_ratios.png")', "Save it."),
             ]),
             ("How good is a quick test, against the truth from a slow lab test?", [
@@ -6183,7 +6479,8 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
                 ('table.find_limits_of_agreement("device_a", "device_b")',
-                 "Device A reads on average 2.18 lower, and 95 % of the differences lie between -11.7 and 7.33."),
+                 "Device A reads on average 2.18 lower, and about 95 % of the differences lie between -11.7 and "
+                 "7.33, if the differences are bell-shaped."),
                 ("chart = table.start_chart()", "Start a chart."),
                 ('chart.draw_difference_dots(first="device_a", second="device_b")',
                  "The Bland-Altman chart: each difference (first minus second) against the average of the two, "
@@ -6202,7 +6499,9 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
                 ('table.compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")',
                  "Mantel-Haenszel odds ratio 1.76 (0.911 to 3.40), about the same as 1.71 without allowing for "
-                 "age (the interval of its risk ratio needs R epiR)."),
+                 "age (the interval of its risk ratio needs R epiR). Inside the three age groups the odds ratios look "
+                 "unlike: 8.33 under 50, 2.14 from 50 to 69 and 0.818 from 70. But the data cannot tell whether they "
+                 "truly differ (p = 0.107)."),
                 ('table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")',
                  "2.22 infections per 1000 patient-days in ward A and 10.0 in ward B, each with its exact "
                  "interval; compare_rates compares them."),
@@ -6257,8 +6556,10 @@ LESSONS = [
                 risks.keep_rows_where("measure", is_one_of=["risk ratio", "odds ratio"])
                 chart = risks.start_chart()
                 chart.draw_forest_plot(x="estimate", y="measure")
+                chart.put_ticks_x(1, 2, 3)
                 chart.save("infected_ratios.png")"""),
-             "Both intervals cross the line at 1, as the interval of the difference includes 0."),
+             "Both intervals cross the line at 1, as the interval of the difference includes 0. put_ticks_x writes "
+             "plain numbers under the axis."),
         ],
         words=["table.compare_risks", "draw_forest_plot", "table.compare_to_truth", "table.find_agreement_between",
                "draw_trade_off_curve", "table.compare_accuracy", "table.find_limits_of_agreement", "draw_difference_dots",
@@ -6271,7 +6572,7 @@ LESSONS = [
             "how to average over a window of time, such as the last 7 days",
             "how to smooth a noisy series, and test whether it has a trend",
         ],
-        needs_r=needs_r_text("find_trend_of() and its test", packages=("trend",)),
+        needs_r=needs_r_text("find_trend_of() and its test need R.", packages=("trend",)),
         parts=[
             ("Time series are readings in time order: one a day, a month or a second. A run of dates is the "
              "backbone of such a table.", [
@@ -6310,7 +6611,8 @@ LESSONS = [
                  "window, so they are empty (as R stats::filter(x, rep(1 / 31, 31), sides = 2))."),
                 ("chart = table.start_chart()", "Start a chart."),
                 ('chart.draw_lines(x="date", y="nitrate_smoothed", colour="station")',
-                 "The smoothed nitrate, one line per station: Station A creeps up, Station B goes down."),
+                 "The smoothed nitrate, one line per station: Station A creeps up; Station B drops suddenly in "
+                 "spring 2025."),
                 ('chart.save("nitrate.png")', "Save it."),
             ]),
             ("Is there a steady trend? find_trend_of gives the slope (Sen's slope, the middle of the "
@@ -6318,7 +6620,9 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("river"))', "The river table."),
                 ('table.find_trend_of("nitrate", sorted_by="date", for_each_group_in="station")',
-                 "Station A rises by 0.0708 a year (p = 0.003); Station B falls by 0.927 a year (p < 0.0001). "
+                 "Station A rises by 0.0708 a year (p = 0.003). For Station B the word prints a fall of 0.927 a year, "
+                 "but look at the chart: the nitrate fell in one step in spring 2025, so a yearly slope does not "
+                 "describe it. Always draw a series before you test its trend. "
                  "R's trend::sens.slope() and trend::mk.test() give the same numbers."),
             ]),
         ],
@@ -6368,7 +6672,7 @@ LESSONS = [
             "how to forecast the next months, starting from the simplest forecast",
             "how to check a forecast on months it has not seen before trusting it",
         ],
-        needs_r=needs_r_text("forecast() and compare_forecasts_for()", packages=("forecast",)),
+        needs_r=needs_r_text("forecast() and compare_forecasts_for() need R.", packages=("forecast",)),
         parts=[
             ("Two museums counted their visitors every month for twelve years. A chart over time comes first: "
              "it shows the trend and the season at a glance.", [
@@ -6385,11 +6689,11 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("visitors"))', "The visitors table."),
                 ('table.keep_rows_where("museum", is_equal_to="Harbour Museum")', "Keep one museum: 144 of 288 rows."),
-                ('table.add_column_with_part_of_date("month_name", from_column="month", part="month")',
-                 "The month of each date."),
+                ('table.add_column_with_part_of_date("month_number", from_column="month", part="month")',
+                 "The month of each date, as a number: 1 is January and 12 is December."),
                 ('table.add_column_with_part_of_date("year", from_column="month", part="year")', "The year of each date."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_lines(x="month_name", y="visitors", colour="year")',
+                ('chart.draw_lines(x="month_number", y="visitors", colour="year")',
                  "Twelve lines, one per year, all with the same summer peak; later years lie higher."),
                 ('chart.save("visitor_seasons.png")', "Save it."),
             ]),
@@ -6412,8 +6716,9 @@ LESSONS = [
                  "Fitted on all but the last 12 months, it was off by 64.7 visitors a month on average at the "
                  "Harbour Museum (2.93 %) and 21.5 at the Hill Gallery (2.20 %)."),
                 ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")',
-                 "Four methods on the same held-back year: exponential smoothing is best for both museums (MASE "
-                 "0.469 and 0.348; below 1 is better than repeating last year's month)."),
+                 "Four methods on the same held-back year. MASE says how far off each one was, so smaller is better: "
+                 "exponential smoothing is best for both museums (0.693 and 0.515). The simple method, repeating last "
+                 "year's month (\"same season last time\"), gets 1.38 and 0.922."),
             ]),
             ("Now forecast the next year from all the data, and draw it after the lines.", [
                 ("import simplydata as sdata", "Load simplydata."),
@@ -6471,7 +6776,8 @@ LESSONS = [
             "how to find the peaks and the dips of a signal",
             "more, if you want it: a smoother spectrum (Welch), and whether a series stays steady",
         ],
-        needs_r=needs_r_text("Only the last part, check_steady_over_time() and its two tests,", packages=("tseries", "urca")),
+        needs_r=needs_r_text("Only the last part needs R: check_steady_over_time() and its two tests.",
+                             packages=("tseries", "urca")),
         parts=[
             ("A sensor gives 200 readings a second for 5 seconds. Which cycles does its signal hold? The "
              "spectrum splits a recording into its frequencies, like a prism splits light into colours.", [
@@ -6498,8 +6804,9 @@ LESSONS = [
                 ('table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")',
                  "A Butterworth low-pass filter (steepness 4), as R signal::filtfilt(signal::butter(4, 0.1), x)."),
                 ("chart = table.start_chart()", "Start a chart."),
-                ('chart.draw_lines(x="time", y="signal")', "The raw signal."),
-                ('chart.draw_lines(x="time", y="slow")', "The slow part only: a clean 5-per-second wave."),
+                ('chart.draw_lines(x="time", y="signal", colour="grey")', "The raw signal, in grey."),
+                ('chart.draw_lines(x="time", y="slow", colour="blue")', "The slow part only, in blue: a clean "
+                                                                       "5-per-second wave."),
                 ("chart.set_range_x(0, 1)", "Show the first second."),
                 ('chart.save("filter.png")', "Save it."),
             ]),
@@ -6682,7 +6989,7 @@ LESSONS = [
                 spring = sdata.system("1 / (s**2 + 0.8*s + 4)")
                 loop = sdata.system("10").feed_into(spring).add_feedback()
                 loop.find_step_response(until=30)"""),
-             "It settles at 0.714, not at 1: a push in proportion to the error always leaves some error. The "
+             "It settles at 0.714, not at 1: here a push in proportion to the error leaves some error. The "
              "part that adds up the error over time removes it."),
             (_sx("""\
                 import simplydata as sdata
@@ -6697,7 +7004,7 @@ LESSONS = [
     ),
     dict(
         title=OUTLIERS_LESSON,
-        needs_r=needs_r_text("Only the second part and the third task (for_percentile=, R quantreg)",
+        needs_r=needs_r_text("Only the second part and the third task need R: for_percentile= (R quantreg).",
                              packages=("quantreg",)),
         learn=[
             "how a few rows far from the rest pull an ordinary model towards them",
@@ -6716,7 +7023,7 @@ LESSONS = [
                 ('table.explain("marks", using=["hours", "breakfast"], giving_outliers_less_weight=True)',
                  "The same model with Huber's weights: rows far from the line count less. The effect of study "
                  "hardly moves (2.87), and the printout lists the rows given less weight, by their row number. "
-                 "Say in words what that means: no few pupils decide the answer here."),
+                 "Say in words what that means: no small group of pupils decides the answer here."),
                 ('table.explain("marks", using=["hours", "breakfast"], robust_errors=True)',
                  "Not the same thing: robust_errors=True keeps the effects of the ordinary model (2.82) and only "
                  "changes their standard errors, so the intervals stay right when the spread is not the same "
@@ -6732,7 +7039,8 @@ LESSONS = [
                  "the class. Say in words what that 3.03 means."),
                 ('table.explain("marks", using=["hours"], for_percentile=[10, 50, 90])',
                  "One block per percentile: 2.78 at the bottom, 2.84 in the middle (the median line) and 3.03 at "
-                 "the top. Lines that are about parallel mean study helps the weak and the strong alike."),
+                 "the top. The lines are about parallel: an extra hour goes with about as many more marks at the "
+                 "bottom as at the top."),
             ]),
         ],
         notes=[
@@ -6783,8 +7091,9 @@ LESSONS = [
     # S3a-3 (checking and comparing): lesson 28 after S3a's lesson 27, found by title
     dict(
         title=INTERACTIONS_LESSON,
-        needs_r=needs_r_text("Example 1 needs no R. Examples 2 and 3 compare model averages with R emmeans: "
-                             "find_model_averages_of() with within_each_group_in= and comparing=", packages=("emmeans",)),
+        needs_r=needs_r_text("Example 1 and task 1 need no R. Examples 2 and 3 and the other tasks compare model "
+                             "averages with R emmeans: find_model_averages_of() with within_each_group_in= and "
+                             "comparing=.", packages=("emmeans",)),
         learn=[
             "how to draw an interaction picture: one line per group through the averages (draw_interaction_lines)",
             "how to test whether one effect depends on another column (an interaction in explain)",
@@ -6897,7 +7206,7 @@ LESSONS = [
         needs_r=needs_r_text("Examples 1 and 2 need no R (without R, explain_survival leaves out its proportional-"
                              "hazards check and Harrell's C, with a note). Example 3 finds the chance of an event when "
                              "another can come first with R's survival package: find_risk_over_time() with "
-                             "competing_with=", packages=("survival", "cmprsk")),
+                             "competing_with=.", packages=("survival", "cmprsk")),
         learn=[
             "how to turn dates into a time column and an event column (add_time_and_event_columns), and find the "
             "rate per patient-day",
@@ -7003,8 +7312,8 @@ LESSONS = [
                                                  competing_with="discharged")
                 table.compare_survival(time="time", event="event", value="first_esbl", competing_with="discharged",
                                        for_each_group_in="ward")"""),
-             "competing_with=. Gray's test: chi-square 8.10, p = 0.004; differences this big would turn up in about "
-             "4 of 1000 studies if the wards truly had the same chance of ESBL."),
+             "competing_with=. Gray's test: chi-square 8.10, p = 0.004; differences this big or bigger would turn up in "
+             "about 4 of 1000 studies if the wards truly had the same chance of ESBL."),
         ],
         words=["table.add_time_and_event_columns", "table.find_rate_of", "table.find_survival_over_time",
                "table.explain_survival", "table.find_risk_over_time", "draw_risk_curves", "table.compare_survival"],
@@ -7012,7 +7321,7 @@ LESSONS = [
     # S3b-1 (combining studies): lesson 30, found by title
     dict(
         title=COMBINING_LESSON,
-        needs_r=needs_r_text("Every example of this lesson combines studies with R metafor: combine_studies()",
+        needs_r=needs_r_text("Every example of this lesson combines studies with R metafor: combine_studies().",
                              packages=("metafor",)),
         learn=[
             "how to combine the results of several studies into one (a meta-analysis), and draw them as a forest plot",
@@ -7116,7 +7425,7 @@ LESSONS = [
     dict(
         title=DIVERSITY_LESSON,
         needs_r=needs_r_text("Every example of this lesson counts kinds with R vegan: add_diversity_columns() and "
-                             "draw_richness_curves()", packages=("vegan",)),
+                             "draw_richness_curves().", packages=("vegan",)),
         learn=[
             "how to read a community table: one row per sample, one column per kind (species, genes)",
             "richness, Shannon and Simpson, and what \"as diverse as 7 equally common kinds\" means",
@@ -7186,8 +7495,9 @@ LESSONS = [
                 genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB",
                          "aadA", "mphA", "vanA", "mcr1"]
                 table.add_diversity_columns(columns=genes, show="chao1")"""),
-             "show=\"chao1\": it averages 12.9, the same as the genes seen: with so many reads per gene, no gene is "
-             "seen only once or twice, so Chao1 expects nothing more to find."),
+             "show=\"chao1\": it averages 12.9, the same as the genes seen after rounding. Chao1 expects "
+             "unseen genes only where at least two genes were seen just once. Only sample FS5 has that, so only "
+             "sample FS5 gets one more gene (14 against 13)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("resistome"))
@@ -7218,7 +7528,7 @@ LESSONS = [
     dict(
         title=MAKEUP_LESSON,
         needs_r=needs_r_text("Every example of this lesson runs R: add_log_ratio_columns() (zCompositions, "
-                             "compositions), add_principal_coordinates() and explain_profiles_of() (vegan)",
+                             "compositions), add_principal_coordinates() and explain_profiles_of() (vegan).",
                              packages=("vegan", "zCompositions", "compositions")),
         learn=[
             "why counts of genes or species are compositional: the totals are set by the sequencing depth",
@@ -7238,7 +7548,7 @@ LESSONS = [
                  "clr_ columns: the log of each gene over the sample's geometric mean. 27 zeros are first replaced by "
                  "estimated small values, and the printout says so."),
                 ('table.find_correlation_between("clr_blaTEM", "clr_sul1")',
-                 "On log ratios the positive link is gone (r = -0.35, p = 0.095): it came from the depth."),
+                 "On log ratios the positive link is gone (r = -0.35, p = 0.095): much of it can come from the depth."),
             ]),
             ("The same table read two ways. PCoA draws the samples from their distances: Bray-Curtis on the counts, "
              "then Aitchison (the distance between the log ratios).", [
@@ -7251,8 +7561,10 @@ LESSONS = [
                  "warns that Bray-Curtis on raw counts mixes in the depth."),
                 ("chart = table.start_chart()", "A chart of the table with PCo1 and PCo2."),
                 ('chart.draw_dots(x="PCo1", y="PCo2", colour="site")',
-                 "The hospital effluent samples sit apart along PCo1; the treatment plant, harbour and fjord sediment "
-                 "follow each other along PCo2, from the sewage to the sea."),
+                 "Five of the six hospital samples sit apart along PCo1, together with one harbour sample (HB4). These "
+                 "six are the only samples with mcr1, and a gene that most samples lack weighs heavily in log ratios. "
+                 "The sixth hospital sample (HE4) sits near the treatment plant. Along PCo2, the treatment plant, "
+                 "harbour and fjord sediment follow each other roughly from the sewage to the sea."),
                 ('chart.save("lesson32_pcoa.png")', "Save the picture."),
             ]),
             ("What explains the make-up? explain_profiles_of tests columns such as temperature and salinity against "
@@ -7307,7 +7619,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("resistome"))
                 table.find_correlation_between("blaTEM", "reads")"""),
              "Each count grows with the sequencing depth of its sample, so two genes rise and fall together even "
-             "when their shares do not change (Pearson's spurious correlation)."),
+             "when their shares do not change: the depth is behind both."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("resistome"))
@@ -7323,7 +7635,7 @@ LESSONS = [
     dict(
         title=COAST_LESSON,
         needs_r=needs_r_text("The Rayleigh test (R circular), Moran's I (R spdep) and the return levels (R extRemes) "
-                             "in this lesson", packages=("circular", "spdep", "extRemes")),
+                             "in this lesson need R.", packages=("circular", "spdep", "extRemes")),
         learn=[
             "why directions cannot be averaged as plain numbers, and how to average them",
             "how to ask whether nearby places have alike values (Moran's I), and why the weights matter",
@@ -7419,7 +7731,7 @@ LESSONS = [
     # S3d-1 (planning and surveys): plan the experiment first, then the random list, then a fair sample; found by title
     dict(
         title=PLANNING_LESSON,
-        needs_r=needs_r_text("The design table (R agricolae) and the random assignments (R blockrand) in this lesson",
+        needs_r=needs_r_text("The design table (R agricolae) and the random assignments (R blockrand) in this lesson need R.",
                              packages=("agricolae", "blockrand")),
         learn=[
             "how to lay out an experiment so that unknown differences spread evenly over the treatments",
@@ -7431,7 +7743,7 @@ LESSONS = [
              "differ (light, draught), so each bench gets every combination once: randomised blocks.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('design = sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, '
-                 'of_kind="randomised blocks", with_seed=2)',
+                 'of_kind="randomised blocks", with_seed=4)',
                  "12 plots: the 2 x 2 = 4 combinations, once in each of 3 blocks (benches), each block in its own "
                  "random order. \"plot\" is the order to work in; \"standard order\" numbers the combinations."),
                 ("design.show()", "The table to print and take to the greenhouse."),
@@ -7504,8 +7816,8 @@ LESSONS = [
     # S3d-2 (epidemiology and cause and effect): a "more" lesson, found by title
     dict(
         title=CAUSE_LESSON,
-        needs_r=needs_r_text("Parts 1 and 2 run R WeightIt, MatchIt and cobalt (compare_balanced_groups_of); part 3 "
-                             "needs no R", packages=("WeightIt", "MatchIt", "cobalt", "sandwich", "lmtest")),
+        needs_r=needs_r_text("Part 3 needs no R. Parts 1 and 2 need it: compare_balanced_groups_of() (R WeightIt, "
+                             "MatchIt and cobalt).", packages=("WeightIt", "MatchIt", "cobalt", "sandwich", "lmtest")),
         learn=[
             "why a plain comparison of groups that chose themselves can mislead",
             "how to make two groups alike in other columns (weighting and matching) and check that they are alike",
@@ -7608,7 +7920,7 @@ LESSONS = [
     dict(
         title=BAYES_LESSON,
         needs_r=needs_r_text("The Bayes factors (R BayesFactor) and the Bayesian model (R rstanarm, a large package) "
-                             "in this lesson", packages=("BayesFactor", "rstanarm", "posterior")),
+                             "in this lesson need R.", packages=("BayesFactor", "rstanarm", "posterior")),
         learn=[
             "how to say how many times as likely the data are if two groups differ as if they do not (a Bayes factor)",
             "what a credible interval says, and how it differs from a confidence interval",
@@ -7620,10 +7932,10 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "200 made-up patients in two wards."),
                 ('table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")',
-                 "The Bayes factor: how many times as likely the data are if the wards differ as if they do not. "
-                 "Below 1 the data favour no difference. The prior (a Cauchy curve of width 0.707) is printed."),
+                 "The Bayes factor is 4.88: the data are 4.88 times as likely if the wards differ as if they do not. "
+                 "Below 1 the data would favour no difference. The prior (a Cauchy curve of width 0.707) is printed."),
                 ('table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian", prior_width="wide")',
-                 "The same with a wider prior: the Bayes factor changes, so always say which prior you used."),
+                 "The same with a wider prior: the Bayes factor is now 3.88, so always say which prior you used."),
             ]),
             ("Did the pain go down after 4 weeks? The credible interval says where the average change probably "
              "lies, given the data and the prior.", [
@@ -7759,10 +8071,12 @@ LESSONS = [
                  'check_that="each row has one match", with_match_column=True)',
                  'Bring in the station columns, keeping every sample. check_that= stops the join if a station '
                  'appeared twice in the stations table; the new column "found in" says where each row was found.'),
-                ('samples.count_each("found in")', 'Some samples found no station: their names were typed with a '
-                                                   'space at the end ("St.3 ") or in other capitals ("st.3").'),
+                ('samples.count_each("found in")', 'Four samples found no station. Three names were typed with a '
+                                                   'space at the end ("St.3 ") or in other capitals ("st.3"); the '
+                                                   'fourth, Råvika, looks right but was typed with other characters.'),
                 ('samples.keep_rows_where("found in", is_equal_to="this table only")', "Look at them."),
-                ("samples.show()", "Fix the names (remove_extra_spaces_in, replace_values_in), then join again."),
+                ("samples.show()", "NaN marks an empty cell: no station was found. Fix the names "
+                                   "(remove_extra_spaces_in, replace_values_in), then join again."),
             ]),
             ("Work group by group: number the samples of each station, keep the first of each, and keep only the "
              "genes the lab found often.", [
@@ -7851,6 +8165,177 @@ LESSONS = [
                "table.add_row_summary_column", "table.turn_into_categories", "table.spread_into_columns",
                "table.change_column"],
     ),
+    dict(
+        title=EXACT_MATHS_LESSON,
+        learn=[
+            "how to write a formula with letters, and put numbers in",
+            "how to write the same formula in other ways: simpler, as a sum, as a product",
+            "how to solve one equation, and two equations together",
+            "when an answer is exact, and when it is a rounded decimal",
+            "how to work with angles in degrees, and what a slope and an area under a curve tell you",
+        ],
+        parts=[
+            ("Write a formula and put numbers in. A taxi costs 3 to get in, and 2 more for each kilometre. The "
+             "distance is not known yet, so it gets a name, km. This lesson needs one extra package, SymPy: "
+             "pip install \"simplydata[exact]\".", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('price = sdata.formula("3 + 2*km")',
+                 "The formula, in quotes. Write 2*km for 2 times km: the * is always needed. The printed order may "
+                 "be another one, 2*km + 3, which is the same thing."),
+                ("price.find_value_at(km=5)", "Put 5 in place of km: 3 + 2 times 5 is 13."),
+                ("prices = price.find_value_at(km=[1, 5, 10])", "Several distances at once, in square brackets."),
+                ("prices.show()", "The price of each trip: 5, 13 and 23."),
+            ]),
+            ("One formula, written in several ways. A square flower bed has sides of x metres. You make it 3 metres "
+             "longer and 2 metres wider, so its area is (x + 3) times (x + 2).", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('area = sdata.formula("(x + 3)*(x + 2)")', "The area of the bigger bed."),
+                ("area.turn_into_sum()",
+                 "Multiply out the brackets: the old bed x**2, two strips that make 5*x, and a corner of 6. "
+                 "x**2 means x times x."),
+                ("area.find_value_at(x=4)", "A bed that was 4 by 4 is now 7 by 6: 42 square metres."),
+                ("area.turn_into_product()", "Back to brackets: a product, things multiplied together."),
+                ("area.find_value_at(x=4)", "Still 42. Only the way it is written changed, never its value."),
+                ('length = sdata.formula("(x**2 + 5*x + 6) / (x + 2)")', "The area divided by one side ..."),
+                ("length.make_simpler()", "... is the other side, written simply: x + 3."),
+            ]),
+            ("Solve an equation: find the number that makes both sides the same. First a puzzle: I think of a "
+             "number, double it, add 7, and get 31. Then a café with two unknown prices.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('sdata.solve("2*x + 7 = 31", exactly=True)',
+                 "The number is 12. exactly=True asks for the exact answer."),
+                ('sdata.check_solution("2*x + 7 = 31", "x = 12")',
+                 "Check it: with 12 in place of x, both sides are 31."),
+                ('prices = sdata.solve(["2*coffee + cake = 11", "coffee + 3*cake = 18"], exactly=True)',
+                 "Two coffees and a cake cost 11; one coffee and three cakes cost 18. Two unknown prices need two "
+                 "equations, in square brackets."),
+                ("prices.show()", "A coffee costs 3 and a cake 5. Try it: 3 + 3 + 5 = 11 and 3 + 5 + 5 + 5 = 18."),
+            ]),
+            ("Exact answers and decimals. A square table top has an area of 2 square metres. How long is its side?", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('sdata.solve("side**2 = 2", exactly=True)',
+                 "Two exact answers: sqrt(2), the square root of 2, and the same with a minus, because a minus times "
+                 "a minus is a plus."),
+                ('sdata.solve("side**2 = 2", exactly=True, letters_are={"side": "positive"})',
+                 "A length is above 0. Say so with letters_are=, and only sqrt(2) is left."),
+                ('root = sdata.formula("sqrt(2)")', "The exact number as a formula, with no letter in it."),
+                ("root.show_as_decimal(how_many_digits=20)",
+                 "Its first 20 digits. The digits never end, so every decimal of it is rounded; sqrt(2) is not."),
+                ('sdata.formula("1/3 + 1/6")',
+                 "Fractions stay fractions: a third and a sixth make exactly 1/2, not 0.333 + 0.167."),
+            ]),
+            ("Angles in degrees. A ladder 4 metres long leans on a wall. The angle between the ladder and the ground "
+             "says how high it reaches: 4 times the sine of the angle.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("4*sine_of_degrees(angle)")',
+                 "sine_of_degrees takes an angle in degrees. sin alone takes radians, another way to measure angles "
+                 "in which half a turn is pi, so the formula is printed with pi/180 inside."),
+                ("height.find_value_at(angle=60)", "At 60 degrees the ladder reaches about 3.46 metres."),
+                ("heights = height.find_value_at(angle=[30, 45, 60, 75])", "Four angles at once."),
+                ("heights.show()", "Steeper is higher, but each step of 15 degrees adds less than the one before."),
+                ('sdata.solve("4*sine_of_degrees(angle) = 3", between=[0, 90])',
+                 "Which angle reaches 3 metres? About 48.6 degrees. between= says where to look; without "
+                 "exactly=True the answer is a decimal."),
+            ]),
+            ("Slope and area. You throw a ball straight up at 20 metres a second. After t seconds its height is "
+             "about 20*t - 5*t**2 metres.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("20*t - 5*t**2")', "The height of the ball after t seconds."),
+                ("speed = height.find_slope_formula()",
+                 "The slope says how fast something changes at each moment. The slope of a height is a speed: "
+                 "20 - 10*t. (Its other name is the derivative.)"),
+                ("speeds = speed.find_value_at(t=[0, 1, 2, 3])", "The speed at four moments."),
+                ("speeds.show()", "20, 10, 0, then -10: the minus means the ball is coming down."),
+                ("sdata.solve(speed, exactly=True)",
+                 "When is the speed 0? A formula given to solve means formula = 0. At t = 2 the ball stops rising."),
+                ("height.find_value_at(t=2)", "So 20 metres is the highest it gets."),
+                ("sdata.find_area_under(speed, between=[0, 2], exactly=True)",
+                 "The area under a curve adds up all its little bits. The bits of speed over 2 seconds add up to the "
+                 "way travelled: 20 metres, the same height again. (Its other name is the integral.)"),
+            ]),
+            ("Draw the curve and see the answer: the top of the curve is where its slope is 0.", [
+                ("import simplydata as sdata", "Load simplydata."),
+                ('height = sdata.formula("20*t - 5*t**2")', "The same ball."),
+                ('table = sdata.table({"seconds": [0, 1, 2, 3, 4]})', "A small table with five moments."),
+                ('table.add_column("metres", "20*seconds - 5*seconds**2")',
+                 "The same formula as a new column. Here the letter is the name of a column."),
+                ("chart = table.start_chart()", "Start a chart of the table."),
+                ('chart.draw_dots(x="seconds", y="metres")', "The five heights as dots."),
+                ("chart.draw_curve(height, between=[0, 4])", "The formula as a curve through them."),
+                ('chart.draw_line_at_y(20, labelled="highest: 20 metres")',
+                 "The answer as a line: it touches the curve at 2 seconds, where the curve is flat."),
+                ('chart.write_title_on_top("A ball thrown straight up")', "A title."),
+                ('chart.label_x("Seconds")', "What x is."),
+                ('chart.label_y("Height (metres)")', "What y is."),
+                ('chart.save("lesson38_ball.png")', "Save it."),
+            ]),
+        ],
+        notes=[
+            "Exact or decimal? Use exactly=True and sdata.formula for a puzzle, a proof or a formula you want to "
+            "keep. Use decimals for measured data: a length measured as 1.4 is not exact anyway.",
+            "find_slope_formula, find_area_formula and put_in give a new formula. make_simpler, turn_into_sum and "
+            "turn_into_product change the formula itself, and formula.undo() takes the step back.",
+            "A formula takes many functions by name, such as sqrt, exp, log and sine_of_degrees. The manual lists all "
+            "of them in the chapter \"The maths functions: a complete list\"; in Python, "
+            "numbers.take_function() with no name prints the names.",
+            "Many equations have no tidy exact answer. Then give between=[low, high], and sdata.solve finds the "
+            "decimals.",
+            "The exact maths is done by SymPy, and the decimals by NumPy and SciPy; the printed line names the one "
+            "that did the work.",
+        ],
+        task=[
+            "Hiring a bike costs 5, and 3 more for each hour. Write the price as a formula. What do 4 hours cost? "
+            "For how many hours can you ride for 26?",
+            "Multiply out (x + 5)**2. Then write x**2 - 25 as a product.",
+            "Two numbers add up to 20, and the first is 4 more than the second. Which numbers are they?",
+            "A ramp is 5 metres long and rises at 10 degrees. How high is its end? At which angle would the end be "
+            "exactly 1 metre high?",
+            "You have 40 metres of fence for a rectangular garden. If one side is x, the other is 20 - x, so the area "
+            "is x*(20 - x). Where is the slope of the area 0, and how big is the garden then? Draw the curve to check.",
+        ],
+        solutions=[
+            (_sx("""\
+                import simplydata as sdata
+                price = sdata.formula("5 + 3*hours")
+                price.find_value_at(hours=4)
+                sdata.solve("5 + 3*hours = 26", exactly=True)"""),
+             "4 hours cost 17, and 26 pays for 7 hours."),
+            (_sx("""\
+                import simplydata as sdata
+                square = sdata.formula("(x + 5)**2")
+                square.turn_into_sum()
+                difference = sdata.formula("x**2 - 25")
+                difference.turn_into_product()"""),
+             "x**2 + 10*x + 25, and (x - 5)*(x + 5)."),
+            (_sx("""\
+                import simplydata as sdata
+                sdata.solve(["first + second = 20", "first = second + 4"], exactly=True)"""),
+             "12 and 8."),
+            (_sx("""\
+                import simplydata as sdata
+                height = sdata.formula("5*sine_of_degrees(angle)")
+                height.find_value_at(angle=10)
+                sdata.solve("5*sine_of_degrees(angle) = 1", between=[0, 90])"""),
+             "The end is about 0.87 metres high; about 11.5 degrees would make it 1 metre."),
+            (_sx("""\
+                import simplydata as sdata
+                area = sdata.formula("x*(20 - x)")
+                slope = area.find_slope_formula()
+                sdata.solve(slope, exactly=True)
+                area.find_value_at(x=10)
+                table = sdata.table({"side": [0, 5, 10, 15, 20]})
+                table.add_column("area", "side*(20 - side)")
+                chart = table.start_chart()
+                chart.draw_dots(x="side", y="area")
+                chart.draw_curve(area, between=[0, 20])
+                chart.save("lesson38_garden.png")"""),
+             "The slope is 0 at x = 10: a square of 10 by 10 metres, with 100 square metres. It is the top of the "
+             "curve, so no other rectangle with this fence is bigger."),
+        ],
+        words=["sdata.formula", "f.find_value_at", "f.turn_into_sum", "f.turn_into_product", "f.make_simpler",
+               "sdata.solve", "sdata.check_solution", "f.show_as_decimal", "f.find_slope_formula",
+               "sdata.find_area_under", "table.add_column", "draw_dots", "draw_curve", "draw_line_at_y"],
+    ),
 ]
 
 
@@ -7885,8 +8370,8 @@ def _list_lessons() -> None:
     print("survival and planning a study, fitting curves and finding answers, distributions, working")
     print("with a model, risks, diagnostic tests and agreement, time series, forecasts, cycles,")
     print("(optional) systems, percentiles and outliers, effects that depend on each other, more survival,")
-    print("combining studies (meta-analysis), the diversity and make-up of communities, and directions,")
-    print("places and extremes at a coastal station.\n")
+    print("combining studies (meta-analysis), the diversity and make-up of communities, directions,")
+    print("places and extremes at a coastal station, and exact maths step by step.\n")
     for i, les in enumerate(LESSONS, start=1):
         print(f"  sdata.show_lesson({i}){' ' * (5 - len(str(i)))}{les['title']}")
     print("\nStart with sdata.show_lesson(1). Each lesson ends with a small task to try yourself.")
@@ -7902,7 +8387,7 @@ def lesson_solutions(number: int) -> list[tuple[str, str]]:
 def show_lesson(number=None, solutions=False) -> None:
     """A lesson: an example to run, what each line does, and a task. sdata.show_lesson(1)
 
-    sdata.show_lesson() on its own lists all the lessons. solutions=True also shows a worked
+    number= is the number of the lesson. sdata.show_lesson() on its own lists all the lessons. solutions=True also shows a worked
     solution for each task: sdata.show_lesson(3, solutions=True).
     """
     if number is None:

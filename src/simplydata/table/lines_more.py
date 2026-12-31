@@ -145,6 +145,7 @@ class LinesMoreWords:
                     "which needs no pairs.")
         elif n < 3:
             raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}".')
+        _st()._spreads([y, x], [ys, xs])
         from .lines_r import two_error_line
 
         out = two_error_line(xs, ys, method, ratio)
@@ -245,13 +246,14 @@ class LinesMoreWords:
                                   f"and needs at least 5 rows for each, so {need} rows; there are {n}.")
         if np.ptp(xs) == 0:
             raise SimplydataError(f'Every number in "{x}" is the same, so no line can be fitted.')
+        _st()._spreads([y, x], [ys, xs])
         from .lines_r import SEGMENTED_SEED, bends
 
         out = bends(xs, ys, how_many)
         davies_p = float(np.atleast_1d(out["davies_p"])[0])
         if not bool(np.atleast_1d(out["found"])[0]):
             print(f"R segmented found no bend in the line of \"{y}\" against \"{x}\"; here is the straight line.")
-            print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big",
+            print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big or bigger",
                               "that there is no bend") + " (Davies' test: no bend against at least one)")
             return self.fit_line(x=x, y=y)
         psi = np.atleast_1d(out["psi"]).astype(float)
@@ -281,7 +283,7 @@ class LinesMoreWords:
                                                           for s, lo, hi in zip(slopes, s_low, s_high)) + ".")
         print(f"R squared = {r2:.2f}. The line is continuous: it bends, it does not jump (for a jump at a point you "
               "know, use changes_at=).")
-        print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big",
+        print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big or bigger",
                           "that there is no bend") + " (Davies' test: no bend against at least one)")
         print(f"Method: R segmented::segmented(lm({y} ~ {x}), seg.Z = ~ {x}, npsi = {how_many}, control = "
               f"seg.control(seed = {SEGMENTED_SEED})) (the seed fixes segmented's random restarts); the bend's 95 % "
@@ -346,6 +348,7 @@ class LinesMoreWords:
         _st()._skipped_note(int((~keep).sum()), [x, y])
         order = np.argsort(xs_all[keep], kind="stable")
         xs, ys = xs_all[keep][order], ys_all[keep][order]
+        _st()._spreads([y, x], [ys, xs])
         before, after = int((xs < at_value).sum()), int((xs >= at_value).sum())
         if before < 3 or after < 3:
             raise SimplydataError(f"changes_at={at!r} leaves {before} rows before and {after} from the change on; "
@@ -376,7 +379,7 @@ class LinesMoreWords:
               f"{_num(b[3])} ({_ci(low[3], high[3])}), to {_num(after_slope)} after ({_ci(after_low, after_high)}).")
         print("Level change: " + _p_sentence(p[2], "there were truly no jump", "a jump this big or bigger",
                                              "that there is no jump"))
-        print("Slope change: " + _p_sentence(p[3], "the slope truly stayed the same", "a change of slope this big",
+        print("Slope change: " + _p_sentence(p[3], "the slope truly stayed the same", "a change of slope this big or bigger",
                                              "that the slope stays the same"))
         print(f"Method: least squares (statsmodels OLS, as R lm({y} ~ {x} + after + since)) with two more columns: "
               f"after (0 before {at}, 1 from it on) and since (how far past {at}, 0 before); an interrupted time "
@@ -433,6 +436,7 @@ class LinesMoreWords:
                 if len(xs) < len(names) + 1:
                     raise SimplydataError(f'A {kind} curve has {len(names)} values to find and needs at least '
                                           f"{len(names) + 1} rows{where}; there are {len(xs)}.")
+                _st()._spreads([y], [ys])
                 fit, how = self._kind_fit(kind, parsed, xs, ys, w, weights, with_r, x)
             except SimplydataError as error:
                 if label is None:
@@ -830,7 +834,7 @@ def dose_response_word(table, x, y, doses_for_effect, of_kind, outcome, out_of, 
                          "standard error": float(rse), "statistic": math.nan, "p-value": float(p),
                          "95 % CI low": float(lo), "95 % CI high": float(hi), "rows": n})
     print("Dose effect: " + _p_sentence(float(arr["no_effect_p"][0]), "the dose truly had no effect",
-                                        "a change with dose this big", "that the dose has no effect")
+                                        "a change with dose this big or bigger", "that the dose has no effect")
           + " (drc::noEffect, a likelihood-ratio test)")
     r_options = (f", weights = {out_of}, type = \"binomial\"" if binomial else "") + \
                 (f", curveid = {for_each}" if for_each else "")

@@ -30,7 +30,7 @@ from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly, suggest
 from .._errors import SimplydataTypeError, SimplydataValueError
 from .._memory_guard import need_memory
-from ._base import numbered, numbered_at
+from ._base import numbered, numbered_at, whole_numbers_shown
 from ._base import show as _show_native
 from ._row_sentences import (changed_hint, earlier_filter_note, plain_condition_words, why_no_row,
                              why_no_row_written, written_reading)
@@ -106,7 +106,8 @@ DATE_ORDERS = {
 }
 
 _NUMBER = r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$"
-_THOUSANDS = r"^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$"  # 1,200 or 12,345.6
+# 1,200 or 12,345.6; never 0,125, whose first group "0" can only stand before a decimal comma
+_THOUSANDS = r"^[+-]?(?:0\d{1,2}|[1-9]\d{0,2})(?:,\d{3})+(?:\.\d+)?$"
 _DECIMAL_COMMA = r"^[+-]?\d*,\d+$"  # 12,5
 _NEW = "__simplydata_new__"
 SHOW_LIMIT = 1000  # rows that table.show() shows when rows= is not given
@@ -265,6 +266,43 @@ def _check_count(step: str, n, example: str) -> int:
     return int(n)
 
 
+def _plain_digits(frame, column):
+    """The table to read numbers from: Polars, and pandas before 3.1, read only the digits 0 to 9 in a text column, so
+    digits of other scripts (१२) are written as those first, as Python reads them."""
+    if frame.schema[column] != nw.String:
+        return frame
+    others = frame.filter(nw.col(column).str.contains(r"[^\x00-\x7F]"))[column].drop_nulls().to_list()
+    digits = sorted({sign for text in others for sign in text if sign.isdecimal() and not sign.isascii()})
+    if not digits:
+        return frame
+    native = frame[column].to_native()
+    if frame.implementation.is_polars():
+        native = native.str.replace_many(digits, [str(int(sign)) for sign in digits])
+    else:
+        native = native.str.translate({ord(sign): str(int(sign)) for sign in digits})
+    return frame.with_columns(nw.from_native(native, series_only=True))
+
+
+def whole_as_whole(frame, column):
+    """The column to write as text: whole numbers that are decimals only because of an empty cell (pandas keeps 1,
+    empty, 3 as 1.0 and 3.0) are whole again, as the table shows them."""
+    from ._base import whole_with_gaps
+
+    col = nw.col(column)
+    if not (frame.schema[column].is_float() and whole_with_gaps(frame[column].to_pandas())):
+        return col
+    return nw.when(~_empty_in(frame, column)).then(col).otherwise(nw.lit(0.0)).cast(nw.Int64)  # the word empties it again
+
+
+def _four_digit_year(layout) -> str:
+    """The pattern that asks for four digits where the layout has %Y, as Python's and pandas' %Y do (Polars' %Y also
+    takes 26 for the year 26)."""
+    if "%Y" not in layout:
+        return ""
+    marks = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", layout)
+    return "^" + re.sub(r"%(.)", lambda code: r"\d{4}" if code.group(1) == "Y" else ".*", marks) + "$"
+
+
 def _parse_dates(native, formats=DATE_FORMATS):
     """Parse a native text Series (pandas or Polars) into dates, trying the formats in order.
 
@@ -276,7 +314,8 @@ def _parse_dates(native, formats=DATE_FORMATS):
 
         return (
             pl.DataFrame({"s": native})
-            .select(pl.coalesce([pl.col("s").str.strptime(pl.Datetime("us"), f, strict=False) for f in formats]))
+            .select(pl.coalesce([pl.when(pl.col("s").str.contains(_four_digit_year(f)))
+                                 .then(pl.col("s")).str.strptime(pl.Datetime("us"), f, strict=False) for f in formats]))
             .to_series()
             .rename(native.name)
         )
@@ -709,6 +748,9 @@ class RowWords:
             return cond.fill_null(False) & ~empty, words
 
         if (option in COMPARE or option == "between") and kind not in ("number", "date"):
+            from ..numbers._base import stop_if_too_big
+
+            stop_if_too_big(column, self._frame[column].to_list())
             raise SimplydataError(
                 f'{_is(option)}= compares numbers or dates, but "{column}" is a {kind} column. '
                 f"For text use is_equal_to=, is_one_of=, contains=, starts_with= or ends_with=."
@@ -1393,11 +1435,14 @@ class RowWords:
         both included, on any day (pandas between_time, Polars dt.time().is_between()); ["22:00", "06:00"]
         goes past midnight. Seconds work too ("08:00:30"), and ["08:00", "08:00"] keeps one clock time (pandas
         at_time):
-          table.keep_rows_where("time", time_of_day_between=["08:00", "17:00"])
+          table = sdata.get_example("fjord_samples")
+          table.turn_into_dates("sampled_local")
+          table.keep_rows_where("sampled_local", time_of_day_between=["08:00", "17:00"])
         is_one_of_most_common=5 keeps the rows of the 5 values that turn up most often (the 5 biggest groups); values
         tied at 5th place are all kept, and the sentence says so (as R forcats fct_lump_n; pandas
         df[df["country"].isin(df["country"].value_counts().index[:5])] keeps exactly 5). Empty cells are not
         counted and not kept:
+          table = sdata.get_example("marks")
           table.keep_rows_where("subject", is_one_of_most_common=2)
         """
         if time_of_day_between is not _NOT_GIVEN:  # families for 100 %, batches 1-2
@@ -1808,6 +1853,9 @@ class RowWords:
 
         table = sdata.get_example("shop")
         table.fill_empty_cells_in("customers", with_the="median")
+        Many cells filled with the average or the median make the values look less spread out than they are, so
+        later intervals come out too narrow and p-values too small; for tests and models leave the cells empty, or
+        see empty_cells="multiple imputation" of explain().
         A list of columns fills each of them: table.fill_empty_cells_in(["sales", "customers"], with_value=0).
         with_the="line between neighbours" fills each gap on the straight line between the
         filled cells just before and just after it (linear interpolation). It follows the rows
@@ -1819,16 +1867,19 @@ class RowWords:
         cells instead (a natural cubic spline, as R zoo::na.spline(method = "natural")), and
         with_the="curve without overshoot" on a smooth curve that never goes above or below
         its neighbours (PCHIP); both take sorted_by= and for_each_group_in= the same way.
+
         in_rows_where= fills only the empty cells of the rows that meet a written condition (the
         average or median is still that of the whole column):
           table.fill_empty_cells_in("customers", with_value=0, in_rows_where="shop == 'Northgate'")
         from_column= fills each empty cell with the value of another column in the same row, such as
         a phone number from the mobile number; filled cells never change (pandas
         df["phone"].fillna(df["mobile"]), Polars pl.coalesce("phone", "mobile")):
+          table = sdata.table({"phone": ["55 12 34 56", None], "mobile": ["911 22 333", "922 33 444"]})
           table.fill_empty_cells_in("phone", from_column="mobile")
         with_the="value above" (or "value below") with for_each_group_in= fills each gap from the row above (below)
         in its own group, and sorted_by= in the order of a column such as a date (the rows keep their place; pandas
         groupby().ffill() and bfill(), Polars forward_fill().over()):
+          table = sdata.get_example("shop")
           table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
         with_the="average" with for_each_group_in= fills each gap with the average of its own group
         (pandas fillna(df.groupby("shop")["customers"].transform("mean")), Polars fill_null(pl.col().mean().over())):
@@ -2124,10 +2175,11 @@ class RowWords:
 
         table = sdata.get_example("marks")
         table.turn_into_numbers("marks")
-        Understands 12.5, -3, 1e3, 1 200 and 1,200 (thousands) and 12,5 (decimal comma).
+        Understands 12.5, -3, 1e3, 1 200 and 1,200 (thousands) and 12,5 and 0,125 (decimal comma).
         show_problems=True first shows the cells that would become empty, with their row and text (such as
-        "<0.5" or "n.d."), and leaves the table as it is, so you can fix them first (as pandas
-        str.isnumeric() or to_numeric(errors="coerce").isna() find them):
+        "<0.5" or "n.d."), and leaves the table as it is, so you can fix them first (pandas
+        to_numeric(errors="coerce").isna() finds such cells too, but also counts 1,200 and 12,5 among them):
+          table = sdata.table({"dose": ["12.5", "<0.5", "n.d.", "3"]})
           table.turn_into_numbers("dose", show_problems=True)
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
@@ -2146,7 +2198,20 @@ class RowWords:
             return self._change(f"turn {column} into numbers", new)
         if kind == "date":
             raise SimplydataError(f'"{column}" is a date column, so it cannot become numbers.' + _example(example))
+        if self._frame.schema[column] in (nw.Duration, nw.List, nw.Array, nw.Struct):
+            raise SimplydataError(f'"{column}" holds '
+                                  + ("lengths of time" if self._frame.schema[column] == nw.Duration else
+                                     "lists of values") + ", so it cannot become numbers." + _example(example))
+        if kind == "mixed":  # pandas keeps True and False next to an empty cell as objects
+            cells = [None if v is None or v != v else v for v in self._frame[column].to_list()]
+            if any(isinstance(v, bool) for v in cells) and all(v is None or isinstance(v, bool) for v in cells):
+                values = nw.new_series(column, [None if v is None else int(v) for v in cells], nw.Float64,
+                                       backend=self._frame.implementation)
+                print(f"{column} is now numbers: True is 1 and False is 0.")
+                return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+        start = _plain_digits(self._frame, column)
         text = col.cast(nw.String).str.replace_all(r"\s", "", literal=False)
+        written = text
         text = nw.when(text.str.contains(_THOUSANDS).fill_null(False)).then(
             text.str.replace_all(",", "", literal=True)
         ).otherwise(
@@ -2155,14 +2220,38 @@ class RowWords:
             ).otherwise(text)
         )
         number = nw.when(text.str.contains(_NUMBER).fill_null(False)).then(text).cast(nw.Float64)
-        values = self._frame.select(number.alias(column))[column]
+        values = start.select(number.alias(column))[column]
         if show_problems is not False:  # families for 100 %, batches 1-2: look before turning
             if show_problems is not True:
                 raise SimplydataError("show_problems= should be True or False.")
             return self._show_number_problems(column, values)
         self._report_failed(column, "numbers", values)
+        self._report_two_commas(column, written, values)
+        self._report_lost_digits(written, values)
         print(f"{column} is now numbers.")
         return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+
+    def _report_two_commas(self, column, written, values):
+        """A note when a comma was a thousands mark in some cells of the column and a decimal mark in others."""
+        both = self._frame.select(written.alias("text")).with_columns(values.alias("number"))
+        thousands = both.filter(nw.col("text").str.contains(_THOUSANDS))
+        decimals = both.filter(nw.col("text").str.contains(_DECIMAL_COMMA) & ~nw.col("text").str.contains(_THOUSANDS))
+        if len(thousands) and len(decimals):
+            (big, big_value), (small, small_value) = thousands.row(0), decimals.row(0)
+            print(f'Note: {column} uses the comma in two ways: "{big}" was read as {big_value:.15g} (a thousands mark) '
+                  f'and "{small}" as {small_value:.15g} (a decimal comma). If every comma is a decimal comma, take a '
+                  f'step back with table.undo() and first write table.replace_text_in("{column}", ",", '
+                  'with_value=".").')
+
+    def _report_lost_digits(self, written, values):
+        """A note when a long whole number (an ID of 17 digits) is not kept exactly as a number."""
+        long = (self._frame.select(written.alias("text")).with_columns(values.alias("number"))
+                .filter(nw.col("text").str.contains(r"^[+-]?\d{16,}$")))
+        lost = [(text, number) for text, number in long.iter_rows() if int(text) != int(number)]
+        if lost:
+            print(f"Note: {_cells(len(lost))} {'has' if len(lost) == 1 else 'have'} more digits than a number can keep "
+                  f'(about 15): "{lost[0][0]}" became {int(lost[0][1])}. Keep such a column as text if its values are '
+                  "names or IDs.")
 
     @friendly(others={"unit": "counted_in"})
     def turn_into_lengths_of_time(self: _Same, column=None, counted_in=None) -> _Same:
@@ -2292,6 +2381,7 @@ class RowWords:
         03/04/2026 is read day first, as 3 April (month first only when day first cannot work).
         order= says how the dates are written, so nothing is guessed: "day month year"
         (15/03/2026), "month day year" (03/15/2026) or "year month day" (2026/03/15).
+          table = sdata.table({"when": ["03/04/2026", "05/06/2026"]})
           table.turn_into_dates("when", order="month day year")
         written_like= gives an example date written the way the column writes them, so any layout
         can be read: written_like="03/15/2026 14:30" (the day must be above 12, so it is not taken for
@@ -2299,10 +2389,12 @@ class RowWords:
         example uses. Cells written another way become empty, and the sentence counts them. % codes
         (written_like="%d.%m.%y") work too. As pandas pd.to_datetime(format="%m/%d/%Y %H:%M") and
         Polars str.strptime(pl.Datetime, "%m/%d/%Y %H:%M"):
+          table = sdata.table({"when": ["03/04/2026", "05/06/2026"]})
           table.turn_into_dates("when", written_like="03/15/2026")
         from_unix_seconds=True reads a column of numbers as seconds since 1 January 1970 (Unix time, as computers
         and loggers often write it) and gives dates and times on the UTC clock (pandas to_datetime(unit="s"),
         Polars from_epoch(unit="s")):
+          table = sdata.table({"logged": [1773571500, 1773575100]})
           table.turn_into_dates("logged", from_unix_seconds=True)
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
@@ -2352,9 +2444,27 @@ class RowWords:
         if layout is not None:
             read_as = f" (read as {layout})"
         print(f"{column} is now dates{read_as}.")
+        if layout is None and order is None:
+            self._report_two_orders(column, cleaned, values)
         what = f"turn {column} into dates" + ("" if order is None else f', order="{order}"') + (
             "" if layout is None else f', written_like="{written_like}"')
         return self._change(what, self._frame.with_columns(values))
+
+    def _report_two_orders(self, column, written, values):
+        """A note when some cells were read day first and others month first (01/02/2026 next to 01/13/2026)."""
+        slashed = (self._frame.select(written.alias("text")).with_columns(values.alias("date"))
+                   .filter(nw.col("text").str.contains(r"^\d{1,2}/\d{1,2}/\d{4}") & ~nw.col("date").is_null()))
+        month_first = unsure = None
+        for text, date in slashed.iter_rows():
+            first, second = (int(part) for part in text.split("/")[:2])
+            if second > 12:
+                month_first = month_first or (text, date)
+            elif first <= 12 and first != second:
+                unsure = unsure or (text, date)
+        if month_first and unsure:
+            print(f'Note: "{month_first[0]}" can only be month first ({_say(month_first[1])}), but "{unsure[0]}" was '
+                  f"read day first ({_say(unsure[1])}). If the whole column is written month first, take a step back "
+                  f'with table.undo() and write table.turn_into_dates("{column}", order="month day year").')
 
     @friendly(others={"format": "written_like", "date_format": "written_like"})
     def turn_into_text(self: _Same, column=None, written_like=None) -> _Same:
@@ -2407,8 +2517,14 @@ class RowWords:
                 if has_time:
                     fmt = "%Y-%m-%d %H:%M:%S"
             text = col.dt.to_string(fmt)
+        elif dtype == nw.Duration and self._frame.implementation.is_polars():  # the text pandas writes
+            from ._base import _duration_text
+
+            text = nw.from_native(_duration_text(self._frame[column].to_native()), series_only=True)
+        elif dtype in (nw.List, nw.Array, nw.Struct):
+            raise SimplydataError(f'The cells of "{column}" hold lists of values, so they cannot become text.')
         else:
-            text = col.cast(nw.String)
+            text = whole_as_whole(self._frame, column).cast(nw.String)
         new = _zone_clock.with_columns(self._frame, [nw.when(~empty).then(text).alias(column)], [column])
         print(f"{column} is now text.")
         return self._change(f"turn {column} into text", new)
@@ -2731,19 +2847,21 @@ class RowWords:
         0, as in Python, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
         Polars show() do) and gives back nothing.
         with_decimals=1 shows the decimal numbers rounded to 1 decimal place, for the eye only: the table keeps every
-        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself):
+        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself). with_decimals=0
+        shows them as whole numbers, 429 and not 429.0:
           table.show(with_decimals=1)
         """
         import pandas as pd
 
         example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
-        rounded = self._rounded_for_show(with_decimals)
+        rounded, pointless = self._rounded_for_show(with_decimals)
         if isinstance(rows, (list, tuple, range)):  # which rows, counting from 0 (as keep_rows_by_position)
             picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-                _show_native(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame))
+                _show_native(pointless(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame)))
+            self._say_shown_as_zero(self._frame[positions], with_decimals)
             print(f"({picked.words()} of {total}; the table did not change)")
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
@@ -2759,7 +2877,8 @@ class RowWords:
             return None
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-            _show_native(numbered(rounded(part), whole_from=self._frame))
+            _show_native(pointless(numbered(rounded(part), whole_from=self._frame)))
+        self._say_shown_as_zero(part, with_decimals)
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
         if with_decimals is not None:
@@ -2767,11 +2886,24 @@ class RowWords:
                   "table keeps every digit)")
         return None
 
+    def _say_shown_as_zero(self, frame, with_decimals) -> None:
+        """show(with_decimals=2): a line when a number that is not 0 (9.1e-31) is shown as 0."""
+        if with_decimals is None:
+            return
+        found = 0
+        for name in (c for c in frame.columns if frame.schema[c].is_float()):
+            column = frame[name]
+            found += int(((column != 0) & (column.round(int(with_decimals)) == 0)).sum())
+        if found:
+            print(f"({found} number{'s' if found != 1 else ''} shown as 0 {'are' if found != 1 else 'is'} not 0, only "
+                  f"too small for {with_decimals} decimal place{'s' if with_decimals != 1 else ''})")
+
     def _rounded_for_show(self, with_decimals):
         """show(with_decimals=1) (missing-pieces names, item 12): the decimal columns of the shown rows rounded, the
-        table itself untouched; nothing changes without it."""
+        table itself untouched; nothing changes without it. Two functions: one rounds the rows, the other takes the
+        ".0" off the pandas table to show when 0 decimals are asked for (429, not 429.0)."""
         if with_decimals is None:
-            return lambda frame: frame
+            return lambda frame: frame, lambda shown: shown
         if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or with_decimals < 0:
             raise SimplydataError(f"with_decimals= is how many decimal places to show, a whole number such as "
                                   f"with_decimals=1, not {with_decimals!r}." + _example("table.show(with_decimals=1)"))
@@ -2780,7 +2912,10 @@ class RowWords:
         def rounded(frame):
             return frame.with_columns(*(nw.col(c).round(int(with_decimals)) for c in decimals)) if decimals else frame
 
-        return rounded
+        def pointless(shown):
+            return whole_numbers_shown(shown, decimals) if with_decimals == 0 else shown
+
+        return rounded, pointless
 
     # ================================================================== biggest and smallest
     def _for_each(self, step: str, for_each, column, example: str) -> list:
@@ -3010,7 +3145,9 @@ class RowWords:
                    nw.col(mid).min().alias("mid"), nw.col(spread).min().alias("spread"),
                    v.count().alias("n"), nw.col(_NEW + "count").sum().alias("found")]
         if groups:
-            limits = frame.group_by(groups, drop_null_keys=False).agg(*summary).sort(groups, nulls_last=True)
+            from .summaries import _in_group_order
+
+            limits = _in_group_order(frame.group_by(groups, drop_null_keys=False).agg(*summary), groups)
         else:
             limits = frame.select(*summary)
 

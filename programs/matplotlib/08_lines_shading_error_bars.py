@@ -18,13 +18,13 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table growth: the population and the share of forest in four made-up countries over
 # 25 years.
-# matplotlib job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("growth")
 table.show_first_rows(3)
 
 # ---- Step 2: Draw an upright line at one year
 # This draws the population of each country over the years. draw_line_at_x() adds a dashed line at the year
-# 2010, with a name in the legend.
+# 2010, with the year written on it.
 # matplotlib job: drawing a vertical line.
 chart = sdata.chart(table)
 chart.draw_lines(x="year", y="population", colour="country")
@@ -57,8 +57,9 @@ chart.shade_where("population > 46")
 chart.save("shade_where.png")
 
 # ---- Step 7: Draw error bars
-# This draws one dot for the average population of each year. draw_error_bars() adds a bar that shows the
-# standard error, which says how sure the average is.
+# This draws a dot for each country and year. draw_error_bars() adds the average of each year as a short black
+# line, and a bar one standard error up and down from it. The bars are long because an average of only four
+# countries, which differ a lot, is not sure.
 # matplotlib job: drawing error bars.
 mean = sdata.chart(table)
 mean.draw_dots(x="year", y="population")
@@ -77,7 +78,7 @@ dots.save("slope.png")
 # ---- Step 9: Draw a smooth line through the dots
 # draw_smooth_line() draws a curve that follows the dots of each country, so a trend shows even when it is not
 # straight.
-# matplotlib job: drawing a smoothed line (LOWESS).
+# statsmodels job: drawing a smoothed line (LOWESS).
 dots.draw_smooth_line()
 dots.save("smooth.png")
 
@@ -89,9 +90,9 @@ dots.draw_side_histograms()
 dots.save("side.png")
 
 # ---- Step 11: Draw answers on a scale
-# Answers such as "agree" or "disagree" need their own chart. This reads the practice table of course feedback
-# and draws one bar for each question, with the middle answer in the centre. in_order= gives the answers from
-# the lowest to the highest.
+# Answers such as "agree" or "disagree" need their own chart. This reads the practice table of made-up course
+# feedback and draws one bar for each question, with the middle answer in the centre. in_order= gives the
+# answers from the lowest to the highest.
 # matplotlib job: drawing diverging bars of Likert answers.
 feedback = sdata.get_example("course_feedback")
 answers = sdata.chart(feedback)

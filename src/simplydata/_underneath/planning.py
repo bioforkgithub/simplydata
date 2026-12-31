@@ -59,7 +59,8 @@ ENTRIES = [
         fields=("power",),
         tolerance=1e-9,
         choices=("one side at half the significance level, as R power.t.test() (strict = FALSE).",),
-        also=SENTENCE + " Below 80 % it points to find_how_many_needed.",
+        also="simplydata also says the answer in a sentence that names the effect's scale. Below 80 % it points to "
+             "find_how_many_needed.",
     ),
     # ------------------------------------------------------------ options of find_how_many_needed
     Entry(

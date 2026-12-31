@@ -620,8 +620,12 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
     drawn = 0
     need = {"line": 2, "curve": degree + 1, "smooth": 3, "spline": MIN_SMOOTHING_POINTS}[how]
     alpha = opacity(transparency)  # transparency=: matplotlib alpha = 1 - transparency (None: solid)
+    from ..table.stat_tests import _no_infinite
+
     for name, part, col in _groups(ctx, table, group, colour):
         xv, yv = _numeric_xy(word, part, x, y)
+        for column, values in ((x, xv), (y, yv)):
+            _no_infinite(column, values, "no line can be fitted")
         if len(np.unique(xv)) < need:
             continue
         xs = np.linspace(xv.min(), xv.max(), 200)  # only over the x range of the data
@@ -1018,8 +1022,8 @@ class StatsWords:
         For every x value the bar shows the average of y and how sure or spread it is:
         "standard deviation" (n - 1): how spread out the values are around the average;
         "standard error": how sure we are about the average itself;
-        "confidence interval": the 95 % range the true average is very likely in
-        (t distribution). A line says which one was drawn. Empty cells are skipped.
+        "confidence interval": the 95 % range (repeat the study many times, and about 95 of 100 such
+        ranges hold the true average; t distribution). A line says which one was drawn. Empty cells are skipped.
         column="error" uses error sizes from your own column instead; column=["error below", "error above"]
         takes the size below and the size above from two columns. column_x="age error" draws error bars along
         x too (or alone, without column=).
@@ -1138,13 +1142,13 @@ class StatsWords:
 
         The line is found by least squares: it makes the squared distances from the dots
         to the line as small as possible.
-        with_confidence_band=True shades the 95 % confidence band: where the true line very
-        likely is.
+        with_confidence_band=True shades the 95 % confidence band of the line: at any one x, about 95 of
+        100 studies done the same way would give a band that holds the true line there.
         show_equation=True writes the equation and R² on the chart.
         Each colour group gets its own line. colour="red" makes every line red.
         one_line_for_all=True fits one line through all the dots, whatever their colour group (seaborn regplot on
         all the rows over a coloured scatterplot):
-          chart.draw_dots(x="total_bill", y="tip", colour="time").fit_line(one_line_for_all=True)
+          chart.draw_dots(x="hours", y="marks", colour="class").fit_line(one_line_for_all=True)
         thickness=3 draws a thicker line (normal is 2).
         transparency=0.5 makes the line half see-through (0 is solid), as the draw_ words do.
         """
@@ -1194,9 +1198,10 @@ class StatsWords:
                           with_confidence_band=False) -> _Same:
         """A dose-response curve through the dots, with its ED50 in the legend. chart.fit_dose_response()
 
-        The same curve as table.fit_dose_response(): a 4 parameter log-logistic curve by R
-        drc::drm() (needs R with drc), with the ED50 and its 95 % interval (delta method) in the
-        legend. of_kind= "3 parameter log-logistic", "5 parameter log-logistic" or "weibull".
+        The ED50 is the dose that gives half of the full effect. The same curve as table.fit_dose_response(): a 4
+        parameter log-logistic curve (an S on a log scale of dose: its lowest and highest level, its steepness and
+        its ED50) by R drc::drm() (needs R with drc), with the ED50 and its 95 % interval (delta method: worked out
+        from the standard errors of the curve's own numbers) in the legend. of_kind= "3 parameter log-logistic", "5 parameter log-logistic" or "weibull".
         Each colour group gets its own curve, fitted to that group alone (table.fit_dose_response(...,
         for_each_group_in=) fits all groups in one model, so its intervals can differ a little).
         Add .use_log_scale_x() for a log dose axis (dots at dose 0 then fall off the axis).
@@ -1226,12 +1231,13 @@ class StatsWords:
         """A smooth line that follows the dots (LOWESS). chart.draw_smooth_line()
 
         Good for seeing a trend that is not straight. Each colour group gets its own line.
-        LOWESS as R lowess() with its defaults (the nearest 2/3 of the dots, 3 robustness steps,
-        delta = 1 % of the x range), from statsmodels lowess().
+        LOWESS as R lowess() with its defaults (the nearest 2/3 of the dots; 3 robustness steps, which
+        fit again with less weight on far-out dots; delta = 1 % of the x range), from statsmodels lowess().
         thickness=3 draws a thicker line (normal is 2).
         test_method="spline" draws a smoothing spline instead (as table.find_values_at(...,
         smoothness=) and R smooth.spline()): smoothness="auto" lets R choose how smooth by
-        generalised cross-validation, which needs R (pip install "simplydata[r]"); a number
+        generalised cross-validation (it takes the smoothness that best foretells dots left out), which needs R
+        (pip install "simplydata[r]"); a number
         is R's lambda= (bigger is smoother) and needs no R.
         The smoothing methods of numbers.smooth work too, on dots or lines with evenly spaced x:
         "moving average" (window=, weights=, ends=), "median" (needs R), "savitzky-golay"
@@ -1427,7 +1433,7 @@ class StatsWords:
     @friendly
     def shade_where(self: _Same, condition, colour="grey") -> _Same:
         """Shade every stretch of x where a condition is true, from the bottom to the top of the chart.
-        chart.shade_where("rain > 5") (with chart.draw_lines(x="month_number", y="temperature") on
+        chart.shade_where("rain > 100") (with chart.draw_lines(x="month_number", y="temperature") on
         sdata.get_example("weather"))
 
         The condition is written as in table.keep_rows_where ("rain > 5 and month != 'Jan'"); it is checked on
@@ -1591,5 +1597,6 @@ def draw_all_pairs(data, colour=None, columns=None, with_fit_lines=False):
     with_fit_lines=True also draws the straight line of best fit (least squares) on each panel of dots, one for each
     group with colour= (seaborn pairplot(kind="reg") without the band, as chart.fit_line()):
       sdata.draw_all_pairs(sdata.get_example("marks"), colour="class", with_fit_lines=True)
+    data= is the table, the first thing in the brackets.
     """
     return PairsChart(data, colour=colour, columns=columns, with_fit_lines=with_fit_lines)

@@ -439,6 +439,21 @@ def test_turning_points_say_their_kind():
     assert _column(_quiet(_formula("x**4").find_turning_points), "kind") == ["lowest point"]
 
 
+@pytest.mark.parametrize("text, said", [
+    ("x**3", "none; a flat step, where the slope is 0 but the curve does not turn: 0"),
+    ("x**4 - 4*x**3", "3; a flat step, where the slope is 0 but the curve does not turn: 0"),
+    ("x**7/7 - 2*x**5/5 + x**3/3", "none; flat steps, where the slope is 0 but the curve does not turn: -1, 0, 1"),
+    ("x**3 - 3*x", "-1, 1")])
+def test_a_flat_step_is_not_called_a_turning_point(text, said, capsys):
+    """x**3 has the slope 0 at 0 and goes on rising: the sentence called 0 a turning point. The table stays as it was."""
+    formula = _formula(text)
+    points = formula.find_turning_points()
+    line = capsys.readouterr().out.splitlines()[0]
+    assert line.split(": ", 1)[1] == f"{said}   (SymPy stationary_points)"
+    x = _sp().Symbol("x")
+    assert points.count_rows() == len(_sp().stationary_points(_sp().sympify(text), x))
+
+
 def test_check_if_always_works_where_the_formula_has_a_value():
     assert _quiet(_formula("log(x)").check_if_always, "rising", between=[0, "infinity"]) is True
     assert _quiet(_formula("sqrt(x)").check_if_always, "rising") is True

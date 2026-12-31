@@ -621,6 +621,36 @@ def _curve_text(y, x, beta) -> str:
     return f"{y} = " + " ".join(parts)
 
 
+def _line_text(y, x, slope, intercept) -> str:
+    """volts = 5.07 * amperes - 0.0433"""
+    num = _st()._num
+    return f"{y} = {num(slope)} * {x} {'-' if intercept < 0 else '+'} {num(abs(intercept))}"
+
+
+def _nothing_to_follow(y, ys, where="") -> None:
+    """Stops when y is the same in every row: a line or curve then has no differences to explain (R squared is 0 / 0)."""
+    from .models_more import all_the_same
+
+    same = all_the_same(ys)
+    if same is not None:
+        raise SimplydataError(f'Every number in "{y}"{where} is the same{same}, so there is nothing for a line or curve to follow.')
+
+
+def _powers_fit(x, xs, degree) -> None:
+    """Stops when x**degree does not fit a computer number (R lm(y ~ poly(x, 2, raw = TRUE)) stops at 1e200, and gives NA
+    at 1e-200)."""
+    size = float(np.abs(xs).max())
+    with np.errstate(all="ignore"):
+        power = size ** degree if size < 1 else float(np.power(size, degree))
+    if size and not 1e-300 < power < 1e300:
+        small = size < 1
+        raise SimplydataError(
+            f'The values of "{x}" are too {"close to 0" if small else "big"} (up to {size:.3g}) for this curve: '
+            f"{x}**{degree} does not fit a computer number. Give the column in another unit first, for example "
+            f"{'multiplied' if small else 'divided'} by 1e+{min(abs(math.floor(math.log10(size))), 300):02d}, with "
+            "table.add_column(...).")
+
+
 def _least_squares_row(step, x, y, xs, ys, where=""):
     """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
     from scipy import stats
@@ -629,6 +659,10 @@ def _least_squares_row(step, x, y, xs, ys, where=""):
         raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}"{where}.')
     if np.ptp(xs) == 0:
         raise SimplydataError(f'Every number in "{x}"{where} is the same, so no line can be fitted.')
+    _st()._no_infinite(x, xs, "no line can be fitted")
+    _st()._no_infinite(y, ys, "no line can be fitted")
+    _nothing_to_follow(y, ys, where)
+    _st()._spreads([y, x], [ys, xs])
     fit = stats.linregress(xs, ys)
     n = len(xs)
     df = n - 2
@@ -707,6 +741,8 @@ class FittingWords:
         groups = [for_each] if for_each is not None else []
         kept = frame.select(*groups, *needed).drop_nulls()
         st._skipped_note(len(frame) - len(kept), needed + groups)
+        if for_each is not None:
+            st._lost_groups_note(for_each, frame[for_each].to_list(), kept[for_each].to_list())
         arrays = {c: kept[c].to_numpy().astype(float) for c in needed}
         if for_each is None:
             return [(None, None, arrays)]
@@ -714,6 +750,7 @@ class FittingWords:
         order = sorted(set(keys.tolist()), key=lambda k: (str(type(k)), k))
         if not order:
             raise SimplydataError(f'{step}() found no rows with a number in every column used.')
+        st._same_label_note(kept, [for_each])
         return [(st._label(k), k, {c: a[keys == k] for c, a in arrays.items()}) for k in order]
 
     # ------------------------------------------------------------------ fit_line
@@ -797,7 +834,7 @@ class FittingWords:
               f'{num(row["slope 95 % CI low"])} to {num(row["slope 95 % CI high"])}). '
               f'R squared = {r2:.2f}: "{x}" explains about {round(r2 * 100)} % of the differences in "{y}".')
         print(st._p_sentence(p, "there were truly no slope", "a slope this steep or steeper", "that there is no slope"))
-        print(f"Line: {y} = {num(slope)} * {x} + {num(intercept)}, by least squares over {n} rows. "
+        print(f"Line: {_line_text(y, x, slope, intercept)}, by least squares over {n} rows. "
               "A link does not show that one thing causes the other.")
         residuals = ys - (intercept + slope * xs)
         for note in st._shape_notes([(None, residuals)], what="the distances from the line"):
@@ -915,6 +952,11 @@ class FittingWords:
             try:
                 if w is not None and np.any(w <= 0):
                     raise SimplydataError("weights= needs a number above 0 in every row used.")
+                for name in [x, y] + ([weights] if weights is not None else []):
+                    st._no_infinite(name, arrays[name], "no curve can be fitted")
+                _nothing_to_follow(y, ys, where)
+                st._spreads([y], [ys])
+                _powers_fit(x, xs, of_degree)
                 if len(np.unique(xs)) <= of_degree:
                     raise SimplydataError(
                         f'A curve of degree {of_degree} needs at least {of_degree + 1} different values of "{x}"{where}, '
@@ -983,8 +1025,8 @@ class FittingWords:
         print(f'Straight lines of "{y}" against "{x}" for each "{for_each}" (each slope with its 95 % CI and '
               "p-value in the table):")
         for row in rows[:st.GROUPS_SHOWN]:
-            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): {y} = {num(row["slope"])} * {x} + '
-                  f'{num(row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
+            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): '
+                  f'{_line_text(y, x, row["slope"], row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
                   f'{num(row["slope 95 % CI high"])}, {st._p_shown(row["p-value"])}; '
                   f'R squared = {row["R squared"]:.2f}.')
         if len(rows) > st.GROUPS_SHOWN:
@@ -1027,7 +1069,7 @@ class FittingWords:
         """Find the values in a formula that make it follow the data best.
 
         table = sdata.get_example("growth")
-        table.fit_formula("population = a * exp(b * (year - 2000))")
+        table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="country")
         Write the column to fit on the left of =. On the right, names that are columns are
         data; any other name (such as a, b or rate) is a value to find. Uses nonlinear least
         squares (trust region reflective, SciPy least_squares method="trf"). Every value to find starts at 1; give
@@ -1082,6 +1124,9 @@ class FittingWords:
                              for k, v, lo, hi in zip(fit.names, fit.values, low, high))
 
         def quality(fit):
+            if math.isnan(fit.r2):
+                return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; no R squared, because "
+                        f'every number in "{parsed.left}" is the same.')
             if getattr(fit, "uncentred", False):  # no constant term: measured from 0, as R and statsmodels
                 return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
                         f"R squared = {fit.r2:.2f} (uncentred: the formula has no constant term, so it is measured "
@@ -1090,6 +1135,10 @@ class FittingWords:
                     f"R squared = {fit.r2:.2f} (only a rough guide for a curve).")
 
         done = [(label, fit) for label, _, fit in fits if not isinstance(fit, str)]
+        infinite = sum(fit.skipped for _, fit in done)
+        if infinite:
+            print(f"Note: {infinite} {'row' if infinite == 1 else 'rows'} with an infinite value (such as 1 / 0) "
+                  f"{'was' if infinite == 1 else 'were'} skipped.")
         if for_each_group_in is None:
             fit = done[0][1]
             print(f'Fitted "{parsed.text}" to {fit.n} rows: {values_text(fit)}. {quality(fit)}')

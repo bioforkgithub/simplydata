@@ -30,7 +30,7 @@ from .._errors import SimplydataError, choice_error, friendly
 from .._errors import SimplydataValueError
 from .._memory_guard import need_memory
 from .._time_axis import need_filled, need_regular, series_of
-from .stat_tests import _p_sentence, _p_shown
+from .stat_tests import _no_infinite, _p_sentence, _p_shown
 from .. import _time_series
 
 EXAMPLE = 'table.check_steady_over_time("signal", sorted_by="time")'
@@ -662,7 +662,7 @@ class TimeSeriesWords:
         else:
             print(f"Method: seasonal Mann-Kendall test and seasonal Sen's slope over cycles of {period} readings, as R "
                   "trend::smk.test() and trend::sea.sens.slope() (run in R). The p-value assumes the readings are "
-                  "independent from one cycle to the next (not checked).")
+                  "independent, within a cycle and from one cycle to the next (not checked).")
         keys = list(dict.fromkeys(k for r in rows for k in r))
         data = {key: [r.get(key, math.nan) for r in rows] for key in keys}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
@@ -683,12 +683,20 @@ class TimeSeriesWords:
         need_filled(second, b_name, step, sorted_by)
         if sorted_by is not None:
             need_regular(first, step, sorted_by)
+        for name, series in ((a_name, first), (b_name, second)):  # R ccf() stops or gives NaN
+            _no_infinite(name, np.asarray(series.values, dtype=float), "the correlations cannot be worked out")
         k = read_rows_back(rows_back, len(first.values), step)
         shifts, values, half = ts.cross_correlation(first.values, second.values, k)
         best = int(np.argmax(np.abs(values)))
         s, r = int(shifts[best]), float(values[best])
         rows_word = "rows" if abs(s) != 1 else "row"
-        if s > 0:
+        inside = abs(r) <= half  # the strongest shift may still be only noise, and then nothing follows anything
+        if inside:
+            where = (f'"{b_name}" {s} {rows_word} after "{a_name}"' if s > 0 else
+                     f'"{a_name}" {-s} {rows_word} after "{b_name}"' if s < 0 else "both in the same row")
+            lead = (f'No shift of "{a_name}" and "{b_name}" stands out: the strongest correlation (r = {_num(r)}, {where}) '
+                    "is no bigger than random noise can give.")
+        elif s > 0:
             lead = (f'"{b_name}" follows "{a_name}" by {s} {rows_word}: the strongest correlation (r = {_num(r)}) '
                     f"pairs {a_name} with {b_name} {s} {rows_word} later.")
         elif s < 0:
@@ -699,6 +707,12 @@ class TimeSeriesWords:
         outside = int((np.abs(values) > half).sum())
         print(f"{lead} {outside} of the {len(values)} shifts are outside the band expected from random noise "
               f"(+/- {_num(half)}).")
+        if sorted_by is None:
+            mixed = [c for c, kind in self._frame.schema.items() if isinstance(kind, (nw.Date, nw.Datetime))
+                     and not self._frame[c].drop_nulls().is_sorted()]
+            if mixed:
+                print(f'Note: the rows were taken as they stand, and "{mixed[0]}" is not in order. To put them in the '
+                      f'order of time first: sorted_by="{mixed[0]}".')
         print(f"Method: cross-correlation for shifts -{k} to {k}, as R ccf({a_name}, {b_name}, lag.max = {k}) with the "
               f"sign of the lag reversed (shift s pairs {a_name} at row t with {b_name} at row t + s); statsmodels "
               "ccf. A correlation does not show that one thing causes the other.")

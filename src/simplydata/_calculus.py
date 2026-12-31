@@ -21,6 +21,7 @@ the same text works everywhere, and a formula made with sdata.formula() is accep
 
 from __future__ import annotations
 
+import ast
 import math
 import re
 import warnings
@@ -118,6 +119,105 @@ def _quiet(call, *args, **kwargs):
     return out, notes
 
 
+# SciPy's own doubts about an integral (the first words of its warnings, and simplydata's two notes for tanhsinh and
+# cubature), and what the first sentence says then. A note about roundoff alone is not a doubt about the whole number.
+_NOT_REACHED = "it did not reach its tolerance"
+_DOUBTS = (("The integral is probably divergent", "it may be infinite, or not settle on a number at all"),
+           ("The algorithm does not converge", "its steps did not settle"),
+           ("Extremely bad integrand behavior", "the formula jumps or shoots up too fast at some places"),
+           ("The maximum number of subdivisions", "it ran out of steps before the error was small"),
+           ("The maximum number of cycles", "it ran out of steps before the error was small"),
+           ("tanh-sinh did not reach", _NOT_REACHED), ("cubature did not reach", _NOT_REACHED))
+SMALL_ERROR = 1.49e-8  # the error SciPy quad allows itself (its epsabs)
+
+
+def _say_area(what: str, value, said: str, notes, also: str = ""):
+    """The first sentence of an area or volume. A doubt of SciPy is said in it, not only in the note below; the error
+    SciPy states for an integral it calls divergent means nothing, so it is left out then."""
+    doubt = next((words for start, words in _DOUBTS if any(note.startswith(start) for note in notes)), None)
+    if doubt == _NOT_REACHED and float(said.split()[-1]) <= SMALL_ERROR:
+        doubt = None  # an area of 0, such as sin(x) from 0 to 2*pi, never reaches a tolerance that is a part of itself
+    if doubt:
+        error = "" if doubt == _DOUBTS[0][1] else f" ({said.replace('error below', 'its estimate of the error:')})"
+        print(f"{what}: {_show(value)}, but SciPy is not sure of this number: {doubt}{error}. exactly=True may give "
+              "the exact answer, or say that there is none.")
+    else:
+        print(f"{what}: {_show(value)}{also or f' ({said})'}.")
+
+
+def _say_notes(notes):
+    """SciPy's notes, each one once: an integral inside another can give the same note a thousand times."""
+    for note in dict.fromkeys(notes):
+        times = notes.count(note)
+        print(f"Note from SciPy{f' (given {times:,} times)' if times > 1 else ''}: {note}")
+
+
+def _tree_of(text: str):
+    try:
+        return ast.parse(text.replace("^", "**").strip(), mode="eval")
+    except SyntaxError:  # a formula with words Python cannot read: nothing more is said about it
+        return ast.Constant(0)
+
+
+def _own_numbers(text: str, known: dict, low: float, high: float) -> list:
+    """The numbers written in a formula or given with known= that lie between low and high: a narrow peak or a switch
+    is often at one of them (50 in exp(-10000*(x - 50)**2))."""
+    found = {float(n.value) for n in ast.walk(_tree_of(text)) if type(n) is ast.Constant
+             and type(n.value) in (int, float)} | {float(v) for v in known.values()}
+    return sorted(v for v in found | {-v for v in found} if low < v < high)
+
+
+CHECKED_PLACES = 10_001  # places where an area looks for a part of the curve that SciPy's points did not come near
+_STEPS = {"heaviside", "sign", "floor", "ceil", "ceiling", "round", "abs"}
+
+
+def _missed_part(read, name: str, low: float, high: float, seen: list, times: float):
+    """Whether SciPy's points missed a part of the curve: (place, value) of the place checked whose value is farthest
+    outside the values SciPy worked out, by more than times what all of these differ from each other; None if there is none.
+    One lone value (sign(x)**2 at 0) or a curve that shoots up at a place (1/sqrt(abs(x))) is no such part: the
+    formula must be as far outside a little beside it, too."""
+    even = np.linspace(0, 1, CHECKED_PLACES)[1:-1]
+    if math.isfinite(low) and math.isfinite(high):
+        places = low + (high - low) * even
+    else:  # as QUADPACK maps an endless range
+        far = (1 - even) / even
+        places = np.concatenate([low + far] if math.isfinite(low) else [high - far] if math.isfinite(high) else
+                                [-far, far])
+    places = np.concatenate([places, _own_numbers(read.text, read.known, low, high)])
+    beside = np.full(places.shape, (high - low) * 1e-7) if math.isfinite(high - low) else \
+        1e-7 * np.maximum(1.0, np.abs(places))
+
+    def outside(xs):
+        ys = np.asarray(read({name: xs}), dtype=float) * np.ones_like(xs)
+        by = np.maximum(seen[0] - ys, ys - seen[1])
+        return ys, np.where(np.isfinite(ys), by, -np.inf)
+
+    least = max(times * (seen[1] - seen[0]), 1e-9 * max(abs(seen[0]), abs(seen[1])))
+    try:
+        ys, by = outside(places)
+        if not np.any(by > least):
+            return None
+        far_out = np.flatnonzero(by > least)
+        real = np.maximum(outside(places[far_out] - beside[far_out])[1], outside(places[far_out] + beside[far_out])[1])
+        far_out = far_out[real > least]
+    except (ArithmeticError, ValueError, TypeError):  # a formula that cannot take many places at once
+        return None
+    if not len(far_out):
+        return None
+    best = far_out[int(np.argmax(by[far_out]))]
+    return float(places[best]), float(ys[best])
+
+
+def _may_hide_a_peak(read) -> bool:
+    """A formula that gave one and the same value everywhere: False when it is flat by its nature (a polynomial such
+    as 0*x + 3, or steps such as floor(x)), True when a narrow peak could be hidden (exp(-10000*(x - 50)**2))."""
+    if read.polynomial() is not None:
+        return False
+    calls = {n.func.id.lower() for n in ast.walk(_tree_of(read.text)) if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Name)}
+    return not calls or not calls <= _STEPS
+
+
 def _area_of_readings(readings, x, test_method, between, exactly, known):
     """sdata.find_area_under(numbers, x=places) (missing-pieces names, item 10): SciPy integrate.trapezoid(y, x=x),
     or integrate.simpson(y, x=x) with test_method="simpson"."""
@@ -163,6 +263,7 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     Readings instead of a formula give the whole area under them: x= the place of each reading, not evenly spaced
     (SciPy integrate.trapezoid(y, x=x); test_method="simpson" for integrate.simpson(y, x=x)):
       x = sdata.number_list([1, 3, 4]); sdata.find_area_under(x ** 2, x=x)
+    formula= is the first thing in the brackets: the formula as text, or a list of readings with x=.
     """
     from scipy import integrate
 
@@ -200,11 +301,21 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     if key not in AREA_METHODS:
         raise choice_error(step, "test_method", test_method, list(AREA_METHODS))
 
+    seen = [math.inf, -math.inf, 0]  # the lowest and highest value SciPy worked out, and how many
+
+    def watched(values):
+        out = read(values)
+        real = out[np.isfinite(out)]
+        if real.size:
+            seen[0], seen[1] = min(seen[0], float(real.min())), max(seen[1], float(real.max()))
+        seen[2] += out.size
+        return out
+
     def curve(x):
-        return float(read({name: x}))
+        return float(watched({name: x}))
 
     if key in ("tanh-sinh", "cubature", "quasi monte carlo", "romberg on even steps"):  # families for 100 %, batch 15
-        value, said, notes = _other_integral(key, read, [name], [(low, high)], step)
+        value, said, notes = _other_integral(key, watched, [name], [(low, high)], step)
     elif key == "quad":
         try:
             (value, error), notes = _quiet(integrate.quad, curve, low, high)
@@ -220,14 +331,26 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
                                   'test_method="quad".')
 
         def curve_many(xs):
-            return np.asarray(read({name: np.asarray(xs, dtype=float)}), dtype=float) * np.ones_like(xs)
+            return np.asarray(watched({name: np.asarray(xs, dtype=float)}), dtype=float) * np.ones_like(xs)
 
         (value, _), notes = _quiet(integrate.fixed_quad, curve_many, low, high, n=5)
         said = "5 points; no error estimate"
-    print(f"The area under {text} for {name} from {_show(low)} to {_show(high)}: {_show(value)} ({said}).")
+    also = ""
+    if seen[0] <= seen[1]:
+        # a method on a few fixed places promises no error, so it is told only of a part it did not see at all
+        missed = _missed_part(read, name, low, high, seen, 1e6 if "no error estimate" in said else 1)
+        if missed:
+            also = (f", but a narrow part of the curve was missed: at {name} = {missed[0]:.10g} the formula gives "
+                    f"{_show(missed[1])}, and SciPy worked it out only at places where it is "
+                    + (_show(seen[0]) if seen[0] == seen[1] else f"between {_show(seen[0])} and {_show(seen[1])}")
+                    + f". Give a narrower between= around {name} = {missed[0]:.10g}, or exactly=True")
+        elif seen[0] == seen[1] and seen[2] > 1 and _may_hide_a_peak(read):
+            also = (f", if the curve has no narrow peak: the formula gave {_show(seen[0])} at every one of the "
+                    f"{seen[2]:,} places SciPy worked out, and a narrow peak between them would be missed. If you "
+                    "expect one, give a narrower between= around it, or exactly=True")
+    _say_area(f"The area under {text} for {name} from {_show(low)} to {_show(high)}", value, said, notes, also)
     print(f"Method: {AREA_METHODS[key]}.")
-    for note in notes:
-        print(f"Note from SciPy: {note}")
+    _say_notes(notes)
     return float(value)
 
 
@@ -330,11 +453,11 @@ def _exact_floats(sp, expr):
 
 def _about(sp, found) -> str:
     """" (about 1.234)" for an exact real number, worked out under the time limit; "" otherwise."""
-    from ._formula import EXACTLY_HINT, float_of
+    from ._formula import EXACTLY_HINT, about_words, float_of
 
     if found.free_symbols or not found.is_real:
         return ""
-    return f" (about {float_of(found, 'SymPy N', EXACTLY_HINT):.10g})"
+    return about_words(found, float_of(found, 'SymPy N', EXACTLY_HINT))
 
 
 def _area_exactly(formula, text, name, low, high, known):
@@ -355,13 +478,14 @@ def _area_exactly(formula, text, name, low, high, known):
 def find_volume_under(formula=None, between=None, known=None, exactly=False, test_method="quad"):
     """The volume under a formula of two or more letters, over a range of each (a double or triple integral).
 
-    sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]})   (1)
+    sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]}) gives 1
     between= gives a range for each letter; the first letter is the outer one. Two letters: SciPy
     integrate.dblquad; three: tplquad; more: nquad (the total under the surface). Ends can be "infinity".
     exactly=True gives the exact answer from SymPy integrate (one letter after the other, the last letter of
     between= first), as a formula (simplydata[exact]). test_method="cubature" (SciPy integrate.cubature, all letters
     at once, as R cubature::hcubature()) or "quasi monte carlo" (integrate.qmc_quad, with_seed=1; ends must be
     numbers) instead of the letter-in-letter "quad" (the default).
+    formula= is the first thing in the brackets: the formula as text. known= fixes other letters: known={"a": 2}.
     """
     from scipy import integrate
 
@@ -401,10 +525,9 @@ def find_volume_under(formula=None, between=None, known=None, exactly=False, tes
         return _volume_exactly(formula, text, order, spans, ranges, known)
     if key != "quad":  # families for 100 %, batch 15
         value, said, notes = _other_integral(key, read, order, spans, step)
-        print(f"The volume under {text} for {ranges}: {_show(value)} ({said}).")
+        _say_area(f"The volume under {text} for {ranges}", value, said, notes)
         print(f"Method: {AREA_METHODS[key]}, over every letter at once.")
-        for note in notes:
-            print(f"Note from SciPy: {note}")
+        _say_notes(notes)
         return float(value)
 
     def value_at(*inner_first):
@@ -422,10 +545,9 @@ def find_volume_under(formula=None, between=None, known=None, exactly=False, tes
     else:
         (value, error), notes = _quiet(integrate.nquad, value_at, list(reversed(spans)))
         how = f"SciPy integrate.nquad over {len(order)} letters (the total under the surface)"
-    print(f"The volume under {text} for {ranges}: {_show(value)} (error below {error:.2g}).")
+    _say_area(f"The volume under {text} for {ranges}", value, f"error below {error:.2g}", notes)
     print(f"Method: {how}; {order[0]} is the outer letter.")
-    for note in notes:
-        print(f"Note from SciPy: {note}")
+    _say_notes(notes)
     return float(value)
 
 
@@ -452,6 +574,42 @@ def _velocity_letter(name: str, time: str) -> str:
     return f"d{name}_d{time}"
 
 
+def _written_as_two(texts) -> str:
+    """The equations of a list with each second-order one written as two, in the reader's own letters: the message of
+    a list that holds a second-order equation shows it."""
+    words = set(re.findall(r"[A-Za-z_]\w*", " ".join(texts)))
+    speeds = {}
+    for text in texts:
+        found = _SECOND.match(split_equation(text)[0])
+        if found:
+            speed = f"v{found.group(1)}"
+            while speed in words:
+                speed += "v"
+            words.add(speed)
+            speeds[found.group(1)] = (speed, found.group(2))
+    out = []
+    for text in texts:
+        left, sign, right = split_equation(text)
+        for name, (speed, time) in speeds.items():
+            right = re.sub(rf"\bd\s*{re.escape(name)}\s*/\s*d\s*{re.escape(time)}\b", speed, right)
+        found = _SECOND.match(left)
+        if found:
+            name, time = found.groups()
+            out.append(f"d{name}/d{time} = {speeds[name][0]}")
+            left = f"d{speeds[name][0]}/d{time}"
+        out.append(f"{left} {sign} {right}")
+    letters = [speed for speed, _ in speeds.values()]
+    return ("[" + ", ".join(f'"{e}"' for e in out) + f"]. {' and '.join(letters)} then change"
+            f"{'s' if len(letters) == 1 else ''} too, so give {'it' if len(letters) == 1 else 'them'} a value as well.")
+
+
+def _slopes_along_another_letter(right: str, time: str) -> list:
+    """The slopes in the text of a right side that are not over time, such as d2u/dx2 or du/dx."""
+    return [f"{top}/{below}" for top, below, letter in
+            re.findall(r"\b(d\s*\^?\s*\d?\s*[A-Za-z]\w*)\s*/\s*(d\s*([A-Za-z][A-Za-z_]*)(?:\s*\^?\s*\d)?)\b", right)
+            if letter != time]
+
+
 def _read_changes(equations, known, example, other_letters_allowed=False):
     """(texts, names, letters, rights, formulas, time, order): names are what the table shows (x, dx/dt), letters
     what the formulas use (x, dx_dt); order is 2 for one equation "d2x/dt2 = ...", else 1."""
@@ -474,8 +632,9 @@ def _read_changes(equations, known, example, other_letters_allowed=False):
         name, letter = (found or second).groups()
         if second:
             if len(texts) != 1:
-                raise SimplydataError("A second-order equation (d2x/dt2 = ...) works on its own: give it alone, not in "
-                                      "a list with others.")
+                raise SimplydataError("A second-order equation (d2x/dt2 = ...) works on its own, not in a list with "
+                                      "others. In a list, write it as two equations, with a letter of its own for "
+                                      f"the slope: {_written_as_two(texts)}")
             order = 2
         if time is not None and letter != time:
             raise SimplydataError(f"Every equation needs the same time letter; one uses d{time} and one d{letter}.")
@@ -501,6 +660,11 @@ def _read_changes(equations, known, example, other_letters_allowed=False):
     for text, f in zip(texts * len(formulas), formulas):
         other = [n for n in f.names if n not in allowed]
         if other and not other_letters_allowed:  # exactly=True keeps them as letters
+            slopes = _slopes_along_another_letter(text.partition("=")[2], time)
+            if slopes:
+                raise SimplydataError(f"{text} has a slope along another letter than {time} ({', '.join(slopes)}): "
+                                      "that is a partial differential equation, and this word does not solve it. It "
+                                      f"follows values that change with {time} alone.")
             raise SimplydataError(f"{text} uses {', '.join(other)}, which {'is' if len(other) == 1 else 'are'} not "
                                   f"changing and has no value. Give {'it' if len(other) == 1 else 'them'} with "
                                   f"known=, for example known={{{', '.join(repr(n) + ': 0.3' for n in other)}}}.")
@@ -520,6 +684,7 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
     of R deSolve (1e-6). One second-order equation, "d2x/dt2 = -k*x - c*dx/dt", needs at_start={"x": 1,
     "dx/dt": 0}; the table then has dx/dt too. exactly=True gives the formula from SymPy dsolve (one equation;
     simplydata[exact]); without at_start= it gives the general formula, with free constants C1 (and C2).
+    equations= is the first thing in the brackets: one equation as text, or a list of them.
     """
     from scipy import integrate
 
@@ -598,13 +763,19 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
             print(f"{stop_text} is already true at the start ({time} = {_show(t0)}, "
                   + ", ".join(f"{n} = {_show(at_start[n])}" for n in names) + "), so the path stops there at once.")
             return Table(pd.DataFrame({"time": [t0], **{n: [float(at_start[n])] for n in names}}))
+    steps = []
+
+    def each_step(t, y):  # SciPy shows an event every step it keeps; this one only remembers them and never happens
+        steps.append((float(t), np.array(y, dtype=float)))
+        return 1.0
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        found = integrate.solve_ivp(change, (t0, t1), start, method=PATH_SCIPY[key], t_eval=times, events=events,
+        found = integrate.solve_ivp(change, (t0, t1), start, method=PATH_SCIPY[key], t_eval=times,
+                                    events=[*(events or []), each_step],
                                     rtol=RTOL, atol=ATOL)
     if found.status < 0:
-        raise SimplydataError(f"The solver stopped early: {found.message} Try test_method=\"stiff\", or a shorter "
-                              "between=.")
+        raise SimplydataError(_why_it_stopped(names, start, steps, time, found.message, key))
     import pandas as pd
 
     from .table import Table
@@ -616,18 +787,87 @@ def find_path_over_time(equations=None, at_start=None, between=None, known=None,
           + ", ".join(f"{n} = {_show(at_start[n])}" for n in names) + f"; {len(found.t)} times in the table"
           + (f" (every {_show(time_step)})" if time_step is not None else " (the solver's own steps; time_step= "
                                                                           "gives even ones)") + ".")
+    part, how_many = _part_stepped_over(rights, time, known, steps)
+    if part:
+        a, b = (f"{t:.10g}" for t in part)
+        print(f"Note: the formula switches at {time} = {a} and at {time} = {b}, and the solver crossed the part "
+              f"between them in one step, so what happens there may be missing from the table"
+              + (f" (the same holds for {how_many - 1} more such part{'s' if how_many > 2 else ''})" if how_many > 1
+                 else "") + f". Give one call for each piece, between=[{_show(t0)}, {a}], between=[{a}, {b}] and "
+              f"between=[{b}, {_show(t1)}], and start each one (at_start=) from the last row of the one before.")
     if order == 2:
         print(f"The second-order equation was solved as two first-order ones, with the speed {names[1]} as a "
               "second changing value (it is in the table too).")
     if stop_text is not None:
         hit = found.t_events[0]
         if len(hit):
-            print(f"Stopped when {stop_text}: at {time} = {_show(hit[0])}.")
+            print(f"Stopped when {stop_text}: at {time} = {_show(hit[0])}."
+                  + (f" That moment is not in the table, whose last row is {time} = {_show(found.t[-1])}; without "
+                     "time_step= the last row is that moment." if times is not None and len(found.t)
+                     and found.t[-1] != hit[0] else ""))
         else:
             print(f"{stop_text} never came true before {time} = {_show(t1)}.")
     print(f"Method: SciPy integrate.solve_ivp, {PATH_METHODS[key]}, relative and absolute tolerance {RTOL:g} "
           "(as R deSolve::ode).")
     return Table(pd.DataFrame(data))
+
+
+def _switches(text: str, time: str, known, low: float, high: float) -> set:
+    """The times between low and high where a Heaviside() or sign() of the time alone switches, found as
+    sdata.solve finds the solutions of one equation."""
+    from .finding import _solve_one_range
+
+    out, beside = set(), (high - low) * 1e-9
+    for node in ast.walk(_tree_of(text)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args
+                and node.func.id.lower() in ("heaviside", "sign")):
+            continue
+        inside = ast.unparse(node.args[0])
+        try:
+            read = read_formula(inside, known=known)
+        except SimplydataError:
+            continue
+        if read.names != [time]:  # a switch that depends on a changing value has no time of its own
+            continue
+        ends = [low, *_own_numbers(inside, read.known, low, high), high]
+        for a, b in zip(ends, ends[1:]):
+            found = _solve_one_range(inside, time, lambda t: float(read({time: t})), a, b, "brent")[0]
+            # a switch is where the sign changes: not a stretch that stays at 0 (floor(t) - 2), nor a touch ((t - 3)**2)
+            out.update(t for t in found if low < t < high
+                       and np.sign(float(read({time: t - beside}))) != np.sign(float(read({time: t + beside}))))
+    return out
+
+
+def _part_stepped_over(rights, time, known, steps):
+    """The first part of the path between two switches of the equations that the solver crossed in one step, as (from,
+    to), and how many there are; (None, 0) if there is none. A step that shows its solver a jump is made smaller by it,
+    so such a part was not seen, or seen only by a step that was then thrown away."""
+    times = np.array([t for t, _ in steps])
+    switches = sorted(set().union(*(_switches(r, time, known, times[0], times[-1]) for r in rights)))
+    parts = []
+    for low, high in zip(switches, switches[1:]):
+        k = int(np.searchsorted(times, low, side="right")) - 1
+        if k + 1 < len(times) and times[k + 1] >= high and (times[k], times[k + 1]) != (low, high):
+            parts.append((low, high))
+    return (parts[0] if parts else None), len(parts)
+
+
+def _why_it_stopped(names, start, steps, time, message, key) -> str:
+    """The message of a solver that stopped early. A value that shot up is not a tank that is empty, and "stiff" is no
+    advice for a path that was solved with it."""
+    t, last = steps[-1]
+    text = f"The solver stopped early at {time} = {t:.6g}: {message} "
+    grown = [i for i in range(len(names)) if not abs(last[i]) <= 1e6 * max(1.0, abs(start[i]))]
+    if grown:
+        i = grown[0]
+        limit = 1000 * 10.0 ** math.ceil(math.log10(max(1.0, abs(start[i]))))
+        rule = f"{names[i]} >= {limit:g}" if last[i] > 0 else f"{names[i]} <= {-limit:g}"
+        how = "shoots up" if last[i] > 0 else "falls without end"
+        return text + (f"{names[i]} {how} there (it was {last[i]:.3g} at the last step), so the path may not go "
+                       f"on beyond that {time}. Stop before it: stop_when=\"{rule}\", or a shorter between=.")
+    return text + ("If a quantity runs out there (a tank that is empty), stop a little above 0: "
+                   f"stop_when=\"{names[0]} <= 0.001\". Or try "
+                   + ("" if key == "stiff" else "test_method=\"stiff\", or ") + "a shorter between=.")
 
 
 def _stop_event(stop_when, names, time, known):
@@ -688,8 +928,9 @@ def _path_exactly(texts, names, letters, rights, time, at_start, t0, known, orde
         raise SimplydataError(f"{texts[0]} has more than one formula {where}; leave out exactly=True for the path in "
                               "numbers.")
     if solved.lhs != y(t) or solved.rhs.has(y(t)):
-        raise SimplydataError(f"SymPy could write the answer to {texts[0]} only as an equation, not as a formula for "
-                              f"{name}: {solved.lhs} = {solved.rhs}. Leave out exactly=True for the path in numbers.")
+        raise SimplydataError(f"SymPy dsolve gave the answer to {texts[0]} only as an equation, not solved for {name}: "
+                              f"{solved.lhs} = {solved.rhs}. A formula for {name} may still exist; simplydata does not "
+                              "work it out. Leave out exactly=True for the path in numbers.")
     answer = _guarded(sp.simplify, solved.rhs, what="SymPy simplify", hint=EXACTLY_HINT)
     if at_start is None:
         constants = sorted((str(s) for s in answer.free_symbols if str(s).startswith("C") and str(s)[1:].isdigit()))
@@ -781,7 +1022,7 @@ def _sum_between(sp, term, k, start, count: int, said: str):
         integral from last to infinity - f(last)/2  <=  rest  <=  integral from last + 1/2 to infinity
     otherwise
         integral from last + 1 to infinity  <=  rest  <=  integral from last to infinity."""
-    from ._formula import _guarded
+    from ._formula import _guarded, _show
 
     last = start + count - 1
     x = sp.Dummy("x", real=True)
@@ -795,6 +1036,13 @@ def _sum_between(sp, term, k, start, count: int, said: str):
         raise SimplydataError(f"{said}: SymPy found no exact formula, and simplydata gives the decimal of such a sum "
                               "only when SymPy can show that its terms keep falling, so that the integral test bounds "
                               f"the error; SymPy cannot show that here.\n{SUM_HINT}")
+    from ._formula_gaps import without_gap_numbers
+
+    places = np.arange(int(start), int(start) + count)  # evalf would add 1/(k - 5)**2 at 5 as 1e287
+    gaps = places[~np.isfinite(without_gap_numbers(sp, term, [k], [places], np.zeros(count)))]
+    if len(gaps):
+        raise SimplydataError(f"{said}: the term {_show(term)} has no value among the ordinary numbers at {k} = "
+                              f"{gaps[0]}, so the sum has none.")
     bends_up = _sign_is(sp, sp.diff(slope, x).subs(x, last + t), "bends up")
     letters = [sp.Dummy(f"k{i}") for i in range(count)]
     terms = sp.Add(*[term.xreplace({k: letter}) for letter in letters])
@@ -880,8 +1128,9 @@ def find_sum_of_series(formula=None, between=None, for_letter=None, known=None):
     |r| < 1) keeps the condition in its formula. for_letter= says which letter counts when there are several;
     known= fixes others. As SymPy summation(); MATLAB symsum. Gives a formula (or a number when only the decimal is
     known).
+    formula= is the first thing in the brackets: the formula of one term, as text.
     """
-    from ._formula import Formula, _guarded, _show as show, float_of, need_sympy, parse
+    from ._formula import Formula, _guarded, _show as show, about_words, float_of, need_sympy, parse
 
     sp = need_sympy("sdata.find_sum_of_series()")
     example = 'sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])'
@@ -951,7 +1200,8 @@ def find_sum_of_series(formula=None, between=None, for_letter=None, known=None):
             raise SimplydataError(f"{said}: SymPy found no exact formula. Give the other letters numbers with known= "
                                   "for a decimal.")
         return _settled_decimal(sp, term, k, low, high, said)
-    about = f" (about {float_of(found, 'SymPy N', SUM_HINT):.10g})" if not found.free_symbols and found.is_real else ""
+    about = (about_words(found, float_of(found, 'SymPy N', SUM_HINT)) if not found.free_symbols and found.is_real
+             else "")
     print(f"{said}: {show(found)}{about}   (SymPy summation)")
     return Formula(found)
 
@@ -977,7 +1227,7 @@ def _long_sum(sp, term, k, low, high, said: str):
     """A finite sum of more than MAX_SUM_TERMS terms: SymPy's formula of the sum up to a letter, never term by term.
     A polynomial formula is worked out exactly; any other (harmonic numbers, zeta) only as a decimal, with the end
     put in as a decimal number, since its exact fraction would have millions of digits."""
-    from ._formula import Formula, _guarded, _show as show, float_of
+    from ._formula import Formula, _guarded, _show as show, about_words, float_of
 
     last = sp.Dummy("last", integer=True)
     general = _guarded(sp.summation, term, (k, low, last), what="SymPy summation", hint=SUM_HINT)
@@ -987,7 +1237,7 @@ def _long_sum(sp, term, k, low, high, said: str):
                               "sdata.number_list(...) then find_total().")
     if general.is_polynomial(last):
         found = _guarded(general.subs, last, high, what="SymPy subs", hint=SUM_HINT)
-        about = f" (about {float_of(found, 'SymPy N', SUM_HINT):.10g})" if found.is_real else ""
+        about = about_words(found, float_of(found, 'SymPy N', SUM_HINT)) if found.is_real else ""
         print(f"{said}: {show(found)}{about}   (SymPy summation, the formula of the sum up to {k} = {high})")
         return Formula(found)
     decimal = _guarded(general.subs, last, sp.Float(int(high), 30), what="SymPy subs", hint=SUM_HINT)

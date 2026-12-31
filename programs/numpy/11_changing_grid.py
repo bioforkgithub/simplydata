@@ -18,7 +18,7 @@ import simplydata as sdata
 # ---- Step 1: Read the practice table
 # This reads the practice table island: the height of a made-up island at each place of a grid, in metres;
 # below 0 is the sea.
-# NumPy job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("island")
 table.show_first_rows(3)
 
@@ -73,14 +73,15 @@ land.show_first_rows(2)
 # On a grid, find_positions_where() gives a table with the row and the column of each number that passes: here
 # the places higher than 125 metres.
 # NumPy job: finding the indexes of items that pass a test (argwhere).
-grid.find_positions_where(is_above=125)
+grid.find_positions_where(is_above=125).show()
 
 # ---- Step 10: Swap rows and columns
-# swap_rows_and_columns() turns each row into a column, the transpose in maths. A grid of 4 rows and 3 columns
-# becomes 3 rows and 4 columns.
+# swap_rows_and_columns() turns each row into a column, the transpose in maths. The grid here has 4 rows and 4
+# columns, so its size stays the same, but each number changes places.
 # NumPy job: transposing a 2-D array.
+middle.show_first_rows(4)
 middle.swap_rows_and_columns()
-print(middle.find_shape())
+middle.show_first_rows(4)
 
 # ---- Step 11: Add a border
 # add_border() puts a border of numbers round the grid, here one row and one column of 0 on each side.

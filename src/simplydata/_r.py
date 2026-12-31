@@ -331,6 +331,7 @@ def _say_warnings(messages, source, note_words=None) -> None:
     """Each distinct R warning once, as a plain note: Note from R (vegan::betadisper): ... ; note_words=,
     if given, rewrites each one (such as codes sent to R back into the names in the table)."""
     for message in dict.fromkeys(" ".join(str(m).split()) for m in messages):
+        message = re.sub(r"(?<=\d)(?:TRUE|FALSE)(?=\.?$)", "", message)  # R's own "U[3,3] = 0" ends in a stray FALSE
         message = note_words(message) if note_words else message
         if message:
             print(f"Note from R ({source}): {message if message.endswith('.') else message + '.'}")
@@ -370,7 +371,9 @@ def r_call(code: str, packages=(), what="This", python_note=None, source=None, n
                 "message = function(m) invokeRestart('muffleMessage'))); "
                 "list(value = out, warnings = warns) })")), envir=env)
         except Exception as error:  # noqa: BLE001
-            raise SimplydataError(f"R stopped with: {str(error).strip()}") from None
+            raise SimplydataError(
+                "R could not work this out with these data. Often a column hardly varies, a group is very small, or the "
+                f"numbers differ hugely in size.\nR stopped with: {str(error).strip()}") from None
         found = _from_r(result)
     if _cite:
         from ._cite import record_r

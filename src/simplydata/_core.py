@@ -190,6 +190,8 @@ COLUMN_LIST_OPTIONS = ("allowing",)
 SHOWS_EMPTY_CELLS = {"empty_cells"}
 # draw words that choose their rows of a combine_studies result by its "row kind" column (_left_out_rows)
 KIND_DRAWN = {"draw_forest_plot", "draw_funnel_plot"}
+# Chart types that leave out a row with an infinite x or y (seaborn and matplotlib do, without a word)
+LEAVES_OUT_INFINITE = {"bars", "dots", "lines", "histogram", "density"}
 # Chart types whose value= is a value of the event column (value="first_esbl"), not a column: a column of the same
 # name, with its own empty cells, leaves no row out of them.
 VALUE_IS_NOT_A_COLUMN = {"survival_curves", "risk_curves"}
@@ -472,6 +474,7 @@ class BaseChart:
         one word runs (the outermost word the user called) shares one memory."""
         from ._cite import _frames, outermost_word
 
+        object.__setattr__(self, "_shown_in_cell", None)  # changed after show(): the end of the cell shows it again
         history = self.__dict__.get("_history")
         if history is None:  # a page of charts, or a chart made before undo existed
             history = []
@@ -711,7 +714,22 @@ class BaseChart:
             check()
         if panel_title is not None and not ax.get_title():
             ax.set_title(str(panel_title))
+        self._hidden_names(ctx)
         return ctx
+
+    @staticmethod
+    def _hidden_names(ctx):
+        """matplotlib leaves a name that starts with _ out of a legend: say which groups that are."""
+        legend = ctx.ax.get_legend()
+        name = legend.get_title().get_text() if legend is not None else ""
+        if ctx.data is None or name not in ctx.data.columns:
+            return
+        shown = {t.get_text() for t in legend.get_texts()}
+        hidden = [str(v) for v in ctx.data[name].dropna().unique() if str(v).startswith("_") and str(v) not in shown]
+        if hidden:
+            line = (f"Note: {_quoted(hidden)} {'is' if len(hidden) == 1 else 'are'} drawn but not in the legend: "
+                    "matplotlib leaves names that start with _ out.")
+            chart_note(line, lambda _count, line=line: line)
 
     def _draw_figure_steps(self, fig, axes, last_ctx: Context | None = None):
         ctx = Context(
@@ -734,6 +752,8 @@ class BaseChart:
         data = self._data
         if data is None or len(data.columns) == 0:
             return
+        if len(data) == 0:
+            chart_note("no rows", lambda _count: "Note: the table has no rows, so this chart is empty.")
         split = self._settings.get("split") or {}
         animate = self._settings.get("animate") or {}
         splitting = [c for c in (split.get("by"), split.get("row"), split.get("column"), animate.get("over"))
@@ -744,7 +764,9 @@ class BaseChart:
             used = [v for k, v in step.kwargs.items() if k in COLUMN_OPTIONS and isinstance(v, str)
                     and not (k == "value" and step.name in VALUE_IS_NOT_A_COLUMN)]
             used += [c for k in COLUMN_LIST_OPTIONS for c in (step.kwargs.get(k) or ()) if isinstance(c, str)]
-            used = list(dict.fromkeys(c for c in used + splitting if c in data.columns))
+            if step.name == "bars" and step.kwargs.get("show") == "count":  # the rows are counted, whatever y holds
+                used = [step.kwargs.get("x"), step.kwargs.get("colour")]
+            used = list(dict.fromkeys(c for c in used + splitting if isinstance(c, str) and c in data.columns))
             if not used:
                 continue
             rows_of = data
@@ -767,12 +789,28 @@ class BaseChart:
                 if not used:
                     continue
                 empty = rows_of[used].isna()
+            if step.name in LEAVES_OUT_INFINITE:
+                self._infinite_rows(rows_of[~empty.any(axis=1)], [c for c in used if c not in splitting])
             n = int(empty.any(axis=1).sum())
             if not n:
                 continue
             names = [c for c in used if empty[c].any()]
             rows = "1 row" if n == 1 else f"{n} rows"
             line = f"Note: {rows} with empty {_quoted(names)} {'was' if n == 1 else 'were'} left out of this chart."
+            chart_note(line, lambda _count, line=line: line)
+
+    @staticmethod
+    def _infinite_rows(rows, columns):
+        """The same note for infinite values, which no axis can show."""
+        import numpy as np
+
+        numbers = rows[columns].select_dtypes("number")
+        infinite = pd.DataFrame({c: np.isinf(numbers[c].to_numpy(dtype=float, na_value=np.nan)) for c in numbers})
+        n = int(infinite.any(axis=1).sum())
+        if n:
+            names = [c for c in infinite if infinite[c].any()]
+            line = (f"Note: {'1 row' if n == 1 else f'{n} rows'} with an infinite value in {_quoted(names)} "
+                    f"{'was' if n == 1 else 'were'} left out of this chart.")
             chart_note(line, lambda _count, line=line: line)
 
     def _render(self) -> Figure:
@@ -814,6 +852,9 @@ class BaseChart:
             from .words.mpl_gaps import page_border
 
             page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
+            from .words.text import say_notes_out_of_sight
+
+            say_notes_out_of_sight(fig)
         self._cache = fig
         return fig
 
@@ -1173,12 +1214,17 @@ class BaseChart:
         manager.canvas.figure = fig
         fig.set_canvas(manager.canvas)
         plt.show()
+        no_window = str(plt.get_backend()).lower() in _NO_WINDOW_BACKENDS
+        if not no_window:  # shown now, so not a second time when .show() is the last line of a notebook cell
+            from ._shown_once import _shell
+
+            object.__setattr__(self, "_shown_in_cell", getattr(_shell(), "execution_count", None))
         # pyplot keeps every figure it opened until it is closed. A window that stays open after plt.show()
         # returns (interactive mode: notebooks with %matplotlib widget, IPython with a window backend) belongs to
         # the user, who closes it; otherwise plt.show() has finished with it (it blocked until the window was
         # closed, or the backend draws no window, as in scripts and tests), so it is closed here, and the next
         # show() or save() draws on a new figure
-        if not plt.isinteractive() or str(plt.get_backend()).lower() in _NO_WINDOW_BACKENDS:
+        if not plt.isinteractive() or no_window:
             plt.close(manager.num)  # by number: the window now shows the chart's figure, not the holder
             self._cache = None
         return self
@@ -1208,6 +1254,12 @@ class BaseChart:
         frame = numbers_drawn(self._render())
         print(summary(frame))
         return table(frame)
+
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after .show() showed the chart (_shown_once.py)."""
+        from ._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
 
     def _repr_png_(self):
         """Lets Jupyter, VS Code and Spyder show the chart automatically."""

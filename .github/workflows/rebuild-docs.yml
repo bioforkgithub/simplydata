@@ -313,6 +313,8 @@ jobs:
       - name: Update the counts in README.md and docs/what_simplydata_handles.md
         run: python validation/update_readme_counts.py
       - name: Make the patch
+        env:
+          BRANCH: ${{ inputs.ref || github.head_ref }}
         run: |
           rm -f docs/manual/figures/* docs/manual/output/*
           cp -r "$RUNNER_TEMP"/manual/. docs/
@@ -328,7 +330,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           git diff --cached --binary HEAD > "$RUNNER_TEMP/out/rebuild.patch"
           git diff --cached --name-status HEAD > "$RUNNER_TEMP/out/changed.txt"
-          echo "${{ needs.plan.outputs.sha }} ${{ inputs.ref || github.head_ref }}" > "$RUNNER_TEMP/out/base.txt"
+          echo "${{ needs.plan.outputs.sha }} $BRANCH" > "$RUNNER_TEMP/out/base.txt"
           git diff --cached --stat HEAD | tail -1
       - name: Check the rebuilt files with the tests that compare them
         id: check
@@ -341,11 +343,13 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Summary
         if: always()
+        env:
+          BRANCH: ${{ inputs.ref || github.head_ref }}
         run: |
           {
-            echo "## Rebuild of ${{ inputs.ref || github.head_ref }} at ${{ needs.plan.outputs.sha }}"
+            echo "## Rebuild of $BRANCH at ${{ needs.plan.outputs.sha }}"
             echo; echo '```'
-            grep -o '\*\*[0-9][0-9]* checks passed.*skipped\*\*' validation/report.md | head -1 || true
+            grep -o '\*\*[0-9][0-9]* cases, .*skipped\*\*' validation/report.md | head -1 || true
             python validation/count_reduction.py
             echo '```'
             echo; echo "Changed files: $(wc -l < "$RUNNER_TEMP/out/changed.txt")"

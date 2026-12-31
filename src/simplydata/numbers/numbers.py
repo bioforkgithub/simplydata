@@ -19,7 +19,7 @@ import numpy as np
 from .._errors import SimplydataError, friendly, option_error
 from .._errors import SimplydataFileNotFoundError, SimplydataIndexError, SimplydataTypeError
 from .._positions import read_positions
-from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array
+from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array, without_minus_zero
 from .distribution_words import DistributionNumberWords
 from .maths import MathsWords
 from .picking import PickingWords, ReplacingWords
@@ -94,7 +94,7 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
         echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
         if echo is not None:
             return echo
-        body = np.array2string(self._values, separator=", ", threshold=60)
+        body = np.array2string(without_minus_zero(self._values), separator=", ", threshold=60)
         if self._values.dtype.kind == "b":
             return (f"simplydata yes or no values: {amount(self._values.size, 'value')}, "
                     f"{int(np.count_nonzero(self._values))} yes\n{body}")
@@ -220,7 +220,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if echo is not None:
             return echo
         rows, columns = self._values.shape
-        body = np.array2string(self._values, separator=", ", threshold=200)
+        body = np.array2string(without_minus_zero(self._values), separator=", ", threshold=200)
         if self._values.dtype.kind == "b":
             return (f"simplydata grid of yes or no values: {amount(rows, 'row')}, {amount(columns, 'column')}, "
                     f"{int(np.count_nonzero(self._values))} yes\n{body}")
@@ -253,24 +253,30 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
     def show_first_rows(self, how_many=5):
-        """Show the first rows and give them back as a new grid (as NumPy grid[:5]). grid.show_first_rows(5)"""
+        """Show the first rows and give them back as a new grid (as NumPy grid[:5]). grid.show_first_rows(5)
+
+        how_many= is the number of rows, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("show_first_rows", "show_first_rows()", how_many, "grid.show_first_rows(5)")
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.shape[0])
-              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(self._values[:n]), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
     @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
     def show_last_rows(self, how_many=5):
-        """Show the last rows and give them back as a new grid (as NumPy grid[-5:]). grid.show_last_rows(5)"""
+        """Show the last rows and give them back as a new grid (as NumPy grid[-5:]). grid.show_last_rows(5)
+
+        how_many= is the number of rows, the first thing in the brackets (5 unless you say).
+        """
         n = check_whole("show_last_rows", "show_last_rows()", how_many, "grid.show_last_rows(5)")
         size = self._values.shape[0]
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
 
         print(SHOWN_ABOVE if repeat_of_shown(self, n >= size)
-              else np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
+              else np.array2string(without_minus_zero(self._values[size - min(n, size):]), threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[size - min(n, size):])))
 
@@ -304,6 +310,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """One row of the grid as new numbers, counting from 0: get_row(0) is the top row. grid.get_row(0)
 
         As NumPy grid[0]. grid.get_row(-1) and grid.get_row("last") are the bottom row.
+        position= is the first thing in the brackets, from 0.
         """
         return Numbers(self._values[self._position("row", position, "row")].copy())
 
@@ -312,6 +319,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """One column of the grid as new numbers, counting from 0: get_column(0) is the left one. grid.get_column(0)
 
         As NumPy grid[:, 0]. grid.get_column(-1) and grid.get_column("last") are the right one.
+        position= is the first thing in the brackets, from 0.
         """
         return Numbers(self._values[:, self._position("column", position, "column")].copy())
 
@@ -370,6 +378,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         Both ends are included; to="last" goes to the bottom; -1 is the bottom row; step=2 keeps every 2nd row; a
         list such as [1, 0] keeps those rows in that order. A block is two steps:
         grid.keep_rows_by_position(1, to=4).keep_columns_by_position(0, to=2), as NumPy g[1:5, 0:3].
+        positions= is the first position of the run, or the list, the first thing in the brackets.
         """
         picked = self._grid_picked("keep_rows_by_position", positions, to, step, conditions, 0)
         return self._grid_step("keep_rows_by_position", picked, 0, keep=True)
@@ -379,6 +388,8 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """Remove rows of the grid by their position, counting from 0. grid.remove_rows_by_position(0)
 
         The same positions as keep_rows_by_position. As NumPy np.delete(g, 0, axis=0).
+        positions= is the first position of the run, or a list, the first thing in the brackets. to= is the last
+        position of the run (included), and step=2 removes every 2nd one of it.
         """
         picked = self._grid_picked("remove_rows_by_position", positions, to, step, conditions, 0)
         return self._grid_step("remove_rows_by_position", picked, 0, keep=False)
@@ -389,6 +400,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
         The same positions as keep_rows_by_position: a run (to=, both ends included), every n-th (step=) or a list.
         As NumPy g[:, 1:3].
+        positions= is the first position of the run, or the list, the first thing in the brackets.
         """
         picked = self._grid_picked("keep_columns_by_position", positions, to, step, conditions, 1)
         return self._grid_step("keep_columns_by_position", picked, 1, keep=True)
@@ -398,6 +410,8 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """Remove columns of the grid by their position, counting from 0 at the left. grid.remove_columns_by_position(0)
 
         The same positions as keep_columns_by_position. As NumPy np.delete(g, 0, axis=1).
+        positions= is the first position of the run, or a list, the first thing in the brackets. to= is the last
+        position of the run (included), and step=2 removes every 2nd one of it.
         """
         picked = self._grid_picked("remove_columns_by_position", positions, to, step, conditions, 1)
         return self._grid_step("remove_columns_by_position", picked, 1, keep=False)
@@ -429,6 +443,9 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
         column= is the position of the column, counting from 0 as in Python; the tests are those of table.keep_rows_where.
         NumPy: grid[grid[:, 2] > 0.5].
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between,
@@ -441,7 +458,11 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
                           is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN) -> _Same:
         """Remove the rows whose number in one column passes a test. grid.remove_rows_where(column=0, is_empty=True)
 
-        column= is the position of the column, counting from 0 as in Python. NumPy: grid[~(grid[:, 0] test)].
+        column= is the position of the column, counting from 0 as in Python. NumPy, for
+        the rows with less than 4 in column 0: grid[~(grid[:, 0] < 4)].
+        The conditions, one at a time: is_above=, is_below=, is_at_least= and is_at_most= take a number (the last two
+        include it), is_equal_to= and is_not_equal_to= one value, is_between=[low, high] a range with both ends,
+        is_one_of=[...] a list, and is_empty=True finds the empty ones.
         """
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between,
@@ -453,9 +474,11 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """Replace a number, or every number that meets one condition; the grid keeps its rows and columns.
 
         grid.replace_each_number_that(is_below=4, with_value=0)
-        The conditions are those of keep_each_number_that (one at a time): is_above, is_below,
-        is_at_least, is_at_most, is_equal_to, is_not_equal_to, is_between, is_one_of, is_empty; with_value=None makes the numbers empty.
-        As NumPy np.where(g < 4, 0, g) or g[g < 4] = 0.
+        with_value=None makes the numbers empty. As NumPy np.where(g < 4, 0, g) or g[g < 4] = 0.
+        old= is the number to replace, the first thing in the brackets. The conditions, one at a time: is_above=,
+        is_below=, is_at_least= and is_at_most= take a number (the last two include it), is_equal_to= and
+        is_not_equal_to= one value, is_between=[low, high] a range with both ends, is_one_of=[...] a list, and
+        is_empty=True finds the empty ones.
         """
         return ReplacingWords.replace_each_number_that(self, *args, **kwargs)
 
@@ -467,7 +490,6 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
         grid.swap_rows_and_columns()
         A grid of 2 rows and 3 columns becomes 3 rows and 2 columns.
-        Matrix multiplication and other linear algebra are planned for simplydata v0.7.
         """
         return self._change("swap rows and columns", self._values.T.copy())
 
@@ -783,11 +805,13 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         shifted_by=1 moves a diagonal one place up, -1 down.
     sdata.number_grid(from_formula="row * column", rows=3, columns=4)   each cell from a formula of its row and
         column, counting from 0 as in Python (NumPy fromfunction)
-    sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)   an exact grid (SymPy Matrix): fractions stay
-                                                 fractions and a cell may be a formula with letters, up to 12 x 12
+    sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)   an exact grid (SymPy Matrix; needs
+                                                 simplydata[exact]): fractions stay fractions and a cell may be a
+                                                 formula with letters, up to 12 x 12
     sdata.number_grid(table)                     a table of numbers as a grid, one row for each row and one column
                                                  for each column (pandas DataFrame.to_numpy); then
                                                  grid.multiply_as_matrix_by does what pandas DataFrame.dot does
+    values= is the first thing in the brackets: the rows of numbers, a list or a table.
     """
     if not isinstance(exactly, bool):
         raise SimplydataError("exactly= should be True or False.")

@@ -120,6 +120,11 @@ def note_empty(n: int, why: str):
         print(f"Note: {why}, so {amount(n)} {'is' if n == 1 else 'are'} now empty.")
 
 
+def without_minus_zero(values):
+    """The numbers to show: -0.0 written as 0.0 (the stored numbers keep it)."""
+    return values + 0.0 if values.dtype.kind == "f" else values
+
+
 def _is_polars(obj) -> bool:
     return type(obj).__module__.split(".")[0] == "polars"
 
@@ -167,6 +172,23 @@ def _beyond_int64(values, depth: int = 0):
     elif isinstance(values, int) and not isinstance(values, bool) and not -2**63 <= values < 2**63:
         return values
     return None
+
+
+def stop_if_too_big(column: str, values, first: str = "") -> None:
+    """A table column with a whole number that int64 cannot hold: pandas keeps it as Python's own whole numbers, which
+    no word takes for numbers. Say that, and how to go on, in place of "holds no numbers". A column that also holds
+    text or other things is left to the word's own message, since it cannot be turned into decimals. first= is what to
+    do before the advice, when there is no table yet."""
+    import pandas as pd
+
+    values = list(values)
+    big = _beyond_int64(values)
+    if big is None or not all(v is None or v is pd.NA or isinstance(v, (int, float, np.number))
+                              and not isinstance(v, bool) for v in values):
+        return
+    raise SimplydataTypeError(
+        f'"{column}" holds a whole number too big for a column of whole numbers ({float(big):.4g}; they go up to about '
+        f'9.2e18). {first}table.turn_into_numbers("{column}") makes the column decimals (about 16 digits are kept).')
 
 
 def to_array(values, step: str, example: str) -> np.ndarray:
@@ -528,7 +550,7 @@ class BaseNumbers:
 
     @friendly
     def redo(self: _Same) -> _Same:
-        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). numbers.redo()
+        """Put back the step the last undo() took back. numbers.redo()
 
         As in every editor: numbers.undo() then numbers.redo() gives the state before undo() again. After
         undo() a new step starts afresh: then redo() says there is nothing to redo.
@@ -604,7 +626,7 @@ class BaseNumbers:
         if repeat_of_shown(self, True):  # numbers.show_first_numbers(5).show(): said once
             print(SHOWN_ABOVE)
             return None
-        print(np.array2string(self._values, threshold=sys.maxsize, separator=", "))
+        print(np.array2string(without_minus_zero(self._values), threshold=sys.maxsize, separator=", "))
         return None
 
     @friendly
@@ -649,6 +671,7 @@ class BaseNumbers:
         colour scale: grid.save("heights.png") (matplotlib pyplot.imsave). .npy writes NumPy's own file (NumPy np.save;
         sdata.number_list("x.npy") reads it back) and .npz a compressed NumPy file of one array named after the numbers
         (np.savez_compressed).
+        file_name= is the name of the file, the first thing in the brackets.
         """
         if not isinstance(file_name, (str, Path)):
             raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
@@ -787,9 +810,9 @@ class BaseNumbers:
 
     def __matmul__(self, other):
         raise SimplydataError(
-            "Matrix multiplication (@) is planned for a later version of simplydata (v0.7, with "
-            "matrices and linear algebra).\nFor now use as_numpy() to get a NumPy array: "
-            f"{self._name}.as_numpy() @ other.as_numpy()"
+            "The sign @ does not multiply here; a word does. For grids (each row times each column, totalled):  "
+            "grid.multiply_as_matrix_by(other)\nFor two lists of numbers:  numbers.find_dot_product_with(other)\n"
+            'For blocks:  block.find_dot_product_with(other, over=["row"])'
         )
 
     __rmatmul__ = __matmul__

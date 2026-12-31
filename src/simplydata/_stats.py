@@ -48,7 +48,7 @@ ERROR_LONG = {"sd": "standard deviation", "se": "standard error", "ci": "confide
 ERROR_MEANING = {
     "sd": "the standard deviation of the values (how spread out they are around the average)",
     "se": "the standard error of the average (how sure we are about the average itself)",
-    "ci": "the 95 % confidence interval of the average (where the true average very likely is)",
+    "ci": "the 95 % confidence interval of the average (about 95 of 100 such intervals hold the true average)",
 }
 
 
@@ -123,8 +123,8 @@ def say_error(code: str, what: str = "Error bars", interval=None) -> None:
         print(f"{what}: the middle {_percent(level)} % of the values (from the {_percent((100 - level) / 2)}th to the "
               f"{_percent((100 + level) / 2)}th percentile; seaborn errorbar=(\"pi\", {_percent(level)})).")
     elif code == "ci" and interval is not None:
-        print(f"{what}: the {_percent(interval)} % confidence interval of the average (where the true average very "
-              "likely is; from the t distribution).")
+        print(f"{what}: the {_percent(interval)} % confidence interval of the average (about {_percent(interval)} of "
+              "100 such intervals hold the true average; from the t distribution).")
     else:
         print(f"{what}: {ERROR_MEANING[code]}.")
 

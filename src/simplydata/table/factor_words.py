@@ -48,7 +48,7 @@ ROTATIONS = {"oblimin": ("oblimin", "oblimin rotation (the factors may correlate
 ROTATION_SPELLINGS = {"no rotation": "none", "unrotated": "none", "no": "none", "direct oblimin": "oblimin"}
 AUTOMATIC_SPELLINGS = {"automatic", "auto", "parallel analysis", "parallel"}
 SHOWN_FROM = 0.3       # loadings below 0.3 are left blank in the printout (the full table is given back)
-KMO_GUIDE = 0.6        # Kaiser's guide: below 0.6 the columns share little
+KMO_GUIDE = 0.6        # simplydata's own mark; Kaiser & Rice 1974: the 0.50s miserable, below 0.50 unacceptable
 ROWS_PER_COLUMN = 5    # fewer than 5 rows per column: the factors may not repeat in new data
 COLUMNS_PER_FACTOR = 3  # fewer than 3 columns per factor: the factor is weakly pinned down
 MODIFICATION_GUIDE = 10  # modification indices above 10 are named (the three largest)
@@ -221,8 +221,8 @@ class HiddenFactorWords:
         print("The signs of a factor are arbitrary: flipping one changes nothing.")
         # notes
         if kmo < KMO_GUIDE:
-            print(f"Note: the columns share little (KMO = {_two(kmo)}, below Kaiser's guide of {KMO_GUIDE}), so "
-                  "the factors may mean little.")
+            print(f"Note: the columns share little (KMO = {_two(kmo)}, below {KMO_GUIDE}; Kaiser & Rice 1974 call the "
+                  "0.50s miserable and below 0.50 unacceptable), so the factors may mean little.")
         if rows_used < ROWS_PER_COLUMN * len(columns):
             print(f"Note: {rows_used} rows for {len(columns)} columns (fewer than {ROWS_PER_COLUMN} rows for each "
                   "column): the factors may not repeat in new data.")

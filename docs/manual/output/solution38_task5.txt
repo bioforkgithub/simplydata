@@ -1,0 +1,6 @@
+The formula x*(20 - x), with the letter x.
+The slope of x*(20 - x) as x changes: 20 - 2*x   (the derivative; SymPy diff)
+20 - 2*x = 0 when x = 10   (SymPy solve, exact)
+These are all the solutions (SymPy solveset gives the same set).
+x*(20 - x) at x = 10: 100   (SymPy subs and evalf)
+Added the column "area"; the table now has 2 columns.

@@ -13,26 +13,25 @@ _WEATHER = '''
             df = pd.read_csv("weather.csv")
             fig, ax = plt.subplots()
 '''
-_NOT_IN_FACTS = ("Nothing chart_facts() reads changes, so nothing is compared here; "
-                 "tests/test_mpl_gallery_batches_3_4.py checks it against matplotlib's own objects.")
+_NOT_IN_FACTS = "simplydata's own tests check it against matplotlib's own objects."
 
 ENTRIES = [
     # ------------------------------------------------------------------ the four new words
     Entry(
         word="put_axes_through_zero",
-        data="weather",
         ours='''
-            table = sdata.get_example("weather")
-            table.add_column("from_middle", "month_number - 6.5")
-            table.add_column("difference", "temperature - 9")
-            chart = table.start_chart()
-            chart.draw_lines(x="from_middle", y="difference")
+            chart = sdata.chart()
+            chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+            chart.label_x("x", where="right")
+            chart.label_y("y", where="top")
             chart.put_axes_through_zero(with_arrows=True)
         ''',
-        code={"seaborn": _WEATHER + '''
-            df["from_middle"] = df["month_number"] - 6.5
-            df["difference"] = df["temperature"] - 9
-            sns.lineplot(df, x="from_middle", y="difference", errorbar=None, ax=ax)
+        code={"matplotlib": '''
+            import numpy as np, matplotlib.pyplot as plt
+            fig, ax = plt.subplots()
+            xs = np.linspace(-3, 3, 200)
+            ax.plot(xs, xs ** 3 - 3 * xs)
+            ax.set_xlabel("x", loc="right"); ax.set_ylabel("y", loc="top")
             # put_axes_through_zero(with_arrows=True)
             ax.spines[["left", "bottom"]].set_position("zero")                      # (1)
             ax.spines[["top", "right"]].set_visible(False)
@@ -40,7 +39,7 @@ ENTRIES = [
             ax.plot(0, 1, "^k", transform=ax.get_xaxis_transform(), clip_on=False)
         '''},
         compare="chart",
-        check=("lines",),
+        check=("lines", "labels"),
         choices=("the left line goes through 0 of the x-axis and the bottom line through 0 of the y-axis; the top "
                  "and right lines go. 0 must be on both axes, or it stops and says so.",
                  "with_arrows=True: a \">\" at the right end of the x-axis line and a \"^\" at the top of the y-axis "
@@ -66,11 +65,13 @@ ENTRIES = [
         ours='''
             chart = sdata.chart(sdata.get_example("weather"))
             chart.draw_lines(x="month_number", y="temperature", colour="city")
+            chart.draw_line_at_y(10, colour="black")
             chart.add_to_legend("10 degrees", colour="black")
         ''',
         code={"seaborn": _WEATHER + '''
             from matplotlib.lines import Line2D
             sns.lineplot(df, x="month_number", y="temperature", hue="city", errorbar=None, ax=ax)
+            ax.axhline(10, color="black", linestyle="--", linewidth=1.5)
             # add_to_legend("10 degrees", colour="black")
             old = ax.get_legend()
             handles, labels = list(old.legend_handles), [t.get_text() for t in old.get_texts()]
@@ -93,7 +94,7 @@ ENTRIES = [
             chart = sdata.chart(sdata.get_example("weather"))
             chart.draw_lines(x="month_number", y="temperature")
             chart.add_second_y("rain")
-            chart.add_third_y("wind_speed", labelled="Wind (m/s)")
+            chart.add_third_y("wind_speed", labelled="Wind (km/h)")
         ''',
         code={"seaborn": _WEATHER + '''
             sns.lineplot(df, x="month_number", y="temperature", errorbar=None, ax=ax)
@@ -101,11 +102,11 @@ ENTRIES = [
             second = ax.twinx()
             second.plot(means.index, means["rain"], color="#E69F00")
             second.set_ylabel("rain")
-            # add_third_y("wind_speed", labelled="Wind (m/s)")
+            # add_third_y("wind_speed", labelled="Wind (km/h)")
             third = ax.twinx()
             third.spines["right"].set_position(("axes", 1.2))                       # (2)
             third.plot(means.index, means["wind_speed"], color="#009E73")           # (1)
-            third.set_ylabel("Wind (m/s)")
+            third.set_ylabel("Wind (km/h)")
         '''},
         compare="chart",
         check=("every_panel",),
@@ -297,6 +298,6 @@ ENTRIES = [
         compare="none",
         note="matplotlib's own call: backend_pdf.PdfPages, and Figure.savefig into it once for each chart, as the "
              "gallery's \"Multipage PDF\". A file holds no chart, so nothing is compared here; "
-             "tests/test_mpl_gallery_batches_3_4.py counts the pages.",
+             "simplydata's own tests count the pages.",
     ),
 ]

@@ -8,7 +8,8 @@ simplydata only prepares the data and words the answer; every number comes from 
 * one column against a value: statsmodels DescrStatsW.ttost_mean, interval from ttest_1samp;
 * non-inferiority (same_within= with not_lower= or not_higher=): one one-sided test against the margin,
   statsmodels CompareMeans.ttest_ind(value=-margin, alternative="larger"), as R
-  TOSTER::t_TOST(hypothesis = "MET") or t.test(mu = -margin, alternative = "greater").
+  t.test(mu = -margin, alternative = "greater"). It is one half of TOSTER::t_TOST() with its default
+  hypothesis = "EQU"; hypothesis = "MET" asks the opposite, whether the difference lies beyond the margin.
 
 The answer is always one of three: the same within the margin, different, or the data cannot tell
 (the wording rule after a large p-value: never "no difference").
@@ -125,7 +126,7 @@ def say(result, low, high, unit_words, names, method, if_far):
     inside = "lies inside" if low < lo90 and hi90 < high else "does not lie inside"
     first = (f"The difference is {_num(result['difference'])}; the 90 % confidence interval, {_num(lo90)} to "
              f"{_num(hi90)}, {inside} {span}, {answer}.")
-    second = _p_sentence(result["p"], if_far, "a difference this far inside the margin",
+    second = _p_sentence(result["p"], if_far, "a difference this far inside the margin or further",
                          "that they differ by more than the margin")
     third = (f"Method: two one-sided tests (TOST, {method}); the larger of the two p-values counts ("
              f"{_p_shown(result['p_low'])} against {low:g}, {_p_shown(result['p_high'])} against {high:g}). "

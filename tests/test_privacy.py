@@ -90,7 +90,8 @@ ALLOWED_IMPORTS = {("_data.py", "<module>", "urllib.error"), ("_data.py", "<modu
 ALLOWED_USES = {  # (file, function) where urllib.<part>.<name> may be used
     "urllib.request": {("_data.py", "_download")},
     "urllib.error": {("_data.py", "_download")},
-    "urllib.parse": {("_data.py", "_read_web"), ("_data.py", "_redirect_allowed")},
+    "urllib.parse": {("_data.py", "_read_web"), ("_data.py", "_redirect_allowed"),
+                     ("_data.py", "_check_web_address")},
 }
 ALLOWED_EXACT = {("_data.py", "<module>", "urllib.request.HTTPRedirectHandler")}  # class _SafeRedirect(...)
 ALLOWED_CALLS = {("_data.py", "_download"),

@@ -82,11 +82,12 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
         else:
             def statistic(y):
                 return two_way(first, y)
-    result = stats.permutation_test(data, statistic,
-                                    permutation_type=KINDS[kind], vectorized=vectorized,
-                                    n_resamples=np.inf if exact else int(shuffles), alternative=alternative,
-                                    batch=batch_for(sum(len(s) for s in samples)),
-                                    rng=np.random.default_rng(int(seed)))
+    with np.errstate(invalid="ignore"):  # infinite values: said in words below
+        result = stats.permutation_test(data, statistic,
+                                        permutation_type=KINDS[kind], vectorized=vectorized,
+                                        n_resamples=np.inf if exact else int(shuffles), alternative=alternative,
+                                        batch=batch_for(sum(len(s) for s in samples)),
+                                        rng=np.random.default_rng(int(seed)))
     what = {"independent": "the group labels were shuffled", "paired": "the two values in each row were swapped "
             "at random", "pairings": "the values of one column were shuffled against the other"}[kind]
     if exact:
@@ -98,9 +99,17 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
     else:
         words = f"{what} {int(shuffles)} times (seed {int(seed)}); the same seed gives the same p-value"
         method = f"shuffled {int(shuffles)} times, seed {int(seed)}"
-    return {"p": float(result.pvalue), "statistic": float(np.asarray(result.statistic)), "arrangements": total,
+    p, found = float(result.pvalue), float(np.asarray(result.statistic))
+    if not math.isfinite(found):  # SciPy compares with it all the same and gives p = 0
+        p, words = math.nan, _nothing_to_compare(found)
+    return {"p": p, "statistic": found, "arrangements": total,
             "exact": exact, "words": words, "method": method,
             "made_up": np.asarray(result.null_distribution, dtype=float)}  # with_picture=True draws these
+
+
+def _nothing_to_compare(found) -> str:
+    return (f"there is none here, because the result of these values is {'not a number' if math.isnan(found) else 'infinite'}, "
+            "and no made-up result can be compared with that")
 
 
 def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RESAMPLES, seed=1, paired=False,
@@ -158,7 +167,8 @@ def bootstrap_p(values, value, alternative="two-sided", resamples=RESAMPLES, see
     check_seed_and_count(seed, resamples, "resamples")
     values = np.asarray(values, dtype=float)
     found = float(values.mean())
-    moved = values - found + float(value)
+    with np.errstate(invalid="ignore"):
+        moved = values - found + float(value)
     batch = batch_for(len(values))
     if batch >= max(int(resamples), len(values)):
         batch = None
@@ -170,6 +180,8 @@ def bootstrap_p(values, value, alternative="two-sided", resamples=RESAMPLES, see
     words = (f"the values were moved to an average of {float(value):g} and drawn again at random, with replacement, "
              f"{int(resamples)} times (seed {int(seed)}); the p-value is the share of those averages as far from "
              f"{float(value):g} as the one found{' (twice the smaller side)' if alternative == 'two-sided' else ''}")
+    if not math.isfinite(found):
+        p, words = math.nan, _nothing_to_compare(found)
     return {"p": p, "statistic": found, "words": words, "made_up": made_up,
             "method": f"bootstrap, {int(resamples)} resamples, seed {int(seed)}"}
 
@@ -182,6 +194,9 @@ def picture_of_made_up(table, made_up, found, centre, alternative, what, p):
 
     from .summaries import _p_shown
 
+    if not math.isfinite(found):
+        raise SimplydataError("with_picture=True has nothing to draw: the result of these values is infinite or not a "
+                              "number. Leave it out, or take the infinite values out of the column first.")
     made_up = np.asarray(made_up, dtype=float)
     if alternative == "greater":
         far = made_up >= found

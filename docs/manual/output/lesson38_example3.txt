@@ -1,0 +1,7 @@
+2*x + 7 = 31 when x = 12   (SymPy solve, exact)
+These are all the solutions (SymPy solveset gives the same set).
+x = 12 makes 2*x + 7 = 31 true   (SymPy checksol)
+2*coffee + cake = 11 and coffee + 3*cake = 18 when cake = 5, coffee = 3   (SymPy solve, exact)
+These are all the solutions (the equations are polynomials, which SymPy solves completely).
+   cake cake exactly  coffee coffee exactly               method
+0   5.0            5     3.0              3  SymPy solve (exact)

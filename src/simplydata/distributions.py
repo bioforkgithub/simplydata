@@ -842,8 +842,10 @@ def distribution(name=None, *values, **parameters) -> Distribution:
     """Make a distribution to ask chances, percentiles and random numbers of.
 
     distribution = sdata.distribution("normal", average=50, standard_deviation=10)
-    then distribution.find_chance_that_value(is_above=80), distribution.find_percentile(95), distribution.make_random_numbers(how_many=100, with_seed=1).
-    Every other SciPy distribution by its plain name (families for 100 %): "skew normal", "truncated normal", "beta
+    Write each parameter with its name, as here.
+    Then distribution.find_chance_that_value(is_above=80), distribution.find_percentile(95),
+    distribution.make_random_numbers(how_many=100, with_seed=1).
+    Every other SciPy distribution by its plain name: "skew normal", "truncated normal", "beta
     binomial", "noncentral t", "log-logistic", "zipf" ... with plain parameters (location=, scale=, shape=, and a
     name for what each shape does): sdata.distribution("skew normal", shape=4, location=10, scale=2); SciPy's names
     work too (sdata.distribution("skewnorm", a=4, loc=10, scale=2)). Joint distributions of several values:
@@ -857,6 +859,7 @@ def distribution(name=None, *values, **parameters) -> Distribution:
     hypergeometric, whole number uniform. Parameters are R's with plain names; R's names
     (mean=, sd=, prob=, size=, df=, ...) work too. Any other SciPy distribution by its SciPy
     name and SciPy's parameters: sdata.distribution("burr12", c=2, d=3).
+    name= is the name of the distribution, the first thing in the brackets.
     """
     from ._distribution_names import Named
     from ._distributions_more import kind_of, make
@@ -1450,6 +1453,9 @@ class Distribution:
         given = str(int(percent)) if float(percent).is_integer() else repr(float(percent))  # as given: 99.99999999
         print(f"The middle {given} % of the distribution lies between {_answer(low)} and {_answer(high)}"
               f"{extra} ({self._with_r(code)}).")
+        if percent < 1:
+            print(f"Note: {given} is read as {given} %. For the middle {_say(percent * 100)} % write "
+                  f"distribution.find_middle_range({_say(percent * 100)}).")
         from .numbers.numbers import Numbers
 
         return Numbers(np.asarray([low, high], dtype=float))
@@ -1969,6 +1975,10 @@ def _fit_values(family, x, fixed: dict):
     if not free:
         raise SimplydataError("Every parameter is held fixed, so there is nothing to fit.")
     if not fixed:
+        if family.name == "normal" and len(x) > 1:
+            from .table.stat_tests import _spreads
+
+            _spreads([None], [x])  # stops when the squares of the values do not fit a computer number
         params, errors = _closed_or_score(family, x)
         if params is not None:
             how = "closed form" if family.fit == "closed" else "likelihood equations solved exactly"
@@ -2383,6 +2393,9 @@ def _say_fit(dist, column=None, check_word="table.compare_shape_to"):
     print(method)
     if dist.name == "normal" and "standard_deviation" not in info["held"]:
         print("Note: the maximum-likelihood standard deviation divides by n, so it is a little smaller than R sd().")
+    if dist.name == "t" and "degrees_of_freedom" not in info["held"] and float(dist._frozen.stats(moments="k")) < 1e-4:
+        print("Note: with this many degrees of freedom the t distribution is as good as a normal distribution; "
+              "the exact number says nothing.")
     if not info["settled"]:
         print("Note: the search did not settle; the values may not be the best. Try fixed= for one parameter.")
 
@@ -2409,6 +2422,9 @@ def _gof_statistics(dist, x) -> dict:
 
 def compare_fits(x, names, column=None):
     """Fit each distribution and rank by AIC. Gives (rows sorted by AIC, notes)."""
+    if not hasattr(names, "__iter__"):
+        raise SimplydataError(f'distributions= needs one or more names in quotes, such as distributions=["normal", "gamma"], not '
+                              f"{names!r}.")
     names = list(names) if not isinstance(names, str) else [names]
     if not names:
         raise SimplydataError('compare_distributions_for() needs some names, like ("normal", "gamma").')
@@ -2589,10 +2605,11 @@ def shape_test(values, name, seed=SEED, samples=SHAPE_TEST_SAMPLES, column=None,
     fitted_words = _param_short(dist)
     said = (f"The values of {what} do not look like" if p < 0.05 else
             f"There is no clear sign that the values of {what} do not follow")
-    sentence = (f"{said} a {title} distribution (Anderson-Darling A = {a:.3f}, {len(x)} values; "
+    article = "an" if title[0].lower() in "aeiou" else "a"
+    sentence = (f"{said} {article} {title} distribution (Anderson-Darling A = {a:.3f}, {len(x)} values; "
                 f"fitted {fitted_words}). "
-                + _p_sentence(p, f"the values truly came from a {title} distribution",
-                              f"a shape this far from {title} or further", f"that they follow a {title} distribution"))
+                + _p_sentence(p, f"the values truly came from {article} {title} distribution",
+                              f"a shape this far from {title} or further", f"that they follow {article} {title} distribution"))
     method = (f"Test: Anderson-Darling test of a fitted {title} shape, with a Monte Carlo p-value from "
               f"{samples} simulated samples that are each fitted again (SciPy goodness_of_fit, with_seed={seed}); "
               + (f"the statistic is R goftest::ad.test(x, \"{family.r_package}p{family.r_prefix}\", ...) with the "

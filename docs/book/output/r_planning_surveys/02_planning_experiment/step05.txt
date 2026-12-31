@@ -2,3 +2,26 @@
 Each list was 20 places long at least: the last block is completed, so a list can be a little longer (here 22). Use the places in order, from number 1.
 Keep the list away from the people who recruit, so nobody knows the next group in advance (allocation concealment).
 with_seed=1 makes the same list again in R 3.6.0 or newer, where R's sample() works as here (this list was made with R 4.6.2).
+    number  block  block size group
+0        1      1           4     B
+1        2      1           4     A
+2        3      1           4     A
+3        4      1           4     B
+4        5      2           4     A
+5        6      2           4     B
+6        7      2           4     B
+7        8      2           4     A
+8        9      3           4     A
+9       10      3           4     A
+10      11      3           4     B
+11      12      3           4     B
+12      13      4           6     B
+13      14      4           6     B
+14      15      4           6     A
+15      16      4           6     A
+16      17      4           6     B
+17      18      4           6     A
+18      19      5           4     A
+19      20      5           4     B
+20      21      5           4     B
+21      22      5           4     A

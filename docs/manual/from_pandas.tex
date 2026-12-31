@@ -110,13 +110,13 @@ table.describe_columns()
 \end{lstlisting}
 
 \textbf{Left to pandas and Polars.} simplydata chooses the storage type for you (64-bit numbers,
-pandas' nullable types, Arrow text). Two jobs about storage are left out on purpose:
+pandas' nullable types, Arrow text), and \code{table.find\_memory\_used()} says how much memory a table takes (pandas
+\code{memory\_usage(deep=True)}, Polars \code{estimated\_size}). One job about storage is left out on purpose:
 \begin{itemize}
   \item \textbf{Smaller types to save memory} (pandas \code{to\_numeric(downcast=)}, Polars
     \code{shrink\_dtype}). A research table rarely needs it.
-  \item \textbf{Memory use} (pandas \code{memory\_usage(deep=True)}, Polars \code{estimated\_size}).
 \end{itemize}
-Hand the table over when you need them:
+Hand the table over when you need it:
 
 \begin{lstlisting}[style=py]
 import polars as pl
@@ -741,19 +741,14 @@ skipping\_dates=[...])} pass them to Polars' \code{holidays=}.
     \code{every="month"} in the summary words, or the part \code{"year and month"}.
   \item \textbf{Times of day on their own} (``08:30''), and rows at a time of day (pandas
     \code{between\_time}).
-  \item \textbf{Working days} (NumPy \code{busday\_count}, Polars \code{business\_day\_count}).
   \item \textbf{Unix time}, seconds since 1970 (pandas \code{to\_datetime(unit="s")}).
 \end{itemize}
 
 \begin{lstlisting}[style=py]
-import numpy as np
 import pandas as pd
 
-table = sdata.table({"start": ["2026-05-04", "2026-05-11"], "end": ["2026-05-15", "2026-05-22"],
-                     "logged": [1778140800, 1778745600]})
+table = sdata.table({"start": ["2026-05-04", "2026-05-11"], "logged": [1778140800, 1778745600]})
 df = table.as_pandas()
-df["working_days"] = np.busday_count(df["start"].to_numpy("datetime64[D]"),
-                                     df["end"].to_numpy("datetime64[D]"))
 df["logged"] = pd.to_datetime(df["logged"], unit="s")
 df["month"] = pd.to_datetime(df["start"]).dt.to_period("M").astype(str)
 table = sdata.table(df)
@@ -889,10 +884,10 @@ The Polars guide has a page for readers who move the other way, from pandas to P
 \href{https://docs.pola.rs/user-guide/migration/pandas/}{Coming from pandas}.
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
-after batches 29-32). pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
+pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
 top level, and the rolling, expanding, ewm and resample objects, 800 names. 695 lead to a simplydata word or option
-(since batches 30 and 31 also the running and rolling summaries, group functions, padding and other text steps,
+(also the running and rolling summaries, group functions, padding and other text steps,
 JSON text, HDF5 and .ods files), one still hands over to pandas for now (\code{DataFrame.style}: simplydata
 colours cells by their value in a .html file, and the other cell formats are left to pandas), 103 are left to
 pandas on purpose, each with its reason in \code{sdata.help()} (no row index and no \code{pipe}; object settings,

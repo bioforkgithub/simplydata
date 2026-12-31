@@ -33,7 +33,7 @@ import numpy as np
 
 from .._errors import SimplydataError, friendly
 from .models import EXAMPLE, _list_words, _other_effects, _quoted, _r_name
-from .stat_tests import _label, _num, _skipped_note, _whole
+from .stat_tests import _label, _labels_apart, _lost_groups_note, _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
 HELP_NONE = "the extra columns truly did not help"  # compare_models: the p-value sentence (W2)
@@ -340,6 +340,18 @@ class ModelToolWords:
             where = f"{pcls[i]}: " if chances else ""
             print(f"  {where}{a} {word} {b}: {pair_what} {_num(out['difference'][i])} (95 % CI {_num(out['plow'][i])} "
                   f"to {_num(out['phigh'][i])}); {pair_p(float(out['p'][i]))}.")
+        from .models_more import no_row_note, one_end_note, print_endless
+
+        if ratio:
+            print_endless(model, f"the {pair_what}")
+        if chances:
+            note = one_end_note(model, column) if model["kind"] == "ordered" else no_row_note(model, column)
+            if note:
+                print(note)
+            if any(low < 0 and high > 1 for low, high in zip(out["low"], out["high"])):
+                print("Note: an interval that runs from below 0 to above 1 holds every chance there is, so the rows say "
+                      "nothing about that chance: they are too few for this model (R emmeans gives the interval by the "
+                      "normal curve, which does not stop at 0 or 1).")
         call = model_call(model, pieces, grouped_by)
         yes = f" ({model['yes_words']})" if model.get("yes_words") else ""
         spec = f"~ {_r_name(for_each_group_in)} | {_r_name(column)}" if chances else f"~ {_r_name(for_each_group_in)}"
@@ -424,8 +436,11 @@ class ModelToolWords:
         _skipped_note(int(empty.sum()), [column, matched_by, *columns])
         keep = ~empty
         y = values[keep]
-        ids = [str(v) for v, k in zip(ids, keep) if k]
-        groups = {c: [_label(v) for v, k in zip(groups[c], keep) if k] for c in columns}
+        ids = _labels_apart(matched_by, [v for v, k in zip(ids, keep) if k])
+        for c in columns:
+            left = [v for v, k in zip(groups[c], keep) if k]
+            _lost_groups_note(c, groups[c], left)
+            groups[c] = _labels_apart(c, left)
         within, between = [], []
         for c in columns:
             seen = {}
@@ -599,7 +614,7 @@ class ModelToolWords:
     @friendly(renamed={"bayesian": ("test_method", {True: "bayesian", False: None}), "seed": "with_seed"})
     def check_model_of(self, column=None, using=None, outcome="numbers", grouped_by=None, test_method=None, show=None,
                        with_seed=1, sorted_by=None, rows_back=None, effects="for the average group"):
-        """Four pictures to check a model from explain(), as R plot(lm(...)).
+        """Pictures to check a model from explain(), usually four, as R plot(lm(...)).
 
         table = sdata.get_example("school")
         table.check_model_of("marks", using=["hours", "breakfast"])
@@ -659,7 +674,8 @@ class ModelToolWords:
         in bursts?), the OLS-CUSUM and Hansen's tests (do the effects stay the same over time?), and a recursive
         CUSUM picture; rows_back=4 sets how many rows back they look (statsmodels' defaults without it). The
         printout names only the tests that flag a problem; show="numbers" gives every one as a row:
-          table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4, show="numbers")
+          table = sdata.get_example("sensor")
+          table.check_model_of("signal", using=["vibration"], sorted_by="time", rows_back=4, show="numbers")
         """
         step = "check_model_of"
         if rows_back is not None and sorted_by is None:

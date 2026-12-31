@@ -39,7 +39,8 @@ ENTRIES = [
         tolerance=1e-12,
         choices=("in decimals, so a product of whole numbers never wraps round (pandas prod() of int64 would); empty "
                  "cells are left out (pandas prod() and Polars product() skip them).",),
-        also="The product of many values gets big fast: entropy= and the geometric mean are often what is wanted.",
+        also="The product of many values gets big fast; the geometric mean (show=\"geometric mean\") says the "
+             "same on the scale of the values.",
     ),
     Entry(
         word="table.find_summary_of",
@@ -540,9 +541,9 @@ ENTRIES = [
             table.turn_into_numbers("dose", show_problems=True)
         """,
         compare="none",
-        note="simplydata's own look before a step: the filled cells that turn_into_numbers would make empty (what "
-             "pandas str.isnumeric() or to_numeric(errors=\"coerce\").isna() find), named with their rows; the table "
-             "does not change.",
+        note="simplydata's own look before a step: the filled cells that turn_into_numbers would make empty, named "
+             "with their rows; the table does not change. pandas to_numeric(errors=\"coerce\").isna() finds such cells too, "
+             "but also counts 1,200 and 12,5 among them, which turn_into_numbers reads.",
     ),
     # ---------------------------------------------------------------- seaborn.objects: Path, Shift, Dash
     Entry(

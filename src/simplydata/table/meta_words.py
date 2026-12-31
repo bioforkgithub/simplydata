@@ -194,7 +194,7 @@ class MetaWords:
         if names is not None:
             self._need_columns(names)
         print(f'Combined p-value of {len(p)} studies ("{p_values}"): {_p_shown(combined)} ({stat_name} = {_num(stat)}).')
-        print(_p_sentence(combined, "none of the studies' effects were real", "p-values this small together"))
+        print(_p_sentence(combined, "none of the studies' effects were real", "p-values this small or smaller together"))
         print(f"Method: {title} (SciPy combine_pvalues(method=\"{P_VALUE_METHODS[method][1]}\")"
               + (", weighted by the square root of each study's size" if counts else "")
               + "); it says whether any study shows an effect, not how big it is: combine the estimates with their "
@@ -226,7 +226,7 @@ class MetaWords:
           units in every study) or "ratios of averages" (the log response ratio of ecology).
         names="trial" names the rows. Prints the combined effect with its 95 % interval and
         p-value, the prediction interval (where the true effect of a new setting like these
-        would lie), tau (how much the true effects differ, as a factor for ratios) and I-squared
+        would lie, 95 times in 100), tau (how much the true effects differ, as a factor for ratios) and I-squared
         (the share of the spread that is beyond chance), and from 10 studies the notes on
         small-study effects (Peters' test for risk and odds ratios from counts, Egger's test
         for the rest, and trim and fill as a what-if). Gives back one row per study (estimate, interval, standard error,
@@ -234,14 +234,16 @@ class MetaWords:
         More: events= with time= (rate ratios); correlations="r" with counts="n";
         test_method="reml" (default), "dersimonian-laird", "paule-mandel", "common effect",
         "mantel-haenszel", "peto"; interval_by="Hartung-Knapp" (default for random effects; it
-        changes the p-value too) or "normal"; for_each_group_in="region" (subgroups, each with
+        changes the p-value too) or "normal"; for_each_group_in="allocation" (subgroups, each with
         its own spread, and the test of their difference first); using=["latitude"]
         (meta-regression). Needs R metafor (pip install "simplydata[r]"). Other names:
         meta-analysis, rma, metagen, metabin, hksj, egger, trimfill, i2.
-        p_values="p" (families for 100 %) combines only the p-values of independent studies of the same question,
+        p_values="p" combines only the p-values of independent studies of the same question,
         when nothing else is known (SciPy combine_pvalues, no R): test_method="fisher" (the default here),
         "stouffer", "pearson", "tippett" or "mudholkar-george"; counts= (one column) weighs Stouffer's z by the
-        square root of each study's size.
+        square root of each study's size. A two-sided p-value does not say which way a study points, so two studies
+        with opposite effects can give a small p-value together: the answer then means only that some study shows an
+        effect. To ask about one direction, give each study's one-sided p-value for that direction.
         """
         from .meta_r import combine
 

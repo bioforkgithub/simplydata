@@ -225,7 +225,7 @@ class MatrixWords:
         "hermitian" (an absolute tolerance, such as within=1e-12); without it they must be exactly equal, as
         SciPy. R isSymmetric() and MATLAB issymmetric, bandwidth.
 
-        Batch 29 (SymPy's kinds of matrix): "positive definite", "positive semidefinite", "negative definite",
+        SymPy's kinds of matrix: "positive definite", "positive semidefinite", "negative definite",
         "negative semidefinite" and "mixed signs" (indefinite: the signs that x times grid times x can take) come from
         the eigenvalues of the symmetric part of the grid ((grid + its transpose) / 2, as SymPy defines them; SciPy
         linalg.eigvalsh), and an eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0
@@ -290,6 +290,7 @@ class MatrixWords:
         linalg.orthogonal_procrustes (from the singular value decomposition), as R vegan::procrustes and MATLAB
         procrustes without the scaling. table.find_correlation_between_profiles compares two tables this way.
         Nothing changes in the grid.
+        other_grid= is the other grid, the first thing in the brackets.
         """
         from scipy import linalg
 
@@ -318,10 +319,10 @@ class MatrixWords:
 
         Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the
         two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the
-        angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=; its old
-        spelling in_radians=True stopped working in version 0.4.0), one for each column of the grid with
-        fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
+        angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=), one
+        for each column of the grid with fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
         (its biggest angle). Nothing changes in the grid.
+        other_grid= is the other grid, the first thing in the brackets.
         """
         from scipy import linalg
 
@@ -344,6 +345,9 @@ class MatrixWords:
         print(f"{amount(len(angles), 'angle')} between the directions of the two grids' columns, biggest first, in "
               f"{unit}: " + ", ".join(f"{v:.6g}" for v in shown[:8]) + (" ..." if len(shown) > 8 else "")
               + " (SciPy linalg.subspace_angles).")
+        if max(mine.shape[0] / mine.shape[1], theirs.shape[0] / theirs.shape[1]) < 1:
+            print(f"Note: the columns are the directions, and here each has {amount(mine.shape[0])}. If your "
+                  "directions are the rows, turn both grids first with grid.swap_rows_and_columns().")
         return Numbers(np.asarray(shown, dtype=float))
 
 

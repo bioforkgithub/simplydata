@@ -190,7 +190,7 @@ def _pettitt_rows(one, column, raw, groups):
     if len(where) > 1:
         print(f"  Pettitt's statistic is as large {_list_words(where)}; the first is shown.")
     if p < 0.5:  # Pettitt's approximation is good up to 0.5 (Pettitt 1979)
-        print("  " + _p_sentence(p, if_none="there were truly no change in level", this="a split this clear",
+        print("  " + _p_sentence(p, if_none="there were truly no change in level", this="a split this clear or clearer",
                                  not_shown=None))
     else:  # above 0.5 the approximation is rough, and trend stops it at 1: no number is given as if it were exact
         print("  Pettitt's p-value is 0.5 or more here. Above 0.5 his formula is only a rough guide, so the "
@@ -260,8 +260,10 @@ class ForecastWords:
         by AIC); order=(1, 0, 1) fits VARMAX (past values and past errors; the middle number must be 0);
         wander_together=True fits the error-correction model (statsmodels VECM) for columns that wander together,
         with the number of links chosen by statsmodels select_coint_rank; show="what helps predict" gives the Granger
-        tests (statsmodels grangercausalitytests): does the past of one column help predict another? One row per
-        column and step, with "column" first.
+        tests (statsmodels grangercausalitytests): does the past of one column help predict another? They need columns
+        that are steady over
+        time (table.check_steady_over_time(...)): two columns that wander can seem to help each other when they have
+        nothing to do with each other. One row per column and step, with "column" first.
         """
         step_name = "forecast"
         example = 'table.forecast("visitors", sorted_by="month", repeats_every="year")'
@@ -532,8 +534,9 @@ class ForecastWords:
         standard deviation 1 and changepoint itself does not scale) or "average and spread"
         (R cpt.meanvar: the spread may jump too). The search is PELT; penalty= "mbic" (the default, as
         R), "bic", "aic" or "hannan-quinn" sets how big a jump must be to count (a smaller penalty, such
-        as "aic", finds more points). The readings are taken in order; they need no empty cells. Runs
-        in R itself (simplydata[r]).
+        as "aic", finds more points). The readings are taken in order, with no empty cells. The
+        method takes them as independent of each other: when each reading is like the one before, it finds too many
+        points. Runs in R itself (simplydata[r]).
         based_on="ranks" runs Pettitt's test instead (R trend::pettitt.test()): the one most likely change in level,
         found from the ranks of the readings (a Mann-Whitney statistic at every split), with a p-value. It finds one
         change only, and its p-value is an approximation, good below 0.5; the two pieces come back with the

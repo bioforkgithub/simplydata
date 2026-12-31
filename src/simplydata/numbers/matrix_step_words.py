@@ -47,7 +47,7 @@ def _tiny_pivots(values, matrix) -> None:
 
 
 class GridWords29:
-    """The batch 29 words of a grid of numbers."""
+    """The matrix steps of a grid of numbers."""
 
     @friendly
     def find_staircase_form(self, reduced=False, together_with=None):
@@ -126,8 +126,8 @@ class GridWords29:
 
         name= "swap" (rows=[0, 1]: the first two rows change places), "multiply" (row=1, by=0.5: every number of the
         row times a number other than 0), "add" (row=2, times=-2, of_row=0: row 2 becomes row 2 plus -2 times row 0)
-        or "reorder" (order=[2, 0, 1]: the rows in a new order, every row once). Rows count from 0, as in Python. These are the steps of Gaussian
-        elimination, done one at a time as on paper; find_staircase_form does them all. Rows count from 0. NumPy
+        or "reorder" (order=[2, 0, 1]: the rows in a new order, every row once). Rows count from 0, as in Python.
+        These are the steps of Gaussian elimination, done one at a time as on paper; find_staircase_form does them all. NumPy
         take, multiply and add; on an exact grid (sdata.number_grid(..., exactly=True)) SymPy elementary_row_op and
         permute_rows, where by= and times= may be fractions in quotes ("1/3"). The grid changes; undo with
         grid.undo(). As NumPy A[[0, 1]] = A[[1, 0]].
@@ -163,7 +163,7 @@ class GridWords29:
         minor_submatrix, charpoly, rowspace, left_eigenvects, normalized and jacobian, on the numbers as exact
         fractions (NumPy and SciPy have none of them), for grids up to 12 x 12 (6 x 6 for left eigenvectors); the
         exact answer is printed, a grid or a number comes back in decimals. Nothing changes in the grid. Also on an
-        exact grid, where every answer stays exact. As R pracma::adjoint, MATLAB adjoint, charpoly.
+        exact grid, where every answer stays exact. As MATLAB adjoint, charpoly.
         """
         from .._formula import EXACTLY_HINT, Formula, _result_rows, float_of
         from .._matrix_steps import decimals

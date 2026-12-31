@@ -154,7 +154,8 @@ ENTRIES = [
                     "Khandakar 2008).",
         also="simplydata also prints the order chosen (and both orders with a season), says the intervals are a "
              "little too narrow because the order was chosen from the data, refuses seasonal_order= with "
-             "order=\"automatic\", and checks the leftover errors (Ljung-Box).",
+             "order=\"automatic\", and checks the leftover errors (Ljung-Box). The usual method, exponential "
+             "smoothing, is shown at numbers.forecast().",
     ),
     # ------------------------------------------------------------------ G03: q-values and local FDR
     Entry(

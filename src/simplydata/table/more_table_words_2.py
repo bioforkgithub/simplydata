@@ -237,7 +237,7 @@ class MoreTableWords2:
         table.round_dates_in("date", down_to="month")
         Every date becomes the first day of its month, ready to count or sum month by month.
           down_to="week"     back to the Monday of the week
-          up_to="day"        forward to the next midnight (a time already on the hour stays)
+          up_to="day"        forward to the next midnight (a time that is midnight already stays)
           to_the="hour"      to the nearest hour; a time exactly half way goes up (10:30 becomes 11:00)
           to_the="15 minutes" to the nearest quarter of an hour
         The units are "second", "minute", "hour", "day", "week", "month" and "year", or a number of
@@ -393,7 +393,8 @@ class MoreTableWords2:
         table = sdata.get_example("weather")
         table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
         table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")
-        The values change in place (table.undo() takes them back), and the sentence shows one value before and after.
+        Temperatures need nothing more; lengths, speeds and the other units need simplydata[exact]. The values
+        change in place (table.undo() takes them back), and the sentence shows one value before and after.
         Temperatures (celsius, fahrenheit, kelvin, rankine; also C, F, K, degC, degF, in any letter case) by SciPy
         scipy.constants.convert_temperature: these are readings, so the zero point moves too (x 1.8 + 32); a column
         of temperature differences, such as a rise of 2 celsius, is multiplied by 1.8 instead
@@ -409,6 +410,7 @@ class MoreTableWords2:
         Other names: convert units, set_units, convert_temperature.
         """
         from .. import _unit_change
+        from ..numbers._base import stop_if_too_big
 
         step = "change_unit_in"
         example = _example(f'table.{step}("temperature", to="fahrenheit", recorded_in="celsius")', "weather")
@@ -417,6 +419,7 @@ class MoreTableWords2:
         self._need_columns(column)
         dtype = self._frame.schema[column]
         if not dtype.is_numeric() or dtype == nw.Boolean:
+            stop_if_too_big(column, self._frame[column].to_list())
             raise SimplydataError(f'.{step}() changes numbers, and "{column}" holds no numbers.' + example)
         if to is None or recorded_in is None:
             raise SimplydataError(f".{step}() needs to= (the unit the numbers should be in) and recorded_in= (the "
@@ -442,6 +445,7 @@ class MoreTableWords2:
         Each new column is True in the rows that hold that value. Models and some charts need this
         form ("dummy" or "one-hot" columns). separator= is for cells that hold several values, such as
         "sul1;tetM": each value gets its own column, True where the cell names it:
+          table = sdata.table({"sample": ["N1", "N2"], "genes": ["sul1;tetM", "sul1"]})
           table.spread_into_yes_no_columns("genes", separator=";")
         The new columns come at the end, A to Z; the column itself stays. Empty cells get a column of
         their own, "fruit: (empty)", on pandas and Polars alike (pandas would call it "fruit: nan",

@@ -16,24 +16,27 @@ import simplydata as sdata
 
 
 # ---- Step 1: Read the practice table
-# This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants
+# This reads the practice table meadow: 30 made-up plots in three fields, with the count of 10 kinds of plants
 # in each plot.
-# statsmodels job: reading a table from a file (here, a file that comes with simplydata).
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
 table = sdata.get_example("meadow")
 table.show_first_rows(3)
 
 # ---- Step 2: Add principal components
-# Ten plant counts are many columns to look at. Two principal components hold most of their spread in two new
-# columns, PC1 and PC2.
+# Ten plant counts are many columns to look at. The first two principal components put a little less than half
+# of their spread (45.1 %) into two new columns, PC1 and PC2.
 # statsmodels job: principal component analysis (PCA).
 plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
 table.add_principal_components(columns=plants, how_many=2)
 table.show_first_rows(3)
 
 # ---- Step 3: How much each component holds
-# This gives one row for each component: the share of the spread it holds, and the weight of each plant.
+# This gives one row for each component, with the share of the spread it holds. The full answer also has the
+# weight of each plant.
 # statsmodels job: principal component analysis (PCA).
-table.find_principal_components_of(columns=plants)
+parts = table.find_principal_components_of(columns=plants)
+parts.keep_columns("component", "spread explained (%)", "cumulative (%)")
+parts.show()
 
 # ---- Step 4: How many do I need
 # Before a study: how many in each group are needed to find a medium difference (an effect size of 0.5)?

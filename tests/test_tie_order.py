@@ -147,6 +147,17 @@ def test_count_each_combinations_ties_follow_pandas_value_counts(fast):
     assert [r[1] for r in rows] == [i[1] for i in expected.index]
 
 
+def test_count_each_in_many_groups_orders_ties_as_its_own_engine():
+    draw = np.random.default_rng(0)
+    data = pd.DataFrame({"g": draw.integers(0, 200, 400), "v": draw.choice([f"p{i:02d}" for i in range(40)], 400)})
+    normal, fast = (make_table(data, fast=f).count_each("v", for_each_group_in="g").as_pandas() for f in (False, True))
+    parent = data.groupby("g")["v"].value_counts().reset_index()
+    assert normal.values.tolist() == parent.values.tolist()  # pandas, whatever its order inside a tie
+    first = data.drop_duplicates().reset_index().merge(parent, on=["g", "v"])
+    first = first.sort_values(["g", "count", "index"], ascending=[True, False, True])[["g", "v", "count"]]
+    assert fast.values.tolist() == first.values.tolist()  # Polars: equal counts in the order they first appear
+
+
 def test_count_each_fast_engine_stays_polars(monkeypatch):
     def no_pandas(*args, **kwargs):
         raise AssertionError("the fast engine went through pandas")
