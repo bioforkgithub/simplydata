@@ -238,6 +238,8 @@ def _twelve_people(engine):
     ("group", "ordered groups", {"in_order": ["u", "v", "w"]}), ("group", "groups", {}),
     ("counts", "counts with many zeros", {}), ("counts", "counts in two steps", {})])
 def test_the_note_on_repeated_rows_names_only_options_this_outcome_takes(engine, column, outcome, more, capsys):
+    from simplydata._r import RMissing
+
     given = {**more, **({"outcome": outcome} if outcome else {})}
     if outcome in ("shares", "counts with many zeros", "counts in two steps", "yes or no (overdispersed)"):
         pytest.importorskip("rpy2")
@@ -247,6 +249,8 @@ def test_the_note_on_repeated_rows_names_only_options_this_outcome_takes(engine,
     for option in ("matched_by", "grouped_by"):
         try:
             _twelve_people(engine).explain(column, using=["x"], **given, **{option: "patient_id"})
+            works = True
+        except RMissing:  # the option is taken, and only R is missing on this computer
             works = True
         except SimplydataError:
             works = False
