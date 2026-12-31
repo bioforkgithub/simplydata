@@ -25,6 +25,9 @@ import re
 
 import narwhals as nw
 
+# explain() and compare_models() take matched_by= and grouped_by= for these outcomes only
+OUTCOMES_OF = {"matched_by": ("yes or no", "counts", "groups"), "grouped_by": ("numbers", "yes or no", "counts")}
+
 # words whose rows are taken as independent observations (tests, intervals, models)
 WORDS = frozenset({
     "compare_average_to", "compare_averages_of", "compare_spreads_of", "compare_counts_of", "compare_counts_to",
@@ -118,6 +121,10 @@ def repeated_rows_note(frame, word: str, params, args, kwargs) -> str:
     times = (f"each value appears {counts[0]} times" if min(counts) == max(counts)
              else f"values appear up to {max(counts)} times")
     ways = [f"{o}=" for o in ("matched_by", "grouped_by") if o in params]
+    if "outcome" in params:
+        given = dict(zip([p for p in params if p != "self"], args)) | kwargs
+        outcome = given.get("outcome", "numbers")
+        ways = [w for w in ways if outcome in OUTCOMES_OF[w[:-1]]]
     if word.startswith("compare_"):
         ways.append("compare_matched_columns")
     ways.append("one row per person (see lesson 14)")

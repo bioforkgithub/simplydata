@@ -306,6 +306,9 @@ def time_points(step, at, option="at_time_points"):
     if not points or not all(_is_number(p) for p in points):
         raise SimplydataError(f"{option}= needs numbers on the time= clock, for example {option}=[365, 730].")
     values = np.asarray(points, dtype=float)
+    if not np.isfinite(values).all():
+        raise SimplydataError(f"{option}= has a time that is not a number of the time= clock (infinite or empty). Give the "
+                              f"last time you want to read, for example {option}=[365, 730].")
     if (values < 0).any():
         raise SimplydataError(f"{option}= has a time below 0; times start at 0.")
     if len(set(values.tolist())) < len(values):
@@ -843,7 +846,7 @@ class SurvivalWords:
                 end = "end" if math.isnan(ends[i]) else _whole(ends[i])
                 print(f"    {_whole(start)} to {end}: {int(lt['nsubs'][i])} at the start, {int(lt['nlost'][i])} lost, "
                       f"{int(lt['nevent'][i])} with the event; effective at risk {_num(lt['nrisk'][i])}; survival at "
-                      f"the start {_num(lt['surv'][i])}.")
+                      f"the start {'not known' if math.isnan(lt['surv'][i]) else _num(lt['surv'][i])}.")
             out["interval start"] += [float(p) for p in points]
             out["interval end"] += [float(v) for v in ends]
             for c, key in (("at start", "nsubs"), ("lost", "nlost"), ("events", "nevent")):
@@ -1430,8 +1433,8 @@ class SurvivalWords:
                                   "Cox model (leave distribution= out).")
         fit = survival_regression(times, events, x, dist)
         print(self._event_sentence(event, yes, events, time))
-        print(f"Time ratios ({dist} accelerated failure time model) from {len(times)} rows with {int(events.sum())} "
-              "events: above 1, the time until the event is longer; below 1, shorter:")
+        print(f"Time ratios ({dist} accelerated failure time model) from {len(times)} rows with "
+              f"{counted(int(events.sum()), 'event')}: above 1, the time until the event is longer; below 1, shorter:")
         rows = []
         for i, (column, level, base) in enumerate(names):
             what = f'each 1 more "{column}"' if level is None else f'"{column}" {level} vs {base}'
@@ -1454,6 +1457,11 @@ class SurvivalWords:
         print("Note: a Cox model (leave distribution= out) gives hazard ratios instead, without choosing a "
               "distribution.")
         _group_without_event(x, names, events)
+        had, sought = int(events.sum()), x.shape[1] + (1 if dist == "exponential" else 2)  # effects, level and shape
+        if had <= sought:
+            print(f"Note: {counted(had, 'event')} for {sought} numbers to work out (the starting level, the effects"
+                  f"{'' if dist == 'exponential' else ' and the shape'}): so small a table cannot carry a p-value or an "
+                  "interval, however small the p-value above is. Collect more rows before you conclude anything.")
         if not fit["converged"]:
             print("Note: survreg did not settle; treat the numbers with care.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)

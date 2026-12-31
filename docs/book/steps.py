@@ -147,7 +147,7 @@ CHAPTERS = {
         "Its 3 programs help before the data: how many people a study needs and how to lay out an experiment; and "
         "after, when the data come from a survey with weights and strata."),
     "r_ecology": (
-        "Its 3 programs look at many counts at once, such as resistance genes in water samples: diversity, log "
+        "Its 3 programs look at many counts at once, such as resistance genes in samples: diversity, log "
         "ratios, maps of samples, and tests of whether groups differ in make-up."),
     "r_places_extremes": (
         "Its 2 programs look at extremes, such as the 100-year sea level, and at places and directions: are nearby "
@@ -4652,9 +4652,9 @@ STEPS = {
     # ---------------------------------------------------------------- 11.1 Pairs and effect sizes
     "doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize": Step(
         "How big is the difference, with an interval",
-        "A p-value says how often a difference this big would turn up if the wards were truly alike, not how big the "
-        "difference is. Next to the test, R adds Hedges' g: the difference between the two wards in standard "
-        "deviations, with its 95 % interval.",
+        "A p-value says how often a difference this big or bigger would turn up if the wards were truly "
+        "alike, not how big the difference is. Next to the test, R adds Hedges' g: the difference between the two "
+        "wards in standard deviations, with its 95 % interval.",
         "effect sizes with their intervals (hedges_g, omega_squared, cramers_v).",
         'table.compare_averages_of("crp", for_each_group_in="ward")',
         who="R (effectsize)"),

@@ -190,7 +190,7 @@ def _pettitt_rows(one, column, raw, groups):
     if len(where) > 1:
         print(f"  Pettitt's statistic is as large {_list_words(where)}; the first is shown.")
     if p < 0.5:  # Pettitt's approximation is good up to 0.5 (Pettitt 1979)
-        print("  " + _p_sentence(p, if_none="there were truly no change in level", this="a split this clear",
+        print("  " + _p_sentence(p, if_none="there were truly no change in level", this="a split this clear or clearer",
                                  not_shown=None))
     else:  # above 0.5 the approximation is rough, and trend stops it at 1: no number is given as if it were exact
         print("  Pettitt's p-value is 0.5 or more here. Above 0.5 his formula is only a rough guide, so the "

@@ -6,6 +6,21 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: points of the closing audit (2026-12-31)
+
+- The sentence under `find_likely_values_below_limit_of()` no longer says that the values are for tests.
+- The note on rows that repeat one person names only the options that the outcome of the model takes.
+- A p-value is said to count results this big *or bigger* in every printed sentence, lesson and book text.
+- A rank test with too few rows for an interval says that no limit can be given, not "from at least infinite"; two notes of R that
+  said nothing about the table are left out or repaired.
+- Survival: "not known" instead of nan in a life table where nobody is left; an infinite `at_time_points=` stops with advice; a
+  model with `distribution=` and no more events than numbers to work out says that its p-value means nothing.
+- `say_what_it_shows()` gives the ends of an axis with as many digits as `get_scales_drawn()`.
+- A fast table from a CSV file with a whole number above 9.2e18 can be shown, saved and drawn, up to 1.8e19 as in a normal table;
+  above that it stops with advice at opening.
+- `simplydata[exact]` asks for SymPy below 1.15: its trial version loses an exact curve length that 1.14 gives.
+- A fast table says which text columns of a CSV file hold only numbers with spaces around them, and how to make numbers of them.
+
 ### Fixed: last small points of the checks (2026-12-30)
 
 - Groups that are written the same way (the number 1 and the text "1" in one pandas column) are said once, in the same words,
@@ -117,7 +132,7 @@ Texts only; every number is the same as before.
 
 No default and no number changes; only what is said. Tests: tests/test_method_basis_claims.py, tests/test_s3c2_factors.py.
 
-- The memory limit is 2 GB a word, or less when under 4 GB is free; it was said to be the same on every computer.
+- The memory limit is 2 GB for one word, or less when under 4 GB is free; it was said to be the same on every computer.
 - R is named beside SciPy only where the reliability study compares the two; MATLAB, which it does not run, no longer is.
 - `grid.smooth()` names its default, the moving average of 5 cells with empty edges. `grid.show_first_rows()` and
   `show_last_rows()` name `how_many=`, not the old `rows=`; `table.make_map_of()` names `smoothness=`, not `outside=`.

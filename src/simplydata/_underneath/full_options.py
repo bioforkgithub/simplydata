@@ -541,9 +541,9 @@ ENTRIES = [
             table.turn_into_numbers("dose", show_problems=True)
         """,
         compare="none",
-        note="simplydata's own look before a step: the filled cells that turn_into_numbers would make empty (what "
-             "pandas str.isnumeric() or to_numeric(errors=\"coerce\").isna() find), named with their rows; the table "
-             "does not change.",
+        note="simplydata's own look before a step: the filled cells that turn_into_numbers would make empty, named "
+             "with their rows; the table does not change. pandas to_numeric(errors=\"coerce\").isna() finds such cells too, "
+             "but also counts 1,200 and 12,5 among them, which turn_into_numbers reads.",
     ),
     # ---------------------------------------------------------------- seaborn.objects: Path, Shift, Dash
     Entry(

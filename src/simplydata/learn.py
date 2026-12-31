@@ -5357,7 +5357,7 @@ LESSONS = [
                  "Keep the maths marks: one row per child."),
                 ('table.compare_spreads_of("marks", for_each_group_in="class")',
                  "Are the maths marks of one class more spread out? The data cannot tell: differences in "
-                 "spread this big would turn up in about 61 of 100 studies even if the spreads were the "
+                 "spread this big or bigger would turn up in about 61 of 100 studies even if the spreads were the "
                  "same (p = 0.61)."),
                 ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")',
                  "Tukey's test compares every pair at once: no pair is clearly different (A and C: "
@@ -5365,10 +5365,10 @@ LESSONS = [
                 ('school = sdata.table(sdata.get_example("school"))', "A table of pupils."),
                 ('school.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})',
                  "Did 60 % eat breakfast, as a survey said? 115 of 180 is 63.9 %. If 60 % were true, a difference "
-                 "this big would turn up in about 29 of 100 studies (p = 0.29), so the data cannot tell it from "
-                 "60 %."),
+                 "this big or bigger would turn up in about 29 of 100 studies (p = 0.29), so the data cannot tell "
+                 "it from 60 %."),
                 ('school.compare_percent_to("passed", value="yes", percent=50)',
-                 "Did half the pupils pass? 43.3 % did; if truly half passed, a difference this big would "
+                 "Did half the pupils pass? 43.3 % did; if truly half passed, a difference this big or bigger would "
                  "turn up in about 9 of 100 studies (p = 0.086), so the data cannot tell."),
             ]),
             ("When the same people are measured three times, compare the measurements within each person.", [
@@ -5386,7 +5386,7 @@ LESSONS = [
                  "One row per child, one column per subject."),
                 ('marks.compare_matched_columns("Maths", "Science", "English")',
                  "Do the subjects differ? Each child is compared with itself (Friedman): the median mark is "
-                 "64.5, 70 and 62, and differences this big would turn up in about 6 of 100 studies "
+                 "64.5, 70 and 62, and differences this big or bigger would turn up in about 6 of 100 studies "
                  "(p = 0.056), so the data cannot tell. A Kruskal-Wallis test of the subjects would treat "
                  "the three marks of one child as marks of three different children."),
             ]),
@@ -5453,7 +5453,8 @@ LESSONS = [
              "Yes. The same 12 months were measured in each city, so the cities are compared within each month: "
              "matched_by=\"month\". On average Sunnyvale is 6.88 degrees warmer than Rainbridge and 15.9 warmer than "
              "Frostby, and Rainbridge is 9.06 warmer than Frostby. If two cities truly did not differ, a difference "
-             "this big would turn up in fewer than 1 in 10,000 studies (Holm-adjusted p < 0.0001 for each pair)."),
+             "this big or bigger would turn up in fewer than 1 in 10,000 studies (Holm-adjusted p < 0.0001 for each "
+             "pair)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("growth"))
@@ -5592,8 +5593,8 @@ LESSONS = [
                 table.compare_matched_columns("Sunnyvale", "Rainbridge", "Frostby")"""),
              "Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale "
              "(26). The same 12 months were measured in each city, so the months are matched: one column for each "
-             "city, then compare_matched_columns. If the cities truly had the same rain, differences this big would "
-             "turn up in fewer than 1 in 10,000 studies (chi-square = 20.7, p < 0.0001)."),
+             "city, then compare_matched_columns. If the cities truly had the same rain, differences this big or "
+             "bigger would turn up in fewer than 1 in 10,000 studies (chi-square = 20.7, p < 0.0001)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
@@ -5854,7 +5855,7 @@ LESSONS = [
                 plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
                 table.compare_profiles_of(columns=plants, for_each_group_in="field")"""),
              "The fields explain 12 % of the differences, much less than grazing (25 %); a difference "
-             "this big would turn up in about 5 of 100 studies even if the fields had the same make-up "
+             "this big or bigger would turn up in about 5 of 100 studies even if the fields had the same make-up "
              "(p = 0.053). The spread check finds no sign of a difference in spread (p = 0.53)."),
             (_sx("""\
                 import simplydata as sdata
@@ -5900,7 +5901,7 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("trial"))', "The trial table."),
                 ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")',
                  "The log-rank test compares the whole curves: here the data cannot tell (p = 0.22; "
-                 "differences this big would turn up in about 22 of 100 studies with truly alike groups)."),
+                 "differences this big or bigger would turn up in about 22 of 100 studies with truly alike groups)."),
                 ('table.explain_survival(time="days", event="died", using=["treatment", "age"])',
                  "A Cox model: each year of age raises the risk of dying at any moment by about 5 % "
                  "(hazard ratio 1.05), with the treatment held fixed."),
@@ -7311,8 +7312,8 @@ LESSONS = [
                                                  competing_with="discharged")
                 table.compare_survival(time="time", event="event", value="first_esbl", competing_with="discharged",
                                        for_each_group_in="ward")"""),
-             "competing_with=. Gray's test: chi-square 8.10, p = 0.004; differences this big would turn up in about "
-             "4 of 1000 studies if the wards truly had the same chance of ESBL."),
+             "competing_with=. Gray's test: chi-square 8.10, p = 0.004; differences this big or bigger would turn up in "
+             "about 4 of 1000 studies if the wards truly had the same chance of ESBL."),
         ],
         words=["table.add_time_and_event_columns", "table.find_rate_of", "table.find_survival_over_time",
                "table.explain_survival", "table.find_risk_over_time", "draw_risk_curves", "table.compare_survival"],

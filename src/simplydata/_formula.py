@@ -1837,7 +1837,9 @@ class Formula(_AlgebraWords, _CalculusWords):
         values at once (a list or numbers) give numbers back: formula.find_value_at(x=sdata.number_list(0, to=3,
         how_many=50)). One value: SymPy subs and evalf; many: SymPy lambdify with NumPy and SciPy. An empty value
         (NaN) gives an empty answer, as in a list. lgamma(x) is the log of the size of gamma(x) (SciPy gammaln, as R
-        lgamma), for one value and for many.
+        lgamma), for one value and for many. Where two nearly equal numbers are taken from each other, a list keeps
+        fewer digits than one value: (1 - cos(x))/x**2 at 1e-9 is 0.5 for x=1e-9 and 0 in a list, so give such a
+        place as one value.
         """
         sp = need_sympy("formula.find_value_at()")
         letters = self._values_for("find_value_at", values, "find_value_at(x=2)")

@@ -220,10 +220,10 @@ def own_summary(obj, by_running, over=None, in_each=None, show=None):
     lines = moved.reshape(moved.shape[:values.ndim - len(axes)] + (-1,))
     result = np.apply_along_axis(one_number, -1, lines)
     names = obj._direction_names()
-    along = " and ".join(names[a] for a in axes)
+    kept = " and ".join(name for place, name in enumerate(names) if place not in axes)
     call = (f"np.apply_along_axis({label}, {axes[0]}, {name})" if len(axes) == 1 else
             f"np.apply_along_axis({label}, -1, np.moveaxis({name}, {tuple(axes)}, ...).reshape(..., -1))")
-    print(f"{label} of each line along {along}: {amount(result.size, 'number')}.{said_empty} NumPy: {call}")
+    print(f"{label} of each {kept}: {amount(result.size, 'number')}.{said_empty} NumPy: {call}")
     return obj._after_reducing(result, axes)
 
 

@@ -466,7 +466,7 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
         print(f"The risk difference ({first} minus {second}) is {_num(diff * 100)} percentage points; the 90 % "
               f"interval, {_num(lo90)} to {_num(hi90)}, {inside} {span}, {answer}.")
         print(_p_sentence(p, f"the difference were truly outside {span} percentage points",
-                          "a difference this far inside the margin", "that they differ by more than the margin"))
+                          "a difference this far inside the margin or further", "that they differ by more than the margin"))
         print(f"Method: two one-sided tests (TOST, Wald z-tests of two percents, statsmodels tost_proportions_2indep), "
               f"as R TOSTER::twoprop_test(alternative = \"equivalence\"); the larger p counts ({_p_shown(p_low)} against "
               f"{low:g}, {_p_shown(p_high)} against {high:g}). The 90 % interval goes with the two 5 % tests.")
@@ -494,7 +494,7 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
     print(f"The risk difference ({first} minus {second}) is {_num(diff * 100)} percentage points; the one-sided 95 % "
           f"interval is {ends}, {answer}.")
     print(_p_sentence(p, f"the risk in {named} were truly {worse} than in {other} by {amount} points or more",
-                      "a difference this far from that", f"that it is {worse} by more than {amount} points"))
+                      "a difference this far from that or further", f"that it is {worse} by more than {amount} points"))
     print("Method: one one-sided Wald z-test against the margin (non-inferiority, statsmodels test_proportions_2indep),"
           " as R TOSTER::twoprop_test(); one-sided, which must be chosen before seeing the data.")
     return [{"measure": "risk difference (percentage points), non-inferiority", "group": group, "against": against,
@@ -661,7 +661,7 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
                   "the data cannot tell": f"so the data cannot tell whether the rates are the same within {span}"}[verdict]
         shown = "" if math.isnan(ci_low) else f"; the 90 % interval is {_num(ci_low)} to {_num(ci_high)}"
         print(f"The rate ratio ({group} against {against}) is {_num(ratio)}{shown}, {answer}.")
-        print(_p_sentence(p, f"the rate ratio were truly outside {span}", "a ratio this far inside the margin",
+        print(_p_sentence(p, f"the rate ratio were truly outside {span}", "a ratio this far inside the margin or further",
                           "that they differ by more than the margin"))
         print(f"Method: two one-sided exact conditional tests (TOST, statsmodels tost_poisson_2indep), as two R "
               f"poisson.test(r = ) one-sided tests ({_p_shown(p_low)} against {_num(low)}, {_p_shown(p_high)} against "
@@ -686,7 +686,7 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
           + ("" if math.isnan(ci_low) else f"the one-sided 95 % interval is "
              f"{'at least ' + _num(ci_low) if looks_up else 'at most ' + _num(ci_high)}; ")
           + (f"so {claim_words}." if p < 0.05 else f"so the data cannot show that {claim_words}."))
-    print(_p_sentence(p, f"the rate ratio were truly {beyond} {_num(edge)}", "a ratio this far from that",
+    print(_p_sentence(p, f"the rate ratio were truly {beyond} {_num(edge)}", "a ratio this far from that or further",
                       f"that it is {beyond} {_num(edge)}"))
     print(f"Method: one one-sided exact conditional test against the margin (non-inferiority, statsmodels "
           f'test_poisson_2indep), as R poisson.test(r = {_num(edge)}, alternative = "{side}"); one-sided, which must be '

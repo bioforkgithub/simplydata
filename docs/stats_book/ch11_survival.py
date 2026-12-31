@@ -291,7 +291,7 @@ ENTRIES = [
             "So a group with more patients still watched should get more of the deaths. The test works out how "
             "many deaths each group should have had. Then it compares this with how many it really had.",
             "A small gap between seen and expected is what chance gives. A large gap is hard to explain by chance "
-            "alone. The p-value says how often chance alone would give a gap this large.",
+            "alone. The p-value says how often chance alone would give a gap this large or larger.",
         ),
     ),
     Entry(

@@ -90,3 +90,80 @@ def test_the_granger_test_names_its_condition(capsys):
     assert "steady" in said and "check_steady_over_time" in said
     doc = _doc("table.forecast")
     assert "check_steady_over_time" in doc
+
+
+# ---------------------------------------------------------------- points of the closing audit (2026-12-31)
+def test_the_likely_values_below_a_limit_are_not_said_to_be_for_tests(capsys):
+    table = sdata.table({"dose": [1.0, 2.0, 3.0, 5.0, 8.0, 1.5], "low": [True, False, False, False, False, True]})
+    table.find_likely_values_below_limit_of("dose", flagged_in="low")
+    out = capsys.readouterr().out
+    assert "for the average and the spread, not for tests" in out and "spreads and tests" not in out
+    assert "not in a test" in " ".join(inspect.getdoc(sdata.Table.find_likely_values_below_limit_of).split())
+
+
+def test_a_p_value_counts_differences_this_big_or_bigger():
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    texts = [*(root / "src" / "simplydata").rglob("*.py"), *(root / "docs").glob("*.py"), root / "README.md",
+             *(root / "docs" / "book").glob("*.py"), *(root / "docs" / "stats_book").glob("*.py"),
+             root / "docs" / "manual" / "ideas.tex"]
+    bare = re.compile(r"this (big|strong|steep|large|far apart|small|close|clear|high|far from that|far inside the margin|"
+                      r"far above chance|small together) would|, \"((?!at least)[^\"])*this (big|strong|steep|clear|high)\"[,)]")
+    wrong = []
+    for path in texts:
+        text = re.sub(r"\"\s*\n\s*f?\"", "", path.read_text(encoding="utf-8"))
+        wrong += [f"{path.name}: {' '.join(found.group(0).split())[-60:]}" for found in bare.finditer(" ".join(text.split()))]
+    assert not wrong, wrong
+
+
+def test_texts_that_contradicted_another_corrected_text():
+    from pathlib import Path
+
+    assert "as on flat charts" not in _doc("use_log_scale_z") + _box("use_log_scale_z")
+    note = " ".join(next(e.note for e in _underneath.UNDERNEATH.values() if e.word == "table.turn_into_numbers"
+                         and e.option == "show_problems=").split())
+    assert "isnumeric" not in note and "also counts 1,200 and 12,5" in note
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    assert "every default can be changed" not in readme.replace("nearly every default can be changed", "")
+
+
+def test_a_list_may_lose_digits_that_one_value_keeps():
+    formula = sdata.formula("(1 - cos(x))/x**2")
+    assert formula.find_value_at(x=1e-9) == pytest.approx(0.5)
+    assert list(formula.find_value_at(x=[1e-9]).as_numpy()) == [0.0]
+    assert "give such a place as one value" in " ".join(inspect.getdoc(type(formula).find_value_at).split())
+
+
+def test_small_printed_sentences_of_the_closing_audit(capsys):
+    marks = sdata.table({"marks": [98.0, 40.0, 60.0]})
+    marks.check_if_same_as({"marks": [90.0, 40.0, 60.0]})
+    marks.check_if_any_value_in("marks", is_above=90)
+    marks.check_if_all_values_in("marks", is_above=50)
+    out = capsys.readouterr().out
+    assert "98 here, 90 in the other table" in out
+    assert '1 of the 3 values in "marks" meets' in out and '1 of the 3 values in "marks" does not meet' in out
+    grid = sdata.number_grid([[1.0, 2.0], [3.0, 5.0]])
+    grid.find_size()
+
+    def rise(line):
+        return float(line[-1] - line[0])
+
+    grid.find_summary(rise, in_each="row")
+    grid.find_summary(rise, in_each="column")
+    out = capsys.readouterr().out
+    assert "The size of the grid, the Frobenius size: " in out
+    assert "rise of each row: 2 numbers." in out and "rise of each column: 2 numbers." in out
+    numbers = sdata.number_list([1.0, 2.0, 3.0, 6.0])
+    first = float(numbers.take_cosine_transform().as_numpy()[0])
+    assert first == pytest.approx(3.0 * 4**0.5)  # the average level is 3
+    assert "the average level times the square root of how many numbers there are" in capsys.readouterr().out
+
+
+def test_an_axis_is_said_with_the_same_digits_by_both_words(capsys):
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+    chart.set_range_y(27.65, 101.35)
+    assert "from 27.65 to 101.35" in chart.say_what_it_shows()
+    chart.get_scales_drawn()
+    assert "y 27.65 to 101.35" in capsys.readouterr().out

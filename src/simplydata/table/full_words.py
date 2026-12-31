@@ -175,13 +175,15 @@ class FullWords:
                 print(f'Yes: every value {what} meets "{phrase}" ({total} {values}).')
             else:
                 first = index.filter(nw.col("__hits") < nw.col("__counted"))["__row"].item(0)
-                print(f'No: {total - hits} of the {total} {values} {what} do not meet "{phrase}" (the first in row '
+                print(f'No: {total - hits} of the {total} {values} {what} {"does" if total - hits == 1 else "do"} not meet '
+                      f'"{phrase}" (the first in row '
                       f"{first}).")
         else:
             answer = hits > 0
             if answer:
                 first = index.filter(nw.col("__hits") > 0)["__row"].item(0)
-                print(f'Yes: {hits} of the {total} {values} {what} meet "{phrase}" (the first in row {first}).')
+                print(f'Yes: {hits} of the {total} {values} {what} {"meets" if hits == 1 else "meet"} "{phrase}" (the '
+                      f"first in row {first}).")
             else:
                 print(f'No: none of the {total} {values} {what} meets "{phrase}".')
         return bool(answer)

@@ -928,6 +928,16 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
                 pl.all_horizontal(pl.all().is_null()).any()).item():
             if kind != "parquet":
                 fast_table = _offset_times_as_dates(_pandas_names(fast_table), label, options)
+                fast_table, too_big = _big_whole_numbers(fast_table)
+                if too_big is not None and not keep_fast:  # pandas keeps such numbers as Python's own
+                    return _offset_times_as_dates(_read_text(source, kind, label, {**options, "separator": sep}), label,
+                                                  options)
+                if too_big is not None:
+                    raise SimplydataError(
+                        f'"{too_big}" in {label} holds a whole number that a fast table cannot keep (they go up to about '
+                        "1.8e19). Open the file without fast=True, or, when the numbers are names or IDs, keep them as "
+                        f'text: sdata.table("{label}", fast=True, read_as_text=["{too_big}"]).')
+                _spaced_numbers_note(fast_table, label, options)
             return fast_table if keep_fast else fast_table.to_pandas()
         options = {**options, "separator": sep}  # already guessed, and said
 
@@ -986,9 +996,45 @@ def _pandas_names(fast_table):
 
 
 def pl_from(found):
+    from .numbers._base import stop_if_too_big
     from .table._base import _to_polars
 
-    return _to_polars(found)
+    try:
+        return _to_polars(found)
+    except OverflowError:  # pyarrow's words for a whole number that no fast column can hold
+        for name in found.columns:
+            stop_if_too_big(name, found[name], "Open the file without fast=True first. ")
+        raise
+
+
+def _big_whole_numbers(fast_table):
+    """Polars reads whole numbers above 9.2e18 as Int128, which neither pandas, NumPy nor a file can take. Up to 1.8e19
+    they become UInt64, the kind pandas read_csv gives them. Gives the table and the first column that stays too big."""
+    import polars as pl
+
+    for name in [c for c, kind in fast_table.schema.items() if kind == pl.Int128]:
+        cells = fast_table[name]
+        if cells.min() < 0 or cells.max() >= 2**64:
+            return fast_table, name
+        fast_table = fast_table.with_columns(cells.cast(pl.UInt64))
+    return fast_table, None
+
+
+def _spaced_numbers_note(fast_table, label, options) -> None:
+    """Polars keeps " 12 " as text, where pandas read_csv reads a number: name such columns, and the word for them."""
+    import polars as pl
+
+    mark = re.escape(options.get("decimal_mark", "."))
+    number = rf"^\s*[+-]?(\d+({mark}\d*)?|{mark}\d+)([eE][+-]?\d+)?\s*$"
+    keep = options.get("read_as_text", ()) or ()
+    found = [name for name, kind in fast_table.schema.items() if kind == pl.String and name not in keep
+             and fast_table[name].null_count() < fast_table.height and fast_table[name].str.contains(number).all()]
+    if found:
+        names, ask = ", ".join(f'"{n}"' for n in found), f'"{found[0]}"' if len(found) == 1 else "[" + ", ".join(
+            f'"{n}"' for n in found) + "]"
+        print(f"Note: {names} in {label} {'holds' if len(found) == 1 else 'hold'} only numbers, but with spaces around them, so "
+              f"the fast mode reads {'it' if len(found) == 1 else 'them'} as text. To make numbers of "
+              f"{'it' if len(found) == 1 else 'them'}: table.turn_into_numbers({ask}).")
 
 
 def _read_json(source, label, lines=False):

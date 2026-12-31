@@ -578,7 +578,7 @@ shows the same job written in the package underneath, in a grey box that a test 
   group with too few rows.
 - simplydata does not check whether the rows are independent. If the same person, plot or school appears in
   several rows, say so: `matched_by=`, `grouped_by=`, `compare_matched_columns`, or one row per person.
-- Every printout names the method used, and every default can be changed with an option.
+- Every printout names the method used, and nearly every default can be changed with an option.
 - The defaults of each batch were read by an automated review pass when they were designed, and in November 2026
   every entry the table below had then, with its references, was read again by automated review passes told to act
   as hostile statistical referees (AI review, not named human reviewers). Their findings were applied.

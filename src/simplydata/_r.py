@@ -331,6 +331,7 @@ def _say_warnings(messages, source, note_words=None) -> None:
     """Each distinct R warning once, as a plain note: Note from R (vegan::betadisper): ... ; note_words=,
     if given, rewrites each one (such as codes sent to R back into the names in the table)."""
     for message in dict.fromkeys(" ".join(str(m).split()) for m in messages):
+        message = re.sub(r"(?<=\d)(?:TRUE|FALSE)(?=\.?$)", "", message)  # R's own "U[3,3] = 0" ends in a stray FALSE
         message = note_words(message) if note_words else message
         if message:
             print(f"Note from R ({source}): {message if message.endswith('.') else message + '.'}")

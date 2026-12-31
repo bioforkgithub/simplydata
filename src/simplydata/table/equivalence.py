@@ -126,7 +126,7 @@ def say(result, low, high, unit_words, names, method, if_far):
     inside = "lies inside" if low < lo90 and hi90 < high else "does not lie inside"
     first = (f"The difference is {_num(result['difference'])}; the 90 % confidence interval, {_num(lo90)} to "
              f"{_num(hi90)}, {inside} {span}, {answer}.")
-    second = _p_sentence(result["p"], if_far, "a difference this far inside the margin",
+    second = _p_sentence(result["p"], if_far, "a difference this far inside the margin or further",
                          "that they differ by more than the margin")
     third = (f"Method: two one-sided tests (TOST, {method}); the larger of the two p-values counts ("
              f"{_p_shown(result['p_low'])} against {low:g}, {_p_shown(result['p_high'])} against {high:g}). "

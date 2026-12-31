@@ -253,7 +253,7 @@ class LinesMoreWords:
         davies_p = float(np.atleast_1d(out["davies_p"])[0])
         if not bool(np.atleast_1d(out["found"])[0]):
             print(f"R segmented found no bend in the line of \"{y}\" against \"{x}\"; here is the straight line.")
-            print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big",
+            print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big or bigger",
                               "that there is no bend") + " (Davies' test: no bend against at least one)")
             return self.fit_line(x=x, y=y)
         psi = np.atleast_1d(out["psi"]).astype(float)
@@ -283,7 +283,7 @@ class LinesMoreWords:
                                                           for s, lo, hi in zip(slopes, s_low, s_high)) + ".")
         print(f"R squared = {r2:.2f}. The line is continuous: it bends, it does not jump (for a jump at a point you "
               "know, use changes_at=).")
-        print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big",
+        print(_p_sentence(davies_p, "the line truly had no bend", "a change of slope this big or bigger",
                           "that there is no bend") + " (Davies' test: no bend against at least one)")
         print(f"Method: R segmented::segmented(lm({y} ~ {x}), seg.Z = ~ {x}, npsi = {how_many}, control = "
               f"seg.control(seed = {SEGMENTED_SEED})) (the seed fixes segmented's random restarts); the bend's 95 % "
@@ -379,7 +379,7 @@ class LinesMoreWords:
               f"{_num(b[3])} ({_ci(low[3], high[3])}), to {_num(after_slope)} after ({_ci(after_low, after_high)}).")
         print("Level change: " + _p_sentence(p[2], "there were truly no jump", "a jump this big or bigger",
                                              "that there is no jump"))
-        print("Slope change: " + _p_sentence(p[3], "the slope truly stayed the same", "a change of slope this big",
+        print("Slope change: " + _p_sentence(p[3], "the slope truly stayed the same", "a change of slope this big or bigger",
                                              "that the slope stays the same"))
         print(f"Method: least squares (statsmodels OLS, as R lm({y} ~ {x} + after + since)) with two more columns: "
               f"after (0 before {at}, 1 from it on) and since (how far past {at}, 0 before); an interrupted time "
@@ -834,7 +834,7 @@ def dose_response_word(table, x, y, doses_for_effect, of_kind, outcome, out_of, 
                          "standard error": float(rse), "statistic": math.nan, "p-value": float(p),
                          "95 % CI low": float(lo), "95 % CI high": float(hi), "rows": n})
     print("Dose effect: " + _p_sentence(float(arr["no_effect_p"][0]), "the dose truly had no effect",
-                                        "a change with dose this big", "that the dose has no effect")
+                                        "a change with dose this big or bigger", "that the dose has no effect")
           + " (drc::noEffect, a likelihood-ratio test)")
     r_options = (f", weights = {out_of}, type = \"binomial\"" if binomial else "") + \
                 (f", curveid = {for_each}" if for_each else "")

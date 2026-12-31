@@ -1001,7 +1001,7 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
         print(f"The comparisons are ratios: 1 means no difference ({pair_what}).")
     if adjust_key != "none" and n_contrasts > 1:
         print(f"Adjusted p-values allow for making {n_contrasts} comparisons: each says how often a difference this "
-              "big would turn up among all of them if the groups truly did not differ.")
+              "big or bigger would turn up among all of them if the groups truly did not differ.")
     if any(float(p) >= 0.05 for p in out["p"]):
         print("A large p-value does not show that there is no difference, only that the data cannot tell.")
     for i, level in enumerate(out["level"]):

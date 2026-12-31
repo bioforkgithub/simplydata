@@ -727,3 +727,38 @@ def test_a_pooled_cox_model_names_the_group_without_events(needs_r, capsys):
     data.loc[data["g"] == "s", "e"] = 0
     sdata.table(data).explain_survival(**call)
     assert 'Note: there is no event in "g" s' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- points of the closing audit (2026-12-31)
+def test_a_life_table_says_not_known_when_nobody_is_left(engine, needs_r, capsys):
+    table = make_table(pd.DataFrame({"t": [1.0, 2, 3, 4], "e": [1, 1, 1, 1]}), fast=engine == "polars")
+    table.find_survival_over_time(time="t", event="e", test_method="life table", at_time_points=[0, 2, 5, 9])
+    out = capsys.readouterr().out
+    assert "9 to end: 0 at the start" in out and "survival at the start not known." in out
+    assert "nan" not in out
+
+
+@pytest.mark.parametrize("more", [{}, {"test_method": "life table"}])
+def test_an_infinite_time_point_stops_with_advice(engine, more):
+    table = make_table(pd.DataFrame({"t": [1.0, 2, 3, 4], "e": [1, 1, 1, 0]}), fast=engine == "polars")
+    with pytest.raises(SimplydataError, match="infinite or empty.*at_time_points="):
+        table.find_survival_over_time(time="t", event="e", at_time_points=[0, 2, math.inf], **more)
+
+
+def test_a_parametric_model_of_3_rows_says_that_its_p_value_means_nothing(engine, needs_r, capsys):
+    from simplydata.table.survival_r import survival_regression
+
+    t, e, x = [1.0, 2, 4], [1, 1, 0], [1.0, 2, 3]
+    table = make_table(pd.DataFrame({"t": t, "e": e, "x": x}), fast=engine == "polars")
+    result = table.explain_survival(time="t", event="e", using=["x"], distribution="weibull")
+    out = capsys.readouterr().out
+    assert "Note: 2 events for 3 numbers to work out" in out
+    assert "so small a table cannot carry a p-value" in out
+    p = survival_regression(np.array(t), np.array(e, dtype=bool), np.array(x)[:, None], "weibull")["p"][0]
+    assert result.get_row(0)["p-value"] == p < 0.0001  # R's number, unchanged
+
+
+def test_a_parametric_model_with_enough_events_has_no_such_note(engine, needs_r, capsys):
+    trial = make_table(example_frame("trial"), fast=engine == "polars")
+    trial.explain_survival(time="days", event="died", using=["age"], distribution="weibull")
+    assert "so small a table" not in capsys.readouterr().out

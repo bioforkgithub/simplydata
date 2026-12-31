@@ -829,7 +829,7 @@ ENTRIES = [
             "The code reads the yearly flow of the Nile at Aswan from R, 1871 to 1970, in 100 million cubic "
             "metres (100 readings). Pettitt's test finds the most likely change after 1898. The "
             "average flow is 1098 up to 1898, and 850 from 1899 on. U* is 1617. If the level truly never changed, a "
-            "split this clear would turn up in fewer than 1 study in 10,000. Far below 0.5, this "
+            "split this clear or clearer would turn up in fewer than 1 study in 10,000. Far below 0.5, this "
             "approximate p-value is good. Cobb (1978) studied the same drop; a test alone cannot show its cause. "
             "PELT (previous entry) also finds one change, after 1898. As its Method line says, it first scales the "
             "flows by a noise size from neighbour differences. Then the code "
@@ -849,7 +849,7 @@ ENTRIES = [
             "Now cut the pile of cards in two. Say the early years were wetter. Then the early cards hold mostly "
             "high ranks, and the later cards mostly low ones.",
             "Try every place to cut. The cut where the two piles differ most is the best guess for the change.",
-            "Then ask how often pure chance would give a cut this clear. That is the p-value. Only the ranks are "
+            "Then ask how often pure chance would give a cut this clear or clearer. That is the p-value. Only the ranks are "
             "used, so one very wet year cannot pull the answer far.",
             "The test looks for one cut only. A series with two changes needs a search, such as PELT.",
         ),
@@ -887,9 +887,9 @@ ENTRIES = [
         reading=(
             "The code keeps Station B, with 722 readings, nearly one a day. Before 2025-04-01 the nitrate rose by "
             "0.000406 a day (95 % CI 0.000168 to 0.000643). At that date the level changed by -1.57 mg/L (95 % CI "
-            "-1.67 to -1.47). Say there were truly no jump. Then a jump this big would turn up in fewer than 1 study "
+            "-1.67 to -1.47). Say there were truly no jump. Then a jump this big or bigger would turn up in fewer than 1 study "
             "in 10,000 (p < 0.0001). The slope changed by -0.000248 a day, with an interval from -0.000812 to "
-            "0.000317. A change this big would turn up in about 39 of 100 studies if the slope truly stayed the same "
+            "0.000317. A change this big or bigger would turn up in about 39 of 100 studies if the slope truly stayed the same "
             "(p = 0.389). So the data cannot tell whether the slope changed. The model used 453 readings before and "
             "269 after. The correlation of each leftover with the one before is 0.01, near 0, as the intervals "
             "assume. The second part gives the same jump by explain. Fitting the same model to Station A, without "
@@ -1173,7 +1173,7 @@ ENTRIES = [
             "(93). For Hill Gallery the order is the "
             "same, with exponential smoothing at 0.515. The second part asks the entry's question for Harbour Museum "
             "alone. The Diebold-Mariano test compares exponential smoothing with the same season last time: DM = "
-            "-3.29. Say the two methods truly erred equally. Then a gap this big would turn up in about 7 of 1000 "
+            "-3.29. Say the two methods truly erred equally. Then a gap this big or bigger would turn up in about 7 of 1000 "
             "studies (p = 0.007). But the 12 errors are linked, so this p-value is too small, as the printout warns. "
             "Read it as a rough guide. The code keeps that row. In a report, write it like this. \"On the 12 "
             "held-back months, exponential smoothing had the smallest MASE (0.693).\""
@@ -1225,7 +1225,7 @@ ENTRIES = [
             "-0.0295, with a 95 % prediction interval from -1.06 to 0.999. The next vibration is 0.160 (-0.358 to "
             "0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. A "
             "larger rows_back= uses more rows back. The second part asks the Granger question, 3 rows back. The past "
-            "of signal helps predict vibration (p < 0.0001). Say it truly did not help. Then a gain this big would "
+            "of signal helps predict vibration (p < 0.0001). Say it truly did not help. Then a gain this big or bigger would "
             "turn up in fewer than 1 study in 10,000. But the past of vibration also helps predict signal (p < "
             "0.0001). The vibration was made as a later copy of the signal. It cannot cause the signal. It helps "
             "only because it carries the signal's own past. Vibration follows signal by 6 rows (entry 10). So "
@@ -1338,7 +1338,7 @@ ENTRIES = [
             "previous entry, with 2 rows back. In the long run, oxygen moves by -0.448 mg/L for each 1 °C of "
             "temperature. In these data, warmer water goes with less oxygen; that alone does not show a cause. The "
             "bounds test gives F = 90.3. Both of its p-values are below 0.0001. With no long-run link, an F this "
-            "large would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
+            "large or larger would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
             "columns are steady or wander. In a report, write it like this. \"Oxygen and temperature wandered "
             "together (Engle-Granger, p < 0.0001). In the long run, oxygen was 0.448 mg/L lower for each 1 °C "
             "warmer.\""

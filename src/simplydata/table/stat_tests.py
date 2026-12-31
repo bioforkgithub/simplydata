@@ -518,6 +518,8 @@ def _one_sided_sentence(looks_for: str, not_counted: str) -> str:
 
 def _interval_words(low: float, high: float) -> str:
     """"1.2 to 3.4", or for a one-sided interval "at least 1.2" / "at most 3.4"."""
+    if math.isinf(low) and math.isinf(high):  # R wilcox.test(conf.int = TRUE) with 3 rows in each group, or fewer
+        return "minus infinity to infinity (with so few rows no limit can be given)"
     if math.isinf(high) and high > 0:
         return f"at least {_num(low)}"
     if math.isinf(low) and low < 0:
@@ -2790,7 +2792,7 @@ class StatTestWords:
                      f"interval, {ends}, {where if clear else 'does not lie ' + where.split()[1]} {edge:g}, "
                      f"{answer}.",
                      _p_sentence(result["p"], f"{up} were truly {worse} than {other} by {amount} or more",
-                                 "a difference this far from that", f"that {up} is {worse} by more than {amount}"),
+                                 "a difference this far from that or further", f"that {up} is {worse} by more than {amount}"),
                      f"Method: one one-sided test against the margin (non-inferiority, {method}), as R "
                      f"{in_r}; one-sided, which must be chosen before seeing the data."]
             row.update({"test": f"non-inferiority test ({method})", "difference": result["difference"],

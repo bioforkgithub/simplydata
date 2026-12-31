@@ -4,6 +4,7 @@ from other tools (on=, by=, groupby=, hue=, random_state=)."""
 
 import copy
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -215,3 +216,38 @@ def test_subset_is_columns_on_remove_duplicate_rows(marks, capsys):
     marks.remove_duplicate_rows(subset=["name"])
     assert "Note: subset= is columns= in simplydata." in capsys.readouterr().out
     assert marks.count_rows() == 18
+
+
+def _twelve_people(engine):
+    """5 rows for each of 12 people, with a column for every outcome of explain()."""
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=60)
+    frame = pd.DataFrame({
+        "patient_id": np.repeat(np.arange(12), 5), "x": x, "numbers": 2 + x + rng.normal(size=60),
+        "yes_no": np.where(rng.random(60) < 0.5, "yes", "no"), "counts": rng.poisson(2, 60),
+        "hits": rng.binomial(10, 0.5, 60), "tries": 10, "share": rng.uniform(0.05, 0.95, 60), "above_0": np.exp(rng.normal(size=60)),
+        "group": rng.choice(["u", "v", "w"], 60)})
+    return sdata.table(frame, fast=engine == "polars")
+
+
+@pytest.mark.parametrize("engine", ["pandas", "polars"])
+@pytest.mark.parametrize("column, outcome, more", [
+    ("numbers", None, {}), ("numbers", "numbers", {}), ("yes_no", "yes or no", {}), ("counts", "counts", {}),
+    ("hits", "yes or no (overdispersed)", {"out_of": "tries"}), ("counts", "counts (overdispersed)", {}),
+    ("counts", "counts that vary a lot", {}), ("above_0", "positive numbers", {}), ("share", "shares", {}),
+    ("group", "ordered groups", {"in_order": ["u", "v", "w"]}), ("group", "groups", {}),
+    ("counts", "counts with many zeros", {}), ("counts", "counts in two steps", {})])
+def test_the_note_on_repeated_rows_names_only_options_this_outcome_takes(engine, column, outcome, more, capsys):
+    given = {**more, **({"outcome": outcome} if outcome else {})}
+    if outcome in ("shares", "counts with many zeros", "counts in two steps", "yes or no (overdispersed)"):
+        pytest.importorskip("rpy2")
+    _twelve_people(engine).explain(column, using=["x"], **given)
+    note = next(line for line in capsys.readouterr().out.splitlines() if line.startswith('Note: "patient_id" repeats'))
+    assert "one row per person (see lesson 14)" in note
+    for option in ("matched_by", "grouped_by"):
+        try:
+            _twelve_people(engine).explain(column, using=["x"], **given, **{option: "patient_id"})
+            works = True
+        except SimplydataError:
+            works = False
+        assert (f"{option}=" in note) == works, (outcome, option, note)

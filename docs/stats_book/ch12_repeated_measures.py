@@ -51,7 +51,7 @@ ENTRIES = [
         code=("underneath:table.explain grouped_by=",),
         reading=(
             "The first lines give the effects. Each extra hour of study goes with 2.82 more marks (95 % CI 2.39 to "
-            "3.25). Say there were truly no link. Then a slope this steep would turn up in fewer than 1 study in "
+            "3.25). Say there were truly no link. Then a slope this steep or steeper would turn up in fewer than 1 study in "
             "10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools "
             "48.5. So the ICC is 0.386: about 39 % of the leftover differences lies between schools. Pupils of one "
             "school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine "
@@ -119,7 +119,7 @@ ENTRIES = [
             "Pain is a score from 0 to 10. With many steps and 200 patients, averages suit it. It falls from 5.99 at "
             "week 0 to 4.82 at week 4 and 3.98 at "
             "week 8. The test gives F = 225, with 1.97 and 392 degrees of freedom. Say pain "
-            "truly did not change. Then a fall this big would turn up in fewer than 1 study in 10,000. The "
+            "truly did not change. Then a fall this big or bigger would turn up in fewer than 1 study in 10,000. The "
             "generalised eta-squared is 0.177. Mauchly's test gives W = 0.984. A gap from sphericity this big or "
             "bigger would turn up in about 20 studies of 100 if the spread were truly the same. That is no proof, but "
             "nothing argues against sphericity. Epsilon is 0.984: a tiny correction. The second "
@@ -192,7 +192,7 @@ ENTRIES = [
             "the spread were truly the same. With 27 children, the test can miss real problems. "
             "Greenhouse-Geisser's epsilon is 0.867, and Huynh-Feldt's is 0.977. So sphericity fails only a little, "
             "the case for Huynh-Feldt. The average grows from 22.2 mm at age 8 to 26.1 mm at 14. For age, F = 35.3 "
-            "with 2.93 and 73.3 degrees of freedom. If the distance truly did not change, a rise this big would "
+            "with 2.93 and 73.3 degrees of freedom. If the distance truly did not change, a rise this big or bigger would "
             "turn up in fewer than 1 study in 10,000. For sex by age, p = 0.080: the data cannot tell "
             "whether boys and girls grow at a different pace. The last line gives seven "
             "numbers in full; rows count from 0, so row 1 is age. The 1976 formula gives 1.016, above 1: no "
@@ -379,7 +379,7 @@ ENTRIES = [
             "a weak common order. The Friedman test gives a chi-square of 5.78. A gap this big or bigger would turn "
             "up in about 6 studies of 100 if there were truly no difference. That is no proof that the subjects are "
             "alike. The next example uses the pain scores of 200 patients. R prints its note first. In 102 patients, "
-            "two or more weeks have the same score. Tied scores share their ranks. The Quade test gives F = 202. Say pain truly did not change. Then a gap this big would "
+            "two or more weeks have the same score. Tied scores share their ranks. The Quade test gives F = 202. Say pain truly did not change. Then a gap this big or bigger would "
             "turn up in fewer than 1 study in 10,000. Page's test gives the columns from week 8 to week 0. It asks "
             "whether pain rises in that order, so whether it falls over time. A trend this steady would turn up in "
             "fewer than 1 study in 10,000 if there were none. In a report, write it like this. \"Marks did not "
@@ -435,7 +435,7 @@ ENTRIES = [
             "The first three lines come from add_group_column. They count the patients in pain at each week. "
             "There were 187 at week 0, 160 at week 4 and 124 at week 8, out of 200. So fewer patients were in pain "
             "over time. Cochran's Q is 85.6 with 2 degrees of freedom. Say the share in pain truly stayed the same. "
-            "Then a change this big would turn up in fewer than 1 study in 10,000. The last line names the test "
+            "Then a change this big or bigger would turn up in fewer than 1 study in 10,000. The last line names the test "
             "and the value counted as yes. To see which weeks differ, compare pairs of weeks with "
             "table.compare_before_and_after. Then adjust the p-values for the number of pairs (chapter 5). In a "
             "report, write it like this. \"The share of patients in pain fell from 187 of 200 at week 0 to 124 of "
@@ -548,7 +548,7 @@ ENTRIES = [
         code=("underneath:table.explain own_slope_for=",),
         reading=(
             "The first line loads the table from R. Each extra day of the study goes with a reaction time 10.5 "
-            "milliseconds slower (95 % CI 7.44 to 13.5). Say there were truly no change. Then a slope this steep "
+            "milliseconds slower (95 % CI 7.44 to 13.5). Say there were truly no change. Then a slope this steep or steeper "
             "would turn up in fewer than 1 study in 10,000. The average person starts at 251 milliseconds. The "
             "starting levels vary between people with a variance of 612. The variance within people is 655. The "
             "slopes vary with a variance of 35.1. The link between starting level and slope is 0.0656, close to "
@@ -732,7 +732,7 @@ ENTRIES = [
             "weighed up to 12 times. Each extra day goes with 8.72 g more weight. Chicks on diet 3 weighed 36.5 g "
             "more than chicks on diet 1 (95 % CI 17.5 to 55.6). The test of all four diets gives F = 6.28, with 3 "
             "and 46.0 degrees of freedom. A chick keeps its diet in every row. So the test can only learn from the "
-            "50 chicks, not from the 578 rows. Say the diets truly did not differ. Then a gap this big would turn "
+            "50 chicks, not from the 578 rows. Say the diets truly did not differ. Then a gap this big or bigger would turn "
             "up in about 1 study of 1000. The second part uses the pupils "
             "again. It compares the models with and without breakfast. Both "
             "are refitted by maximum likelihood. The AIC falls from 1244 to 1238 with breakfast, by 5.26 (the AICs "
@@ -795,7 +795,7 @@ ENTRIES = [
         reading=(
             "The code fits the model of the previous entry to R's \"ChickWeight\": 50 chicks on 4 diets, 578 rows. "
             "Only the tests change. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 % CI 17.5 to "
-            "55.6). Say the diets truly did not differ. Then a gap this big would turn up in fewer than 1 study in "
+            "55.6). Say the diets truly did not differ. Then a gap this big or bigger would turn up in fewer than 1 study in "
             "1000 (p = 0.0004). The test of all four diets gives F = 6.27, with 3 and 45.5 degrees of freedom. The "
             "previous entry gave F = 6.28, with 3 and 46.0. So with 50 chicks the two methods nearly agree. Diet 2 "
             "gives a gap of 16.2 g (95 % CI -2.85 to 35.3). A gap this big or bigger would turn up in about 9 "
@@ -855,7 +855,7 @@ ENTRIES = [
               'underneath:table.explain grouped_by= with outcome="counts"'),
         reading=(
             "The first model is about passing. Each extra hour multiplies the odds of passing by 1.94 (95 % CI 1.55 "
-            "to 2.42). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in "
+            "to 2.42). Say there were truly no link. Then an effect this big or bigger would turn up in fewer than 1 study in "
             "10,000. The variance between schools is 2.14 on the log-odds scale. The R squared is 0.324 from hours "
             "alone and 0.591 with the schools. So schools matter a lot for passing. The second model is about days "
             "absent. Each extra hour multiplies the expected number of days absent by 0.861 (95 % CI 0.828 to "
@@ -918,7 +918,7 @@ ENTRIES = [
         code=("underneath:table.explain effects=", "underneath:table.add_predicted_column effects="),
         reading=(
             "Each extra hour of study multiplies the odds of passing by 1.64 (95 % CI 1.41 to 1.90). Say there "
-            "were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed "
+            "were truly no link. Then an effect this big or bigger would turn up in fewer than 1 study in 10,000. The mixed "
             "model of entry 14 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as "
             "expected. It averages over schools with high and low starting levels. The method line names the "
             "working correlation, \"exchangeable\". The next line gives it: 0.199 between two pupils of a "
@@ -1057,7 +1057,7 @@ ENTRIES = [
             "by 37.6. Neighbouring days of one person have a correlation of 0.653 (95 % CI 0.434 to 0.799). "
             "Days two steps apart are less alike. The model with AR(1) has an AIC of 1746, against 1794 without "
             "it. The likelihood-ratio test gives chi-square = 50.3 with 1 degree of freedom. If neighbours were "
-            "truly not alike, a gap this big would turn up in fewer than 1 study in 10,000. Take care: each "
+            "truly not alike, a gap this big or bigger would turn up in fewer than 1 study in 10,000. Take care: each "
             "person may also have their own slope (this chapter). A missed slope can look like alike neighbours. "
             "In a report, write: \"A mixed model with AR(1) rows gave a neighbour correlation of 0.653 (95 % CI "
             "0.434 to 0.799).\""

@@ -116,6 +116,13 @@ def _cell(value):
     return value.item() if hasattr(value, "item") else value
 
 
+def _cell_words(value) -> str:
+    """A cell in a sentence: a whole number without ".0" (98, not 98.0), anything else as Python writes it."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
+        return str(int(value))
+    return repr(value)
+
+
 class MoreTableWordsThree:
     # ================================================================== text
     @friendly(others={"width": "to_length", "length": "to_length"})
@@ -383,8 +390,8 @@ class MoreTableWordsThree:
         if cells:
             row, column, this, that = cells[0]
             more = f" ({len(cells)} cells differ; show_differences_from lists them)" if len(cells) > 1 else ""
-            print(f'The tables are not the same: the first difference is in row {row}, column "{column}": {this!r} '
-                  f"here, {that!r} in the other table{more}.")
+            print(f'The tables are not the same: the first difference is in row {row}, column "{column}": {_cell_words(this)} '
+                  f"here, {_cell_words(that)} in the other table{more}.")
             return False
         kinds = [str(c) for c in self._columns if self._frame.schema[c] != there.schema[c]]
         if kinds:

@@ -562,7 +562,8 @@ class NumPySharedWords:
         if not isinstance(kind, str) or kind not in GRID_SIZES:
             raise choice_error("find_size", "kind", kind, list(GRID_SIZES))
         found = float(np.linalg.matrix_norm(values, ord=GRID_SIZES[kind]))
-        print(f"The size of the grid, the {kind}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")
+        said = "Frobenius size" if kind == "frobenius" else kind
+        print(f"The size of the grid, the {said}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")
         return found
 
 

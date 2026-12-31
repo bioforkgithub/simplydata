@@ -110,7 +110,7 @@ ENTRIES = [
         reading=(
             "The table \"ability_tests\" holds nine test scores of 301 made-up pupils. The first test asks whether "
             "x1, x2 and x3 are unlinked. The chi-square is 139 with 3 degrees of freedom. Say the three scores were "
-            "truly unlinked. Then links this strong would turn up in fewer than 1 study in 10,000 (p < 0.0001). So "
+            "truly unlinked. Then links this strong or stronger would turn up in fewer than 1 study in 10,000 (p < 0.0001). So "
             "the links are not all zero. Whether they are strong enough for factor analysis, the correlations "
             "themselves show. The second test splits four "
             "scores into two blocks: x1 with x3, and x2 with x4. It claims the two blocks are unlinked. The "
@@ -303,7 +303,7 @@ ENTRIES = [
         code=("help:table.check_hidden_factors",),
         reading=(
             "The model has three factors: visual, textual and speed. The chi-square is 44.6 with 24 degrees of "
-            "freedom. Say the model were exactly right. Then a gap this big would turn up in about 7 studies of "
+            "freedom. Say the model were exactly right. Then a gap this big or bigger would turn up in about 7 studies of "
             "1000 (p = 0.007). So the model is not exactly right. With 301 rows that is expected. CFI is 0.977 "
             "and TLI 0.965, both above the 0.95 of Hu and Bentler. RMSEA is 0.053, with a 90 % interval from 0.028 "
             "to 0.077. Its upper end is above their 0.06. SRMR is 0.042, below their 0.08. So the fit is good by "
@@ -363,9 +363,9 @@ ENTRIES = [
             "The table \"ability_tests\" holds nine test scores of 301 made-up pupils, one row each. The first set "
             "is the three visual tests, x1 to x3. The second is the three speed tests, x7 to x9. That gives about "
             "50 rows for each column. Pair 1 has a canonical correlation of 0.430. Say the two sets were truly "
-            "unlinked. Then a link this strong would turn up in fewer than 1 study in 10,000 (p < 0.0001). Pair 2 "
+            "unlinked. Then a link this strong or stronger would turn up in fewer than 1 study in 10,000 (p < 0.0001). Pair 2 "
             "has a correlation of 0.0699, and pair 3 of 0.0175. Say these two were truly zero. Then pairs this "
-            "strong would turn up in about 82 of 100 studies (p = 0.819). So the data show one link between the "
+            "strong or stronger would turn up in about 82 of 100 studies (p = 0.819). So the data show one link between the "
             "sets. They cannot tell whether there is a second. simplydata does not give the weights of the columns "
             "yet, so it cannot say which columns carry pair 1. R cancor() gives them. In a report, write it like "
             "this. \"The first canonical correlation between the visual and the speed tests was 0.430 (301 "
@@ -836,7 +836,7 @@ ENTRIES = [
         code=("help:table.compare_profiles_of", 'underneath:table.compare_profiles_of measure="aitchison"'),
         reading=(
             "Grazing explains 24.6 % of the differences between the plots (R squared = 0.246, pseudo-F = 9.14). "
-            "Say grazed and ungrazed plots truly had the same make-up. Then a difference this big would turn up "
+            "Say grazed and ungrazed plots truly had the same make-up. Then a difference this big or bigger would turn up "
             "in at most about 1 of 1000 studies (p = 0.001). That is the smallest p-value 999 shuffles can give. "
             "The spread check gives 0.240 for ungrazed and 0.278 for grazed plots. Its p-value is 0.124, so the "
             "data cannot tell whether the spreads differ. Seeds 2 to 4 moved that p-value by about one hundredth. The groups "
@@ -899,7 +899,7 @@ ENTRIES = [
         reading=(
             "This code uses the meadow plots again. Plants are real amounts, so Bray-Curtis on raw counts suits "
             "them. ANOSIM R is 0.555 for grazed against ungrazed plots. Say the two kinds of plot did not differ. "
-            "Then an R this big would turn up in at most about 1 of 1000 studies (p = 0.001). The spread check is "
+            "Then an R this big or bigger would turn up in at most about 1 of 1000 studies (p = 0.001). The spread check is "
             "the one of the previous entry, with p = 0.124. So the data cannot tell whether the spreads differ. "
             "PERMANOVA gave the same answer in the previous entry. The note about totals comes once for each line of "
             "code; for plants, raw counts are right. SIMPER then lists the plants that add most to the "
@@ -1015,9 +1015,9 @@ ENTRIES = [
         reading=(
             "Temperature and salinity together explain 33.7 % of the differences in make-up, after adjusting. "
             "Before adjusting it is 39.5 %. Say these columns had no link with the make-up. Then a link this "
-            "strong would turn up in at most about 1 of 1000 studies (p = 0.001). Each column is then tested after "
+            "strong or stronger would turn up in at most about 1 of 1000 studies (p = 0.001). Each column is then tested after "
             "the other. Temperature has pseudo-F = 2.59. Say it had no link once salinity is allowed for. Then a "
-            "link this strong would turn up in about 5 of 100 studies (p = 0.046). Salinity has pseudo-F = 1.51 "
+            "link this strong or stronger would turn up in about 5 of 100 studies (p = 0.046). Salinity has pseudo-F = 1.51 "
             "and p = 0.189. So the data cannot tell whether salinity has a link of its own. In these sites, temperature and salinity go together. So most of what they explain, they "
             "explain together. Neither can claim it alone. The Hellinger shares make the read totals of the "
             "samples matter much less. The 24 samples come from four sites, six each. Temperature and salinity "
@@ -1074,7 +1074,7 @@ ENTRIES = [
             "The genes get Aitchison distances (measure=\"aitchison\"), because their read totals differ a lot. "
             "Their zeros are replaced first, as in the PCoA entry. The line about second= says that temperature "
             "and salinity get straight-line distances, after each is put on the same scale. The Mantel r is "
-            "0.483. Say the two sets of differences were unrelated. Then a correlation this big would turn up in "
+            "0.483. Say the two sets of differences were unrelated. Then a correlation this big or bigger would turn up in "
             "at most about 1 of 1000 studies (p = 0.001). So samples that differ in genes also tend to differ in "
             "water. The note says this is about distances, not single genes. The Procrustes correlation is 0.713, "
             "also with p = 0.001. The two maps match fairly well. But the 24 samples come from four sites, and "

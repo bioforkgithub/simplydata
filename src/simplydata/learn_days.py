@@ -610,7 +610,7 @@ UNITS = {
              "sure. Use one value per child, or compare the subjects within each child."),
             ("Which word says which pairs of groups differ?",
              'children.compare_each_pair_of("marks", for_each_group_in="class")'),
-            ('A p-value says how often a difference this big would turn up if there were truly none. '
+            ('A p-value says how often a difference this big or bigger would turn up if there were truly none. '
              'What says "how big is it?"',
              "The effect size: the difference in averages, Cohen's d or Hedges' g, omega-squared."),
             ("Which option gives the rank-based test, for small groups that are not bell-shaped?",
@@ -1329,7 +1329,7 @@ UNITS = {
         task=["Write a results paragraph, a methods paragraph and a figure caption for your project."],
         solutions=[("", 'For example: "Pupils who had breakfast scored on average 3.4 marks more than pupils '
                         "who did not (49.7 against 46.3; n = 115 and 65; 95 % CI of the difference -0.009 "
-                        "to 6.82). With truly no difference, a difference this big would turn up in about 5 of 100 "
+                        "to 6.82). With truly no difference, a difference this big or bigger would turn up in about 5 of 100 "
                         "studies like this one (Welch's t-test, p = 0.051; Hedges' g = 0.31), so this test cannot "
                         "tell. The pupils come from 12 schools, and this simple test does not allow for that. A linear "
                         "mixed model does: with the same hours of study and sleep, pupils who had breakfast scored "

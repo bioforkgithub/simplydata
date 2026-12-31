@@ -799,7 +799,7 @@ def _axis_words(ax, axis):
         return f'{axis}-axis "{name}", with the names ' + ", ".join(labels)  # their order says the direction
     else:
         low, high = sorted(obj.get_view_interval())
-        span = f"from {low:.4g} to {high:.4g}"
+        span = f"from {low:g} to {high:g}"
     scale = {"log": " (log scale)", "symlog": " (log scale through zero)", "logit": " (logit scale)",
              "asinh": " (asinh scale)"}.get(obj.get_scale(), "")
     if obj.get_scale() == "function" and getattr(obj, "simplydata_scale", None):

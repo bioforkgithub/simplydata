@@ -312,7 +312,7 @@ ENTRIES = [
             ax.set(xlabel="hours", ylabel="height", zlabel="marks")''')},
         compare="chart",
         check=("in_3d",),
-        choices=("the numbers on the log axis are written plainly (2, 20, 200, as on flat charts), not as "
+        choices=("the numbers on the log axis are written plainly (2, 20, 200), not as "
                  "\"2 x 10^1\"; matplotlib's own choice of which ticks get a number is kept.",),
         also="Zero or a number below it stops the chart with a plain message. " + LOOK,
     ),

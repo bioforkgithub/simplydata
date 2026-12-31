@@ -194,7 +194,7 @@ class MetaWords:
         if names is not None:
             self._need_columns(names)
         print(f'Combined p-value of {len(p)} studies ("{p_values}"): {_p_shown(combined)} ({stat_name} = {_num(stat)}).')
-        print(_p_sentence(combined, "none of the studies' effects were real", "p-values this small together"))
+        print(_p_sentence(combined, "none of the studies' effects were real", "p-values this small or smaller together"))
         print(f"Method: {title} (SciPy combine_pvalues(method=\"{P_VALUE_METHODS[method][1]}\")"
               + (", weighted by the square root of each study's size" if counts else "")
               + "); it says whether any study shows an effect, not how big it is: combine the estimates with their "

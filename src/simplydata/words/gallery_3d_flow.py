@@ -1771,7 +1771,7 @@ class Gallery56Words:
 
         through_zero=True also shows 0 and numbers below it: the scale is straight close to 0 and a log scale
         further out, on both sides (matplotlib Axes3D.set_zscale "log", or "symlog"). The numbers are written
-        plainly (2, 20, 200), as on flat charts.
+        plainly (2, 20, 200).
         """
         if not isinstance(through_zero, bool):
             raise SimplydataError(f".use_log_scale_z() needs through_zero=True or through_zero=False, not "

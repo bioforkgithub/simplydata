@@ -435,6 +435,6 @@ class DistributionTableWords:
         order = ("in the order of the rows" if substitution else
                  "the values below a limit first, then the measured ones, each part from small to large")
         print(f"The values come back as statsmodels gives them ({order}), not put back into rows: ROS gives likely "
-              "values for the set, for averages, spreads and tests.")
+              "values for the set, for the average and the spread, not for tests.")
         out = nw.from_dict({column: np.asarray(found["final"], dtype=float)}, backend=self._frame.implementation)
         return self._new_table(out)

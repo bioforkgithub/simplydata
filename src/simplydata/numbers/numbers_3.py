@@ -298,7 +298,8 @@ class NumberWords3:
         out = func(x, type=2, norm="ortho")
         if kind == "cosine" and not inverse:
             print(f"The cosine transform of {x.size} numbers (SciPy fft.dct, type 2, orthonormal): number 1 is the "
-                  "average level, the next ones ever faster cosine waves.")
+                  "average level times the square root of how many numbers there are, the next ones ever faster "
+                  "cosine waves.")
             return self._change("cosine transform", out)
         print(f"The {'inverse ' if inverse else ''}{kind} transform of {x.size} numbers (SciPy fft.{func.__name__}, "
               "type 2, orthonormal).")

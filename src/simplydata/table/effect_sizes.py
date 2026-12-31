@@ -74,11 +74,17 @@ def effect_size(kind: str, level=95, with_interval=True, **values) -> dict:
     code = f"es <- as.data.frame({expression}); list(value = es[[{column!r}]], {limits})"
     try:
         found = r_call(code, packages=("effectsize",), what=f"{name} with its {level:g} % interval (R effectsize)",
-                       **values)
+                       note_words=_drop_grouping_note, **values)
     except RMissing:
         return {"value": math.nan, "low": math.nan, "high": math.nan, "note": missing_note(name, level=level)}
     return {"value": float(np.asarray(found["value"])[0]), "low": float(np.asarray(found["low"])[0]),
             "high": float(np.asarray(found["high"])[0]), "note": ""}
+
+
+def _drop_grouping_note(note):
+    """effectsize takes a second list of only 2 different numbers for a possible column of groups; simplydata always
+    gives it the values of the second group, so that note says nothing about the table."""
+    return "" if "If this is a grouping variable" in note else note
 
 
 def interval_only(kind: str, level=95, **values) -> dict:

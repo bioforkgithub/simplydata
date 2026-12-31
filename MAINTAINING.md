@@ -21,10 +21,12 @@ block the network on every run.
 2. Raise the version in `src/simplydata/__init__.py` and add the changes to `CHANGELOG.md` in
    the same pull request. Rebuild the manual, the dictionary and the 30-day guide
    (`python docs/make_manual.py`) so the PDFs match the release.
-3. After the merge, publish a release on GitHub with the tag `vX.Y.Z`.
+3. Check that private vulnerability reporting is on in the repository settings on GitHub: `SECURITY.md` sends people to
+   its **"Report a vulnerability"** button, which is not there while the setting is off.
+4. After the merge, publish a release on GitHub with the tag `vX.Y.Z`.
    `.github/workflows/publish.yml` then builds the package and uploads it to PyPI. It stops before it builds when the tag
    is not the version in `src/simplydata/__init__.py`.
-4. Release on conda-forge at the same time, with the same version. There is no conda-forge
+5. Release on conda-forge at the same time, with the same version. There is no conda-forge
    feedstock yet: the recipe is still in review (conda-forge/staged-recipes pull request
    #35769). Once the feedstock exists, the conda-forge bot will follow PyPI by itself: after
    each PyPI upload it opens a pull request on the feedstock; check that its requirements match

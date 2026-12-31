@@ -930,3 +930,25 @@ def test_groups_of_one_value_each_give_epsilon_squared_without_an_interval(engin
     out = capsys.readouterr().out
     assert "Epsilon-squared = 1" in out and "bootstrap CI" not in out
     assert "Note: no interval for epsilon-squared: inside every group all values are the same" in out
+
+
+# ---------------------------------------------------------------- points of the closing audit (2026-12-31)
+@pytest.mark.parametrize("rows", [2, 3])
+def test_a_rank_interval_without_any_limit_is_said_in_words(engine, rows, needs_r, capsys):
+    table = make({"y": np.arange(1.0, 2 * rows + 1), "g": ["a"] * rows + ["b"] * rows}, engine)
+    result = table.compare_averages_of("y", for_each_group_in="g", test_method="mann-whitney")
+    out = capsys.readouterr().out
+    assert "infinite fit the data" not in out
+    assert "values from minus infinity to infinity (with so few rows no limit can be given) fit the data" in out
+    assert "grouping variable" not in out  # effectsize's note on a column of groups; the table gives it values
+    row = result.get_row(0)
+    assert (row["shift 95 % CI low"], row["shift 95 % CI high"]) == (-math.inf, math.inf)  # R's own answer
+
+
+def test_a_note_from_r_does_not_end_in_a_stray_false(capsys):
+    from simplydata._r import _say_warnings
+
+    _say_warnings(["Lapack routine dgesv: system is exactly singular: U[3,3] = 0FALSE", "x is FALSE"], "survival")
+    out = capsys.readouterr().out
+    assert "U[3,3] = 0.\n" in out and "0FALSE" not in out
+    assert "x is FALSE." in out
