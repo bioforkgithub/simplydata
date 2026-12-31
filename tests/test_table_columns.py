@@ -602,9 +602,11 @@ def test_rows_of_numbers_and_text_do_not_go_under_each_other(engine):  # S12
 def test_totals_and_formulas_past_the_biggest_whole_number_are_said(engine, capsys):  # S8
     table = build({"n": [2**62, 2**62, 1], "g": ["a", "a", "b"]}, engine)
     table.find_total_of("n", for_each_group_in="g")
-    assert '1 value of "total of n" is wrong' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'do not use this total of "n"' in out and out.count("too big") + out.count("bigger than") == 1  # said once
     table.find_total_of("n")
-    assert '1 value of "total of n" is wrong' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'do not use this total of "n"' in out and out.count("too big") + out.count("bigger than") == 1
     table.add_column("q", "n * 5")
     assert '2 values of "q" are wrong' in capsys.readouterr().out
     build({"n": [1, 2]}, engine).add_column("q", "n * 5").find_total_of("q")

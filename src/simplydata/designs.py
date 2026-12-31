@@ -21,11 +21,13 @@ make_design_table takes seeds from 1. "plot" numbers the plots 1, 2, 3 ... in th
 
 from __future__ import annotations
 
+import math
 import numbers
 
 import numpy as np
 
 from ._errors import SimplydataError, friendly
+from .table._base import counted
 
 KINDS = {"completely random": "completely random", "completely randomised": "completely random",
          "completely randomized": "completely random", "crd": "completely random",
@@ -61,7 +63,7 @@ def _names(step, option, values, example, at_least=2):
     if isinstance(values, (str, bytes)) or not isinstance(values, (list, tuple)):
         raise SimplydataError(f"{option} needs a list of names in square brackets, like {option}"
                               f"[\"Bergen\", \"Oslo\"] (you gave {values!r}).\nFor example:  {example}")
-    if any(v is None or not str(v).strip() for v in values):
+    if any(v is None or v is math.nan or (isinstance(v, float) and math.isnan(v)) or not str(v).strip() for v in values):
         raise SimplydataError(f"{option} holds an empty name; give each a name.\nFor example:  {example}")
     names = [str(v) for v in values]
     if len(names) < at_least:
@@ -70,6 +72,10 @@ def _names(step, option, values, example, at_least=2):
     if len(set(names)) < len(names):
         twice = next(n for n in names if names.count(n) > 1)
         raise SimplydataError(f'{option} names "{twice}" twice; give each name once.\nFor example:  {example}')
+    amounts = [v for v in values if isinstance(v, numbers.Real) and not isinstance(v, bool)]
+    same = [v for i, v in enumerate(amounts) if v in amounts[:i]]
+    if same:  # 1 and 1.0: R reads both as the number 1
+        raise SimplydataError(f'{option} names the number {same[0]:g} twice; give each name once.\nFor example:  {example}')
     return names
 
 
@@ -179,7 +185,7 @@ def make_random_assignments(how_many=None, groups=2, in_blocks_of=None, for_each
     print(f"{len(frame)} assignments to {', '.join(names[:-1])} and {names[-1]}{where}, in random blocks of "
           f"{say_sizes} (R blockrand::blockrand()); each block holds every group equally often.")
     if extra:
-        print(f"Each list was {n} places long at least: the last block is completed, so a list can be a little longer "
+        print(f"Each list was {counted(n, 'place')} long at least: the last block is completed, so a list can be a little longer "
               f"(here {', '.join(str(c) for c in sorted(set(extra)))}). Use the places in order, from number 1.")
     print("Keep the list away from the people who recruit, so nobody knows the next group in advance (allocation "
           "concealment).")

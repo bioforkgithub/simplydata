@@ -56,6 +56,7 @@ import numpy as np
 from .._errors import SimplydataError, choice_error, friendly
 from .stat_tests import (_label, _labels_apart, _list_words, _lost_groups_note, _no_infinite, _num, _p_shown, _skipped_note,
                          _whole)
+from ._base import counted
 from .summaries import _p_clause, _p_sentence
 
 Z95 = 1.959963984540054  # qnorm(0.975)
@@ -244,6 +245,22 @@ def check_time(values, column: str):
             "cannot be negative; check those rows."
         )
     return times
+
+
+def infinite_time_note(column: str, times) -> None:
+    """R survfit() and survdiff() take an infinite time as one after all the others, without a word."""
+    count = int(np.isinf(times).sum())
+    if count:
+        print(f'Note: "{column}" holds {count} infinite value{"" if count == 1 else "s"} (such as 1 / 0). R counts such a row '
+              "as followed longer than every other row. If that is not true, take the row out or correct it first.")
+
+
+def left_empty(time: str, end: float, all_had) -> str:
+    """Why nothing is said for a time after the last one of a group."""
+    if all_had:
+        return (f'nobody was left to follow after "{time}" {_whole(end)}, when the last had the event, so it is left empty. '
+                f"Ask for {_whole(end)}: the answer stays the same from there on.")
+    return f'not followed that long (the last "{time}" is {_whole(end)}), so it is left empty.'
 
 
 def check_entry(values, times, column: str, time: str, rows):
@@ -526,6 +543,7 @@ class SurvivalWords:
         skipped with a note (an empty start time is refused: silence would hide a data error)."""
         times, kept, entries, rows = self._survival_rows(step, time, event, extra, example, followed_from, for_each)
         events, yes = read_event(kept[event], event, value, time)
+        infinite_time_note(time, times)
         return times, events, kept, yes, entries
 
     def _survival_rows(self, step, time, event, extra, example, followed_from=None, for_each=None):
@@ -727,7 +745,7 @@ class SurvivalWords:
                          ("95 % CI low", float(low)), ("95 % CI high", float(high))):
                 medians[c].append(v)
             who = f"{name}: " if for_each_group_in else ""
-            count = f"{km['n']} rows, {km['total_events']} events"
+            count = f"{counted(km['n'], 'row')}, {counted(km['total_events'], 'event')}"
             if not km["total_events"]:
                 print(f"  {who}no events ({count}), so the median was not reached.")
             elif math.isnan(med):
@@ -770,8 +788,7 @@ class SurvivalWords:
                 if point > km["end"]:
                     s = low = high = math.nan
                     after.append((name, point, km["end"]))
-                    print(f'  {who}at "{time}" {_whole(point)}: not followed that long (the last "{time}" is '
-                          f"{_whole(km['end'])}), so it is left empty.")
+                    print(f'  {who}at "{time}" {_whole(point)}: {left_empty(time, km["end"], e[t == km["end"]].all())}')
                 else:
                     if place < 0:
                         s, low, high = 1.0, 1.0, 1.0
@@ -938,6 +955,8 @@ class SurvivalWords:
         """
         step = "compare_survival"
         example = EXAMPLE.format(word=step, more=', for_each_group_in="treatment"')
+        _need(step, "time=", time, example)
+        _need(step, "event=", event, example)
         self._check_for_each(step, for_each_group_in, time, event, example)
         allowing = self._allowing(step, allowing_for, {time, event, for_each_group_in}, True, example)
         if competing_with is not None:
@@ -1072,21 +1091,28 @@ class SurvivalWords:
         if allowing:
             strata, _ = self._strata(kept, allowing)
         tests = grays_test(times, states, [names[c] for c in codes], names, strata)
-        counts = _list_words(f"{k} ({int((states == i).sum())} rows)" for i, k in enumerate(kinds, start=1))
+        counts = _list_words(f"{k} ({counted(int((states == i).sum()), 'row')})" for i, k in enumerate(kinds, start=1))
         print(f'The events in "{event}": {counts}; {kinds[0]} is the event asked about, '
               f"{_list_words(kinds[1:])} {'competes' if len(kinds) == 2 else 'compete'} with it (can come first).")
         print(others_sentence(others, event))
         stat, p, df = tests.get(1, (math.nan, math.nan, 0))
         rival = _list_words(kinds[1:])
-        print(f'Gray\'s test for {kinds[0]} between the "{for_each}" groups (chi-square = {_num(stat)}, df = {df}):')
+        shown = "no answer" if math.isnan(stat) else f"chi-square = {_num(stat)}, df = {df}"
+        print(f'Gray\'s test for {kinds[0]} between the "{for_each}" groups ({shown}):')
         within = f" within each {_list_words(repr(c) for c in allowing)} group" if allowing else ""
         print(_p_sentence(p, f"the groups truly had the same chance of {kinds[0]} over time (with {rival} as a "
                              f"competing event){within}", "differences this big or bigger", "that the groups are alike"))
         for i, kind in enumerate(kinds[1:], start=2):
             if i in tests:
                 s2, p2, d2 = tests[i]
+                if math.isnan(s2):
+                    print(f"For {kind} (the competing event) the same test has no answer.")
+                    continue
                 print(f"For {kind} (the competing event) the same test gives chi-square = {_num(s2)}, df = {d2}, "
                       f"{_p_shown(p2)}.")
+        if any(math.isnan(s) for s, _, _ in tests.values()):
+            print("Note: R cmprsk::cuminc() marks a test without an answer with a chi-square of -1. It happens when "
+                  "too few rows are left at the times of that event to compare the groups.")
         print(f"Test: Gray's test of the chance of each event over time (cumulative incidence), as R "
               f"cmprsk::cuminc(ftime, fstatus, group{', strata' if allowing else ''}, cencode = 0)$Tests, with fstatus "
               f"1 = {kinds[0]}, " + ", ".join(f"{i} = {k}" for i, k in enumerate(kinds[1:], start=2))
@@ -1109,6 +1135,12 @@ class SurvivalWords:
             if all(_is_number(v) for v in values):
                 values = np.asarray(values, dtype=float)
                 if np.ptp(values) == 0:
+                    if len(set(kept[column])) > 1:
+                        raise SimplydataError(
+                            f'The numbers of "{column}" differ only in digits that a model cannot hold (it works with about 16 '
+                            'digits, as R does), so they cannot explain anything. If they are names such as ids, leave the '
+                            "column out of using=; if they are measurements, take their smallest number away first, with "
+                            "table.add_column(...).")
                     raise SimplydataError(f'"{column}" has the same value in every row, so it cannot explain anything.')
                 terms.append([len(columns)])
                 columns.append(values)
@@ -1198,6 +1230,8 @@ class SurvivalWords:
             found = survival_imputed(self, step, time, event, using, value, with_seed, example)
             if found is not None:
                 return found
+        _need(step, "time=", time, example)
+        _need(step, "event=", event, example)
         repeated = [u for i, u in enumerate(using) if u in using[:i]]
         if repeated:
             raise SimplydataError(f'"{repeated[0]}" is in using= twice. Give each column once.')
@@ -1278,16 +1312,16 @@ class SurvivalWords:
         term_of = {c: i for i, cols in enumerate(terms) for c in cols}
         rival = _list_words(kinds[1:]) if kinds else ""
         if kinds:
-            counts = _list_words(f"{k} ({int((states == i).sum())} rows)" for i, k in enumerate(kinds, start=1))
+            counts = _list_words(f"{k} ({counted(int((states == i).sum()), 'row')})" for i, k in enumerate(kinds, start=1))
             print(f'The events in "{event}": {counts}; {kinds[0]} is the event asked about and {rival} counts as '
                   "the end of follow-up (it competes: it can come first).")
             print(others_sentence(others, event))
-            print(f"Cause-specific hazard ratios from {len(times)} rows with {int(events.sum())} events of {kinds[0]} "
+            print(f"Cause-specific hazard ratios from {len(times)} rows with {counted(int(events.sum()), 'event')} of {kinds[0]} "
                   f"(the risk of {kinds[0]} at any moment among those still free of both events; above 1: a higher "
                   "risk, below 1: a lower risk):")
         else:
             print(self._event_sentence(event, yes, events, time, followed_from))
-            print(f"Hazard ratios from {len(times)} rows with {int(events.sum())} events (above 1: a higher risk of "
+            print(f"Hazard ratios from {len(times)} rows with {counted(int(events.sum()), 'event')} (above 1: a higher risk of "
                   "the event at any moment; below 1: a lower risk):")
         rows = []
         ratio_name = "cause-specific hazard ratio" if kinds else "hazard ratio"
@@ -1359,7 +1393,7 @@ class SurvivalWords:
 
         fit = fine_gray(times, states, x)
         rival = _list_words(kinds[1:])
-        counts = _list_words(f"{k} ({int((states == i).sum())} rows)" for i, k in enumerate(kinds, start=1))
+        counts = _list_words(f"{k} ({counted(int((states == i).sum()), 'row')})" for i, k in enumerate(kinds, start=1))
         print(f'The events in "{event}": {counts}; {kinds[0]} is the event asked about, {rival} competes with it.')
         print(others_sentence(others, event))
         print(f"Subdistribution hazard ratios for {kinds[0]} (Fine-Gray model) from {int(fit['n'][0])} rows. A "

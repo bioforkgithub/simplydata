@@ -95,6 +95,10 @@ def series_of(table, column, sorted_by=None, for_each=None, step_name="this step
         if np.any(np.isnat(times) if kind == "dates" else np.isnan(times)):
             raise SimplydataError(f'"{sorted_by}" has empty cells, so the order of those rows is not known. '
                                   "Fill or remove them first.")
+    if groups:
+        from .table.stat_tests import _same_label_note
+
+        _same_label_note(frame, groups)
     order: dict = {}
     for i, key in enumerate(keys):
         order.setdefault(key, []).append(i)

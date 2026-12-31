@@ -654,3 +654,44 @@ def test_survey_words_give_advice_where_r_stops(needs_r, fast):
         sdata.table(frame, fast=fast).use_survey_design(weights="w", population_sizes="small")
     with pytest.raises(SimplydataError, match='"one" has only one cluster'):
         sdata.table(frame, fast=fast).use_survey_design(weights="w", clusters="one")
+
+
+def _small_survey(**design):
+    y = [3.0, 1.0, 4.0, 1.5, 5.0, 9.0, 2.0, 6.0, 5.5, 3.5, 5.0, 8.0]
+    table = sdata.table({"y": y, "c": ["k1"] * 6 + ["k2"] * 6, "s": ["s1"] * 6 + ["s2"] * 6, "g": ["u", "v"] * 6,
+                         "row": list(range(12))})
+    return table.use_survey_design(**design)
+
+
+def test_a_survey_without_degrees_of_freedom_says_so(needs_r, capsys):
+    note = "Note: no degrees of freedom are left"
+    words = [lambda t: t.find_average_of("y"), lambda t: t.find_median_of("y"), lambda t: t.count_rows(for_each_group_in="g"),
+             lambda t: t.find_percent_of_rows_where("y", is_above=4), lambda t: t.count_rows(for_each_group_in="g", in_percent=True),
+             lambda t: t.explain("y", using=["g"]), lambda t: t.compare_averages_of("y", for_each_group_in="g")]
+    for word in words:
+        word(_small_survey(clusters="c", strata="s"))
+        assert capsys.readouterr().out.count(note) == 1
+        word(_small_survey(strata="s"))
+        assert note not in capsys.readouterr().out
+
+
+def test_a_survey_difference_says_lower_or_higher(needs_r, capsys):
+    table = _small_survey(strata="s")
+    out = table.compare_averages_of("y", for_each_group_in="g").as_pandas()
+    difference = float(out["difference"][0])
+    said = capsys.readouterr().out
+    assert difference > 0 and "higher for v than for u (v minus u: " in said and "means lower" not in said
+    turned = sdata.table({"y": [3.0, 1.0, 4.0, 1.5, 5.0, 2.0, 2.5, 0.5], "g": ["u", "v"] * 4, "s": ["s"] * 8})
+    turned.use_survey_design(strata="s")
+    capsys.readouterr()
+    assert float(turned.compare_averages_of("y", for_each_group_in="g").as_pandas()["difference"][0]) < 0
+    assert "lower for v than for u (v minus u: -" in capsys.readouterr().out
+
+
+def test_levels_that_are_one_number_or_empty_are_refused(needs_r, capsys):  # 1 beside 1.0: two treatments both called 1
+    for levels, said in (([1, 1.0], "the number 1 twice"), ([float("nan"), 2], "an empty name")):
+        with pytest.raises(SimplydataError, match=said):
+            sdata.make_design_table({"f": levels}, repeats=2, with_seed=1)
+    assert len(sdata.make_design_table({"f": [1, 1.5]}, repeats=2, with_seed=1)) == 4
+    sdata.make_random_assignments(how_many=1, groups=["a", "b"], in_blocks_of=2, with_seed=1)
+    assert "1 place long" in capsys.readouterr().out

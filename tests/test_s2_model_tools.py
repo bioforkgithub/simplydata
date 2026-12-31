@@ -4,6 +4,8 @@ R 4.6.2, emmeans 2.0.4, lme4 2.1.0, pbkrtest 0.5.5; s <- read.csv("school.csv") 
 The R call is next to each value.
 """
 
+import numpy as np
+import pandas as pd
 import pytest
 
 import simplydata as sdata
@@ -419,3 +421,48 @@ def test_repeated_measures_notes_and_order_use_the_group_names(capsys, needs_r):
     out = capsys.readouterr().out
     line = next(x for x in out.splitlines() if 'for each "t":' in x)
     assert [part.split()[0] for part in line.split(": ", 1)[1].split(", ")] == [str(k) for k in range(1, 11)]
+
+
+def _no_yes_in_c():
+    rng = np.random.default_rng(1)
+    g = np.array(["a", "b", "c"] * 20)
+    y = (rng.random(60) < 0.5).astype(int)
+    y[g == "c"] = 0
+    k = np.where(np.arange(60) % 4 == 0, "k1", np.where(rng.random(60) < 0.5, "k2", "k3"))
+    k[(g == "c") & (k == "k3")] = "k2"
+    return pd.DataFrame({"y": y, "full": np.resize([0, 1, 1, 0], 60), "g": g, "k": k, "k full": np.resize(["k1", "k2", "k3", "k1"], 60),
+                         "x": rng.normal(size=60), "h": ["u", "u", "u", "v", "v", "v"] * 10})
+
+
+@pytest.mark.parametrize("more", [{"comparing": "each with the first"}, {"within_each_group_in": "h"}, {"over_range_of": "x"}])
+def test_every_way_to_compare_averages_names_a_ratio_without_an_end(more, capsys, needs_r):
+    table = make_table(_no_yes_in_c())
+    table.find_model_averages_of("y", for_each_group_in="g", using=["x", "h"], outcome="yes or no", **more)
+    assert "Note: the odds ratio of g (c) cannot be estimated" in capsys.readouterr().out
+    table.find_model_averages_of("full", for_each_group_in="g", using=["x", "h"], outcome="yes or no", **more)
+    assert "cannot be estimated" not in capsys.readouterr().out
+
+
+def test_groups_without_a_row_of_one_kind_are_named(capsys, needs_r):
+    # R nnet::multinom() and emmeans() say chance 4.8e-05 for it, difference p = 0.029, whatever the number of rows
+    table = make_table(_no_yes_in_c())
+    table.explain("k", using=["g", "x"], outcome="groups")
+    assert 'no row of "g" c is in "k3" of "k"' in capsys.readouterr().out
+    table.find_model_averages_of("k", for_each_group_in="g", using=["x"], outcome="groups")
+    assert 'no row of "g" c is in "k3" of "k"' in capsys.readouterr().out
+    table.explain("k full", using=["g", "x"], outcome="groups")
+    table.find_model_averages_of("k full", for_each_group_in="g", using=["x"], outcome="groups")
+    assert "Note: no row of" not in capsys.readouterr().out
+
+
+def test_an_interval_that_holds_every_chance_is_said(capsys, needs_r):
+    few = pd.DataFrame({"o": ["low", "middle", "high"] * 2, "g": ["a", "a", "b", "b", "a", "b"],
+                        "x": np.random.default_rng(0).normal(size=6)})
+    call = dict(for_each_group_in="g", using=["x"], outcome="ordered groups", in_order=["low", "middle", "high"])
+    out = make_table(few).find_model_averages_of("o", **call).as_pandas()
+    assert ((out["95 % CI low"] < 0) & (out["95 % CI high"] > 1)).any()
+    assert "holds every chance there is" in capsys.readouterr().out
+    many = pd.DataFrame({"o": np.random.default_rng(2).choice(["low", "middle", "high"], 200), "g": ["a", "b"] * 100,
+                         "x": np.random.default_rng(3).normal(size=200)})
+    make_table(many).find_model_averages_of("o", **call)
+    assert "holds every chance" not in capsys.readouterr().out

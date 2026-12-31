@@ -24,6 +24,7 @@ import warnings
 import numpy as np
 
 from .._errors import SimplydataError
+from ._base import counted
 from .stat_tests import _list_words, _no_infinite
 
 MULTIPLE = "multiple imputation"
@@ -251,10 +252,10 @@ def survival_imputed(table, step, time, event, using, value, seed, example):
                    X=np.vstack(designs), m=float(len(filled)), n=float(len(times)), time=times, status=status)
     out = {k: np.asarray(v, dtype=float).ravel() for k, v in found.items()}
     from .summaries import _p_clause
-    from .survival import _num
+    from .survival import _group_without_event, _num
 
     print(table._event_sentence(event, yes, events, time))
-    print(f"Hazard ratios from {len(times)} rows with {int(events.sum())} events, {int(gaps.sum())} rows with empty "
+    print(f"Hazard ratios from {len(times)} rows with {counted(int(events.sum()), 'event')}, {counted(int(gaps.sum()), 'row')} with empty "
           "cells filled in (above 1: a higher risk of the event at any moment; below 1: a lower risk):")
     result = []
     for i, (column, level, base) in enumerate(names):
@@ -274,5 +275,6 @@ def survival_imputed(table, step, time, event, using, value, seed, example):
     print(f"The filling-in adds uncertainty: up to {round(float(np.max(out['lambda'])) * 100)} % of the variance of a "
           "hazard ratio comes from the differences between the filled-in tables. The proportional-hazards check and "
           "Harrell's C are not pooled here.")
+    _group_without_event(designs[0], names, events)  # the group columns are the same in every filled-in table
     return table._new_table(nw.from_dict({k: [r[k] for r in result] for k in result[0]},
                                          backend=table._frame.implementation))

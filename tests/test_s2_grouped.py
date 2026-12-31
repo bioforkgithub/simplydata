@@ -183,3 +183,19 @@ def test_gee_checks(farms):
                     time=FARMS.groupby("farm").cumcount().to_numpy()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
     assert list(got["estimate"]) == pytest.approx(list(parent.params), rel=1e-9)
     assert list(got["standard error"]) == pytest.approx(list(parent.bse), rel=1e-9)
+
+
+def test_the_note_about_no_variance_names_the_right_grouping(capsys, needs_r):
+    rng = np.random.default_rng(1)
+    s, item, x = np.repeat(np.arange(12), 20), np.tile(np.arange(20), 12), rng.normal(size=240)
+    own = 1 + (rng.normal(size=12) * 2)[s] + (rng.normal(size=12) * 1.5)[s] * x + rng.normal(size=240)
+    items = (rng.normal(size=20) * 2)[item]
+    names = {"x": x, "s": [f"s{i}" for i in s], "item": [f"i{i}" for i in item]}
+    crossed_note, slope_note = 'the variance between the groups in "item" is about 0', "cannot tell the slopes apart"
+    said = []
+    for y in (own, own + items, 1 + items + x + rng.normal(size=240)):
+        make_table(pd.DataFrame({"y": y, **names})).explain("y", using=["x"], grouped_by="s", own_slope_for="x",
+                                                            crossed_with="item")
+        out = capsys.readouterr().out
+        said.append((crossed_note in out, slope_note in out))
+    assert said == [(True, False), (False, False), (False, True)]

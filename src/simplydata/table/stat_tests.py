@@ -276,6 +276,21 @@ def _labels_apart(name, values) -> list[str]:
     return labels
 
 
+def _same_label_note(frame, names) -> None:
+    """The one note of the words that keep the number 1 and the text "1" of a pandas column apart, as pandas does: their
+    numbers are right, but both groups are printed with the same name."""
+    for name in dict.fromkeys(names):
+        if frame.schema[name] != nw.Object:
+            continue
+        labels = sorted(_label(v) for v in set(frame[name].to_list()) if not _is_gap(v))
+        twice = [label for label, after in zip(labels, labels[1:]) if label == after]
+        if twice:
+            shown = _list_words(f'"{t}"' for t in dict.fromkeys(twice))
+            print(f'Note: "{name}" holds different values that are written the same way: {shown} stands for a number and for '
+                  'text (such as 1 and "1"). They are kept apart, so the same name turns up more than once. If they are one '
+                  f'group, make the column one kind first: table.turn_into_text("{name}")')
+
+
 def _looks_like_direction(name) -> bool:
     from .places import looks_like_direction
 
@@ -342,7 +357,7 @@ def _spreads(names, arrays) -> list[float]:
             raise SimplydataError(
                 f"The values{where} are too {'close to 0' if small else 'big'} (up to {size:.3g}) for their spread to be "
                 "worked out: the squares do not fit a computer number. Give the column in another unit first, for "
-                f"example {'multiplied' if small else 'divided'} by {10 ** abs(math.floor(math.log10(size))):.0e}, with "
+                f"example {'multiplied' if small else 'divided'} by 1e+{min(abs(math.floor(math.log10(size))), 300):02d}, with "
                 "table.add_column(...).")
     return found
 
@@ -4396,6 +4411,7 @@ class StatTestWords:
             if not math.isnan(v):
                 by_group[key].append(v)
         order = sorted(by_group, key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         skipped = int(np.isnan(values).sum())
         _skipped_note(skipped, [column])
 
@@ -4511,6 +4527,7 @@ class StatTestWords:
             if not math.isnan(v):
                 by_group[key].append(v)
         order = sorted(by_group, key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         _skipped_note(int(np.isnan(values).sum()), [column])
         started = [_shape_test_start(np.asarray(by_group[key], dtype=float), shape, seed, samples, column)
                    for key in order]

@@ -501,3 +501,51 @@ def test_totals_too_big_in_a_summary_a_condition_and_a_total_row_are_pointed_out
     make(frame, engine).find_summary_of("v", show=["average", "biggest"], for_each_group_in="g")
     make({"v": [2 ** 61, 2 ** 61, -5]}, engine).find_summary_of("v", show=["total"])
     assert "do not use" not in capsys.readouterr().out
+
+
+SAME_LABEL = {
+    "count_each": lambda t: t.count_each("g"),
+    "count_each of two": lambda t: t.count_each(["g", "k"]),
+    "find_most_common_of": lambda t: t.find_most_common_of("g"),
+    "interval": lambda t: t.find_average_of("v", for_each_group_in="g", interval=95),
+    "weights": lambda t: t.find_average_of("v", for_each_group_in="g", weights="w"),
+    "percentile": lambda t: t.find_percentile_of("v", 40, for_each_group_in="g", weights="w"),
+    "across": lambda t: t.find_average_of("v", for_each_group_in="k", across="g"),
+    "two groups": lambda t: t.find_average_of("v", for_each_group_in=["k", "g"]),
+    "fit_line": lambda t: t.fit_line(x="w", y="v", for_each_group_in="g"),
+    "fit_curve": lambda t: t.fit_curve(x="w", y="v", of_degree=2, for_each_group_in="g"),
+    "fit_formula": lambda t: t.fit_formula("v = a + b * w", for_each_group_in="g"),
+    "fit_distribution_to": lambda t: t.fit_distribution_to("v", "normal", for_each_group_in="g"),
+    "compare_distributions_for": lambda t: t.compare_distributions_for("v", for_each_group_in="g"),
+    "distances": lambda t: t.compare_distributions_for("v", for_each_group_in="g", show="energy distance"),
+    "compare_shape_to": lambda t: t.compare_shape_to("v", "normal", for_each_group_in="g"),
+    "find_trend_of": lambda t: t.find_trend_of("v", sorted_by="w", for_each_group_in="g"),
+    "find_change_points_in": lambda t: t.find_change_points_in("v", sorted_by="w", for_each_group_in="g"),
+    "find_autocorrelation_of": lambda t: t.find_autocorrelation_of("v", sorted_by="w", for_each_group_in="g"),
+    "check_steady_over_time": lambda t: t.check_steady_over_time("v", sorted_by="w", for_each_group_in="g"),
+}
+
+
+@pytest.mark.parametrize("word", SAME_LABEL)
+def test_groups_that_are_written_the_same_way_are_said_once(word, capsys, needs_r):
+    rng = np.random.default_rng(1)
+    names = {"mixed": [1, "1"] * 15 + [2] * 15, "apart": ["one", "text"] * 15 + ["two"] * 15}
+    base = {"v": np.abs(rng.normal(size=45)) + 1, "w": np.arange(1.0, 46.0), "k": ["o", "p", "q"] * 15}
+    said, numbers = {}, {}
+    for kind, g in names.items():
+        table = make_table(pd.DataFrame({**base, "g": pd.Series(g, dtype=object)}))
+        out = SAME_LABEL[word](table)
+        said[kind] = capsys.readouterr().out.count('"g" holds different values that are written the same way')
+        if hasattr(out, "as_pandas"):
+            numbers[kind] = np.sort(out.as_pandas().drop(columns="g", errors="ignore").select_dtypes("number").sum().to_numpy())
+    assert said == {"mixed": 1, "apart": 0}
+    if numbers:
+        assert numbers["mixed"] == pytest.approx(numbers["apart"], rel=1e-9)  # both groups stay, with their own numbers
+
+
+def test_profiles_of_groups_written_the_same_way_are_not_merged(needs_r):  # R saw 2 groups, not 3
+    table = make_table(pd.DataFrame({"a": np.arange(9.0) + 1, "b": np.arange(9.0)[::-1] + 1,
+                                     "g": pd.Series([1, "1", 2] * 3, dtype=object)}))
+    for more in ({}, {"test_method": "anosim"}, {"show": "contributions"}):
+        with pytest.raises(SimplydataError, match=r'table.turn_into_text\("g"\)'):
+            table.compare_profiles_of(["a", "b"], for_each_group_in="g", permutations=99, **more)

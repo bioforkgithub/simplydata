@@ -636,6 +636,21 @@ def _nothing_to_follow(y, ys, where="") -> None:
         raise SimplydataError(f'Every number in "{y}"{where} is the same{same}, so there is nothing for a line or curve to follow.')
 
 
+def _powers_fit(x, xs, degree) -> None:
+    """Stops when x**degree does not fit a computer number (R lm(y ~ poly(x, 2, raw = TRUE)) stops at 1e200, and gives NA
+    at 1e-200)."""
+    size = float(np.abs(xs).max())
+    with np.errstate(all="ignore"):
+        power = size ** degree if size < 1 else float(np.power(size, degree))
+    if size and not 1e-300 < power < 1e300:
+        small = size < 1
+        raise SimplydataError(
+            f'The values of "{x}" are too {"close to 0" if small else "big"} (up to {size:.3g}) for this curve: '
+            f"{x}**{degree} does not fit a computer number. Give the column in another unit first, for example "
+            f"{'multiplied' if small else 'divided'} by 1e+{min(abs(math.floor(math.log10(size))), 300):02d}, with "
+            "table.add_column(...).")
+
+
 def _least_squares_row(step, x, y, xs, ys, where=""):
     """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
     from scipy import stats
@@ -647,6 +662,7 @@ def _least_squares_row(step, x, y, xs, ys, where=""):
     _st()._no_infinite(x, xs, "no line can be fitted")
     _st()._no_infinite(y, ys, "no line can be fitted")
     _nothing_to_follow(y, ys, where)
+    _st()._spreads([y, x], [ys, xs])
     fit = stats.linregress(xs, ys)
     n = len(xs)
     df = n - 2
@@ -734,6 +750,7 @@ class FittingWords:
         order = sorted(set(keys.tolist()), key=lambda k: (str(type(k)), k))
         if not order:
             raise SimplydataError(f'{step}() found no rows with a number in every column used.')
+        st._same_label_note(kept, [for_each])
         return [(st._label(k), k, {c: a[keys == k] for c, a in arrays.items()}) for k in order]
 
     # ------------------------------------------------------------------ fit_line
@@ -938,6 +955,8 @@ class FittingWords:
                 for name in [x, y] + ([weights] if weights is not None else []):
                     st._no_infinite(name, arrays[name], "no curve can be fitted")
                 _nothing_to_follow(y, ys, where)
+                st._spreads([y], [ys])
+                _powers_fit(x, xs, of_degree)
                 if len(np.unique(xs)) <= of_degree:
                     raise SimplydataError(
                         f'A curve of degree {of_degree} needs at least {of_degree + 1} different values of "{x}"{where}, '

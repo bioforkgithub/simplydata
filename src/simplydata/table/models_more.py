@@ -323,6 +323,9 @@ def explain_more(words, step, column, outcome, pieces, model):
             rows += _rows(model, fit["beta"][:, g], fit["se"][:, g], "odds ratio", 0, {"group": name})
         print(f"Method: multinomial logistic regression, as R nnet::multinom({formula}) (statsmodels MNLogit). "
               "Wald 95 % intervals and z-tests.")
+        note = no_row_note(model, column)
+        if note:
+            print(note)
         print(fit_line(fit, "mcfadden"))
     elif outcome == "shares":
         fit = fit_shares(X, y)
@@ -421,6 +424,32 @@ def endless_note(model, beta, se, what) -> str | None:
     return (f"Note: {what} of {_list_words(names)} cannot be estimated, so the number, its interval and its p-value cannot be "
             "trusted, most often because one of the groups has no row of one kind (complete separation, such as a group "
             "without a single yes, or with only counts of 0). Use fewer columns or merge groups.")
+
+
+def print_endless(model, what) -> None:
+    """The same note for the averages of a fitted model (find_model_averages_of)."""
+    fit = model.get("fit") or {}
+    if "beta" in fit and "cov" in fit:
+        note = endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), what)
+        if note:
+            print(note)
+
+
+def no_row_note(model, column) -> str | None:
+    """Groups without an order: the note for a group of using= that has no row in one of the groups of the outcome. The
+    chance found there is about 0 with hardly any error, whatever the number of rows."""
+    names, y = model["groups_of_outcome"], np.asarray(model["y"])
+    found = []
+    for name, levels in model["levels"].items():
+        for level in levels:
+            codes = set(y[np.array([v == level for v in model["data"][name]], dtype=bool)].tolist())
+            lost = [f'"{names[k]}"' for k in range(len(names)) if k not in codes]
+            if codes and lost:
+                found.append(f'no row of "{name}" {_label(level)} is in {" or ".join(lost)}')
+    if not found:
+        return None
+    return (f'Note: {_list_words(found)} of "{column}". The odds there have no end, so these numbers, their intervals and '
+            "their p-values cannot be trusted, however narrow they look. Use fewer columns or merge groups.")
 
 
 def one_end_note(model, column) -> str | None:

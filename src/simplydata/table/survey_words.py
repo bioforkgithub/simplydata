@@ -289,6 +289,14 @@ class SurveyWords:
             frame = pl.from_pandas(frame)
         return self._new_table(nw.from_native(frame, eager_only=True))
 
+    @staticmethod
+    def _survey_no_error_note(df):
+        """Without degrees of freedom left R gives an estimate, and NaN for its interval and p-value."""
+        if df < 1:
+            print("Note: no degrees of freedom are left, so there is no interval and no p-value, only the estimate: the error of "
+                  "a survey comes from the differences between its clusters (its rows, without clusters=) within each stratum, "
+                  "and this survey has too few of them for the question asked.")
+
     def _survey_empty_note(self, column, group, empty):
         """The sentence for groups (or a whole column) without a filled value: their cells stay empty."""
         if not empty:
@@ -331,6 +339,7 @@ class SurveyWords:
         how = ("Woodruff's interval" if what == "quantile" else "t interval")
         print(f"Method: R survey::{r_name}{' with svyby()' if group else ''}; {how} on the design's "
               f"{found['df']:g} degrees of freedom (survey's own confint() uses the normal curve).")
+        self._survey_no_error_note(found["df"])
         self._survey_empty_note(column, group, found["empty"])
         return self._survey_table(data)
 
@@ -356,6 +365,7 @@ class SurveyWords:
         print(f'Method: R survey::svyciprop(method = "logit"){" with svyby()" if group else ""}: the interval is worked '
               f"out on the log-odds scale, so it stays between 0 and 100 %, on the design's {found['df']:g} degrees of "
               "freedom.")
+        self._survey_no_error_note(found["df"])
         self._survey_empty_note(column, group, found["empty"])
         for value, some in ((0, "none"), (1, "all")):  # svyciprop() then gives a standard error of 0
             same = [name for name in ([None] if group is None else found["grp"])
@@ -394,6 +404,7 @@ class SurveyWords:
             print(f'Each group\'s estimated share of the population, by "{group}": ' + "; ".join(lines[:8]) + ".")
             print(f"Method: R survey::svymean(~factor({group})); t interval on the design's {found['df']:g} degrees "
                   "of freedom.")
+            self._survey_no_error_note(found["df"])
             return self._survey_table({group: found["grp"], "percent": est, "standard error": se,
                                        "percent 95 % CI low": low, "percent 95 % CI high": high,
                                        "degrees of freedom": [found["df"]] * len(est)})
@@ -404,6 +415,7 @@ class SurveyWords:
               f" ({n} rows sampled): " + "; ".join(lines[:8]) + ".")
         print(f"Method: R survey::svytotal of a column of ones{' with svyby()' if group else ''} (the sum of the "
               "weights); an interval of width 0 means the design fixes that number (population sizes given).")
+        self._survey_no_error_note(found["df"])
         data = {} if group is None else {group: found["grp"]}
         data.update({"population count": found["est"], "standard error": found["se"],
                      "population count 95 % CI low": found["low"], "population count 95 % CI high": found["high"],
@@ -504,6 +516,7 @@ class SurveyWords:
         if bad:
             print(f"Note: there is {_list_words(bad)}, so the effects of that column have no end, and neither they nor "
                   "their intervals and p-values can be trusted. Use fewer columns or merge groups.")
+        self._survey_no_error_note(found["df"])
         print("These are links in the population the survey describes, not proof of cause and effect.")
         return self._survey_table({"term": [t.strip("`") for t in found["term"]], "estimate": found["est"],
                                    "standard error": found["se"], "t": found["stat"],
@@ -543,12 +556,14 @@ class SurveyWords:
         found = survey_r.ttest(design, len(self._frame), y, g)
         first, second = found["levels"]
         print(self._survey_header())
-        print(f'The population average of "{column}" is {_say_number(found["diff"])} higher for {second} than for '
-              f"{first} (95 % CI {_say_number(found['low'])} to {_say_number(found['high'])}; a negative number "
-              "means lower).")
+        way = "lower" if found["diff"] < 0 else "higher"
+        print(f'The population average of "{column}" is {_say_number(abs(found["diff"]))} {way} for {second} than for {first} '
+              f"({second} minus {first}: {_say_number(found['diff'])}, 95 % CI {_say_number(found['low'])} to "
+              f"{_say_number(found['high'])}).")
         print(_p_sentence(found["p"], if_none=f"{first} and {second} had the same average in the population"))
         print(f"Method: R survey::svyttest(): the design-based t test, t = {_say_number(found['t'])} on "
               f"{found['df']:g} degrees of freedom.")
+        self._survey_no_error_note(found["df"])
         return self._survey_table({"group 1": [first], "group 2": [second], "difference": [found["diff"]],
                                    "difference 95 % CI low": [found["low"]], "difference 95 % CI high": [found["high"]],
                                    "t": [found["t"]], "degrees of freedom": [found["df"]], "p-value": [found["p"]]})
@@ -581,5 +596,6 @@ class SurveyWords:
                                               "population", this="a difference in shares this big or bigger"))
         print("Method: R survey::svychisq(): Pearson's chi-square with the Rao-Scott correction for the design, as an "
               "F test.")
+        self._survey_no_error_note(found["ddf"])
         return self._survey_table({"F": [found["f"]], "degrees of freedom": [found["ndf"]],
                                    "design degrees of freedom": [found["ddf"]], "p-value": [found["p"]]})

@@ -340,19 +340,18 @@ class ModelToolWords:
             where = f"{pcls[i]}: " if chances else ""
             print(f"  {where}{a} {word} {b}: {pair_what} {_num(out['difference'][i])} (95 % CI {_num(out['plow'][i])} "
                   f"to {_num(out['phigh'][i])}); {pair_p(float(out['p'][i]))}.")
-        fit = model.get("fit") or {}
-        if ratio and "beta" in fit and "cov" in fit:
-            from .models_more import endless_note
+        from .models_more import no_row_note, one_end_note, print_endless
 
-            note = endless_note(model, fit["beta"], np.sqrt(np.abs(np.diag(fit["cov"]))), f"the {pair_what}")
+        if ratio:
+            print_endless(model, f"the {pair_what}")
+        if chances:
+            note = one_end_note(model, column) if model["kind"] == "ordered" else no_row_note(model, column)
             if note:
                 print(note)
-        if model["kind"] == "ordered":
-            from .models_more import one_end_note
-
-            note = one_end_note(model, column)
-            if note:
-                print(note)
+            if any(low < 0 and high > 1 for low, high in zip(out["low"], out["high"])):
+                print("Note: an interval that runs from below 0 to above 1 holds every chance there is, so the rows say "
+                      "nothing about that chance: they are too few for this model (R emmeans gives the interval by the "
+                      "normal curve, which does not stop at 0 or 1).")
         call = model_call(model, pieces, grouped_by)
         yes = f" ({model['yes_words']})" if model.get("yes_words") else ""
         spec = f"~ {_r_name(for_each_group_in)} | {_r_name(column)}" if chances else f"~ {_r_name(for_each_group_in)}"

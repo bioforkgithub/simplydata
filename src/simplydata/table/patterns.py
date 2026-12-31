@@ -60,7 +60,7 @@ from .._errors import SimplydataError, friendly
 from . import _compositions as comp
 from .._memory_guard import need_memory, pair_bytes
 from .community_r import R_BYTES_PER_PAIR, R_ONLY_MEASURES, distance_code, keep_fewer, packages_for, pairs_words
-from .stat_tests import _list_words, _num, _p_sentence, _p_shown, _skipped_note
+from .stat_tests import _labels_apart, _list_words, _num, _p_sentence, _p_shown, _skipped_note
 
 CLUSTER_METHODS = ("k-means", "hierarchical")
 LINKAGES = {"ward": "ward.D2", "average": "average", "complete": "complete", "single": "single",
@@ -1103,7 +1103,7 @@ class PatternWords:
             raise SimplydataError(f'{step}() needs at least 2 groups in "{for_each_group_in}"; it found {a}.')
         codes = np.array([order.index(k) for k in keys])
         sizes = np.bincount(codes, minlength=a)
-        group_names = [str(k) for k in order]
+        group_names = _labels_apart(for_each_group_in, order)
         if (sizes < 2).any():
             small = [g for g, s in zip(group_names, sizes) if s < 2]
             raise SimplydataError(f"{step}() needs at least 2 rows in each group; "

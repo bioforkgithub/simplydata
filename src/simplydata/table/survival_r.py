@@ -104,7 +104,8 @@ def grays_test(time, state, groups, levels, strata=None):
     out = _call(code, ("cmprsk",), "Gray's test (R cmprsk::cuminc)",
                 python_note="no Python package gives Gray's test", **values)
     kinds = [int(float(k)) for k in np.atleast_1d(out["kind"])]
-    return {k: (float(s), float(p), int(round(float(d)))) for k, s, p, d in
+    # a chi-square of -1 (with p = 1) is cuminc()'s sign that it has no answer: its matrix of variances is singular
+    return {k: (float(s) if s >= 0 else np.nan, float(p) if s >= 0 else np.nan, int(round(float(d)))) for k, s, p, d in
             zip(kinds, np.atleast_1d(out["stat"]), np.atleast_1d(out["p"]), np.atleast_1d(out["df"]))}
 
 

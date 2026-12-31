@@ -2254,7 +2254,16 @@ class ModelWords:
             line += (" Correlation of starting level and slope: "
                      + ", ".join(_num(c) for c in parts["correlations"]) + ".")
         print(line)
-        if any(abs(c) > 0.99 for c in parts["correlations"]) or model["fit"].get("singular"):
+        about_0 = 1e-8 * (model["fit"].get("within") or 1)  # R isSingular(): a spread below 1e-4 of the spread within
+        crossed = model["grouping"].get("crossed")
+        one_end = any(abs(c) > 0.99 for c in parts["correlations"])
+        if crossed and model["fit"].get("singular") and model["fit"]["crossed"] <= about_0:
+            print(f'Note: the variance between the groups in "{crossed}" is about 0 (R calls this a singular fit): they cannot be '
+                  "told apart by these data; the model without crossed_with= may be enough.")
+            slopes_too = one_end or min(parts["variances"]) <= about_0
+        else:
+            slopes_too = one_end or model["fit"].get("singular")
+        if slopes_too:
             print("Note: a correlation of about 1 or -1, or a variance of about 0 (R calls this a singular fit), "
                   "means the data cannot tell the slopes apart; the model without own_slope_for= may be enough.")
 

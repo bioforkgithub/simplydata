@@ -2422,6 +2422,9 @@ def _gof_statistics(dist, x) -> dict:
 
 def compare_fits(x, names, column=None):
     """Fit each distribution and rank by AIC. Gives (rows sorted by AIC, notes)."""
+    if not hasattr(names, "__iter__"):
+        raise SimplydataError(f'distributions= needs one or more names in quotes, such as distributions=["normal", "gamma"], not '
+                              f"{names!r}.")
     names = list(names) if not isinstance(names, str) else [names]
     if not names:
         raise SimplydataError('compare_distributions_for() needs some names, like ("normal", "gamma").')

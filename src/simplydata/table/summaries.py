@@ -1384,8 +1384,11 @@ class SummaryWords:
             print(f"Note: empty cells were skipped: {parts}.")
 
     def _grouped(self, frame, groups: list[str], exprs):
+        from .stat_tests import _same_label_note
+
         result = frame.group_by(groups, drop_null_keys=False).agg(*exprs)
         result = _in_group_order(result, groups)
+        _same_label_note(result, groups)
         return self._new_table(nw.maybe_reset_index(result))
 
     def _periods(self, step: str, frame, groups, every):
@@ -1465,7 +1468,10 @@ class SummaryWords:
         (group_by().agg()), not from the cells, so the total average is the average of all the rows. Unlike pandas,
         rows with an empty group or across= value stay in the table (as "(empty)") and so count in the totals;
         pandas leaves them out of the table and its margins."""
+        from .stat_tests import _same_label_note
+
         long = frame.group_by([*groups, across], drop_null_keys=False).agg(expr.alias("__value"))
+        _same_label_note(long, [*groups, across])
         rows = _on_one_clock(long.select(*groups, across, "__value"), len(groups), across)
         row_order = [_order_of(frame.schema[g]) for g in groups]
         row_keys = sorted({_key(r[:-2]) for r in rows}, key=lambda k: tuple(o(v) for o, v in zip(row_order, k)))
@@ -1564,15 +1570,6 @@ class SummaryWords:
                     if _too_big_totals(frame, columns, by):
                         break
             return result
-        if step == "find_total_of":  # each number as a decimal shows whether a total of whole numbers ran over
-            from .columns import _too_big_note
-
-            whole = [c for c in columns if frame.schema[c].is_integer()]
-            parts = frame.with_columns(nw.col(c).cast(nw.Float64) for c in whole)
-            parts = parts.select(*[nw.col(c).sum() for c in whole]) if groups is None else (
-                parts.group_by(groups, drop_null_keys=False).agg(*[nw.col(c).sum() for c in whole])) if whole else parts
-            for c in whole:
-                _too_big_note(f"total of {c}", parts[c], c)
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
             # df.mean(numeric_only=True) gives one value under each column's name and as the group summaries do (D7)
@@ -1632,6 +1629,9 @@ class SummaryWords:
         if left_out:
             print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" or '
                   f'"{weights}" {"was" if left_out == 1 else "were"} skipped.')
+        from .stat_tests import _same_label_note
+
+        _same_label_note(both, groups)
         values = self._group_arrays(both, groups, column)
         weight_values = self._group_arrays(both, groups, weights)
         found = {}
@@ -1688,6 +1688,9 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, [column]) if for_each is not None else []
         frame = self._number_frame(step, [column])
         self._note_empty(frame, [column])
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, groups)
         arrays = self._group_arrays(frame, groups, column)
         kind = {"find_average_of": "average", "find_median_of": "median", "find_standard_deviation_of": "standard deviation",
                 "find_percentile_of": f"percentile {share * 100:g}" if share is not None else None}[step]
@@ -2258,6 +2261,9 @@ class SummaryWords:
         if left_out:
             print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" or '
                   f'"{weights}" {"was" if left_out == 1 else "were"} skipped.')
+        from .stat_tests import _same_label_note
+
+        _same_label_note(both, groups)
         values = self._group_arrays(both, groups, column)
         weight_values = self._group_arrays(both, groups, weights)
         all_weights = np.concatenate([np.asarray(v, dtype=float) for v in weight_values.values()] or [np.array([])])
@@ -2327,6 +2333,9 @@ class SummaryWords:
         groups = self._group_columns(step, for_each, [column]) if for_each is not None else []
         frame = self._number_frame(step, [column])
         self._note_empty(frame, [column])
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, groups)
         arrays = self._group_arrays(frame, groups, column)
         values = {key: (float(np.percentile(x, number, method=rule)) if len(x) else math.nan)
                   for key, x in arrays.items()}
@@ -2469,6 +2478,9 @@ class SummaryWords:
         empty = self._empty(column)
         n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
         frame, periods = self._periods(step, frame, groups or None, every)
+        from .stat_tests import _same_label_note
+
+        _same_label_note(frame, [*groups, column])
         kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
         if n_empty:
             print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
@@ -2573,7 +2585,10 @@ class SummaryWords:
                                   f'column called "{clash[0]}". Rename it first.')
         if groups:
             return self._count_in_groups(columns, groups, in_percent)
+        from .stat_tests import _same_label_note
+
         result = _value_counts(self._frame, columns).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, columns)
         if in_percent:
             result = result.with_columns((nw.col("count") * 100.0 / max(len(self._frame), 1)).round(1).alias("percent"))
         names = ", ".join(f'"{c}"' for c in columns)
@@ -2585,7 +2600,10 @@ class SummaryWords:
         """count_each(for_each_group_in=): the counts within each group, the group columns first (as every grouped
         result); in_percent=True adds each value's percent of its group's rows, so each group adds up to 100 (pandas
         value_counts(normalize=True) within each group)."""
+        from .stat_tests import _same_label_note
+
         result = _value_counts_by(self._frame, groups, columns).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, [*groups, *columns])
         if in_percent:
             result = result.with_columns(
                 (nw.col("count") * 100.0 / nw.col("count").sum().over(*groups)).round(1).alias("percent"))
@@ -2663,8 +2681,11 @@ class SummaryWords:
             )
         if groups:
             return self._count_in_groups([column], groups, in_percent)
+        from .stat_tests import _same_label_note
+
         total = len(self._frame)
         result = _value_counts(self._frame, [column]).with_columns(nw.col("count").cast(nw.Int64))
+        _same_label_note(result, [column])
         if in_percent:
             result = result.with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
         kinds = len(result)

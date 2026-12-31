@@ -6,6 +6,30 @@ names stopped in 0.3.0; old option names, old option values and options given by
 
 ## Unreleased
 
+### Fixed: last small points of the checks (2026-12-30)
+
+- Groups that are written the same way (the number 1 and the text "1" in one pandas column) are said once, in the same words,
+  by `fit_line()`, `fit_curve()`, `fit_formula()`, `fit_distribution_to()`, `compare_distributions_for()`, `compare_shape_to()`,
+  the words over time, `count_each()`, `find_most_common_of()` and the averages with `interval=`, `weights=`, `across=` or two
+  group columns. `compare_profiles_of()` gave them to R as one group; it now stops with advice.
+- `find_total_of()` says once, not twice, that a total is too big for whole numbers.
+- `fit_line()` and `fit_curve()` stop with the advice of `explain()` when the numbers are too big or too close to 0 for their
+  squares. They answered with a slope of 0, "infinite" or p = 1.
+- Gray's test in `compare_survival()` says that it has no answer where R `cuminc()` marks this with a chi-square of -1; the
+  statistic and the p-value are then empty.
+- `find_model_averages_of()` with `comparing=`, `within_each_group_in=` or `over_range_of=` names a group whose ratio has no end,
+  as it did without them. `outcome="groups"` names a group that has no row in one of the groups of the outcome. An interval of
+  a chance that runs from below 0 to above 1 is said to say nothing.
+- The pooled Cox model (`empty_cells="multiple imputation"`) names a group without events.
+- Own slopes with `crossed_with=`: the note about a variance of about 0 names the crossed groups when it is theirs.
+- A survey without degrees of freedom left says that it gives no interval and no p-value. The difference of two averages in a
+  survey is said as "higher" or "lower".
+- The survival words say when a time is infinite, and when a group is empty at a time because everybody had had the event.
+  Ids that differ only after 16 digits are no longer called "the same value in every row".
+- `make_design_table()` refuses 1 beside 1.0, and an empty number, as levels.
+- Advice instead of a Python error: a list as `time=` or `event=` in `compare_survival()` and `explain_survival()`, and a number
+  as the second thing in `compare_distributions_for()`, `find_each_peak_that()` and `find_each_dip_that()`.
+
 ### Fixed: sentences of the manual that were not true (2026-12-30)
 
 - Three "The same underneath" boxes now say what the program does: `join_with()` keeps the order of the rows on Polars too,

@@ -768,3 +768,14 @@ def test_compare_shape_to_normal_keeps_shapiro_wilk_and_unknown_shapes_are_expla
         t.compare_shape_to("marks", "poisson")
     with pytest.raises(SimplydataError, match="seed="):
         t.compare_shape_to("marks", "gamma", with_seed="one")
+
+
+def test_a_number_as_distributions_gets_advice():
+    with pytest.raises(SimplydataError, match='distributions= needs one or more names in quotes'):
+        sdata.table({"y": [1.0, 2.0, 3.5, 4.0, 5.5]}).compare_distributions_for("y", 50)
+
+
+@pytest.mark.parametrize("word", ["find_each_peak_that", "find_each_dip_that"])
+def test_a_number_as_sorted_by_gets_advice(word):
+    with pytest.raises(SimplydataError, match="needs sorted_by= as one column name in quotes"):
+        getattr(sdata.table({"y": [1.0, 3.0, 2.0, 4.0, 1.0]}), word)("y", 50)

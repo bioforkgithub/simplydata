@@ -145,6 +145,7 @@ class LinesMoreWords:
                     "which needs no pairs.")
         elif n < 3:
             raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}".')
+        _st()._spreads([y, x], [ys, xs])
         from .lines_r import two_error_line
 
         out = two_error_line(xs, ys, method, ratio)
@@ -245,6 +246,7 @@ class LinesMoreWords:
                                   f"and needs at least 5 rows for each, so {need} rows; there are {n}.")
         if np.ptp(xs) == 0:
             raise SimplydataError(f'Every number in "{x}" is the same, so no line can be fitted.')
+        _st()._spreads([y, x], [ys, xs])
         from .lines_r import SEGMENTED_SEED, bends
 
         out = bends(xs, ys, how_many)
@@ -346,6 +348,7 @@ class LinesMoreWords:
         _st()._skipped_note(int((~keep).sum()), [x, y])
         order = np.argsort(xs_all[keep], kind="stable")
         xs, ys = xs_all[keep][order], ys_all[keep][order]
+        _st()._spreads([y, x], [ys, xs])
         before, after = int((xs < at_value).sum()), int((xs >= at_value).sum())
         if before < 3 or after < 3:
             raise SimplydataError(f"changes_at={at!r} leaves {before} rows before and {after} from the change on; "
@@ -433,6 +436,7 @@ class LinesMoreWords:
                 if len(xs) < len(names) + 1:
                     raise SimplydataError(f'A {kind} curve has {len(names)} values to find and needs at least '
                                           f"{len(names) + 1} rows{where}; there are {len(xs)}.")
+                _st()._spreads([y], [ys])
                 fit, how = self._kind_fit(kind, parsed, xs, ys, w, weights, with_r, x)
             except SimplydataError as error:
                 if label is None:

@@ -862,6 +862,7 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
     """find_model_averages_of with comparing=, within_each_group_in= or over_range_of=: R emmeans."""
     from .checking_r import model_contrasts
     from .model_tools import AVERAGE_OUTCOMES, AVERAGE_WORDS, RATIO_PAIRS, model_call
+    from .models_more import print_endless
 
     step = "find_model_averages_of"
     example = ('with sdata.get_example("school"): table.find_model_averages_of("marks", for_each_group_in="school", '
@@ -977,6 +978,8 @@ def averages_compared(words, column, for_each, using, outcome, grouped_by, in_or
                "standard error": float(out["pse"][i]), "degrees of freedom": float(out["pdf"][i]),
                "statistic": float(out["stat"][i]), P_COLUMNS.get(adjust_key, f"p-value ({adjust_key})"): p}
         rows.append(row)
+    if ratio:
+        print_endless(model, f"the {RATIO_PAIRS.get(outcome, 'ratio')}")
     spec = f"~ {_r_name(for_each)}" + (f" | {_r_name(within)}" if within is not None else "")
     scale = "" if outcome == "numbers" else ', type = "response"'
     method_words = method if method else "list(...) of the weights"
@@ -1065,6 +1068,8 @@ def _print_within(words, model, out, for_each, within, rows):
 
 def _averages_over_range(words, model, column, for_each, over_range, how_text, call, what, with_picture=False):
     from .checking_r import model_contrasts
+    from .model_tools import RATIO_PAIRS
+    from .models_more import print_endless
 
     if model["kinds"][over_range] != "number":
         raise SimplydataError(f'over_range_of="{over_range}" holds groups; it needs a number column (the model averages '
@@ -1089,6 +1094,8 @@ def _averages_over_range(words, model, column, for_each, over_range, how_text, c
             print(f"{'    ' if g is not None else '  '}{over_range} {_num(x[i])}: {what} {_num(out['average'][i])} "
                   f"(95 % CI {_num(out['low'][i])} to {_num(out['high'][i])})")
     print(f"  (all {len(x)} rows are in the table that comes back)")
+    if model["outcome"] in RATIO_PAIRS:
+        print_endless(model, f"the {RATIO_PAIRS[model['outcome']]}")
     colour = f', colour="{for_each}"' if for_each is not None else ""
     if not with_picture:
         print(f'To draw them: chart = sdata.chart(result), then chart.draw_lines(x="{over_range}", y="model average"'

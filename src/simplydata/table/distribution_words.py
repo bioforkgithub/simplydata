@@ -16,6 +16,7 @@ import numpy as np
 from .. import distributions as _d
 from .._errors import SimplydataError, friendly
 from .._memory_guard import need_memory
+from .stat_tests import _same_label_note
 from .summaries import GROUPS_IN_SENTENCE, _key, _order, _say_label
 
 DEFAULT_COMPARED = ("normal", "lognormal", "gamma", "weibull")
@@ -60,6 +61,7 @@ class DistributionTableWords:
             verb = "was" if skipped == 1 else "were"
             print(f'Note: {skipped} {rows} with an empty cell in "{column}" {verb} skipped.')
         order = sorted(by_group, key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         out = [(key, " / ".join(_say_label(x) for x in key), np.asarray(by_group[key], dtype=float)) for key in order]
         return groups, out
 
@@ -258,6 +260,7 @@ class DistributionTableWords:
         values = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in columns])
         keys = [_key(r) for r in frame.select(groups).rows()]
         order = sorted(set(keys), key=lambda k: tuple(_order(v) for v in k))
+        _same_label_note(frame, groups)
         if len(order) < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in {", ".join(groups)}.')
         parts = {k: values[[i for i, key in enumerate(keys) if key == k]] for k in order}
