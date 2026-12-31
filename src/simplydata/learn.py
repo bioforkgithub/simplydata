@@ -1383,7 +1383,7 @@ HELP_EXAMPLES = {
     "table.compare_percent_to": _tx("school", 'table.compare_percent_to("passed", value="yes", percent=50)'),
     "table.compare_shape_to": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                            'table.compare_shape_to("marks", "normal", for_each_group_in="class")\n'
-                                           'table.compare_shape_to("marks", "normal", test_method="lilliefors")'),
+                                           'table.compare_shape_to("marks", "normal", test_method="anderson-darling")'),
     "table.compare_matched_columns": _tx("marks", 'table.keep_columns("name", "subject", "marks")\n'
                                           'table.spread_into_columns(names_from="subject", values_from="marks")\n'
                                           'table.compare_matched_columns("Maths", "Science", "English")'),

@@ -333,10 +333,11 @@ ENTRIES = [
             "asks how far yours are from one. The Shapiro-Wilk test compares your sorted values with the values a bell "
             "shape would give in each place. Its W is close to 1 when they match. It is one of the best at spotting a "
             "shape that is not a bell. The Jarque-Bera test looks only at two numbers of chapter 1: the skewness and "
-            "the kurtosis. A bell shape has 0 for both. Two more tests can be chosen. Lilliefors' test finds the "
-            "biggest gap between the cumulative share of your values and that of a fitted bell. D'Agostino and "
-            "Pearson's test joins the skewness and the kurtosis in another way. Read every answer with care. With few "
-            "values, a test can miss a shape that is far off. With many values, it flags tiny gaps that do no harm."
+            "the kurtosis. A bell shape has 0 for both. Three more tests can be chosen. Lilliefors' test finds the "
+            "biggest gap between the cumulative share of your values and that of a fitted bell. The Anderson-Darling "
+            "test adds up all these gaps, and gives those at the two ends more weight. D'Agostino and Pearson's test "
+            "joins the skewness and the kurtosis in another way. Read every answer with care. With few values, a test "
+            "can miss a shape that is far off. With many values, it flags tiny gaps that do no harm."
         ),
         use_when=(
             "You want a check of the bell shape before a method that assumes it, as a guide.",
@@ -360,13 +361,14 @@ ENTRIES = [
             "has only 6 children, fewer than the 10 suggested above. With so few values, a test finds only large "
             "departures. So \"no clear sign\" says little here. The "
             "next line says so: a large p-value does not prove the bell shape. The second part tests all 18 marks "
-            "with Jarque-Bera. JB is 0.632, with p = 0.729. Again nothing argues against a bell shape. Jarque-Bera "
-            "takes its p-value from a formula meant for large samples, so with 18 values it is rough. The last "
-            "line says the test was chosen with test_method=. In a report, write: \"The marks of each class did "
+            "with Anderson-Darling. A2 is 0.249, with p = 0.707. Again nothing argues against a bell shape. "
+            "Jarque-Bera would not suit these marks: it takes its p-value from a formula meant for large samples, so "
+            "with 18 values it is rough. The last line says the test was chosen with test_method=. "
+            "In a report, write: \"The marks of each class did "
             "not depart clearly from a bell shape (Shapiro-Wilk test, p = 0.22 to 0.88, 6 values per class).\" "
             "Show a Q-Q plot next to it."
         ),
-        references=("shapiro1965", "yap2011", "jarque1987", "lilliefors1967"),
+        references=("shapiro1965", "yap2011", "jarque1987", "anderson1954"),
         terms=("Shapiro-Wilk test", "Jarque-Bera test", "central limit theorem"),
         further=(
             "Many methods assume that the values, or the leftovers of a model, are bell-shaped. The bell shape is the "

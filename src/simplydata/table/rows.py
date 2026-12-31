@@ -267,15 +267,19 @@ def _check_count(step: str, n, example: str) -> int:
 
 
 def _plain_digits(frame, column):
-    """The table to read numbers from: Polars reads only the digits 0 to 9, so digits of other scripts (१२) are written
-    as those first, as Python and pandas read them."""
-    if not frame.implementation.is_polars() or frame.schema[column] != nw.String:
+    """The table to read numbers from: Polars, and pandas before 3.1, read only the digits 0 to 9 in a text column, so
+    digits of other scripts (१२) are written as those first, as Python reads them."""
+    if frame.schema[column] != nw.String:
         return frame
     others = frame.filter(nw.col(column).str.contains(r"[^\x00-\x7F]"))[column].drop_nulls().to_list()
     digits = sorted({sign for text in others for sign in text if sign.isdecimal() and not sign.isascii()})
     if not digits:
         return frame
-    native = frame[column].to_native().str.replace_many(digits, [str(int(sign)) for sign in digits])
+    native = frame[column].to_native()
+    if frame.implementation.is_polars():
+        native = native.str.replace_many(digits, [str(int(sign)) for sign in digits])
+    else:
+        native = native.str.translate({ord(sign): str(int(sign)) for sign in digits})
     return frame.with_columns(nw.from_native(native, series_only=True))
 
 
