@@ -3297,7 +3297,7 @@ BASIS["table.find_hidden_factors_behind"] = _b(
     "et al. 1999), though which rotation works best depends on the loading pattern (Sass & Schmitt 2010). Minres "
     "(Harman & Jones 1966), a least-squares fit, recovers weak factors better than maximum likelihood in simulations "
     "(Briggs & MacCallum 2003) and needs no bell shape; Fabrigar et al. 1999 prefer maximum likelihood for data close "
-    "to normal, so this is a judgement. Minres and oblimin (by GPArotation, Bernaards & Jennrich "
+    "to normal, so this is a judgement. Minres and oblimin (by GPArotation; Bernaards & Jennrich "
     "2005) are psych::fa()'s defaults; choosing the number by "
     "parallel analysis is simplydata's choice (psych's default is one factor), and leaving out rows with empty "
     "cells too (psych would use pairwise correlations). The items are treated as numbers: for items with few "
@@ -6231,7 +6231,7 @@ BASIS["table.find_regions_around_points"] = _b(
 BASIS["table.find_regions_around_points longitude="] = _b(
     "Areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km (SciPy SphericalVoronoi's areas "
     "times the radius squared).",
-    "x= and y= in metres for a small area.", "The mean radius is that of the Geodetic Reference System 1980 of the IUGG (Moritz 2000).", ("moritz2000",), "P5",
+    "x= and y= in metres for a small area.", "The mean radius is that of the Geodetic Reference System of 1980 (IUGG; Moritz 2000).", ("moritz2000",), "P5",
     "At least 4 points spread over the earth.", "convention")
 BASIS["table.find_distances_between_rows measure=\"minkowski\""] = _b(
     "power= is the p of the Minkowski distance (SciPy distance.cdist): 1 is Manhattan, 2 straight-line.",
