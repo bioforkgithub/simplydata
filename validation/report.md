@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-31. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**1866 cases, and the boxes of the manual, for 717 words. Of the numbers and results compared: 51695 checks passed, 14 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason and is listed with that reason. Here 9: a limit of precision; 3: R reading another copy of the time-zone data; 2: statsmodels, the package underneath, and R working a number out by different rules).
+**1867 cases, and the boxes of the manual, for 717 words. Of the numbers and results compared: 51695 checks passed, 14 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason and is listed with that reason. Here 9: a limit of precision; 3: R reading another copy of the time-zone data; 2: statsmodels, the package underneath, and R working a number out by different rules).
 
 The number of checks says little by itself: one check is one number, and a case that copies or reshapes a table compares every cell. Of the 49228 numbers in the cases, 25183 are compared with *the same package, called directly*: they show that simplydata calls it with the right data and settings, not that the package itself is right. The other 24045 are compared with a published or worked-out answer, or with another program. 59 more boxes (help, undo and the like) have nothing to compare; they are run and not counted. What the study cannot show: [validation/README.md](README.md#what-this-study-does-not-show).
 
@@ -2332,15 +2332,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528243515175 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735863784451 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774411151692 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193058976934 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877416333155 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215850854164 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208650873648 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549435593552 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246690122855 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528506622285 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735716771818 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774542875718 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192931439786 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877360133267 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215637045559 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208604322422 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549604355701 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246529746024 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -56076,7 +56076,7 @@ Note: Each cycle is 20 readings: 10 high, then 10 low.
 
 ### `sdata.make_window_shape`
 
-**the symmetric Hann window of 64 weights** (closed form; data: closed form (no data))
+**the symmetric Hann window of 64 weights: its first, number 32 and total** (closed form; data: closed form (no data))
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -56087,6 +56087,11 @@ Note: Each cycle is 20 readings: 10 high, then 10 low.
 | total | NumPy hanning | 31.5 | 31.5 | relative 1e-12 | pass |
 | number 32 | R | 0.999378460609461 | 0.999378460609461 | relative 1e-12 | pass |
 | total | R | 31.5 | 31.5 | relative 1e-12 | pass |
+
+**the symmetric Hann window of 64 weights** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
 | weights | NumPy hanning | 64 | 64 | relative 1e-12 | pass |
 | second | NumPy hanning | 0.0024846123172993 | 0.0024846123172993 | relative 1e-12 | pass |
 | total | NumPy hanning | 31.5 | 31.5 | relative 1e-12 | pass |

@@ -4,6 +4,6 @@ Do the values of "marks" look bell-shaped (normal) in each "class"? Shapiro-Wilk
   B: no clear sign that the column is not bell-shaped (W = 0.968, p = 0.882, 6 values)
   C: no clear sign that the column is not bell-shaped (W = 0.965, p = 0.855, 6 values)
 A large p-value does not prove that the values are bell-shaped.
-There is no clear sign that the column "marks" is not bell-shaped (normal) (Lilliefors D = 0.104, 18 values).
-If the values truly came from a bell shape, a shape this far from normal or further would turn up in about 88 of 100 studies like this one (p = 0.877). This does not show that they are bell-shaped.
-Test: Lilliefors test (as R nortest::lillie.test()), run in R; the average and standard deviation come from the data; chosen with test_method=.
+There is no clear sign that the column "marks" is not bell-shaped (normal) (Anderson-Darling A2 = 0.249, 18 values).
+If the values truly came from a bell shape, a shape this far from normal or further would turn up in about 71 of 100 studies like this one (p = 0.707). This does not show that they are bell-shaped.
+Test: Anderson-Darling test (as R nortest::ad.test()); chosen with test_method=.

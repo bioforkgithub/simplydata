@@ -25580,7 +25580,7 @@ import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
 table.keep_rows_where("subject", is_equal_to="Maths")
 table.compare_shape_to("marks", "normal", for_each_group_in="class")
-table.compare_shape_to("marks", "normal", test_method="lilliefors")
+table.compare_shape_to("marks", "normal", test_method="anderson-darling")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \undertext{\textbf{With \code{shape=\textquotedbl{}lognormal\textquotedbl{} (a blood test)}}: the same job with this option.}
