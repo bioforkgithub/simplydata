@@ -51,11 +51,6 @@ def risk_curves(time, state, kinds, groups=None, levels=None, at=None):
     (Aalen-Johansen, log-scale 95 % intervals as R's default). state: 0 = followed without an event
     (censored), 1, 2, ... = the kinds of event, in the order of kinds. at: the times to read (summary(times=,
     extend = TRUE)); None reads every event time."""
-    if at is not None and not np.isfinite(at).all():
-        from .._errors import SimplydataError
-
-        raise SimplydataError("at_time_points= has an infinite time; give times that rows were followed for, for example "
-                              "at_time_points=[365, 730].")
     values = {"time": np.asarray(time, dtype=float), "state": np.asarray(state, dtype=float)}
     labels = ", ".join(f"'k{i}'" for i in range(1, len(kinds) + 1))
     code = (f"st <- factor(state, levels = 0:{len(kinds)}, labels = c('censored', {labels})); ")

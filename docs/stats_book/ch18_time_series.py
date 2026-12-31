@@ -836,7 +836,7 @@ ENTRIES = [
             "checks each piece for links between years. Up to 1898, the link with the year before is 0.120, inside "
             "the noise band of 0.370. From 1899, it is 0.178, inside 0.231. With 28 readings, the first check "
             "catches only strong links. In the later piece, the link 4 years back, -0.304, lies outside its band, "
-            "and a Ljung-Box test gives p = 0.038. So the year before shows no clear link, but a "
+            "and a Ljung-Box test gives p = 0.038. The year before shows no clear link, but a "
             "weaker pattern may be there. The last line repeats five numbers in full. In a report, write: \"Pettitt's test "
             "found one change in the Nile's yearly flow, after 1898 (U* = 1617, p < 0.0001). The mean flow fell "
             "from 1098 to 850 (100 million cubic metres).\""

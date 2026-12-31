@@ -741,7 +741,7 @@ def test_a_life_table_says_not_known_when_nobody_is_left(engine, needs_r, capsys
 @pytest.mark.parametrize("more", [{}, {"test_method": "life table"}])
 def test_an_infinite_time_point_stops_with_advice(engine, more):
     table = make_table(pd.DataFrame({"t": [1.0, 2, 3, 4], "e": [1, 1, 1, 0]}), fast=engine == "polars")
-    with pytest.raises(SimplydataError, match="infinite or empty.*at_time_points="):
+    with pytest.raises(SimplydataError, match="has an infinite time or an empty one; give"):
         table.find_survival_over_time(time="t", event="e", at_time_points=[0, 2, math.inf], **more)
 
 

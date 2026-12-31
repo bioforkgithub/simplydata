@@ -261,7 +261,7 @@ def test_two_empty_cells_are_the_same_and_shapes_are_explained(engine, capsys):
     a = build({"x": [1.0, None], "y": ["a", None]}, engine)
     assert a.check_if_same_as({"x": [1.0, None], "y": ["a", None]}) is True
     assert a.check_if_same_as({"x": [1.0, 2.0], "y": ["a", None]}) is False
-    assert "row 1, column \"x\": None here, 2.0 in the other table" in capsys.readouterr().out
+    assert "row 1, column \"x\": None here, 2 in the other table" in capsys.readouterr().out
     assert a.check_if_same_as({"y": ["a", None], "x": [1.0, None]}) is False
     assert "another order" in capsys.readouterr().out
     a.show_differences_from({"x": [1.0, None, 3.0], "y": ["a", None, "c"]})

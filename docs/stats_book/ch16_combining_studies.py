@@ -471,8 +471,8 @@ ENTRIES = [
         code=("underneath:table.combine_studies for_each_group_in=",),
         reading=(
             "The 13 trials fall into three groups by allocation. The test of subgroup difference comes first: Q = "
-            "1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. Then "
-            "differences this big or bigger would turn up in about 52 of 100 sets of studies like these. So the data cannot "
+            "1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. "
+            "Differences this big or bigger would turn up in about 52 of 100 sets of studies like these. The data cannot "
             "tell the groups apart. That is not proof that they are the same. The nine trials with random "
             "allocation give a risk ratio of 0.456, from 0.319 to 0.652. Systematic trials chose people by a rule, "
             "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. The trials are "

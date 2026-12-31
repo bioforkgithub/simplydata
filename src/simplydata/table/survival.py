@@ -307,8 +307,8 @@ def time_points(step, at, option="at_time_points"):
         raise SimplydataError(f"{option}= needs numbers on the time= clock, for example {option}=[365, 730].")
     values = np.asarray(points, dtype=float)
     if not np.isfinite(values).all():
-        raise SimplydataError(f"{option}= has a time that is not a number of the time= clock (infinite or empty). Give the "
-                              f"last time you want to read, for example {option}=[365, 730].")
+        raise SimplydataError(f"{option}= has an infinite time or an empty one; give times that rows "
+                              f"were followed for, for example {option}=[365, 730].")
     if (values < 0).any():
         raise SimplydataError(f"{option}= has a time below 0; times start at 0.")
     if len(set(values.tolist())) < len(values):
