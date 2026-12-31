@@ -558,7 +558,7 @@ STATS_POINTERS = {
     "directional_stats": "find_average_direction_of",
     "energy_distance": "energy distance", "entropy": "entropy", "epps_singleton_2samp": "epps-singleton",
     "estimated_cdf": "percentile rank", "expectile": "expectile", "fligner": "fligner", "gmean": "geometric mean",
-    "goodness_of_fit": "compare_shape_to", "gstd": "geometric standard deviation", "gzscore": "add_z_score_column",
+    "goodness_of_fit": "compare_shape_to", "gstd": "geometric standard deviation", "gzscore": "turn_into_z_scores",
     "hmean": "harmonic mean", "iqr": "interquartile range", "kstat": "cumulant", "kstatvar": "cumulant variance",
     "kurtosistest": 'test_method="kurtosis"', "levene": "levene", "lmoment": "l-moment",
     "median_abs_deviation": "median absolute deviation", "median_test": '"median"', "moment": "central moment",

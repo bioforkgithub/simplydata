@@ -231,6 +231,8 @@ def _cases(Case):
              "signal.order_filter(g, np.ones((3, 3)), 1)", option='ends="zeros"'),
         _air(Case, "grid.smooth", "the range of each 3 x 3 window", 'grid.smooth(test_method="summary", '
              'summary="range", window=3)', "ndimage.generic_filter(g, np.ptp, size=3)", option='test_method="summary"'),
+        _air(Case, "grid.smooth", "a bell curve over the rows and columns", 'grid.smooth(test_method="gaussian", width=1)',
+             'ndimage.gaussian_filter(g, sigma=1, truncate=4.0, mode="reflect")', option='test_method="gaussian"'),
         _air(Case, "grid.smooth", "a bell curve in the frequencies", 'grid.smooth(test_method="fourier gaussian", '
              "width=1)", "np.fft.ifft2(ndimage.fourier_gaussian(np.fft.fft2(g), 1)).real",
              option='test_method="fourier gaussian"', tolerance=1e-10),
