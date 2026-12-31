@@ -94,10 +94,11 @@ def _observed(native):
 
 def _value_counts_by(frame, groups, columns):
     """count_each(for_each_group_in=): each value (or combination) and its "count" within each group, the groups
-    sorted (an empty group last), biggest count first within a group and ties in the order they first appear, empty
-    cells a value of their own, from the table's own engine: pandas groupby(dropna=False)[column].value_counts(
-    dropna=False), or Polars group_by(maintain_order=True).len() then sort by the groups and the count
-    (maintain_order=True), which gives the same order."""
+    sorted (an empty group last), biggest count first within a group, empty cells a value of their own, from the
+    table's own engine: pandas groupby(dropna=False)[column].value_counts(dropna=False), or Polars
+    group_by(maintain_order=True).len() then sort by the groups and the count (maintain_order=True). Polars keeps
+    equal counts in the order they first appear; pandas does not promise that, and with many groups the two can order
+    equal counts differently. The rows and the counts are the same."""
     native = frame.to_native()
     if frame.implementation.is_polars():
         native = (_calendar_first(native, columns).group_by([*groups, *columns], maintain_order=True).len("count")
