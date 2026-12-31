@@ -152,9 +152,12 @@ def test_small_printed_sentences_of_the_closing_audit(capsys):
 
     grid.find_summary(rise, in_each="row")
     grid.find_summary(rise, in_each="column")
+    block = sdata.number_block(np.arange(24.0).reshape(2, 3, 4), directions_named=["day", "place", "hour"])
+    block.find_summary(rise, over="hour")
     out = capsys.readouterr().out
     assert "The size of the grid, the Frobenius size: " in out
     assert "rise of each row: 2 numbers." in out and "rise of each column: 2 numbers." in out
+    assert "rise of each line along hour: 6 numbers." in out  # a block with named directions keeps its words
     numbers = sdata.number_list([1.0, 2.0, 3.0, 6.0])
     first = float(numbers.take_cosine_transform().as_numpy()[0])
     assert first == pytest.approx(3.0 * 4**0.5)  # the average level is 3
