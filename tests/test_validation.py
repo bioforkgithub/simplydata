@@ -300,6 +300,14 @@ def test_tables_read_from_r_have_their_columns_and_rows(needs_r):
     assert mtcars.loc[0, "model"] == "Mazda RX4" and mtcars.loc[0, "mpg"] == 21.0
 
 
+def test_no_two_cases_of_a_word_share_a_title():
+    """The report counts a word's cases by their titles, so two cases with one title would be counted as one."""
+    from collections import Counter
+
+    twice = [key for key, n in Counter((c.word, c.title) for c in study.CASES).items() if n > 1]
+    assert not twice, twice
+
+
 def test_readme_counts_of_the_study_are_true():
     """validation/README.md says how many cases, datasets and words the study has: counted, not written by hand."""
     import re

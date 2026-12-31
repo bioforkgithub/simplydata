@@ -508,7 +508,7 @@ def cases(Case):
                  {"first": w[0], "number 11": w[10], "total": w.sum()}
              """, parent_label="SciPy signal.square", parent_tolerance=0.0,
              note="Each cycle is 20 readings: 10 high, then 10 low."),
-        Case("sdata.make_window_shape", "the symmetric Hann window of 64 weights", "closed form (no data)", "closed form",
+        Case("sdata.make_window_shape", "the symmetric Hann window of 64 weights: its first, number 32 and total", "closed form (no data)", "closed form",
              ours="""
                  w = sdata.make_window_shape("hann", how_many=64)
                  {"first": w.get_number_at(0), "number 32": w.get_number_at(31), "total": w.find_total()}

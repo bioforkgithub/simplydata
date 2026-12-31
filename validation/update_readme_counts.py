@@ -84,6 +84,7 @@ def study_counts() -> dict:
     return {"cases": len(cases), "datasets": len({case.dataset for case in cases} - {"made-up"}),
             "case_words": len({case.word for case in cases}),
             "case_options": len({(case.word, case.option) for case in cases}),
+            "no_data": sum(1 for case in cases if case.dataset == "checks against R (no published example)"),
             **{kind: kinds.count(kind) for kind in ("published", "real data", "made-up", "closed form")}}
 
 
@@ -97,7 +98,8 @@ def counts() -> dict:
     boxes = {key.split(" ")[0] for key in UNDERNEATH} & {key for _, keys in learn.GROUPS for key in keys
                                                           if learn._kind(key) != "option"}
     return {"words": words, "groups": len(learn.GROUPS), "options": len(options), "compared": compared,
-            "run_only": run_only, "boxes": len(boxes), "entries": len(UNDERNEATH), **study_counts(),
+            "run_only": run_only, "boxes": len(boxes), "entries": len(UNDERNEATH),
+            "no_table": sum(1 for entry in UNDERNEATH.values() if not getattr(entry, "data", None)), **study_counts(),
             "reduction": _module("count_reduction").count()}
 
 
@@ -131,6 +133,9 @@ def update(texts: dict, c: dict) -> dict:
          "and with published"),
         # validation/README.md
         (r"\d+ of the \d+ cases, each labelled", f"{c['made-up']} of the {c['cases']} cases, each labelled"),
+        (r"\d+ of the \d+ run on made-up\n   practice tables \(all practice tables are made up; \d+ need no table\)",
+         f"{c['entries'] - c['no_table']} of the {c['entries']} run on made-up\n   practice tables (all practice tables "
+         f"are made up; {c['no_table']} need no table)"),
         (r"For \d+ of simplydata's \d+ words \(\d+ entries,",
          f"For {c['boxes']} of simplydata's {c['words']} words ({c['entries']} entries,"),
         (r"The study now has \d+ cases on \d+ datasets: \d+ with a published or certified answer, \d+ compared with the\n"
@@ -138,6 +143,9 @@ def update(texts: dict, c: dict) -> dict:
          f"The study now has {c['cases']} cases on {c['datasets']} datasets: {c['published']} with a published or "
          f"certified answer, {c['real data']} compared with the\nparent package and R, {c['made-up']} made-up cases and "
          f"{c['closed form']} closed-form checks"),
+        (r"\d+ of the \d+ are simulation and formula checks against R that use no data at\nall; the other \d+ run on real data",
+         f"{c['no_data']} of the {c['real data']} are simulation and formula checks against R that use no data at\n"
+         f"all; the other {c['real data'] - c['no_data']} run on real data"),
         (r"They cover \d+ words, or \d+ words and options",
          f"They cover {c['case_words']} words, or {c['case_options']} words and options"),
         (r"simplydata has \d+ words \(and 2 options listed as words, `show=` and `error=`\)\. Of the \d+:",

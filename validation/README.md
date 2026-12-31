@@ -63,8 +63,8 @@ with Python 3.11 to 3.13 for every change.
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
-   it says it makes; they are not checks against an independent answer, and 906 of the 1622 run on made-up
-   practice tables (all practice tables are made up; 716 need no table). The report counts them together with the cases of
+   it says it makes; they are not checks against an independent answer, and 905 of the 1623 run on made-up
+   practice tables (all practice tables are made up; 718 need no table). The report counts them together with the cases of
    part 1, so its total number of checks mixes both kinds. A box that has nothing to compare (help, undo) is run
    but not counted.
 
@@ -77,8 +77,8 @@ mathematics itself (a table of Laplace transforms, an OEIS sequence, the definit
 The number of cases says more than the number of checks: one check is one number, so a case that reshapes a table
 counts every cell, and 20 cases give more than half of all the numbers.
 The "datasets" include published sources that hold no data (power
-manuals, design tables, worked examples): 29 of the 1587 are simulation and formula checks against R that use no data at
-all; the other 1558 run on real data. A word passes when it agrees with the reference to the stated, justified
+manuals, design tables, worked examples): 29 of the 1588 are simulation and formula checks against R that use no data at
+all; the other 1559 run on real data. A word passes when it agrees with the reference to the stated, justified
 tolerance. They cover 717 words, or 1604 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
