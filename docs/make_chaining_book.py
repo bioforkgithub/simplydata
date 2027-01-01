@@ -389,6 +389,7 @@ def run():
             aside(os.environ["CHAINING_START"])
         for i, cell in enumerate(book.cells):
             if cell.cell_type != "code": continue
+            if cell.source.startswith("%pip"): continue  # for the reader: this version is on PyPI only after its release
             client.execute_cell(cell, i)
             if cell.source.startswith("import simplydata"): aside(WATCH)
             n = cell.metadata.get("chain")

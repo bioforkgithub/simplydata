@@ -32,6 +32,15 @@ def test_every_chain_has_its_output_stored():
         assert all(output["output_type"] != "error" for output in cell["outputs"]), cell["metadata"]["chain"]
 
 
+def test_no_cell_shows_an_error_of_the_install_line():
+    """The notebook of 0.4.3 was made before 0.4.3 was on PyPI and kept pip's "No matching distribution found"."""
+    for cell in NOTEBOOK["cells"]:
+        said = json.dumps(cell.get("outputs", []))
+        assert "ERROR:" not in said and "No matching distribution" not in said
+    install = next(cell for cell in NOTEBOOK["cells"] if "".join(cell["source"]).startswith("%pip"))
+    assert install["outputs"] == []
+
+
 def test_the_pdf_is_there():
     assert (ROOT / "docs" / "chaining" / "chaining_commands.pdf").read_bytes().startswith(b"%PDF")
 

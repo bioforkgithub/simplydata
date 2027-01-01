@@ -897,9 +897,52 @@ def _plain(value):
     return f'"{value}"' if isinstance(value, str) else repr(value)
 
 
+NO_ANSWER_NOTE = ('Note: {cells} of "{name}" {has} no answer (such as a number divided by 0, or the log of 0), so {are} '
+                  "empty.")
+
+
 def _blank_to_empty(expr):
     """Text that is only spaces or nothing becomes an empty cell."""
     return nw.when(expr.str.strip_chars() != "").then(expr)
+
+
+def _either(names):
+    """a or b; a, b or c."""
+    names = [str(n) for n in names]
+    return ", ".join(names[:-1]) + " or " + names[-1]
+
+
+_PIECES = re.compile(r"\\\\(?=[0-9]|g<)|\\([0-9])|\\g<([^<>]*)>")
+
+
+def _with_pieces(with_value, pattern, polars):
+    """The new text of replace_text_in(matches_pattern=), written for pandas or for Polars. \\1 (or \\g<1>, or \\g<name>)
+    is the piece the first round brackets of the pattern found, \\0 everything found, as pandas str.replace reads them;
+    \\\\1 is a backslash and a 1. Every other sign, also $, stands for itself, on both engines."""
+    found = re.compile(pattern)
+
+    def plain(text):
+        return text.replace("$", "$$") if polars else text.replace("\\", "\\\\")
+
+    parts, end = [], 0
+    for m in _PIECES.finditer(with_value):
+        parts.append(plain(with_value[end:m.start()]))
+        end = m.end()
+        number = m.group(1) if m.group(1) is not None else m.group(2)
+        if number is None:
+            parts.append(plain("\\"))
+            continue
+        piece = found.groupindex.get(number, int(number) if number.isdecimal() else None)
+        if piece is None or piece > found.groups:
+            pieces = ("has no round brackets" if not found.groups else "has 1 piece in round brackets" if found.groups == 1
+                      else f"has {found.groups} pieces in round brackets")
+            raise SimplydataError(
+                f"with_value= asks for the piece {m.group(0)}, but the pattern {_plain(pattern)} {pieces}.\n"
+                'For example: table.replace_text_in("name", matches_pattern=r"(\\w+) (\\w+)", with_value=r"\\2 \\1") turns '
+                f'"Ann Lee" into "Lee Ann".\nTo write the signs {m.group(0)} themselves, put one more backslash in front.')
+        parts.append(f"${{{piece}}}" if polars else f"\\g<{piece}>")
+    parts.append(plain(with_value[end:]))
+    return "".join(parts)
 
 
 def _escape_mark(text):
@@ -1506,6 +1549,7 @@ class ColumnWords:
             each = ", ".join(f"{k} (by {periods[copies[k]]})" if periods and copies[k] in periods else str(k)
                              for k in keys)
             words = formula + (f" (summaries for each {each})" if keys else "")
+            self._no_answer_note(name, frame, [*reader.number_used, *reader.text_used, *reader.yes_no_used])
             return frame, words
 
         if way == "value=":
@@ -1537,7 +1581,9 @@ class ColumnWords:
                 expr, sign = col * other, "*"
             else:
                 expr, sign = _divide(col, other), "/"
-            return self._frame.with_columns(expr.alias(name)), f"{from_column} {sign} {amount}"
+            frame = self._frame.with_columns(expr.alias(name))
+            self._no_answer_note(name, frame, [from_column] + ([amount] if isinstance(amount, str) else []))
+            return frame, f"{from_column} {sign} {amount}"
 
         # by_adding= / by_subtracting= / by_multiplying= / by_dividing= / by_joining_text=
         option = way.rstrip("=")
@@ -1564,7 +1610,26 @@ class ColumnWords:
             else:
                 expr = _divide(expr, nw.col(c))
         sign = {"by_adding": " + ", "by_subtracting": " - ", "by_multiplying": " * ", "by_dividing": " / "}[option]
-        return self._frame.with_columns(expr.alias(name)), sign.join(cols)
+        frame = self._frame.with_columns(expr.alias(name))
+        self._no_answer_note(name, frame, cols)
+        return frame, sign.join(cols)
+
+    def _no_answer_note(self, name, frame, used):
+        """Say how many cells will be empty although the columns used were filled: 1/0, log(0), sqrt(-1). The same note
+        numbers give (found 2027-01-01: pandas and Polars show inf or NaN here, and the table said nothing)."""
+        if not frame.schema[name].is_float():
+            return
+        filled = True
+        for column in dict.fromkeys(used):
+            values = self._frame[column]
+            here = ~values.is_null()
+            if values.dtype.is_float():
+                here = here & ~values.is_nan().fill_null(True)
+            filled = filled & here.to_numpy().astype(bool)
+        lost = int((filled & ~frame[name].is_finite().fill_null(False).to_numpy().astype(bool)).sum())
+        if lost:
+            print(NO_ANSWER_NOTE.format(cells=_cells_word(lost), has="has" if lost == 1 else "have", name=name,
+                                        are="it is" if lost == 1 else "they are"))
 
     def _date_plus(self, name, column, option, amount):
         """from_column=<dates>, plus="1 month" / minus="30 days": narwhals dt.offset_by (pandas + pd.DateOffset(months=1),
@@ -1641,6 +1706,12 @@ class ColumnWords:
             parts.append(_blank_to_empty(text))
         joined = _blank_to_empty(nw.concat_str(parts, separator=sep, ignore_nulls=True))
         frame = _zone_clock.with_columns(self._frame, [joined.alias(name)], cols)  # dates on Polars' clock
+        # an empty cell is left out of the text (pandas str.cat and Polars concat_str make the whole text empty): say so
+        empty = self._frame.select(part.is_null().alias(f"{i}") for i, part in enumerate(parts)).to_numpy().sum(axis=1)
+        some = int(((empty > 0) & (empty < len(parts))).sum())
+        if some:
+            print(f"Note: {_rows_word(some)} {'has' if some == 1 else 'have'} an empty cell in {_either(cols)}; the text "
+                  "there joins only the filled cells.")
         return frame, f"{', '.join(cols)} joined with {_plain(sep)}"
 
     def _run_function(self, step, name, function):
@@ -1726,8 +1797,9 @@ class ColumnWords:
           table.add_column("marks_per_hour", "marks / hours")     calculator style
           table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")
         by_subtracting=["a", "b"] means a - b and
-        by_dividing=["a", "b"] means a / b, in the order written. Dividing by zero gives an
-        empty cell. In a formula, a column name with spaces goes in backticks: "`max temp` - 2".
+        by_dividing=["a", "b"] means a / b, in the order written. Dividing by zero, or the log of
+        zero, has no answer: the cell is empty and a note says how many. by_joining_text= leaves an empty cell out
+        of the joined text, and a note says in how many rows. In a formula, a column name with spaces goes in backticks: "`max temp` - 2".
 
         Days between two dates: by_subtracting=["end", "start"] with two date columns gives
         the number of whole days from start to end (a part of a day is not counted).
@@ -2463,6 +2535,10 @@ class ColumnWords:
         capitals_matter=False finds the old text in any capitals (" Shop", " SHOP"), as pandas
         str.replace(case=False) and Polars str.replace_all("(?i)..."):
           table.replace_text_in("shop", " SHOP", with_value="", capitals_matter=False)
+        Round brackets in the pattern keep a piece of what was found: \\1 in with_value= is the first piece, \\2 the
+        second, \\0 everything found, as in pandas str.replace (Polars writes $1, $2). "Ann Lee" becomes "Lee, Ann":
+          table = sdata.table({"name": ["Ann Lee", "Bo Dahl"]})
+          table.replace_text_in("name", matches_pattern=r"(\\w+) (\\w+)", with_value=r"\\2, \\1")
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
@@ -2502,16 +2578,15 @@ class ColumnWords:
             what = _plain(old)
         else:
             self._check_pattern(matches_pattern)
-            # the new text is used exactly as written, on both engines
-            if self._frame.implementation.is_polars():
-                value = with_value.replace("$", "$$")
-            else:
-                value = with_value.replace("\\", "\\\\")
+            # one rule on both engines: \\1 is a piece of the pattern, every other sign stands for itself
+            polars = self._frame.implementation.is_polars() or not capitals_matter
+            value = (with_value.replace("$", "$$") if plain_old is not None else
+                     _with_pieces(with_value, matches_pattern, polars))
             if capitals_matter:
                 found = text.str.contains(matches_pattern, literal=False)
                 new = text.str.replace_all(matches_pattern, value, literal=False)
             else:  # capitals do not matter: Polars str.replace_all("(?i)...") for both engines, so it is one rule
-                found, new = self._replace_any_capitals(column, matches_pattern, with_value)
+                found, new = self._replace_any_capitals(column, matches_pattern, value)
             what = (_plain(plain_old) if plain_old is not None else f"the pattern {_plain(matches_pattern)}") + (
                 "" if capitals_matter else " (capitals do not matter)")
         try:
@@ -2527,15 +2602,15 @@ class ColumnWords:
     def _replace_any_capitals(self, column, pattern, with_value):
         """replace_text_in(capitals_matter=False): each different value of the column is changed by Polars
         str.replace_all("(?i)" + pattern) (the Rust rules: Unicode simple case folding), on pandas tables too, and
-        the column takes the new values (narwhals replace_strict). Gives (found, new) as expressions."""
+        the column takes the new values (narwhals replace_strict). with_value is written for Polars ($$ is a $).
+        Gives (found, new) as expressions."""
         from .rows import _found_among, _text_values
 
         import polars as pl
 
         values = _text_values(self._frame, column)
         try:
-            changed = pl.Series(values, dtype=pl.String).str.replace_all("(?i)" + pattern,
-                                                                         with_value.replace("$", "$$")).to_list()
+            changed = pl.Series(values, dtype=pl.String).str.replace_all("(?i)" + pattern, with_value).to_list()
         except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words
             raise self._pattern_engine_error(pattern, error) from None
         mapping = dict(zip(values, changed))
@@ -3059,7 +3134,7 @@ class ColumnWords:
         elif kind == "all":
             span_words = "all the rows from the first up to and including this row (empty cells left out)"
         elif kind == "time":
-            span_words = f"the {size_words} up to and including this row's {order[0]} (empty cells left out)"
+            span_words = f"the {size_words} up to and including this row, counted by {order[0]} (empty cells left out)"
         elif centre:
             span_words = f"the {window} rows centred on this row"
         else:
