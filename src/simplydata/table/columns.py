@@ -2532,13 +2532,13 @@ class ColumnWords:
         matches_pattern= takes a regular expression instead of plain text (a pattern language for
         text: \\d means a digit, \\s a space, + "one or more"):
           table.replace_text_in("shop", matches_pattern=r"\\s+", with_value="_")
+        capitals_matter=False finds the old text in any capitals (" Shop", " SHOP"), as pandas
+        str.replace(case=False) and Polars str.replace_all("(?i)..."):
+          table.replace_text_in("shop", " SHOP", with_value="", capitals_matter=False)
         Round brackets in the pattern keep a piece of what was found: \\1 in with_value= is the first piece, \\2 the
         second, \\0 everything found, as in pandas str.replace (Polars writes $1, $2). "Ann Lee" becomes "Lee, Ann":
           table = sdata.table({"name": ["Ann Lee", "Bo Dahl"]})
           table.replace_text_in("name", matches_pattern=r"(\\w+) (\\w+)", with_value=r"\\2, \\1")
-        capitals_matter=False finds the old text in any capitals (" Shop", " SHOP"), as pandas
-        str.replace(case=False) and Polars str.replace_all("(?i)..."):
-          table.replace_text_in("shop", " SHOP", with_value="", capitals_matter=False)
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}

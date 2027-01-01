@@ -170,7 +170,12 @@ def test_a_formula_says_so_when_its_angles_look_like_degrees(polars, name, word,
     angles = np.array([0, 30, 45, 60, 90.0])
     assert np.allclose(table.as_pandas()["new"][:5], 2 * getattr(np, name)(angles) + 1)  # radians, as before
     table.add_column("in_degrees", f"{word}(angle)")
-    assert "Note" not in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "look like degrees" not in out
+    # the tangent of 90 degrees has no answer, and only that is told (1 cell; the empty angle is not counted)
+    notes = [line for line in out.splitlines() if line.startswith("Note")]
+    assert notes == (['Note: 1 cell of "in_degrees" has no answer (such as a number divided by 0, or the log of 0), so it is '
+                      "empty."] if name == "tan" else [])
 
 
 @pytest.mark.parametrize("name", ["sin", "cos", "tan"])
