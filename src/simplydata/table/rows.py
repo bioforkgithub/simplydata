@@ -534,6 +534,10 @@ class RowWords:
             raise SimplydataError(f".{step}() got a column twice in its list: {names!r}. Name each column once.")
         before, steps, changed_at = self._frame, list(self._history), self.__dict__.get("_changed_at")
         word = getattr(self, step)
+        # with in_rows_where= every column starts from the table as it was before the step, so the condition means the
+        # same rows for each of them, also when its own column is in the list (pandas df.loc[mask, ["a", "b"]] = ...)
+        same_rows = given.get("in_rows_where") is not None
+        together = before
 
         def put_back():
             object.__setattr__(self, "_frame", before)
@@ -542,7 +546,11 @@ class RowWords:
 
         for name in names:
             try:
+                if same_rows:
+                    object.__setattr__(self, "_frame", before)
                 word(name, **given)
+                if same_rows:
+                    together = together.with_columns(self._frame[name])
             except SimplydataError as error:
                 put_back()
                 if name == names[0]:
@@ -554,6 +562,8 @@ class RowWords:
             except BaseException:
                 put_back()
                 raise
+        if same_rows:
+            object.__setattr__(self, "_frame", together)
         self._history[:] = steps
         if self._frame is before:
             return self
@@ -878,7 +888,8 @@ class RowWords:
             raise _condition_error(f'simplydata could not check the condition "{condition}" '
                                    f"({type(error).__name__}).") from None
         before = self._frame
-        with contextlib.redirect_stdout(io.StringIO()):  # the step's own count is of every row; ours follows
+        heard = io.StringIO()
+        with contextlib.redirect_stdout(heard):  # the step's own count is of every row; ours follows
             run()
         what, _ = self._history.pop()
         after = self._frame
@@ -902,6 +913,14 @@ class RowWords:
         unknown, note = empty_cells_note(before, true, false, reader.used)
         if unknown:
             print(note[:-1] + ", so those rows keep their value.")
+        if " no answer (" in heard.getvalue():  # 1/0 or log(0): the note of add_column, counted in these rows only
+            from .columns import NO_ANSWER_NOTE
+
+            lost = _count_in(after.with_columns(mask.alias(inside), before[column].alias(old)),
+                             nw.col(inside) & nw.col(column).is_null() & ~nw.col(old).is_null())
+            if lost:
+                print(NO_ANSWER_NOTE.format(cells=_cells(lost), has="has" if lost == 1 else "have", name=column,
+                                            are="it is" if lost == 1 else "they are"))
         return self._change(f"{what}, only in rows where {condition}", frame)
 
     def _time_of_day(self, column, between):
@@ -1500,7 +1519,7 @@ class RowWords:
         The same conditions as keep_rows_where (is_above=, is_equal_to=, is_one_of=, contains= ...); the rows stay, only
         the column changes. An empty cell is no (False), as on numbers.turn_into_yes_or_no, unless is_empty=True
         (pandas df["passed"] == "yes", Polars pl.col("passed") == "yes"). A new yes/no column next to the old one:
-        table.add_column("good", "marks > 60"). Undo with table.undo().
+        table.add_column("good", "marks"), then table.turn_into_yes_or_no("good", is_above=60). Undo with table.undo().
         """
         example = 'table.turn_into_yes_or_no("passed", is_equal_to="yes")'
         self._need_one_column("turn_into_yes_or_no", column, example)
@@ -2260,8 +2279,7 @@ class RowWords:
         Text such as "2 hours", "30 minutes", "1 day 3 hours", "1.5 h" or "01:30:00" is read as pandas
         pd.to_timedelta reads it (Polars keeps them as pl.Duration); cells that are not a length of time become
         empty, and the sentence says how many. counted_in="seconds" turns numbers into lengths of time
-        ("minutes", "hours", "days", "weeks" and "milliseconds" too). Lengths of time add to dates
-        (table.add_column("end", "start + wait")) and can be added up. Undo with table.undo().
+        ("minutes", "hours", "days", "weeks" and "milliseconds" too). Undo with table.undo().
         """
         import pandas as pd
 

@@ -120,7 +120,7 @@ def test_rolling_time_window_matches_r(engine, capsys):
     t.add_rolling_column("n7", from_column="nitrate", window="7 days", sorted_by="date")
     # R: sapply(d, function(t) mean(y[d > t - 7 & d <= t]))[c(1, 10, 100)]
     assert col(t, "n7")[[0, 9, 99]] == pytest.approx([3.15, 3.18, 3.22571428571429], rel=1e-12)
-    assert "the 7 days up to and including this row's date" in capsys.readouterr().out
+    assert "the 7 days up to and including this row, counted by date" in capsys.readouterr().out
     t.add_rolling_column("count7", from_column="nitrate", window="7 days", sorted_by="date", show="count")
     # R: sapply(d, function(t) sum(d > t - 7 & d <= t))[c(1, 10, 100)]
     assert col(t, "count7")[[0, 9, 99]].tolist() == [1, 7, 7]

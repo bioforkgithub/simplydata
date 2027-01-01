@@ -4,6 +4,23 @@ Each release lists what was added, changed or fixed. A renamed word, option or o
 release and prints a one-line note with its new name; then it stops with a message that names the new one. Old word
 names stopped in 0.3.0; old option names, old option values and options given by place stopped in 0.4.0.
 
+## 0.4.4 (2027-01-01)
+
+### Fixed
+
+- A list of columns with `in_rows_where=` now changes the same rows in every column. When the column of the condition was in the
+  list, the columns after it could be left unchanged or changed in the wrong rows, in `change_column()`, `replace_values_in()` and
+  `fill_empty_cells_in()`.
+- `replace_text_in(matches_pattern=)` puts the pieces of the pattern in the new text: `with_value=r"\2 \1"` turns "Ann Lee" into
+  "Lee Ann", as pandas does, on both engines. Before, it wrote the signs `\2 \1` into the cells. A piece that the pattern does not
+  have stops with advice; `\\1` writes the signs themselves.
+- A new column, or a changed one, with cells that have no answer (a number divided by 0, the log of 0) now says how many; they were
+  empty without a word.
+- `by_joining_text=` says in how many rows an empty cell was left out of the joined text.
+- The sentence of `add_rolling_column()` over a time window is now also true when two rows have the same date.
+- The help of `turn_into_yes_or_no()` and `turn_into_lengths_of_time()` no longer shows a line that stops.
+- The notebook of the chaining book no longer shows an error under its install line.
+
 ## 0.4.3 (2026-12-31)
 
 ### Fixed: points of the closing audit (2026-12-31)
