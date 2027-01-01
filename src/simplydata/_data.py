@@ -1383,6 +1383,22 @@ def _read_text(source, kind, label, options):
 
 
 def _read_excel(source, label, sheet, options):
+    """One sheet or all sheets; a file that is not an Excel file inside stops with advice (pandas: "you must specify an
+    engine manually"; openpyxl: BadZipFile)."""
+    from zipfile import BadZipFile
+
+    try:
+        return _read_sheets(source, label, sheet, options)
+    except (ValueError, BadZipFile) as error:
+        if isinstance(error, BadZipFile) or "Excel file format cannot be determined" in str(error):
+            raise SimplydataError(
+                f'"{label}" could not be opened as an Excel file. It may be damaged, locked with a password, or another '
+                "kind of file whose name ends like an Excel file.\nOpen it in Excel and save it again as .xlsx without a "
+                "password. If it is plain text, give its name the ending .csv.") from None
+        raise
+
+
+def _read_sheets(source, label, sheet, options):
     extra = _pandas_text_options(options)
     if sheet is None:
         return pd.read_excel(_rewind(source), **extra)
@@ -1401,7 +1417,8 @@ def _read_excel(source, label, sheet, options):
     try:
         return pd.read_excel(_rewind(source), sheet_name=sheet, **extra)
     except ValueError:
-        sheets = pd.ExcelFile(_rewind(source)).sheet_names
+        with pd.ExcelFile(_rewind(source)) as book:  # closed at once: Windows keeps an open file locked
+            sheets = book.sheet_names
         lines = [f'Sheet "{sheet}" not found in {label}.']
         guess = suggest(sheet, sheets, n=1)
         if guess:

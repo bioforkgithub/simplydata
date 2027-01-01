@@ -41,9 +41,17 @@ def mark_shown(result):
         object.__setattr__(result, "_shown_in_cell", getattr(shell, "execution_count", None))
     frame = _your_frame()
     if frame is not None:
-        object.__setattr__(result, "_shown_on_line", id(frame))
+        object.__setattr__(result, "_shown_on_line", _line_of(frame))
         object.__setattr__(result, "_shown_at", _place_of(frame))
     return result
+
+
+def _line_of(frame):
+    """The line typed at the prompt that runs in frame: its frame and a number of its own. The frame's id alone is not
+    enough: a later line may get the same place in memory (found on a Mac, 2026-12-31)."""
+    from .table._same_line import _code_number
+
+    return id(frame), _code_number(frame.f_code)
 
 
 def _place_of(frame):
@@ -87,7 +95,7 @@ def echo_of_shown(obj) -> str | None:
         return None
     try:
         frame = _your_frame()
-        echo = frame is not None and id(frame) == shown and _printing_the_result(frame)
+        echo = frame is not None and _line_of(frame) == shown and _printing_the_result(frame)
         del frame
     except Exception:  # noqa: BLE001 - the full view then
         return None

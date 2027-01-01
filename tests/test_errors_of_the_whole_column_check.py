@@ -119,3 +119,47 @@ def test_the_rolling_sentence_is_true_for_rows_of_one_day(fast, capsys):
     assert column(table, "new") == [1, 3, 6]  # pandas rolling("7D")
     said = capsys.readouterr().out
     assert "up to and including this row, counted by day" in said and "this row's day" not in said
+
+
+# ---------------------------------------------------------------- found by chance on one Mac of GitHub (2026-12-31)
+def test_an_excel_file_is_closed_after_a_wrong_sheet(tmp_path):
+    import gc
+    import warnings
+
+    path = tmp_path / "lab.xlsx"
+    make(False, a=[1]).save(path)
+    gc.collect()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with pytest.raises(sdata.SimplydataError, match="Sheets you have"):
+            sdata.table(path, sheet="nope")
+        gc.collect()
+    assert not [w for w in caught if "unclosed file" in str(w.message) and "lab.xlsx" in str(w.message)]
+
+
+@pytest.mark.parametrize("inside", [b"not excel", b"PK\x03\x04 broken"])
+@pytest.mark.parametrize("sheet", [None, "all", "marks"])
+def test_a_file_that_is_not_excel_inside_stops_with_advice(tmp_path, inside, sheet):
+    path = tmp_path / "lab.xlsx"
+    path.write_bytes(inside)
+    with pytest.raises(sdata.SimplydataError, match="could not be opened as an Excel file"):
+        sdata.table(path, sheet=sheet)
+
+
+def test_a_later_prompt_line_in_the_same_place_in_memory_shows_the_table(monkeypatch):
+    """A later line may get the id of the frame before it; here every frame has the same id, as happened by chance."""
+    import code
+    import contextlib
+    import io
+
+    from simplydata import _shown_once
+
+    monkeypatch.setattr(_shown_once, "id", lambda thing: 1, raising=False)
+    shell, out = code.InteractiveInterpreter({"sdata": sdata}), io.StringIO()
+    with contextlib.redirect_stdout(out):
+        shell.runsource('t = sdata.get_example("marks")')
+        shell.runsource("t.show_first_rows(2)", symbol="single")
+        shell.runsource("first = t.show_first_rows(2)", symbol="single")
+        shell.runsource("first", symbol="single")
+    assert out.getvalue().count("(shown above)") == 1
+    assert out.getvalue().count("simplydata table: 2 rows") == 1

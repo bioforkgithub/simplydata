@@ -18,6 +18,9 @@ names stopped in 0.3.0; old option names, old option values and options given by
   empty without a word.
 - `by_joining_text=` says in how many rows an empty cell was left out of the joined text.
 - The sentence of `add_rolling_column()` over a time window is now also true when two rows have the same date.
+- An Excel file is closed at once when the sheet asked for is not in it; on Windows it could stay locked for a while. A file that is
+  not an Excel file inside stops with advice, not with a message about an "engine".
+- At the Python prompt, a table asked for on a later line is always shown in full, never as "(shown above)" by chance.
 - The help of `turn_into_yes_or_no()` and `turn_into_lengths_of_time()` no longer shows a line that stops.
 - The notebook of the chaining book no longer shows an error under its install line.
 
